@@ -1,7 +1,7 @@
 import type { PackageIdentifier } from "./package-identifier.type.js";
 
 /**
- * Returns the public package name `@sgx4u/{{packageName}}`.
+ * Returns the public package name `@sgx4u/{{publishedName}}`.
  *
  * The stub takes no input and never throws. It keeps the new package
  * typechecking, tested, and packable; replace the function, its type, and
@@ -9,8 +9,8 @@ import type { PackageIdentifier } from "./package-identifier.type.js";
  *
  * @example
  * packageIdentifier();
- * // "@sgx4u/{{packageName}}"
+ * // "@sgx4u/{{publishedName}}"
  */
 export function packageIdentifier(): PackageIdentifier {
-    return "@sgx4u/{{packageName}}";
+    return "@sgx4u/{{publishedName}}";
 }

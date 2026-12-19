@@ -16,7 +16,7 @@ Add one when a published package changes in a way a caller can notice: behavior,
 
 ```md
 ---
-"@sgx4u/<name>": minor
+"@sgx4u/<name>-toolkit": minor
 ---
 
 Add `formatLabel`, which returns the label callers display.

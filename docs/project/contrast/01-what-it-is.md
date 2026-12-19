@@ -1,5 +1,5 @@
 <div align="center">
-<h1 align="center">🎨 What @sgx4u/contrast Is 🎨</h1>
+<h1 align="center">🎨 What @sgx4u/contrast-toolkit Is 🎨</h1>
 
 <h3 align="center">Checks that text and interface parts are readable by the WCAG 2.2 contrast rules, with the color strings you already have.</h3>
 
@@ -13,7 +13,7 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-Text is hard to read when it is too close in brightness to the color behind it. WCAG 2.2 gives a number for this, the contrast ratio, and a minimum for each use. `@sgx4u/contrast` is a set of 6 functions that read a color, measure that number for a foreground on a background, check it against the minimum, and find a color that passes when your pair does not. It reads the color strings a project already has in its stylesheets, including the `oklch()` colors that Tailwind CSS v4 writes. It never changes what you give it, it never throws, and it has no dependencies.
+Text is hard to read when it is too close in brightness to the color behind it. WCAG 2.2 gives a number for this, the contrast ratio, and a minimum for each use. `@sgx4u/contrast-toolkit` is a set of 6 functions that read a color, measure that number for a foreground on a background, check it against the minimum, and find a color that passes when your pair does not. It reads the color strings a project already has in its stylesheets, including the `oklch()` colors that Tailwind CSS v4 writes. It never changes what you give it, it never throws, and it has no dependencies.
 
 <br />
 
@@ -39,7 +39,7 @@ import {
     getContrastRatio,
     getNearestPassingColor,
     meetsWcagContrast,
-} from "@sgx4u/contrast";
+} from "@sgx4u/contrast-toolkit";
 
 getContrastRatio({ foreground: "red", background: "white" });
 // 3.9984767707539985

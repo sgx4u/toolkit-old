@@ -44,7 +44,7 @@ Callers read a boolean from the text people and programs write, write one back a
 4. `countTrue`, `exactlyOne`, `areEqual` and `isMajorityTrue` take a list of booleans and return the plain answer. `allPass`, `anyPass`, `nonePass` and `exactlyOnePass` take a list of predicates and return one predicate.
 5. No function mutates an input, and no function throws an error of its own.
 6. A function that needs one value takes it bare. `parseBoolean` and `formatBoolean` take the bare value or one flat object with options.
-7. One entry point, `@sgx4u/boolean`, with tree-shakeable named exports that take their options on each call, and no dependencies.
+7. One entry point, `@sgx4u/boolean-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
 
 **Out of scope:** a function that only wraps one built-in, such as a `typeof` check, `!value`, `every` or `some` ([D-002](#d-002)); typo matching, case-sensitive matching and Unicode folding in `parseBoolean` ([D-003](#d-003)).
 **Done when:** the package passes `pnpm check` and its docs match the code.
@@ -54,7 +54,7 @@ Callers read a boolean from the text people and programs write, write one back a
 <h2 id="code">🧩 Code</h2>
 
 ```text
-packages/boolean/package.json      name @sgx4u/boolean, one export ".", scripts
+packages/boolean/package.json      name @sgx4u/boolean-toolkit, one export ".", scripts
 packages/boolean/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
 packages/boolean/src/constants/    the English truthy and falsy words
 packages/boolean/src/data/         the yes and no words of each language
@@ -95,7 +95,7 @@ The repo-wide decisions that govern this package live in [verification](../verif
 
 **Context.** The array package settled four things: a function takes what its types say and returns the plain result ([array/D-001](../array/README.md#d-001)), a function belongs only when it adds something over the language ([array/D-002](../array/README.md#d-002)), there is one entry point with plain named functions and no configuration factory ([array/D-003](../array/README.md#d-003)), and a behaviour stays only when an ordinary caller relies on it ([array/D-004](../array/README.md#d-004)).
 
-**Decision.** Those four decisions govern `@sgx4u/boolean` too. A function takes what its types say and returns the plain result, with no run-time check of a typed argument and no `undefined` for a value outside its type. There is no `createBoolean` factory.
+**Decision.** Those four decisions govern `@sgx4u/boolean-toolkit` too. A function takes what its types say and returns the plain result, with no run-time check of a typed argument and no `undefined` for a value outside its type. There is no `createBoolean` factory.
 
 **Options.**
 

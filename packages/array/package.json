@@ -1,5 +1,5 @@
 {
-    "name": "@sgx4u/array",
+    "name": "@sgx4u/array-toolkit",
     "version": "1.0.0",
     "description": "Immutable array helpers for grouping, sorting, sets, diffing, sampling and async work, with types that say what a call takes and returns.",
     "keywords": [

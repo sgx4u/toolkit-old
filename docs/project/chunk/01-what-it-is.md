@@ -1,5 +1,5 @@
 <div align="center">
-<h1 align="center">✂️ What @sgx4u/chunk Is ✂️</h1>
+<h1 align="center">✂️ What @sgx4u/chunk-toolkit Is ✂️</h1>
 
 <h3 align="center">Splits text and Markdown into chunks that fit a token limit, and cuts a Markdown document down to one.</h3>
 
@@ -13,7 +13,7 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-A language model reads a limited number of tokens at a time. `@sgx4u/chunk` is a set of 4 functions for fitting text into that limit: split a long text or a Markdown document into chunks you can embed and search, keep only the start of a document when it must fit one prompt, and estimate a token count when you have no tokenizer at hand. It never changes the text you give it, and it has no dependencies.
+A language model reads a limited number of tokens at a time. `@sgx4u/chunk-toolkit` is a set of 4 functions for fitting text into that limit: split a long text or a Markdown document into chunks you can embed and search, keep only the start of a document when it must fit one prompt, and estimate a token count when you have no tokenizer at hand. It never changes the text you give it, and it has no dependencies.
 
 <br />
 

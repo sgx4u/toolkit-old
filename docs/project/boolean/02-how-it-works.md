@@ -1,5 +1,5 @@
 <div align="center">
-<h1 align="center">⚙️ How @sgx4u/boolean Works ⚙️</h1>
+<h1 align="center">⚙️ How @sgx4u/boolean-toolkit Works ⚙️</h1>
 
 <h3 align="center">The rules every function follows, with an example of each.</h3>
 
@@ -51,7 +51,7 @@ A function takes what its types say and returns the plain result. TypeScript tel
 `parseBoolean` accepts a boolean, the numbers `1` and `0`, and a yes or no word. Text is trimmed and compared in lower case:
 
 ```ts
-import { parseBoolean } from "@sgx4u/boolean";
+import { parseBoolean } from "@sgx4u/boolean-toolkit";
 
 parseBoolean(" YES "); // true
 parseBoolean("off"); // false
@@ -83,7 +83,7 @@ import {
     getBooleanWords,
     listBooleanLocales,
     parseBoolean,
-} from "@sgx4u/boolean";
+} from "@sgx4u/boolean-toolkit";
 
 parseBoolean({ value: "oui", locale: "fr" }); // true
 parseBoolean({ value: "नहीं", locale: "hi-IN" }); // false
@@ -103,7 +103,7 @@ A language the package does not know adds no words, and the English words still 
 `formatBoolean` writes a boolean in one of seven styles: `true-false` (the default), `yes-no`, `on-off`, `enabled-disabled`, `y-n`, `t-f` and `1-0`. `capitalization` is `lower` (the default), `sentence` or `upper`:
 
 ```ts
-import { formatBoolean } from "@sgx4u/boolean";
+import { formatBoolean } from "@sgx4u/boolean-toolkit";
 
 formatBoolean(true); // "true"
 formatBoolean({ value: false, style: "on-off", capitalization: "upper" });
@@ -128,7 +128,7 @@ import {
     countTrue,
     exactlyOne,
     isMajorityTrue,
-} from "@sgx4u/boolean";
+} from "@sgx4u/boolean-toolkit";
 
 countTrue([true, false, true]); // 2
 exactlyOne([false, true, false]); // true
@@ -145,7 +145,7 @@ An empty list gives `0` for `countTrue`, `true` for `areEqual`, and `false` for 
 `allPass`, `anyPass`, `nonePass` and `exactlyOnePass` take a list of predicates and return one predicate. It runs yours in order and stops as soon as the answer is known:
 
 ```ts
-import { allPass } from "@sgx4u/boolean";
+import { allPass } from "@sgx4u/boolean-toolkit";
 
 const isSmallEven = allPass([
     (value: number) => value % 2 === 0,
@@ -161,7 +161,7 @@ With an empty list, `allPass` and `nonePass` give a predicate that is always `tr
 
 <h2 id="import">📦 What you can import</h2>
 
-One entry point, `@sgx4u/boolean`. Every function is a named export, and the package has no side effects, so a bundler keeps only what you import. The package has no dependencies. Every function is listed in the [Functions section of the package README](../../../packages/boolean/README.md#functions); the JSDoc above each one documents it, and the arguments are described on the fields of its `.type.ts`.
+One entry point, `@sgx4u/boolean-toolkit`. Every function is a named export, and the package has no side effects, so a bundler keeps only what you import. The package has no dependencies. Every function is listed in the [Functions section of the package README](../../../packages/boolean/README.md#functions); the JSDoc above each one documents it, and the arguments are described on the fields of its `.type.ts`.
 
 <br />
 

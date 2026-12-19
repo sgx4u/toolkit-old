@@ -1,12 +1,12 @@
 <div align="center">
-<h1 align="center">🌟 @sgx4u/boolean 🌟</h1>
+<h1 align="center">🌟 @sgx4u/boolean-toolkit 🌟</h1>
 
 <h3 align="center">Reads a boolean from text, writes one as a word, and answers questions about lists of booleans and predicates.</h3>
 
 <p align="center">
     <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
     <a href="https://github.com/sgx4u/toolkit/blob/develop/LICENSE"><img src="https://img.shields.io/github/license/sgx4u/toolkit?style=for-the-badge&labelColor=353535&color=4f46e5" alt="License: MIT" /></a>
-    <a href="https://github.com/sgx4u/toolkit/blob/release/boolean/v1/packages/boolean/package.json"><img src="https://img.shields.io/badge/node-%3E%3D22.12-339933?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=353535" alt="Node &gt;=22.12" /></a>
+    <a href="https://github.com/sgx4u/toolkit/blob/release/boolean-toolkit/v1/packages/boolean/package.json"><img src="https://img.shields.io/badge/node-%3E%3D22.12-339933?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=353535" alt="Node &gt;=22.12" /></a>
     <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
 </p>
 
@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/boolean` is 12 small functions for the boolean work the language leaves to you: reading a boolean from text such as `"yes"`, `"off"` or `"oui"`, writing one as a word, asking a question about a list of booleans, and combining predicates. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
+`@sgx4u/boolean-toolkit` is 12 small functions for the boolean work the language leaves to you: reading a boolean from text such as `"yes"`, `"off"` or `"oui"`, writing one as a word, asking a question about a list of booleans, and combining predicates. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -28,9 +28,9 @@ Versions follow [semantic versioning](https://semver.org): a breaking change nee
 <h2 id="installation">📥 Installation</h2>
 
 ```sh
-pnpm add @sgx4u/boolean       # pnpm
-npm install @sgx4u/boolean    # npm
-yarn add @sgx4u/boolean       # yarn
+pnpm add @sgx4u/boolean-toolkit       # pnpm
+npm install @sgx4u/boolean-toolkit    # npm
+yarn add @sgx4u/boolean-toolkit       # yarn
 ```
 
 Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`require`).
@@ -45,7 +45,7 @@ import {
     exactlyOne,
     formatBoolean,
     parseBoolean,
-} from "@sgx4u/boolean";
+} from "@sgx4u/boolean-toolkit";
 
 parseBoolean(" YES ");
 // true
@@ -89,34 +89,34 @@ const isSmallEven = allPass([
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/boolean/v1/packages/boolean/FUNCTIONS.md) lists all 12 in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/boolean-toolkit/v1/packages/boolean/FUNCTIONS.md) lists all 12 in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="parse-and-format">Parse and format</h3>
 
 Read a boolean from a value, or write one as a word.
 
-- [`parseBoolean`](https://github.com/sgx4u/toolkit/blob/release/boolean/v1/packages/boolean/src/parse-boolean/parse-boolean.ts) — Reads a boolean from a boolean, a `1` or `0`, or a yes or no word.
-- [`formatBoolean`](https://github.com/sgx4u/toolkit/blob/release/boolean/v1/packages/boolean/src/format-boolean/format-boolean.ts) — Writes a boolean as a word such as `"true"`, `"no"` or `"ON"`.
-- [`getBooleanWords`](https://github.com/sgx4u/toolkit/blob/release/boolean/v1/packages/boolean/src/get-boolean-words/get-boolean-words.ts) — Lists the words `parseBoolean` reads as `true` and as `false`.
-- [`listBooleanLocales`](https://github.com/sgx4u/toolkit/blob/release/boolean/v1/packages/boolean/src/list-boolean-locales/list-boolean-locales.ts) — Lists the language codes that have yes and no words.
+- [`parseBoolean`](https://github.com/sgx4u/toolkit/blob/release/boolean-toolkit/v1/packages/boolean/src/parse-boolean/parse-boolean.ts) — Reads a boolean from a boolean, a `1` or `0`, or a yes or no word.
+- [`formatBoolean`](https://github.com/sgx4u/toolkit/blob/release/boolean-toolkit/v1/packages/boolean/src/format-boolean/format-boolean.ts) — Writes a boolean as a word such as `"true"`, `"no"` or `"ON"`.
+- [`getBooleanWords`](https://github.com/sgx4u/toolkit/blob/release/boolean-toolkit/v1/packages/boolean/src/get-boolean-words/get-boolean-words.ts) — Lists the words `parseBoolean` reads as `true` and as `false`.
+- [`listBooleanLocales`](https://github.com/sgx4u/toolkit/blob/release/boolean-toolkit/v1/packages/boolean/src/list-boolean-locales/list-boolean-locales.ts) — Lists the language codes that have yes and no words.
 
 <h3 id="lists-of-booleans">Lists of booleans</h3>
 
 Ask a question about a list of booleans.
 
-- [`countTrue`](https://github.com/sgx4u/toolkit/blob/release/boolean/v1/packages/boolean/src/count-true/count-true.ts) — Counts the items of `values` that are `true`.
-- [`exactlyOne`](https://github.com/sgx4u/toolkit/blob/release/boolean/v1/packages/boolean/src/exactly-one/exactly-one.ts) — Reports whether exactly one item of `values` is `true`.
-- [`areEqual`](https://github.com/sgx4u/toolkit/blob/release/boolean/v1/packages/boolean/src/are-equal/are-equal.ts) — Reports whether every item of `values` is the same boolean, all `true` or all `false`.
-- [`isMajorityTrue`](https://github.com/sgx4u/toolkit/blob/release/boolean/v1/packages/boolean/src/is-majority-true/is-majority-true.ts) — Reports whether more items of `values` are `true` than `false`.
+- [`countTrue`](https://github.com/sgx4u/toolkit/blob/release/boolean-toolkit/v1/packages/boolean/src/count-true/count-true.ts) — Counts the items of `values` that are `true`.
+- [`exactlyOne`](https://github.com/sgx4u/toolkit/blob/release/boolean-toolkit/v1/packages/boolean/src/exactly-one/exactly-one.ts) — Reports whether exactly one item of `values` is `true`.
+- [`areEqual`](https://github.com/sgx4u/toolkit/blob/release/boolean-toolkit/v1/packages/boolean/src/are-equal/are-equal.ts) — Reports whether every item of `values` is the same boolean, all `true` or all `false`.
+- [`isMajorityTrue`](https://github.com/sgx4u/toolkit/blob/release/boolean-toolkit/v1/packages/boolean/src/is-majority-true/is-majority-true.ts) — Reports whether more items of `values` are `true` than `false`.
 
 <h3 id="predicates">Predicates</h3>
 
 Combine predicates into one.
 
-- [`allPass`](https://github.com/sgx4u/toolkit/blob/release/boolean/v1/packages/boolean/src/all-pass/all-pass.ts) — Combines predicates into one that is `true` when every predicate is `true`.
-- [`anyPass`](https://github.com/sgx4u/toolkit/blob/release/boolean/v1/packages/boolean/src/any-pass/any-pass.ts) — Combines predicates into one that is `true` when at least one predicate is `true`.
-- [`nonePass`](https://github.com/sgx4u/toolkit/blob/release/boolean/v1/packages/boolean/src/none-pass/none-pass.ts) — Combines predicates into one that is `true` when no predicate is `true`.
-- [`exactlyOnePass`](https://github.com/sgx4u/toolkit/blob/release/boolean/v1/packages/boolean/src/exactly-one-pass/exactly-one-pass.ts) — Combines predicates into one that is `true` when exactly one predicate is `true`.
+- [`allPass`](https://github.com/sgx4u/toolkit/blob/release/boolean-toolkit/v1/packages/boolean/src/all-pass/all-pass.ts) — Combines predicates into one that is `true` when every predicate is `true`.
+- [`anyPass`](https://github.com/sgx4u/toolkit/blob/release/boolean-toolkit/v1/packages/boolean/src/any-pass/any-pass.ts) — Combines predicates into one that is `true` when at least one predicate is `true`.
+- [`nonePass`](https://github.com/sgx4u/toolkit/blob/release/boolean-toolkit/v1/packages/boolean/src/none-pass/none-pass.ts) — Combines predicates into one that is `true` when no predicate is `true`.
+- [`exactlyOnePass`](https://github.com/sgx4u/toolkit/blob/release/boolean-toolkit/v1/packages/boolean/src/exactly-one-pass/exactly-one-pass.ts) — Combines predicates into one that is `true` when exactly one predicate is `true`.
 
 <br />
 

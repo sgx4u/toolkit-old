@@ -1,4 +1,4 @@
-# @sgx4u/chunk
+# @sgx4u/chunk-toolkit
 
 ## 1.0.0
 

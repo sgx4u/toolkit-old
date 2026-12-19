@@ -12,7 +12,7 @@
 <br />
 
 > [!IMPORTANT]
-> **`@sgx4u/array` is published.** The first `1.0.0` of each library is published by the Owner from a laptop, and every later version goes through `release.yml`. Agents never publish, tag, bump a version or edit `release.yml`.
+> **`@sgx4u/array-toolkit` is published.** The first `1.0.0` of each library is published by the Owner from a laptop, and every later version goes through `release.yml`. Agents never publish, tag, bump a version or edit `release.yml`.
 
 <br />
 
@@ -35,7 +35,7 @@
     - Publishes the `beta` dist-tag, as uncommitted snapshots.
 - **`production`** — stable releases, promoted from `develop` with a rebase merge.
     - Publishes `latest`.
-- **`release/<package>/v<major>`** — the release branch of one major of one library, such as `release/array/v1`.
+- **`release/<package>/v<major>`** — the release branch of one major of one library, such as `release/array-toolkit/v1`.
     - While that major is the newest, the branch follows `production`: it holds the newest release of the major and takes no pull request.
     - Once a newer major is out, it takes patch and minor fixes for its own major. Pull requests are squash-merged.
     - Publishes `latest-v<major>`, such as `latest-v1`.

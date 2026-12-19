@@ -1,4 +1,4 @@
-# @sgx4u/array
+# @sgx4u/array-toolkit
 
 ## 1.0.0
 

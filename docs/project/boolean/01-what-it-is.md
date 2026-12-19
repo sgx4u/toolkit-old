@@ -1,5 +1,5 @@
 <div align="center">
-<h1 align="center">🌗 What @sgx4u/boolean Is 🌗</h1>
+<h1 align="center">🌗 What @sgx4u/boolean-toolkit Is 🌗</h1>
 
 <h3 align="center">Reads a boolean from text, writes one as a word, and answers questions about lists of booleans and predicates.</h3>
 
@@ -13,7 +13,7 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-`@sgx4u/boolean` is a set of 12 functions for the boolean jobs the language leaves you to write yourself: turn `"yes"`, `"off"`, `"1"` or `"oui"` into a boolean, write a boolean back as `"Yes"` or `"OFF"`, ask whether exactly one item of a list is `true`, or join several predicates into one. It never changes what you give it, it throws no error of its own, and it has no dependencies. An error from a predicate you pass reaches you.
+`@sgx4u/boolean-toolkit` is a set of 12 functions for the boolean jobs the language leaves you to write yourself: turn `"yes"`, `"off"`, `"1"` or `"oui"` into a boolean, write a boolean back as `"Yes"` or `"OFF"`, ask whether exactly one item of a list is `true`, or join several predicates into one. It never changes what you give it, it throws no error of its own, and it has no dependencies. An error from a predicate you pass reaches you.
 
 <br />
 

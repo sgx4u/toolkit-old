@@ -36,11 +36,11 @@ function run(commandArguments) {
 }
 
 test("a release branch name gives its folder and major", () => {
-    assert.deepEqual(parseReleaseBranch("release/array/v1"), {
+    assert.deepEqual(parseReleaseBranch("release/array-toolkit/v1"), {
         folder: "array",
         major: 1,
     });
-    assert.deepEqual(parseReleaseBranch("release/date-time/v12"), {
+    assert.deepEqual(parseReleaseBranch("release/date-time-toolkit/v12"), {
         folder: "date-time",
         major: 12,
     });
@@ -48,7 +48,7 @@ test("a release branch name gives its folder and major", () => {
         "production",
         "release/array",
         "release/array/1",
-        "release/array/v1/extra",
+        "release/array-toolkit/v1/extra",
         "release/Array/v1",
         "released/array/v1",
     ]) {
@@ -58,14 +58,16 @@ test("a release branch name gives its folder and major", () => {
 
 test("a package version names its release branch", () => {
     assert.equal(
-        toReleaseBranch({ name: "@sgx4u/array", version: "1.4.2" }),
-        "release/array/v1",
+        toReleaseBranch({ name: "@sgx4u/array-toolkit", version: "1.4.2" }),
+        "release/array-toolkit/v1",
     );
     assert.equal(
-        toReleaseBranch({ name: "date-time", version: "12.0.0" }),
-        "release/date-time/v12",
+        toReleaseBranch({ name: "date-time-toolkit", version: "12.0.0" }),
+        "release/date-time-toolkit/v12",
     );
-    assert.throws(() => toReleaseBranch({ name: "@sgx4u/array", version: "" }));
+    assert.throws(() =>
+        toReleaseBranch({ name: "@sgx4u/array-toolkit", version: "" }),
+    );
     assert.throws(() =>
         toReleaseBranch({ name: "@sgx4u/Bad Name", version: "1.0.0" }),
     );
@@ -75,31 +77,31 @@ test("published packages give one branch per library and major", () => {
     assert.deepEqual(
         listReleaseBranches(
             JSON.stringify([
-                { name: "@sgx4u/array", version: "1.4.2" },
-                { name: "@sgx4u/string", version: "2.0.0" },
-                { name: "@sgx4u/array", version: "1.4.3" },
+                { name: "@sgx4u/array-toolkit", version: "1.4.2" },
+                { name: "@sgx4u/string-toolkit", version: "2.0.0" },
+                { name: "@sgx4u/array-toolkit", version: "1.4.3" },
             ]),
         ),
-        ["release/array/v1", "release/string/v2"],
+        ["release/array-toolkit/v1", "release/string-toolkit/v2"],
     );
     assert.deepEqual(listReleaseBranches("[]"), []);
 });
 
 test("production publishes latest and a release branch publishes latest-v<major>", () => {
     assert.equal(toDistTag("production"), "latest");
-    assert.equal(toDistTag("release/array/v1"), "latest-v1");
+    assert.equal(toDistTag("release/array-toolkit/v1"), "latest-v1");
     assert.throws(() => toDistTag("develop"));
 });
 
 test("a release branch may not publish while production holds its major", () => {
-    const branch = "release/array/v1";
+    const branch = "release/array-toolkit/v1";
     assert.match(
         findReleaseBranchProblem({
             branch,
             productionVersion: "1.4.2",
             changesetCount: 1,
         }) ?? "",
-        /^release\/array\/v1 follows production while 1\.x is the newest major of array\./,
+        /^release\/array-toolkit\/v1 follows production while 1\.x is the newest major of array\./,
     );
     for (const state of [
         { branch, productionVersion: "1.4.2", changesetCount: 0 },
@@ -119,7 +121,7 @@ test("a release branch may not publish while production holds its major", () => 
 });
 
 test("a release branch follows production while production holds its major", () => {
-    const branch = "release/array/v1";
+    const branch = "release/array-toolkit/v1";
     assert.equal(
         followsProduction({ branch, productionVersion: "1.4.2" }),
         true,
@@ -139,14 +141,17 @@ test("a release branch follows production while production holds its major", () 
 });
 
 test("the commands print the dist-tag and the branches", () => {
-    assert.deepEqual(run(["dist-tag", "release/array/v1"]), {
+    assert.deepEqual(run(["dist-tag", "release/array-toolkit/v1"]), {
         status: 0,
         stdout: "latest-v1\n",
         stderr: "",
     });
     assert.deepEqual(
-        run(["branches", '[{"name":"@sgx4u/array","version":"1.0.1"}]']),
-        { status: 0, stdout: "release/array/v1\n", stderr: "" },
+        run([
+            "branches",
+            '[{"name":"@sgx4u/array-toolkit","version":"1.0.1"}]',
+        ]),
+        { status: 0, stdout: "release/array-toolkit/v1\n", stderr: "" },
     );
     assert.equal(run(["dist-tag", "develop"]).status, 1);
     assert.equal(run(["unknown"]).status, 1);

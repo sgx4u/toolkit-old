@@ -25,6 +25,8 @@ type PackageAnswers = {
     runtimeName: RuntimeName;
     /** GitHub handle without `@`, used in the README owner line. */
     ownerHandle: string;
+    /** Name after the `@sgx4u/` scope: `<name>-toolkit` for a library, `<name>` for a config preset. */
+    publishedName: string;
     /** Repository-relative folder: `config/<name>` or `packages/<name>`. */
     packageDirectory: string;
     /** JSON text the tsconfig template inserts as `extends`. */
@@ -32,7 +34,8 @@ type PackageAnswers = {
 };
 
 /**
- * Prompt validator for the package name, typed without the `@sgx4u/` scope.
+ * Prompt validator for the package name, typed without the `@sgx4u/` scope
+ * and without the `-toolkit` ending a library gets on npm.
  *
  * @returns `true` when the name can be used, or the message Plop shows.
  */
@@ -94,6 +97,10 @@ function prepareAnswers(answers: PackageAnswers): string {
     if (answers.packageKind === "config") {
         answers.runtimeName = "node";
     }
+    answers.publishedName =
+        answers.packageKind === "config"
+            ? answers.packageName
+            : `${answers.packageName}-toolkit`;
     answers.packageDirectory = `${answers.packageKind === "config" ? "config" : "packages"}/${answers.packageName}`;
     answers.tsconfigExtends = tsconfigExtendsFor(
         answers.packageKind,
@@ -129,8 +136,9 @@ function formatMarkdown(answers: PackageAnswers): string {
 /**
  * Registers the `package` generator on the Plop instance Turbo provides.
  *
- * A config preset is written under `config/<name>` and has no size budget. A
- * library is written under `packages/<name>` with `size-limit.config.js`.
+ * A config preset is written under `config/<name>`, is named `@sgx4u/<name>`
+ * and has no size budget. A library is written under `packages/<name>` with
+ * `size-limit.config.js` and is named `@sgx4u/<name>-toolkit`.
  */
 export default function generator(plop: PlopTypes.NodePlopAPI): void {
     // Templates branch on packageKind and runtimeName with `{{#if (eq ...)}}`.
@@ -143,7 +151,8 @@ export default function generator(plop: PlopTypes.NodePlopAPI): void {
             {
                 type: "input",
                 name: "packageName",
-                message: "Package name (kebab-case, without the @sgx4u scope)",
+                message:
+                    "Package name (kebab-case, without the @sgx4u scope or -toolkit)",
                 validate: assertPackageName,
             },
             {

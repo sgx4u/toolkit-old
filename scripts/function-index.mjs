@@ -9,7 +9,7 @@
  *   a function name gets its link and summary. The link is a full GitHub
  *   address, because npm shows the README away from the repository, where a
  *   relative link leads nowhere. It points at the library's release branch,
- *   `release/<folder>/v<major>`, which holds the newest release of that
+ *   `release/<package>/v<major>`, which holds the newest release of that
  *   major, and every other link in the README to a file of the library is
  *   moved to the same branch. The grouping is written by hand; a missing
  *   section, a function that is missing from the list, or a name that is not
@@ -107,8 +107,8 @@ export async function buildFunctionIndexes(root) {
  * @param {{ name?: unknown, version?: unknown, repository?: unknown }} manifest The library's `package.json`.
  * @returns {ReleaseAddress | undefined} The repository address, the release branch and the library folder in the repository. `undefined` when the manifest names no GitHub repository with a `directory`, or has no version.
  * @example
- * readReleaseAddress({ name: "@sgx4u/array", version: "1.4.2", repository: { url: "git+https://github.com/sgx4u/toolkit.git", directory: "packages/array" } })
- * // { repository: "https://github.com/sgx4u/toolkit", branch: "release/array/v1", directory: "packages/array" }
+ * readReleaseAddress({ name: "@sgx4u/array-toolkit", version: "1.4.2", repository: { url: "git+https://github.com/sgx4u/toolkit.git", directory: "packages/array" } })
+ * // { repository: "https://github.com/sgx4u/toolkit", branch: "release/array-toolkit/v1", directory: "packages/array" }
  */
 function readReleaseAddress(manifest) {
     const { name, version, repository } = manifest;
@@ -148,7 +148,7 @@ function readReleaseAddress(manifest) {
  * @returns {string} The file's address on GitHub, or `link` when there is no release address.
  * @example
  * toReleaseLink(release, "./src/chunk/chunk.ts")
- * // "https://github.com/sgx4u/toolkit/blob/release/array/v1/packages/array/src/chunk/chunk.ts"
+ * // "https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/chunk/chunk.ts"
  */
 function toReleaseLink(release, link) {
     if (release === undefined) return link;
@@ -164,7 +164,7 @@ function toReleaseLink(release, link) {
  * @returns {string}
  * @example
  * moveLinksToRelease("(https://github.com/sgx4u/toolkit/blob/develop/packages/array/FUNCTIONS.md)", release)
- * // "(https://github.com/sgx4u/toolkit/blob/release/array/v1/packages/array/FUNCTIONS.md)"
+ * // "(https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/FUNCTIONS.md)"
  */
 function moveLinksToRelease(text, release) {
     if (release === undefined) return text;

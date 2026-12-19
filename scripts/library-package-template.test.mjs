@@ -72,6 +72,10 @@ function renderedManifest(packageKind, runtimeName) {
             packageKind,
             runtimeName,
             packageName: "multi-word-name",
+            publishedName:
+                packageKind === "config"
+                    ? "multi-word-name"
+                    : "multi-word-name-toolkit",
             packageDirectory: `${packageKind === "config" ? "config" : "packages"}/multi-word-name`,
         }),
     );
@@ -96,7 +100,7 @@ for (const runtimeName of ["universal", "node"]) {
     test(`a ${runtimeName} library manifest has the export map, files, scripts and dependencies`, () => {
         const manifest = renderedManifest("regular", runtimeName);
 
-        assert.equal(manifest.name, "@sgx4u/multi-word-name");
+        assert.equal(manifest.name, "@sgx4u/multi-word-name-toolkit");
         assert.equal(manifest.version, "1.0.0");
         assert.equal(manifest.private, undefined);
         assert.deepEqual(manifest.exports["."], {
@@ -154,6 +158,7 @@ test("a config preset manifest is private and has no publish fields", () => {
 test("the generated names follow a multi-word package name", () => {
     const answers = {
         packageName: "multi-word-name",
+        publishedName: "multi-word-name-toolkit",
         ownerHandle: "someone",
         runtimeName: "universal",
         packageKind: "regular",
@@ -171,8 +176,8 @@ test("the generated names follow a multi-word package name", () => {
         answers,
     );
 
-    assert.match(implementation, /return "@sgx4u\/multi-word-name";/);
-    assert.match(test, /toBe\("@sgx4u\/multi-word-name"\)/);
+    assert.match(implementation, /return "@sgx4u\/multi-word-name-toolkit";/);
+    assert.match(test, /toBe\("@sgx4u\/multi-word-name-toolkit"\)/);
 });
 
 test("the size budget template is a valid config for the sample function", async () => {
@@ -195,6 +200,7 @@ test("the package template has no guide file and lists the function by its sourc
     );
     const answers = {
         packageName: "multi-word-name",
+        publishedName: "multi-word-name-toolkit",
         packageDirectory: "packages/multi-word-name",
         ownerHandle: "someone",
         runtimeName: "universal",
@@ -209,7 +215,7 @@ test("the package template has no guide file and lists the function by its sourc
 
     assert.match(
         readme,
-        /^- \[`packageIdentifier`\]\(https:\/\/github\.com\/sgx4u\/toolkit\/blob\/release\/multi-word-name\/v1\/packages\/multi-word-name\/src\/package-identifier\/package-identifier\.ts\) — Returns the public package name `@sgx4u\/multi-word-name`\.$/m,
+        /^- \[`packageIdentifier`\]\(https:\/\/github\.com\/sgx4u\/toolkit\/blob\/release\/multi-word-name-toolkit\/v1\/packages\/multi-word-name\/src\/package-identifier\/package-identifier\.ts\) — Returns the public package name `@sgx4u\/multi-word-name-toolkit`\.$/m,
     );
     assert.doesNotMatch(readme, /src\/[^)]*\.md\)|guide/);
 });

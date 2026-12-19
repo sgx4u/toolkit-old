@@ -1,7 +1,7 @@
 <div align="center">
 <h1 align="center">📘 The Contrast Manual 📘</h1>
 
-<h3 align="center">Everything a newcomer needs to understand and use `@sgx4u/contrast`, in the order to read it.</h3>
+<h3 align="center">Everything a newcomer needs to understand and use `@sgx4u/contrast-toolkit`, in the order to read it.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/START_HERE-2563eb?style=for-the-badge&labelColor=353535" alt="Start here" />
@@ -18,7 +18,7 @@
 
 <h2 id="reading-order">🎋 Reading order</h2>
 
-1. [What @sgx4u/contrast is](./01-what-it-is.md) — what it is for, and what it leaves out.
+1. [What @sgx4u/contrast-toolkit is](./01-what-it-is.md) — what it is for, and what it leaves out.
 2. [How it works](./02-how-it-works.md) — how a color is read, how contrast is measured, and what each function answers.
 
 <br />
