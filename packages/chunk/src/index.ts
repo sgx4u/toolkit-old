@@ -14,6 +14,12 @@ export type {
     TruncateMarkdownToTokensResultType,
     TruncationOmittedType,
 } from "./truncate-markdown-to-tokens/truncate-markdown-to-tokens.type.js";
+export { truncateTextToTokens } from "./truncate-text-to-tokens/truncate-text-to-tokens.js";
+export type {
+    TextTruncationOmittedType,
+    TruncateTextToTokensArgumentsType,
+    TruncateTextToTokensResultType,
+} from "./truncate-text-to-tokens/truncate-text-to-tokens.type.js";
 
 export type {
     ChunkOptionsType,

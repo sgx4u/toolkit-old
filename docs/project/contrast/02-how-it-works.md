@@ -24,6 +24,7 @@
 - [Thresholds](#thresholds)
 - [Checking a pair](#checking)
 - [Finding a passing color](#nearest)
+- [Choosing the most readable color](#most-readable)
 - [Rounding](#rounding)
 - [What you can import](#import)
 
@@ -235,6 +236,32 @@ getNearestPassingColor({
 ```
 
 The last pair has no answer because neither black nor white reaches 7 on a mid gray. The returned color is rounded to 8-bit channels, and the package tests that rounded color, so the color you get passes.
+
+<br />
+
+<h2 id="most-readable">🖍️ Choosing the most readable color</h2>
+
+`getMostReadableColor` is for text on a background that you only know at run time, such as a badge, a tag or an avatar. You give it the background, and it gives back the color with the highest contrast on it. Without `candidates` it chooses between `"#000000"` and `"#ffffff"`, so the answer is black or white text:
+
+```ts
+import { getMostReadableColor } from "@sgx4u/contrast-toolkit";
+
+getMostReadableColor({ background: "#1e3a8a" }); // "#ffffff"
+getMostReadableColor({ background: "#fde047" }); // "#000000"
+getMostReadableColor({
+    background: "white",
+    candidates: ["#94a3b8", "#475569", "#e2e8f0"],
+}); // "#475569"
+```
+
+The rules it follows:
+
+- **The result is your candidate.** It comes back as you passed it, the same string or the same color object. When two candidates have the same contrast, the first one wins.
+- **A see-through candidate** is blended over the background first, and the blended color is the one measured, as for [a see-through foreground](#see-through).
+- **A candidate string that is not a color leaves no answer.** The result is `undefined` when the background or any candidate is a string that is not a color, when the background is not fully opaque, and when the list is empty.
+- **It chooses, it does not check.** The highest contrast can still be below a threshold. Use `meetsWcagContrast` on the result when you need to know.
+
+It differs from `getNearestPassingColor`. That one changes a color until it passes. `getMostReadableColor` only chooses among the colors you give it, and may return one that still fails.
 
 <br />
 

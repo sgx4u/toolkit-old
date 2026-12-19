@@ -5,6 +5,7 @@ Every function `@sgx4u/contrast-toolkit` exports. `pnpm functions` writes this f
 | Function                                                                                 | What it does                                                                                         |
 | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | [`getContrastRatio`](./src/get-contrast-ratio/get-contrast-ratio.ts)                     | Returns the WCAG 2.2 contrast ratio of a foreground color on a background color.                     |
+| [`getMostReadableColor`](./src/get-most-readable-color/get-most-readable-color.ts)       | Returns the candidate color with the highest WCAG 2.2 contrast on a background.                      |
 | [`getNearestPassingColor`](./src/get-nearest-passing-color/get-nearest-passing-color.ts) | Returns the color nearest to a foreground whose contrast on a background meets a WCAG 2.2 threshold. |
 | [`getRelativeLuminance`](./src/get-relative-luminance/get-relative-luminance.ts)         | Returns the WCAG 2.2 relative luminance of a color.                                                  |
 | [`getWcagContrastLevel`](./src/get-wcag-contrast-level/get-wcag-contrast-level.ts)       | Gives the strongest WCAG 2.2 level the contrast of two colors meets for a usage.                     |

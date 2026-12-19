@@ -13,18 +13,19 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-Text is hard to read when it is too close in brightness to the color behind it. WCAG 2.2 gives a number for this, the contrast ratio, and a minimum for each use. `@sgx4u/contrast-toolkit` is a set of 6 functions that read a color, measure that number for a foreground on a background, check it against the minimum, and find a color that passes when your pair does not. It reads the color strings a project already has in its stylesheets, including the `oklch()` colors that Tailwind CSS v4 writes. It never changes what you give it, it never throws, and it has no dependencies.
+Text is hard to read when it is too close in brightness to the color behind it. WCAG 2.2 gives a number for this, the contrast ratio, and a minimum for each use. `@sgx4u/contrast-toolkit` is a set of 7 functions that read a color, measure that number for a foreground on a background, check it against the minimum, find a color that passes when your pair does not, and choose the most readable of several colors for a background. It reads the color strings a project already has in its stylesheets, including the `oklch()` colors that Tailwind CSS v4 writes. It never changes what you give it, it never throws, and it has no dependencies.
 
 <br />
 
-<h2 id="functions">🧩 The six functions</h2>
+<h2 id="functions">🧩 The seven functions</h2>
 
 - `parseColor` — reads a CSS color string into red, green and blue from 0 to 255, and an alpha.
 - `getRelativeLuminance` — tells how bright a color is, from 0 (black) to 1 (white).
 - `getContrastRatio` — gives the contrast ratio of a foreground on a background, from 1 to 21.
-- `meetsWcagContrast` — says `true` or `false` for one level and usage.
+- `meetsWcagContrast` — says `true` or `false` for one level and usage, or `undefined` when the pair has no ratio.
 - `getWcagContrastLevel` — names the strongest level a pair reaches: `"AAA"`, `"AA"` or `"fail"`.
 - `getNearestPassingColor` — gives the color closest to your foreground that passes.
+- `getMostReadableColor` — gives the color with the most contrast on a background, from the colors you offer. Without a list it chooses black or white.
 
 Each function has its own line in the [Functions section of the package README](../../../packages/contrast/README.md#functions).
 
@@ -37,6 +38,7 @@ Is red text readable on white?
 ```ts
 import {
     getContrastRatio,
+    getMostReadableColor,
     getNearestPassingColor,
     meetsWcagContrast,
 } from "@sgx4u/contrast-toolkit";
@@ -56,9 +58,12 @@ meetsWcagContrast({
 
 getNearestPassingColor({ foreground: "red", background: "white" });
 // "#ee0000"
+
+getMostReadableColor({ background: "#1e3a8a" });
+// "#ffffff"
 ```
 
-The ratio is a little under 4.5, so normal text fails. Large text only needs 3, so it passes. And `#ee0000` is the red closest to yours that passes for normal text.
+The ratio is a little under 4.5, so normal text fails. Large text only needs 3, so it passes. And `#ee0000` is the red closest to yours that passes for normal text. On a dark blue background, white is the more readable text color.
 
 A color can also be a Tailwind CSS v4 color, or an object of channels:
 

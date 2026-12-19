@@ -36,8 +36,8 @@ Read these first if you will change or release anything; they cover what no sing
 
 - [`@sgx4u/array-toolkit`](./array/README.md) — Immutable array helpers for everyday data work.
 - [`@sgx4u/boolean-toolkit`](./boolean/README.md) — Reads a boolean from text, writes one as a word, and answers questions about lists of booleans and predicates.
-- [`@sgx4u/chunk-toolkit`](./chunk/README.md) — Splits text and Markdown into chunks that fit a token limit, and cuts a Markdown document down to one.
-- [`@sgx4u/contrast-toolkit`](./contrast/README.md) — Reads CSS colors, measures the WCAG 2.2 contrast of two colors, checks it against the AA and AAA thresholds, and finds the nearest color that passes.
+- [`@sgx4u/chunk-toolkit`](./chunk/README.md) — Splits text and Markdown into chunks that fit a token limit, and cuts a text or a Markdown document down to one.
+- [`@sgx4u/contrast-toolkit`](./contrast/README.md) — Reads CSS colors, measures the WCAG 2.2 contrast of two colors, checks it against the AA and AAA thresholds, finds the nearest color that passes, and chooses the most readable of several colors.
 
 <br />
 

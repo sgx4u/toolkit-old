@@ -258,6 +258,12 @@ describe("parseColor", () => {
             expect(parseColor("rgba(255 0 0 / 50%)")).toEqual(
                 color(255, 0, 0, 0.5),
             );
+            expect(parseColor("rgb(255, 0, 0, 50%)")).toEqual(
+                color(255, 0, 0, 0.5),
+            );
+            expect(parseColor("hsla(0, 100%, 50%, 50%)")).toEqual(
+                color(255, 0, 0, 0.5),
+            );
             expect(parseColor("RGB(255 0 0)")).toEqual(color(255, 0, 0));
             expect(parseColor("rgb(255 0 0 / 50%)")).toEqual(
                 color(255, 0, 0, 0.5),

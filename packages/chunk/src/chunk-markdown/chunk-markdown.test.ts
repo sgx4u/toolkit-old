@@ -331,6 +331,26 @@ describe("chunkMarkdown", () => {
             ]);
         });
 
+        it.each([
+            ["fence", "```\nl1 a\n```", 5],
+            ["table", "| a | b |\n| - | - |\n| 1 | 2 |", 15],
+        ])(
+            "leaves a heading alone before a %s that fits whole but not beside it",
+            (_kind, block, maxTokens) => {
+                const chunks = chunkMarkdown({
+                    markdown: `# Code\n\n${block}`,
+                    maxTokens,
+                    overlapTokens: 0,
+                    countTokens: countWords,
+                });
+
+                expect(chunks.map((chunk) => chunk.text)).toEqual([
+                    "# Code",
+                    block,
+                ]);
+            },
+        );
+
         it("splits a fence that does not fit on lines, each part a complete fence", () => {
             expect(
                 chunkMarkdown({

@@ -130,6 +130,45 @@ export function findAtoms({
 }
 
 /**
+ * Finds where the longest start of a text that passes `fits` ends, cutting at
+ * the largest natural boundary: after whole paragraphs first, then after whole
+ * lines of the first paragraph that does not pass, then after its whole
+ * sentences and words. A word is cut between characters only when it is the
+ * first word and does not pass whole, so a kept start never ends inside a
+ * word that could have been left out.
+ *
+ * @returns The index the kept start ends at, as `String#slice` counts it. `0` when not even the first character passes.
+ */
+export function findFittingStart({
+    text,
+    locale,
+    fits,
+}: {
+    text: string;
+    locale: string;
+    /** Tells whether the start of the text up to `end` may be kept. */
+    fits: (end: number) => boolean;
+}): number {
+    let range: RangeType = { start: 0, end: text.length };
+    let keptEnd = 0;
+    for (const [level, splitter] of splitters.entries()) {
+        if (level === splitters.length - 1 && keptEnd > 0) break;
+        let firstTooLong: RangeType | undefined;
+        for (const piece of splitter(text, range, locale)) {
+            if (!fits(piece.end)) {
+                firstTooLong = piece;
+                break;
+            }
+            keptEnd = piece.end;
+        }
+        if (firstTooLong === undefined) break;
+        range = firstTooLong;
+    }
+
+    return keptEnd;
+}
+
+/**
  * Groups atoms into chunks, each as long as fits.
  *
  * A chunk that cannot take the next atom ends at the best boundary in its

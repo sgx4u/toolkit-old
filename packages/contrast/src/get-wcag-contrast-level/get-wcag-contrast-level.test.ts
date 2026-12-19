@@ -92,6 +92,9 @@ describe("getWcagContrastLevel", () => {
         expect(
             getWcagContrastLevel({ foreground: "nope", background: white }),
         ).toBeUndefined();
+        expect(
+            getWcagContrastLevel({ foreground: "black", background: "nope" }),
+        ).toBeUndefined();
     });
 
     it("takes colors as objects", () => {

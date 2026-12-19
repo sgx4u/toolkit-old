@@ -1,0 +1,271 @@
+import { describe, expect, it } from "vitest";
+import { estimateTokenCount } from "../estimate-token-count/estimate-token-count.js";
+import { truncateTextToTokens } from "./truncate-text-to-tokens.js";
+
+const countWords = (text: string): number =>
+    text.trim().split(/\s+/).filter(Boolean).length;
+const countCharacters = (text: string): number => text.length;
+const cut = (): string => "[cut]";
+
+describe("truncateTextToTokens", () => {
+    it("returns a text that fits unchanged", () => {
+        const text = "One two.\n\nThree four.\n";
+
+        expect(
+            truncateTextToTokens({
+                text,
+                maxTokens: 4,
+                countTokens: countWords,
+            }),
+        ).toEqual({ text, truncated: false, tokenCount: 4 });
+    });
+
+    it("drops only the whitespace at the end when the rest fits, without a marker", () => {
+        expect(
+            truncateTextToTokens({
+                text: "Hello world\n\n",
+                maxTokens: 11,
+                countTokens: countCharacters,
+            }),
+        ).toEqual({ text: "Hello world", truncated: true, tokenCount: 11 });
+    });
+
+    it("keeps the whole paragraphs that fit with the marker", () => {
+        expect(
+            truncateTextToTokens({
+                text: "A b c.\n\nD e f.\n\nG h i.",
+                maxTokens: 7,
+                countTokens: countWords,
+                marker: cut,
+            }),
+        ).toEqual({
+            text: "A b c.\n\nD e f.\n\n[cut]",
+            truncated: true,
+            tokenCount: 7,
+        });
+    });
+
+    it.each([
+        [
+            "a heading line",
+            "# Not a heading\n\nOne two three.\n\nFour five six. Seven eight.",
+            8,
+            "# Not a heading\n\nOne two three.\n\n[cut]",
+        ],
+        [
+            "a code fence",
+            "```\nalpha beta\ngamma delta\n```",
+            5,
+            "```\nalpha beta\ngamma\n\n[cut]",
+        ],
+        [
+            "a table",
+            "| a | b |\n| - | - |\n| 1 | 2 |",
+            11,
+            "| a | b |\n| - | - |\n\n[cut]",
+        ],
+    ])(
+        "cuts %s as plain text, without reading Markdown",
+        (_kind, text, maxTokens, expected) => {
+            expect(
+                truncateTextToTokens({
+                    text,
+                    maxTokens,
+                    countTokens: countWords,
+                    marker: cut,
+                }).text,
+            ).toBe(expected);
+        },
+    );
+
+    it("keeps whole lines of the paragraph that does not fit", () => {
+        expect(
+            truncateTextToTokens({
+                text: "A b.\n\nC d\ne f\ng h",
+                maxTokens: 7,
+                countTokens: countWords,
+                marker: cut,
+            }).text,
+        ).toBe("A b.\n\nC d\ne f\n\n[cut]");
+    });
+
+    it("keeps whole sentences of the line that does not fit", () => {
+        expect(
+            truncateTextToTokens({
+                text: "A b. C d. E f.",
+                maxTokens: 5,
+                countTokens: countWords,
+                marker: cut,
+            }).text,
+        ).toBe("A b. C d.\n\n[cut]");
+    });
+
+    it("keeps whole words of the sentence that does not fit", () => {
+        expect(
+            truncateTextToTokens({
+                text: "Alpha beta gamma delta epsilon.",
+                maxTokens: 4,
+                countTokens: countWords,
+                marker: cut,
+            }).text,
+        ).toBe("Alpha beta gamma\n\n[cut]");
+    });
+
+    it("does not cut inside a word that follows a kept word", () => {
+        expect(
+            truncateTextToTokens({
+                text: "Alpha beta gamma",
+                maxTokens: 15,
+                countTokens: countCharacters,
+                marker: cut,
+            }),
+        ).toEqual({ text: "Alpha\n\n[cut]", truncated: true, tokenCount: 12 });
+    });
+
+    it("cuts inside the first word when it does not fit whole", () => {
+        expect(
+            truncateTextToTokens({
+                text: "abcdefghijklmnop",
+                maxTokens: 10,
+                countTokens: countCharacters,
+                marker: cut,
+            }),
+        ).toEqual({ text: "abc\n\n[cut]", truncated: true, tokenCount: 10 });
+    });
+
+    it("returns the marker alone when no character fits beside it", () => {
+        expect(
+            truncateTextToTokens({
+                text: "abcdefghijklmnop",
+                maxTokens: 5,
+                countTokens: countCharacters,
+                marker: cut,
+            }),
+        ).toEqual({ text: "[cut]", truncated: true, tokenCount: 5 });
+    });
+
+    it("adds nothing when the marker is empty", () => {
+        expect(
+            truncateTextToTokens({
+                text: "One two three four",
+                maxTokens: 2,
+                countTokens: countWords,
+                marker: () => "",
+            }),
+        ).toEqual({ text: "One two", truncated: true, tokenCount: 2 });
+    });
+
+    it("gives the marker the tokens that were left out", () => {
+        const seen: number[] = [];
+        const result = truncateTextToTokens({
+            text: "One two three four five",
+            maxTokens: 3,
+            countTokens: countWords,
+            marker: ({ tokens }) => {
+                seen.push(tokens);
+
+                return "[cut]";
+            },
+        });
+
+        expect(result.text).toBe("One two\n\n[cut]");
+        expect(seen.at(-1)).toBe(3);
+    });
+
+    it("writes the default marker with the omitted token count", () => {
+        const text = `${"word ".repeat(200)}end`;
+        const result = truncateTextToTokens({ text, maxTokens: 50 });
+
+        expect(result.truncated).toBe(true);
+        expect(result.text).toMatch(/\n\n\[truncated: ~\d+ tokens omitted\]$/);
+        expect(result.tokenCount).toBe(estimateTokenCount(result.text));
+        expect(result.tokenCount).toBeLessThanOrEqual(50);
+    });
+
+    it("keeps the whitespace at the start of the kept part", () => {
+        expect(
+            truncateTextToTokens({
+                text: "  One two three",
+                maxTokens: 2,
+                countTokens: countWords,
+                marker: cut,
+            }).text,
+        ).toBe("  One\n\n[cut]");
+    });
+
+    it("cuts a text without spaces between words by the words of its language", () => {
+        const result = truncateTextToTokens({
+            text: "今日は天気がいいですね。明日も晴れるでしょう。",
+            maxTokens: 16,
+            countTokens: countCharacters,
+            locale: "ja",
+            marker: () => "…",
+        });
+
+        expect(result.text).toBe("今日は天気がいいですね。\n\n…");
+        expect(result.tokenCount).toBe(15);
+    });
+
+    it("stays within the limit for many sizes", () => {
+        const text =
+            "First paragraph, with two sentences. Here is the second.\n\nSecond paragraph\non two lines.\n\nThird.";
+        for (let maxTokens = 8; maxTokens <= 40; maxTokens += 1) {
+            const result = truncateTextToTokens({ text, maxTokens });
+
+            expect(result.tokenCount).toBe(estimateTokenCount(result.text));
+            expect(result.tokenCount).toBeLessThanOrEqual(maxTokens);
+            expect(result.truncated).toBe(result.text !== text);
+        }
+    });
+
+    it("does not change its arguments", () => {
+        const options = Object.freeze({
+            text: "One two three four",
+            maxTokens: 3,
+            countTokens: countWords,
+            marker: cut,
+        });
+
+        expect(truncateTextToTokens(options).text).toBe("One two\n\n[cut]");
+    });
+
+    it.each([0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY])(
+        "throws when maxTokens is %s",
+        (maxTokens) => {
+            expect(() =>
+                truncateTextToTokens({ text: "One two", maxTokens }),
+            ).toThrow(
+                new RangeError(
+                    `truncateTextToTokens: maxTokens must be a positive integer, received ${maxTokens}`,
+                ),
+            );
+        },
+    );
+
+    it("throws when the marker alone is above the limit", () => {
+        expect(() =>
+            truncateTextToTokens({
+                text: "One two three four five",
+                maxTokens: 1,
+                countTokens: countWords,
+                marker: () => "left out",
+            }),
+        ).toThrow(
+            new RangeError(
+                "truncateTextToTokens: maxTokens must be at least the token count of the marker, received 1",
+            ),
+        );
+    });
+
+    it("throws the engine's error for a locale it does not accept, when a line is cut into sentences", () => {
+        expect(() =>
+            truncateTextToTokens({
+                text: "One two. Three four.",
+                maxTokens: 3,
+                countTokens: countWords,
+                locale: "not a locale",
+                marker: cut,
+            }),
+        ).toThrow(RangeError);
+    });
+});
