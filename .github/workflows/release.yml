@@ -253,7 +253,30 @@ jobs:
                   private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
                   permission-contents: write
                   permission-pull-requests: write
+                  permission-workflows: write
 
+            # develop and production are promoted and synced with fast-forward pushes, so
+            # both hold the same commits. When develop took no commit of its own since the
+            # promotion, the published commit descends from it and develop moves to it.
+            # The protect-develop ruleset lets the release GitHub App make that push.
+            # The token asks for the Workflows permission because GitHub refuses a push
+            # that changes a workflow file from an app without it.
+            - name: Move develop to the published commit when it has no commit of its own
+              id: fast-forward
+              env:
+                  GH_TOKEN: ${{ steps.app-token.outputs.token }}
+              run: |
+                  git fetch origin develop:refs/remotes/origin/develop
+                  if git merge-base --is-ancestor origin/develop "${GITHUB_SHA}"; then
+                    git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "${GITHUB_SHA}:refs/heads/develop"
+                    echo "develop is at ${GITHUB_SHA}."
+                    echo "moved=true" >> "${GITHUB_OUTPUT}"
+                  else
+                    echo "develop has commits production does not hold, so it cannot be fast-forwarded."
+                    echo "moved=false" >> "${GITHUB_OUTPUT}"
+                  fi
+
+            # The fallback when develop moved on since the promotion.
             # Do not open this pull request with production as the head.
             # develop only squash-merges, so that merge would not record production's
             # commits as ancestors. The next publish would open the same pairing again,
@@ -263,6 +286,7 @@ jobs:
             # version and changelog entry of each released library, so develop and production
             # hold the same files.
             - name: Open a pull request that brings the release back to develop
+              if: steps.fast-forward.outputs.moved != 'true'
               env:
                   GH_TOKEN: ${{ steps.app-token.outputs.token }}
               run: |
