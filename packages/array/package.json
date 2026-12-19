@@ -4,14 +4,10 @@
     "description": "Immutable array helpers for grouping, sorting, sets, diffing, sampling and async work, with types that say what a call takes and returns.",
     "keywords": [
         "array",
-        "immutable",
-        "utility",
-        "group",
-        "sort",
-        "diff",
-        "sample",
-        "async",
-        "typescript"
+        "array-toolkit",
+        "helpers",
+        "typescript",
+        "utility"
     ],
     "license": "MIT",
     "author": "Subhajit Ghosh",
