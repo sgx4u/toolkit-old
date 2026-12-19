@@ -33,14 +33,14 @@
 - **`beta`** — experiments; it may run ahead of `develop`.
     - Features are squash-merged, syncs use a merge commit.
     - Publishes the `beta` dist-tag, as uncommitted snapshots.
-- **`production`** — stable releases, promoted from `develop` with a rebase merge.
+- **`production`** — stable releases, promoted from `develop` with a merge commit, so it holds the same commits as `develop`.
     - Publishes `latest`.
 - **`release/<package>/v<major>`** — the release branch of one major of one library, such as `release/array-toolkit/v1`.
     - While that major is the newest, the branch follows `production`: it holds the newest release of the major and takes no pull request.
     - Once a newer major is out, it takes patch and minor fixes for its own major. Pull requests are squash-merged.
     - Publishes `latest-v<major>`, such as `latest-v1`.
 
-- **Linear history** is required on `develop`, `production` and `release/**`, and left off `beta` so a sync merge commit can land.
+- **Linear history** is required on `develop` only. `production` takes the merge commit of a promotion, a release branch follows `production`, and `beta` takes a sync merge commit.
 - **Keeping `beta` in sync:** merge `develop` into `beta` with a merge commit after a security fix and on a regular cadence. A squash would drop `develop` from `beta`'s ancestry, and the next sync would replay the same commits. On a conflict, keep the `develop` side. The commands are in the [README](../../README.md#keeping-beta-in-sync).
 - **Graduating an experiment:** squash it into `beta` for a snapshot, then rebase the feature branch onto `develop` and open a pull request from it. Never graduate from `beta` itself, because `beta` also holds unfinished experiments.
 
@@ -88,7 +88,7 @@ Rules that keep this safe:
 These settings live in GitHub, not in git, and the workflows depend on them:
 
 - **Repository name** `sgx4u/toolkit`: every release job checks it, and the npm trusted publishers name it.
-- **Rulesets** on `develop`, `production`, `beta` and `release/**`, requiring `ci / lint-and-typecheck`, `ci / test` and `ci / build-and-check-packages`, with linear history on all but `beta`; squash merge for pull requests and rebase for the promotion. On `production` and `release/**` the checks are not required on the commit a branch is created at. On `release/**` the release GitHub App is a bypass actor, so the sync can push without a pull request. The App has the Contents, Pull requests and Workflows permissions; the last one lets the sync move a release branch to a commit that changes a workflow file.
+- **Rulesets** on `develop`, `production`, `beta` and `release/**`, requiring `ci / lint-and-typecheck`, `ci / test` and `ci / build-and-check-packages`, with linear history on `develop` only; squash merge for pull requests into `develop`, and a merge commit for the promotion into `production`. On `production` and `release/**` the checks are not required on the commit a branch is created at. On `release/**` the release GitHub App is a bypass actor, so the sync can push without a pull request. The App has the Contents, Pull requests and Workflows permissions; the last one lets the sync move a release branch to a commit that changes a workflow file.
 - **Environment** `release`, the release GitHub App (variable `RELEASE_APP_ID`, secret `RELEASE_APP_PRIVATE_KEY`), and for the optional Turborepo remote cache the secrets `TURBO_TOKEN` and `TURBO_REMOTE_CACHE_SIGNATURE_KEY` and the variable `TURBO_TEAM` (CI runs without it).
 - **Code scanning** (CodeQL default setup off, the workflow on) and Dependabot.
 
