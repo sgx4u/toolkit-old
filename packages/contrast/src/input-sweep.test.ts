@@ -16,6 +16,10 @@ const pair = { foreground: "#767676", background: "white" };
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
     getContrastRatio: pair,
+    getMostReadableColor: {
+        background: "white",
+        candidates: ["#111111", "#eeeeee"],
+    },
     getNearestPassingColor: { ...pair, level: "AAA", usage: "large-text" },
     getRelativeLuminance: "#767676",
     getWcagContrastLevel: { ...pair, usage: "non-text" },
@@ -82,8 +86,8 @@ describe("input sweep", () => {
 
 /**
  * Lists the ordinary argument and its awkward forms: a color replaced by
- * every awkward color, and each other field of an arguments object left out,
- * because its type is a fixed set of words. Every value is frozen, so a
+ * every awkward color, a list of candidate colors given every awkward color,
+ * and each field that is not a color left out, because it has a default. Every value is frozen, so a
  * function that changes its input throws a `TypeError` and fails the sweep.
  */
 function listArguments(ordinary: unknown): unknown[] {
@@ -92,6 +96,14 @@ function listArguments(ordinary: unknown): unknown[] {
         variants.push(...awkwardColors);
     } else {
         for (const field of Object.keys(ordinary as object)) {
+            if (field === "candidates") {
+                for (const color of awkwardColors) {
+                    variants.push({
+                        ...(ordinary as object),
+                        candidates: ["#111111", color],
+                    });
+                }
+            }
             if (!colorFields.has(field)) {
                 variants.push({ ...(ordinary as object), [field]: undefined });
                 continue;

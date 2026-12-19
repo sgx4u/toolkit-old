@@ -62,6 +62,7 @@ type CandidateType = {
  * @see {@link getContrastRatio} Gives the contrast ratio of a pair.
  * @see {@link meetsWcagContrast} Checks a pair against a WCAG level.
  * @see {@link getWcagContrastLevel} Names the highest WCAG level a pair meets.
+ * @see {@link getMostReadableColor} Chooses among colors you give it instead of changing one.
  */
 export function getNearestPassingColor({
     foreground,

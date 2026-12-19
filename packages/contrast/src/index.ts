@@ -1,6 +1,8 @@
 /** Import one name and a bundler can drop the rest. */
 
 export { getContrastRatio } from "./get-contrast-ratio/get-contrast-ratio.js";
+export { getMostReadableColor } from "./get-most-readable-color/get-most-readable-color.js";
+export type { GetMostReadableColorArgumentsType } from "./get-most-readable-color/get-most-readable-color.type.js";
 export { getNearestPassingColor } from "./get-nearest-passing-color/get-nearest-passing-color.js";
 export type { GetNearestPassingColorArgumentsType } from "./get-nearest-passing-color/get-nearest-passing-color.type.js";
 export { getRelativeLuminance } from "./get-relative-luminance/get-relative-luminance.js";
