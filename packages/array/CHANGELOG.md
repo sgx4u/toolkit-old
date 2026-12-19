@@ -1,5 +1,11 @@
 # @sgx4u/array-toolkit
 
+## 1.0.1
+
+### Patch Changes
+
+- 1234376: The keywords in the package manifest are `array`, `array-toolkit`, `helpers`, `typescript` and `utility`, so the package is found under its own name on npm.
+
 ## 1.0.0
 
 ### Major Changes
