@@ -1,5 +1,11 @@
 # @sgx4u/contrast-toolkit
 
+## 1.0.1
+
+### Patch Changes
+
+- 3bcb525: The title of the package README uses the ⚙️ icon, the same one as the toolkit.
+
 ## 1.0.0
 
 ### Major Changes
