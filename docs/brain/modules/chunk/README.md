@@ -6,7 +6,7 @@ updated: 2026-12-20
 ---
 
 <div align="center">
-<h1 align="center">📦 Chunk 📦</h1>
+<h1 align="center">⚙️ Chunk ⚙️</h1>
 
 <h3 align="center">Splits text and Markdown into chunks that fit a token limit, and cuts a text or a Markdown document down to one.</h3>
 

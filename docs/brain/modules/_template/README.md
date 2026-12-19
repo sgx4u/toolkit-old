@@ -6,7 +6,7 @@ updated: YYYY-MM-DD
 ---
 
 <div align="center">
-<h1 align="center">📦 Module Name 📦</h1>
+<h1 align="center">⚙️ Module Name ⚙️</h1>
 
 <h3 align="center">One sentence: what this part of the product does.</h3>
 

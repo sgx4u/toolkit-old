@@ -6,7 +6,7 @@ updated: 2026-12-19
 ---
 
 <div align="center">
-<h1 align="center">📦 Boolean 📦</h1>
+<h1 align="center">⚙️ Boolean ⚙️</h1>
 
 <h3 align="center">Reads a boolean from text, writes one as a word, and answers questions about lists of booleans and predicates.</h3>
 

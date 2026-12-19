@@ -343,7 +343,7 @@ In the generated tables and the Next up list, a task's status shows as an icon i
 
 Use these symbols for these meanings everywhere in `docs/`.
 
-- **Page titles (`h1`):** 🌿 the docs home (`README.md`), 💡 the Guide, 📝 the glossary, 📘 the manual's contents, 🤖 agent rules, 🚀 repo root files, 🧠 the brain, 🧩 the product and 📦 every module and sub-module. Manual chapters and individual tasks pick an icon that fits the topic.
+- **Page titles (`h1`):** 🌿 the docs home (`README.md`), 💡 the Guide, 📝 the glossary, 📘 the manual's contents, 🤖 agent rules, 🚀 repo root files, 🧠 the brain, 🧩 the product and ⚙️ every module and sub-module. Manual chapters and individual tasks pick an icon that fits the topic.
 - **Recurring sections:** 📑 table of contents · 🗂️ index · 📏 rules · 🛡️ invariants · ⚖️ decisions · ❓ open questions · 📦 sub-modules and scope · 🎯 goal · 🧩 code or behaviour · 📁 files · ☑️ acceptance · ✅ the generated task table · 🔎 reading order · 📈 progress · 🤝 handoff · 🍁 writing voice and "using this template" notes.
 - **Status:** ⬜ todo or proposed · 🟢 ready · ✅ done or accepted · ⚜️ superseded · ⛔️ cancelled in generated tables; diagrams and hand-written lists also use 🟡 in progress and 🟠 in review or an open question.
 - **Checklists:** tick a done item as `- [✔]` (U+2714, a heavy check mark), and leave an open one as `- [ ]`. Never write `- [x]` or `- [X]`, which GitHub also renders as ticked.
