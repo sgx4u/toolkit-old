@@ -218,7 +218,7 @@ function checkPackage(directory) {
 /**
  * Rewrites the limits of each selected package.
  *
- * @param {string[]} names Folder names under `packages/`, with or without `@sgx4u/`. Every package with a size budget when empty.
+ * @param {string[]} names Folder names under `packages/`, or package names such as `@sgx4u/array-toolkit`. Every package with a size budget when empty.
  * @throws {Error} When a name has no size budget under `packages/`.
  */
 function writePackages(names) {
@@ -228,7 +228,9 @@ function writePackages(names) {
               existsSync(path.join(packagesDirectory, name, sizeConfigName)),
           )
         : [];
-    const selected = names.map((name) => name.replace(/^@sgx4u\//, ""));
+    const selected = names.map((name) =>
+        name.replace(/^@sgx4u\//, "").replace(/-toolkit$/, ""),
+    );
     const unknown = selected.filter((name) => !budgeted.includes(name));
     if (unknown.length > 0) {
         throw new Error(

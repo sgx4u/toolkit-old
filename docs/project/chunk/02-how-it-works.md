@@ -1,5 +1,5 @@
 <div align="center">
-<h1 align="center">⚙️ How @sgx4u/chunk Works ⚙️</h1>
+<h1 align="center">⚙️ How @sgx4u/chunk-toolkit Works ⚙️</h1>
 
 <h3 align="center">The rules every function follows, with an example of each.</h3>
 
@@ -43,7 +43,7 @@ A function takes what its types say and returns the plain result. TypeScript tel
 `maxTokens` must be a positive integer, and `overlapTokens` a non-negative integer below it. Anything else throws `RangeError`:
 
 ```ts
-import { chunkText } from "@sgx4u/chunk";
+import { chunkText } from "@sgx4u/chunk-toolkit";
 
 chunkText({ text: "One two.", maxTokens: 0 });
 // RangeError: chunkText: maxTokens must be a positive integer, received 0
@@ -66,7 +66,7 @@ The same error tells you when `maxTokens` is too small to hold a single characte
 Pass your model's tokenizer as `countTokens` for exact sizes. Without it the package uses `estimateTokenCount`: a quarter token for each ASCII character and one for every other character, rounded up. That is on the high side for English and for code, so a limit checked with it is safe:
 
 ```ts
-import { estimateTokenCount } from "@sgx4u/chunk";
+import { estimateTokenCount } from "@sgx4u/chunk-toolkit";
 
 estimateTokenCount("hello"); // 2
 estimateTokenCount(""); // 0
@@ -81,7 +81,7 @@ estimateTokenCount(""); // 0
 `chunkText` returns the chunks in order. A text that fits is one chunk, and an empty text gives `[]`. A chunk ends at the largest natural boundary that fits: a blank line, a line break, the end of a sentence, a word, then a single character. Sentences, words and characters are found for the `locale` you pass, `"en"` by default.
 
 ```ts
-import { chunkText } from "@sgx4u/chunk";
+import { chunkText } from "@sgx4u/chunk-toolkit";
 
 const countWords = (text: string) => text.trim().split(/\s+/).length;
 
@@ -117,7 +117,7 @@ With `overlapTokens` above 0, a chunk starts by repeating the end of the chunk b
 - Every chunk has a `headingPath`: the titles of the headings it starts under, outermost first.
 
 ```ts
-import { chunkMarkdown } from "@sgx4u/chunk";
+import { chunkMarkdown } from "@sgx4u/chunk-toolkit";
 
 chunkMarkdown({
     markdown: "# Guide\n\nOne two.\n\n## Setup\n\nThree four.",
@@ -142,7 +142,7 @@ A code fence or a table inside a list item or a quote is not treated as a block:
 `truncateMarkdownToTokens` keeps the start of a document within `maxTokens`. A document that fits comes back unchanged. Otherwise it keeps as many whole blocks as fit, then the sentences that fit of the next block when that block is text, and adds a marker that says what was left out. A code fence or a table that does not fit is left out whole.
 
 ```ts
-import { truncateMarkdownToTokens } from "@sgx4u/chunk";
+import { truncateMarkdownToTokens } from "@sgx4u/chunk-toolkit";
 
 truncateMarkdownToTokens({
     markdown: "# A\n\nOne two.\n\nThree four.",
@@ -159,7 +159,7 @@ The default marker is a comment such as `<!-- truncated: 3 blocks, ~120 tokens o
 
 <h2 id="import">📦 What you can import</h2>
 
-One entry point, `@sgx4u/chunk`. Every function is a named export, and the package has no side effects, so a bundler keeps only what you import. The package has no dependencies. Every function is listed in the [Functions section of the package README](../../../packages/chunk/README.md#functions); the JSDoc above each one documents it, and the arguments are described on the fields of its `.type.ts`.
+One entry point, `@sgx4u/chunk-toolkit`. Every function is a named export, and the package has no side effects, so a bundler keeps only what you import. The package has no dependencies. Every function is listed in the [Functions section of the package README](../../../packages/chunk/README.md#functions); the JSDoc above each one documents it, and the arguments are described on the fields of its `.type.ts`.
 
 <br />
 

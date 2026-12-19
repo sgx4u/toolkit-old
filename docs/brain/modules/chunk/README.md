@@ -46,7 +46,7 @@ Callers fit text into the token limit of a language model: they split plain text
 6. `truncateMarkdownToTokens` keeps as many whole blocks from the start as fit with the marker, then the leading sentences that fit of a text block, short of the whole block ([D-003](#d-003)), and returns a result within `maxTokens`.
 7. `estimateTokenCount` counts a quarter token for each ASCII character and one for every other character, rounded up.
 8. No function mutates an input. A size a function cannot use throws `RangeError` as `<functionName>: <argument> must be <requirement>, received <value>`.
-9. One entry point, `@sgx4u/chunk`, with tree-shakeable named exports that take their options on each call, and no dependencies.
+9. One entry point, `@sgx4u/chunk-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
 
 **Out of scope:** structure nested inside a list item or a quote ([D-002](#d-002)); partial fences and tables in a truncated document ([D-003](#d-003)); size presets and a configuration factory ([D-004](#d-004)); a bundled tokenizer.
 **Done when:** the package passes `pnpm check` and its docs match the code.
@@ -56,7 +56,7 @@ Callers fit text into the token limit of a language model: they split plain text
 <h2 id="code">🧩 Code</h2>
 
 ```text
-packages/chunk/package.json      name @sgx4u/chunk, one export ".", scripts
+packages/chunk/package.json      name @sgx4u/chunk-toolkit, one export ".", scripts
 packages/chunk/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
 packages/chunk/src/types/        ChunkType, ChunkOptionsType, CountTokensType
 packages/chunk/src/utils/atoms.util.ts            listAtoms splits a span into pieces that fit (findAtoms does the same without the error); packAtoms groups them into chunks
@@ -101,7 +101,7 @@ The repo-wide decisions that govern this package live in [verification](../verif
 
 **Context.** The array package settled four things: a function takes what its types say and returns the plain result ([array/D-001](../array/README.md#d-001)), a function belongs only when it adds something over the language ([array/D-002](../array/README.md#d-002)), there is one entry point with plain named functions and no configuration factory ([array/D-003](../array/README.md#d-003)), and a behaviour stays only when an ordinary caller relies on it ([array/D-004](../array/README.md#d-004)).
 
-**Decision.** Those four decisions govern `@sgx4u/chunk` too. A function does not check a typed argument at run time. There is no `createChunker` factory.
+**Decision.** Those four decisions govern `@sgx4u/chunk-toolkit` too. A function does not check a typed argument at run time. There is no `createChunker` factory.
 
 **Options.**
 

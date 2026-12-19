@@ -99,12 +99,12 @@ The presets are described in [`@sgx4u/tsconfig`](./config/tsconfig/README.md). t
 
 <h2 id="installation">📥 Installation</h2>
 
-Install a published library from the `@sgx4u` scope. `<name>` is that library's kebab-case name.
+Install a published library from the `@sgx4u` scope. A library is named `@sgx4u/<name>-toolkit`, where `<name>` is its folder under `packages/`.
 
 ```sh
-pnpm add @sgx4u/<name>       # pnpm
-npm install @sgx4u/<name>    # npm
-yarn add @sgx4u/<name>       # yarn
+pnpm add @sgx4u/<name>-toolkit       # pnpm
+npm install @sgx4u/<name>-toolkit    # npm
+yarn add @sgx4u/<name>-toolkit       # yarn
 ```
 
 Node 22.12 or newer. `import` loads the ESM build. `require()` loads the CommonJS build.
@@ -159,12 +159,12 @@ Pushes to `beta`, `production`, and `release/**` run [`.github/workflows/release
 Only the owner publishes. An AI agent prepares the library and stops at its pull request, then points the owner to these steps. Run them once per library, after its pull request is merged into `develop`, with npm CLI 11.5.1 or newer and `npm login` done.
 
 1. Start from a clean checkout of `develop` and install: `git switch develop`, `git pull`, then `pnpm install --frozen-lockfile`.
-2. Build the library: `pnpm exec turbo run build --filter=@sgx4u/<name>`.
-3. Publish `1.0.0`: `pnpm --filter @sgx4u/<name> publish --no-git-checks`. Use pnpm, not npm: pnpm replaces the `workspace:` and `catalog:` ranges with real versions. `--no-git-checks` is needed because pnpm only publishes from `main` or `master` by default.
-4. Make `release.yml` its trusted publisher: `npm trust github @sgx4u/<name> --repo sgx4u/toolkit --file release.yml --env release --allow-publish`. The `--env release` value must match the GitHub environment name.
-5. Confirm it: `npm trust list @sgx4u/<name>` shows the GitHub repository, `release.yml`, and the `release` environment.
-6. Tag the published commit: `git tag -a "@sgx4u/<name>@1.0.0" -m "@sgx4u/<name>@1.0.0"`, then `git push origin "@sgx4u/<name>@1.0.0"`.
-7. Create the library's release branch at the same commit: `git push origin "@sgx4u/<name>@1.0.0^{}:refs/heads/release/<name>/v1"`. The links in the package README point at it.
+2. Build the library: `pnpm exec turbo run build --filter=@sgx4u/<name>-toolkit`.
+3. Publish `1.0.0`: `pnpm --filter @sgx4u/<name>-toolkit publish --no-git-checks`. Use pnpm, not npm: pnpm replaces the `workspace:` and `catalog:` ranges with real versions. `--no-git-checks` is needed because pnpm only publishes from `main` or `master` by default.
+4. Make `release.yml` its trusted publisher: `npm trust github @sgx4u/<name>-toolkit --repo sgx4u/toolkit --file release.yml --env release --allow-publish`. The `--env release` value must match the GitHub environment name.
+5. Confirm it: `npm trust list @sgx4u/<name>-toolkit` shows the GitHub repository, `release.yml`, and the `release` environment.
+6. Tag the published commit: `git tag -a "@sgx4u/<name>-toolkit@1.0.0" -m "@sgx4u/<name>-toolkit@1.0.0"`, then `git push origin "@sgx4u/<name>-toolkit@1.0.0"`.
+7. Create the library's release branch at the same commit: `git push origin "@sgx4u/<name>-toolkit@1.0.0^{}:refs/heads/release/<name>-toolkit/v1"`. The links in the package README point at it.
 
 From then on the library is released through Changesets and `release.yml`, each publish waits for the owner's approval in the `release` environment, and the workflow moves the release branch to each new release.
 

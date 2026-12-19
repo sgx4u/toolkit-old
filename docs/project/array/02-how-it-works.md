@@ -1,5 +1,5 @@
 <div align="center">
-<h1 align="center">⚙️ How @sgx4u/array Works ⚙️</h1>
+<h1 align="center">⚙️ How @sgx4u/array-toolkit Works ⚙️</h1>
 
 <h3 align="center">The rules every function follows, with an example of each.</h3>
 
@@ -40,7 +40,7 @@ A function takes what its types say and returns the plain result. TypeScript tel
 `undefined` appears in a return type only where a valid input has no answer. The mean of an empty array is such a case, and so is `applyArrayPatch` with a patch that does not fit the array:
 
 ```ts
-import { getMean } from "@sgx4u/array";
+import { getMean } from "@sgx4u/array-toolkit";
 
 getMean([1, 2, 3, 4]); // 2.5
 getMean([]); // undefined
@@ -55,7 +55,7 @@ If your data is not checked yet, such as parsed JSON, check it before the call.
 Some values have the right type but make no sense, such as a chunk size of `0` or a fractional count. The function throws `RangeError`. For a count, size or index the message reads `<functionName>: <argument> must be <requirement>, received <value>`:
 
 ```ts
-import { chunk } from "@sgx4u/array";
+import { chunk } from "@sgx4u/array-toolkit";
 
 chunk({ array: [1, 2, 3], size: 0 });
 // RangeError: chunk: size must be a positive integer, received 0
@@ -70,7 +70,7 @@ A few such values have a documented natural result instead of an error. Each fun
 A call may create at most 1,000,000 items (or result arrays) from a count you pass. One more throws `RangeError` before anything is built, so a mistake fails fast instead of hanging. For `padArrayStart` and `padArrayEnd` the count is the items they add.
 
 ```ts
-import { createRange } from "@sgx4u/array";
+import { createRange } from "@sgx4u/array-toolkit";
 
 createRange({ end: 2_000_000 });
 // RangeError: createRange: the call would create more than 1000000 items
@@ -95,7 +95,7 @@ A result that grows only with an array you already hold, such as the groups of `
 Items are equal by SameValueZero, which is `===` for ordinary values. Pass `equals` to change that. It gets the item from the earlier input as `left`:
 
 ```ts
-import { getUniqueItems } from "@sgx4u/array";
+import { getUniqueItems } from "@sgx4u/array-toolkit";
 
 getUniqueItems({
     array: [{ id: 1 }, { id: 1 }, { id: 2 }],
@@ -107,7 +107,7 @@ getUniqueItems({
 `by` is one property key or a function, and a dotted string is one property name, not a path:
 
 ```ts
-import { getUniqueItemsBy } from "@sgx4u/array";
+import { getUniqueItemsBy } from "@sgx4u/array-toolkit";
 
 const users = [
     { name: "Cy", age: 30 },
@@ -128,7 +128,7 @@ When a set function such as `getUnion` gets both `by` and `equals`, `by` wins: t
 `sortBy` takes several keys, and a later key only breaks a tie. The sort is stable. Every sort, merge and sorted search takes the same options (`direction`, `locale`, `numeric`, `sensitivity`, `nulls`), so an array you sorted by one key can be searched with the same options:
 
 ```ts
-import { binarySearch, sortBy } from "@sgx4u/array";
+import { binarySearch, sortBy } from "@sgx4u/array-toolkit";
 
 const sorted = sortBy({
     array: ["item10", "item2", "item1"],
@@ -155,7 +155,7 @@ binarySearch({
 `createRange` and `binItems` build their numbers from whole numbers at the decimal scale of what you passed, so you get the decimals you meant:
 
 ```ts
-import { createRange } from "@sgx4u/array";
+import { createRange } from "@sgx4u/array-toolkit";
 
 createRange({ start: 0, end: 1, step: 0.1 });
 // [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
@@ -179,7 +179,7 @@ The async functions keep their output in input order and run at most `concurrenc
 - `mapAsyncSettled` never rejects because a callback failed; it reports that item as `rejected`.
 
 ```ts
-import { mapAsync } from "@sgx4u/array";
+import { mapAsync } from "@sgx4u/array-toolkit";
 
 await mapAsync({
     array: [3, 1, 2],
@@ -193,7 +193,7 @@ await mapAsync({
 
 <h2 id="import">📦 What you can import</h2>
 
-One entry point, `@sgx4u/array`. Every function is a named export, and the package has no side effects, so a bundler keeps only what you import. The package has no dependencies. Every function is listed in the [Functions section of the package README](../../../packages/array/README.md#functions); the JSDoc above each one documents it, and the arguments are described on the fields of its `.type.ts`.
+One entry point, `@sgx4u/array-toolkit`. Every function is a named export, and the package has no side effects, so a bundler keeps only what you import. The package has no dependencies. Every function is listed in the [Functions section of the package README](../../../packages/array/README.md#functions); the JSDoc above each one documents it, and the arguments are described on the fields of its `.type.ts`.
 
 <br />
 

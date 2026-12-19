@@ -1,12 +1,12 @@
 <div align="center">
-<h1 align="center">🌟 @sgx4u/chunk 🌟</h1>
+<h1 align="center">🌟 @sgx4u/chunk-toolkit 🌟</h1>
 
 <h3 align="center">Splits text and Markdown into chunks that fit a token limit, and cuts a Markdown document down to one.</h3>
 
 <p align="center">
     <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
     <a href="https://github.com/sgx4u/toolkit/blob/develop/LICENSE"><img src="https://img.shields.io/github/license/sgx4u/toolkit?style=for-the-badge&labelColor=353535&color=4f46e5" alt="License: MIT" /></a>
-    <a href="https://github.com/sgx4u/toolkit/blob/release/chunk/v1/packages/chunk/package.json"><img src="https://img.shields.io/badge/node-%3E%3D22.12-339933?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=353535" alt="Node &gt;=22.12" /></a>
+    <a href="https://github.com/sgx4u/toolkit/blob/release/chunk-toolkit/v1/packages/chunk/package.json"><img src="https://img.shields.io/badge/node-%3E%3D22.12-339933?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=353535" alt="Node &gt;=22.12" /></a>
     <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
 </p>
 
@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/chunk` is 4 functions for fitting text into the token limit of a language model: split plain text or Markdown into chunks for search and retrieval, cut a Markdown document down to a limit, and estimate a token count. You pass the tokenizer of your model, or use the built-in estimate. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
+`@sgx4u/chunk-toolkit` is 4 functions for fitting text into the token limit of a language model: split plain text or Markdown into chunks for search and retrieval, cut a Markdown document down to a limit, and estimate a token count. You pass the tokenizer of your model, or use the built-in estimate. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -28,9 +28,9 @@ Versions follow [semantic versioning](https://semver.org): a breaking change nee
 <h2 id="installation">📥 Installation</h2>
 
 ```sh
-pnpm add @sgx4u/chunk       # pnpm
-npm install @sgx4u/chunk    # npm
-yarn add @sgx4u/chunk       # yarn
+pnpm add @sgx4u/chunk-toolkit       # pnpm
+npm install @sgx4u/chunk-toolkit    # npm
+yarn add @sgx4u/chunk-toolkit       # yarn
 ```
 
 Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`require`).
@@ -45,7 +45,7 @@ import {
     chunkText,
     estimateTokenCount,
     truncateMarkdownToTokens,
-} from "@sgx4u/chunk";
+} from "@sgx4u/chunk-toolkit";
 
 estimateTokenCount("hello");
 // 2
@@ -99,26 +99,26 @@ truncateMarkdownToTokens({
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/chunk/v1/packages/chunk/FUNCTIONS.md) lists all 4 in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/chunk-toolkit/v1/packages/chunk/FUNCTIONS.md) lists all 4 in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="chunks">Chunks</h3>
 
 Split a text into pieces that each fit a token limit.
 
-- [`chunkText`](https://github.com/sgx4u/toolkit/blob/release/chunk/v1/packages/chunk/src/chunk-text/chunk-text.ts) — Splits a text into chunks of at most `maxTokens` tokens, in order.
-- [`chunkMarkdown`](https://github.com/sgx4u/toolkit/blob/release/chunk/v1/packages/chunk/src/chunk-markdown/chunk-markdown.ts) — Splits a Markdown document into chunks of at most `maxTokens` tokens, in order, cutting between blocks where it can.
+- [`chunkText`](https://github.com/sgx4u/toolkit/blob/release/chunk-toolkit/v1/packages/chunk/src/chunk-text/chunk-text.ts) — Splits a text into chunks of at most `maxTokens` tokens, in order.
+- [`chunkMarkdown`](https://github.com/sgx4u/toolkit/blob/release/chunk-toolkit/v1/packages/chunk/src/chunk-markdown/chunk-markdown.ts) — Splits a Markdown document into chunks of at most `maxTokens` tokens, in order, cutting between blocks where it can.
 
 <h3 id="truncation">Truncation</h3>
 
 Keep the start of a document within a token limit.
 
-- [`truncateMarkdownToTokens`](https://github.com/sgx4u/toolkit/blob/release/chunk/v1/packages/chunk/src/truncate-markdown-to-tokens/truncate-markdown-to-tokens.ts) — Shortens a Markdown document to a token limit by keeping its start and adding a note.
+- [`truncateMarkdownToTokens`](https://github.com/sgx4u/toolkit/blob/release/chunk-toolkit/v1/packages/chunk/src/truncate-markdown-to-tokens/truncate-markdown-to-tokens.ts) — Shortens a Markdown document to a token limit by keeping its start and adding a note.
 
 <h3 id="tokens">Tokens</h3>
 
 Count tokens without a tokenizer.
 
-- [`estimateTokenCount`](https://github.com/sgx4u/toolkit/blob/release/chunk/v1/packages/chunk/src/estimate-token-count/estimate-token-count.ts) — Estimates how many tokens a language model would count for `text`, without a tokenizer.
+- [`estimateTokenCount`](https://github.com/sgx4u/toolkit/blob/release/chunk-toolkit/v1/packages/chunk/src/estimate-token-count/estimate-token-count.ts) — Estimates how many tokens a language model would count for `text`, without a tokenizer.
 
 <br />
 

@@ -2,8 +2,10 @@
  * Release lines: which branch and npm dist-tag belong to a major version of
  * a library. `release.yml` runs it.
  *
- * Each library has one branch per major, `release/<folder>/v<major>`, where
- * `<folder>` is the library's folder under `packages/`.
+ * Each library has one branch per major, `release/<package>/v<major>`, where
+ * `<package>` is the library's npm name without the scope. A library in
+ * `packages/<folder>` is named `@sgx4u/<folder>-toolkit`, so the folder is
+ * `<package>` without the `-toolkit` ending.
  *
  * - While a major is the newest, `production` publishes it and the branch
  *   follows: after each publish, `release.yml` moves the branch of every
@@ -34,30 +36,33 @@ const releaseBranchPattern = /^release\/([a-z0-9]+(?:-[a-z0-9]+)*)\/v(\d+)$/;
  * name.
  *
  * @param {string} branch A branch name without `refs/heads/`.
- * @returns {{ folder: string, major: number } | undefined} `undefined` when `branch` is not `release/<folder>/v<major>`.
+ * @returns {{ folder: string, major: number } | undefined} `undefined` when `branch` is not `release/<package>/v<major>`.
  * @example
- * parseReleaseBranch("release/array/v1") // { folder: "array", major: 1 }
+ * parseReleaseBranch("release/array-toolkit/v1") // { folder: "array", major: 1 }
  * parseReleaseBranch("production") // undefined
  */
 export function parseReleaseBranch(branch) {
     const match = releaseBranchPattern.exec(branch);
     if (match === null) return undefined;
-    return { folder: match[1], major: Number(match[2]) };
+    return {
+        folder: match[1].replace(/-toolkit$/, ""),
+        major: Number(match[2]),
+    };
 }
 
 /**
  * Names the release branch of a package version.
  *
  * @param {{ name: string, version: string }} publishedPackage The package name, with or without its scope, and its version.
- * @returns {string} `release/<folder>/v<major>`.
- * @throws {Error} When the name is not a folder name or the version has no major.
+ * @returns {string} `release/<package>/v<major>`.
+ * @throws {Error} When the name cannot be part of a branch name or the version has no major.
  * @example
- * toReleaseBranch({ name: "@sgx4u/array", version: "1.4.2" }) // "release/array/v1"
+ * toReleaseBranch({ name: "@sgx4u/array-toolkit", version: "1.4.2" }) // "release/array-toolkit/v1"
  */
 export function toReleaseBranch({ name, version }) {
-    const folder = name.slice(name.lastIndexOf("/") + 1);
+    const packageName = name.slice(name.lastIndexOf("/") + 1);
     const major = /^(\d+)\./.exec(version)?.[1];
-    const branch = `release/${folder}/v${major}`;
+    const branch = `release/${packageName}/v${major}`;
     if (major === undefined || parseReleaseBranch(branch) === undefined) {
         throw new Error(`${name}@${version} has no release branch name.`);
     }
@@ -67,10 +72,10 @@ export function toReleaseBranch({ name, version }) {
 /**
  * Lists the release branches of the packages one publish reported.
  *
- * @param {string} publishedPackages The JSON list Changesets reports: `[{ "name": "@sgx4u/array", "version": "1.4.2" }]`.
+ * @param {string} publishedPackages The JSON list Changesets reports: `[{ "name": "@sgx4u/array-toolkit", "version": "1.4.2" }]`.
  * @returns {string[]} One branch per library and major, without repeats.
  * @example
- * listReleaseBranches('[{"name":"@sgx4u/array","version":"1.4.2"}]') // ["release/array/v1"]
+ * listReleaseBranches('[{"name":"@sgx4u/array-toolkit","version":"1.4.2"}]') // ["release/array-toolkit/v1"]
  */
 export function listReleaseBranches(publishedPackages) {
     return [...new Set(JSON.parse(publishedPackages).map(toReleaseBranch))];
@@ -87,7 +92,7 @@ export function listReleaseBranches(publishedPackages) {
  * @throws {Error} When `branch` is neither.
  * @example
  * toDistTag("production") // "latest"
- * toDistTag("release/array/v1") // "latest-v1"
+ * toDistTag("release/array-toolkit/v1") // "latest-v1"
  */
 export function toDistTag(branch) {
     if (branch === "production") return "latest";
@@ -105,8 +110,8 @@ export function toDistTag(branch) {
  * @param {{ branch: string, productionVersion: string | undefined }} state The release branch, and the library's version on `production` (`undefined` when it is not there).
  * @returns {boolean}
  * @example
- * followsProduction({ branch: "release/array/v1", productionVersion: "1.4.2" }) // true
- * followsProduction({ branch: "release/array/v1", productionVersion: "2.0.0" }) // false
+ * followsProduction({ branch: "release/array-toolkit/v1", productionVersion: "1.4.2" }) // true
+ * followsProduction({ branch: "release/array-toolkit/v1", productionVersion: "2.0.0" }) // false
  */
 export function followsProduction({ branch, productionVersion }) {
     const releaseLine = parseReleaseBranch(branch);
@@ -128,9 +133,9 @@ export function followsProduction({ branch, productionVersion }) {
  * @param {{ branch: string, productionVersion: string | undefined, changesetCount: number }} state The release branch, the library's version on `production` (`undefined` when it is not there), and how many changesets the branch holds.
  * @returns {string | undefined} The problem, or `undefined` when the branch may publish.
  * @example
- * findReleaseBranchProblem({ branch: "release/array/v1", productionVersion: "1.4.2", changesetCount: 1 })
- * // "release/array/v1 follows production while 1.x is the newest major ..."
- * findReleaseBranchProblem({ branch: "release/array/v1", productionVersion: "2.0.0", changesetCount: 1 }) // undefined
+ * findReleaseBranchProblem({ branch: "release/array-toolkit/v1", productionVersion: "1.4.2", changesetCount: 1 })
+ * // "release/array-toolkit/v1 follows production while 1.x is the newest major ..."
+ * findReleaseBranchProblem({ branch: "release/array-toolkit/v1", productionVersion: "2.0.0", changesetCount: 1 }) // undefined
  */
 export function findReleaseBranchProblem({
     branch,
@@ -139,7 +144,7 @@ export function findReleaseBranchProblem({
 }) {
     const releaseLine = parseReleaseBranch(branch);
     if (releaseLine === undefined) {
-        return `${branch} is not named release/<folder>/v<major>.`;
+        return `${branch} is not named release/<package>/v<major>.`;
     }
     if (
         changesetCount === 0 ||

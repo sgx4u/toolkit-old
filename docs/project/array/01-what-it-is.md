@@ -1,5 +1,5 @@
 <div align="center">
-<h1 align="center">🧺 What @sgx4u/array Is 🧺</h1>
+<h1 align="center">🧺 What @sgx4u/array-toolkit Is 🧺</h1>
 
 <h3 align="center">Immutable array helpers for everyday data work.</h3>
 
@@ -13,7 +13,7 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-`@sgx4u/array` is a set of 112 functions for the array jobs that `map`, `filter` and `sort` leave you to write yourself: group items, split them into pages, sort by several keys, compare two arrays as sets, diff them, take a weighted sample, or run an async callback over every item without starting a thousand at once. It never changes the array you give it, and it has no dependencies.
+`@sgx4u/array-toolkit` is a set of 112 functions for the array jobs that `map`, `filter` and `sort` leave you to write yourself: group items, split them into pages, sort by several keys, compare two arrays as sets, diff them, take a weighted sample, or run an async callback over every item without starting a thousand at once. It never changes the array you give it, and it has no dependencies.
 
 <br />
 
@@ -47,7 +47,7 @@ Each area has its own list in the [Functions section of the package README](../.
 
 <h2 id="where-it-stands">📍 Where it stands</h2>
 
-Version 1.0.0 is on npm as [`@sgx4u/array`](https://www.npmjs.com/package/@sgx4u/array). What each version changed is in the package's [changelog](../../../packages/array/CHANGELOG.md).
+Version 1.0.0 is on npm as [`@sgx4u/array-toolkit`](https://www.npmjs.com/package/@sgx4u/array-toolkit). What each version changed is in the package's [changelog](../../../packages/array/CHANGELOG.md).
 
 <br />
 

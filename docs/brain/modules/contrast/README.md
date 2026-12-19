@@ -45,7 +45,7 @@ Callers check that a foreground color is readable on a background color by the W
 5. `getNearestPassingColor` returns, as a lowercase `#rrggbb`, the color nearest to the foreground in OKLCH lightness that meets the threshold on the background. The hue is kept, the chroma is lowered only as far as sRGB needs, and the returned color itself passes.
 6. A color is a CSS string or an object `{ red, green, blue, alpha? }`. A string that is not a color, and a background that is not fully opaque, have no answer: every function returns `undefined` for them ([D-002](#d-002)).
 7. No function mutates an input, and no function throws.
-8. One entry point, `@sgx4u/contrast`, with tree-shakeable named exports that take their options on each call, and no dependencies.
+8. One entry point, `@sgx4u/contrast-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
 
 **Out of scope:** APCA and any contrast method outside WCAG 2.2; `hwb()`, `lab()`, `lch()`, `color()`, `currentcolor`, system colors and the keyword `none` ([D-003](#d-003)); gamut mapping of a color outside sRGB; reading a font size to decide what large text is; a background that is partly see-through.
 **Done when:** the package passes `pnpm check` and its docs match the code.
@@ -55,7 +55,7 @@ Callers check that a foreground color is readable on a background color by the W
 <h2 id="code">🧩 Code</h2>
 
 ```text
-packages/contrast/package.json      name @sgx4u/contrast, one export ".", scripts
+packages/contrast/package.json      name @sgx4u/contrast-toolkit, one export ".", scripts
 packages/contrast/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
 packages/contrast/src/parse-color/named-colors.ts   the 148 color names as 0xRRGGBB numbers
 packages/contrast/src/types/        RgbColorType, ColorInputType, ColorPairType and the three WCAG word types
@@ -102,7 +102,7 @@ The repo-wide decisions that govern this package live in [verification](../verif
 
 **Context.** The array package settled four things: a function takes what its types say and returns the plain result ([array/D-001](../array/README.md#d-001)), a function belongs only when it adds something over the language ([array/D-002](../array/README.md#d-002)), there is one entry point with plain named functions and no configuration factory ([array/D-003](../array/README.md#d-003)), and a behaviour stays only when an ordinary caller relies on it ([array/D-004](../array/README.md#d-004)).
 
-**Decision.** Those four decisions govern `@sgx4u/contrast` too. A function does not check a typed argument at run time.
+**Decision.** Those four decisions govern `@sgx4u/contrast-toolkit` too. A function does not check a typed argument at run time.
 
 **Options.**
 

@@ -1,5 +1,5 @@
 <div align="center">
-<h1 align="center">⚙️ How @sgx4u/contrast Works ⚙️</h1>
+<h1 align="center">⚙️ How @sgx4u/contrast-toolkit Works ⚙️</h1>
 
 <h3 align="center">How a color is read, how contrast is measured, and what each function answers, with an example of each.</h3>
 
@@ -48,7 +48,7 @@ No function changes a string or an object you pass in. No function throws either
 The result is the red, green and blue channels from 0 to 255 and an alpha from 0 to 1:
 
 ```ts
-import { parseColor } from "@sgx4u/contrast";
+import { parseColor } from "@sgx4u/contrast-toolkit";
 
 parseColor("rgb(0 0 255 / 50%)");
 // { red: 0, green: 0, blue: 255, alpha: 0.5 }
@@ -89,7 +89,7 @@ parseColor("oklch(0.7 0.4 150)");
 Every function that takes a color takes a string or an object `{ red, green, blue, alpha? }`. The channels are from 0 to 255 and may be fractions. The `alpha` is from 0 to 1 and is 1 when you leave it out. An object is used as it is, with no check, so a channel outside 0 to 255 gives a number that means nothing, not an error.
 
 ```ts
-import { getRelativeLuminance } from "@sgx4u/contrast";
+import { getRelativeLuminance } from "@sgx4u/contrast-toolkit";
 
 getRelativeLuminance({ red: 255, green: 0, blue: 0 });
 // 0.2126
@@ -121,7 +121,7 @@ The contrast ratio compares the luminance of the lighter color with the luminanc
 The 0.05 stops the number from blowing up near black. Black on white gives the largest ratio, 21, and two equal colors give the smallest, 1. For two fully opaque colors it does not matter which one is the foreground: the lighter one is always on top of the fraction. A see-through color is different, because it has a ratio only as the foreground.
 
 ```ts
-import { getContrastRatio } from "@sgx4u/contrast";
+import { getContrastRatio } from "@sgx4u/contrast-toolkit";
 
 getContrastRatio({ foreground: "black", background: "white" }); // 21
 getContrastRatio({ foreground: "white", background: "black" }); // 21
@@ -180,7 +180,7 @@ The level is `"AA"` and the usage is `"normal-text"` when you leave them out.
 - `undefined` — the pair has no ratio: a string is not a color, or the background is not fully opaque.
 
 ```ts
-import { meetsWcagContrast } from "@sgx4u/contrast";
+import { meetsWcagContrast } from "@sgx4u/contrast-toolkit";
 
 meetsWcagContrast({ foreground: "#767676", background: "#fff" }); // true
 meetsWcagContrast({ foreground: "#777", background: "#fff" }); // false
@@ -197,7 +197,7 @@ Take care with `undefined`: it means "could not tell", not "fails". If you treat
 `getWcagContrastLevel` gives the strongest level the pair reaches for a usage: `"AAA"`, `"AA"` or `"fail"`, or `undefined` when there is no ratio.
 
 ```ts
-import { getWcagContrastLevel } from "@sgx4u/contrast";
+import { getWcagContrastLevel } from "@sgx4u/contrast-toolkit";
 
 getWcagContrastLevel({ foreground: "#595959", background: "#fff" }); // "AAA"
 getWcagContrastLevel({ foreground: "#767676", background: "#fff" }); // "AA"
@@ -218,7 +218,7 @@ getWcagContrastLevel({ foreground: "#959595", background: "#fff" }); // "fail"
 6. If neither end passes, the result is `undefined`.
 
 ```ts
-import { getNearestPassingColor } from "@sgx4u/contrast";
+import { getNearestPassingColor } from "@sgx4u/contrast-toolkit";
 
 getNearestPassingColor({ foreground: "red", background: "white" }); // "#ee0000"
 getNearestPassingColor({ foreground: "#202020", background: "black" }); // "#757575"
@@ -246,7 +246,7 @@ Nothing is rounded: not the channels, not the luminance, not the contrast ratio.
 
 <h2 id="import">📦 What you can import</h2>
 
-One entry point, `@sgx4u/contrast`. Every function is a named export, and the package has no side effects, so a bundler keeps only what you import. The package has no dependencies. Every function is listed in the [Functions section of the package README](../../../packages/contrast/README.md#functions); the JSDoc above each one documents it, and the arguments are described on the fields of its `.type.ts`.
+One entry point, `@sgx4u/contrast-toolkit`. Every function is a named export, and the package has no side effects, so a bundler keeps only what you import. The package has no dependencies. Every function is listed in the [Functions section of the package README](../../../packages/contrast/README.md#functions); the JSDoc above each one documents it, and the arguments are described on the fields of its `.type.ts`.
 
 <br />
 

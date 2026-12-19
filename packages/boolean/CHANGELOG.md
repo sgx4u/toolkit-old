@@ -1,4 +1,4 @@
-# @sgx4u/boolean
+# @sgx4u/boolean-toolkit
 
 ## 1.0.0
 

@@ -1,4 +1,4 @@
-# @sgx4u/contrast
+# @sgx4u/contrast-toolkit
 
 ## 1.0.0
 

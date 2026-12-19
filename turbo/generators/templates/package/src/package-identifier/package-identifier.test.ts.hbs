@@ -5,6 +5,6 @@ import { packageIdentifier, type PackageIdentifier } from "../index.js";
 describe("packageIdentifier", () => {
     it("returns the public package name", () => {
         const packageName: PackageIdentifier = packageIdentifier();
-        expect(packageName).toBe("@sgx4u/{{packageName}}");
+        expect(packageName).toBe("@sgx4u/{{publishedName}}");
     });
 });

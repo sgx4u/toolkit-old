@@ -43,7 +43,7 @@ Callers copy, group, sort, diff and sample arrays without ever mutating the inpu
 4. A call may create at most 1,000,000 items (or result arrays) from a count the caller passes; one more throws `RangeError` as `<functionName>: the call would create more than 1000000 items`, before anything is built. For `padArrayStart` and `padArrayEnd` the count is the items added. `createWindows` and `getWindowAggregates` have no limit.
 5. A function that needs nothing but an array takes the bare array; one that needs more takes one flat object; when every other field is optional it takes both. `createRange` also takes a bare number: `createRange(3)` is `createRange({ end: 3 })`.
 6. Equality is SameValueZero unless the caller passes `equals`, which gets the item from the earlier input as `left`. `by` is one property key or a function, and a dotted string is one property name.
-7. One entry point, `@sgx4u/array`, with tree-shakeable named exports that take their options on each call ([D-003](#d-003)), and no dependencies.
+7. One entry point, `@sgx4u/array-toolkit`, with tree-shakeable named exports that take their options on each call ([D-003](#d-003)), and no dependencies.
 
 **Out of scope:** Deep paths such as `"address.city"` (one property name) and a function that only wraps one built-in ([D-002](#d-002)).
 **Done when:** the package passes `pnpm check` and its docs match the code.
@@ -53,7 +53,7 @@ Callers copy, group, sort, diff and sample arrays without ever mutating the inpu
 <h2 id="code">🧩 Code</h2>
 
 ```text
-packages/array/package.json      name @sgx4u/array, one export ".", scripts
+packages/array/package.json      name @sgx4u/array-toolkit, one export ".", scripts
 packages/array/src/              one folder per function: <name>.ts, <name>.type.ts, <name>.test.ts
 packages/array/src/types/        shared types: equals, iteratee, number-source, page, patch, sort
 packages/array/src/utils/        helpers two or more functions share
@@ -137,7 +137,7 @@ The repo-wide decisions that govern this package live in [verification](../verif
 
 **Context.** A factory that binds defaults into every function needs a second entry for each function, a way to read the caller's arguments, and extra subpaths to keep its weight out of the main bundle.
 
-**Decision.** Every function is a plain named export of `@sgx4u/array` and takes its options on each call. A caller who wants a default writes a small wrapper.
+**Decision.** Every function is a plain named export of `@sgx4u/array-toolkit` and takes its options on each call. A caller who wants a default writes a small wrapper.
 
 **Options.**
 

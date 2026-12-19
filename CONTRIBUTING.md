@@ -55,7 +55,7 @@ Pull requests into `develop`, `beta`, `production`, and `release/**` run [`.gith
 | `ci / test`                     | `pnpm test`.                                                                                                                                                                                                                                                   |
 | `ci / build-and-check-packages` | Affected `check:package` (the task depends on `build`; publint, attw and the fitted size limits) and `scripts/check-pack.mjs`.                                                                                                                                 |
 
-Keep package names and imports on the public `@sgx4u` scope.
+Keep package names and imports on the public `@sgx4u` scope. A library in `packages/<name>` is named `@sgx4u/<name>-toolkit`; a preset in `config/<name>` is named `@sgx4u/<name>`.
 
 `scripts/check-package-rules.mjs` checks four things in every library under `packages/`: the function folder layout (a source file, a test file, and `<name>.type.ts` when the source file itself declares a public type; a type file that is imported and missing fails the type check), that entry files only re-export, that every exported function has a JSDoc block with a summary and an example, where any `@see` link names a real export and no guide file sits beside the function, and that every exported function has a row in the package's `FUNCTIONS.md`. It does not read the presets under `config/` (the two that export a function, `tsdown-config` and `vitest-config`, keep a `FUNCTIONS.md` written by hand), and it does not check the JSDoc of internal functions; a reviewer reads those. See [Function documentation](#function-documentation).
 
@@ -78,7 +78,7 @@ The generator asks for the name, the kind, the runtime, and the owner. A config 
 | Kind      | Folder            | Runtime                                                             |
 | --------- | ----------------- | ------------------------------------------------------------------- |
 | `config`  | `config/<name>`   | `node`. Private workspace tooling. Not published, and no changeset. |
-| `regular` | `packages/<name>` | `universal` or `node`. Published.                                   |
+| `regular` | `packages/<name>` | `universal` or `node`. Published as `@sgx4u/<name>-toolkit`.        |
 
 The `@sgx4u/source` export condition is resolved only in this workspace; a published install uses `dist`.
 
