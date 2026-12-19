@@ -1,5 +1,5 @@
 <div align="center">
-<h1 align="center">🌟 @sgx4u/contrast-toolkit 🌟</h1>
+<h1 align="center">⚙️ @sgx4u/contrast-toolkit ⚙️</h1>
 
 <h3 align="center">Reads CSS colors, measures the WCAG 2.2 contrast of two colors, checks it against the AA and AAA thresholds, finds the nearest color that passes, and chooses the most readable of several colors.</h3>
 

@@ -1,5 +1,5 @@
 <div align="center">
-<h1 align="center">🧺 @sgx4u/array-toolkit 🧺</h1>
+<h1 align="center">⚙️ @sgx4u/array-toolkit ⚙️</h1>
 
 <h3 align="center">Immutable array helpers for grouping, sorting, sets, diffing, sampling and async work, with types that say what a call takes and returns.</h3>
 

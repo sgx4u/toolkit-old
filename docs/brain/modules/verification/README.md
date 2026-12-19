@@ -6,7 +6,7 @@ updated: 2026-12-19
 ---
 
 <div align="center">
-<h1 align="center">📦 Verification 📦</h1>
+<h1 align="center">⚙️ Verification ⚙️</h1>
 
 <h3 align="center">What "verified" means for a package, and the scripts that check it.</h3>
 

@@ -1,5 +1,5 @@
 <div align="center">
-<h1 align="center">🌟 @sgx4u/chunk-toolkit 🌟</h1>
+<h1 align="center">⚙️ @sgx4u/chunk-toolkit ⚙️</h1>
 
 <h3 align="center">Splits text and Markdown into chunks that fit a token limit, and cuts a text or a Markdown document down to one.</h3>
 
