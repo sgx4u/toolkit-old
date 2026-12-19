@@ -42,6 +42,10 @@ const ordinaryArguments: Record<string, unknown> = {
     },
     estimateTokenCount: "One two three.",
     truncateMarkdownToTokens: { markdown, maxTokens: 30 },
+    truncateTextToTokens: {
+        text: "One two three. Four five six.\n\nSeven eight nine ten.",
+        maxTokens: 12,
+    },
 };
 
 /**
@@ -56,8 +60,8 @@ const awkwardStrings = ["", " \n\n ", "a"];
 /** Fields the sweep also leaves out, because every function that takes them has a default. */
 const optionalFields = ["overlapTokens"];
 
-/** Fields a function also takes alone, as its whole argument. */
-const bareTextFields = ["text"];
+/** The functions that also take their `text` alone, as the whole argument. */
+const bareTextFunctions = ["chunkText"];
 
 const functionNames = Object.entries(chunkPackage)
     .filter(([, value]) => typeof value === "function")
@@ -79,7 +83,10 @@ describe("input sweep", () => {
                 >
             )[name]!;
 
-            for (const argument of listArguments(ordinaryArguments[name])) {
+            for (const argument of listArguments(
+                ordinaryArguments[name],
+                bareTextFunctions.includes(name),
+            )) {
                 let thrown: unknown;
                 try {
                     call(argument);
@@ -107,14 +114,11 @@ describe("input sweep", () => {
  * value is frozen, so a function that changes its input throws a `TypeError`
  * and fails the sweep.
  */
-function listArguments(ordinary: unknown): unknown[] {
+function listArguments(ordinary: unknown, takesBareText: boolean): unknown[] {
     const variants: unknown[] = [ordinary, ...listAwkwardValues(ordinary)];
     if (typeof ordinary === "object" && ordinary !== null) {
-        // The functions that take a bare text are called with it too.
-        const bareText = Object.entries(ordinary).find(([field]) =>
-            bareTextFields.includes(field),
-        );
-        if (bareText !== undefined) variants.push(bareText[1]);
+        // A function that takes a bare text is called with it too.
+        if (takesBareText && "text" in ordinary) variants.push(ordinary.text);
         for (const [field, value] of Object.entries(ordinary)) {
             for (const awkward of listAwkwardValues(value)) {
                 variants.push({ ...ordinary, [field]: awkward });

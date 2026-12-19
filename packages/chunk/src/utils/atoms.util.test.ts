@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
-    type AtomType,
-    type FitsType,
+    findFittingStart,
     keepTogetherRank,
     listAtoms,
     packAtoms,
     paragraphRank,
     sentenceRank,
+    type AtomType,
+    type FitsType,
 } from "./atoms.util.js";
 
 function countWords(text: string): number {
@@ -464,5 +465,34 @@ describe("packAtoms", () => {
             { start: 0, end: 2 },
             { start: 2, end: 4 },
         ]);
+    });
+});
+
+describe("findFittingStart", () => {
+    const text = "One two. Three four.\n\nFive six.";
+    const find = (limit: number): number =>
+        findFittingStart({
+            text,
+            locale: "en",
+            fits: (end) => end <= limit,
+        });
+
+    it("returns the length of a text that passes whole", () => {
+        expect(find(text.length)).toBe(text.length);
+    });
+
+    it("returns 0 when not even the first character passes", () => {
+        expect(find(0)).toBe(0);
+    });
+
+    it("ends after the last paragraph, line, sentence or word that passes", () => {
+        expect(text.slice(0, find(25))).toBe("One two. Three four.\n\n");
+        expect(text.slice(0, find(12))).toBe("One two. ");
+        expect(text.slice(0, find(5))).toBe("One ");
+    });
+
+    it("cuts inside the first word only", () => {
+        expect(text.slice(0, find(2))).toBe("On");
+        expect(text.slice(0, find(6))).toBe("One ");
     });
 });

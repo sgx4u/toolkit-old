@@ -22,6 +22,7 @@
 - [Overlap](#overlap)
 - [Splitting Markdown](#markdown)
 - [Cutting a document down](#truncation)
+- [Cutting a text down](#text-truncation)
 - [What you can import](#import)
 
 <br />
@@ -49,7 +50,7 @@ chunkText({ text: "One two.", maxTokens: 0 });
 // RangeError: chunkText: maxTokens must be a positive integer, received 0
 ```
 
-The same error tells you when `maxTokens` is too small to hold a single character, or the marker of a truncated document. A `locale` the engine does not accept throws the engine's own `RangeError` when a text has to be cut into sentences, words or characters; a text that fits whole is not cut.
+The same error tells you when `maxTokens` is too small to hold a single character, or the marker of a truncated text or document. A `locale` the engine does not accept throws the engine's own `RangeError` when a text has to be cut into sentences, words or characters; a text that fits whole is not cut.
 
 <br />
 
@@ -57,7 +58,7 @@ The same error tells you when `maxTokens` is too small to hold a single characte
 
 - `estimateTokenCount` takes the bare text.
 - `chunkText` and `chunkMarkdown` take the bare text, or one flat object when you set an option: `chunkText(text)` and `chunkText({ text, maxTokens: 400 })`.
-- `truncateMarkdownToTokens` takes one flat object, because `maxTokens` is required.
+- `truncateMarkdownToTokens` and `truncateTextToTokens` take one flat object, because `maxTokens` is required.
 
 <br />
 
@@ -139,7 +140,7 @@ A code fence or a table inside a list item or a quote is not treated as a block:
 
 <h2 id="truncation">🪚 Cutting a document down</h2>
 
-`truncateMarkdownToTokens` keeps the start of a document within `maxTokens`. A document that fits comes back unchanged. Otherwise it keeps as many whole blocks as fit, then the sentences that fit of the next block when that block is text, and adds a marker that says what was left out. A code fence or a table that does not fit is left out whole.
+`truncateMarkdownToTokens` keeps the start of a document within `maxTokens`. A document that fits comes back unchanged. A document that fits once the whitespace at its end is removed comes back without it, and without a marker, because no block was left out. Otherwise it keeps as many whole blocks as fit, then the sentences that fit of the next block when that block is text, and adds a marker that says what was left out. A code fence or a table that does not fit is left out whole.
 
 ```ts
 import { truncateMarkdownToTokens } from "@sgx4u/chunk-toolkit";
@@ -154,6 +155,28 @@ truncateMarkdownToTokens({
 ```
 
 The default marker is a comment such as `<!-- truncated: 3 blocks, ~120 tokens omitted -->`. Pass `marker` to write your own from the two numbers, or return `""` to add nothing. The marker's tokens count towards `maxTokens`.
+
+<br />
+
+<h2 id="text-truncation">✂️ Cutting a text down</h2>
+
+`truncateTextToTokens` keeps the start of a plain text within `maxTokens`. Use it for a log, a transcript or a message, where a line that starts with `#` or `|` must not be read as Markdown. Use `truncateMarkdownToTokens` for a Markdown document, where a code fence or a table should stay whole.
+
+A text that fits comes back unchanged. A text that fits once the whitespace at its end is removed comes back without it, and without a marker, because nothing was left out. Otherwise it keeps the start of the text that fits together with the marker, cut at the largest natural boundary: whole paragraphs, then whole lines of the paragraph that does not fit, then whole sentences, then whole words. A word is cut between characters only when it is the first word of the text and does not fit whole.
+
+```ts
+import { truncateTextToTokens } from "@sgx4u/chunk-toolkit";
+
+truncateTextToTokens({
+    text: "# Not a heading\n\nOne two three.\n\nFour five six. Seven eight.",
+    maxTokens: 8,
+    countTokens: countWords,
+    marker: () => "[cut]",
+});
+// { text: "# Not a heading\n\nOne two three.\n\n[cut]", truncated: true, tokenCount: 8 }
+```
+
+The result is the kept part, a blank line, then the marker. When nothing fits, it is the marker alone. The default marker is plain text, such as `[truncated: ~120 tokens omitted]`. Pass `marker` to write your own from the number of tokens left out, or return `""` to add nothing. The marker's tokens count towards `maxTokens`, and a `maxTokens` below the marker's own size throws `RangeError`.
 
 <br />
 

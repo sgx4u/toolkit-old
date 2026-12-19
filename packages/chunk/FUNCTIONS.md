@@ -8,3 +8,4 @@ Every function `@sgx4u/chunk-toolkit` exports. `pnpm functions` writes this file
 | [`chunkText`](./src/chunk-text/chunk-text.ts)                                                  | Splits a text into chunks of at most `maxTokens` tokens, in order.                                                   |
 | [`estimateTokenCount`](./src/estimate-token-count/estimate-token-count.ts)                     | Estimates how many tokens a language model would count for `text`, without a tokenizer.                              |
 | [`truncateMarkdownToTokens`](./src/truncate-markdown-to-tokens/truncate-markdown-to-tokens.ts) | Shortens a Markdown document to a token limit by keeping its start and adding a note.                                |
+| [`truncateTextToTokens`](./src/truncate-text-to-tokens/truncate-text-to-tokens.ts)             | Shortens a text to a token limit by keeping its start and adding a note.                                             |

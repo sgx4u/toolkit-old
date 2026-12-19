@@ -1,7 +1,7 @@
 <div align="center">
 <h1 align="center">🌟 @sgx4u/chunk-toolkit 🌟</h1>
 
-<h3 align="center">Splits text and Markdown into chunks that fit a token limit, and cuts a Markdown document down to one.</h3>
+<h3 align="center">Splits text and Markdown into chunks that fit a token limit, and cuts a text or a Markdown document down to one.</h3>
 
 <p align="center">
     <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/chunk-toolkit` is 4 functions for fitting text into the token limit of a language model: split plain text or Markdown into chunks for search and retrieval, cut a Markdown document down to a limit, and estimate a token count. You pass the tokenizer of your model, or use the built-in estimate. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
+`@sgx4u/chunk-toolkit` is 5 functions for fitting text into the token limit of a language model: split plain text or Markdown into chunks for search and retrieval, cut a plain text or a Markdown document down to a limit, and estimate a token count. You pass the tokenizer of your model, or use the built-in estimate. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -45,6 +45,7 @@ import {
     chunkText,
     estimateTokenCount,
     truncateMarkdownToTokens,
+    truncateTextToTokens,
 } from "@sgx4u/chunk-toolkit";
 
 estimateTokenCount("hello");
@@ -78,6 +79,14 @@ truncateMarkdownToTokens({
     marker: () => "[cut]",
 }).markdown;
 // "# A\n\nOne two.\n\n[cut]"
+
+truncateTextToTokens({
+    text: "# Not a heading\n\nOne two three.\n\nFour five six. Seven eight.",
+    maxTokens: 8,
+    countTokens: countWords,
+    marker: () => "[cut]",
+}).text;
+// "# Not a heading\n\nOne two three.\n\n[cut]"
 ```
 
 <br />
@@ -86,8 +95,8 @@ truncateMarkdownToTokens({
 
 - **Nothing is mutated.** No function changes an input.
 - **The types are the contract.** A function takes what its types say and returns the plain result. It does not check a typed argument at run time.
-- **A size it cannot use throws.** `maxTokens` must be a positive integer and `overlapTokens` a non-negative integer below it. Anything else throws `RangeError` with the message `<functionName>: <argument> must be <requirement>, received <value>`, for example `chunkText: maxTokens must be a positive integer, received 0`. So does a `maxTokens` too small to hold one character, or the marker of `truncateMarkdownToTokens`.
-- **Argument shape.** `estimateTokenCount` takes the bare text. `chunkText` and `chunkMarkdown` take the bare text or one flat object with options. `truncateMarkdownToTokens` takes one flat object, because `maxTokens` is required.
+- **A size it cannot use throws.** `maxTokens` must be a positive integer and `overlapTokens` a non-negative integer below it. Anything else throws `RangeError` with the message `<functionName>: <argument> must be <requirement>, received <value>`, for example `chunkText: maxTokens must be a positive integer, received 0`. So does a `maxTokens` too small to hold one character, or the marker of `truncateMarkdownToTokens` or `truncateTextToTokens`.
+- **Argument shape.** `estimateTokenCount` takes the bare text. `chunkText` and `chunkMarkdown` take the bare text or one flat object with options. `truncateMarkdownToTokens` and `truncateTextToTokens` take one flat object, because `maxTokens` is required.
 - **Tokens.** `countTokens` is any function from a text to a number; pass your model's tokenizer for exact sizes. The default is `estimateTokenCount`: a quarter token for each ASCII character and one for every other character, rounded up, which is on the high side for English and for code. A longer text must never count fewer tokens than a text it starts or ends with.
 - **Defaults.** `maxTokens` is 800 and `overlapTokens` is 15% of `maxTokens`, rounded down, so 120 at 800. `locale` is `"en"`; it is the language `Intl.Segmenter` uses to find sentences, words and characters, and a tag the engine does not accept throws the engine's own `RangeError` when a text has to be cut into sentences, words or characters.
 - **Where a chunk ends.** At the largest natural boundary that fits: a blank line, a line break, the end of a sentence, a word, then a single character. `chunkMarkdown` also prefers to start a chunk at a heading, and keeps a heading with the start of the text after it.
@@ -99,7 +108,7 @@ truncateMarkdownToTokens({
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/chunk-toolkit/v1/packages/chunk/FUNCTIONS.md) lists all 4 in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/chunk-toolkit/v1/packages/chunk/FUNCTIONS.md) lists all 5 in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="chunks">Chunks</h3>
 
@@ -110,9 +119,10 @@ Split a text into pieces that each fit a token limit.
 
 <h3 id="truncation">Truncation</h3>
 
-Keep the start of a document within a token limit.
+Keep the start of a text or a document within a token limit.
 
 - [`truncateMarkdownToTokens`](https://github.com/sgx4u/toolkit/blob/release/chunk-toolkit/v1/packages/chunk/src/truncate-markdown-to-tokens/truncate-markdown-to-tokens.ts) — Shortens a Markdown document to a token limit by keeping its start and adding a note.
+- [`truncateTextToTokens`](https://github.com/sgx4u/toolkit/blob/release/chunk-toolkit/v1/packages/chunk/src/truncate-text-to-tokens/truncate-text-to-tokens.ts) — Shortens a text to a token limit by keeping its start and adding a note.
 
 <h3 id="tokens">Tokens</h3>
 

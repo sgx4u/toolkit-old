@@ -34,6 +34,7 @@ import type { ChunkTextArgumentsType } from "./chunk-text.type.js";
  * chunkText({ text: "One two three. Four five six.", maxTokens: 4, overlapTokens: 0, countTokens: (text) => text.split(/\s+/).length })
  * // [{ text: "One two three.", start: 0, end: 14, tokenCount: 3 }, { text: "Four five six.", start: 15, end: 29, tokenCount: 3 }]
  * @see {@link chunkMarkdown} Splits Markdown at its headings and keeps code blocks whole.
+ * @see {@link truncateTextToTokens} Keeps the start of a text instead of splitting it.
  * @see {@link estimateTokenCount} Estimates the tokens of a text, which is the default `countTokens`.
  */
 export function chunkText(input: string | ChunkTextArgumentsType): ChunkType[] {

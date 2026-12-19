@@ -1,7 +1,7 @@
 {
     "name": "@sgx4u/chunk-toolkit",
     "version": "1.0.0",
-    "description": "Splits text and Markdown into chunks that fit a token limit, and cuts a Markdown document down to one.",
+    "description": "Splits text and Markdown into chunks that fit a token limit, and cuts a text or a Markdown document down to one.",
     "keywords": [
         "chunk",
         "markdown",
