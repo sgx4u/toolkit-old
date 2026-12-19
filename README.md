@@ -149,7 +149,7 @@ A pull request that changes what a caller of a released library can notice adds 
 | ---------------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
 | `develop`                    | Default branch. Stable integration. Pull requests squash-merge here.                                 | Integration only.                                  |
 | `beta`                       | Experimental line. It can move ahead of `develop`.                                                   | `beta`, snapshots `1.1.0-beta-<timestamp>`.        |
-| `production`                 | Stable releases. Promote `develop` with a merge commit.                                              | `latest`, after the Version Packages pull request. |
+| `production`                 | Stable releases. Promote `develop` with a fast-forward push.                                         | `latest`, after the Version Packages pull request. |
 | `release/<package>/v<major>` | One major of one library. Follows `production` while that major is the newest, then takes its fixes. | `latest-v<major>`, for fixes to an older major.    |
 
 Pushes to `beta`, `production`, and `release/**` run [`.github/workflows/release.yml`](./.github/workflows/release.yml). How a release publishes, and the settings it relies on, are in [Branches and releases](./docs/project/03-branches-and-releases.md). Every publish waits until the owner approves the run in the `release` GitHub environment.

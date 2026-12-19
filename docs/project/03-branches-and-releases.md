@@ -33,14 +33,14 @@
 - **`beta`** — experiments; it may run ahead of `develop`.
     - Features are squash-merged, syncs use a merge commit.
     - Publishes the `beta` dist-tag, as uncommitted snapshots.
-- **`production`** — stable releases, promoted from `develop` with a merge commit, so it holds the same commits as `develop`.
+- **`production`** — stable releases, promoted from `develop` with a fast-forward push (`git push origin origin/develop:production`), so both branches hold the same commits.
     - Publishes `latest`.
 - **`release/<package>/v<major>`** — the release branch of one major of one library, such as `release/array-toolkit/v1`.
     - While that major is the newest, the branch follows `production`: it holds the newest release of the major and takes no pull request.
     - Once a newer major is out, it takes patch and minor fixes for its own major. Pull requests are squash-merged.
     - Publishes `latest-v<major>`, such as `latest-v1`.
 
-- **Linear history** is required on `develop` only. `production` takes the merge commit of a promotion, a release branch follows `production`, and `beta` takes a sync merge commit.
+- **Linear history** is required on `develop`, `production` and `release/**`, and left off `beta` so a sync merge commit can land.
 - **Keeping `beta` in sync:** merge `develop` into `beta` with a merge commit after a security fix and on a regular cadence. A squash would drop `develop` from `beta`'s ancestry, and the next sync would replay the same commits. On a conflict, keep the `develop` side. The commands are in the [README](../../README.md#keeping-beta-in-sync).
 - **Graduating an experiment:** squash it into `beta` for a snapshot, then rebase the feature branch onto `develop` and open a pull request from it. Never graduate from `beta` itself, because `beta` also holds unfinished experiments.
 
@@ -64,8 +64,8 @@ A pull request that changes what a caller of a released library can notice adds 
 
 Pushes to `beta`, `production` and `release/**` run `.github/workflows/release.yml`. Only libraries under `packages/` publish.
 
-1. **`production`:** the release GitHub App opens a **Version Packages** pull request (`changeset version`). Merging it runs `changeset publish`, which publishes `latest` from the `release` environment with npm trusted publishing (OIDC) and provenance, and creates GitHub releases and tags.
-2. Then the workflow opens `sync/consumed-changesets-<sha>` into `develop`, which deletes the changesets `production` consumed and brings the version and the changelog entry of each released library. Squash-merge it before the next promotion, so a changeset is released once and both branches hold the same files. Its head is a new branch, not `production`, because `develop` squash-merges and never records `production` as an ancestor.
+1. **`production`:** the release GitHub App opens a **Version Packages** pull request (`changeset version`). Squash-merging it runs `changeset publish`, which publishes `latest` from the `release` environment with npm trusted publishing (OIDC) and provenance, and creates GitHub releases and tags.
+2. Then the `sync-develop` job moves `develop` to the published commit with a fast-forward push by the release GitHub App, so `develop` and `production` hold the same commits. Merge nothing into `develop` between a promotion and its publish, or `develop` cannot be fast-forwarded: the job then opens `sync/consumed-changesets-<sha>` into `develop` instead, which deletes the changesets `production` consumed and brings the version and the changelog entry of each released library. Squash-merge it before the next promotion, so a changeset is released once and both branches hold the same files. Its head is a new branch, not `production`, because `develop` squash-merges and never records `production` as an ancestor.
 3. Then the `sync-release-branches` job moves the release branch of every published library to the published commit, with a fast-forward push by the release GitHub App. A library's first version of a new major creates `release/<package>/v<major>`, and the branch of the major before it stays at that major's last release.
 4. **`release/<package>/v<major>`** of an older major works like `production`: a pull request with a changeset lands, the Version Packages pull request follows, and merging it publishes with the dist-tag `latest-v<major>`. npm allows any unused version at any time, so `1.x` and `2.x` fixes can ship after `3.0.0`. A dist-tag cannot be a version range, and `v1` is one, which is why the tag is `latest-v1`.
 5. **`beta`** publishes snapshots from its own job with `contents: read`.
@@ -88,7 +88,7 @@ Rules that keep this safe:
 These settings live in GitHub, not in git, and the workflows depend on them:
 
 - **Repository name** `sgx4u/toolkit`: every release job checks it, and the npm trusted publishers name it.
-- **Rulesets** on `develop`, `production`, `beta` and `release/**`, requiring `ci / lint-and-typecheck`, `ci / test` and `ci / build-and-check-packages`, with linear history on `develop` only; squash merge for pull requests into `develop`, and a merge commit for the promotion into `production`. On `production` and `release/**` the checks are not required on the commit a branch is created at. On `release/**` the release GitHub App is a bypass actor, so the sync can push without a pull request. The App has the Contents, Pull requests and Workflows permissions; the last one lets the sync move a release branch to a commit that changes a workflow file.
+- **Rulesets** on `develop`, `production`, `beta` and `release/**`, requiring `ci / lint-and-typecheck`, `ci / test` and `ci / build-and-check-packages`, with linear history on all but `beta`, and squash merge for pull requests. The promotion is a fast-forward push to `production` by the Owner. The admin role may push past the rules on `develop`, `production` and `release/**`, and the release GitHub App on `develop`, so it can move `develop` to a published commit. On `production` and `release/**` the checks are not required on the commit a branch is created at. On `release/**` the release GitHub App is a bypass actor, so the sync can push without a pull request. The App has the Contents, Pull requests and Workflows permissions; the last one lets the sync move a release branch to a commit that changes a workflow file.
 - **Environment** `release`, the release GitHub App (variable `RELEASE_APP_ID`, secret `RELEASE_APP_PRIVATE_KEY`), and for the optional Turborepo remote cache the secrets `TURBO_TOKEN` and `TURBO_REMOTE_CACHE_SIGNATURE_KEY` and the variable `TURBO_TEAM` (CI runs without it).
 - **Code scanning** (CodeQL default setup off, the workflow on) and Dependabot.
 

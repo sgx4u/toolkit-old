@@ -21,7 +21,7 @@ Open a pull request from a fork.
 | `beta`                       | The change is an experiment.                             |
 | `release/<package>/v<major>` | A patch or minor fix for that older major.               |
 
-Pull requests are squash-merged. Promote `develop` into `production` with a merge commit when a stable release is ready, so `production` holds the same commits as `develop`. Publishing runs from `beta`, `production`, and `release/**`. Merge settings are in [Releases](./README.md#releases).
+Pull requests are squash-merged. Promote `develop` into `production` with a fast-forward push when a stable release is ready, so both branches hold the same commits: `git push origin origin/develop:production`. Publishing runs from `beta`, `production`, and `release/**`. Merge settings are in [Releases](./README.md#releases).
 
 Graduate an experiment from its feature branch:
 
