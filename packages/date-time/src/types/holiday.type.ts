@@ -1,0 +1,80 @@
+import type { CalendarDateType, WeekdayType } from "./time.type.js";
+
+/** How a holiday is classified. */
+export type HolidayCategoryType = "public" | "bank" | "optional" | "observance";
+
+/** How a holiday moves when it falls on a weekend. */
+export type ObservancePolicyType =
+    "none" | "nearest-weekday" | "next-weekday" | "next-monday";
+
+/** A rule that places one holiday on the calendar. */
+export type HolidayDateRuleType =
+    | { kind: "fixed"; month: number; day: number }
+    | {
+          kind: "nth-weekday";
+          month: number;
+          weekday: WeekdayType;
+          occurrence: number;
+      }
+    | {
+          kind: "easter-offset";
+          days: number;
+          tradition?: "western" | "orthodox";
+      }
+    | {
+          kind: "intl-calendar";
+          /** An `Intl` calendar, such as `"hebrew"` or `"islamic-umalqura"`. */
+          calendar: string;
+          /**
+           * The month of that calendar. Hebrew months count from Tishri (1);
+           * Adar I is 6 and only leap years have it, Adar and Adar II are 7,
+           * and Nisan is 8. A Chinese or Korean leap month matches no rule.
+           */
+          month: number;
+          day: number;
+      }
+    | { kind: "year-table"; dates: Readonly<Record<number, CalendarDateType>> };
+
+/** One named holiday and the rule that places it. */
+export type HolidayRuleType = {
+    /** The holiday's name. */
+    name: string;
+    /**
+     * Classification shown to callers.
+     *
+     * @defaultValue `"public"`
+     */
+    type?: HolidayCategoryType;
+    /** The rule that places the holiday on the calendar. */
+    date: HolidayDateRuleType;
+    /**
+     * Substitute day when the holiday falls on a weekend.
+     *
+     * @defaultValue `"none"`
+     */
+    observed?: ObservancePolicyType;
+    /**
+     * First year the rule is active, inclusive.
+     *
+     * @defaultValue No lower bound.
+     */
+    activeFromYear?: number;
+    /**
+     * Last year the rule is active, inclusive.
+     *
+     * @defaultValue No upper bound.
+     */
+    activeUntilYear?: number;
+};
+
+/** A holiday as it falls in one year, including the substitute day. */
+export type HolidayType = {
+    /** The holiday's name. */
+    name: string;
+    /** How the holiday is classified. */
+    type: HolidayCategoryType;
+    /** The calendar date the rule names. */
+    date: CalendarDateType;
+    /** The date to close, after a weekend observance rule. */
+    observedDate: CalendarDateType;
+};
