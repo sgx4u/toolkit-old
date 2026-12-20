@@ -1,7 +1,7 @@
 ---
 id: brain
 type: brain-entry
-updated: 2026-12-18
+updated: 2026-12-20
 ---
 
 <div align="center">
@@ -95,7 +95,8 @@ In the order the next-task rule searches them. A module's own tasks come before 
 2. [`boolean`](./modules/boolean/README.md) — the `@sgx4u/boolean-toolkit` package. Its manual is [`../project/boolean/README.md`](../project/boolean/README.md).
 3. [`chunk`](./modules/chunk/README.md) — the `@sgx4u/chunk-toolkit` package. Its manual is [`../project/chunk/README.md`](../project/chunk/README.md).
 4. [`contrast`](./modules/contrast/README.md) — the `@sgx4u/contrast-toolkit` package. Its manual is [`../project/contrast/README.md`](../project/contrast/README.md).
-5. [`verification`](./modules/verification/README.md) — what "verified" means for a package, and the scripts that check it.
+5. [`date-time`](./modules/date-time/README.md) — the `@sgx4u/date-time-toolkit` package. Its manual is [`../project/date-time/README.md`](../project/date-time/README.md).
+6. [`verification`](./modules/verification/README.md) — what "verified" means for a package, and the scripts that check it.
 
 A new package joins this list when its module is added.
 

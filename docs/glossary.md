@@ -37,6 +37,18 @@
 
 <br />
 
+<h2 id="date-time-words">📅 Date-time words</h2>
+
+- **Business day** — a calendar day whose ISO weekday is a working day and that is not a holiday. The default working week is Monday through Friday. See [date-time](./brain/modules/date-time/README.md).
+- **Disambiguation** — how a skipped or repeated wall time becomes an instant: `"compatible"`, `"earlier"`, `"later"` or `"reject"`.
+- **Half-open interval** — a range of instants `[start, end)`: the start is included and the end is not. An interval whose start equals its end is empty.
+- **Instant** — a point on the timeline, stored as a `Date` or as a number of milliseconds.
+- **Observed date** — the substitute day when a holiday falls on a weekend or another closed day.
+- **Recurrence rule** — an RFC 5545 rule that names a start and how often an event repeats, with optional extra and excluded dates.
+- **Wall time** — the clock reading in a time zone, such as 09:00 in `Asia/Kolkata`, which may be skipped or repeated at a clock change.
+
+<br />
+
 <h2 id="verification-words">✅ Verification words</h2>
 
 - **Bar** — what [verification D-003](./brain/modules/verification/README.md#d-003) says a review must meet; a review is done when the bar is met.
