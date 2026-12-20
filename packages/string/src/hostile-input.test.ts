@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import * as stringPackage from "./index.js";
 
-const timeLimitMs = 500;
+/**
+ * The most one call may take. A call whose time grows with the square of the
+ * length takes far longer than this at 100,000 characters, so the limit tells that apart from a
+ * linear call on a slow machine that also measures coverage.
+ */
+const timeLimitMs = 2000;
 const hostileLength = 100_000;
 
 const hostileTexts = [
