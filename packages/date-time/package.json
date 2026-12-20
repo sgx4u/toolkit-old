@@ -4,6 +4,8 @@
     "description": "Dates, durations, intervals, time zones, business time, holidays, cron, recurrence rules and English date phrases, built on Date and Intl.",
     "keywords": [
         "date",
+        "date-time",
+        "date-time-toolkit",
         "time",
         "duration",
         "interval",
