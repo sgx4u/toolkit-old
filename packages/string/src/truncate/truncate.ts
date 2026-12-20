@@ -16,6 +16,7 @@ import type { TruncateArgumentsType } from "./truncate.type.js";
  * and a fraction is cut to a whole number. Nothing throws and no input is
  * mutated.
  *
+ * @decision `separator` is literal text, never a pattern.
  * @example
  * truncate({ text: "hello world", maximumLength: 8 }) // "hello w…"
  * truncate({ text: "hello world", maximumLength: 8, separator: " " }) // "hello…"

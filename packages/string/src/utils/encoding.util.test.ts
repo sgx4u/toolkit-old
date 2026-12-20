@@ -6,8 +6,6 @@ import {
     encodeBase64Bytes,
     encodeHexText,
     encodeUtf8,
-    isHexText,
-    isHexTextOfLength,
 } from "./encoding.util.js";
 
 describe("encoding", () => {
@@ -45,9 +43,5 @@ describe("encoding", () => {
                 urlSafe: false,
             }),
         ).toBe("YWI=");
-        expect(isHexText("deadBEEF")).toBe(true);
-        expect(isHexText("")).toBe(false);
-        expect(isHexTextOfLength("aa", 2)).toBe(true);
-        expect(isHexTextOfLength("aa", 3)).toBe(false);
     });
 });

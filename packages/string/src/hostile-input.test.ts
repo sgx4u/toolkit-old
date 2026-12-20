@@ -14,12 +14,9 @@ const hostileTexts = [
     `${"a.".repeat(12_500)}${" ".repeat(12_500)}${"<".repeat(12_500)}${"@".repeat(12_500)}${"(".repeat(12_500)}${")".repeat(12_500)}`,
 ];
 
-const skip = new Set(["listPostalCodeCountries", "listVatCountries"]);
-
 const functionNames = Object.entries(stringPackage)
     .filter(([, value]) => typeof value === "function")
     .map(([name]) => name)
-    .filter((name) => !skip.has(name))
     .sort();
 
 describe("hostile input", () => {
@@ -55,8 +52,6 @@ function argumentFor(name: string, text: string): unknown {
     if (name === "formatCount") return { text, count: 2 };
     if (name === "formatSprintf") return { template: text, values: ["x"] };
     if (name === "interpolate") return { template: text, values: {} };
-    if (name === "isHash") return { text, algorithm: "md5" };
-    if (name === "isPostalCode") return { text, country: "US" };
     if (name === "wrapText") return { text, maximumWidth: 8 };
     if (name === "truncate") return { text, maximumLength: 8 };
     if (name === "truncateToBytes") return { text, maximumBytes: 8 };

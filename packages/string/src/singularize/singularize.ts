@@ -6,6 +6,7 @@ import { singularForm } from "../utils/inflection.util.js";
  * Uncountable words stay the same. The caller's casing is kept. An empty
  * text returns `""`. Nothing throws and the input is not mutated.
  *
+ * @decision The rules are English only, so there is no `locale` option.
  * @example
  * singularize("cities") // "city"
  * singularize("people") // "person"

@@ -9,6 +9,7 @@ import type { GetOrdinalArgumentsType } from "./get-ordinal.type.js";
  * `11`, `12` and `13` use `th`. A non-finite count gives `undefined`.
  * Nothing throws and no input is mutated.
  *
+ * @decision The rules are English only, so there is no `locale` option.
  * @example
  * getOrdinal(1) // "1st"
  * getOrdinal(2) // "2nd"

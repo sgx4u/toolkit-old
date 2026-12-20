@@ -10,6 +10,7 @@ import type { TrimStartArgumentsType } from "./trim-start.type.js";
  * `characters` is trimmed. The end is left as it is. Nothing throws and no
  * input is mutated.
  *
+ * @decision `characters` is matched one grapheme at a time, so `"\n"` does not trim a `\r\n` line end.
  * @example
  * trimStart("  hello  ") // "hello  "
  * trimStart({ text: "xxhello", characters: "x" }) // "hello"

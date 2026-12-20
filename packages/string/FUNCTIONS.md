@@ -77,63 +77,19 @@ Every function `@sgx4u/string-toolkit` exports. `pnpm functions` writes this fil
 | [`indexOfMatch`](./src/index-of-match/index-of-match.ts)                                                      | Returns the unit index of the first `search`, or `-1` when it is missing.      |
 | [`insertString`](./src/insert-string/insert-string.ts)                                                        | Inserts `insertion` at `index` in the chosen unit.                             |
 | [`interpolate`](./src/interpolate/interpolate.ts)                                                             | Replaces `{name}` or `{{name}}` placeholders with string values.               |
-| [`isAlpha`](./src/is-alpha/is-alpha.ts)                                                                       | Reports whether every grapheme in the text is a letter.                        |
-| [`isAlphanumeric`](./src/is-alphanumeric/is-alphanumeric.ts)                                                  | Reports whether every grapheme in the text is a letter or a decimal digit.     |
-| [`isAscii`](./src/is-ascii/is-ascii.ts)                                                                       | Reports whether every code unit of the text is in the range 0 through 127.     |
-| [`isBase32`](./src/is-base32/is-base32.ts)                                                                    | Reports whether the text is RFC 4648 Base32.                                   |
-| [`isBase64`](./src/is-base64/is-base64.ts)                                                                    | Reports whether the text is Base64.                                            |
-| [`isBic`](./src/is-bic/is-bic.ts)                                                                             | Reports whether text is a BIC, also called a SWIFT code.                       |
 | [`isBlank`](./src/is-blank/is-blank.ts)                                                                       | Reports whether text is empty or contains only Unicode whitespace.             |
 | [`isCamelCase`](./src/is-camel-case/is-camel-case.ts)                                                         | Reports whether the text is already camel case.                                |
 | [`isCapitalized`](./src/is-capitalized/is-capitalized.ts)                                                     | Reports whether the first grapheme of the text is an upper-case letter.        |
 | [`isConstantCase`](./src/is-constant-case/is-constant-case.ts)                                                | Reports whether the text is already constant case.                             |
-| [`isCreditCard`](./src/is-credit-card/is-credit-card.ts)                                                      | Reports whether text is a payment-card number.                                 |
-| [`isCuid`](./src/is-cuid/is-cuid.ts)                                                                          | Reports whether the text is a CUID.                                            |
-| [`isCuid2`](./src/is-cuid2/is-cuid2.ts)                                                                       | Reports whether the text is a CUID2.                                           |
-| [`isDataUri`](./src/is-data-uri/is-data-uri.ts)                                                               | Reports whether the text is a `data:` URL.                                     |
-| [`isE164`](./src/is-e164/is-e164.ts)                                                                          | Reports whether text has an E.164 telephone-number shape.                      |
-| [`isEan`](./src/is-ean/is-ean.ts)                                                                             | Reports whether text is an EAN-8 or EAN-13 code.                               |
-| [`isEmail`](./src/is-email/is-email.ts)                                                                       | Reports whether text is one practical email address.                           |
-| [`isFqdn`](./src/is-fqdn/is-fqdn.ts)                                                                          | Reports whether text is a hostname, not a full URL.                            |
-| [`isHash`](./src/is-hash/is-hash.ts)                                                                          | Reports whether the text is a hexadecimal digest of `algorithm`.               |
-| [`isHexColor`](./src/is-hex-color/is-hex-color.ts)                                                            | Reports whether the text is a hexadecimal color.                               |
-| [`isHexadecimal`](./src/is-hexadecimal/is-hexadecimal.ts)                                                     | Reports whether the text is hexadecimal digits with no `0x` prefix.            |
-| [`isHslColor`](./src/is-hsl-color/is-hsl-color.ts)                                                            | Reports whether the text is a CSS Color Level 4 `hsl()` or `hsla()` color.     |
-| [`isIban`](./src/is-iban/is-iban.ts)                                                                          | Reports whether text is an IBAN.                                               |
-| [`isIp`](./src/is-ip/is-ip.ts)                                                                                | Reports whether text is an IPv4 or IPv6 address.                               |
-| [`isIpRange`](./src/is-ip-range/is-ip-range.ts)                                                               | Reports whether text is CIDR notation.                                         |
-| [`isIsbn`](./src/is-isbn/is-isbn.ts)                                                                          | Reports whether text is an ISBN-10 or ISBN-13.                                 |
-| [`isIssn`](./src/is-issn/is-issn.ts)                                                                          | Reports whether text is an ISSN.                                               |
-| [`isJwt`](./src/is-jwt/is-jwt.ts)                                                                             | Reports whether the text has the three-part shape of a JSON Web Token.         |
 | [`isKebabCase`](./src/is-kebab-case/is-kebab-case.ts)                                                         | Reports whether the text is already kebab case.                                |
-| [`isLatLong`](./src/is-lat-long/is-lat-long.ts)                                                               | Reports whether the text is a `latitude, longitude` pair.                      |
 | [`isLowerCase`](./src/is-lower-case/is-lower-case.ts)                                                         | Reports whether the text is already in lower case and contains a cased letter. |
-| [`isLuhn`](./src/is-luhn/is-luhn.ts)                                                                          | Reports whether text passes the Luhn check.                                    |
-| [`isMacAddress`](./src/is-mac-address/is-mac-address.ts)                                                      | Reports whether the text is a 48-bit MAC address.                              |
-| [`isMailtoUri`](./src/is-mailto-uri/is-mailto-uri.ts)                                                         | Reports whether text is a `mailto:` URL with an address-shaped path.           |
-| [`isMimeType`](./src/is-mime-type/is-mime-type.ts)                                                            | Reports whether the text is a media type of `type/subtype`.                    |
-| [`isMongoObjectId`](./src/is-mongo-object-id/is-mongo-object-id.ts)                                           | Reports whether the text is a MongoDB ObjectId.                                |
-| [`isNanoId`](./src/is-nano-id/is-nano-id.ts)                                                                  | Reports whether the text is a NanoID.                                          |
-| [`isNumericString`](./src/is-numeric-string/is-numeric-string.ts)                                             | Reports whether the text is an ASCII number.                                   |
 | [`isPascalCase`](./src/is-pascal-case/is-pascal-case.ts)                                                      | Reports whether the text is already pascal case.                               |
 | [`isPlural`](./src/is-plural/is-plural.ts)                                                                    | Reports whether an English noun is plural.                                     |
-| [`isPort`](./src/is-port/is-port.ts)                                                                          | Reports whether the text is a TCP or UDP port as a digit string.               |
-| [`isPostalCode`](./src/is-postal-code/is-postal-code.ts)                                                      | Reports whether text matches the postal-code shape for `country`.              |
-| [`isRgbColor`](./src/is-rgb-color/is-rgb-color.ts)                                                            | Reports whether the text is a CSS Color Level 4 `rgb()` or `rgba()` color.     |
-| [`isSemVer`](./src/is-sem-ver/is-sem-ver.ts)                                                                  | Reports whether the text is a Semantic Versioning 2.0.0 version.               |
 | [`isSingular`](./src/is-singular/is-singular.ts)                                                              | Reports whether an English noun is singular.                                   |
-| [`isSlug`](./src/is-slug/is-slug.ts)                                                                          | Reports whether the text is a slug.                                            |
 | [`isSnakeCase`](./src/is-snake-case/is-snake-case.ts)                                                         | Reports whether the text is already snake case.                                |
-| [`isStrongPassword`](./src/is-strong-password/is-strong-password.ts)                                          | Reports whether the text meets a password policy.                              |
 | [`isTrainCase`](./src/is-train-case/is-train-case.ts)                                                         | Reports whether the text is already train case.                                |
-| [`isUlid`](./src/is-ulid/is-ulid.ts)                                                                          | Reports whether the text is a ULID.                                            |
 | [`isUpperCase`](./src/is-upper-case/is-upper-case.ts)                                                         | Reports whether the text is already in upper case and contains a cased letter. |
-| [`isUrl`](./src/is-url/is-url.ts)                                                                             | Reports whether text is a complete URL, written as it should be.               |
-| [`isUuid`](./src/is-uuid/is-uuid.ts)                                                                          | Reports whether the text is an RFC 9562 UUID.                                  |
-| [`isVat`](./src/is-vat/is-vat.ts)                                                                             | Reports whether text is a VAT number for a known prefix.                       |
 | [`lastIndexOfMatch`](./src/last-index-of-match/last-index-of-match.ts)                                        | Returns the last unit index of `search`, or `-1` when it is missing.           |
-| [`listPostalCodeCountries`](./src/list-postal-code-countries/list-postal-code-countries.ts)                   | Lists the countries `isPostalCode` knows.                                      |
-| [`listVatCountries`](./src/list-vat-countries/list-vat-countries.ts)                                          | Lists the VAT prefixes `isVat` knows.                                          |
 | [`maskCreditCard`](./src/mask-credit-card/mask-credit-card.ts)                                                | Masks the digits of a card number and keeps separators in place.               |
 | [`maskEmail`](./src/mask-email/mask-email.ts)                                                                 | Masks the local part of an email address.                                      |
 | [`maskString`](./src/mask-string/mask-string.ts)                                                              | Replaces the middle of `text` with a mask character.                           |

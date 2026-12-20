@@ -22,16 +22,16 @@ const sizeLimitConfig = [
         brotli: true,
     },
     {
-        name: "isEmail",
+        name: "extractEmails",
         path: "dist/index.js",
-        import: "{ isEmail }",
-        limit: "3.21 kB",
+        import: "{ extractEmails }",
+        limit: "2.04 kB",
         brotli: true,
     },
     {
         name: "root",
         path: "dist/index.js",
-        limit: "41.49 kB",
+        limit: "34.67 kB",
         brotli: true,
     },
 ];

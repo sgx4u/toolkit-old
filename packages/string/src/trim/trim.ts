@@ -11,6 +11,7 @@ import type { TrimArgumentsType } from "./trim.type.js";
  * with its letter, so trimming `"x"` does not split `e\u0301`. Nothing
  * throws and no input is mutated.
  *
+ * @decision `characters` is matched one grapheme at a time, so `"\n"` does not trim a `\r\n` line end.
  * @example
  * trim("  hello  ") // "hello"
  * trim({ text: "xxhelloxx", characters: "x" }) // "hello"

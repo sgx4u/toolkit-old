@@ -32,4 +32,10 @@ describe("trimStart", () => {
         expect(trimStart(text)).toBe("a");
         expect(Date.now() - started).toBeLessThan(1000);
     });
+
+    it("does not trim a Windows line end when characters is a line feed", () => {
+        expect(trimStart({ text: "\r\na\r\n", characters: "\n" })).toBe(
+            "\r\na\r\n",
+        );
+    });
 });

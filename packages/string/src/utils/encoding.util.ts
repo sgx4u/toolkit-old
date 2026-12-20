@@ -212,36 +212,6 @@ function hasAny(text: string, needles: string): boolean {
     return false;
 }
 
-/**
- * Reports whether every character of `text` is a hexadecimal digit.
- *
- * An empty string is not hexadecimal. The check is case-insensitive and
- * does not accept a `0x` prefix.
- *
- * @example
- * isHexText("deadBEEF") // true
- * isHexText("") // false
- */
-export function isHexText(text: string): boolean {
-    if (text.length === 0) return false;
-
-    for (let index = 0; index < text.length; index += 1) {
-        if (hexValue(text.charCodeAt(index)) === undefined) return false;
-    }
-
-    return true;
-}
-
-/**
- * Reports whether `text` is exactly `length` hexadecimal digits.
- *
- * @example
- * isHexTextOfLength("aa", 2) // true
- */
-export function isHexTextOfLength(text: string, length: number): boolean {
-    return text.length === length && isHexText(text);
-}
-
 /** The value of one hex digit, or `undefined` when it is not hex. */
 function hexValue(code: number): number | undefined {
     if (code >= 48 && code <= 57) return code - 48;

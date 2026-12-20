@@ -7,6 +7,7 @@ import { singularForm } from "../utils/inflection.util.js";
  * string is not. Comparison ignores case. Nothing throws and the input is
  * not mutated.
  *
+ * @decision The rules are English only, so there is no `locale` option.
  * @example
  * isSingular("cat") // true
  * isSingular("cats") // false

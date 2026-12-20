@@ -9,6 +9,7 @@ import { englishArticle } from "../utils/inflection.util.js";
  * sound. An empty text takes `a`. Nothing throws and the input is not
  * mutated.
  *
+ * @decision The rules are English only, so there is no `locale` option.
  * @example
  * getIndefiniteArticle("apple") // "an"
  * getIndefiniteArticle("honour") // "an"

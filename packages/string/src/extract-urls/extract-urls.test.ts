@@ -59,4 +59,110 @@ describe("extractUrls", () => {
         expect(extractUrls(`https://${"a".repeat(100_000)}`)).toEqual([]);
         expect(Date.now() - started).toBeLessThan(1000);
     });
+
+    it("keeps a candidate only when it is a complete web address", () => {
+        expect(extractUrls("https://example.com/path").length).toBe(1);
+        expect(
+            extractUrls("http://sub.example.co.uk:8080/a?b=c#d").length,
+        ).toBe(1);
+        expect(extractUrls("https://example.com.").length).toBe(1);
+        expect(extractUrls("ftp://example.com")).not.toContain(
+            "ftp://example.com",
+        );
+        expect(extractUrls("https://user:secret@example.com")).not.toContain(
+            "https://user:secret@example.com",
+        );
+        expect(extractUrls("https://user@example.com")).not.toContain(
+            "https://user@example.com",
+        );
+        expect(extractUrls("https://127.0.0.1")).not.toContain(
+            "https://127.0.0.1",
+        );
+        expect(extractUrls("https://[::1]")).not.toContain("https://[::1]");
+        expect(extractUrls("https://localhost")).not.toContain(
+            "https://localhost",
+        );
+        expect(extractUrls("https://localhost.")).not.toContain(
+            "https://localhost.",
+        );
+        expect(extractUrls("https://example")).not.toContain("https://example");
+        expect(extractUrls("https://example.c0m")).not.toContain(
+            "https://example.c0m",
+        );
+        expect(extractUrls("example.com")).not.toContain("example.com");
+        expect(extractUrls("https:///example.com")).not.toContain(
+            "https:///example.com",
+        );
+        expect(extractUrls("https://exa mple.com")).not.toContain(
+            "https://exa mple.com",
+        );
+        expect(extractUrls("https://example.com/a\\b")).not.toContain(
+            "https://example.com/a\\b",
+        );
+        expect(extractUrls("https://example.com/\uD800")).not.toContain(
+            "https://example.com/\uD800",
+        );
+        expect(extractUrls("https://example.com/\uDC00")).not.toContain(
+            "https://example.com/\uDC00",
+        );
+        expect(extractUrls("https://example.com/\uD83D\uDE00").length).toBe(1);
+        expect(extractUrls("https://@example.com")).not.toContain(
+            "https://@example.com",
+        );
+        expect(extractUrls("https://example.com:08")).not.toContain(
+            "https://example.com:08",
+        );
+        expect(extractUrls("https://example.com:99999")).not.toContain(
+            "https://example.com:99999",
+        );
+        expect(extractUrls("https://EXAMPLE.com").length).toBe(1);
+        expect(extractUrls("https://127.1")).not.toContain("https://127.1");
+        expect(extractUrls("https://münchen.de").length).toBe(1);
+        expect(extractUrls("https://exam\u00ADple.com")).not.toContain(
+            "https://exam\u00ADple.com",
+        );
+        expect(extractUrls(`https://${"a".repeat(64)}.com`)).not.toContain(
+            `https://${"a".repeat(64)}.com`,
+        );
+        expect(extractUrls(`https://${"a.".repeat(127)}com`)).not.toContain(
+            `https://${"a.".repeat(127)}com`,
+        );
+        expect(extractUrls("https://a..com")).not.toContain("https://a..com");
+        expect(extractUrls("")).not.toContain("");
+    });
+
+    it("finds nothing when the platform URL parser is missing or throws", () => {
+        const host = globalThis as { URL?: unknown };
+        const original = host.URL;
+        try {
+            host.URL = undefined;
+            expect(extractUrls("https://example.com")).toEqual([]);
+
+            host.URL = class {
+                static canParse(): boolean {
+                    throw new Error("refused");
+                }
+            };
+            expect(extractUrls("https://example.com")).toEqual([]);
+
+            host.URL = class {
+                static canParse(): boolean {
+                    return true;
+                }
+
+                constructor() {
+                    throw new Error("refused");
+                }
+            };
+            expect(extractUrls("https://example.com")).toEqual([]);
+        } finally {
+            host.URL = original;
+        }
+    });
+
+    it("keeps a host that ends with a dot before a path", () => {
+        expect(extractUrls("https://example.com./path")).toEqual([
+            "https://example.com./path",
+        ]);
+    });
 });

@@ -12,6 +12,7 @@ import type { PluralizeArgumentsType } from "./pluralize.type.js";
  * plural input is not pluralized twice. Uncountable words stay the same.
  * An empty text returns `""`. Nothing throws and the input is not mutated.
  *
+ * @decision The rules are English only, so there is no `locale` option.
  * @example
  * pluralize("city") // "cities"
  * pluralize({ text: "child", count: 1 }) // "child"

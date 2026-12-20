@@ -1,7 +1,7 @@
 <div align="center">
 <h1 align="center">⚙️ @sgx4u/string-toolkit ⚙️</h1>
 
-<h3 align="center">Grapheme-safe text helpers: case, slicing, search, comparison, escaping, encoding, format checks and English word forms, built on Intl.</h3>
+<h3 align="center">Grapheme-safe text helpers: case, slicing, search, comparison, escaping, encoding and English word forms, built on Intl.</h3>
 
 <p align="center">
     <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/string-toolkit` is 189 functions for grapheme-safe text: case, slicing, search, comparison, escaping, encoding, format checks and English word forms, built on `Intl`. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
+`@sgx4u/string-toolkit` is 145 functions for grapheme-safe text: case, slicing, search, comparison, escaping, encoding and English word forms, built on `Intl`. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies. Format checks such as `isEmail`, `isUrl` and `isUuid` are in [`@sgx4u/validate-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/validate#readme).
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -40,7 +40,12 @@ Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`req
 <h2 id="usage">💡 Usage</h2>
 
 ```ts
-import { capitalize, isEmail, slugify, truncate } from "@sgx4u/string-toolkit";
+import {
+    capitalize,
+    extractEmails,
+    slugify,
+    truncate,
+} from "@sgx4u/string-toolkit";
 
 capitalize("hello");
 // "Hello"
@@ -51,8 +56,8 @@ truncate({ text: "hello world", maximumLength: 8 });
 slugify("Hello, World!");
 // "hello-world"
 
-isEmail("user@example.com");
-// true
+extractEmails("Write to ada@example.com today");
+// ["ada@example.com"]
 ```
 
 <br />
@@ -75,7 +80,7 @@ How it behaves:
 truncate({ text: "hello world", maximumLength: Number.NaN });
 // ""
 
-isEmail("");
+isCamelCase("");
 // false
 
 extractEmails("none");
@@ -91,7 +96,7 @@ capitalize({ text: "hello" });
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/FUNCTIONS.md) lists all 189 functions in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/FUNCTIONS.md) lists all 145 functions in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="case">Case</h3>
 
@@ -199,6 +204,7 @@ Trim, pad, wrap and split lines.
 - [`trimStart`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/trim-start/trim-start.ts) — Trims graphemes from the start of `text`.
 - [`trimEnd`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/trim-end/trim-end.ts) — Trims graphemes from the end of `text`.
 - [`collapseWhitespace`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/collapse-whitespace/collapse-whitespace.ts) — Collapses each whitespace run to one ASCII space and trims the ends.
+- [`isBlank`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-blank/is-blank.ts) — Reports whether text is empty or contains only Unicode whitespace.
 - [`pad`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/pad/pad.ts) — Pads `text` out to `maximumLength` units.
 - [`padStart`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/pad-start/pad-start.ts) — Pads `text` on the left until it reaches `maximumLength` units.
 - [`padEnd`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/pad-end/pad-end.ts) — Pads `text` on the right until it reaches `maximumLength` units.
@@ -248,56 +254,6 @@ Escape markup and encode text.
 - [`transliterate`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/transliterate/transliterate.ts) — Maps text to Latin letters.
 - [`removeDiacritics`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/remove-diacritics/remove-diacritics.ts) — Removes the diacritics of Latin letters and maps a few of them to ASCII.
 - [`toFilename`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/to-filename/to-filename.ts) — Turns text into one safe file name.
-
-<h3 id="format-checks">Format checks</h3>
-
-Ask whether text matches a practical format.
-
-- [`isAscii`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-ascii/is-ascii.ts) — Reports whether every code unit of the text is in the range 0 through 127.
-- [`isAlpha`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-alpha/is-alpha.ts) — Reports whether every grapheme in the text is a letter.
-- [`isAlphanumeric`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-alphanumeric/is-alphanumeric.ts) — Reports whether every grapheme in the text is a letter or a decimal digit.
-- [`isBlank`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-blank/is-blank.ts) — Reports whether text is empty or contains only Unicode whitespace.
-- [`isNumericString`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-numeric-string/is-numeric-string.ts) — Reports whether the text is an ASCII number.
-- [`isHexadecimal`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-hexadecimal/is-hexadecimal.ts) — Reports whether the text is hexadecimal digits with no `0x` prefix.
-- [`isBase32`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-base32/is-base32.ts) — Reports whether the text is RFC 4648 Base32.
-- [`isBase64`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-base64/is-base64.ts) — Reports whether the text is Base64.
-- [`isEmail`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-email/is-email.ts) — Reports whether text is one practical email address.
-- [`isUrl`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-url/is-url.ts) — Reports whether text is a complete URL, written as it should be.
-- [`isMailtoUri`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-mailto-uri/is-mailto-uri.ts) — Reports whether text is a `mailto:` URL with an address-shaped path.
-- [`isFqdn`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-fqdn/is-fqdn.ts) — Reports whether text is a hostname, not a full URL.
-- [`isIp`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-ip/is-ip.ts) — Reports whether text is an IPv4 or IPv6 address.
-- [`isIpRange`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-ip-range/is-ip-range.ts) — Reports whether text is CIDR notation.
-- [`isPort`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-port/is-port.ts) — Reports whether the text is a TCP or UDP port as a digit string.
-- [`isUuid`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-uuid/is-uuid.ts) — Reports whether the text is an RFC 9562 UUID.
-- [`isUlid`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-ulid/is-ulid.ts) — Reports whether the text is a ULID.
-- [`isCuid`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-cuid/is-cuid.ts) — Reports whether the text is a CUID.
-- [`isCuid2`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-cuid2/is-cuid2.ts) — Reports whether the text is a CUID2.
-- [`isNanoId`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-nano-id/is-nano-id.ts) — Reports whether the text is a NanoID.
-- [`isMongoObjectId`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-mongo-object-id/is-mongo-object-id.ts) — Reports whether the text is a MongoDB ObjectId.
-- [`isJwt`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-jwt/is-jwt.ts) — Reports whether the text has the three-part shape of a JSON Web Token.
-- [`isHash`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-hash/is-hash.ts) — Reports whether the text is a hexadecimal digest of `algorithm`.
-- [`isSlug`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-slug/is-slug.ts) — Reports whether the text is a slug.
-- [`isSemVer`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-sem-ver/is-sem-ver.ts) — Reports whether the text is a Semantic Versioning 2.0.0 version.
-- [`isHexColor`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-hex-color/is-hex-color.ts) — Reports whether the text is a hexadecimal color.
-- [`isRgbColor`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-rgb-color/is-rgb-color.ts) — Reports whether the text is a CSS Color Level 4 `rgb()` or `rgba()` color.
-- [`isHslColor`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-hsl-color/is-hsl-color.ts) — Reports whether the text is a CSS Color Level 4 `hsl()` or `hsla()` color.
-- [`isCreditCard`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-credit-card/is-credit-card.ts) — Reports whether text is a payment-card number.
-- [`isLuhn`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-luhn/is-luhn.ts) — Reports whether text passes the Luhn check.
-- [`isIban`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-iban/is-iban.ts) — Reports whether text is an IBAN.
-- [`isBic`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-bic/is-bic.ts) — Reports whether text is a BIC, also called a SWIFT code.
-- [`isIsbn`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-isbn/is-isbn.ts) — Reports whether text is an ISBN-10 or ISBN-13.
-- [`isIssn`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-issn/is-issn.ts) — Reports whether text is an ISSN.
-- [`isEan`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-ean/is-ean.ts) — Reports whether text is an EAN-8 or EAN-13 code.
-- [`isE164`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-e164/is-e164.ts) — Reports whether text has an E.164 telephone-number shape.
-- [`isMacAddress`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-mac-address/is-mac-address.ts) — Reports whether the text is a 48-bit MAC address.
-- [`isLatLong`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-lat-long/is-lat-long.ts) — Reports whether the text is a `latitude, longitude` pair.
-- [`isMimeType`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-mime-type/is-mime-type.ts) — Reports whether the text is a media type of `type/subtype`.
-- [`isDataUri`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-data-uri/is-data-uri.ts) — Reports whether the text is a `data:` URL.
-- [`isPostalCode`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-postal-code/is-postal-code.ts) — Reports whether text matches the postal-code shape for `country`.
-- [`isVat`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-vat/is-vat.ts) — Reports whether text is a VAT number for a known prefix.
-- [`isStrongPassword`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-strong-password/is-strong-password.ts) — Reports whether the text meets a password policy.
-- [`listPostalCodeCountries`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/list-postal-code-countries/list-postal-code-countries.ts) — Lists the countries `isPostalCode` knows.
-- [`listVatCountries`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/list-vat-countries/list-vat-countries.ts) — Lists the VAT prefixes `isVat` knows.
 
 <h3 id="english-word-forms">English word forms</h3>
 

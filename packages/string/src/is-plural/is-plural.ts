@@ -8,6 +8,7 @@ import { pluralForm, singularForm } from "../utils/inflection.util.js";
  * An empty string is not. Comparison ignores case. Nothing throws and the
  * input is not mutated.
  *
+ * @decision The rules are English only, so there is no `locale` option.
  * @example
  * isPlural("cats") // true
  * isPlural("cat") // false

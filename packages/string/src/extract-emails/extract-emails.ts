@@ -1,14 +1,27 @@
-import { matchesEmail } from "../utils/email.util.js";
+import { countUnits } from "../utils/units.util.js";
 
+const maximumAddressLength = 254;
+const maximumLocalLength = 64;
+const maximumLabelLength = 63;
+const letterExpression = /^\p{L}$/u;
+const numberExpression = /^\p{N}$/u;
+const markExpression = /^\p{M}$/u;
 const localCharacterExpression = /^[\p{L}\p{M}\p{N}!#$%&'*+/=?^_`{|}~.-]$/u;
 
 /**
  * Finds email addresses in the text.
  *
- * Each result uses the same practical rules as the default `isEmail`
- * check. An address ends at the first character that cannot be in one.
- * Matches are returned in order and do not share a span. An input with no
- * address returns `[]`. Nothing throws and no input is mutated.
+ * Each result is one practical address, not everything RFC 5322 allows.
+ * The local part is letters and numbers of any script and the usual
+ * punctuation, with single dots between runs, and is at most 64
+ * graphemes. The whole address is at most 254 graphemes. A letter may be
+ * written with combining marks, and counts once either way. The domain is
+ * ASCII labels joined by dots and ends with a label of at least two
+ * letters or a punycode label. A quoted local part, an IP domain and a
+ * domain without a dot are not found. An address ends at the first
+ * character that cannot be in one. Matches are returned in order and do
+ * not share a span. An input with no address returns `[]`. Nothing throws
+ * and no input is mutated.
  *
  * @example
  * extractEmails("a@b.co and c@d.co") // ["a@b.co", "c@d.co"]
@@ -17,7 +30,6 @@ const localCharacterExpression = /^[\p{L}\p{M}\p{N}!#$%&'*+/=?^_`{|}~.-]$/u;
  * @see {@link extractUrls} Finds `http` and `https` URLs.
  * @see {@link extractHashtags} Finds hashtags.
  * @see {@link extractMentions} Finds `@` mentions.
- * @see {@link isEmail} Checks one address with the same default rules.
  */
 export function extractEmails(text: string): string[] {
     const results: string[] = [];
@@ -31,28 +43,13 @@ export function extractEmails(text: string): string[] {
         });
         const end = findDomainEnd({ text, atIndex });
         const candidate = text.slice(start, end);
-        if (isDefaultEmail(candidate)) results.push(candidate);
+        if (matchesEmail(candidate)) results.push(candidate);
 
         previousEnd = end;
         atIndex = text.indexOf("@", end);
     }
 
     return results;
-}
-
-/**
- * Whether `text` is one practical email address, with the default rules of
- * `isEmail`.
- */
-function isDefaultEmail(text: string): boolean {
-    return matchesEmail({
-        text,
-        allowDisplayName: false,
-        requireTopLevelDomain: true,
-        allowIpDomain: false,
-        allowUtf8LocalPart: true,
-        allowInternationalDomain: false,
-    });
 }
 
 /** Index where the local part before `atIndex` starts. */
@@ -115,4 +112,151 @@ function isDomainScanCharacter(character: string): boolean {
 /** Whether `character` is a dot or a hyphen. */
 function isDotOrHyphen(character: string): boolean {
     return character === "." || character === "-";
+}
+
+/**
+ * Whether `text` is one practical email address: a dotted local part of
+ * letters, numbers and atom punctuation, an `@`, and an ASCII domain that
+ * ends with a top-level label. The local part is at most 64 graphemes and
+ * the address at most 254, so a letter counts once however it is written.
+ *
+ * @example
+ * matchesEmail("ada@example.com") // true
+ * matchesEmail("ada@localhost") // false
+ */
+function matchesEmail(text: string): boolean {
+    const atIndex = text.indexOf("@");
+    if (atIndex <= 0 || atIndex !== text.lastIndexOf("@")) return false;
+
+    const localPart = text.slice(0, atIndex);
+    const domain = text.slice(atIndex + 1);
+    const localLength = countUnits(localPart);
+    if (localLength > maximumLocalLength) return false;
+    if (localLength + 1 + domain.length > maximumAddressLength) return false;
+    if (!matchesLocalPart(localPart)) return false;
+
+    return matchesDomain(domain);
+}
+
+/**
+ * Whether `localPart` is a dotted run of atom characters. A combining mark
+ * may follow another character of its run, so a decomposed letter counts.
+ */
+function matchesLocalPart(localPart: string): boolean {
+    if (
+        localPart.startsWith(".") ||
+        localPart.endsWith(".") ||
+        localPart.includes("..")
+    ) {
+        return false;
+    }
+
+    for (const atom of localPart.split(".")) {
+        let isFirst = true;
+        for (const character of atom) {
+            const isAccepted =
+                isLocalAtom(character) ||
+                (!isFirst && markExpression.test(character));
+            if (!isAccepted) return false;
+
+            isFirst = false;
+        }
+    }
+
+    return true;
+}
+
+/** Whether `character` may appear in a local-part atom. */
+function isLocalAtom(character: string): boolean {
+    if (character.length === 1 && isAsciiAtom(character.charCodeAt(0))) {
+        return true;
+    }
+
+    return letterExpression.test(character) || numberExpression.test(character);
+}
+
+/** Whether `code` is an ASCII local-part atom character. */
+function isAsciiAtom(code: number): boolean {
+    if (isAsciiLetterOrDigitCode(code)) return true;
+
+    return (
+        code === 33 ||
+        code === 35 ||
+        code === 36 ||
+        code === 37 ||
+        code === 38 ||
+        code === 39 ||
+        code === 42 ||
+        code === 43 ||
+        code === 45 ||
+        code === 47 ||
+        code === 61 ||
+        code === 63 ||
+        code === 94 ||
+        code === 95 ||
+        code === 96 ||
+        code === 123 ||
+        code === 124 ||
+        code === 125 ||
+        code === 126
+    );
+}
+
+/**
+ * Whether `domain` is ASCII hostname labels joined by dots, ending with a
+ * top-level label. The address limit of 254 characters keeps the domain
+ * within the 253 that DNS allows.
+ */
+function matchesDomain(domain: string): boolean {
+    const labels = domain.split(".");
+    if (labels.length < 2) return false;
+
+    for (const [index, label] of labels.entries()) {
+        const isAccepted =
+            index === labels.length - 1
+                ? isTopLevelLabel(label)
+                : isHostnameLabel(label);
+        if (!isAccepted) return false;
+    }
+
+    return true;
+}
+
+/**
+ * Whether `label` is 1 to 63 characters with no hyphen at either end. The
+ * scan that finds the domain keeps only ASCII letters, digits, dots and
+ * hyphens, so the characters between the ends need no check.
+ */
+function isHostnameLabel(label: string): boolean {
+    if (label.length === 0 || label.length > maximumLabelLength) return false;
+
+    return !label.startsWith("-") && !label.endsWith("-");
+}
+
+/**
+ * Whether `label` is a top-level label: two or more ASCII letters, or a
+ * punycode label that starts with `xn--`.
+ */
+function isTopLevelLabel(label: string): boolean {
+    if (!isHostnameLabel(label)) return false;
+    if (label.length >= 6 && label.slice(0, 4).toLowerCase() === "xn--") {
+        return true;
+    }
+    if (label.length < 2) return false;
+
+    for (let index = 0; index < label.length; index += 1) {
+        if (!isAsciiLetterCode(label.charCodeAt(index))) return false;
+    }
+
+    return true;
+}
+
+/** Whether `code` is `A-Z` or `a-z`. */
+function isAsciiLetterCode(code: number): boolean {
+    return (code >= 65 && code <= 90) || (code >= 97 && code <= 122);
+}
+
+/** Whether `code` is `A-Z`, `a-z` or `0-9`. */
+function isAsciiLetterOrDigitCode(code: number): boolean {
+    return isAsciiLetterCode(code) || (code >= 48 && code <= 57);
 }
