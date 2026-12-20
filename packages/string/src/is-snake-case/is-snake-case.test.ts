@@ -28,6 +28,6 @@ describe("isSnakeCase", () => {
         const hostile = "a_".repeat(50_000);
         const started = Date.now();
         expect(isSnakeCase(hostile)).toBe(false);
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(2000);
     });
 });

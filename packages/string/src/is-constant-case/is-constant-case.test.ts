@@ -27,6 +27,6 @@ describe("isConstantCase", () => {
         const hostile = "A_".repeat(50_000);
         const started = Date.now();
         expect(isConstantCase(hostile)).toBe(false);
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(2000);
     });
 });

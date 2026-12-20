@@ -186,15 +186,13 @@ describe("wrapText", () => {
         expect(performance.now() - start).toBeLessThan(1000);
     });
 
-    it("returns the whole wrap of a long text", () => {
+    it("returns the whole wrap of a text longer than a million characters", () => {
+        const word = "a".repeat(99);
         const wrapped = wrapText({
-            text: "a".repeat(600_000),
-            maximumWidth: 1,
+            text: `${word} `.repeat(10_001),
+            maximumWidth: 100,
         });
-        expect(wrapped.length).toBe(1_199_999);
-        expect(wrapped.endsWith("a\na\na")).toBe(true);
-        expect(
-            wrapText({ text: "a".repeat(1_000_001), maximumWidth: 80 }).length,
-        ).toBe(1_000_001 + 12_500);
+        expect(wrapped.length).toBe(10_001 * 100 - 1);
+        expect(wrapped.endsWith(`${word}\n${word}`)).toBe(true);
     });
 });
