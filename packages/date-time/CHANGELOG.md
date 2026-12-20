@@ -1,5 +1,11 @@
 # @sgx4u/date-time-toolkit
 
+## 1.0.1
+
+### Patch Changes
+
+- 8e5f50c: The keywords in the package manifest include `date-time` and `date-time-toolkit`, so the package is found under its own name on npm.
+
 ## 1.0.0
 
 ### Major Changes
