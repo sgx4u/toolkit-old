@@ -1,0 +1,129 @@
+import { describe, expect, it } from "vitest";
+import * as stringPackage from "./index.js";
+
+const timeLimitMs = 500;
+const hostileLength = 100_000;
+
+const hostileTexts = [
+    "a".repeat(hostileLength),
+    `${"a.".repeat(12_500)}${" ".repeat(12_500)}${"<".repeat(12_500)}${"@".repeat(12_500)}${"(".repeat(12_500)}${")".repeat(12_500)}`,
+];
+
+const skip = new Set(["listPostalCodeCountries", "listVatCountries"]);
+
+const functionNames = Object.entries(stringPackage)
+    .filter(([, value]) => typeof value === "function")
+    .map(([name]) => name)
+    .filter((name) => !skip.has(name))
+    .sort();
+
+describe("hostile input", () => {
+    it.each(functionNames)(
+        "%s finishes a 100,000 character hostile input",
+        (name) => {
+            const call = (
+                stringPackage as unknown as Record<
+                    string,
+                    (...arguments_: unknown[]) => unknown
+                >
+            )[name]!;
+
+            for (const text of hostileTexts) {
+                const started = performance.now();
+                call(argumentFor(name, text));
+                expect(performance.now() - started).toBeLessThan(timeLimitMs);
+            }
+        },
+    );
+});
+
+/** Builds a typed argument that carries `text` for `name`. */
+function argumentFor(name: string, text: string): unknown {
+    if (name === "getOrdinal") return 1;
+    if (
+        name === "getLongestCommonPrefix" ||
+        name === "getLongestCommonSuffix"
+    ) {
+        return [text, text];
+    }
+    if (name === "convertCase") return { text, case: "camel" };
+    if (name === "formatCount") return { text, count: 2 };
+    if (name === "formatSprintf") return { template: text, values: ["x"] };
+    if (name === "interpolate") return { template: text, values: {} };
+    if (name === "isHash") return { text, algorithm: "md5" };
+    if (name === "isPostalCode") return { text, country: "US" };
+    if (name === "wrapText") return { text, maximumWidth: 8 };
+    if (name === "truncate") return { text, maximumLength: 8 };
+    if (name === "truncateToBytes") return { text, maximumBytes: 8 };
+    if (name === "truncateToDisplayWidth") return { text, maximumWidth: 8 };
+    if (name === "pad" || name === "padStart" || name === "padEnd") {
+        return { text, maximumLength: 8 };
+    }
+    if (
+        name === "take" ||
+        name === "takeLast" ||
+        name === "drop" ||
+        name === "dropLast" ||
+        name === "pluralize"
+    ) {
+        return { text, count: 2 };
+    }
+    if (name === "atString") return { text, index: 1 };
+    if (name === "insertString") return { text, index: 1, insertion: "x" };
+    if (name === "replaceRange") {
+        return { text, start: 1, end: 2, replacement: "x" };
+    }
+    if (name === "sliceString") return { text, start: 1, end: 8 };
+    if (name === "getNgrams") return { text, size: 2 };
+    if (
+        name === "includes" ||
+        name === "startsWith" ||
+        name === "endsWith" ||
+        name === "indexOfMatch" ||
+        name === "lastIndexOfMatch" ||
+        name === "countOccurrences"
+    ) {
+        return { text, search: "a" };
+    }
+    if (name === "includesAll" || name === "includesAny") {
+        return { text, searches: ["a"] };
+    }
+    if (name === "highlightMatches") return { text, query: "a" };
+    if (name === "replaceAllOccurrences") {
+        return { text, pattern: "a", replacement: "b" };
+    }
+    if (name === "findClosestMatch" || name === "findClosestMatches") {
+        return { text, candidates: ["aa", "bb"] };
+    }
+    if (name === "getSubstringBetween") {
+        return { text, start: "a", end: "b" };
+    }
+    if (
+        name === "getSubstringAfter" ||
+        name === "getSubstringAfterLast" ||
+        name === "getSubstringBefore" ||
+        name === "getSubstringBeforeLast" ||
+        name === "splitOnce"
+    ) {
+        return { text, separator: "a" };
+    }
+    if (name === "ensurePrefix" || name === "removePrefix") {
+        return { text, prefix: "a" };
+    }
+    if (name === "ensureSuffix" || name === "removeSuffix") {
+        return { text, suffix: "a" };
+    }
+    if (
+        name === "getLevenshteinDistance" ||
+        name === "getDamerauLevenshteinDistance" ||
+        name === "getHammingDistance" ||
+        name === "getLongestCommonSubsequence" ||
+        name === "getLongestCommonSubstring" ||
+        name === "getSimilarity" ||
+        name === "soundsAlike"
+    ) {
+        return { first: text, second: text };
+    }
+
+    return text;
+}

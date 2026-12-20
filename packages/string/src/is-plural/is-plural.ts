@@ -1,0 +1,25 @@
+import { pluralForm, singularForm } from "../utils/inflection.util.js";
+
+/**
+ * Reports whether an English noun is plural.
+ *
+ * Uncountable words such as `sheep` and `news` are plural. Both plurals
+ * of a noun that has two, such as `volcanos` and `volcanoes`, are accepted.
+ * An empty string is not. Comparison ignores case. Nothing throws and the
+ * input is not mutated.
+ *
+ * @example
+ * isPlural("cats") // true
+ * isPlural("cat") // false
+ * isPlural("sheep") // true
+ * isPlural("") // false
+ * @see {@link isSingular} Reports whether a noun is singular.
+ * @see {@link pluralize} Returns the plural of a noun.
+ * @see {@link singularize} Returns the singular of a noun.
+ */
+export function isPlural(text: string): boolean {
+    if (text.length === 0) return false;
+
+    const word = text.toLowerCase();
+    return word !== singularForm(word) || word === pluralForm(word);
+}
