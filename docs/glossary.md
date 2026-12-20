@@ -58,6 +58,13 @@
 
 <br />
 
+<h2 id="validate-words">✅ Validate words</h2>
+
+- **Format check** — a function that takes text and answers `true` or `false`: is this text in the format? It reads the text only. See [validate](./brain/modules/validate/README.md).
+- **Zod-backed check** — a format check whose answer is the one the matching Zod schema gives, with no rule added or removed.
+
+<br />
+
 <h2 id="verification-words">✅ Verification words</h2>
 
 - **Bar** — what [verification D-003](./brain/modules/verification/README.md#d-003) says a review must meet; a review is done when the bar is met.

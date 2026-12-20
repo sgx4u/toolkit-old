@@ -1,0 +1,62 @@
+<div align="center">
+<h1 align="center">✅ What @sgx4u/validate-toolkit Is ✅</h1>
+
+<h3 align="center">Format checks for text: email, URL, UUID, IP address, IBAN, card number, postal code and more, with Zod's rules where Zod has the format.</h3>
+
+<p align="center">
+    <img src="https://img.shields.io/badge/CHAPTER_1/2-2563eb?style=for-the-badge&labelColor=353535" alt="Chapter 1 of 2" />
+    <img src="https://img.shields.io/badge/PACKAGE-16a34a?style=for-the-badge&labelColor=353535" alt="Package" />
+</p>
+</div>
+
+<br />
+
+<h2 id="in-one-paragraph">💡 In one paragraph</h2>
+
+`@sgx4u/validate-toolkit` is a set of 44 functions that each answer one question about a text: is this an email address, a URL, a UUID, an IP address, an IBAN, a card number, a postal code? Every [format check](../../glossary.md#validate-words) returns `true` or `false`. It never throws and never changes what you give it. Where [Zod](https://zod.dev) has the format, the check gives Zod's answer, so it agrees with the schemas in your application.
+
+<br />
+
+<h2 id="what-you-can-do">🧩 What you can do with it</h2>
+
+- Check which characters a text is made of: ASCII, letters, letters and digits, a number, hexadecimal, Base32, Base64, a slug
+- Check an email address, a URL, a `mailto:` or `data:` URL, a hostname, an IP address, a CIDR range, a port, a MAC address and a media type
+- Check a UUID, ULID, CUID, CUID2, NanoID, MongoDB ObjectId, JSON Web Token, digest and semantic version
+- Check a card number, a Luhn number, an IBAN, a BIC, a VAT number, an ISBN, an ISSN, an EAN and a postal code
+- Check an E.164 telephone number, a latitude and longitude pair, a hex, `rgb()` or `hsl()` color, and a password against a policy
+- List the countries the postal-code and VAT checks know
+
+Each area has its own list in the [Functions section of the package README](../../../packages/validate/README.md#functions).
+
+<br />
+
+<h2 id="when-to-use-it">🧭 When to use it, and when to use Zod</h2>
+
+Use a check from this package when you hold one text and want a yes or no: a form field as the user types, a filter over a list, a guard at the top of a function.
+
+Use a Zod schema when you validate a whole object, need the parsed and typed value back, or need an error message for each field. The two agree: `isEmail(text)` is `true` exactly when `z.email()` accepts the same text.
+
+Some formats have no Zod schema, such as an IBAN, a BIC, a VAT number, an ISBN or a postal code. For those, this package has its own check, and you can use it inside a Zod schema with `refine`.
+
+<br />
+
+<h2 id="design">🚧 What it is built on</h2>
+
+- It uses Zod, from `zod/mini`, for the formats Zod has. Zod is installed with the package. See [How it works](./02-how-it-works.md#zod).
+- It trusts your types. A function takes what its types say, and TypeScript reports a wrong call. See [How it works](./02-how-it-works.md#types).
+- It checks the shape of the text. It does not ask a mail server, a bank or a registry whether the thing exists.
+- Every option goes on the call.
+
+<br />
+
+<h2 id="where-it-stands">📍 Where it stands</h2>
+
+The package is version 1.0.0 and is not on npm.
+
+<br />
+
+<p align="center">
+    <a href="./README.md">↑ Contents</a>
+    &nbsp;&middot;&nbsp;
+    <a href="./02-how-it-works.md"><b>Next: How it works →</b></a>
+</p>

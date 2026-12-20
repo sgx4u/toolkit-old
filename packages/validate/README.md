@@ -1,0 +1,180 @@
+<div align="center">
+<h1 align="center">⚙️ @sgx4u/validate-toolkit ⚙️</h1>
+
+<h3 align="center">Format checks for text: email, URL, UUID, IP address, IBAN, card number, postal code and more, with Zod's rules where Zod has the format.</h3>
+
+<p align="center">
+    <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
+    <a href="https://github.com/sgx4u/toolkit/blob/develop/LICENSE"><img src="https://img.shields.io/github/license/sgx4u/toolkit?style=for-the-badge&labelColor=353535&color=4f46e5" alt="License: MIT" /></a>
+    <a href="https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/package.json"><img src="https://img.shields.io/badge/node-%3E%3D22.12-339933?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=353535" alt="Node &gt;=22.12" /></a>
+    <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+</p>
+
+<p align="center">Part of <a href="https://github.com/sgx4u/toolkit#readme">@sgx4u/toolkit</a>.</p>
+</div>
+
+<br />
+
+<h2 id="about">💫 About</h2>
+
+`@sgx4u/validate-toolkit` is 44 functions that answer one question about a text: is it an email address, a URL, a UUID, an IBAN, a card number, a postal code, and so on. Every check returns `true` or `false` and never throws. Every function is a named export of one entry point, so a bundler keeps only the ones you import.
+
+Where [Zod](https://zod.dev) has the format, the check gives the answer Zod gives, so it agrees with a Zod schema in the same application. The other checks are written here. Zod is the only dependency.
+
+Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
+
+Versions follow [semantic versioning](https://semver.org): a breaking change needs a new major version.
+
+<br />
+
+<h2 id="installation">📥 Installation</h2>
+
+```sh
+pnpm add @sgx4u/validate-toolkit       # pnpm
+npm install @sgx4u/validate-toolkit    # npm
+yarn add @sgx4u/validate-toolkit       # yarn
+```
+
+Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`require`).
+
+<br />
+
+<h2 id="usage">💡 Usage</h2>
+
+```ts
+import { isEmail, isIban, isUrl, isUuid } from "@sgx4u/validate-toolkit";
+
+isEmail("user@example.com");
+// true
+
+isUrl({ text: "ftp://example.com", requireHttp: true });
+// false
+
+isUuid({ text: "550e8400-e29b-41d4-a716-446655440000", version: 4 });
+// true
+
+isIban("GB82 WEST 1234 5698 7654 32");
+// true
+```
+
+<br />
+
+<h2 id="conventions">📏 Conventions</h2>
+
+How it behaves:
+
+- **Nothing throws.** A check returns `true` or `false`. Text that is not in the format gives `false`, and so does empty text in most checks. The two list functions return a separate array on each call.
+- **The types are the contract.** A function does not check a typed argument's type at run time. One place a function looks at the kind of a value is the bare form of a call, where the text is passed without an arguments object. The other is an option that chooses a Zod schema (`version` of `isUuid`, `delimiter` of `isMacAddress`, `algorithm` and `encoding` of `isHash`): a value that names no schema gives `false`, because building a schema Zod does not have would throw.
+- **Zod's rules where Zod has the format.** These checks return what the matching Zod schema returns: `isEmail`, `isUrl`, `isUuid`, `isUlid`, `isCuid`, `isCuid2`, `isNanoId`, `isIp`, `isIpRange`, `isMacAddress`, `isBase64`, `isJwt`, `isE164`, `isHash` and `isHexadecimal`. Each one's JSDoc names the schema and states its rules. The other checks follow the rules in their own JSDoc.
+- **Shape, not existence.** A check reads the text only. It does not look up a domain, call a bank or verify a signature.
+- **Options on each call.** Every option is passed on each call. Nothing is stored between calls, and there are no factories.
+- **Argument shape.** A function whose only required argument is the text takes the bare string or one flat object. With two or more required values it takes one flat object. A function with no option at all takes only the bare string.
+- **Nothing is mutated.** No function changes its input.
+
+```ts
+isEmail("");
+// false
+
+isUuid("not a uuid");
+// false
+
+isIp("127.0.0.1");
+// true
+isIp({ text: "127.0.0.1", version: 6 });
+// false
+```
+
+<br />
+
+<h2 id="functions">📘 Functions</h2>
+
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/FUNCTIONS.md) lists all 44 functions in one table; `pnpm functions` writes it and these lines.
+
+<h3 id="text-and-characters">Text and characters</h3>
+
+Ask which characters a text is made of.
+
+- [`isAscii`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-ascii/is-ascii.ts) — Reports whether every code unit of the text is in the range 0 through 127.
+- [`isAlpha`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-alpha/is-alpha.ts) — Reports whether every grapheme in the text is a letter.
+- [`isAlphanumeric`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-alphanumeric/is-alphanumeric.ts) — Reports whether every grapheme in the text is a letter or a decimal digit.
+- [`isNumericString`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-numeric-string/is-numeric-string.ts) — Reports whether the text is an ASCII number.
+- [`isHexadecimal`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-hexadecimal/is-hexadecimal.ts) — Reports whether text is hexadecimal digits, by the rules of Zod's `hex`.
+- [`isBase32`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-base32/is-base32.ts) — Reports whether the text is RFC 4648 Base32.
+- [`isBase64`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-base64/is-base64.ts) — Reports whether text is Base64, by the rules of Zod's `base64` and `base64url`.
+- [`isSlug`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-slug/is-slug.ts) — Reports whether the text is a slug.
+
+<h3 id="internet">Internet</h3>
+
+Check addresses and names used on a network.
+
+- [`isEmail`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-email/is-email.ts) — Reports whether text is an email address, by the rules of Zod's `email`.
+- [`isUrl`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-url/is-url.ts) — Reports whether text is a URL, by the rules of Zod's `url`.
+- [`isMailtoUri`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-mailto-uri/is-mailto-uri.ts) — Reports whether text is a `mailto:` URL with an address-shaped path.
+- [`isDataUri`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-data-uri/is-data-uri.ts) — Reports whether the text is a `data:` URL.
+- [`isFqdn`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-fqdn/is-fqdn.ts) — Reports whether text is a hostname, not a full URL.
+- [`isIp`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-ip/is-ip.ts) — Reports whether text is an IPv4 or IPv6 address, by the rules of Zod's `ipv4` and `ipv6`.
+- [`isIpRange`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-ip-range/is-ip-range.ts) — Reports whether text is CIDR notation, by the rules of Zod's `cidrv4` and `cidrv6`.
+- [`isPort`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-port/is-port.ts) — Reports whether the text is a TCP or UDP port as a digit string.
+- [`isMacAddress`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-mac-address/is-mac-address.ts) — Reports whether text is a 48-bit MAC address, by the rules of Zod's `mac`.
+- [`isMimeType`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-mime-type/is-mime-type.ts) — Reports whether the text is a media type of `type/subtype`.
+
+<h3 id="identifiers">Identifiers</h3>
+
+Check generated identifiers, tokens and versions.
+
+- [`isUuid`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-uuid/is-uuid.ts) — Reports whether text is an RFC 9562 UUID, by the rules of Zod's `uuid`.
+- [`isUlid`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-ulid/is-ulid.ts) — Reports whether text is a ULID, by the rules of Zod's `ulid`.
+- [`isCuid`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-cuid/is-cuid.ts) — Reports whether text is a CUID, by the rules of Zod's `cuid`.
+- [`isCuid2`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-cuid2/is-cuid2.ts) — Reports whether text is a CUID2, by the rules of Zod's `cuid2`.
+- [`isNanoId`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-nano-id/is-nano-id.ts) — Reports whether text is a NanoID, by the rules of Zod's `nanoid`.
+- [`isMongoObjectId`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-mongo-object-id/is-mongo-object-id.ts) — Reports whether the text is a MongoDB ObjectId.
+- [`isJwt`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-jwt/is-jwt.ts) — Reports whether text has the shape of a JSON Web Token, by the rules of Zod's `jwt`.
+- [`isHash`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-hash/is-hash.ts) — Reports whether text is a digest of `algorithm`, by the rules of Zod's `hash`.
+- [`isSemVer`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-sem-ver/is-sem-ver.ts) — Reports whether the text is a Semantic Versioning 2.0.0 version.
+
+<h3 id="money-and-codes">Money and codes</h3>
+
+Check numbers that carry a check digit or a country format.
+
+- [`isCreditCard`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-credit-card/is-credit-card.ts) — Reports whether text is a payment-card number.
+- [`isLuhn`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-luhn/is-luhn.ts) — Reports whether text passes the Luhn check.
+- [`isIban`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-iban/is-iban.ts) — Reports whether text is an IBAN.
+- [`isBic`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-bic/is-bic.ts) — Reports whether text is a BIC, also called a SWIFT code.
+- [`isVat`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-vat/is-vat.ts) — Reports whether text is a VAT number for a known prefix.
+- [`listVatCountries`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/list-vat-countries/list-vat-countries.ts) — Lists the VAT prefixes `isVat` knows.
+- [`isIsbn`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-isbn/is-isbn.ts) — Reports whether text is an ISBN-10 or ISBN-13.
+- [`isIssn`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-issn/is-issn.ts) — Reports whether text is an ISSN.
+- [`isEan`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-ean/is-ean.ts) — Reports whether text is an EAN-8 or EAN-13 code.
+- [`isPostalCode`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-postal-code/is-postal-code.ts) — Reports whether text matches the postal-code shape for `country`.
+- [`listPostalCodeCountries`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/list-postal-code-countries/list-postal-code-countries.ts) — Lists the countries `isPostalCode` knows.
+
+<h3 id="phone-place-color-and-password">Phone, place, color and password</h3>
+
+Check a telephone number, a coordinate pair, a CSS color and a password policy.
+
+- [`isE164`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-e164/is-e164.ts) — Reports whether text is an E.164 telephone number, by the rules of Zod's `e164`.
+- [`isLatLong`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-lat-long/is-lat-long.ts) — Reports whether the text is a `latitude, longitude` pair.
+- [`isHexColor`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-hex-color/is-hex-color.ts) — Reports whether the text is a hexadecimal color.
+- [`isRgbColor`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-rgb-color/is-rgb-color.ts) — Reports whether the text is a CSS Color Level 4 `rgb()` or `rgba()` color.
+- [`isHslColor`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-hsl-color/is-hsl-color.ts) — Reports whether the text is a CSS Color Level 4 `hsl()` or `hsla()` color.
+- [`isStrongPassword`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-strong-password/is-strong-password.ts) — Reports whether the text meets a password policy.
+
+<br />
+
+<h2 id="runtime-support">🌐 Runtime support</h2>
+
+Runtime: `universal`. Universal code uses web standards and runs in browsers, workers, and Node. Node code may use Node built-ins.
+
+<br />
+
+<h2 id="contributing">🤝 Contributing</h2>
+
+Repository rules are in [CONTRIBUTING.md](https://github.com/sgx4u/toolkit/blob/develop/CONTRIBUTING.md).
+
+Owner: `@sgx4u`
+
+<br />
+
+<h2 id="license">📄 License</h2>
+
+[MIT](https://github.com/sgx4u/toolkit/blob/develop/LICENSE) © 2026 Subhajit Ghosh
