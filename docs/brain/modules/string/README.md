@@ -8,7 +8,7 @@ updated: 2026-12-20
 <div align="center">
 <h1 align="center">⚙️ String ⚙️</h1>
 
-<h3 align="center">Grapheme-safe text helpers: case, slicing, search, comparison, escaping, encoding, format checks and English word forms, built on Intl.</h3>
+<h3 align="center">Grapheme-safe text helpers: case, slicing, search, comparison, escaping, encoding and English word forms, built on Intl.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
@@ -18,7 +18,7 @@ updated: 2026-12-20
 <br />
 
 > [!NOTE]
-> **189 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/string`](../../../project/string/README.md).
+> **145 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/string`](../../../project/string/README.md).
 
 <br />
 
@@ -36,17 +36,17 @@ updated: 2026-12-20
 
 <h2 id="goal">🎯 Goal</h2>
 
-Callers count, cut, search, compare, reshape, escape, encode and check text, and get text, a number, `true` or `false`, a list, or `undefined` when there is no answer.
+Callers count, cut, search, compare, reshape, escape and encode text, and get text, a number, `true` or `false`, a list, or `undefined` when there is no answer.
 
 1. A function that counts or cuts characters counts [graphemes](../../../glossary.md#string-words) by default. When it takes `unit`, the caller may choose `"codePoint"` or `"codeUnit"` ([D-003](#d-003)). `countBytes` counts UTF-8 bytes, `getDisplayWidth` counts [display width](../../../glossary.md#string-words), and `countWords`, `countSentences` and `countLines` count those units.
 2. Without a `locale`, case functions use locale-independent rules, so the same call gives the same result on every machine ([D-004](#d-004)). A valid `locale` uses that locale's case and `Intl` rules. A malformed `locale` falls back to the locale-independent rules ([D-005](#d-005)).
 3. No function throws. A text function returns text. A count, length, index or width is clamped the way built-in `slice` does it: `NaN` and a negative count are `0`, and a fraction is cut to a whole number. A predicate (`is…`, `has…`, `includes…`, `starts…`, `ends…`, `sounds…`) gives `false`. A list function gives `[]`. `undefined` is kept for a real "no answer", such as decoding text that is not Base64 ([D-005](#d-005)).
 4. Nothing mutates its input, and every array result is a separate array.
 5. The text a function creates from a count is at most 1,000,000 code units, and the given text is never cut. A two-text comparison whose unit lengths multiply past 16,000,000 cells has no answer: a distance, a shared text or a similarity score gives `undefined`, and `findClosestMatch` and `findClosestMatches` skip that candidate.
-6. Format checks such as `isEmail`, `isUrl`, `isUuid` and `isIban` are part of the package ([D-001](#d-001)). HTML work here is escaping and unescaping ([D-002](#d-002)).
+6. Format checks such as `isEmail`, `isUrl`, `isUuid` and `isIban` are not here: they are the [`validate`](../validate/README.md) package ([D-007](#d-007)). The predicates that stay describe text: its case, whether it is blank, an English plural or singular, and character width. HTML work here is escaping and unescaping ([D-002](#d-002)).
 7. One entry point, `@sgx4u/string-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
 
-**Out of scope:** copies of a built-in, factories and a config object; HTML tokenizing, parsing and tag stripping ([D-002](#d-002)).
+**Out of scope:** copies of a built-in, factories and a config object; format checks ([D-007](#d-007)); HTML tokenizing, parsing and tag stripping ([D-002](#d-002)).
 **Done when:** the package passes `pnpm check` and its docs match the code.
 
 <br />
@@ -56,12 +56,13 @@ Callers count, cut, search, compare, reshape, escape, encode and check text, and
 ```text
 packages/string/package.json      name @sgx4u/string-toolkit, one export ".", scripts
 packages/string/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
-packages/string/src/              case, slicing and length, search and replace, comparison and phonetics, escaping, encoding, format checks, English word forms, padding wrapping and indent, slugs and filenames, masking and quoting, extracting, interpolating
-packages/string/src/utils/        helpers two or more functions share: arguments, counts, locale, units, segmenter, case, words, search, distance, similarity, encoding, HTML entities, URLs, hostnames, IP addresses, padding, masking, inflection, slug, transliteration, display width, lines, ANSI
+packages/string/src/              case, slicing and length, search and replace, comparison and phonetics, escaping, encoding, English word forms, padding wrapping and indent, slugs and filenames, masking and quoting, extracting, interpolating
+packages/string/src/utils/        helpers two or more functions share: arguments, counts, locale, units, segmenter, case, words, search, distance, similarity, encoding, HTML entities, padding, masking, inflection, slug, transliteration, display width, lines, ANSI
 packages/string/src/types/        shared types: string unit, locale, case name, title-case style, truncation location, HTML entity level, quote style, missing part, reading time, similarity
 packages/string/src/constants/    maximumGeneratedLength (1000000) and maximumComparisonCells (16000000)
-packages/string/src/data/         East Asian width, English nouns, HTML named characters, inflection, postal-code patterns, title-case small words, transliteration, VAT countries
+packages/string/src/data/         East Asian width, English nouns, HTML named characters, inflection, title-case small words, transliteration
 packages/string/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
+packages/string/src/hostile-input.test.ts   every export finishes a 100,000 character input in time
 packages/string/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary
 packages/string/README.md         what it is, install, usage, conventions and the list of exports
 ```
@@ -95,7 +96,7 @@ The repo-wide decisions that govern this package live in [verification](../verif
 
 <h3 id="d-001">⚖️ string/D-001 · Format checks are part of the package</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-20, accepted by the Owner: "Keep them".
+<img src="https://img.shields.io/badge/STATUS_-_SUPERSEDED-7c3aed?style=for-the-badge&labelColor=353535" alt="Status: superseded" /> decided 2026-12-20, accepted by the Owner: "Keep them" · superseded by [D-007](#d-007)
 
 **Source.** The Owner chose "Keep them".
 
@@ -212,6 +213,27 @@ The repo-wide decisions that govern this package live in [verification](../verif
 - `indexOfMatch({ text: "a\r\nb", search: "\n" })` is `1`, the index of the `\r\n` the match starts in.
 - `getStringLength("a\r\nb")` is `3`.
 
+<h3 id="d-007">⚖️ string/D-007 · Format checks live in the validate package</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-20, accepted by the Owner: "Move all these validation related functions to a different package called validate" · supersedes [D-001](#d-001)
+
+**Source.** The Owner said: "Move all these validation related functions to a different package called validate."
+
+**Context.** Checking that text is an email address, a URL or a UUID is validation, the work a schema library such as Zod does. A text package that also validates repeats that work and grows with every format.
+
+**Decision.** `@sgx4u/string-toolkit` has no format checks. The 42 format and character-class checks and their two list functions are `@sgx4u/validate-toolkit`. The predicates that describe text stay here: the case checks, `isBlank`, `isPlural`, `isSingular`, `hasFullWidthCharacter` and `hasHalfWidthCharacter`.
+
+**Options.**
+
+- **Move them to a validate package** — chosen.
+- **Drop them** — rejected: a caller would have no check for the formats a schema library does not cover, such as an IBAN or a postal code.
+- **Keep them here** — rejected by the Owner.
+
+**Consequences.**
+
+- `extractEmails` and `extractUrls` keep their own rules for what they find, each in its own file. Those rules are not the ones `isEmail` and `isUrl` of the validate package use.
+- `maskEmail`, `maskCreditCard`, `formatCreditCardNumber` and `formatIban` reshape text and do not check it.
+
 <br />
 
 <h2 id="open-questions">❓ Open questions</h2>
@@ -224,6 +246,11 @@ The repo-wide decisions that govern this package live in [verification](../verif
 - ✅ **Q-006 — Where does HTML parsing live?** Raised 2026-12-20. Answered by [D-002](#d-002): tokenizing, parsing and tag stripping belong to the sanitize package.
 - ✅ **Q-007 — Why is there one entry point?** Raised 2026-12-20. Answered by the Rules: one entry point, `@sgx4u/string-toolkit`, with named exports and options on each call.
 - ✅ **Q-008 — Does a search for `\n` find a Windows line end?** Raised 2026-12-20. Answered by [D-006](#d-006): yes, in every function that searches, replaces, splits or checks a prefix or suffix.
+- ✅ **Q-009 — Are the two bounds right?** Raised 2026-12-20. Answered by the Owner on 2026-12-20, "The defaults are good": text created from a count is at most 1,000,000 code units and never cuts the given text, and a two-text comparison past 16,000,000 cells has no answer. Both are Rules.
+- ✅ **Q-010 — Which functions take no `locale`?** Raised 2026-12-20. Answered by the Owner on 2026-12-20, "The defaults are good": the English word-form functions (`pluralize`, `singularize`, `isPlural`, `isSingular`, `getIndefiniteArticle`, `getOrdinal`), whose rules are English only, and `getStringLength` and `splitWords`.
+- ✅ **Q-011 — May the `separator` of `truncate` be a pattern?** Raised 2026-12-20. Answered by the Owner on 2026-12-20, "The defaults are good": no, it is literal text.
+- ✅ **Q-012 — Does `trim` with `characters: "\n"` trim a `\r\n` line end?** Raised 2026-12-20. Answered by the Owner on 2026-12-20, "The defaults are good": no, `characters` is matched one grapheme at a time, in `trim`, `trimStart` and `trimEnd`.
+- ✅ **Q-013 — Where do format checks live?** Raised 2026-12-20. Answered by [D-007](#d-007): in `@sgx4u/validate-toolkit`.
 
 <br />
 

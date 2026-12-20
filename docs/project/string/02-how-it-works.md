@@ -33,13 +33,13 @@ import {
     decodeBase64,
     extractUrls,
     findClosestMatch,
-    isEmail,
+    isCamelCase,
 } from "@sgx4u/string-toolkit";
 
 decodeBase64("@@@");
 // undefined
 
-isEmail("user@localhost");
+isCamelCase("");
 // false
 
 extractUrls("none");
@@ -55,7 +55,7 @@ findClosestMatch({ text: "cat", candidates: [] });
 
 A function takes what its types say and returns the plain result. TypeScript tells you about a wrong call; the function does not check a typed argument at run time. The places a function looks at the kind of a value are the bare form of a call, a `pattern` that may be a string or a `RegExp`, and a runtime function such as `RegExp.escape`.
 
-If your data is not checked yet, such as parsed JSON, check it before the call. The format checks (`isEmail`, `isUrl` and the rest) are there for text you already hold as a string.
+If your data is not checked yet, such as parsed JSON, check it before the call.
 
 <br />
 
@@ -229,7 +229,6 @@ One entry point, `@sgx4u/string-toolkit`. Every function is a named export, and 
 import {
     decodeBase64,
     encodeBase64,
-    isUrl,
     pluralize,
     slugify,
 } from "@sgx4u/string-toolkit";
@@ -239,9 +238,6 @@ encodeBase64("hi");
 
 decodeBase64("aGk=");
 // "hi"
-
-isUrl("https://example.com/path");
-// true
 
 pluralize("city");
 // "cities"

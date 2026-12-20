@@ -1,7 +1,7 @@
 <div align="center">
 <h1 align="center">🔤 What @sgx4u/string-toolkit Is 🔤</h1>
 
-<h3 align="center">Grapheme-safe text helpers: case, slicing, search, comparison, escaping, encoding, format checks and English word forms, built on Intl.</h3>
+<h3 align="center">Grapheme-safe text helpers: case, slicing, search, comparison, escaping, encoding and English word forms, built on Intl.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/CHAPTER_1/2-2563eb?style=for-the-badge&labelColor=353535" alt="Chapter 1 of 2" />
@@ -13,7 +13,7 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-`@sgx4u/string-toolkit` is a set of 189 functions for the text work that `String` and `Intl` leave you to write yourself: count what a reader sees as one character, cut a family emoji without splitting it, change case, search without landing inside a [grapheme](../../glossary.md#string-words), measure how far two texts are, escape HTML, encode Base64, check an email or a URL, or write `2 apples`. It never changes the text you give it, it never throws, and it has no dependencies.
+`@sgx4u/string-toolkit` is a set of 145 functions for the text work that `String` and `Intl` leave you to write yourself: count what a reader sees as one character, cut a family emoji without splitting it, change case, search without landing inside a [grapheme](../../glossary.md#string-words), measure how far two texts are, escape HTML, encode Base64, or write `2 apples`. It never changes the text you give it, it never throws, and it has no dependencies.
 
 <br />
 
@@ -26,11 +26,12 @@
 - Compare two texts, score similarity, and find the closest candidate
 - Escape and unescape HTML, CSV, Markdown, a JavaScript string and a regular expression
 - Encode and decode Base64, Base64 URL, hexadecimal and punycode
-- Check formats such as email, URL, UUID, IBAN, IP and postal code
 - Write English plurals, ordinals, articles and counts
 - Mask a string, an email or a card number, and quote text
 
 Each area has its own list in the [Functions section of the package README](../../../packages/string/README.md#functions).
+
+Checking a format, such as an email address, a URL, a UUID or an IBAN, is the job of [`@sgx4u/validate-toolkit`](../validate/README.md).
 
 <br />
 
