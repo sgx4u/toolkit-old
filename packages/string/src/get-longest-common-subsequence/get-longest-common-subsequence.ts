@@ -20,6 +20,7 @@ import type { GetLongestCommonSubsequenceArgumentsType } from "./get-longest-com
  * getLongestCommonSubsequence({ first: "", second: "" }) // ""
  * @see {@link getLongestCommonSubstring} Returns the longest contiguous shared run.
  * @see {@link getLevenshteinDistance} Counts the edits that turn one text into the other.
+ * @see {@link diffText} Returns the equal, inserted and deleted parts of two texts.
  */
 export function getLongestCommonSubsequence({
     first,

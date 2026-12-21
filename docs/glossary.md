@@ -54,7 +54,11 @@
 - **Code point** — one Unicode scalar value. A letter with a combining mark is two code points. See [string](./brain/modules/string/README.md).
 - **Code unit** — one UTF-16 unit, the unit of built-in `length`. A character outside the Basic Multilingual Plane is two code units.
 - **Display width** — the monospaced columns a text occupies. An East Asian wide character or an emoji grapheme is 2; a combining mark is 0.
+- **Fenced code block** — a Markdown block opened and closed by a run of at least three backticks or tildes. `extractCodeBlocks` reads these blocks.
+- **Fuzzy match** — a candidate whose characters contain a query in order, ranked for a command palette. `findFuzzyMatches` returns these matches.
 - **Grapheme** — what a reader sees as one character, so a family emoji, a flag, a letter with a combining mark and `\r\n` are each one. A function that counts or cuts characters counts graphemes by default.
+- **Strong character** — a character whose Unicode Bidi_Class is L, R or AL. `getTextDirection` uses the first strong character, or the majority of them.
+- **Text diff** — the equal, inserted and deleted parts that turn one text into another. Joining the equal and deleted parts gives the first text; joining the equal and inserted parts gives the second.
 
 <br />
 

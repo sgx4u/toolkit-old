@@ -46,6 +46,24 @@ export function readLineBreaks(text: string): string[] {
 }
 
 /**
+ * Splits text into lines that keep their own break, so joining them gives
+ * the text back. A break at the end adds no empty line, and an empty string
+ * has no line.
+ *
+ * @example
+ * splitLinesKeepingBreaks("a\nb\r\n") // ["a\n", "b\r\n"]
+ */
+export function splitLinesKeepingBreaks(text: string): string[] {
+    const breaks = readLineBreaks(text);
+    const lines = splitLineTexts(text).map(
+        (line, index) => line + (breaks[index] ?? ""),
+    );
+    if (lines[lines.length - 1] === "") lines.pop();
+
+    return lines;
+}
+
+/**
  * Joins rewritten lines with the original breaks between them.
  *
  * @example

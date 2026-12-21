@@ -18,6 +18,7 @@ import type { EscapeCsvArgumentsType } from "./escape-csv.type.js";
  * escapeCsv("plain") // "plain"
  * @see {@link escapeHtml} Escapes HTML markup characters.
  * @see {@link escapeMarkdown} Escapes Markdown punctuation.
+ * @see {@link parseCsv} Reads CSV text into rows or records.
  */
 export function escapeCsv(input: string | EscapeCsvArgumentsType): string {
     const { text, delimiter: delimiterInput } =

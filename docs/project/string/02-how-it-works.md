@@ -198,6 +198,7 @@ The text a function creates from a count is at most 1,000,000 code units, so a h
 - `indent` adds at most 1,000,000 code units of prefixes to all lines together, so a large `count` on a text of many lines repeats the character fewer times.
 - `getLevenshteinDistance`, `getDamerauLevenshteinDistance`, `getLongestCommonSubsequence`, `getLongestCommonSubstring` and `getSimilarity` give `undefined` past 16,000,000 cells.
 - `findClosestMatch` and `findClosestMatches` skip a candidate past that bound.
+- `diffText` always has an answer: above 3,000 inserted and deleted tokens, everything between the shared start and the shared end is one delete and one insert.
 
 ```ts
 import {

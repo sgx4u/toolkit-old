@@ -17,6 +17,7 @@ import type { FindClosestMatchesArgumentsType } from "./find-closest-matches.typ
  * findClosestMatches({ text: "cat", candidates: [] }) // []
  * @see {@link findClosestMatch} Returns the single closest candidate.
  * @see {@link getSimilarity} Scores one pair of texts from 0 to 1.
+ * @see {@link findFuzzyMatches} Ranks candidates by a command-palette query.
  */
 export function findClosestMatches({
     text,

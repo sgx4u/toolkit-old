@@ -21,6 +21,13 @@ export { decodeHex } from "./decode-hex/decode-hex.js";
 export { dedent } from "./dedent/dedent.js";
 export { detectLanguage } from "./detect-language/detect-language.js";
 export type { DetectLanguageResultType } from "./detect-language/detect-language.type.js";
+export { diffText } from "./diff-text/diff-text.js";
+export type {
+    DiffTextArgumentsType,
+    DiffTextPartKindType,
+    DiffTextPartType,
+    DiffTextUnitType,
+} from "./diff-text/diff-text.type.js";
 export { drop } from "./drop/drop.js";
 export type { DropArgumentsType } from "./drop/drop.type.js";
 export { dropLast } from "./drop-last/drop-last.js";
@@ -42,6 +49,11 @@ export type { EscapeHtmlEntitiesArgumentsType } from "./escape-html-entities/esc
 export { escapeJavaScriptString } from "./escape-javascript-string/escape-javascript-string.js";
 export { escapeMarkdown } from "./escape-markdown/escape-markdown.js";
 export { escapeRegExp } from "./escape-reg-exp/escape-reg-exp.js";
+export { extractCodeBlocks } from "./extract-code-blocks/extract-code-blocks.js";
+export type {
+    CodeBlockType,
+    ExtractCodeBlocksArgumentsType,
+} from "./extract-code-blocks/extract-code-blocks.type.js";
 export { extractEmails } from "./extract-emails/extract-emails.js";
 export { extractEmojis } from "./extract-emojis/extract-emojis.js";
 export { extractHashtags } from "./extract-hashtags/extract-hashtags.js";
@@ -57,6 +69,12 @@ export { findClosestMatch } from "./find-closest-match/find-closest-match.js";
 export type { FindClosestMatchArgumentsType } from "./find-closest-match/find-closest-match.type.js";
 export { findClosestMatches } from "./find-closest-matches/find-closest-matches.js";
 export type { FindClosestMatchesArgumentsType } from "./find-closest-matches/find-closest-matches.type.js";
+export { findFuzzyMatches } from "./find-fuzzy-matches/find-fuzzy-matches.js";
+export type {
+    FindFuzzyMatchesArgumentsType,
+    FuzzyMatchRangeType,
+    FuzzyMatchType,
+} from "./find-fuzzy-matches/find-fuzzy-matches.type.js";
 export { formatCount } from "./format-count/format-count.js";
 export type { FormatCountArgumentsType } from "./format-count/format-count.type.js";
 export { formatCreditCardNumber } from "./format-credit-card-number/format-credit-card-number.js";
@@ -112,6 +130,14 @@ export { getSubstringBeforeLast } from "./get-substring-before-last/get-substrin
 export type { GetSubstringBeforeLastArgumentsType } from "./get-substring-before-last/get-substring-before-last.type.js";
 export { getSubstringBetween } from "./get-substring-between/get-substring-between.js";
 export type { GetSubstringBetweenArgumentsType } from "./get-substring-between/get-substring-between.type.js";
+export { getTextDirection } from "./get-text-direction/get-text-direction.js";
+export type {
+    GetTextDirectionArgumentsType,
+    TextDirectionRuleType,
+    TextDirectionType,
+} from "./get-text-direction/get-text-direction.type.js";
+export { getUniqueName } from "./get-unique-name/get-unique-name.js";
+export type { GetUniqueNameArgumentsType } from "./get-unique-name/get-unique-name.type.js";
 export { hasEmoji } from "./has-emoji/has-emoji.js";
 export { hasFullWidthCharacter } from "./has-full-width-character/has-full-width-character.js";
 export { hasHalfWidthCharacter } from "./has-half-width-character/has-half-width-character.js";
@@ -165,12 +191,15 @@ export type {
     LineEndingType,
     NormalizeLineEndingsArgumentsType,
 } from "./normalize-line-endings/normalize-line-endings.type.js";
+export { normalizePunctuation } from "./normalize-punctuation/normalize-punctuation.js";
 export { pad } from "./pad/pad.js";
 export type { PadArgumentsType } from "./pad/pad.type.js";
 export { padEnd } from "./pad-end/pad-end.js";
 export type { PadEndArgumentsType } from "./pad-end/pad-end.type.js";
 export { padStart } from "./pad-start/pad-start.js";
 export type { PadStartArgumentsType } from "./pad-start/pad-start.type.js";
+export { parseCsv } from "./parse-csv/parse-csv.js";
+export type { ParseCsvArgumentsType } from "./parse-csv/parse-csv.type.js";
 export { pluralize } from "./pluralize/pluralize.js";
 export type { PluralizeArgumentsType } from "./pluralize/pluralize.type.js";
 export { quoteString } from "./quote-string/quote-string.js";
@@ -186,6 +215,11 @@ export type { RemoveStopWordsArgumentsType } from "./remove-stop-words/remove-st
 export { replaceAllOccurrences } from "./replace-all-occurrences/replace-all-occurrences.js";
 export type { ReplaceAllOccurrencesArgumentsType } from "./replace-all-occurrences/replace-all-occurrences.type.js";
 export { replaceEmojiShortcodes } from "./replace-emoji-shortcodes/replace-emoji-shortcodes.js";
+export { replaceMany } from "./replace-many/replace-many.js";
+export type {
+    ReplaceManyArgumentsType,
+    ReplaceManyPairsType,
+} from "./replace-many/replace-many.type.js";
 export { replaceRange } from "./replace-range/replace-range.js";
 export type { ReplaceRangeArgumentsType } from "./replace-range/replace-range.type.js";
 export { reverseString } from "./reverse-string/reverse-string.js";

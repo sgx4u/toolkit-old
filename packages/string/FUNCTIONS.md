@@ -19,6 +19,7 @@ Every function `@sgx4u/string-toolkit` exports. `pnpm functions` writes this fil
 | [`decodeHex`](./src/decode-hex/decode-hex.ts)                                                                 | Decodes hexadecimal text to text.                                               |
 | [`dedent`](./src/dedent/dedent.ts)                                                                            | Removes the common leading indent and one leading and trailing newline.         |
 | [`detectLanguage`](./src/detect-language/detect-language.ts)                                                  | Guesses the language of the text.                                               |
+| [`diffText`](./src/diff-text/diff-text.ts)                                                                    | Compares two texts and returns the parts in order.                              |
 | [`drop`](./src/drop/drop.ts)                                                                                  | Removes `count` units from the start of `text`.                                 |
 | [`dropLast`](./src/drop-last/drop-last.ts)                                                                    | Removes `count` units from the end of `text`.                                   |
 | [`encodeBase64`](./src/encode-base64/encode-base64.ts)                                                        | Encodes text as standard Base64.                                                |
@@ -33,6 +34,7 @@ Every function `@sgx4u/string-toolkit` exports. `pnpm functions` writes this fil
 | [`escapeJavaScriptString`](./src/escape-javascript-string/escape-javascript-string.ts)                        | Escapes text so it can sit inside a JavaScript string literal.                  |
 | [`escapeMarkdown`](./src/escape-markdown/escape-markdown.ts)                                                  | Escapes ASCII punctuation so CommonMark renders the text literally.             |
 | [`escapeRegExp`](./src/escape-reg-exp/escape-reg-exp.ts)                                                      | Escapes text so it can be pasted into a regular expression as a literal.        |
+| [`extractCodeBlocks`](./src/extract-code-blocks/extract-code-blocks.ts)                                       | Returns the fenced code blocks of Markdown text or a model reply.               |
 | [`extractEmails`](./src/extract-emails/extract-emails.ts)                                                     | Finds email addresses in the text.                                              |
 | [`extractEmojis`](./src/extract-emojis/extract-emojis.ts)                                                     | Lists the emoji graphemes of the text.                                          |
 | [`extractHashtags`](./src/extract-hashtags/extract-hashtags.ts)                                               | Finds hashtags in the text.                                                     |
@@ -42,6 +44,7 @@ Every function `@sgx4u/string-toolkit` exports. `pnpm functions` writes this fil
 | [`extractUrls`](./src/extract-urls/extract-urls.ts)                                                           | Finds URLs in the text.                                                         |
 | [`findClosestMatch`](./src/find-closest-match/find-closest-match.ts)                                          | Returns the candidate closest to `text`.                                        |
 | [`findClosestMatches`](./src/find-closest-matches/find-closest-matches.ts)                                    | Returns the closest candidates, best first.                                     |
+| [`findFuzzyMatches`](./src/find-fuzzy-matches/find-fuzzy-matches.ts)                                          | Finds candidates whose characters contain the query in order, best first.       |
 | [`formatCount`](./src/format-count/format-count.ts)                                                           | Formats a count and the matching English noun.                                  |
 | [`formatCreditCardNumber`](./src/format-credit-card-number/format-credit-card-number.ts)                      | Groups the digits in the text as the card prints them.                          |
 | [`formatIban`](./src/format-iban/format-iban.ts)                                                              | Groups the letters and digits in the text into fours.                           |
@@ -73,6 +76,8 @@ Every function `@sgx4u/string-toolkit` exports. `pnpm functions` writes this fil
 | [`getSubstringBefore`](./src/get-substring-before/get-substring-before.ts)                                    | Returns the text before the first `separator`.                                  |
 | [`getSubstringBeforeLast`](./src/get-substring-before-last/get-substring-before-last.ts)                      | Returns the text before the last `separator`.                                   |
 | [`getSubstringBetween`](./src/get-substring-between/get-substring-between.ts)                                 | Returns the text between the first `start` and the next `end`.                  |
+| [`getTextDirection`](./src/get-text-direction/get-text-direction.ts)                                          | Returns `"ltr"`, `"rtl"` or `undefined` when the text has no strong character.  |
+| [`getUniqueName`](./src/get-unique-name/get-unique-name.ts)                                                   | Returns `name`, or the same stem with the next free number.                     |
 | [`hasEmoji`](./src/has-emoji/has-emoji.ts)                                                                    | Reports whether the text contains an emoji grapheme.                            |
 | [`hasFullWidthCharacter`](./src/has-full-width-character/has-full-width-character.ts)                         | Reports whether `text` contains a wide or fullwidth character.                  |
 | [`hasHalfWidthCharacter`](./src/has-half-width-character/has-half-width-character.ts)                         | Reports whether `text` contains a halfwidth character.                          |
@@ -104,9 +109,11 @@ Every function `@sgx4u/string-toolkit` exports. `pnpm functions` writes this fil
 | [`maskPhoneNumber`](./src/mask-phone-number/mask-phone-number.ts)                                             | Masks the digits of a phone number and keeps separators in place.               |
 | [`maskString`](./src/mask-string/mask-string.ts)                                                              | Replaces the middle of `text` with a mask character.                            |
 | [`normalizeLineEndings`](./src/normalize-line-endings/normalize-line-endings.ts)                              | Rewrites every line ending to one chosen sequence.                              |
+| [`normalizePunctuation`](./src/normalize-punctuation/normalize-punctuation.ts)                                | Turns typographic punctuation into plain ASCII punctuation.                     |
 | [`pad`](./src/pad/pad.ts)                                                                                     | Pads `text` out to `maximumLength` units.                                       |
 | [`padEnd`](./src/pad-end/pad-end.ts)                                                                          | Pads `text` on the right until it reaches `maximumLength` units.                |
 | [`padStart`](./src/pad-start/pad-start.ts)                                                                    | Pads `text` on the left until it reaches `maximumLength` units.                 |
+| [`parseCsv`](./src/parse-csv/parse-csv.ts)                                                                    | Reads CSV by RFC 4180.                                                          |
 | [`pluralize`](./src/pluralize/pluralize.ts)                                                                   | Returns the English singular or plural of a noun.                               |
 | [`quoteString`](./src/quote-string/quote-string.ts)                                                           | Wraps text in quotes and escapes that quote and backslashes inside it.          |
 | [`removeDiacritics`](./src/remove-diacritics/remove-diacritics.ts)                                            | Removes the diacritics of Latin letters and maps a few of them to ASCII.        |
@@ -116,6 +123,7 @@ Every function `@sgx4u/string-toolkit` exports. `pnpm functions` writes this fil
 | [`removeSuffix`](./src/remove-suffix/remove-suffix.ts)                                                        | Removes `suffix` from the end of `text` when it is present.                     |
 | [`replaceAllOccurrences`](./src/replace-all-occurrences/replace-all-occurrences.ts)                           | Replaces every match of `pattern` with `replacement`.                           |
 | [`replaceEmojiShortcodes`](./src/replace-emoji-shortcodes/replace-emoji-shortcodes.ts)                        | Replaces `:shortcode:` aliases with the matching emoji.                         |
+| [`replaceMany`](./src/replace-many/replace-many.ts)                                                           | Replaces many search texts in one pass over the original.                       |
 | [`replaceRange`](./src/replace-range/replace-range.ts)                                                        | Replaces the units from `start` to `end` with `replacement`.                    |
 | [`reverseString`](./src/reverse-string/reverse-string.ts)                                                     | Reverses `text` in the chosen unit.                                             |
 | [`singularize`](./src/singularize/singularize.ts)                                                             | Returns the English singular of a noun.                                         |

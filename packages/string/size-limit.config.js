@@ -52,7 +52,7 @@ const sizeLimitConfig = [
     {
         name: "root",
         path: "dist/index.js",
-        limit: "466.37 kB",
+        limit: "471.44 kB",
         brotli: true,
     },
 ];

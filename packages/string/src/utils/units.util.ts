@@ -50,7 +50,7 @@ export function countUnits(
  * Whether every code unit is ASCII and none is a carriage return, so each
  * code unit is one grapheme.
  */
-function isPlainAscii(text: string): boolean {
+export function isPlainAscii(text: string): boolean {
     for (let index = 0; index < text.length; index += 1) {
         const code = text.charCodeAt(index);
         if (code > 126 || code === 13) return false;

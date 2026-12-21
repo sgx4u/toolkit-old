@@ -17,6 +17,7 @@ import type { ReplaceAllOccurrencesArgumentsType } from "./replace-all-occurrenc
  * replaceAllOccurrences({ text: "e\u0301 e", pattern: "e", replacement: "x" }) // "e\u0301 x"
  * @see {@link countOccurrences} Counts how many times a search occurs.
  * @see {@link highlightMatches} Wraps each match of a query.
+ * @see {@link replaceMany} Replaces many search texts in one pass.
  */
 export function replaceAllOccurrences({
     text,
