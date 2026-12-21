@@ -1,3 +1,8 @@
+/*
+ * Derived from stdnum 1.17.5 (MIT). Its copyright and permission notice is in
+ * `src/data/tax-id.data.ts`.
+ */
+
 import { isCalendarDate, isCompactDate } from "./birth-date.util.js";
 import { passesLuhn } from "./checksum.util.js";
 import { weightedSum } from "./weighted-sum.util.js";

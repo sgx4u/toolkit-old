@@ -1,3 +1,8 @@
+/*
+ * Derived from stdnum 1.17.5 (MIT). Its copyright and permission notice is in
+ * `src/data/tax-id.data.ts`.
+ */
+
 import { isCompactDate } from "./birth-date.util.js";
 import { mod97, passesLuhn } from "./checksum.util.js";
 import { extraCzRc, extraInPan } from "./id-extra-shared.util.js";
