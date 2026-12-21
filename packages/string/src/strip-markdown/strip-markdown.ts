@@ -6,7 +6,6 @@ import {
 const fenceExpression = /^([ \t]*)(`{3,}|~{3,})([^\n]*)$/;
 const ruleExpression = /^\s{0,3}(?:(?:\*\s*){3,}|(?:-\s*){3,}|(?:_\s*){3,})$/;
 const setextExpression = /^\s{0,3}(?:=+|-+)\s*$/;
-const tableRuleExpression = /^\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$/;
 const definitionExpression = /^\s{0,3}\[([^\]^][^\]]*)\]:\s*\S/;
 
 /** A quote, list, task, heading or footnote marker at the start of a line. */
@@ -135,7 +134,13 @@ function removeIndent(line: string, size: number): string {
 
 /** Whether `line` is the rule under the head of a table. */
 function isTableRule(line: string): boolean {
-    return line.includes("-") && tableRuleExpression.test(line);
+    if (!line.includes("-")) return false;
+
+    return line
+        .trim()
+        .replace(/^\||\|$/g, "")
+        .split("|")
+        .every((cell) => /^:?-+:?$/.test(cell.trim()));
 }
 
 /** The cells of a table row, joined with a space. */

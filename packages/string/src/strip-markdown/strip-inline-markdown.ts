@@ -5,7 +5,7 @@ const punctuationExpression = /[\p{P}\p{S}]/u;
 
 /** The address and the optional title of a link, from its `(` to its `)`. */
 const linkTargetExpression =
-    /\(\s{0,99}(?:<[^<>\n]*>|(?:[^\s()\\<]|\\.|\([^\s()]*\))*)(?:\s{1,99}(?:"[^"]*"|'[^']*'|\([^()]*\)))?\s{0,99}\)/y;
+    /^\(\s{0,99}(?:<[^<>\n]*>|(?:[^\s()\\<]|\\.|\([^\s()]*\))*)(?:\s{1,99}(?:"[^"]*"|'[^']*'|\([^()]*\)))?\s{0,99}\)/;
 
 /** An address or an email in angle brackets. */
 const autolinkExpression =
@@ -185,9 +185,8 @@ function findLinkEnd({
     brackets: Map<number, number>;
     references: ReadonlySet<string>;
 }): number | undefined {
-    linkTargetExpression.lastIndex = close + 1;
-    const target = linkTargetExpression.exec(text);
-    if (target !== null) return linkTargetExpression.lastIndex;
+    const target = linkTargetExpression.exec(text.slice(close + 1));
+    if (target !== null) return close + 1 + target[0].length;
     if (references.size === 0) return undefined;
 
     const next = text.charAt(close + 1) === "[" ? close + 1 : undefined;

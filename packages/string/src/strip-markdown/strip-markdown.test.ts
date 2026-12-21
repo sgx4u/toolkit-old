@@ -78,6 +78,9 @@ describe("stripMarkdown", () => {
         "`a``".repeat(25_000),
         "_a*b".repeat(25_000),
         "> ".repeat(50_000),
+        `a|b\n${"\t".repeat(100_000)}x-`,
+        `a|b\n-${"\t".repeat(100_000)}x`,
+        `[a](${"(\\)".repeat(30_000)}`,
     ])("finishes hostile input quickly", (markdown) => {
         const started = Date.now();
         stripMarkdown(markdown);
