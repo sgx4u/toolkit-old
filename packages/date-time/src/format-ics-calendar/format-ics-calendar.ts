@@ -14,7 +14,8 @@ const defaultProductId = "-//sgx4u//date-time-toolkit//EN";
  * uses CRLF line endings and folds each line at 75 octets of UTF-8 without
  * splitting a character. Text is escaped, so a line break in a value cannot
  * start a new property. `DTSTAMP` is `now`. A one-off timed event is
- * written in UTC. An all-day event is written as days, with an exclusive
+ * written in UTC. The format holds whole seconds, so a fraction of a second
+ * is dropped. An all-day event is written as days, with an exclusive
  * end. A recurring event keeps its wall time: it is written with `TZID` and
  * a `VTIMEZONE` that covers every event of its zone and the ten years after
  * the last one or after `now`. A `duration` is written as the end it gives.
