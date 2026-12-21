@@ -2,7 +2,7 @@
 id: validate
 type: module
 code: [packages/validate/]
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 <div align="center">
@@ -18,7 +18,7 @@ updated: 2026-12-20
 <br />
 
 > [!NOTE]
-> **62 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/validate`](../../../project/validate/README.md).
+> **72 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/validate`](../../../project/validate/README.md).
 
 <br />
 
@@ -38,11 +38,11 @@ updated: 2026-12-20
 
 Callers ask whether a text is in a format and get `true` or `false`.
 
-1. Every check takes text and returns a boolean. `listPostalCodeCountries` and `listVatCountries` return the countries `isPostalCode` and `isVat` know, as a separate array on each call.
+1. Every check takes text and returns a boolean. The list functions return the countries a country-table check knows, as a separate array on each call.
 2. A [Zod-backed check](../../../glossary.md#validate-words) returns what the matching Zod schema returns ([D-002](#d-002)): `isEmail`, `isUrl`, `isUuid`, `isUlid`, `isCuid`, `isCuid2`, `isNanoId`, `isKsuid`, `isXid`, `isEmoji`, `isIp`, `isIpRange`, `isMacAddress`, `isBase64`, `isJwt`, `isE164`, `isHash`, `isHexadecimal`, `isIsoDate`, `isIsoTime`, `isIsoDateTime` and `isIsoDuration`.
-3. Every other check follows the rules its JSDoc states: character classes, encodings, hostnames, ports, media types, data and `mailto:` URLs, colors, coordinates, version numbers, check-digit numbers, postal codes, VAT numbers, ISO country and currency codes, language tags, JSON, top-level domains, IMEI, ISIN, ABA routing numbers, cryptocurrency addresses, a password policy and a common-password list.
+3. Every other check follows the rules its JSDoc states: character classes, encodings, hostnames, ports, media types, data and `mailto:` URLs, colors, coordinates, version numbers, check-digit numbers, postal codes, VAT numbers, telephone numbers, tax numbers, national identity numbers, passport numbers, license plates, ISO country and currency codes, language tags, JSON, top-level domains, IMEI, ISIN, ABA routing numbers, cryptocurrency addresses, a password policy and a common-password list.
 4. No function throws. Text that is not in the format gives `false`.
-5. A check reads the text only. It does not look up a domain, a bank or a country plan, and it does not verify a signature.
+5. A check reads the text only. It does not look up a domain, a bank or a live registry, and it does not verify a signature. Country-table checks use the plans and patterns shipped with the package ([D-004](#d-004)).
 6. Nothing mutates its input.
 7. One entry point, `@sgx4u/validate-toolkit`, with tree-shakeable named exports that take their options on each call. Zod is the only dependency ([D-003](#d-003)).
 
@@ -56,9 +56,9 @@ Callers ask whether a text is in a format and get `true` or `false`.
 ```text
 packages/validate/package.json      name @sgx4u/validate-toolkit, one export ".", the zod dependency, scripts
 packages/validate/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
-packages/validate/src/utils/        helpers two or more functions share: arguments, ASCII case, checksums, CSS color functions, hexadecimal text, HTTP tokens, letter scripts
+packages/validate/src/utils/        helpers two or more functions share: arguments, ASCII case, checksums, CSS color functions, hexadecimal text, HTTP tokens, letter scripts, tax and identity rules
 packages/validate/src/types/        the shared locale type
-packages/validate/src/data/         postal-code patterns, VAT countries, ISO 3166-1, ISO 4217, IANA TLDs and common passwords
+packages/validate/src/data/         postal-code patterns, VAT countries, telephone plans, tax and identity rules, passport and license-plate patterns, ISO 3166-1, ISO 4217, IANA TLDs and common passwords
 packages/validate/src/input-sweep.test.ts     the input sweep: every export called with awkward values on frozen input
 packages/validate/src/hostile-input.test.ts   every check finishes a 100,000 character input in time
 packages/validate/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary
@@ -80,6 +80,7 @@ packages/validate/README.md         what it is, install, usage, conventions and 
 - The text argument is `text`. A function whose only required argument is the text takes it bare or as one flat object. A function with no option takes only the bare text. A function with two or more required values takes one flat object.
 - Every regular expression written here for caller text is linear. Prefer `indexOf`, `split` and character loops.
 - No function mutates its input, and every array result is a separate array.
+- Each table is one file in `src/data/`, imported only by the function that needs it and the function that lists its countries. A table taken from elsewhere names its source and license at the top ([D-004](#d-004)).
 - Every option is passed on each call; nothing a caller passes is stored between calls and there are no factories.
 - Every export has one ordinary argument in `src/input-sweep.test.ts`, which calls it with awkward values on frozen input and accepts only a return.
 - A choice about one function is a `@decision` line in that function's JSDoc ([Function documentation](../../../../CONTRIBUTING.md#function-documentation)), not a Rule here. A Rule and a `@decision` line are decided: only the Owner changes one.
@@ -153,6 +154,27 @@ The repo-wide decisions that govern this package live in [verification](../verif
 
 - A caller who imports one Zod-backed check gets that schema's code and Zod's core, not all of Zod.
 - The catalog entry is `zod: ^4.6.7`.
+
+<h3 id="d-004">⚖️ validate/D-004 · Country and code tables ship with the package</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-21, accepted by the Owner: "Please update the functions as you listed."
+
+**Source.** The Owner approved a list of additions that named checks for phone numbers, tax and national identity numbers, passports, license plates, country and currency codes, top-level domains and common passwords, after saying that "Even if we need a large data set that should not prevent us from adding an useful helper/utility function in the package."
+
+**Context.** Such a check is only as good as its table, and the runtime does not have these tables or has another version of them on each machine.
+
+**Decision.** The package carries the tables. Each is one file in `src/data/`, imported only by the function that needs it and the function that lists its countries, with its source and its license at the top.
+
+**Options.**
+
+- **Tables in the package, one file per check** — chosen: the answer is the same on every machine, and a bundler keeps a table only for a caller that imports its function.
+- **Read `Intl` for country and currency codes** — rejected: the answer would change with the runtime, and `Intl` still names codes that are withdrawn.
+- **`libphonenumber-js` and `stdnum` as dependencies** — rejected: Zod is the only dependency ([D-003](#d-003)), and both bring far more than a yes or no.
+
+**Consequences.**
+
+- `isPhoneNumber`, `isTaxId` and `isNationalId` follow the published rules at the date of the table. A country that changes its numbers needs a new version of the package.
+- A check says that a number has a valid form, not that it was issued.
 
 <br />
 

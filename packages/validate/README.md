@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/validate-toolkit` is 62 functions that answer one question about a text: is it an email address, a URL, a UUID, an IBAN, a card number, a postal code, and so on. Every check returns `true` or `false` and never throws. Every function is a named export of one entry point, so a bundler keeps only the ones you import.
+`@sgx4u/validate-toolkit` is 72 functions that answer one question about a text: is it an email address, a URL, a UUID, an IBAN, a card number, a postal code, a telephone number, a tax number, and so on. Every check returns `true` or `false` and never throws. Every function is a named export of one entry point, so a bundler keeps only the ones you import.
 
 Where [Zod](https://zod.dev) has the format, the check gives the answer Zod gives, so it agrees with a Zod schema in the same application. The other checks are written here. Zod is the only dependency.
 
@@ -63,10 +63,11 @@ isIban("GB82 WEST 1234 5698 7654 32");
 
 How it behaves:
 
-- **Nothing throws.** A check returns `true` or `false`. Text that is not in the format gives `false`, and so does empty text in most checks. The two list functions return a separate array on each call.
+- **Nothing throws.** A check returns `true` or `false`. Text that is not in the format gives `false`, and so does empty text in most checks. The list functions return a separate array on each call.
 - **The types are the contract.** A function does not check a typed argument's type at run time. One place a function looks at the kind of a value is the bare form of a call, where the text is passed without an arguments object. The other is an option that chooses a Zod schema (`version` of `isUuid`, `delimiter` of `isMacAddress`, `algorithm` and `encoding` of `isHash`): a value that names no schema gives `false`, because building a schema Zod does not have would throw.
 - **Zod's rules where Zod has the format.** These checks return what the matching Zod schema returns: `isEmail`, `isUrl`, `isUuid`, `isUlid`, `isCuid`, `isCuid2`, `isNanoId`, `isKsuid`, `isXid`, `isEmoji`, `isIp`, `isIpRange`, `isMacAddress`, `isBase64`, `isJwt`, `isE164`, `isHash`, `isHexadecimal`, `isIsoDate`, `isIsoTime`, `isIsoDateTime` and `isIsoDuration`. Each one's JSDoc names the schema and states its rules. The other checks follow the rules in their own JSDoc.
 - **Shape, not existence.** A check reads the text only. It does not look up a domain, call a bank or verify a signature.
+- **Large tables only where they are used.** `isPhoneNumber` brings about 30 kB (compressed) of number plans, `isCommonPassword` about 27 kB of passwords, `isTaxId` about 13 kB and `isNationalId` about 10 kB of rules. A bundler leaves them out unless you import those functions.
 - **Options on each call.** Every option is passed on each call. Nothing is stored between calls, and there are no factories.
 - **Argument shape.** A function whose only required argument is the text takes the bare string or one flat object. With two or more required values it takes one flat object. A function with no option at all takes only the bare string.
 - **Nothing is mutated.** No function changes its input.
@@ -88,7 +89,7 @@ isIp({ text: "127.0.0.1", version: 6 });
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/FUNCTIONS.md) lists all 62 functions in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/FUNCTIONS.md) lists all 72 functions in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="text-and-characters">Text and characters</h3>
 
@@ -159,12 +160,22 @@ Check numbers that carry a check digit or a country format.
 - [`isAbaRoutingNumber`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-aba-routing-number/is-aba-routing-number.ts) — Reports whether text is an ABA routing number.
 - [`isEthereumAddress`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-ethereum-address/is-ethereum-address.ts) — Reports whether text has the shape of an Ethereum address.
 - [`isBitcoinAddress`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-bitcoin-address/is-bitcoin-address.ts) — Reports whether text is a Bitcoin mainnet address.
+- [`isTaxId`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-tax-id/is-tax-id.ts) — Reports whether text is a tax identification number for `country`.
+- [`listTaxIdCountries`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/list-tax-id-countries/list-tax-id-countries.ts) — Lists the countries `isTaxId` knows.
+- [`isNationalId`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-national-id/is-national-id.ts) — Reports whether text is a national identity number for `country`.
+- [`listNationalIdCountries`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/list-national-id-countries/list-national-id-countries.ts) — Lists the countries `isNationalId` knows.
+- [`isPassportNumber`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-passport-number/is-passport-number.ts) — Reports whether text matches the passport-number shape for `country`.
+- [`listPassportNumberCountries`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/list-passport-number-countries/list-passport-number-countries.ts) — Lists the countries `isPassportNumber` knows.
+- [`isLicensePlate`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-license-plate/is-license-plate.ts) — Reports whether text matches the license-plate shape for `country`.
+- [`listLicensePlateCountries`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/list-license-plate-countries/list-license-plate-countries.ts) — Lists the countries `isLicensePlate` knows.
 
 <h3 id="phone-place-color-and-password">Phone, place, color and password</h3>
 
 Check a telephone number, a coordinate pair, a CSS color and a password policy.
 
 - [`isE164`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-e164/is-e164.ts) — Reports whether text is an E.164 telephone number, by the rules of Zod's `e164`.
+- [`isPhoneNumber`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-phone-number/is-phone-number.ts) — Reports whether text is a telephone number in a country's numbering plan.
+- [`listPhoneNumberCountries`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/list-phone-number-countries/list-phone-number-countries.ts) — Lists the countries `isPhoneNumber` knows.
 - [`isLatLong`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-lat-long/is-lat-long.ts) — Reports whether the text is a `latitude, longitude` pair.
 - [`isHexColor`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-hex-color/is-hex-color.ts) — Reports whether the text is a hexadecimal color.
 - [`isRgbColor`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-rgb-color/is-rgb-color.ts) — Reports whether the text is a CSS Color Level 4 `rgb()` or `rgba()` color.

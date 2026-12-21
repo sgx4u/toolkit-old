@@ -120,8 +120,9 @@ Zod is installed with the package. The code imports each schema by name from `zo
 
 Zod has no schema for the other formats, so each of those checks follows the rules in its JSDoc. Your editor shows them on hover.
 
-- **Check digits.** `isCreditCard`, `isLuhn`, `isIban`, `isIsbn`, `isIssn`, `isEan`, `isImei`, `isIsin` and `isAbaRoutingNumber` compute the check digit, so a mistyped digit gives `false`.
-- **Country formats.** `isPostalCode` takes a `country`, and `isVat` reads the country prefix. `listPostalCodeCountries` and `listVatCountries` return the countries each one knows. `isCountryCode` and `isCurrencyCode` use shipped ISO tables, so the answer is the same on every runtime.
+- **Check digits.** `isCreditCard`, `isLuhn`, `isIban`, `isIsbn`, `isIssn`, `isEan`, `isImei`, `isIsin` and `isAbaRoutingNumber` compute the check digit, so a mistyped digit gives `false`. `isTaxId` and `isNationalId` do the same for a country whose numbers have one.
+- **Country formats.** `isPostalCode`, `isTaxId`, `isNationalId`, `isPassportNumber` and `isLicensePlate` take a `country`. `isPhoneNumber` takes an optional `country`, and without it accepts only a `+` number. `isVat` reads the country prefix. Each list function returns the countries that check knows. `isCountryCode` and `isCurrencyCode` use shipped ISO tables, so the answer is the same on every runtime.
+- **Telephone plans.** `isE164` checks the E.164 shape. `isPhoneNumber` checks a number against the numbering plan of a country, including the trunk prefix and common punctuation.
 - **Names on a network.** `isFqdn` checks a hostname, with options for international names, underscores and a wildcard label. `isTopLevelDomain` checks one IANA label. `isPort`, `isMimeType`, `isDataUri` and `isMailtoUri` check their formats.
 - **Addresses and tags.** `isEthereumAddress` checks the `0x` shape. `isBitcoinAddress` checks a mainnet address. `isLanguageTag` checks a well-formed BCP 47 tag. `isJson` checks that `JSON.parse` can read the text.
 - **Colors and places.** `isHexColor`, `isRgbColor` and `isHslColor` check CSS colors. `isLatLong` checks a `latitude, longitude` pair.
@@ -147,7 +148,7 @@ isVat("not a vat number");
 
 - A check whose only required argument is the text takes the bare string, or one flat object when you pass an option.
 - A check with no option takes only the bare string.
-- A check with two required values, such as `isHash` and `isPostalCode`, takes one flat object.
+- A check with two required values, such as `isHash`, `isPostalCode` and `isTaxId`, takes one flat object.
 
 ```ts
 import { isHash, isIp } from "@sgx4u/validate-toolkit";
