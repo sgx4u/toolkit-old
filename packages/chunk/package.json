@@ -1,7 +1,7 @@
 {
     "name": "@sgx4u/chunk-toolkit",
     "version": "1.0.1",
-    "description": "Splits text, Markdown, code, HTML and JSON into chunks that fit a token limit, cuts a text or a Markdown document down to one, and counts the tokens of OpenAI's o200k_base encoding.",
+    "description": "Splits text, Markdown, code, HTML, JSON, tables and transcripts into chunks that fit a token limit, cuts text, Markdown, JSON or a chat history down to one, and counts the tokens of OpenAI's o200k_base encoding.",
     "keywords": [
         "chunk",
         "markdown",

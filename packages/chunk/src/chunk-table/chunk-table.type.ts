@@ -46,7 +46,8 @@ export type ChunkTableArgumentsType = TableSourceType & {
      */
     header?: readonly string[];
     /**
-     * The delimiter of `text`, and of CSV output. One or more characters.
+     * The delimiter of `text`, and of CSV output. One or more characters,
+     * without a quote or a line break.
      *
      * @defaultValue ","
      */

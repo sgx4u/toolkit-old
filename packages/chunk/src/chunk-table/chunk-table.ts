@@ -33,10 +33,12 @@ type RowAtomType = AtomType & {
  * A data row that does not fit with the header is written as several rows with
  * the same columns. Each holds the part of the cells that fits, cut between
  * sentences or words where it can be, and the cells already written are empty.
+ * The parts of a cell join back to that cell.
  *
  * @returns The chunks, in the order of the rows.
  * @throws {@link RangeError} When `maxTokens` is not a positive integer.
  * @throws {@link RangeError} When `overlapTokens` is not a non-negative integer below `maxTokens`.
+ * @throws {@link RangeError} When `delimiter` is empty, or holds a quote or a line break.
  * @throws {@link RangeError} When the header with one character of a row counts more than `maxTokens`.
  * @example
  * chunkTable({
@@ -57,6 +59,12 @@ type RowAtomType = AtomType & {
  */
 export function chunkTable(input: ChunkTableArgumentsType): TableChunkType[] {
     const { delimiter = ",", format = "markdown" } = input;
+    if (!/^[^"\r\n]+$/.test(delimiter)) {
+        throw new RangeError(
+            `chunkTable: delimiter must be one or more characters without a quote or a line break, received ${JSON.stringify(delimiter)}`,
+        );
+    }
+
     const { maxTokens, overlapTokens, countTokens, locale } = readChunkOptions(
         "chunkTable",
         input,
@@ -226,12 +234,12 @@ function splitRow({
     let isEmpty = true;
 
     for (const [column, cell] of cells.entries()) {
-        let rest = cell.trim();
+        let rest = cell;
         while (rest !== "") {
             const text = rest;
             const place = (end: number): string[] =>
                 part.map((written, index) =>
-                    index === column ? text.slice(0, end).trimEnd() : written,
+                    index === column ? text.slice(0, end) : written,
                 );
             const end = rowFits(place(text.length))
                 ? text.length
@@ -244,7 +252,7 @@ function splitRow({
             if (end > 0) {
                 part = place(end);
                 isEmpty = false;
-                rest = text.slice(end).trimStart();
+                rest = text.slice(end);
             }
             if (rest !== "") {
                 parts.push(part);

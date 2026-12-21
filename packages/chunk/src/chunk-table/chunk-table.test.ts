@@ -151,7 +151,7 @@ describe("chunkTable", () => {
                 ["1", "one two three four five six seven eight nine ten"],
                 ["2", "x"],
             ],
-            maxTokens: 55,
+            maxTokens: 56,
             overlapTokens: 0,
             countTokens: countChars,
         });
@@ -162,8 +162,8 @@ describe("chunkTable", () => {
             [0, 2],
         ]);
         expect(chunks.map(({ text }) => text.split("\n").slice(2))).toEqual([
-            ["| 1 | one two three four |"],
-            ["|  | five six seven eight |"],
+            ["| 1 | one two three four  |"],
+            ["|  | five six seven eight  |"],
             ["|  | nine ten |", "| 2 | x |"],
         ]);
     });
@@ -197,5 +197,38 @@ describe("chunkTable", () => {
         ).toThrow(
             "chunkTable: maxTokens must be at least the token count of the header with one character of a row, received 6",
         );
+    });
+
+    it("keeps every character of a cell in a row that is split", () => {
+        const note = "  one two  three four five six seven eight nine ten  ";
+        const chunks = chunkTable({
+            rows: [
+                ["id", "note"],
+                ["1", note],
+            ],
+            format: "csv",
+            maxTokens: 40,
+            overlapTokens: 0,
+            countTokens: countChars,
+        });
+
+        expect(chunks.length).toBeGreaterThan(1);
+        expect(
+            chunks
+                .flatMap(({ text }) => text.split("\n").slice(1))
+                .map((row) => row.slice(row.indexOf(",") + 1))
+                .join(""),
+        ).toBe(note);
+    });
+
+    it.each(["", '"', "\n"])("throws for the delimiter %j", (delimiter) => {
+        const message = `chunkTable: delimiter must be one or more characters without a quote or a line break, received ${JSON.stringify(delimiter)}`;
+
+        expect(() => chunkTable({ text: "a,b\n1,2", delimiter })).toThrow(
+            new RangeError(message),
+        );
+        expect(() =>
+            chunkTable({ rows: [["a"], ["1"]], format: "csv", delimiter }),
+        ).toThrow(new RangeError(message));
     });
 });
