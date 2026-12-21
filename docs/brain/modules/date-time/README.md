@@ -18,7 +18,7 @@ updated: 2026-12-20
 <br />
 
 > [!NOTE]
-> **165 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/date-time`](../../../project/date-time/README.md).
+> **194 functions, published on npm.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/date-time`](../../../project/date-time/README.md).
 
 <br />
 
@@ -60,7 +60,7 @@ packages/date-time/src/              dates and arithmetic, comparing and searchi
 packages/date-time/src/utils/        helpers two or more functions share: arguments, date input, time zones, wall time, durations, intervals, business calendars, holidays, cron, recurrence, patterns, locale
 packages/date-time/src/types/        shared types: date input, duration, interval, time zone, options, holiday, cron, recurrence, schedule, astronomy
 packages/date-time/src/constants/    time units and milliseconds per clock unit
-packages/date-time/src/data/         the holiday rule lists of India, the United Kingdom and the United States
+packages/date-time/src/data/         the holiday rule lists of the countries the package ships, and the IANA time zones of each country
 packages/date-time/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
 packages/date-time/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary
 packages/date-time/README.md         what it is, install, usage, conventions and the list of exports
@@ -72,7 +72,7 @@ packages/date-time/README.md         what it is, install, usage, conventions and
 
 - Follow the toolkit's package rules in [AGENTS.md](../../../../AGENTS.md#project-rules) and the `sgx4u-package-development` skill: one folder per function with its `.ts` and `.test.ts`, and `.type.ts` when it has a public type, JSDoc on every function written to the [Function documentation](../../../../CONTRIBUTING.md#function-documentation) standard, a row in `FUNCTIONS.md` (`pnpm functions` writes it), declarations in top-down order.
 - Names and types follow [verification/D-001](../verification/README.md#d-001) and [D-002](../verification/README.md#d-002): abbreviations are ordinary words, public shapes are `type`. Size limits are fitted under [verification/D-005](../verification/README.md#d-005).
-- The package is not published. Until its first release a change carries no changeset. Do not bump the version, publish, tag or edit `release.yml`.
+- A change a caller can notice carries a changeset ([`.changeset/README.md`](../../../../.changeset/README.md)). Do not bump the version, publish, tag or edit `release.yml`.
 - No function throws. A value that cannot be used gives `undefined`; a predicate (`is…`, `does…`, `matches…`) gives `false`; `findDatesInText` gives an empty list. The one error that reaches a caller is one their own code throws: `isValidDuration` and `isValidInterval` take an `unknown` value and read its fields, so a getter on that object that throws is not caught.
 - Types are the contract: no run-time check of a typed argument's type. The only places a function looks at the kind of a value are the bare form of a call, a parameter typed `unknown`, and reading a date input.
 - A date input is a `Date`, a number of milliseconds, or a strict ISO string: `YYYY-MM-DD` (midnight in the call's time zone) or a date-time with an explicit offset.
@@ -193,6 +193,28 @@ The repo-wide decisions that govern this package live in [verification](../verif
 - A holiday list entry for a skipped day matches no instant.
 - `createMonthCalendarGrid` keeps a cell for the skipped day; it starts with the day after it.
 - A function that names one day by numbers and returns its start gives `undefined` for a skipped day: `getNthWeekdayOfMonth` and `getDateOfIsoWeek`. A function that searches for a day goes past it: `getNextWeekday` and `getPreviousWeekday` take the same weekday a week further, and `getNextAnniversary` takes the anniversary a year later.
+
+<h3 id="d-006">⚖️ date-time/D-006 · Country data is nationwide, dated and part of the package</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-21, accepted by the Owner: "Please update the functions as you listed."
+
+**Source.** The Owner approved a list of additions that named the holidays of thirteen more countries and the time zones of each country.
+
+**Context.** Holiday law and the time zone table change, and many countries add holidays by state or region.
+
+**Decision.** Each country list holds the holidays the whole country has, and its JSDoc says from which year it is right. A day declared for one year is listed when it was nationwide. The zones of a country are those `zone.tab` of the IANA Time Zone Database lists for it.
+
+**Options.**
+
+- **`zone.tab`** — chosen: every zone in it belongs to one country.
+- **`zone1970.tab`** — rejected: it merges zones across borders, so the Netherlands would get `Europe/Brussels`.
+- **`Intl.supportedValuesOf("timeZone")`** — rejected: it names no country, and the list differs between runtimes.
+- **State and regional holidays** — left out: a caller adds them as rules of their own.
+
+**Consequences.**
+
+- A new law, a declared day or a new database release needs a release of the package.
+- Each list is its own data file, so an import pays only for the countries it uses.
 
 <br />
 

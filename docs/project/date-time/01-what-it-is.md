@@ -13,7 +13,7 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-`@sgx4u/date-time-toolkit` is a set of 165 functions for the date work that `Date` and `Intl` leave you to write yourself: move a date by a month without landing on 31 February, ask whether two [half-open intervals](../../glossary.md#date-time-words) overlap, count [business days](../../glossary.md#date-time-words), list holidays, find the next cron run, expand a [recurrence rule](../../glossary.md#date-time-words), or read `tomorrow` from English text. It never changes the date you give it, it never throws, and it has no dependencies.
+`@sgx4u/date-time-toolkit` is a set of 194 functions for the date work that `Date` and `Intl` leave you to write yourself: move a date by a month without landing on 31 February, ask whether two [half-open intervals](../../glossary.md#date-time-words) overlap, count [business days](../../glossary.md#date-time-words), list holidays, find the next cron run, expand a [recurrence rule](../../glossary.md#date-time-words), or read `tomorrow` from English text. It never changes the date you give it, it never throws, and it has no dependencies.
 
 <br />
 
@@ -51,7 +51,7 @@ Each area has its own list in the [Functions section of the package README](../.
 
 <h2 id="where-it-stands">📍 Where it stands</h2>
 
-The package is version 1.0.0 and is not on npm.
+It is on npm as [`@sgx4u/date-time-toolkit`](https://www.npmjs.com/package/@sgx4u/date-time-toolkit). What each version changed is in the package's [changelog](../../../packages/date-time/CHANGELOG.md).
 
 <br />
 
