@@ -21,7 +21,7 @@ export type ChunkType = {
     tokenCount: number;
 };
 
-/** The options `chunkText` and `chunkMarkdown` share. */
+/** The options `chunkText`, `chunkMarkdown`, `chunkCode` and `chunkHtml` share. */
 export type ChunkOptionsType = {
     /**
      * The most tokens one chunk may hold. A positive integer.

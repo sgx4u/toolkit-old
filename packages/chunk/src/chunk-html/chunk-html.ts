@@ -93,6 +93,41 @@ const blockElements = new Set([
     "ul",
 ]);
 
+/** Named entities that are a space. */
+const spaceEntities = new Set([
+    "nbsp",
+    "ensp",
+    "emsp",
+    "thinsp",
+    "hairsp",
+    "numsp",
+    "puncsp",
+    "Tab",
+    "NewLine",
+]);
+
+/** Common named entities that end a word. */
+const punctuationEntities = new Set([
+    "amp",
+    "lt",
+    "gt",
+    "quot",
+    "ndash",
+    "mdash",
+    "hellip",
+    "bull",
+    "middot",
+    "laquo",
+    "raquo",
+    "ldquo",
+    "rdquo",
+    "lsquo",
+    "copy",
+    "reg",
+    "trade",
+    "times",
+]);
+
 /** Elements whose content is text up to their closing tag. The value says whether entities are read in it. */
 const textElements = new Map([
     ["script", false],
@@ -282,15 +317,38 @@ export function chunkHtml(input: string | ChunkHtmlArgumentsType): ChunkType[] {
 }
 
 /**
- * Replaces every entity with a letter and combining marks of the same length.
- * That is one character for a segmenter, so no cut lands inside an entity,
- * and every index stays the same.
+ * Replaces every entity with one character and combining marks of the same
+ * length. That is one character for a segmenter, so no cut lands inside an
+ * entity, and every index stays the same. A space entity becomes a space, so
+ * that words and sentences end where a reader sees them end.
  */
 function maskEntities(html: string): string {
     return html.replace(
         /&(?:#\d+|#x[\da-f]+|[a-z][\da-z]*);/gi,
-        (entity) => `a${"\u0301".repeat(entity.length - 1)}`,
+        (entity) =>
+            readEntityClass(entity) + "\u0301".repeat(entity.length - 1),
     );
+}
+
+/** A character that a segmenter treats as it would treat `entity`. */
+function readEntityClass(entity: string): string {
+    const name = entity.slice(1, -1);
+    if (name.startsWith("#")) {
+        const code = /^#x/i.test(name)
+            ? Number.parseInt(name.slice(2), 16)
+            : Number(name.slice(1));
+        const character = code <= 0x10ffff ? String.fromCodePoint(code) : "a";
+        // A line break is a space in HTML, and marks do not join to one.
+        if (/\s/.test(character)) return " ";
+
+        return /^[\p{P}\p{S}]$/u.test(character) && character.length === 1
+            ? character
+            : "a";
+    }
+    if (spaceEntities.has(name)) return " ";
+    if (name === "apos" || name === "rsquo") return "'";
+
+    return punctuationEntities.has(name) ? "," : "a";
 }
 
 /** Groups sibling nodes into units: a block element, or a run of other nodes. */

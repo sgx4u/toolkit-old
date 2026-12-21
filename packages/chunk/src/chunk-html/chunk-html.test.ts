@@ -187,6 +187,38 @@ describe("chunkHtml", () => {
         ]);
     });
 
+    it.each(["&nbsp;", "&#160;", "&#xA0;", "&#10;", "&mdash;", "&#8212;"])(
+        "ends a word at %s",
+        (entity) => {
+            const chunks = chunkHtml({
+                html: `<p>Hello${entity}world and more</p>`,
+                maxTokens: 20,
+                overlapTokens: 0,
+                countTokens: (text) => text.length,
+            });
+            expect(chunks.map(({ text }) => text)).toEqual([
+                `<p>Hello${entity}</p>`,
+                "<p>world and</p>",
+                "<p>more</p>",
+            ]);
+        },
+    );
+
+    it.each(["&eacute;", "&#233;", "&#x1F600;", "&#99999999;"])(
+        "keeps the word around %s together",
+        (entity) => {
+            const chunks = chunkHtml({
+                html: `<p>one caf${entity}s</p>`,
+                maxTokens: entity.length + 12,
+                overlapTokens: 0,
+                countTokens: (text) => text.length,
+            });
+            expect(chunks.map(({ text }) => text)).toContain(
+                `<p>caf${entity}s</p>`,
+            );
+        },
+    );
+
     it("keeps an entity whole when it cuts inside a word", () => {
         expect(split("<p>AT&amp;T&nbsp;x</p>", 13)).toEqual([
             "<p>AT</p>",

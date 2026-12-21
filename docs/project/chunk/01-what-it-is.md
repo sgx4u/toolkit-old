@@ -1,7 +1,7 @@
 <div align="center">
 <h1 align="center">✂️ What @sgx4u/chunk-toolkit Is ✂️</h1>
 
-<h3 align="center">Splits text and Markdown into chunks that fit a token limit, and cuts a text or a Markdown document down to one.</h3>
+<h3 align="center">Splits text, Markdown, code, HTML and JSON into chunks that fit a token limit, and cuts a text or a Markdown document down to one.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/CHAPTER_1/2-2563eb?style=for-the-badge&labelColor=353535" alt="Chapter 1 of 2" />
