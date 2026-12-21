@@ -33,6 +33,20 @@ const markdown = [
 
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
+    chunkCode: {
+        code: "function a() {\n    return 1;\n}\n\nfunction b() {\n    return 2;\n}",
+        maxTokens: 12,
+        overlapTokens: 3,
+    },
+    chunkHtml: {
+        html: "<p>One two three.</p><p>Four five six.</p>",
+        maxTokens: 12,
+        overlapTokens: 3,
+    },
+    chunkJson: {
+        value: { a: 1, b: [true, "two"], c: null },
+        maxTokens: 12,
+    },
     chunkMarkdown: { markdown, maxTokens: 12, overlapTokens: 3 },
     // chunkMarkdown also takes the bare document; the unit tests call it so.
     chunkText: {
@@ -40,6 +54,7 @@ const ordinaryArguments: Record<string, unknown> = {
         maxTokens: 8,
         overlapTokens: 2,
     },
+    countTokens: "One two three.",
     estimateTokenCount: "One two three.",
     truncateMarkdownToTokens: { markdown, maxTokens: 30 },
     truncateTextToTokens: {
@@ -60,8 +75,13 @@ const awkwardStrings = ["", " \n\n ", "a"];
 /** Fields the sweep also leaves out, because every function that takes them has a default. */
 const optionalFields = ["overlapTokens"];
 
-/** The functions that also take their `text` alone, as the whole argument. */
-const bareTextFunctions = ["chunkText"];
+/** The functions that also take their text alone, as the whole argument. */
+const bareTextFunctions = [
+    "chunkCode",
+    "chunkHtml",
+    "chunkMarkdown",
+    "chunkText",
+];
 
 const functionNames = Object.entries(chunkPackage)
     .filter(([, value]) => typeof value === "function")
@@ -118,7 +138,12 @@ function listArguments(ordinary: unknown, takesBareText: boolean): unknown[] {
     const variants: unknown[] = [ordinary, ...listAwkwardValues(ordinary)];
     if (typeof ordinary === "object" && ordinary !== null) {
         // A function that takes a bare text is called with it too.
-        if (takesBareText && "text" in ordinary) variants.push(ordinary.text);
+        if (takesBareText) {
+            if ("text" in ordinary) variants.push(ordinary.text);
+            if ("code" in ordinary) variants.push(ordinary.code);
+            if ("html" in ordinary) variants.push(ordinary.html);
+            if ("markdown" in ordinary) variants.push(ordinary.markdown);
+        }
         for (const [field, value] of Object.entries(ordinary)) {
             for (const awkward of listAwkwardValues(value)) {
                 variants.push({ ...ordinary, [field]: awkward });

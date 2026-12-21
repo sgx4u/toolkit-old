@@ -21,6 +21,9 @@
 - [Splitting text](#text)
 - [Overlap](#overlap)
 - [Splitting Markdown](#markdown)
+- [Splitting code](#code)
+- [Splitting HTML](#html)
+- [Splitting JSON](#json)
 - [Cutting a document down](#truncation)
 - [Cutting a text down](#text-truncation)
 - [What you can import](#import)
@@ -56,21 +59,22 @@ The same error tells you when `maxTokens` is too small to hold a single characte
 
 <h2 id="arguments">🧾 How you pass arguments</h2>
 
-- `estimateTokenCount` takes the bare text.
-- `chunkText` and `chunkMarkdown` take the bare text, or one flat object when you set an option: `chunkText(text)` and `chunkText({ text, maxTokens: 400 })`.
-- `truncateMarkdownToTokens` and `truncateTextToTokens` take one flat object, because `maxTokens` is required.
+- `estimateTokenCount` and `countTokens` take the bare text.
+- `chunkText`, `chunkMarkdown`, `chunkCode` and `chunkHtml` take the bare text, or one flat object when you set an option: `chunkText(text)` and `chunkText({ text, maxTokens: 400 })`.
+- `chunkJson`, `truncateMarkdownToTokens` and `truncateTextToTokens` take one flat object. `chunkJson` always takes `{ value }`, because a JSON object could not be told apart from the arguments.
 
 <br />
 
 <h2 id="tokens">🔢 Counting tokens</h2>
 
-Pass your model's tokenizer as `countTokens` for exact sizes. Without it the package uses `estimateTokenCount`: a quarter token for each ASCII character and one for every other character, rounded up. That is on the high side for English and for code, so a limit checked with it is safe:
+Pass your model's tokenizer as the `countTokens` option for exact sizes. Without it the package uses `estimateTokenCount`: a quarter token for each ASCII character and one for every other character, rounded up. That is on the high side for English and for code, so a limit checked with it is safe. The exported `countTokens` function counts OpenAI's `o200k_base` encoding exactly, and you can pass it as that option:
 
 ```ts
-import { estimateTokenCount } from "@sgx4u/chunk-toolkit";
+import { countTokens, estimateTokenCount } from "@sgx4u/chunk-toolkit";
 
 estimateTokenCount("hello"); // 2
 estimateTokenCount(""); // 0
+countTokens("hello"); // 1
 ```
 
 `maxTokens` defaults to 800, and `overlapTokens` to 15% of `maxTokens`, rounded down, which is 120 at 800.
@@ -138,6 +142,26 @@ A code fence or a table inside a list item or a quote is not treated as a block:
 
 <br />
 
+<h2 id="code">💻 Splitting code</h2>
+
+`chunkCode` splits source without a parser. It cuts first at a blank line before a line with no indentation, then at a line that returns to the smallest indentation of the piece, then at a blank line, a line break, and then as `chunkText` cuts text. A closing line such as `}` stays with the block above it. Indentation is kept.
+
+<br />
+
+<h2 id="html">🌐 Splitting HTML</h2>
+
+`chunkHtml` cuts between block elements first, then between inline elements, then as `chunkText` cuts text, and never inside a tag or an entity. A chunk from inside an element that did not fit is written with the open elements around it opened and closed again, and that markup counts toward the limit. A comment that does not fit becomes several comments. The content of `script` and `style` is text.
+
+One character or one tag that does not fit with the open elements around it throws `RangeError`. The usual cause is an image with its data in `src`, so remove those before you split a page.
+
+<br />
+
+<h2 id="json">🧾 Splitting JSON</h2>
+
+`chunkJson` takes a JSON value and returns chunks that are valid JSON. Each chunk keeps the path from the root as nested objects. An object is split between keys. An array is split between items, and the original index is not written. A string is split only when it does not fit with its path; joining those pieces restores the string. There is no overlap.
+
+<br />
+
 <h2 id="truncation">🪚 Cutting a document down</h2>
 
 `truncateMarkdownToTokens` keeps the start of a document within `maxTokens`. A document that fits comes back unchanged. A document that fits once the whitespace at its end is removed comes back without it, and without a marker, because no block was left out. Otherwise it keeps as many whole blocks as fit, then the sentences that fit of the next block when that block is text, and adds a marker that says what was left out. A code fence or a table that does not fit is left out whole.
@@ -182,7 +206,7 @@ The result is the kept part, a blank line, then the marker. When nothing fits, i
 
 <h2 id="import">📦 What you can import</h2>
 
-One entry point, `@sgx4u/chunk-toolkit`. Every function is a named export, and the package has no side effects, so a bundler keeps only what you import. The package has no dependencies. Every function is listed in the [Functions section of the package README](../../../packages/chunk/README.md#functions); the JSDoc above each one documents it, and the arguments are described on the fields of its `.type.ts`.
+One entry point, `@sgx4u/chunk-toolkit`. Every function is a named export, and the package has no side effects, so a bundler keeps only what you import. The package has no dependencies. The `o200k_base` vocabulary is decoded on the first call to `countTokens`. Every function is listed in the [Functions section of the package README](../../../packages/chunk/README.md#functions); the JSDoc above each one documents it, and the arguments are described on the fields of its `.type.ts`.
 
 <br />
 

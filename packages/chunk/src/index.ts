@@ -1,5 +1,14 @@
 /** Import one name and a bundler can drop the rest. */
 
+export { chunkCode } from "./chunk-code/chunk-code.js";
+export type { ChunkCodeArgumentsType } from "./chunk-code/chunk-code.type.js";
+export { chunkHtml } from "./chunk-html/chunk-html.js";
+export type { ChunkHtmlArgumentsType } from "./chunk-html/chunk-html.type.js";
+export { chunkJson } from "./chunk-json/chunk-json.js";
+export type {
+    ChunkJsonArgumentsType,
+    JsonValueType,
+} from "./chunk-json/chunk-json.type.js";
 export { chunkMarkdown } from "./chunk-markdown/chunk-markdown.js";
 export type {
     ChunkMarkdownArgumentsType,
@@ -7,6 +16,7 @@ export type {
 } from "./chunk-markdown/chunk-markdown.type.js";
 export { chunkText } from "./chunk-text/chunk-text.js";
 export type { ChunkTextArgumentsType } from "./chunk-text/chunk-text.type.js";
+export { countTokens } from "./count-tokens/count-tokens.js";
 export { estimateTokenCount } from "./estimate-token-count/estimate-token-count.js";
 export { truncateMarkdownToTokens } from "./truncate-markdown-to-tokens/truncate-markdown-to-tokens.js";
 export type {

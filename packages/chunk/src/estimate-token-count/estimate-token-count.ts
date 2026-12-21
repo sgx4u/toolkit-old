@@ -13,6 +13,7 @@
  * estimateTokenCount("abcd") // 1
  * estimateTokenCount("abcde") // 2
  * estimateTokenCount("नमस्ते") // 6
+ * @see {@link countTokens} Counts the exact tokens of OpenAI's `o200k_base` encoding.
  * @see {@link chunkText} Splits a text into chunks that fit a token limit.
  * @see {@link truncateMarkdownToTokens} Cuts a Markdown text down to a token limit.
  * @see {@link truncateTextToTokens} Cuts a plain text down to a token limit.

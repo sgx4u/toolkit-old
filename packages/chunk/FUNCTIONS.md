@@ -4,8 +4,12 @@ Every function `@sgx4u/chunk-toolkit` exports. `pnpm functions` writes this file
 
 | Function                                                                                       | What it does                                                                                                         |
 | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| [`chunkCode`](./src/chunk-code/chunk-code.ts)                                                  | Splits source code into chunks of at most `maxTokens` tokens, in order.                                              |
+| [`chunkHtml`](./src/chunk-html/chunk-html.ts)                                                  | Splits HTML into chunks of at most `maxTokens` tokens, in order.                                                     |
+| [`chunkJson`](./src/chunk-json/chunk-json.ts)                                                  | Splits a JSON value into chunks of at most `maxTokens` tokens, in order.                                             |
 | [`chunkMarkdown`](./src/chunk-markdown/chunk-markdown.ts)                                      | Splits a Markdown document into chunks of at most `maxTokens` tokens, in order, cutting between blocks where it can. |
 | [`chunkText`](./src/chunk-text/chunk-text.ts)                                                  | Splits a text into chunks of at most `maxTokens` tokens, in order.                                                   |
+| [`countTokens`](./src/count-tokens/count-tokens.ts)                                            | Counts the tokens of `text` in OpenAI's `o200k_base` encoding.                                                       |
 | [`estimateTokenCount`](./src/estimate-token-count/estimate-token-count.ts)                     | Estimates how many tokens a language model would count for `text`, without a tokenizer.                              |
 | [`truncateMarkdownToTokens`](./src/truncate-markdown-to-tokens/truncate-markdown-to-tokens.ts) | Shortens a Markdown document to a token limit by keeping its start and adding a note.                                |
 | [`truncateTextToTokens`](./src/truncate-text-to-tokens/truncate-text-to-tokens.ts)             | Shortens a text to a token limit by keeping its start and adding a note.                                             |

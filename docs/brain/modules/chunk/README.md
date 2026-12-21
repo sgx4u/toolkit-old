@@ -8,7 +8,7 @@ updated: 2026-12-20
 <div align="center">
 <h1 align="center">⚙️ Chunk ⚙️</h1>
 
-<h3 align="center">Splits text and Markdown into chunks that fit a token limit, and cuts a text or a Markdown document down to one.</h3>
+<h3 align="center">Splits text, Markdown, code, HTML and JSON into chunks that fit a token limit, and cuts a text or a Markdown document down to one.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
@@ -18,7 +18,7 @@ updated: 2026-12-20
 <br />
 
 > [!NOTE]
-> **5 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/chunk`](../../../project/chunk/README.md).
+> **9 functions, published on npm.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/chunk`](../../../project/chunk/README.md).
 
 <br />
 
@@ -36,9 +36,9 @@ updated: 2026-12-20
 
 <h2 id="goal">🎯 Goal</h2>
 
-Callers fit text into the token limit of a language model: they split plain text or Markdown into chunks, or keep the start of a text or a Markdown document, and trust that no result is above the limit they passed.
+Callers fit text into the token limit of a language model: they split plain text, Markdown, source code, HTML or JSON into chunks, or keep the start of a text or a Markdown document, and trust that no result is above the limit they passed.
 
-1. `chunkText` and `chunkMarkdown` return chunks in order, each with at most `maxTokens` tokens by the caller's `countTokens`. Every part of the input that is not whitespace is in at least one chunk.
+1. `chunkText`, `chunkMarkdown`, `chunkCode`, `chunkHtml` and `chunkJson` return chunks in order, each with at most `maxTokens` tokens by the caller's `countTokens`. Every part of the input that is not whitespace is in at least one chunk.
 2. A chunk ends at the largest natural boundary that fits: a blank line, a line break, the end of a sentence, a word, then a single character.
 3. With `overlapTokens` above 0, a chunk starts by repeating the end of the chunk before it: at most `overlapTokens` tokens, from the start of a sentence or a larger piece, and less when the chunk would not fit. Nothing is repeated into or out of the chunks of a split fence or table.
 4. `chunkMarkdown` tells four kinds of top-level block apart: a heading, a fenced code block, a table, and text up to the next blank line ([D-002](#d-002)). It prefers to start a chunk at a heading, keeps a heading with the block after it by cutting text so its first piece fits beside the heading, never cuts a fence or a table that fits, so a heading can stand alone before one, and gives every chunk the titles of the headings it starts under.
@@ -46,10 +46,14 @@ Callers fit text into the token limit of a language model: they split plain text
 6. `truncateMarkdownToTokens` keeps as many whole blocks from the start as fit with the marker, then the leading sentences that fit of a text block, short of the whole block ([D-003](#d-003)), and returns a result within `maxTokens`.
 7. `truncateTextToTokens` keeps the start of a text that fits with the marker, cut at the largest natural boundary: whole paragraphs, then whole lines of the paragraph that does not fit, then whole sentences, then whole words. It cuts a word between characters only when it is the first word of the text and does not fit whole. It does not read Markdown, and it returns a result within `maxTokens`.
 8. `estimateTokenCount` counts a quarter token for each ASCII character and one for every other character, rounded up.
-9. No function mutates an input. A size a function cannot use throws `RangeError` as `<functionName>: <argument> must be <requirement>, received <value>`.
-10. One entry point, `@sgx4u/chunk-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
+9. `countTokens` counts the exact tokens of OpenAI's `o200k_base` encoding ([D-005](#d-005)). The vocabulary is decoded on the first call.
+10. `chunkCode` cuts source without a parser: first at a blank line before a line with no indentation, then at a line that returns to the smallest indentation, then as `chunkText` cuts text. A closing line such as `}` stays with its block.
+11. `chunkHtml` cuts between block elements first, never inside a tag or an entity, and writes the open elements around a chunk again. That markup counts toward the limit. A comment that does not fit becomes several. When one character or one tag does not fit with the open elements around it, the call throws `RangeError`.
+12. `chunkJson` writes each chunk as valid JSON that keeps the path from the root. Objects split between keys, arrays between items, and a string only as a last resort. Array indices are not written.
+13. No function mutates an input. A size a function cannot use throws `RangeError` as `<functionName>: <argument> must be <requirement>, received <value>`.
+14. One entry point, `@sgx4u/chunk-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
 
-**Out of scope:** structure nested inside a list item or a quote ([D-002](#d-002)); partial fences and tables in a truncated document ([D-003](#d-003)); size presets and a configuration factory ([D-004](#d-004)); a bundled tokenizer.
+**Out of scope:** structure nested inside a list item or a quote ([D-002](#d-002)); partial fences and tables in a truncated document ([D-003](#d-003)); size presets and a configuration factory ([D-004](#d-004)).
 **Done when:** the package passes `pnpm check` and its docs match the code.
 
 <br />
@@ -62,6 +66,7 @@ packages/chunk/src/              one folder per function: <name>.ts, <name>.test
 packages/chunk/src/types/        ChunkType, ChunkOptionsType, CountTokensType
 packages/chunk/src/utils/atoms.util.ts            listAtoms splits a span into pieces that fit (findAtoms does the same without the error); packAtoms groups them into chunks; findFittingStart finds the longest start of a text that fits, for truncateTextToTokens
 packages/chunk/src/utils/markdown-blocks.util.ts  parseMarkdownBlocks reads the top-level blocks
+packages/chunk/src/data/o200k-base.data.ts        the mergeable tokens of o200k_base, imported only by countTokens
 packages/chunk/src/utils/chunk-options.util.ts    the defaults and the two size checks
 packages/chunk/src/utils/range.util.ts            trimRange narrows a span to its text; createFits checks a span against a token limit
 packages/chunk/src/input-sweep.test.ts   the input sweep: every export called with awkward in-type values
@@ -75,7 +80,7 @@ packages/chunk/README.md         what it is, install, usage, conventions and the
 
 - Follow the toolkit's package rules in [AGENTS.md](../../../../AGENTS.md#project-rules) and the `sgx4u-package-development` skill: one folder per function with its `.ts` and `.test.ts`, and `.type.ts` when it has a public type, JSDoc on every function written to the [Function documentation](../../../../CONTRIBUTING.md#function-documentation) standard, a row in `FUNCTIONS.md` (`pnpm functions` writes it), declarations in top-down order.
 - Names and types follow [verification/D-001](../verification/README.md#d-001) and [D-002](../verification/README.md#d-002): abbreviations are ordinary words, public shapes are `type`. Size limits are fitted under [verification/D-005](../verification/README.md#d-005).
-- The package is not published. Until its first release a change carries no changeset. Do not bump the version, publish, tag or edit `release.yml`.
+- A change a caller can notice carries a changeset ([`.changeset/README.md`](../../../../.changeset/README.md)). Do not bump the version, publish, tag or edit `release.yml`.
 - A function trusts its types ([D-001](#d-001)): no `typeof` guard on a typed argument, and no check of what `countTokens` or `marker` returns. The only place a function looks at the kind of its argument is the bare form of `chunkText` and `chunkMarkdown`.
 - The checks that stay are the ones an ordinary mistake would turn into a loop or a result above the limit: `maxTokens` is a positive integer, `overlapTokens` is a non-negative integer below it (`utils/chunk-options.util.ts`), one character fits in `maxTokens` (`listAtoms`), and the marker fits (`truncateMarkdownToTokens` and `truncateTextToTokens`).
 - Chunks are cut through `listAtoms` and `packAtoms`; `truncateTextToTokens` finds its cut with `findFittingStart`, which uses the same boundaries. An atom is a piece that is never cut, and its `rank` says how good a place its start is to end a chunk: 4 after a blank line, 3 after a line break, 2 for a sentence, 1 for a word, 0 for a character. In Markdown a heading ranks 10 for `#` down to 5 for `######`, and a block after a heading that is not itself a heading ranks -1, which keeps the two together while a chunk can still end between two headings in a row.
@@ -172,6 +177,27 @@ The repo-wide decisions that govern this package live in [verification](../verif
 **Consequences.**
 
 - A caller who wants the same sizes everywhere writes a small wrapper function.
+
+<h3 id="d-005">⚖️ chunk/D-005 · The package holds one tokenizer vocabulary, `o200k_base`</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-21, accepted by the Owner: "Please update the functions as you listed."
+
+**Source.** The Owner approved a list of additions that named `chunkCode`, `chunkHtml`, `chunkJson` and `countTokens`, after saying that "Even if we need a large data set that should not prevent us from adding an useful helper/utility function in the package."
+
+**Context.** An estimate is on the high side, so chunks come out smaller than the limit allows. An exact count needs the vocabulary of the model, which is about 1 MB compressed.
+
+**Decision.** `countTokens` counts OpenAI's `o200k_base` encoding from a vocabulary in the package. The default of every chunker stays `estimateTokenCount`.
+
+**Options.**
+
+- **One vocabulary in its own data file** — chosen: a bundler keeps it only for a caller that imports `countTokens`.
+- **`countTokens` as the default** — rejected: every chunker would then carry the vocabulary.
+- **A tokenizer package as a dependency** — rejected: the package has no dependencies.
+
+**Consequences.**
+
+- The install is about 5 MB larger, for the ESM and the CommonJS build.
+- A model with another encoding still needs the caller's own `countTokens`.
 
 <br />
 

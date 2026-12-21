@@ -1,0 +1,311 @@
+import { describe, expect, it } from "vitest";
+import type { CountTokensType } from "../types/chunk.type.js";
+import { chunkHtml } from "./chunk-html.js";
+
+const countChars: CountTokensType = (text) => text.length;
+
+/** The texts of the chunks, counted in characters and without overlap. */
+function split(html: string, maxTokens: number): string[] {
+    return chunkHtml({
+        html,
+        maxTokens,
+        overlapTokens: 0,
+        countTokens: countChars,
+    }).map((chunk) => chunk.text);
+}
+
+describe("chunkHtml", () => {
+    it("takes the bare HTML, with every default", () => {
+        const html = "<p>Hello</p>";
+        const chunks = chunkHtml(html);
+
+        expect(chunks).toHaveLength(1);
+        expect(chunks[0]!.text).toBe(html);
+    });
+
+    it("returns no chunk for empty or whitespace HTML", () => {
+        expect(chunkHtml("")).toEqual([]);
+        expect(chunkHtml("  \n")).toEqual([]);
+    });
+
+    it("cuts between block elements", () => {
+        const html = "<p>One two three four</p><p>Five six seven eight</p>";
+        const chunks = chunkHtml({
+            html,
+            maxTokens: 30,
+            overlapTokens: 0,
+            countTokens: countChars,
+        });
+
+        expect(chunks.length).toBeGreaterThan(1);
+        expect(chunks[0]!.text).toBe("<p>One two three four</p>");
+        expect(chunks[1]!.text).toBe("<p>Five six seven eight</p>");
+    });
+
+    it("never cuts inside a tag, a comment or an entity", () => {
+        const html =
+            '<p title="a>b">Tom &amp; Jerry</p><!-- keep <b> --><p>Next</p>';
+        const chunks = chunkHtml({
+            html,
+            maxTokens: 28,
+            overlapTokens: 0,
+            countTokens: countChars,
+        });
+
+        for (const chunk of chunks) {
+            expect(chunk.tokenCount).toBeLessThanOrEqual(28);
+            expect(
+                chunk.text.includes("&am") && !chunk.text.includes("&amp;"),
+            ).toBe(false);
+            expect(
+                chunk.text.includes("<!--") && !chunk.text.includes("-->"),
+            ).toBe(false);
+        }
+    });
+
+    it("reopens and closes elements so each chunk is well-formed", () => {
+        const html = "<div><p>One two three four five six</p></div>";
+        const chunks = chunkHtml({
+            html,
+            maxTokens: 24,
+            overlapTokens: 0,
+            countTokens: countChars,
+        });
+
+        expect(chunks.length).toBeGreaterThan(1);
+        for (const chunk of chunks) {
+            expect(chunk.text.startsWith("<div>")).toBe(true);
+            expect(chunk.text.endsWith("</div>")).toBe(true);
+            expect(chunk.tokenCount).toBeLessThanOrEqual(24);
+        }
+    });
+
+    it("treats script content as text", () => {
+        const html = "<script>const a = 1; const b = 2;</script>";
+        const chunks = chunkHtml({
+            html,
+            maxTokens: 20,
+            overlapTokens: 0,
+            countTokens: countChars,
+        });
+
+        expect(chunks.length).toBeGreaterThan(1);
+        for (const chunk of chunks) {
+            expect(chunk.text.startsWith("<script>")).toBe(true);
+            expect(chunk.text.endsWith("</script>")).toBe(true);
+        }
+    });
+
+    it("handles a void element", () => {
+        const html = "<p>Hello<br>world and more words here</p>";
+        const chunks = chunkHtml({
+            html,
+            maxTokens: 18,
+            overlapTokens: 0,
+            countTokens: countChars,
+        });
+
+        expect(chunks.length).toBeGreaterThan(1);
+        expect(chunks.some((chunk) => chunk.text.includes("<br>"))).toBe(true);
+    });
+
+    it("throws when the reopened tags alone do not fit", () => {
+        expect(() =>
+            chunkHtml({
+                html: "<div><p>Hi</p></div>",
+                maxTokens: 6,
+                overlapTokens: 0,
+                countTokens: countChars,
+            }),
+        ).toThrow(RangeError);
+    });
+
+    it("reads comments, declarations, quotes, entities and unclosed tags", () => {
+        const html = [
+            "<!DOCTYPE html>",
+            "<!-- note -->",
+            "<div title='a>b' data-x=\"c>d\">",
+            "<p>Tom &amp; Jerry &copy leftover &</p>",
+            "<br/>",
+            "<span>unclosed",
+            "</div>",
+            "</missing>",
+            "<script>if (a < b) run();</script>",
+            "<style></style>",
+            "<?pi>",
+            "<!-- unclosed",
+        ].join("");
+        const chunks = chunkHtml({
+            html,
+            maxTokens: 80,
+            overlapTokens: 4,
+            countTokens: countChars,
+        });
+
+        expect(chunks.length).toBeGreaterThan(1);
+        for (const chunk of chunks) {
+            expect(chunk.tokenCount).toBeLessThanOrEqual(80);
+        }
+    });
+
+    it("reads unclosed tags, declarations, scripts and odd entities", () => {
+        const samples = [
+            "<div><p>Hello there friend",
+            "<div",
+            "<!DOCTYPE html",
+            "<script>alert(1)",
+            "<p>A &foo-bar; B & C</p><p>More words here now</p>",
+            '<div class="wide"></div><p>after</p>',
+        ];
+        for (const html of samples) {
+            const chunks = chunkHtml({
+                html,
+                maxTokens: 80,
+                overlapTokens: 0,
+                countTokens: countChars,
+            });
+            expect(chunks.length).toBeGreaterThan(0);
+        }
+    });
+
+    it("splits an empty element that does not fit with its wrappers", () => {
+        expect(() =>
+            chunkHtml({
+                html: "<div><span></span></div>",
+                maxTokens: 5,
+                overlapTokens: 0,
+                countTokens: countChars,
+            }),
+        ).toThrow(RangeError);
+    });
+
+    it("reads a < that starts no tag as text", () => {
+        expect(split("<p>a < b and c is big</p><p>tail here</p>", 22)).toEqual([
+            "<p>a < b and c is</p>",
+            "<p>big</p>",
+            "<p>tail here</p>",
+        ]);
+    });
+
+    it("keeps an entity whole when it cuts inside a word", () => {
+        expect(split("<p>AT&amp;T&nbsp;x</p>", 13)).toEqual([
+            "<p>AT</p>",
+            "<p>&amp;T</p>",
+            "<p>&nbsp;</p>",
+            "<p>x</p>",
+        ]);
+    });
+
+    it("makes several comments of one that does not fit", () => {
+        expect(split("<!-- a long comment --><p>x</p>", 17)).toEqual([
+            "<!--  a long -->",
+            "<!-- comment -->",
+            "<p>x</p>",
+        ]);
+        expect(split("<!--><p>one</p>", 10)).toEqual(["<!-->", "<p>one</p>"]);
+    });
+
+    it("throws when a void element does not fit", () => {
+        expect(() => split('<p>x</p><img src="a-long-address">', 15)).toThrow(
+            new RangeError(
+                "chunkHtml: maxTokens must be at least the token count of one character or one tag with the open elements around it, received 15",
+            ),
+        );
+    });
+
+    it("writes no chunk for the whitespace around a split block", () => {
+        expect(
+            split("<div>\n<p>one two three four</p>\n<p>b</p></div>", 30),
+        ).toEqual([
+            "<div><p>one two</p></div>",
+            "<div><p>three four</p></div>",
+            "<div><p>b</p></div>",
+        ]);
+    });
+
+    it("reads a closing tag with a space, and one left out", () => {
+        expect(split("<div><b>one two three</div ><i>x</i>", 26)).toEqual([
+            "<div><b>one two</b></div>",
+            "<div><b>three</b></div>",
+            "<i>x</i>",
+        ]);
+        expect(split("<ul><li>one two<li>three four</ul>", 27)).toEqual([
+            "<ul><li>one two</ul>",
+            "<ul><li>three four</ul>",
+        ]);
+        expect(split("<p>one two<div>three four</div>", 22)).toEqual([
+            "<p>one two",
+            "<div>three four</div>",
+        ]);
+    });
+
+    it("packs inline elements of a long paragraph together", () => {
+        expect(
+            split("<p>one <b>two</b> three <i>four</i> five six</p>", 32),
+        ).toEqual([
+            "<p>one <b>two</b> three</p>",
+            "<p><i>four</i> five six</p>",
+        ]);
+    });
+
+    it("reads the content of a textarea as text", () => {
+        expect(split("<textarea><b>one two three</textarea>", 32)).toEqual([
+            "<textarea><b>one two</textarea>",
+            "<textarea>three</textarea>",
+        ]);
+    });
+
+    it("repeats the end of a chunk inside the same element", () => {
+        const chunks = chunkHtml({
+            html: "<body><p>One.</p><p>Two.</p><p>Three.</p></body>",
+            maxTokens: 37,
+            overlapTokens: 12,
+            countTokens: countChars,
+        });
+
+        expect(chunks.map((chunk) => chunk.text)).toEqual([
+            "<body><p>One.</p><p>Two.</p></body>",
+            "<body><p>Two.</p><p>Three.</p></body>",
+        ]);
+    });
+
+    it("marks the content in the input with start and end", () => {
+        const html = "<div><p>one two three</p></div>";
+        const chunks = chunkHtml({
+            html,
+            maxTokens: 26,
+            overlapTokens: 0,
+            countTokens: countChars,
+        });
+
+        expect(
+            chunks.map((chunk) => html.slice(chunk.start, chunk.end)),
+        ).toEqual(["one two", "three"]);
+    });
+
+    it("throws a RangeError for a bad maxTokens", () => {
+        expect(() => chunkHtml({ html: "<p>a</p>", maxTokens: 0 })).toThrow(
+            new RangeError(
+                "chunkHtml: maxTokens must be a positive integer, received 0",
+            ),
+        );
+    });
+
+    it("splits a long document", () => {
+        const html = Array.from(
+            { length: 40 },
+            (_, index) => `<p>Paragraph number ${index} is here.</p>`,
+        ).join("");
+        const chunks = chunkHtml({
+            html,
+            maxTokens: 80,
+            overlapTokens: 0,
+            countTokens: countChars,
+        });
+
+        expect(chunks.length).toBeGreaterThan(1);
+        for (const chunk of chunks) {
+            expect(chunk.tokenCount).toBeLessThanOrEqual(80);
+        }
+    });
+});
