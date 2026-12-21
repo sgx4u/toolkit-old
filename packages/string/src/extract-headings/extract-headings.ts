@@ -117,13 +117,15 @@ function expandTabs(line: string): string {
 }
 
 /**
- * Index of the first line after YAML front matter, or `0` without it. Its
- * first line after any comment is a `key:`, which tells it from a rule.
+ * Index of the first line after YAML front matter, or `0` without it. It
+ * starts with a `key:`, after blank lines or after comments. Both together are
+ * read as a rule and a heading, which is how a slide deck starts.
  */
 function findFrontMatterEnd(lines: readonly string[]): number {
     if (lines[0]?.trimEnd() !== "---") return 0;
     let first = 1;
-    while (lines[first]?.startsWith("#") === true) first += 1;
+    const skipped = lines[1]?.trim() === "" ? /^\s*$/ : /^\s*#/;
+    while (first < lines.length && skipped.test(lines[first]!)) first += 1;
     if (!/^[^\s#:][^:]*:(?:\s|$)/.test(lines[first] ?? "")) return 0;
     const end = lines.findIndex(
         (line, index) => index > 0 && line.trimEnd() === "---",

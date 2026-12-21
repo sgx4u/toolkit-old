@@ -94,6 +94,15 @@ describe("extractHeadings", () => {
         expect(
             extractHeadings("---\n# note\ntitle: x\n---\n# A"),
         ).toMatchObject([{ text: "A" }]);
+        expect(extractHeadings("---\n\ntitle: x\n---\n# A")).toMatchObject([
+            { text: "A" },
+        ]);
+        expect(
+            extractHeadings("---\n  # note\ntitle: x\n---\n# A"),
+        ).toMatchObject([{ text: "A" }]);
+        expect(extractHeadings("---\n\n# A\n\nNote: x\n\n---")).toMatchObject([
+            { text: "A" },
+        ]);
         expect(extractHeadings("---\n\n# A\n\n---")).toMatchObject([
             { text: "A" },
         ]);
