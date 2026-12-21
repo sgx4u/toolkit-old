@@ -16,6 +16,15 @@
 
 <br />
 
+<h2 id="array-words">📦 Array words</h2>
+
+- **Join** — pairing items of two arrays that share a key, as a SQL join does. See [array](./brain/modules/array/README.md).
+- **Reciprocal rank fusion** — combining ranked lists by scoring each item as the sum of `weight / (constant + rank)` over the lists that hold it.
+- **Topological order** — an order of items in which each item comes after the items it depends on, except inside a cycle.
+- **Upsert** — replacing an item that shares a key, or appending the item when no key matches.
+
+<br />
+
 <h2 id="chunk-words">✂️ Chunk words</h2>
 
 - **Chunk** — one piece of a text that fits a token limit, with its `start` and `end` offsets in the input. See [chunk](./brain/modules/chunk/README.md).

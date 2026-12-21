@@ -28,6 +28,8 @@ import {
  * @see {@link createComparator} Builds a comparator from the same keys for `Array.prototype.sort`.
  * @see {@link getRanks} Returns the rank of each item with the same compare options.
  * @see {@link sortNatural} Sorts by one key with numeric text order.
+ * @see {@link getTopItems} Returns only the first items of this order.
+ * @see {@link sortTopologically} Orders items by the keys they depend on.
  */
 export function sortBy<Item>({
     array,

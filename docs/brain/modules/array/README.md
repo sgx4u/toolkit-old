@@ -2,7 +2,7 @@
 id: array
 type: module
 code: [packages/array/]
-updated: 2026-12-19
+updated: 2026-12-21
 ---
 
 <div align="center">
@@ -18,7 +18,7 @@ updated: 2026-12-19
 <br />
 
 > [!NOTE]
-> **114 functions, published on npm.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/array`](../../../project/array/README.md).
+> **120 functions, published on npm.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/array`](../../../project/array/README.md).
 
 <br />
 
@@ -35,7 +35,7 @@ updated: 2026-12-19
 
 <h2 id="goal">🎯 Goal</h2>
 
-Callers copy, group, sort, diff and sample arrays without ever mutating the input, and trust the types to say what a call takes and returns.
+Callers copy, group, sort, join, diff and sample arrays without ever mutating the input, and trust the types to say what a call takes and returns.
 
 1. No function mutates an input, and every array result is a new array.
 2. A function takes what its types say and returns the plain result. `undefined` is in a return type only where an in-type input has no answer, such as the mean of an empty array ([D-001](#d-001)).

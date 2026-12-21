@@ -60,6 +60,8 @@ export { everyAsync } from "./every-async/every-async.js";
 export type { EveryAsyncArgumentsType } from "./every-async/every-async.type.js";
 export { filterAsync } from "./filter-async/filter-async.js";
 export type { FilterAsyncArgumentsType } from "./filter-async/filter-async.type.js";
+export { filterTree } from "./filter-tree/filter-tree.js";
+export type { FilterTreeArgumentsType } from "./filter-tree/filter-tree.type.js";
 export { findAsync } from "./find-async/find-async.js";
 export type { FindAsyncArgumentsType } from "./find-async/find-async.type.js";
 export { findDuplicateIndexes } from "./find-duplicate-indexes/find-duplicate-indexes.js";
@@ -74,6 +76,11 @@ export { flattenTree } from "./flatten-tree/flatten-tree.js";
 export type { FlattenTreeArgumentsType } from "./flatten-tree/flatten-tree.type.js";
 export { forEachAsync } from "./for-each-async/for-each-async.js";
 export type { ForEachAsyncArgumentsType } from "./for-each-async/for-each-async.type.js";
+export { fuseRankings } from "./fuse-rankings/fuse-rankings.js";
+export type {
+    FuseRankingsArgumentsType,
+    FuseRankingsEntryType,
+} from "./fuse-rankings/fuse-rankings.type.js";
 export { getCartesianProduct } from "./get-cartesian-product/get-cartesian-product.js";
 export type {
     GetCartesianProductArgumentsType,
@@ -143,6 +150,8 @@ export { getSum } from "./get-sum/get-sum.js";
 export type { GetSumArgumentsType } from "./get-sum/get-sum.type.js";
 export { getSymmetricDifference } from "./get-symmetric-difference/get-symmetric-difference.js";
 export type { GetSymmetricDifferenceArgumentsType } from "./get-symmetric-difference/get-symmetric-difference.type.js";
+export { getTopItems } from "./get-top-items/get-top-items.js";
+export type { GetTopItemsArgumentsType } from "./get-top-items/get-top-items.type.js";
 export { getUnion } from "./get-union/get-union.js";
 export type { GetUnionArgumentsType } from "./get-union/get-union.type.js";
 export { getUniqueItems } from "./get-unique-items/get-unique-items.js";
@@ -195,6 +204,12 @@ export { isTypedArray } from "./is-typed-array/is-typed-array.js";
 export type { TypedArrayType } from "./is-typed-array/is-typed-array.type.js";
 export { isUnique } from "./is-unique/is-unique.js";
 export type { IsUniqueArgumentsType } from "./is-unique/is-unique.type.js";
+export { joinByKey } from "./join-by-key/join-by-key.js";
+export type {
+    JoinKindType,
+    JoinByKeyPairType,
+    JoinByKeyArgumentsType,
+} from "./join-by-key/join-by-key.type.js";
 export { joinItems } from "./join-items/join-items.js";
 export type { JoinItemsArgumentsType } from "./join-items/join-items.type.js";
 export { mapAsync } from "./map-async/map-async.js";
@@ -241,6 +256,11 @@ export { sortBy } from "./sort-by/sort-by.js";
 export type { SortByArgumentsType } from "./sort-by/sort-by.type.js";
 export { sortNatural } from "./sort-natural/sort-natural.js";
 export type { SortNaturalArgumentsType } from "./sort-natural/sort-natural.type.js";
+export { sortTopologically } from "./sort-topologically/sort-topologically.js";
+export type {
+    SortTopologicallyArgumentsType,
+    SortTopologicallyResultType,
+} from "./sort-topologically/sort-topologically.type.js";
 export { splitAt } from "./split-at/split-at.js";
 export type { SplitAtArgumentsType } from "./split-at/split-at.type.js";
 export { splitWhen } from "./split-when/split-when.js";
@@ -259,6 +279,8 @@ export type {
 export { unzip } from "./unzip/unzip.js";
 export { unzipWith } from "./unzip-with/unzip-with.js";
 export type { UnzipWithArgumentsType } from "./unzip-with/unzip-with.type.js";
+export { upsertByKey } from "./upsert-by-key/upsert-by-key.js";
+export type { UpsertByKeyArgumentsType } from "./upsert-by-key/upsert-by-key.type.js";
 export { updateAt } from "./update-at/update-at.js";
 export type { UpdateAtArgumentsType } from "./update-at/update-at.type.js";
 export { updateWhere } from "./update-where/update-where.js";

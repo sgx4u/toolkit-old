@@ -23,6 +23,7 @@ import {
  * @example
  * getCartesianProduct([[1, 2], ["a", "b"]]) // [[1, "a"], [1, "b"], [2, "a"], [2, "b"]]
  * getCartesianProduct({ arrays: [[true, false], [0]] }) // [[true, 0], [false, 0]]
+ * @see {@link joinByKey} Pairs items of two arrays that share a key.
  */
 export function getCartesianProduct<
     Arrays extends readonly (readonly unknown[])[] | [],

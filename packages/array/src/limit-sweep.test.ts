@@ -56,6 +56,10 @@ const ordinaryArguments: Record<string, unknown> = {
     ensureArray: [1, 2],
     everyAsync: { array: [2, 4], predicate: isEven, concurrency: 2 },
     filterAsync: { array: [1, 2, 3], predicate: isEven, concurrency: 2 },
+    filterTree: {
+        array: [{ id: 1, children: [{ id: 2 }] }],
+        predicate: (node: { id: number }) => node.id === 2,
+    },
     findAsync: { array: [1, 2, 3], predicate: isEven, concurrency: 2 },
     findDuplicateIndexes: { array: [1, 2, 1] },
     findDuplicateItems: { array: [1, 2, 1] },
@@ -67,6 +71,13 @@ const ordinaryArguments: Record<string, unknown> = {
     },
     flattenTree: { array: [{ id: 1, children: [{ id: 2 }] }] },
     forEachAsync: { array: [1, 2], visitor: () => undefined, concurrency: 2 },
+    fuseRankings: {
+        rankings: [
+            [{ id: 1 }, { id: 2 }],
+            [{ id: 2 }, { id: 3 }],
+        ],
+        by: "id",
+    },
     getCartesianProduct: { arrays: [[1, 2], ["a"]] },
     getCombinations: { array: [1, 2, 3], size: 2 },
     getDifference: { array: [1, 2, 3], others: [[2], [4]] },
@@ -105,6 +116,7 @@ const ordinaryArguments: Record<string, unknown> = {
             [2, 3],
         ],
     },
+    getTopItems: { array: rows, keys: ["id"], count: 2 },
     getUnion: {
         arrays: [
             [1, 2],
@@ -137,6 +149,7 @@ const ordinaryArguments: Record<string, unknown> = {
     isSuperset: { array: [1, 2], of: [1] },
     isTypedArray: new Uint8Array(2),
     isUnique: { array: [1, 2, 3] },
+    joinByKey: { left: rows, right: rows.slice(1), by: "id" },
     joinItems: { array: ["a", "b", "c"], lastSeparator: " and " },
     mapAsync: {
         array: [1, 2],
@@ -172,6 +185,14 @@ const ordinaryArguments: Record<string, unknown> = {
     someAsync: { array: [1, 2], predicate: isEven, concurrency: 2 },
     sortBy: { array: rows, keys: ["group", "id"] },
     sortNatural: { array: ["item10", "item2"] },
+    sortTopologically: {
+        array: [
+            { id: 2, needs: [1] },
+            { id: 1, needs: [] },
+        ],
+        by: "id",
+        dependsOn: (item: { needs: number[] }) => item.needs,
+    },
     splitAt: { array: [1, 2, 3], index: 1 },
     splitWhen: { array: [1, 2, 3], predicate: isEven },
     swapItems: { array: [1, 2, 3], firstIndex: 0, secondIndex: 2 },
@@ -188,6 +209,11 @@ const ordinaryArguments: Record<string, unknown> = {
             [3, 4],
         ],
         combine: (column: unknown[]) => column.length,
+    },
+    upsertByKey: {
+        array: rows,
+        items: [{ id: 1, name: "z", group: "x" }],
+        by: "id",
     },
     updateAt: { array: [1, 2, 3], index: 1, updater: 9 },
     updateWhere: {

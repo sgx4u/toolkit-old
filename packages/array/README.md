@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/array-toolkit` is 114 small functions for the array work that `Array` methods leave to you: grouping, chunking, sorting by several keys, set operations, diffs and patches, statistics, sampling and running async callbacks with a limit. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
+`@sgx4u/array-toolkit` is 120 small functions for the array work that `Array` methods leave to you: grouping, chunking, sorting by several keys, set operations, diffs and patches, statistics, sampling and running async callbacks with a limit. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -84,7 +84,7 @@ await mapAsync({
 - **Nothing is mutated.** No function changes an input, and every array result is a new array.
 - **The types are the contract.** A function takes what its types say and returns the plain result. A function that does arithmetic, such as `getSum` or `getMean`, takes an array of numbers, or any array with a `by` that reads a number. `undefined` is in a return type only where an in-type input has no answer: the mean of an empty array, or `applyArrayPatch` with a patch that does not fit.
 - **A value the function cannot use throws.** An in-type value such as a size of `0` or a fractional count throws `RangeError` with the message `<functionName>: <argument> must be <requirement>, received <value>`, for example `chunk: size must be a positive integer, received 0`, unless the JSDoc documents a natural result for it.
-- **One size limit.** A call may create at most 1,000,000 items (or result arrays) from a count you pass, such as in `createRange`, `repeatArray`, `getCombinations` or `getPowerSet`. One more throws `RangeError` (`<functionName>: the call would create more than 1000000 items`) before anything is built. For `padArrayStart` and `padArrayEnd` the count is the items added. `createWindows` and `getWindowAggregates` have no limit.
+- **One size limit.** A call may create at most 1,000,000 items (or result arrays) from a count you pass, such as in `createRange`, `repeatArray`, `getCombinations` or `getPowerSet`. One more throws `RangeError` (`<functionName>: the call would create more than 1000000 items`) before anything is built. For `padArrayStart` and `padArrayEnd` the count is the items added. `joinByKey` uses the same limit for the pairs it would build. `createWindows` and `getWindowAggregates` have no limit.
 - **Argument shape.** A function that needs only an array takes the bare array, such as `getMean([1, 2, 3])`. A function that needs more takes one flat object, such as `chunk({ array, size })`. A function whose other fields are all optional takes both forms. `createRange` also takes a bare number: `createRange(3)` is `[0, 1, 2]`.
 - **Equality.** Items are equal by SameValueZero (`===` for ordinary values) unless you pass `equals`. `equals({ left, right })` gets the item from the earlier input as `left`.
 - **`by`** is one property key or a function `(item, index, array) => value`. A dotted string such as `"address.city"` is one property name, not a path.
@@ -95,7 +95,7 @@ await mapAsync({
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/FUNCTIONS.md) lists all 114 in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/FUNCTIONS.md) lists all 120 in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="check-and-convert">Check and convert</h3>
 
@@ -175,6 +175,9 @@ Sort by one or more keys, and search or merge sorted arrays.
 - [`getSortedLastInsertIndex`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-sorted-last-insert-index/get-sorted-last-insert-index.ts) — Returns the highest index at which `value` can be inserted into a sorted array and keep it sorted.
 - [`insertSorted`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/insert-sorted/insert-sorted.ts) — Returns a copy of a sorted array with `value` inserted in its place.
 - [`mergeSorted`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/merge-sorted/merge-sorted.ts) — Merges two sorted arrays into one sorted array.
+- [`getTopItems`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-top-items/get-top-items.ts) — Returns the `count` highest items by one or more keys, best first.
+- [`sortTopologically`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/sort-topologically/sort-topologically.ts) — Orders items so each comes after the items it depends on.
+- [`fuseRankings`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/fuse-rankings/fuse-rankings.ts) — Combines ranked lists into one by reciprocal rank fusion.
 
 <h3 id="update-without-mutating">Update without mutating</h3>
 
@@ -195,6 +198,7 @@ Return a changed copy.
 - [`cycleItems`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/cycle-items/cycle-items.ts) — Takes `count` items from an array, starting over after the last one.
 - [`intersperse`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/intersperse/intersperse.ts) — Places a separator between the items of an array and returns a new array.
 - [`joinItems`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/join-items/join-items.ts) — Joins the formatted items into one string.
+- [`upsertByKey`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/upsert-by-key/upsert-by-key.ts) — Merges incoming items into an array by key.
 
 <h3 id="zip-interleave-and-flatten">Zip, interleave and flatten</h3>
 
@@ -207,6 +211,8 @@ Combine arrays, or reshape rows and trees.
 - [`interleave`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/interleave/interleave.ts) — Reads arrays in round-robin order and returns a new array.
 - [`flattenTree`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/flatten-tree/flatten-tree.ts) — Lists every node of a forest in depth-first pre-order.
 - [`buildTree`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/build-tree/build-tree.ts) — Builds a forest from flat items that each name an id and a parent id.
+- [`filterTree`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/filter-tree/filter-tree.ts) — Filters a forest, keeping the ancestors of every match.
+- [`joinByKey`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/join-by-key/join-by-key.ts) — Joins two arrays on a key, as a SQL join does.
 
 <h3 id="numbers-and-statistics">Numbers and statistics</h3>
 

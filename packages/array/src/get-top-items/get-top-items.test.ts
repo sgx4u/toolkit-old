@@ -1,0 +1,66 @@
+import { describe, expect, it } from "vitest";
+import { sortBy } from "../sort-by/sort-by.js";
+import { getTopItems } from "./get-top-items.js";
+
+const people = [
+    { name: "Cy", age: 30 },
+    { name: "Ann", age: 25 },
+    { name: "Bo", age: 30 },
+    { name: "Di", age: 25 },
+];
+
+describe("getTopItems", () => {
+    it("returns the highest items first by default", () => {
+        expect(
+            getTopItems({ array: [4, 1, 3, 2], keys: [(n) => n], count: 2 }),
+        ).toEqual([4, 3]);
+    });
+
+    it("keeps ties in input order, as sortBy does", () => {
+        expect(
+            getTopItems({ array: people, keys: ["age"], count: 3 }).map(
+                (person) => person.name,
+            ),
+        ).toEqual(
+            sortBy({ array: people, keys: ["age"], direction: "descending" })
+                .slice(0, 3)
+                .map((person) => person.name),
+        );
+    });
+
+    it("returns the lowest items for an ascending direction", () => {
+        expect(
+            getTopItems({
+                array: people,
+                keys: ["age"],
+                count: 2,
+                direction: "ascending",
+            }).map((person) => person.name),
+        ).toEqual(["Ann", "Di"]);
+    });
+
+    it("returns every item when count is at least the length", () => {
+        expect(
+            getTopItems({ array: [3, 1, 2], keys: [(n) => n], count: 10 }),
+        ).toEqual([3, 2, 1]);
+    });
+
+    it("returns an empty array for an empty array", () => {
+        expect(
+            getTopItems({ array: [], keys: [(n: number) => n], count: 2 }),
+        ).toEqual([]);
+    });
+
+    it("throws when count is not a positive integer", () => {
+        expect(() =>
+            getTopItems({ array: [1, 2], keys: [(n) => n], count: 0 }),
+        ).toThrow("getTopItems: count must be a positive integer, received 0");
+    });
+
+    it("does not mutate the input", () => {
+        const array = [3, 1, 2];
+        getTopItems({ array, keys: [(n) => n], count: 2 });
+
+        expect(array).toEqual([3, 1, 2]);
+    });
+});
