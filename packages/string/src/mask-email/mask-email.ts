@@ -20,6 +20,7 @@ import type { MaskEmailArgumentsType } from "./mask-email.type.js";
  * maskEmail({ text: "jane@example.com", unmaskedDomain: false }) // "j***@*******.***"
  * @see {@link maskString} Masks the middle of text.
  * @see {@link maskCreditCard} Masks the digits of a card number.
+ * @see {@link maskPhoneNumber} Masks the digits of a phone number.
  */
 export function maskEmail(
     input: string | MaskEmailArgumentsType,

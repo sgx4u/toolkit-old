@@ -1,7 +1,7 @@
 {
     "name": "@sgx4u/string-toolkit",
     "version": "1.0.0",
-    "description": "Grapheme-safe text helpers: case, slicing, search, comparison, escaping, encoding and English word forms, built on Intl.",
+    "description": "Grapheme-safe text helpers: case, slicing, search, comparison, escaping, encoding, English word forms, emoji and language, built on Intl.",
     "keywords": [
         "string",
         "string-toolkit",

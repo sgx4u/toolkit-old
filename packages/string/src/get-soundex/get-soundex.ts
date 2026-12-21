@@ -40,6 +40,7 @@ const soundexDigits: Readonly<Record<string, string>> = {
  * @see {@link getMetaphone} Encodes an English word by its consonant sounds.
  * @see {@link getDoubleMetaphone} Returns two codes, for a second pronunciation.
  * @see {@link soundsAlike} Reports whether two words share a phonetic code.
+ * @see {@link stemWord} Returns the English Porter2 stem of a word.
  */
 export function getSoundex(text: string): string | undefined {
     const letters = readPhoneticLetters(text);

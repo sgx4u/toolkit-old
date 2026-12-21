@@ -13,7 +13,7 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-`@sgx4u/string-toolkit` is a set of 145 functions for the text work that `String` and `Intl` leave you to write yourself: count what a reader sees as one character, cut a family emoji without splitting it, change case, search without landing inside a [grapheme](../../glossary.md#string-words), measure how far two texts are, escape HTML, encode Base64, or write `2 apples`. It never changes the text you give it, it never throws, and it has no dependencies.
+`@sgx4u/string-toolkit` is a set of 162 functions for the text work that `String` and `Intl` leave you to write yourself: count what a reader sees as one character, cut a family emoji without splitting it, change case, search without landing inside a [grapheme](../../glossary.md#string-words), measure how far two texts are, escape HTML, encode Base64, or write `2 apples`. It never changes the text you give it, it never throws, and it has no dependencies.
 
 <br />
 
@@ -22,12 +22,13 @@
 - Count graphemes, [code points](../../glossary.md#string-words), [code units](../../glossary.md#string-words), bytes, words, sentences, lines and [display width](../../glossary.md#string-words)
 - Take, drop, slice, reverse, pad, wrap, indent and truncate text
 - Change case, slugify, transliterate and build a file name
-- Search, replace, split and extract URLs, emails, hashtags and mentions
+- Search, replace, split and extract URLs, emails, hashtags, mentions and numbers
 - Compare two texts, score similarity, and find the closest candidate
 - Escape and unescape HTML, CSV, Markdown, a JavaScript string and a regular expression
 - Encode and decode Base64, Base64 URL, hexadecimal and punycode
-- Write English plurals, ordinals, articles and counts
-- Mask a string, an email or a card number, and quote text
+- Write English plurals, ordinals, articles, counts and Porter2 stems
+- Mask a string, an email, a card number or a phone number, and quote text
+- Find emoji, drop stop words, count keywords and guess a language
 
 Each area has its own list in the [Functions section of the package README](../../../packages/string/README.md#functions).
 

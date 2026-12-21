@@ -75,6 +75,8 @@ function argumentFor(name: string, text: string): unknown {
     }
     if (name === "sliceString") return { text, start: 1, end: 8 };
     if (name === "getNgrams") return { text, size: 2 };
+    if (name === "splitByLength") return { text, length: 8 };
+    if (name === "isEqualText") return { first: text, second: text };
     if (
         name === "includes" ||
         name === "startsWith" ||

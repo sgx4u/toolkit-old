@@ -1,7 +1,7 @@
 <div align="center">
 <h1 align="center">⚙️ @sgx4u/string-toolkit ⚙️</h1>
 
-<h3 align="center">Grapheme-safe text helpers: case, slicing, search, comparison, escaping, encoding and English word forms, built on Intl.</h3>
+<h3 align="center">Grapheme-safe text helpers: case, slicing, search, comparison, escaping, encoding, English word forms, emoji and language, built on Intl.</h3>
 
 <p align="center">
     <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/string-toolkit` is 145 functions for grapheme-safe text: case, slicing, search, comparison, escaping, encoding and English word forms, built on `Intl`. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies. Format checks such as `isEmail`, `isUrl` and `isUuid` are in [`@sgx4u/validate-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/validate#readme).
+`@sgx4u/string-toolkit` is 162 functions for grapheme-safe text: case, slicing, search, comparison, escaping, encoding, English word forms, emoji and language, built on `Intl`. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies. Format checks such as `isEmail`, `isUrl` and `isUuid` are in [`@sgx4u/validate-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/validate#readme).
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -75,6 +75,7 @@ How it behaves:
 - **Argument shape.** A function whose only required argument is the text takes the bare string or one flat object. With two or more required values it takes one flat object. A function with no option at all takes only the bare string.
 - **Nothing is mutated.** No function changes its input, and every array result is a separate array.
 - **Long calls are bounded.** The text a function creates from a count, which is the padding of `pad`, `padStart` and `padEnd` and the prefixes of `indent`, is at most 1,000,000 code units, and the text you pass is never cut. A comparison of two texts whose unit lengths multiply past 16,000,000 has no answer.
+- **Large data only where it is used.** `detectLanguage` brings about 350 kB (compressed) of letter statistics, `countSyllables` and `getReadabilityScore` about 30 kB of words. A bundler leaves them out unless you import those functions.
 
 ```ts
 truncate({ text: "hello world", maximumLength: Number.NaN });
@@ -96,7 +97,7 @@ capitalize({ text: "hello" });
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/FUNCTIONS.md) lists all 145 functions in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/FUNCTIONS.md) lists all 162 functions in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="case">Case</h3>
 
@@ -146,6 +147,7 @@ Count, cut and rearrange text by grapheme, code point or code unit.
 - [`replaceRange`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/replace-range/replace-range.ts) — Replaces the units from `start` to `end` with `replacement`.
 - [`reverseString`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/reverse-string/reverse-string.ts) — Reverses `text` in the chosen unit.
 - [`getNgrams`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/get-ngrams/get-ngrams.ts) — Returns overlapping groups of units from `text`.
+- [`splitByLength`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/split-by-length/split-by-length.ts) — Splits `text` into pieces of `length` units.
 - [`truncate`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/truncate/truncate.ts) — Shortens `text` to `maximumLength` units and adds an omission.
 - [`truncateToBytes`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/truncate-to-bytes/truncate-to-bytes.ts) — Shortens `text` so its UTF-8 encoding is at most `maximumBytes`.
 - [`truncateToDisplayWidth`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/truncate-to-display-width/truncate-to-display-width.ts) — Shortens `text` so its display width is at most `maximumWidth`.
@@ -195,6 +197,7 @@ Measure how close two texts are.
 - [`getMetaphone`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/get-metaphone/get-metaphone.ts) — Returns the original Metaphone code of an English word.
 - [`getDoubleMetaphone`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/get-double-metaphone/get-double-metaphone.ts) — Returns the two Double Metaphone codes of an English word or name.
 - [`soundsAlike`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/sounds-alike/sounds-alike.ts) — Reports whether two words share a phonetic code.
+- [`isEqualText`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-equal-text/is-equal-text.ts) — Reports whether two texts are equal after Unicode normalization.
 
 <h3 id="whitespace-lines-and-wrapping">Whitespace, lines and wrapping</h3>
 
@@ -214,12 +217,15 @@ Trim, pad, wrap and split lines.
 - [`wrapText`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/wrap-text/wrap-text.ts) — Wraps text onto lines of at most `maximumWidth` display columns.
 - [`unwrapText`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/unwrap-text/unwrap-text.ts) — Joins wrapped lines back into paragraphs.
 - [`splitLines`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/split-lines/split-lines.ts) — Splits text on `\n`, `\r\n` and `\r`.
+- [`normalizeLineEndings`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/normalize-line-endings/normalize-line-endings.ts) — Rewrites every line ending to one chosen sequence.
 - [`countLines`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/count-lines/count-lines.ts) — Counts lines with the same split as `splitLines`.
 - [`splitWords`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/split-words/split-words.ts) — Splits the text into words for case conversion.
 - [`countWords`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/count-words/count-words.ts) — Counts the words of prose with `Intl.Segmenter`.
 - [`splitSentences`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/split-sentences/split-sentences.ts) — Splits text into sentences with `Intl.Segmenter` and trims each one.
 - [`countSentences`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/count-sentences/count-sentences.ts) — Counts sentences with the same split as `splitSentences`.
 - [`getReadingTime`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/get-reading-time/get-reading-time.ts) — Estimates how long text takes to read.
+- [`countSyllables`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/count-syllables/count-syllables.ts) — Counts English syllables in a word or in a text.
+- [`getReadabilityScore`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/get-readability-score/get-readability-score.ts) — Returns the Flesch reading ease and the Flesch-Kincaid grade of English text.
 - [`getInitials`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/get-initials/get-initials.ts) — Returns the first grapheme of each word, sliced to `maximumLength`.
 - [`stripBom`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/strip-bom/strip-bom.ts) — Removes one leading U+FEFF byte order mark.
 - [`stripAnsi`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/strip-ansi/strip-ansi.ts) — Removes ANSI escape sequences from text.
@@ -238,6 +244,7 @@ Escape markup and encode text.
 - [`escapeCsv`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/escape-csv/escape-csv.ts) — Quotes a CSV field when the field would otherwise split or break a line.
 - [`escapeJavaScriptString`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/escape-javascript-string/escape-javascript-string.ts) — Escapes text so it can sit inside a JavaScript string literal.
 - [`escapeMarkdown`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/escape-markdown/escape-markdown.ts) — Escapes ASCII punctuation so CommonMark renders the text literally.
+- [`stripMarkdown`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/strip-markdown/strip-markdown.ts) — Returns the plain text of a Markdown document, for a preview or a search index.
 - [`escapeRegExp`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/escape-reg-exp/escape-reg-exp.ts) — Escapes text so it can be pasted into a regular expression as a literal.
 - [`quoteString`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/quote-string/quote-string.ts) — Wraps text in quotes and escapes that quote and backslashes inside it.
 - [`unquoteString`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/unquote-string/unquote-string.ts) — Removes one matching surrounding quote pair and unescapes it.
@@ -266,6 +273,7 @@ Inflect English nouns and write counts.
 - [`getIndefiniteArticle`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/get-indefinite-article/get-indefinite-article.ts) — Returns the English indefinite article for a word.
 - [`formatCount`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/format-count/format-count.ts) — Formats a count and the matching English noun.
 - [`getOrdinal`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/get-ordinal/get-ordinal.ts) — Writes an English ordinal such as `1st`, `2nd`, `3rd` or `11th`.
+- [`stemWord`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/stem-word/stem-word.ts) — Returns the English Porter2 (Snowball English) stem of a word.
 
 <h3 id="extraction-and-formatting">Extraction and formatting</h3>
 
@@ -275,6 +283,9 @@ Find addresses and URLs, and format identifiers.
 - [`extractUrls`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/extract-urls/extract-urls.ts) — Finds URLs in the text.
 - [`extractHashtags`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/extract-hashtags/extract-hashtags.ts) — Finds hashtags in the text.
 - [`extractMentions`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/extract-mentions/extract-mentions.ts) — Finds `@` mentions in the text.
+- [`extractNumbers`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/extract-numbers/extract-numbers.ts) — Finds numbers written in the text.
+- [`extractKeywords`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/extract-keywords/extract-keywords.ts) — Counts keywords in the text, most frequent first.
+- [`extractEmojis`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/extract-emojis/extract-emojis.ts) — Lists the emoji graphemes of the text.
 - [`formatCreditCardNumber`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/format-credit-card-number/format-credit-card-number.ts) — Groups the digits in the text as the card prints them.
 - [`formatIban`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/format-iban/format-iban.ts) — Groups the letters and digits in the text into fours.
 - [`formatSprintf`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/format-sprintf/format-sprintf.ts) — Formats a template with a small `sprintf` subset.
@@ -282,6 +293,18 @@ Find addresses and URLs, and format identifiers.
 - [`maskString`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/mask-string/mask-string.ts) — Replaces the middle of `text` with a mask character.
 - [`maskEmail`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/mask-email/mask-email.ts) — Masks the local part of an email address.
 - [`maskCreditCard`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/mask-credit-card/mask-credit-card.ts) — Masks the digits of a card number and keeps separators in place.
+- [`maskPhoneNumber`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/mask-phone-number/mask-phone-number.ts) — Masks the digits of a phone number and keeps separators in place.
+
+<h3 id="emoji-and-language">Emoji and language</h3>
+
+Find emoji, rewrite shortcodes, drop stop words and guess a language.
+
+- [`hasEmoji`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/has-emoji/has-emoji.ts) — Reports whether the text contains an emoji grapheme.
+- [`removeEmojis`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/remove-emojis/remove-emojis.ts) — Removes emoji graphemes from the text.
+- [`replaceEmojiShortcodes`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/replace-emoji-shortcodes/replace-emoji-shortcodes.ts) — Replaces `:shortcode:` aliases with the matching emoji.
+- [`getEmojiName`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/get-emoji-name/get-emoji-name.ts) — Returns the English CLDR short name of an emoji.
+- [`removeStopWords`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/remove-stop-words/remove-stop-words.ts) — Removes stop words from the text.
+- [`detectLanguage`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/detect-language/detect-language.ts) — Guesses the language of the text.
 
 <br />
 
