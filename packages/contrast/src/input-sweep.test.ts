@@ -15,13 +15,23 @@ const pair = { foreground: "#767676", background: "white" };
 
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
+    findConfusableColors: {
+        colors: ["#767676", "#111111", "#eeeeee"],
+        threshold: 10,
+        visions: ["normal", "protanopia"],
+    },
     getApcaContrast: pair,
+    getColorDifference: { first: "#767676", second: "white" },
     getContrastGrid: {
         foregrounds: ["#767676", "#111111"],
         backgrounds: ["white", "#eeeeee"],
         usage: "large-text",
     },
     getContrastRatio: pair,
+    getGradientContrast: {
+        foreground: "#767676",
+        stops: ["white", "#eeeeee"],
+    },
     getMostReadableColor: {
         background: "white",
         candidates: ["#111111", "#eeeeee"],
@@ -29,8 +39,14 @@ const ordinaryArguments: Record<string, unknown> = {
     getNearestPassingColor: { ...pair, level: "AAA", usage: "large-text" },
     getRelativeLuminance: "#767676",
     getWcagContrastLevel: { ...pair, usage: "non-text" },
+    meetsApcaContrast: { ...pair, usage: "large-text", threshold: 45 },
     meetsWcagContrast: { ...pair, level: "AAA", usage: "large-text" },
     parseColor: "#767676",
+    simulateColorBlindness: {
+        color: "#767676",
+        vision: "protanopia",
+        severity: 0.5,
+    },
 };
 
 /**
@@ -57,7 +73,32 @@ const awkwardColors = [
 const textOnlyFunctions = new Set(["parseColor"]);
 
 /** Fields that hold a color. */
-const colorFields = new Set(["foreground", "background"]);
+const colorFields = new Set([
+    "foreground",
+    "background",
+    "color",
+    "first",
+    "second",
+]);
+
+/** Fields that hold a list of colors. */
+const colorListFields = new Set([
+    "candidates",
+    "foregrounds",
+    "backgrounds",
+    "colors",
+    "stops",
+]);
+
+/** Optional fields the sweep leaves out, because they have a default. */
+const optionalFields = new Set([
+    "level",
+    "usage",
+    "candidates",
+    "threshold",
+    "visions",
+    "severity",
+]);
 
 const functionNames = Object.entries(contrastPackage)
     .filter(([, value]) => typeof value === "function")
@@ -102,11 +143,7 @@ function listArguments(ordinary: unknown): unknown[] {
         variants.push(...awkwardColors);
     } else {
         for (const field of Object.keys(ordinary as object)) {
-            if (
-                field === "candidates" ||
-                field === "foregrounds" ||
-                field === "backgrounds"
-            ) {
+            if (colorListFields.has(field)) {
                 for (const color of awkwardColors) {
                     variants.push({
                         ...(ordinary as object),
@@ -116,7 +153,12 @@ function listArguments(ordinary: unknown): unknown[] {
                 if (field !== "candidates") continue;
             }
             if (!colorFields.has(field)) {
-                variants.push({ ...(ordinary as object), [field]: undefined });
+                if (optionalFields.has(field)) {
+                    variants.push({
+                        ...(ordinary as object),
+                        [field]: undefined,
+                    });
+                }
                 continue;
             }
             for (const color of awkwardColors) {

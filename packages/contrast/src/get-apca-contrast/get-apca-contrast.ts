@@ -47,6 +47,7 @@ const minimumDeltaY = 0.0005;
  * @see {@link parseColor} Reads a color string into channels.
  * @see {@link getContrastRatio} Gives the WCAG 2.2 contrast ratio of the same pair.
  * @see {@link getContrastGrid} Lists the WCAG 2.2 contrast of every pair in two lists.
+ * @see {@link meetsApcaContrast} Checks the absolute Lc against a Bronze Simple level.
  */
 export function getApcaContrast(colors: ColorPairType): number | undefined {
     const visible = readVisiblePair(colors);

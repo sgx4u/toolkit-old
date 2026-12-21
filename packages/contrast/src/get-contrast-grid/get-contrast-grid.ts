@@ -42,6 +42,7 @@ type ParsedColorType = {
  * @see {@link getWcagContrastLevel} Names the highest WCAG level one pair meets.
  * @see {@link meetsWcagContrast} Checks one pair against a WCAG level.
  * @see {@link getApcaContrast} Gives the APCA lightness contrast of one pair.
+ * @see {@link findConfusableColors} Lists palette pairs that a vision type confuses.
  */
 export function getContrastGrid({
     foregrounds,

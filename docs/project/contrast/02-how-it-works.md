@@ -20,7 +20,12 @@
 - [Relative luminance](#luminance)
 - [The contrast ratio](#ratio)
 - [APCA lightness contrast](#apca)
+- [Checking APCA contrast](#apca-check)
 - [A contrast grid](#grid)
+- [Text on a gradient](#gradient)
+- [Color blindness](#blindness)
+- [Color difference](#difference)
+- [Confusable palette colors](#confusable)
 - [A see-through foreground](#see-through)
 - [A see-through background has no answer](#no-answer)
 - [Thresholds](#thresholds)
@@ -154,6 +159,34 @@ The color inputs and the alpha rules are the same as for [the contrast ratio](#r
 
 <br />
 
+<h2 id="apca-check">✅ Checking APCA contrast</h2>
+
+`meetsApcaContrast` compares the absolute Lc with a threshold. `getApcaContrast` gives the Lc alone, with no pass or fail. The named uses are the APCA Bronze Simple levels:
+
+| Usage                 | Lc  |
+| --------------------- | --- |
+| `body-text-preferred` | 90  |
+| `body-text`           | 75  |
+| `content-text`        | 60  |
+| `large-text`          | 45  |
+| `spot-text`           | 30  |
+| `non-text`            | 15  |
+
+The default is `"body-text"`. A plain `threshold` replaces the named use. The Lc is compared as it is, without rounding.
+
+```ts
+import { meetsApcaContrast } from "@sgx4u/contrast-toolkit";
+
+meetsApcaContrast({ foreground: "#888", background: "#fff" }); // false
+meetsApcaContrast({
+    foreground: "#888",
+    background: "#fff",
+    usage: "content-text",
+}); // true
+```
+
+<br />
+
 <h2 id="grid">📋 A contrast grid</h2>
 
 `getContrastGrid` compares every foreground with every background and returns a flat list. Each row holds the two colors as you passed them, the WCAG 2.2 ratio, and the strongest level that ratio meets for `usage`. Rows follow the backgrounds in the order you gave them, and for each background the foregrounds in the order you gave them. A color on itself is included, so one palette passed as both lists fills a square table.
@@ -172,6 +205,68 @@ getContrastGrid({
 ```
 
 Each color is read once. An empty list on either side gives an empty result. One string that is not a color, or one background that is not fully opaque, gives `undefined` for the whole call.
+
+<br />
+
+<h2 id="gradient">📉 Text on a gradient</h2>
+
+`getGradientContrast` finds the lowest WCAG 2.2 contrast of a text color over a gradient. The stops are read in order. Between two neighbouring stops the color moves in a straight line in sRGB, which is the CSS default. Stop positions are not needed: the lowest contrast is the same wherever the stops sit, as long as each segment is drawn.
+
+The lowest contrast is not always at a stop. If the text luminance is crossed inside a segment, the contrast there is 1, and that is the lowest. A see-through text is blended over the gradient color at each point. A see-through stop, a missing stop, or a string that is not a color gives `undefined`.
+
+```ts
+import { getGradientContrast } from "@sgx4u/contrast-toolkit";
+
+getGradientContrast({ foreground: "black", stops: ["white"] });
+// { ratio: 21, stop: 0, fraction: 0 }
+getGradientContrast({
+    foreground: "#777777",
+    stops: ["#000000", "#ffffff"],
+});
+// { ratio: 1, stop: 0, fraction: 0.466... }
+```
+
+<br />
+
+<h2 id="blindness">👁️ Color blindness</h2>
+
+`simulateColorBlindness` returns a color object as a vision type sees it. `"protanopia"`, `"deuteranopia"` and `"tritanopia"` use the Machado, Oliveira and Fernandes 2009 matrices in linear RGB. `"achromatopsia"` moves the color toward the gray of the same WCAG relative luminance. Severity runs from 0 (the color as given) to 1 (the full deficiency). A severity between two published Machado steps uses the linear blend of those two matrices. Alpha is kept. Channels are not rounded.
+
+```ts
+import { simulateColorBlindness } from "@sgx4u/contrast-toolkit";
+
+simulateColorBlindness({ color: "#ff0000", vision: "protanopia" });
+// { red: 108.78..., green: 95.02..., blue: 0, alpha: 1 }
+```
+
+<br />
+
+<h2 id="difference">📐 Color difference</h2>
+
+`getColorDifference` returns the CIEDE2000 difference of two colors. The colors are read as sRGB, converted to CIE L*a*b* under D65, and compared with kL = kC = kH = 1. The result is 0 for a color on itself. Alpha plays no part. A string that is not a color gives `undefined`.
+
+```ts
+import { getColorDifference } from "@sgx4u/contrast-toolkit";
+
+getColorDifference({ first: "black", second: "black" }); // 0
+getColorDifference({ first: "red", second: "blue" }); // 52.88...
+```
+
+<br />
+
+<h2 id="confusable">🎨 Confusable palette colors</h2>
+
+`findConfusableColors` lists the pairs of a palette whose CIEDE2000 difference is under a threshold, for normal vision and for each simulated color blindness. The default threshold is 10: a difference of about 1 is just noticeable under controlled viewing, and a difference under 10 is still easy to confuse when the colors are not placed side by side. Each row names the two colors as they were passed, their indexes, the vision type and the difference. An option picks the vision types. Every pair is compared, so a palette of n colors costs n(n − 1)/2 comparisons per vision type.
+
+```ts
+import { findConfusableColors } from "@sgx4u/contrast-toolkit";
+
+findConfusableColors({
+    colors: ["#ff0000", "#fe0000", "#0000ff"],
+    visions: ["normal"],
+});
+// [{ first: "#ff0000", second: "#fe0000", firstIndex: 0, secondIndex: 1, vision: "normal", difference: 0.207... }]
+```
 
 <br />
 
@@ -311,7 +406,7 @@ It differs from `getNearestPassingColor`. That one changes a color until it pass
 
 <h2 id="rounding">🔢 Rounding</h2>
 
-Nothing is rounded: not the channels, not the luminance, not the contrast ratio, not the APCA lightness contrast. A ratio of 4.499 fails a threshold of 4.5. The only rounding is the `#rrggbb` result of `getNearestPassingColor`, described above.
+Nothing is rounded: not the channels, not the luminance, not the contrast ratio, not the APCA lightness contrast, not the CIEDE2000 difference. A ratio of 4.499 fails a threshold of 4.5. The only rounding is the `#rrggbb` result of `getNearestPassingColor`, described above.
 
 <br />
 
