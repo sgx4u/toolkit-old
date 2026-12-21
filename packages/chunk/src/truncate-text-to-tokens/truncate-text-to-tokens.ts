@@ -17,14 +17,13 @@ import type {
  * result keeps the chosen part of the text that fits together with the
  * marker, cut at the largest natural boundary: whole paragraphs first, then
  * whole lines of the paragraph that does not fit, then its whole sentences
- * and whole words. A word is cut between characters only when it is the first
- * word of a kept start, or the last word of a kept end, and does not fit
- * whole.
+ * and whole words. A word is cut between characters only when no whole word fits:
+ * the first word of a kept start, or the last word of a kept end.
  *
  * With `keep: "start"` the result is the kept part without the whitespace at
  * its end, a blank line written as two line feeds, and the marker. With
  * `keep: "end"` the marker comes first, then a blank line, then the kept end
- * without the whitespace at its start. With `keep: "both"` a start and an end
+ * without the whitespace around it. With `keep: "both"` a start and an end
  * of about equal token size are kept, with the marker between them, and the
  * two parts never overlap. The marker alone is returned when nothing is kept,
  * and the kept part alone when the marker is `""`. The input is not mutated.
@@ -65,10 +64,19 @@ export function truncateTextToTokens({
     }
 
     const call = { text, maxTokens, countTokens, locale, marker, totalTokens };
-    if (keep === "end") return truncateEnd(call);
-    if (keep === "both") return truncateBoth(call);
+    if (keep === "start") return truncateStart(call);
 
-    return truncateStart(call);
+    const trimmed = text.trim();
+    const trimmedTokens = countTokens(trimmed);
+    if (trimmedTokens <= maxTokens) {
+        return { text: trimmed, truncated: true, tokenCount: trimmedTokens };
+    }
+
+    const trimmedCall = { ...call, text: trimmed };
+
+    return keep === "end"
+        ? truncateEnd(trimmedCall)
+        : truncateBoth(trimmedCall);
 }
 
 /** The shared values of one truncation call. */
@@ -120,7 +128,7 @@ function truncateStart({
     return { text: result, truncated: true, tokenCount: countTokens(result) };
 }
 
-/** Keeps the end of the text, with the marker first. */
+/** Keeps the end of a text without outer whitespace, with the marker first. */
 function truncateEnd({
     text,
     maxTokens,
@@ -129,12 +137,6 @@ function truncateEnd({
     marker,
     totalTokens,
 }: TruncateCallType): TruncateTextToTokensResultType {
-    const trimmed = text.trimStart();
-    const trimmedTokens = countTokens(trimmed);
-    if (trimmedTokens <= maxTokens) {
-        return { text: trimmed, truncated: true, tokenCount: trimmedTokens };
-    }
-
     const build = (keptStart: number): string => {
         const kept = text.slice(keptStart).trimStart();
         const note = marker({ tokens: totalTokens - countTokens(kept) });
@@ -157,7 +159,11 @@ function truncateEnd({
     return { text: result, truncated: true, tokenCount: countTokens(result) };
 }
 
-/** Keeps a start and an end of about equal token size, with the marker between them. */
+/**
+ * Keeps a start and an end of about equal token size of a text without outer
+ * whitespace, with the marker between them. Words are cut only when not one
+ * whole word fits.
+ */
 function truncateBoth({
     text,
     maxTokens,
@@ -166,12 +172,6 @@ function truncateBoth({
     marker,
     totalTokens,
 }: TruncateCallType): TruncateTextToTokensResultType {
-    const trimmed = text.trim();
-    const trimmedTokens = countTokens(trimmed);
-    if (trimmedTokens <= maxTokens) {
-        return { text: trimmed, truncated: true, tokenCount: trimmedTokens };
-    }
-
     const build = (keptEnd: number, keptStart: number): string => {
         const start = text.slice(0, keptEnd).trimEnd();
         const end = text.slice(keptStart).trimStart();
@@ -192,27 +192,38 @@ function truncateBoth({
     const markerAlone = build(0, text.length);
     assertMarkerFits(markerAlone, maxTokens, countTokens);
 
-    // The start gets half of the room, the end what is then left, and the
-    // start what the end could not use.
     const half = (maxTokens - countTokens(markerAlone)) / 2;
-    const firstEnd = findFittingStart({
-        text,
-        locale,
-        fits: (end) =>
-            countTokens(text.slice(0, end).trimEnd()) <= half &&
-            fits(end, text.length),
-    });
-    const keptStart = findFittingEnd({
-        text,
-        locale,
-        fits: (start) => fits(firstEnd, start),
-    });
-    const widerEnd = findFittingStart({
-        text,
-        locale,
-        fits: (end) => fits(end, keptStart),
-    });
-    const result = build(Math.max(firstEnd, widerEnd), keptStart);
+    /** Gives the start half of the room, the end the rest, and the start what is then left. */
+    const keepBoth = (wholeWords: boolean): [number, number] => {
+        const firstEnd = findFittingStart({
+            text,
+            locale,
+            wholeWords,
+            fits: (end) =>
+                countTokens(text.slice(0, end).trimEnd()) <= half &&
+                fits(end, text.length),
+        });
+        const keptStart = findFittingEnd({
+            text,
+            locale,
+            wholeWords,
+            fits: (start) => fits(firstEnd, start),
+        });
+        const widerEnd = findFittingStart({
+            text,
+            locale,
+            wholeWords,
+            fits: (end) => fits(end, keptStart),
+        });
+
+        return [Math.max(firstEnd, widerEnd), keptStart];
+    };
+
+    let [keptEnd, keptStart] = keepBoth(true);
+    if (keptEnd === 0 && keptStart === text.length) {
+        [keptEnd, keptStart] = keepBoth(false);
+    }
+    const result = build(keptEnd, keptStart);
 
     return { text: result, truncated: true, tokenCount: countTokens(result) };
 }

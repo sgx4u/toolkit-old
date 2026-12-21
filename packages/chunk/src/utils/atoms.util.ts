@@ -143,16 +143,20 @@ export function findFittingStart({
     text,
     locale,
     fits,
+    wholeWords = false,
 }: {
     text: string;
     locale: string;
     /** Tells whether the start of the text up to `end` may be kept. */
     fits: (end: number) => boolean;
+    /** Never cuts between characters, even when nothing is kept then. */
+    wholeWords?: boolean;
 }): number {
     let range: RangeType = { start: 0, end: text.length };
     let keptEnd = 0;
     for (const [level, splitter] of splitters.entries()) {
-        if (level === splitters.length - 1 && keptEnd > 0) break;
+        const isCharacterLevel = level === splitters.length - 1;
+        if (isCharacterLevel && (wholeWords || keptEnd > 0)) break;
         let firstTooLong: RangeType | undefined;
         for (const piece of splitter(text, range, locale)) {
             if (!fits(piece.end)) {
@@ -182,16 +186,20 @@ export function findFittingEnd({
     text,
     locale,
     fits,
+    wholeWords = false,
 }: {
     text: string;
     locale: string;
     /** Tells whether the end of the text from `start` on may be kept. */
     fits: (start: number) => boolean;
+    /** Never cuts between characters, even when nothing is kept then. */
+    wholeWords?: boolean;
 }): number {
     let range: RangeType = { start: 0, end: text.length };
     let keptStart = text.length;
     for (const [level, splitter] of splitters.entries()) {
-        if (level === splitters.length - 1 && keptStart < text.length) break;
+        const isCharacterLevel = level === splitters.length - 1;
+        if (isCharacterLevel && (wholeWords || keptStart < text.length)) break;
         let firstTooLong: RangeType | undefined;
         const pieces = splitter(text, range, locale);
         for (let index = pieces.length - 1; index >= 0; index -= 1) {

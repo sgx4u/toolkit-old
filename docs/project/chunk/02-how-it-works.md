@@ -217,7 +217,7 @@ The default marker is a comment such as `<!-- truncated: 3 blocks, ~120 tokens o
 
 `truncateTextToTokens` keeps a plain text within `maxTokens`. By default it keeps the start. Pass `keep: "end"` to keep the end with the marker first, or `keep: "both"` to keep a start and an end with the marker between them. Use it for a log, a transcript or a message, where a line that starts with `#` or `|` must not be read as Markdown. Use `truncateMarkdownToTokens` for a Markdown document, where a code fence or a table should stay whole.
 
-A text that fits comes back unchanged. A text that fits once the whitespace at its end is removed comes back without it, and without a marker, because nothing was left out. Otherwise it keeps the start of the text that fits together with the marker, cut at the largest natural boundary: whole paragraphs, then whole lines of the paragraph that does not fit, then whole sentences, then whole words. A word is cut between characters only when it is the first word of the text and does not fit whole.
+A text that fits comes back unchanged. A text that fits once the whitespace at its end is removed (around it, for `"end"` and `"both"`) comes back without it, and without a marker, because nothing was left out. Otherwise it keeps the part of the text that fits together with the marker, cut at the largest natural boundary: whole paragraphs, then whole lines of the paragraph that does not fit, then whole sentences, then whole words. A word is cut between characters only when no whole word fits: the first word of a kept start, or the last word of a kept end.
 
 ```ts
 import { truncateTextToTokens } from "@sgx4u/chunk-toolkit";

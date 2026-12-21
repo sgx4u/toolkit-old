@@ -393,6 +393,36 @@ describe("truncateTextToTokens", () => {
         ).toBe(text.trim());
     });
 
+    it("cuts no word while a whole one fits", () => {
+        const text = "alpha beta gamma delta epsilon zeta\n";
+        const call = { text, marker: () => "[cut]" } as const;
+        expect(
+            truncateTextToTokens({ ...call, maxTokens: 4, keep: "both" }).text,
+        ).toBe("[cut]\n\nzeta");
+        expect(
+            truncateTextToTokens({
+                text: "Hello world\n\n",
+                maxTokens: 12,
+                countTokens: (value) => value.length,
+                marker: () => "[cut]",
+                keep: "end",
+            }).text,
+        ).toBe("Hello world");
+        const words = new Set(["", "[cut]", ...text.trim().split(" ")]);
+        for (let maxTokens = 12; maxTokens < 36; maxTokens += 1) {
+            for (const keep of ["end", "both"] as const) {
+                const result = truncateTextToTokens({
+                    ...call,
+                    maxTokens,
+                    countTokens: (value) => value.length,
+                    keep,
+                });
+                const kept = result.text.split(/\s+/);
+                expect(kept.filter((word) => !words.has(word))).toEqual([]);
+            }
+        }
+    });
+
     it("never overlaps the kept start and end", () => {
         const text = "Alpha beta gamma delta epsilon zeta eta theta.";
         const result = truncateTextToTokens({
