@@ -18,6 +18,7 @@ import {
  * isEan("96385074") // true
  * isEan("4006381333932") // false
  * @see {@link isIsbn} Checks an ISBN, which uses the same GTIN weight for ISBN-13.
+ * @see {@link isIsin} Checks an ISIN.
  */
 export function isEan(text: string): boolean {
     const digits = digitsIgnoringSpaceAndHyphen(text);

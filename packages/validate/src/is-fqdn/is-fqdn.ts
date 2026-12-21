@@ -23,6 +23,7 @@ const letterOrMarkExpression = /^[\p{L}\p{M}]$/u;
  * isFqdn("https://example.com") // false
  * @see {@link isEmail} Checks an email address.
  * @see {@link isUrl} Checks a complete URL.
+ * @see {@link isTopLevelDomain} Checks an IANA top-level domain.
  */
 export function isFqdn(input: string | IsFqdnArgumentsType): boolean {
     const {

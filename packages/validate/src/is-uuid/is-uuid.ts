@@ -30,6 +30,8 @@ const schemas = new Map<UuidVersionType, ZodMiniUUID>();
  * @see {@link isCuid2} Checks a CUID2.
  * @see {@link isNanoId} Checks a NanoID.
  * @see {@link isMongoObjectId} Checks a MongoDB ObjectId.
+ * @see {@link isKsuid} Checks a KSUID.
+ * @see {@link isXid} Checks an XID.
  */
 export function isUuid(input: string | IsUuidArgumentsType): boolean {
     const { text, version = "any" } =

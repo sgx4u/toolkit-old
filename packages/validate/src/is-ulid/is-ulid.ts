@@ -19,6 +19,8 @@ let schema: ZodMiniULID | undefined;
  * @see {@link isUuid} Checks a UUID.
  * @see {@link isCuid2} Checks a CUID2.
  * @see {@link isNanoId} Checks a NanoID.
+ * @see {@link isKsuid} Checks a KSUID.
+ * @see {@link isXid} Checks an XID.
  */
 export function isUlid(text: string): boolean {
     schema ??= ulid();

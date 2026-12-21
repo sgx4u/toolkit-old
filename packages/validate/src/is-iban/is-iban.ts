@@ -113,6 +113,7 @@ const ibanLengthByCountry: Readonly<Record<string, number>> = {
  * isIban("DE89370400440532013000") // true
  * isIban("GB82 WEST 1234 5698 7654 33") // false
  * @see {@link isBic} Checks a bank identifier code.
+ * @see {@link isAbaRoutingNumber} Checks an ABA routing number.
  */
 export function isIban(text: string): boolean {
     const compact = toAsciiUpperCase(stripSpaces(text));

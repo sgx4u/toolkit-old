@@ -19,6 +19,7 @@ let schema: ZodMiniCustomStringFormat<"hex"> | undefined;
  * @see {@link isHash} Checks a digest of a given algorithm.
  * @see {@link isMongoObjectId} Checks a 24-digit hexadecimal identifier.
  * @see {@link isBase32} Checks RFC 4648 Base32 text.
+ * @see {@link isEthereumAddress} Checks the shape of an Ethereum address.
  */
 export function isHexadecimal(text: string): boolean {
     schema ??= hex();

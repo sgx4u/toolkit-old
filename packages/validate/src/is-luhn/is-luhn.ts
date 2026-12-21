@@ -15,6 +15,7 @@ import {
  * isLuhn("7992 7398 713") // true
  * isLuhn("79927398710") // false
  * @see {@link isCreditCard} Checks a payment-card number, including Luhn.
+ * @see {@link isImei} Checks an IMEI, which uses Luhn.
  */
 export function isLuhn(text: string): boolean {
     const digits = digitsIgnoringSpaceAndHyphen(text);

@@ -77,6 +77,13 @@ A [Zod-backed check](../../glossary.md#validate-words) returns exactly what the 
 | `isE164`        | `z.e164()`                    |
 | `isHash`        | `z.hash()`                    |
 | `isHexadecimal` | `z.hex()`                     |
+| `isKsuid`       | `z.ksuid()`                   |
+| `isXid`         | `z.xid()`                     |
+| `isEmoji`       | `z.emoji()`                   |
+| `isIsoDate`     | `z.iso.date()`                |
+| `isIsoTime`     | `z.iso.time()`                |
+| `isIsoDateTime` | `z.iso.datetime()`            |
+| `isIsoDuration` | `z.iso.duration()`            |
 
 Some of Zod's rules are worth knowing before you rely on them:
 
@@ -86,6 +93,8 @@ Some of Zod's rules are worth knowing before you rely on them:
 - `isMacAddress` wants one letter case, and a colon unless you pass another `delimiter`.
 - `isBase64` wants `=` padding. Pass `urlSafe: true` for the URL-safe alphabet, which has none.
 - `isCuid2` accepts any length, and `isNanoId` accepts the default 21 characters only.
+- `isIsoDateTime` needs a trailing `Z` unless you pass `offset` or `local`. `isIsoTime` and `isIsoDateTime` take `precision` when you need Zod's tighter forms.
+- `isEmoji` follows Zod, which accepts a single emoji and also two emoji in a row.
 
 ```ts
 import { isBase64, isUrl, isUuid } from "@sgx4u/validate-toolkit";
@@ -111,12 +120,13 @@ Zod is installed with the package. The code imports each schema by name from `zo
 
 Zod has no schema for the other formats, so each of those checks follows the rules in its JSDoc. Your editor shows them on hover.
 
-- **Check digits.** `isCreditCard`, `isLuhn`, `isIban`, `isIsbn`, `isIssn` and `isEan` compute the check digit, so a mistyped digit gives `false`.
-- **Country formats.** `isPostalCode` takes a `country`, and `isVat` reads the country prefix. `listPostalCodeCountries` and `listVatCountries` return the countries each one knows.
-- **Names on a network.** `isFqdn` checks a hostname, with options for international names, underscores and a wildcard label. `isPort`, `isMimeType`, `isDataUri` and `isMailtoUri` check their formats.
+- **Check digits.** `isCreditCard`, `isLuhn`, `isIban`, `isIsbn`, `isIssn`, `isEan`, `isImei`, `isIsin` and `isAbaRoutingNumber` compute the check digit, so a mistyped digit gives `false`.
+- **Country formats.** `isPostalCode` takes a `country`, and `isVat` reads the country prefix. `listPostalCodeCountries` and `listVatCountries` return the countries each one knows. `isCountryCode` and `isCurrencyCode` use shipped ISO tables, so the answer is the same on every runtime.
+- **Names on a network.** `isFqdn` checks a hostname, with options for international names, underscores and a wildcard label. `isTopLevelDomain` checks one IANA label. `isPort`, `isMimeType`, `isDataUri` and `isMailtoUri` check their formats.
+- **Addresses and tags.** `isEthereumAddress` checks the `0x` shape. `isBitcoinAddress` checks a mainnet address. `isLanguageTag` checks a well-formed BCP 47 tag. `isJson` checks that `JSON.parse` can read the text.
 - **Colors and places.** `isHexColor`, `isRgbColor` and `isHslColor` check CSS colors. `isLatLong` checks a `latitude, longitude` pair.
 - **Characters.** `isAscii`, `isAlpha`, `isAlphanumeric`, `isNumericString`, `isBase32` and `isSlug` check which characters a text holds.
-- **Policy.** `isStrongPassword` checks a text against the minimum length and character kinds you pass.
+- **Policy.** `isStrongPassword` checks a text against the minimum length and character kinds you pass. `isCommonPassword` checks the SecLists common-password list, ignoring ASCII case.
 
 ```ts
 import { isCreditCard, isPostalCode, isVat } from "@sgx4u/validate-toolkit";
