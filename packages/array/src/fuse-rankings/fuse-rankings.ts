@@ -3,6 +3,7 @@ import type {
     FuseRankingsEntryType,
 } from "./fuse-rankings.type.js";
 import { resolveIteratee } from "../utils/iteratee.util.js";
+import { numberError } from "../utils/number.util.js";
 
 /**
  * Combines ranked lists into one by reciprocal rank fusion.
@@ -15,6 +16,7 @@ import { resolveIteratee } from "../utils/iteratee.util.js";
  * list of rankings, and lists that are all empty, give `[]`. The inputs are
  * not mutated.
  *
+ * @throws {@link RangeError} When `constant` is not a finite number of at least 0.
  * @returns Entries `{ item, score }`, best first.
  * @example
  * fuseRankings({
@@ -31,6 +33,13 @@ export function fuseRankings<Item>({
     constant = 60,
     weights,
 }: FuseRankingsArgumentsType<Item>): FuseRankingsEntryType<Item>[] {
+    if (!(constant >= 0 && constant < Infinity)) {
+        throw numberError(
+            { functionName: "fuseRankings", name: "constant", value: constant },
+            "a finite number of at least 0",
+        );
+    }
+
     const readKey = resolveIteratee(by);
     const itemByKey = new Map<unknown, Item>();
     const scoreByKey = new Map<unknown, number>();

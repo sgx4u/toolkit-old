@@ -39,6 +39,36 @@ describe("fuseRankings", () => {
         expect(result[0]?.score).toBeCloseTo(3 / 61);
     });
 
+    it("adds the constant to the rank", () => {
+        expect(
+            fuseRankings({
+                rankings: [["a", "b"]],
+                by: (item) => item,
+                constant: 0,
+            }),
+        ).toEqual([
+            { item: "a", score: 1 },
+            { item: "b", score: 0.5 },
+        ]);
+    });
+
+    it.each([-1, -2, Number.NaN, Infinity])(
+        "throws for a constant of %s",
+        (constant) => {
+            expect(() =>
+                fuseRankings({
+                    rankings: [["a", "b"]],
+                    by: (item) => item,
+                    constant,
+                }),
+            ).toThrow(
+                new RangeError(
+                    `fuseRankings: constant must be a finite number of at least 0, received ${constant}`,
+                ),
+            );
+        },
+    );
+
     it("keeps first-seen order when scores tie", () => {
         const result = fuseRankings({
             rankings: [[{ id: "a" }], [{ id: "b" }]],
