@@ -19,8 +19,8 @@ let mergeRanks: Map<string, number> | undefined;
  * tokens such as `<|endoftext|>` count as ordinary text. A lone surrogate
  * is counted as the replacement character, the same way UTF-8 writes it.
  *
- * GPT-4o, GPT-4o mini, GPT-4.1, GPT-4.1 mini, GPT-4.1 nano, o1, o3, o3-mini,
- * o4-mini and the GPT-5 family use this encoding. Models from other vendors,
+ * GPT-4o, GPT-4o mini, GPT-4.1, GPT-4.1 mini, GPT-4.1 nano, GPT-4.5, o1, o3,
+ * o3-mini, o4-mini and the GPT-5 family use this encoding. Models from other vendors,
  * and older OpenAI models such as GPT-4 and GPT-3.5, count differently.
  *
  * The vocabulary is decoded on the first call and kept. Importing any other

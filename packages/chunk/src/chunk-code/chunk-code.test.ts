@@ -200,4 +200,44 @@ describe("chunkCode", () => {
             expect(chunk.tokenCount).toBeLessThanOrEqual(20);
         }
     });
+
+    it.each(["\n", "\r\n"])(
+        "keeps a closing line with the line above it in a block it has to cut",
+        (newline) => {
+            const code = [
+                "function add(a, b) {",
+                "    const sum = a + b;",
+                "    return sum;",
+                "}",
+                "",
+                "function wait(a) {",
+                "    if (a) {",
+                "        return a;",
+                "",
+                "    }",
+                "",
+                "}",
+                "after();",
+            ].join(newline);
+            for (let maxTokens = 13; maxTokens < 120; maxTokens += 1) {
+                const chunks = chunkCode({
+                    code,
+                    maxTokens,
+                    overlapTokens: 0,
+                    countTokens: (text) => text.length,
+                });
+                for (const { text, start } of chunks) {
+                    if (!/^\s*\}/.test(text)) continue;
+                    // Only when the lines do not fit with the line above.
+                    const above = /[^\n]*[^\s}][^\n]*\n[\s}]*$/.exec(
+                        code.slice(0, start),
+                    )![0];
+                    const line = /^\s*\}/.exec(text)![0];
+                    expect((above + line).trimEnd().length).toBeGreaterThan(
+                        maxTokens,
+                    );
+                }
+            }
+        },
+    );
 });

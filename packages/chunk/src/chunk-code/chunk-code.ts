@@ -1,6 +1,7 @@
 import type { ChunkType, CountTokensType } from "../types/chunk.type.js";
 import {
     type AtomType,
+    keepTogetherRank,
     listAtoms,
     packAtoms,
     paragraphRank,
@@ -8,6 +9,9 @@ import {
 import { readChunkOptions } from "../utils/chunk-options.util.js";
 import { createFits, type RangeType, trimRange } from "../utils/range.util.js";
 import type { ChunkCodeArgumentsType } from "./chunk-code.type.js";
+
+/** The rank of a piece that starts at a line, as `listAtoms` gives it. */
+const lineRank = 3;
 
 /** A line of source, as `String#slice` counts it. */
 type CodeLineType = {
@@ -25,9 +29,9 @@ type CodeLineType = {
  * object. The split does not parse a language. A chunk ends first at a blank
  * line that sits before a line with no indentation, then at a line that
  * returns to the smallest indentation of the piece, then at a blank line,
- * then at a line break, then as `chunkText` cuts text. A closing line such as
- * `}` stays with the block above it. Indentation is kept, and nothing but
- * whitespace at the cuts is lost.
+ * then at a line break, then as `chunkText` cuts text. Closing lines
+ * such as `}` stay with the line above them when they fit together.
+ * Indentation is kept, and nothing but whitespace at the cuts is lost.
  *
  * A text that fits is one chunk, and an empty text or one of only whitespace
  * gives `[]`. With `overlapTokens` above 0, a chunk starts by repeating the
@@ -42,6 +46,10 @@ type CodeLineType = {
  * @throws {@link RangeError} The engine's own error, when `locale` is not a language tag it accepts and the text has to be cut into sentences, words or characters.
  * @example
  * chunkCode({ code: "function a() {\n    return 1;\n}\n\nfunction b() {\n    return 2;\n}", maxTokens: 12, overlapTokens: 0, countTokens: (text) => text.split(/\s+/).filter(Boolean).length })
+ * // [
+ * //     { text: "function a() {\n    return 1;\n}", start: 0, end: 30, tokenCount: 6 },
+ * //     { text: "function b() {\n    return 2;\n}", start: 32, end: 62, tokenCount: 6 },
+ * // ]
  * @see {@link chunkText} Splits plain text, which has no indentation structure.
  * @see {@link chunkMarkdown} Splits Markdown and keeps a fenced code block whole when it fits.
  * @see {@link estimateTokenCount} Estimates the tokens of a text, which is the default `countTokens`.
@@ -129,20 +137,108 @@ function listCodeAtoms({
         }
         if (rank > 4) return splitCode(piece, rank - 1);
 
-        return listAtoms({
+        return keepClosingLines(
             text,
-            range: piece,
-            rank: paragraphRank,
-            fits,
-            locale,
-            functionName: "chunkCode",
-            maxTokens,
-        });
+            listAtoms({
+                text,
+                range: piece,
+                rank: paragraphRank,
+                fits,
+                locale,
+                functionName: "chunkCode",
+                maxTokens,
+            }),
+        );
     }
 }
 
 /**
+ * Makes each closing line that starts an atom an atom of its own that stays
+ * with the line above it, and cuts that line from the atom it ends.
+ */
+function keepClosingLines(text: string, atoms: AtomType[]): AtomType[] {
+    const kept: AtomType[] = [];
+    for (const atom of atoms) {
+        const previous = kept.at(-1);
+        if (previous === undefined || !startsAtClosingLine(text, atom.start)) {
+            kept.push(atom);
+            continue;
+        }
+        kept.pop();
+        kept.push(
+            ...cutBeforeLastLine(text, previous),
+            ...cutAfterClosingLines(text, atom),
+        );
+    }
+
+    return kept;
+}
+
+/** Cuts an atom before its last line that does not close a block, and before each closing line after it. */
+function cutBeforeLastLine(text: string, atom: AtomType): AtomType[] {
+    const lines = listCodeLines(text, atom);
+    let last = lines.length - 1;
+    while (last >= 0 && (lines[last]!.blank || lines[last]!.closer)) last -= 1;
+    const cuts = lines
+        .slice(last + 1)
+        .filter((line) => line.closer)
+        .map(({ start }) => ({ start, rank: keepTogetherRank }));
+    if (last > 0) cuts.unshift({ start: lines[last]!.start, rank: lineRank });
+
+    return cutAtom(text, atom, cuts);
+}
+
+/** Cuts an atom that starts at a closing line before each closing line at its start, and after the last of them. */
+function cutAfterClosingLines(text: string, atom: AtomType): AtomType[] {
+    const cuts: { start: number; rank: number }[] = [];
+    let afterBlank = false;
+    for (const { start, blank, closer } of listCodeLines(text, atom)) {
+        if (closer) cuts.push({ start, rank: keepTogetherRank });
+        else if (!blank) {
+            cuts.push({ start, rank: afterBlank ? paragraphRank : lineRank });
+            break;
+        }
+        afterBlank = blank;
+    }
+
+    return cutAtom(text, { ...atom, rank: keepTogetherRank }, cuts);
+}
+
+/** Splits an atom at the cuts that have text before them, which give the rank of the piece they start. */
+function cutAtom(
+    text: string,
+    atom: AtomType,
+    cuts: { start: number; rank: number }[],
+): AtomType[] {
+    const pieces: AtomType[] = [];
+    let piece = atom;
+    for (const { start, rank } of cuts) {
+        if (text.slice(piece.start, start).trim() === "") continue;
+        pieces.push({ ...piece, end: start });
+        piece = { start, end: atom.end, rank };
+    }
+    pieces.push(piece);
+
+    return pieces;
+}
+
+/** Tells whether the first text at or after `index` is a whole closing line. */
+function startsAtClosingLine(text: string, index: number): boolean {
+    let start = index;
+    while (/\s/.test(text.charAt(start))) start += 1;
+    let before = start - 1;
+    while (/[^\S\n]/.test(text.charAt(before))) before -= 1;
+    if (before >= 0 && text.charAt(before) !== "\n") return false;
+
+    const newline = text.indexOf("\n", start);
+    const end = newline === -1 ? text.length : newline;
+
+    return isClosingLine(text.slice(start, end).trim());
+}
+
+/**
  * Splits a span before a line with no indentation that follows a blank line.
+ * A closing line such as `}` stays with the piece above it.
  * The blank lines stay with the piece before the cut.
  */
 function splitBeforeUnindented(text: string, range: RangeType): RangeType[] {
@@ -151,7 +247,12 @@ function splitBeforeUnindented(text: string, range: RangeType): RangeType[] {
     for (let index = 1; index < lines.length; index += 1) {
         const line = lines[index]!;
         const previous = lines[index - 1]!;
-        if (!line.blank && line.indent === 0 && previous.blank) {
+        if (
+            !line.blank &&
+            !line.closer &&
+            line.indent === 0 &&
+            previous.blank
+        ) {
             cuts.push(line.start);
         }
     }

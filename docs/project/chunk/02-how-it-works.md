@@ -108,7 +108,7 @@ chunkText({
 
 <h2 id="overlap">🔁 Overlap</h2>
 
-With `overlapTokens` above 0, a chunk starts by repeating the end of the chunk before it, so a passage cut in two is still found whole in one of them. The repeated part is at most `overlapTokens` tokens and starts at the start of a sentence, a line or a paragraph. It is shorter when the chunk would not fit otherwise, and a long run of words without a sentence end repeats nothing. Nothing is repeated into or out of the parts of a code fence or a table that `chunkMarkdown` had to split. Pass `overlapTokens: 0` for chunks that share nothing.
+With `overlapTokens` above 0, a chunk starts by repeating the end of the chunk before it, so a passage cut in two is still found whole in one of them. The repeated part is at most `overlapTokens` tokens and starts at the start of a sentence, a line or a paragraph. It is shorter when the chunk would not fit otherwise, and a long run of words without a sentence end repeats nothing. Nothing is repeated into or out of the parts of a code fence or a table that `chunkMarkdown` had to split. In HTML, the repeated text and the chunk are always in the same element. Pass `overlapTokens: 0` for chunks that share nothing.
 
 <br />
 
