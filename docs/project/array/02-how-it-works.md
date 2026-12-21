@@ -125,7 +125,7 @@ When a set function such as `getUnion` gets both `by` and `equals`, `by` wins: t
 
 <h2 id="sorting">🔤 Sorting</h2>
 
-`sortBy` takes several keys, and a later key only breaks a tie. The sort is stable. Every sort, merge and sorted search takes the same options (`direction`, `locale`, `numeric`, `sensitivity`, `nulls`), so an array you sorted by one key can be searched with the same options:
+`sortBy` takes several keys, and a later key only breaks a tie. The sort is stable. Every sort, merge, sorted search and `getRanks` takes the same options (`direction`, `locale`, `numeric`, `sensitivity`, `nulls`), so an array you sorted by one key can be searched or ranked with the same options:
 
 ```ts
 import { binarySearch, sortBy } from "@sgx4u/array-toolkit";

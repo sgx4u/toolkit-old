@@ -18,6 +18,11 @@ export type {
 } from "./bin-items/bin-items.type.js";
 export { binarySearch } from "./binary-search/binary-search.js";
 export type { BinarySearchArgumentsType } from "./binary-search/binary-search.type.js";
+export { buildTree } from "./build-tree/build-tree.js";
+export type {
+    BuildTreeArgumentsType,
+    BuildTreeNodeType,
+} from "./build-tree/build-tree.type.js";
 export { chunk } from "./chunk/chunk.js";
 export type { ChunkArgumentsType } from "./chunk/chunk.type.js";
 export { chunkBy } from "./chunk-by/chunk-by.js";
@@ -121,6 +126,11 @@ export type { GetPermutationsArgumentsType } from "./get-permutations/get-permut
 export { getPowerSet } from "./get-power-set/get-power-set.js";
 export { getProduct } from "./get-product/get-product.js";
 export type { GetProductArgumentsType } from "./get-product/get-product.type.js";
+export { getRanks } from "./get-ranks/get-ranks.js";
+export type {
+    GetRanksArgumentsType,
+    RankTiesType,
+} from "./get-ranks/get-ranks.type.js";
 export { getRunningTotals } from "./get-running-totals/get-running-totals.js";
 export type { GetRunningTotalsArgumentsType } from "./get-running-totals/get-running-totals.type.js";
 export { getSortedInsertIndex } from "./get-sorted-insert-index/get-sorted-insert-index.js";

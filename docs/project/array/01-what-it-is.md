@@ -13,7 +13,7 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-`@sgx4u/array-toolkit` is a set of 112 functions for the array jobs that `map`, `filter` and `sort` leave you to write yourself: group items, split them into pages, sort by several keys, compare two arrays as sets, diff them, take a weighted sample, or run an async callback over every item without starting a thousand at once. It never changes the array you give it, and it has no dependencies.
+`@sgx4u/array-toolkit` is a set of 114 functions for the array jobs that `map`, `filter` and `sort` leave you to write yourself: group items, split them into pages, sort by several keys, compare two arrays as sets, diff them, take a weighted sample, or run an async callback over every item without starting a thousand at once. It never changes the array you give it, and it has no dependencies.
 
 <br />
 
@@ -23,9 +23,9 @@
 - Take, drop and split
 - Chunk, group, index and partition
 - Find duplicates, count items and use arrays as sets
-- Sort by several keys, and search or merge sorted arrays
+- Sort by several keys, rank items, and search or merge sorted arrays
 - Update an array without mutating it
-- Zip, interleave and flatten
+- Zip, interleave, flatten a forest and build one from parent ids
 - Add up, average and bin numbers, and build ranges
 - Shuffle and sample, repeatably with a seed
 - Diff two arrays and apply the patch

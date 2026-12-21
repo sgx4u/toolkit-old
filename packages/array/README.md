@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/array-toolkit` is 112 small functions for the array work that `Array` methods leave to you: grouping, chunking, sorting by several keys, set operations, diffs and patches, statistics, sampling and running async callbacks with a limit. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
+`@sgx4u/array-toolkit` is 114 small functions for the array work that `Array` methods leave to you: grouping, chunking, sorting by several keys, set operations, diffs and patches, statistics, sampling and running async callbacks with a limit. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -95,7 +95,7 @@ await mapAsync({
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/FUNCTIONS.md) lists all 112 in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/FUNCTIONS.md) lists all 114 in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="check-and-convert">Check and convert</h3>
 
@@ -166,6 +166,7 @@ Find duplicates, count items and compare arrays as sets.
 Sort by one or more keys, and search or merge sorted arrays.
 
 - [`sortBy`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/sort-by/sort-by.ts) — Sorts a copy of `array` by one or more keys.
+- [`getRanks`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-ranks/get-ranks.ts) — Returns the rank of each item, in input order, starting at 1.
 - [`sortNatural`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/sort-natural/sort-natural.ts) — Sorts a copy of `array` so that number-like parts of text compare as numbers: `"item2"` comes before `"item10"`.
 - [`createComparator`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/create-comparator/create-comparator.ts) — Builds a comparator for `Array.prototype.sort` from the same keys and options `sortBy` takes.
 - [`isSorted`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/is-sorted/is-sorted.ts) — Reports whether `array` is already in the order `sortBy` would give it.
@@ -205,6 +206,7 @@ Combine arrays, or reshape rows and trees.
 - [`unzipWith`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/unzip-with/unzip-with.ts) — Turns rows into columns and combines each column with `combine`.
 - [`interleave`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/interleave/interleave.ts) — Reads arrays in round-robin order and returns a new array.
 - [`flattenTree`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/flatten-tree/flatten-tree.ts) — Lists every node of a forest in depth-first pre-order.
+- [`buildTree`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/build-tree/build-tree.ts) — Builds a forest from flat items that each name an id and a parent id.
 
 <h3 id="numbers-and-statistics">Numbers and statistics</h3>
 

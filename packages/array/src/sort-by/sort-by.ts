@@ -26,6 +26,7 @@ import {
  * sortBy({ array: [{ id: 2 }, { id: 1 }], keys: ["id"] }) // [{ id: 1 }, { id: 2 }]
  * sortBy({ array: [{ name: "Cy", age: 30 }, { name: "Ann", age: 25 }, { name: "Bo", age: 30 }], keys: ["age", "name"] }) // Ann, Bo, Cy
  * @see {@link createComparator} Builds a comparator from the same keys for `Array.prototype.sort`.
+ * @see {@link getRanks} Returns the rank of each item with the same compare options.
  * @see {@link sortNatural} Sorts by one key with numeric text order.
  */
 export function sortBy<Item>({

@@ -32,6 +32,12 @@ const ordinaryArguments: Record<string, unknown> = {
     },
     binItems: { array: [1, 2, 3, 4, 5], binCount: 2 },
     binarySearch: { array: [1, 2, 2, 3], value: 2 },
+    buildTree: {
+        array: [
+            { id: 1, parentId: null },
+            { id: 2, parentId: 1 },
+        ],
+    },
     chunk: { array: [1, 2, 3, 4, 5], size: 2 },
     chunkBy: { array: rows, by: "group" },
     compact: [0, 1, null, "a"],
@@ -87,6 +93,7 @@ const ordinaryArguments: Record<string, unknown> = {
     getPermutations: { array: [1, 2, 3], size: 2 },
     getPowerSet: [1, 2],
     getProduct: { array: [2, 3] },
+    getRanks: { array: [3, 1, 2] },
     getRunningTotals: { array: [1, 2, 3] },
     getSortedInsertIndex: { array: [1, 2, 4], value: 3 },
     getSortedLastInsertIndex: { array: [1, 2, 4], value: 2 },
