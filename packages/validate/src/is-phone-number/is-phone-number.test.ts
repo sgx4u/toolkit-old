@@ -90,6 +90,13 @@ describe("isPhoneNumber", () => {
         expect(input).toEqual({ text: "2015550123", country: "US" });
     });
 
+    it("reads text of up to 250 characters", () => {
+        const pad = (length: number): string =>
+            `201${" ".repeat(length - 10)}5550123`;
+        expect(isPhoneNumber({ text: pad(250), country: "US" })).toBe(true);
+        expect(isPhoneNumber({ text: pad(251), country: "US" })).toBe(false);
+    });
+
     it("finishes a long hostile input in well under one second", () => {
         const start = performance.now();
         expect(isPhoneNumber("1".repeat(100_000))).toBe(false);
