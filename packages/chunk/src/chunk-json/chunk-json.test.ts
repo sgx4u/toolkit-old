@@ -182,4 +182,34 @@ describe("chunkJson", () => {
         }
         expect(merged).toEqual(value);
     });
+
+    it.each([" ", "   ", "\n \n", "a      b", "word        "])(
+        "keeps every space of %j",
+        (text) => {
+            for (let maxTokens = 10; maxTokens < 30; maxTokens += 1) {
+                const chunks = chunkJson({
+                    value: { a: text },
+                    maxTokens,
+                    countTokens: countChars,
+                });
+                const pieces = chunks.map(
+                    (chunk) => (JSON.parse(chunk.text) as { a: string }).a,
+                );
+
+                expect(pieces.join("")).toBe(text);
+                for (const { tokenCount } of chunks) {
+                    expect(tokenCount).toBeLessThanOrEqual(maxTokens);
+                }
+            }
+        },
+    );
+
+    it("throws a RangeError for an empty string that does not fit", () => {
+        expect(() => chunkJson({ value: { a: "" }, maxTokens: 1 })).toThrow(
+            new RangeError(
+                "chunkJson: maxTokens must be at least the token count of a value with its path, received 1",
+            ),
+        );
+        expect(chunkJson({ value: { a: "" }, maxTokens: 2 })).toHaveLength(1);
+    });
 });

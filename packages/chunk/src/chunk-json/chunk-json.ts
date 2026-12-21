@@ -2,7 +2,7 @@ import { estimateTokenCount } from "../estimate-token-count/estimate-token-count
 import type { ChunkType } from "../types/chunk.type.js";
 import {
     type AtomType,
-    listAtoms,
+    findAtoms,
     packAtoms,
     paragraphRank,
 } from "../utils/atoms.util.js";
@@ -42,7 +42,7 @@ type NestedValueType = {
  *
  * @returns The chunks, in the order of the value.
  * @throws {@link RangeError} When `maxTokens` is not a positive integer.
- * @throws {@link RangeError} When a number, a boolean, `null`, an empty object, an empty array or one character of a string does not fit with its path.
+ * @throws {@link RangeError} When a number, a boolean, `null`, an empty string, object or array, or one character of a string does not fit with its path.
  * @throws {@link RangeError} The engine's own error, when `locale` is not a language tag it accepts and a string has to be cut into sentences, words or characters.
  * @example
  * chunkJson({ value: { a: 1, b: 2, c: 3 }, maxTokens: 13, countTokens: (text) => text.length }).map((chunk) => chunk.text) // ['{"a":1,"b":2}', '{"c":3}']
@@ -77,11 +77,8 @@ export function chunkJson({
         if (typeof value === "string") return splitString(value, nested);
 
         const members = listMembers(nested);
-        if (members.length === 0) {
-            throw new RangeError(
-                `chunkJson: maxTokens must be at least the token count of a value with its path, received ${maxTokens}`,
-            );
-        }
+        if (members.length === 0)
+            throw createSizeError("a value with its path");
 
         const isArray = Array.isArray(value);
         const open = before + (isArray ? "[" : "{");
@@ -124,15 +121,21 @@ export function chunkJson({
             before + JSON.stringify(text.slice(start, end)) + after;
         const fits = (span: RangeType): boolean =>
             countTokens(write(span)) <= maxTokens;
-        const atoms = listAtoms({
+        if (text === "") throw createSizeError("a value with its path");
+
+        // `findAtoms` ties whitespace to the text beside it. A run of it that
+        // is too long, or a string of nothing else, is cut by characters.
+        const found = findAtoms({
             text,
             range: { start: 0, end: text.length },
             rank: paragraphRank,
             fits,
             locale,
-            functionName: "chunkJson",
-            maxTokens,
         });
+        const atoms = found?.length ? found : listCharacters(text, locale);
+        if (!atoms.every(fits)) {
+            throw createSizeError("one character");
+        }
 
         let start = range.start + 1;
 
@@ -149,10 +152,28 @@ export function chunkJson({
         });
     }
 
+    /** The error for a part of the value that cannot be split and does not fit. */
+    function createSizeError(part: string): RangeError {
+        return new RangeError(
+            `chunkJson: maxTokens must be at least the token count of ${part}, received ${maxTokens}`,
+        );
+    }
+
     /** Makes a chunk and counts its text. */
     function createChunk(text: string, { start, end }: RangeType): ChunkType {
         return { text, start, end, tokenCount: countTokens(text) };
     }
+}
+
+/** Lists every character of a text as an atom, whitespace too. */
+function listCharacters(text: string, locale: string): AtomType[] {
+    const segmenter = new Intl.Segmenter(locale, { granularity: "grapheme" });
+
+    return Array.from(segmenter.segment(text), ({ segment, index }) => ({
+        start: index,
+        end: index + segment.length,
+        rank: 0,
+    }));
 }
 
 /**
