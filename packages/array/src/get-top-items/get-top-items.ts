@@ -11,11 +11,11 @@ import {
  *
  * The result equals `sortBy` with the same arguments, cut to `count` items,
  * except that `direction` is `"descending"` unless you pass it. Items whose
- * keys all tie keep their input order. The call sorts only the kept items. Each key function
- * is called once per item. An empty array gives `[]`. A `count` at or above
- * the length returns every item in that order. The result is a new array and
- * the input is not mutated. `numeric` and `sensitivity` take precedence over
- * `-u-kn` and `-u-ks` extensions in `locale`.
+ * keys all tie keep their input order. The call sorts only the kept items.
+ * Each key function is called once per item. An empty array gives `[]`. A
+ * `count` at or above the length returns every item in that order. The result
+ * is a new array and the input is not mutated. `numeric` and `sensitivity`
+ * take precedence over `-u-kn` and `-u-ks` extensions in `locale`.
  *
  * @throws {@link RangeError} When `count` is not a positive integer.
  * @throws {@link RangeError} When at least one key is given and `locale` is not a valid BCP 47 language tag, even for an empty array.

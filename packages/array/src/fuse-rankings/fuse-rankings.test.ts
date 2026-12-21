@@ -90,4 +90,12 @@ describe("fuseRankings", () => {
 
         expect(rankings).toEqual(copy);
     });
+
+    it("weighs a ranking without a weight as 1", () => {
+        const rankings = [[{ id: "a" }], [{ id: "b" }]];
+
+        expect(fuseRankings({ rankings, by: "id", weights: [3] })).toEqual(
+            fuseRankings({ rankings, by: "id", weights: [3, 1] }),
+        );
+    });
 });

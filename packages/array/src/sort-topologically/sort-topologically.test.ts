@@ -145,4 +145,21 @@ describe("sortTopologically", () => {
 
         expect(array).toEqual(copy);
     });
+
+    it("lists independent cycles in the order they appear in sorted", () => {
+        const array: Node[] = [
+            { id: "x", needs: ["y"] },
+            { id: "p", needs: ["q"] },
+            { id: "y", needs: ["x"] },
+            { id: "q", needs: ["p"] },
+        ];
+        const { sorted, cycles } = sortTopologically({
+            array,
+            by: "id",
+            dependsOn: (item) => item.needs,
+        });
+
+        expect(cycles).toHaveLength(2);
+        expect(cycles.flat()).toEqual(sorted);
+    });
 });

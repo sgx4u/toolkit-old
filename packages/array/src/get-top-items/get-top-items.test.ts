@@ -80,4 +80,20 @@ describe("getTopItems", () => {
             }),
         ).toThrow(RangeError);
     });
+
+    it("calls each key function once per item", () => {
+        let calls = 0;
+        getTopItems({
+            array: [3, 1, 2, 4],
+            keys: [
+                (n) => {
+                    calls += 1;
+                    return n;
+                },
+            ],
+            count: 2,
+        });
+
+        expect(calls).toBe(4);
+    });
 });
