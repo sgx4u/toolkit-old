@@ -11,10 +11,20 @@ const linkTargetExpression =
 const autolinkExpression =
     /<([a-z][a-z\d+.-]{1,31}:[^\s<>]*|[^\s<>@]+@[^\s<>@]+)>/iy;
 
+/** An HTML tag or a comment, as CommonMark defines them in a line. */
+const htmlExpression =
+    /<(?:[a-z][a-z\d-]*(?:\s+[a-z_:][\w:.-]*(?:\s*=\s*(?:[^\s"'=<>`]+|'[^']*'|"[^"]*"))?)*\s*\/?|\/[a-z][a-z\d-]*\s*|!--(?:(?!-->|<!--)[\s\S])*--)>/iy;
+
+/** A character reference such as `&amp;` or `&#38;`. */
+const referenceExpression =
+    /&(?:#x[\da-f]{1,6}|#\d{1,7}|[a-z][a-z\d]{1,31});/iy;
+
 /**
  * Removes the inline markers of one paragraph: emphasis, strikethrough, code,
  * links, images and backslash escapes. `references` holds the labels that the
- * document defines, as `normalizeLabel` writes them.
+ * document defines, as `normalizeLabel` writes them. With `decodeReference`,
+ * HTML tags outside code are removed too, and it reads each character
+ * reference; without it, both stay as they are.
  *
  * The text is read once from left to right. An emphasis marker is paired by
  * the CommonMark rules, and a link closes the emphasis that starts in it.
@@ -25,6 +35,7 @@ const autolinkExpression =
 export function stripInlineMarkdown(
     text: string,
     references: ReadonlySet<string>,
+    decodeReference?: (reference: string) => string,
 ): string {
     const parts: string[] = [];
     const openRuns: DelimiterRunType[] = [];
@@ -55,9 +66,21 @@ export function stripInlineMarkdown(
             index = code.end;
             continue;
         }
+        const html =
+            decodeReference && matchAt(htmlExpression, text, index)?.[0];
+        if (html !== undefined) {
+            index += html.length;
+            continue;
+        }
+        const reference =
+            decodeReference && matchAt(referenceExpression, text, index)?.[0];
+        if (reference !== undefined) {
+            parts.push(decodeReference!(reference));
+            index += reference.length;
+            continue;
+        }
         if (character === "<") {
-            autolinkExpression.lastIndex = index;
-            const address = autolinkExpression.exec(text);
+            const address = matchAt(autolinkExpression, text, index);
             parts.push(address?.[1] ?? character);
             index += address?.[0].length ?? 1;
             continue;
@@ -94,6 +117,17 @@ export function stripInlineMarkdown(
     }
 
     return parts.join("");
+}
+
+/** The match of a sticky `expression` at `index` of `text`. */
+function matchAt(
+    expression: RegExp,
+    text: string,
+    index: number,
+): RegExpExecArray | null {
+    expression.lastIndex = index;
+
+    return expression.exec(text);
 }
 
 /**

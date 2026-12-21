@@ -12,7 +12,8 @@ import type {
  * gives the same data. Records write a header first: `columns` when given,
  * otherwise the union of keys in first-seen order. A missing key writes an
  * empty field. Each row ends with `lineEnding`, including a row of one empty
- * field, which is a blank line. A string is written as it is. A number is
+ * field, which is a blank line. A row without a field is a blank line too,
+ * and is read back as one empty field. A string is written as it is. A number is
  * written with `String`. `true` and `false` are written as those words.
  * `null` and `undefined` write an empty field. With `guardFormulas`, a text
  * that starts with `=`, `+`, `-`, `@`, a tab or a carriage return is prefixed

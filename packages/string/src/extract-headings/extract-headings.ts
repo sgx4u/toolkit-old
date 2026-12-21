@@ -8,6 +8,7 @@ import {
     normalizeLabel,
     stripInlineMarkdown,
 } from "../strip-markdown/strip-inline-markdown.js";
+import { unescapeHtmlEntities } from "../unescape-html-entities/unescape-html-entities.js";
 import type { MarkdownHeadingType } from "./extract-headings.type.js";
 
 /** Quotes and lists nested deeper than this are read as plain text. */
@@ -19,12 +20,9 @@ const fenceExpression = /^ {0,3}(`{3,}(?=[^`]*$)|~{3,})/;
 const quoteExpression = /^ {0,3}> ?/;
 const itemExpression = /^( {0,3}(?:[-+*]|(\d{1,9})[.)]))(?:( +)(\S.*)?)?$/;
 
-/** The names whose tag starts an HTML block that ends at a blank line. */
-const htmlBlockTags = new Set(
-    "address article aside base basefont blockquote body caption center col colgroup dd details dialog dir div dl dt fieldset figcaption figure footer form frame frameset h1 h2 h3 h4 h5 h6 head header hr html iframe legend li link main menu menuitem nav noframes ol optgroup option p param search section summary table tbody td tfoot th thead title tr track ul".split(
-        " ",
-    ),
-);
+/** The start of an HTML block that ends at a blank line. */
+const htmlBlockExpression =
+    /^<\/?(?:address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h1|h2|h3|h4|h5|h6|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul)(?:\s|\/?>|$)/i;
 
 /** A whole tag alone on its line, as CommonMark defines a tag. */
 const htmlTagLineExpression =
@@ -48,8 +46,9 @@ const htmlMarkers: readonly (readonly [RegExp, RegExp])[] = [
  * Each heading is `{ level, text, anchor }`. Both forms of CommonMark are
  * read: `#` marks, and a line of `=` or `-` under the text. A heading inside
  * a quote or a list counts too. Code, HTML blocks and comments, and YAML
- * front matter at the start are skipped. `text` has its inline markup
- * removed by the rules of {@link stripMarkdown}. `anchor` is the one GitHub
+ * front matter at the start are skipped. `text` is what a reader
+ * sees: inline markup is removed by the rules of {@link stripMarkdown}, and
+ * so are HTML tags outside code, and `&amp;` becomes `&`. `anchor` is the one GitHub
  * makes: lower case, punctuation removed, spaces to `-`, and `-1`, `-2` and
  * so on for a repeated one. Quotes and lists nested more than 50 deep are read
  * as text. Empty text returns `[]`. Nothing throws and no input is mutated.
@@ -59,6 +58,8 @@ const htmlMarkers: readonly (readonly [RegExp, RegExp])[] = [
  * // [{ level: 1, text: "Hello world", anchor: "hello-world" }]
  * extractHeadings("Title\n=====")
  * // [{ level: 1, text: "Title", anchor: "title" }]
+ * extractHeadings("## Q&amp;A <sup>new</sup>")
+ * // [{ level: 2, text: "Q&A new", anchor: "qa-new" }]
  * extractHeadings("```\n# not a heading\n```") // []
  * @see {@link stripMarkdown} Returns the plain text of a Markdown document.
  * @see {@link extractCodeBlocks} Returns the fenced code blocks of Markdown.
@@ -77,7 +78,11 @@ export function extractHeadings(markdown: string): MarkdownHeadingType[] {
 
     const occurrences = new Map<string, number>();
     return found.map(({ level, source }) => {
-        const text = stripInlineMarkdown(source, references)
+        const text = stripInlineMarkdown(
+            source,
+            references,
+            unescapeHtmlEntities,
+        )
             .replace(/\s+/g, " ")
             .trim();
 
@@ -229,9 +234,8 @@ function findHtmlEnd(
     const marker = htmlMarkers.find(([start]) => start.test(text));
     if (marker !== undefined) return marker[1];
 
-    const name = /^<\/?([a-z][a-z0-9-]*)(?:\s|\/?>|$)/i.exec(text)?.[1];
     const isBlock =
-        (name !== undefined && htmlBlockTags.has(name.toLowerCase())) ||
+        htmlBlockExpression.test(text) ||
         (!isParagraphOpen && htmlTagLineExpression.test(text));
 
     return isBlock ? /^\s*$/ : undefined;

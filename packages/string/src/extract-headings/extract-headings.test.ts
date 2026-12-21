@@ -96,6 +96,23 @@ describe("extractHeadings", () => {
         ]);
     });
 
+    it("reads HTML and character references outside code", () => {
+        expect(
+            extractHeadings(
+                "# Hello <em class='a'>world</em> &amp; &lt;b&gt;<!-- x -->\n" +
+                    "# `<div>` &mdash; `&amp;` \\<i> 1 < 2\n# <https://a.b>",
+            ),
+        ).toEqual([
+            { level: 1, text: "Hello world & <b>", anchor: "hello-world--b" },
+            {
+                level: 1,
+                text: "<div> \u2014 &amp; <i> 1 < 2",
+                anchor: "div--amp-i-1--2",
+            },
+            { level: 1, text: "https://a.b", anchor: "httpsab" },
+        ]);
+    });
+
     it("drops what GitHub drops from an anchor", () => {
         expect(
             extractHeadings("# \u00BD a_b & c-d \u00C9t\u00E9"),
@@ -115,6 +132,9 @@ describe("extractHeadings", () => {
             "<!--\n".repeat(20_000),
             "* ".repeat(50_000) + "a",
             `a${"\n".repeat(100_000)}`,
+            `# ${"<!--".repeat(25_000)}`,
+            `# ${"<a b='".repeat(20_000)}`,
+            `# ${"&a".repeat(50_000)}`,
         ];
         const started = Date.now();
         for (const sample of samples) extractHeadings(sample);
