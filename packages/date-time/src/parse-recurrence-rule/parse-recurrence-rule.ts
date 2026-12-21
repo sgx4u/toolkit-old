@@ -15,7 +15,10 @@ import { parseRecurrenceText } from "../utils/recurrence.util.js";
  * `BYDAY` outside a monthly or yearly rule, or `BYSETPOS` with no other
  * `BY` part. A floating start, one with no `Z` and no `TZID`, is stored as
  * an instant and evaluated in UTC. A `TZID` is kept on `timeZone` for later
- * expansion. A stamp with no `Z` and no `TZID` of its own, in `UNTIL`,
+ * expansion. A start with both a `TZID` and a `Z` gives `undefined`, because
+ * RFC 5545 does not allow it and the text does not say whether the rule
+ * repeats in that zone or in UTC; `parseIcsCalendar` reads such a start in
+ * UTC. A stamp with no `Z` and no `TZID` of its own, in `UNTIL`,
  * `RDATE`, or `EXDATE`, is read in the zone of `DTSTART`, wherever its line
  * is. An `RDATE` or `EXDATE` line may carry its own `TZID` and
  * `VALUE=DATE`. `VALUE=PERIOD` and other parameters give `undefined`. A

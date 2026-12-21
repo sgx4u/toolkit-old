@@ -196,6 +196,11 @@ export function parseRecurrenceText({
     ) {
         return undefined;
     }
+    // RFC 5545 forbids a TZID on a UTC start. The two can repeat at different
+    // times after a clock change, and the text does not say which one is meant.
+    if (parsedStart.timeZone !== undefined && startLine.endsWith("Z")) {
+        return undefined;
+    }
 
     const rule: Record<string, unknown> = { start };
     if (parsedStart.timeZone !== undefined) {
