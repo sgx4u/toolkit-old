@@ -3,13 +3,31 @@
  *
  * Latin accents that decompose under NFD are listed so the map is explicit.
  * Letters that do not decompose, including sharp s and æ, are listed too.
- * Greek, Cyrillic, Arabic, Hebrew, and a compact Devanagari set are separate
- * maps and then combined. German umlauts are not in the combined map: the
+ * Greek, Cyrillic, Arabic, Hebrew, and a compact Devanagari set follow in
+ * the same map. German umlauts are not in it: the
  * `de` locale applies {@link germanTransliteration} first.
  */
 
-/** Latin letters, including ones NFD does not split. */
-export const latinTransliteration: Readonly<Record<string, string>> = {
+/**
+ * German orthography for umlauts and sharp s.
+ *
+ * Applied only when the locale language is `de`, and applied before the
+ * combined map so `ä` becomes `ae` rather than `a`.
+ */
+export const germanTransliteration: Readonly<Record<string, string>> = {
+    ä: "ae",
+    ö: "oe",
+    ü: "ue",
+    Ä: "Ae",
+    Ö: "Oe",
+    Ü: "Ue",
+    ß: "ss",
+    ẞ: "SS",
+};
+
+/** Every script but the German overrides. */
+export const transliterationByCharacter: Readonly<Record<string, string>> = {
+    // Latin letters, including ones NFD does not split.
     À: "A",
     Á: "A",
     Â: "A",
@@ -88,10 +106,8 @@ export const latinTransliteration: Readonly<Record<string, string>> = {
     İ: "I",
     ß: "ss",
     ẞ: "SS",
-};
 
-/** Greek base letters. Tonos marks fall away through NFD before this map. */
-export const greekTransliteration: Readonly<Record<string, string>> = {
+    // Greek base letters. Tonos marks fall away through NFD before this map.
     Α: "A",
     α: "a",
     Β: "V",
@@ -141,10 +157,8 @@ export const greekTransliteration: Readonly<Record<string, string>> = {
     ψ: "ps",
     Ω: "O",
     ω: "o",
-};
 
-/** Russian Cyrillic plus Ukrainian, Serbian, and Macedonian letters. */
-export const cyrillicTransliteration: Readonly<Record<string, string>> = {
+    // Russian Cyrillic plus Ukrainian, Serbian, and Macedonian letters.
     А: "A",
     а: "a",
     Б: "B",
@@ -237,10 +251,8 @@ export const cyrillicTransliteration: Readonly<Record<string, string>> = {
     ѓ: "gj",
     Ќ: "Kj",
     ќ: "kj",
-};
 
-/** A practical Arabic letter map. Harakat are skipped as combining marks. */
-export const arabicTransliteration: Readonly<Record<string, string>> = {
+    // A practical Arabic letter map. Harakat are skipped as combining marks.
     ا: "a",
     أ: "a",
     إ: "i",
@@ -275,10 +287,8 @@ export const arabicTransliteration: Readonly<Record<string, string>> = {
     ى: "a",
     ة: "h",
     ء: "",
-};
 
-/** Hebrew letters, including final forms. Niqqud are combining marks. */
-export const hebrewTransliteration: Readonly<Record<string, string>> = {
+    // Hebrew letters, including final forms. Niqqud are combining marks.
     א: "a",
     ב: "b",
     ג: "g",
@@ -306,13 +316,8 @@ export const hebrewTransliteration: Readonly<Record<string, string>> = {
     ר: "r",
     ש: "sh",
     ת: "t",
-};
 
-/**
- * A compact Devanagari set: independent vowels, consonants, and common
- * matras. Virama contributes nothing. Inherent schwa is not inserted.
- */
-export const devanagariTransliteration: Readonly<Record<string, string>> = {
+    // A compact Devanagari set: independent vowels, consonants, and common matras. Virama contributes nothing. Inherent schwa is not inserted.
     अ: "a",
     आ: "aa",
     इ: "i",
@@ -369,31 +374,4 @@ export const devanagariTransliteration: Readonly<Record<string, string>> = {
     "ं": "n",
     "ः": "h",
     "ँ": "n",
-};
-
-/**
- * German orthography for umlauts and sharp s.
- *
- * Applied only when the locale language is `de`, and applied before the
- * combined map so `ä` becomes `ae` rather than `a`.
- */
-export const germanTransliteration: Readonly<Record<string, string>> = {
-    ä: "ae",
-    ö: "oe",
-    ü: "ue",
-    Ä: "Ae",
-    Ö: "Oe",
-    Ü: "Ue",
-    ß: "ss",
-    ẞ: "SS",
-};
-
-/** Every script map except the German locale overrides. */
-export const transliterationByCharacter: Readonly<Record<string, string>> = {
-    ...latinTransliteration,
-    ...greekTransliteration,
-    ...cyrillicTransliteration,
-    ...arabicTransliteration,
-    ...hebrewTransliteration,
-    ...devanagariTransliteration,
 };

@@ -5,19 +5,15 @@ import {
 } from "../data/html-named-characters.data.js";
 import type { HtmlEntityLevelType } from "../types/html-entity-level.type.js";
 
-const xmlNames: Readonly<Record<string, string>> = {
-    "&": "amp",
-    "<": "lt",
-    ">": "gt",
-    '"': "quot",
-    "'": "apos",
-};
-
 const alwaysEscaped = new Set<string>(["&", "<", ">", '"', "'"]);
 
-const xmlNamesMap: ReadonlyMap<string, string> = new Map(
-    Object.entries(xmlNames),
-);
+const xmlNamesMap: ReadonlyMap<string, string> = new Map([
+    ["&", "amp"],
+    ["<", "lt"],
+    [">", "gt"],
+    ['"', "quot"],
+    ["'", "apos"],
+]);
 
 let html5Names: Map<string, string> | undefined;
 let html4Names: Map<string, string> | undefined;

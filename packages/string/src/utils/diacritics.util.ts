@@ -26,15 +26,9 @@ const latinLetterMap: Readonly<Record<string, string>> = {
     ı: "i",
 };
 
-/** Combining marks that decorate a Latin letter. */
-const latinMarkPattern =
-    "(?:[\\u0300-\\u036f]|[\\u1ab0-\\u1aff]|[\\u1dc0-\\u1dff]|[\\ufe20-\\ufe2f])";
-
 /** A Latin letter that is not plain ASCII, with the marks on it. */
-const decoratedLatinExpression = /* @__PURE__ */ new RegExp(
-    `[A-Za-z]${latinMarkPattern}+|(?![A-Za-z])\\p{Script=Latin}${latinMarkPattern}*`,
-    "gu",
-);
+const decoratedLatinExpression =
+    /[A-Za-z](?:[\u0300-\u036f]|[\u1ab0-\u1aff]|[\u1dc0-\u1dff]|[\ufe20-\ufe2f])+|(?![A-Za-z])\p{Script=Latin}(?:[\u0300-\u036f]|[\u1ab0-\u1aff]|[\u1dc0-\u1dff]|[\ufe20-\ufe2f])*/gu;
 
 /**
  * Removes the diacritics of Latin letters and maps a few of them to ASCII.
