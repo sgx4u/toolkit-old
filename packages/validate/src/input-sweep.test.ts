@@ -53,26 +53,36 @@ const ordinaryArguments: Record<string, unknown> = {
     isKsuid: "Hello",
     isLanguageTag: "Hello",
     isLatLong: "Hello",
+    isLicensePlate: { text: "MH 12 AB 1234", country: "IN" },
     isLuhn: "Hello",
     isMacAddress: "Hello",
     isMailtoUri: "Hello",
     isMimeType: "Hello",
     isMongoObjectId: "Hello",
     isNanoId: "Hello",
+    isNationalId: { text: "234123412346", country: "IN" },
     isNumericString: "Hello",
+    isPassportNumber: { text: "K1234567", country: "IN" },
+    isPhoneNumber: { text: "2015550123", country: "US" },
     isPort: "Hello",
     isPostalCode: { text: "10001", country: "US" },
     isRgbColor: "Hello",
     isSemVer: "Hello",
     isSlug: "Hello",
     isStrongPassword: "Hello",
+    isTaxId: { text: "AAPPV8261K", country: "IN" },
     isTopLevelDomain: "Hello",
     isUlid: "Hello",
     isUrl: "Hello",
     isUuid: "Hello",
     isVat: "Hello",
     isXid: "Hello",
+    listLicensePlateCountries: undefined,
+    listNationalIdCountries: undefined,
+    listPassportNumberCountries: undefined,
+    listPhoneNumberCountries: undefined,
     listPostalCodeCountries: undefined,
+    listTaxIdCountries: undefined,
     listVatCountries: undefined,
 };
 
@@ -117,6 +127,7 @@ const bareStringFunctions = new Set([
     "isStrongPassword",
     "isUrl",
     "isUuid",
+    "isPhoneNumber",
     "isVat",
 ]);
 
@@ -147,7 +158,12 @@ describe("input sweep", () => {
                 if (
                     argument === undefined &&
                     (name === "listPostalCodeCountries" ||
-                        name === "listVatCountries")
+                        name === "listVatCountries" ||
+                        name === "listPhoneNumberCountries" ||
+                        name === "listTaxIdCountries" ||
+                        name === "listNationalIdCountries" ||
+                        name === "listPassportNumberCountries" ||
+                        name === "listLicensePlateCountries")
                 ) {
                     call();
                     continue;

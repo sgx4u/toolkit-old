@@ -14,7 +14,15 @@ const hostileTexts = [
     `${"a.".repeat(12_500)}${" ".repeat(12_500)}${"<".repeat(12_500)}${"@".repeat(12_500)}${"(".repeat(12_500)}${")".repeat(12_500)}`,
 ];
 
-const skip = new Set(["listPostalCodeCountries", "listVatCountries"]);
+const skip = new Set([
+    "listPostalCodeCountries",
+    "listVatCountries",
+    "listPhoneNumberCountries",
+    "listTaxIdCountries",
+    "listNationalIdCountries",
+    "listPassportNumberCountries",
+    "listLicensePlateCountries",
+]);
 
 const functionNames = Object.entries(validatePackage)
     .filter(([, value]) => typeof value === "function")
@@ -46,6 +54,11 @@ describe("hostile input", () => {
 function argumentFor(name: string, text: string): unknown {
     if (name === "isHash") return { text, algorithm: "md5" };
     if (name === "isPostalCode") return { text, country: "US" };
+    if (name === "isPhoneNumber") return { text, country: "US" };
+    if (name === "isTaxId") return { text, country: "IN" };
+    if (name === "isNationalId") return { text, country: "IN" };
+    if (name === "isPassportNumber") return { text, country: "IN" };
+    if (name === "isLicensePlate") return { text, country: "IN" };
 
     return text;
 }
