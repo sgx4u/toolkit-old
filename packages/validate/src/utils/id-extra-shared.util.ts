@@ -720,6 +720,7 @@ export function extraPeCui(value: string): boolean {
     );
 }
 
+/** Checks the birth date and the mod-97 check digits of a Belgian national number. */
 function bePerson(value: string, dob: string): boolean {
     if (!beStructure(dob)) return false;
     const checksum = Number.parseInt(value.slice(9), 10);
@@ -727,6 +728,7 @@ function bePerson(value: string, dob: string): boolean {
     return bases.some((basis) => 97 - (basis % 97) === checksum);
 }
 
+/** Tells whether the birth date of a Belgian number is a past date or one of the forms for an unknown date. */
 function beStructure(dob: string): boolean {
     if (["000001", "002001", "004001"].includes(dob)) return true;
     const month = dob.slice(2, 4);
@@ -748,6 +750,7 @@ function beStructure(dob: string): boolean {
     );
 }
 
+/** Lists the numbers the check digits of a Belgian number may be computed from, one for each possible century. */
 function beBases(value: string, dob: string): number[] {
     const base = value.slice(0, 9);
     const yy = Number.parseInt(value.slice(0, 2), 10);
@@ -773,6 +776,7 @@ function beBases(value: string, dob: string): number[] {
         .map((year) => Number.parseInt(year < 2000 ? base : `2${base}`, 10));
 }
 
+/** Computes the next check digit of a Brazilian CPF. */
 function cpfDigit(input: string): string {
     const length = input.length + 1;
     let sum = 0;
@@ -782,6 +786,7 @@ function cpfDigit(input: string): string {
     return String(sum < 2 ? 0 : 11 - sum);
 }
 
+/** Tells whether the first seven digits of a Baltic personal code are a real birth date. */
 function ikDate(value: string): boolean {
     const century =
         value[0] === "1" || value[0] === "2"
@@ -797,7 +802,8 @@ function ikDate(value: string): boolean {
     return isCompactDate(`${century}${value.slice(1, 7)}`, "yyyymmdd", true);
 }
 
-function ikCheck(value: string): boolean {
+/** Checks the last digit of a Baltic personal code. */
+export function ikCheck(value: string): boolean {
     let sum = weightedSum(value.slice(0, -1), {
         weights: [1, 2, 3, 4, 5, 6, 7, 8, 9, 1, 2, 3, 4, 5, 6],
         modulus: 11,
@@ -811,6 +817,7 @@ function ikCheck(value: string): boolean {
     return value.at(-1) === String(sum % 10);
 }
 
+/** Computes the Luhn check digit of `body`. */
 function luhnDigit(body: string): number {
     let sum = 0;
     for (let index = 0; index < body.length; index += 1) {
@@ -824,7 +831,8 @@ function luhnDigit(body: string): number {
     return (10 - (sum % 10)) % 10;
 }
 
-function ieCheck(valueIn: string): string {
+/** Computes the check letter of an Irish PPS or VAT number. */
+export function ieCheck(valueIn: string): string {
     const alphabet = "WABCDEFGHIJKLMNOPQRSTUV";
     const value = valueIn.padStart(7, "0");
     let total = 0;
@@ -835,11 +843,13 @@ function ieCheck(valueIn: string): string {
     return alphabet[total % 23] ?? "";
 }
 
+/** Reads one digit of an Italian fiscal code, which may be written as a letter. */
 function dateDigit(character: string): number {
     const index = "LMNPQRSTUV".indexOf(character);
     return index === -1 ? Number.parseInt(character, 10) : index;
 }
 
+/** Writes a Swedish personal number with its century, or gives `undefined` for another form. */
 function seLong(value: string): string | undefined {
     if (value.length !== 11 && value.length !== 13) return undefined;
     const sign = value[value.length - 5];

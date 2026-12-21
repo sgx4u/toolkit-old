@@ -5,7 +5,13 @@
 
 import { isCompactDate } from "./birth-date.util.js";
 import { mod97, passesLuhn } from "./checksum.util.js";
-import { extraCzRc, extraInPan } from "./id-extra-shared.util.js";
+import {
+    extraRoCui,
+    extraCzRc,
+    extraInPan,
+    ieCheck,
+    ikCheck,
+} from "./id-extra-shared.util.js";
 import { passesMod1110 } from "./mod11-10.util.js";
 import { weightedSum } from "./weighted-sum.util.js";
 
@@ -807,10 +813,10 @@ export function extraIeVat(value: string): boolean {
         return false;
     }
     if (/^\d{7}/.test(value)) {
-        return value[7] === ieVatCheck(`${value.slice(0, 7)}${value.slice(8)}`);
+        return value[7] === ieCheck(`${value.slice(0, 7)}${value.slice(8)}`);
     }
     if ("ABCDEFGHIJKLMNOPQRSTUVWXYZ+*".includes(value[1] ?? "")) {
-        return value[7] === ieVatCheck(`${value.slice(2, 7)}${value[0]}`);
+        return value[7] === ieCheck(`${value.slice(2, 7)}${value[0]}`);
     }
     return false;
 }
@@ -1280,6 +1286,7 @@ export function extraZaTin(value: string): boolean {
     return "01239".includes(value[0] ?? "") && passesLuhn(value);
 }
 
+/** Checks the province and the last digit of an Ecuadorian identity card number. */
 function extraEcCi(value: string): boolean {
     if (!ecProvince(value) || Number.parseInt(value[2] ?? "", 10) > 6)
         return false;
@@ -1295,18 +1302,12 @@ function extraEcCi(value: string): boolean {
     return sum % 10 === 0;
 }
 
+/** Checks the last digit of a Romanian company number. */
 function extraRoCuiLocal(value: string): boolean {
-    if (!/^\d{2,10}$/.test(value) || value[0] === "0") return false;
-    const padded = value.padStart(10, "0");
-    const sum =
-        10 *
-        weightedSum(padded.slice(0, 9), {
-            weights: [7, 5, 3, 2, 1, 7, 5, 3, 2],
-            modulus: 11,
-        });
-    return padded[9] === String((sum % 11) % 10);
+    return /^[1-9]\d{1,9}$/.test(value) && extraRoCui(value);
 }
 
+/** Checks the birth date, the county and the last digit of a Romanian personal number. */
 function extraRoCnpLocal(value: string): boolean {
     if (!/^\d{13}$/.test(value) || value[0] === "0") return false;
     const century: Record<string, string> = {
@@ -1391,6 +1392,7 @@ function extraRoCnpLocal(value: string): boolean {
     return value[12] === (sum === 10 ? "1" : String(sum));
 }
 
+/** Computes the next check digit of a Brazilian CNPJ. */
 function cnpjDigit(input: string): string {
     const length = input.length + 7;
     let sum = 0;
@@ -1401,6 +1403,7 @@ function cnpjDigit(input: string): string {
     return String(value > 9 ? 0 : value);
 }
 
+/** Tells whether a Bosnian company number starts with a prefix that is in use. */
 function jibPrefix(value: string): boolean {
     if (value[0] === "4") {
         if (value[1] === "9") {
@@ -1416,40 +1419,18 @@ function jibPrefix(value: string): boolean {
     return value[0] === "6";
 }
 
-function ikCheck(value: string): boolean {
-    let sum = weightedSum(value.slice(0, -1), {
-        weights: [1, 2, 3, 4, 5, 6, 7, 8, 9, 1, 2, 3, 4, 5, 6],
-        modulus: 11,
-    });
-    if (sum === 10) {
-        sum = weightedSum(value.slice(0, -1), {
-            weights: [3, 4, 5, 6, 7, 8, 9, 1, 2, 3, 4, 5, 6, 7, 8, 9],
-            modulus: 11,
-        });
-    }
-    return value.at(-1) === String(sum % 10);
-}
-
-function ieVatCheck(valueIn: string): string {
-    const alphabet = "WABCDEFGHIJKLMNOPQRSTUV";
-    const value = valueIn.padStart(7, "0");
-    let total = 0;
-    for (let index = 0; index < 7; index += 1) {
-        total += (8 - index) * Number.parseInt(value[index] ?? "", 10);
-    }
-    if (value.length === 8) total += 9 * alphabet.indexOf(value[7] ?? "");
-    return alphabet[total % 23] ?? "";
-}
-
+/** Tells whether an Ecuadorian number starts with a province code that is in use. */
 function ecProvince(value: string): boolean {
     const prefix = Number.parseInt(value.slice(0, 2), 10);
     return (prefix >= 1 && prefix <= 24) || prefix === 30 || prefix === 50;
 }
 
+/** Tells whether `county` is a county code of the Romanian trade register. */
 function onrcCounty(county: number): boolean {
     return (county >= 1 && county <= 40) || county === 51 || county === 52;
 }
 
+/** Tells whether a year, a month and a day, with or without leading zeros, are a real date. */
 function isCalendarSafe(year: string, month: string, day: string): boolean {
     return isCompactDate(
         `${year.padStart(4, "0")}${month.padStart(2, "0")}${day.padStart(2, "0")}`,
