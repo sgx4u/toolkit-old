@@ -4,6 +4,8 @@ Every function `@sgx4u/contrast-toolkit` exports. `pnpm functions` writes this f
 
 | Function                                                                                 | What it does                                                                                         |
 | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| [`getApcaContrast`](./src/get-apca-contrast/get-apca-contrast.ts)                        | Returns the APCA lightness contrast (Lc) of a text color on a background.                            |
+| [`getContrastGrid`](./src/get-contrast-grid/get-contrast-grid.ts)                        | Lists the WCAG 2.2 contrast of every foreground on every background.                                 |
 | [`getContrastRatio`](./src/get-contrast-ratio/get-contrast-ratio.ts)                     | Returns the WCAG 2.2 contrast ratio of a foreground color on a background color.                     |
 | [`getMostReadableColor`](./src/get-most-readable-color/get-most-readable-color.ts)       | Returns the candidate color with the highest WCAG 2.2 contrast on a background.                      |
 | [`getNearestPassingColor`](./src/get-nearest-passing-color/get-nearest-passing-color.ts) | Returns the color nearest to a foreground whose contrast on a background meets a WCAG 2.2 threshold. |

@@ -1,5 +1,11 @@
 /** Import one name and a bundler can drop the rest. */
 
+export { getApcaContrast } from "./get-apca-contrast/get-apca-contrast.js";
+export { getContrastGrid } from "./get-contrast-grid/get-contrast-grid.js";
+export type {
+    ContrastGridPairType,
+    GetContrastGridArgumentsType,
+} from "./get-contrast-grid/get-contrast-grid.type.js";
 export { getContrastRatio } from "./get-contrast-ratio/get-contrast-ratio.js";
 export { getMostReadableColor } from "./get-most-readable-color/get-most-readable-color.js";
 export type { GetMostReadableColorArgumentsType } from "./get-most-readable-color/get-most-readable-color.type.js";

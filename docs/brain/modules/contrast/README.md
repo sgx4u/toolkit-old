@@ -2,13 +2,13 @@
 id: contrast
 type: module
 code: [packages/contrast/]
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 <div align="center">
 <h1 align="center">⚙️ Contrast ⚙️</h1>
 
-<h3 align="center">Reads CSS colors, measures the WCAG 2.2 contrast of two colors, checks it against the AA and AAA thresholds, finds the nearest color that passes, and chooses the most readable of several colors.</h3>
+<h3 align="center">Reads CSS colors, measures WCAG 2.2 and APCA contrast, checks WCAG thresholds, finds the nearest color that passes, and lists the contrast of a palette.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
@@ -18,7 +18,7 @@ updated: 2026-12-20
 <br />
 
 > [!NOTE]
-> **7 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/contrast`](../../../project/contrast/README.md).
+> **9 functions, version 1.0.1.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/contrast`](../../../project/contrast/README.md).
 
 <br />
 
@@ -36,7 +36,7 @@ updated: 2026-12-20
 
 <h2 id="goal">🎯 Goal</h2>
 
-Callers check that a foreground color is readable on a background color by the WCAG 2.2 contrast rules, with the color strings they already have in their stylesheets, get a passing color when the pair fails, and choose the most readable of several colors for a background.
+Callers check that a foreground color is readable on a background color by the WCAG 2.2 contrast rules, with the color strings they already have in their stylesheets, get a passing color when the pair fails, choose the most readable of several colors for a background, read the APCA lightness contrast of a pair, and list the WCAG 2.2 contrast of every pair in two color lists.
 
 1. `parseColor` reads a CSS color string into sRGB channels from 0 to 255 and an alpha from 0 to 1, not rounded: the hex forms, `rgb()`, `rgba()`, `hsl()`, `hsla()`, `oklch()`, `oklab()`, the 148 color names and `transparent` ([D-003](#d-003)). Any other string gives `undefined`.
 2. `getRelativeLuminance` returns the WCAG 2.2 relative luminance of a color, from 0 to 1. Alpha plays no part.
@@ -44,11 +44,13 @@ Callers check that a foreground color is readable on a background color by the W
 4. `meetsWcagContrast` says whether the ratio reaches the threshold of a level and a usage, and `getWcagContrastLevel` names the strongest level the ratio reaches: `"AAA"`, `"AA"` or `"fail"`. The thresholds are 4.5 and 7 for normal text, 3 and 4.5 for large text, and 3 for non-text at both levels.
 5. `getNearestPassingColor` returns, as a lowercase `#rrggbb`, the color nearest to the foreground in OKLCH lightness that meets the threshold on the background. The hue is kept, the chroma is lowered only as far as sRGB needs, and the returned color itself passes.
 6. `getMostReadableColor` returns the candidate with the highest WCAG 2.2 contrast on a background, as it was passed, and the first one wins a tie. Without `candidates` it chooses between `"#000000"` and `"#ffffff"`. A candidate that is partly see-through is blended over the background first. The result is `undefined` when the background or any candidate is a string that is not a color, when the background is not fully opaque, and when there is no candidate. The highest contrast can still be below a threshold: the function chooses, `meetsWcagContrast` checks.
-7. A color is a CSS string or an object `{ red, green, blue, alpha? }`. A string that is not a color, and a background that is not fully opaque, have no answer: every function returns `undefined` for them ([D-002](#d-002)).
-8. No function mutates an input, and no function throws.
-9. One entry point, `@sgx4u/contrast-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
+7. `getApcaContrast` returns the APCA 0.0.98G-4g lightness contrast (Lc) of a text color on a background, signed as APCA defines it, about `-108` to `106`, and not rounded. The order of the two colors matters. It uses the same color inputs and the same alpha handling as `getContrastRatio`. APCA is a candidate method: it is not part of WCAG 2.2 and it is not a conformance test.
+8. `getContrastGrid` lists every ordered pair of a `foregrounds` list and a `backgrounds` list, each with its WCAG 2.2 ratio and the strongest level that ratio meets for a usage. Each color is read once. The result is a flat list. It is `undefined` when any string is not a color or when any background is not fully opaque.
+9. A color is a CSS string or an object `{ red, green, blue, alpha? }`. A string that is not a color, and a background that is not fully opaque, have no answer: every function returns `undefined` for them ([D-002](#d-002)).
+10. No function mutates an input, and no function throws.
+11. One entry point, `@sgx4u/contrast-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
 
-**Out of scope:** APCA and any contrast method outside WCAG 2.2; `hwb()`, `lab()`, `lch()`, `color()`, `currentcolor`, system colors and the keyword `none` ([D-003](#d-003)); gamut mapping of a color outside sRGB; reading a font size to decide what large text is; a background that is partly see-through.
+**Out of scope:** `hwb()`, `lab()`, `lch()`, `color()`, `currentcolor`, system colors and the keyword `none` ([D-003](#d-003)); gamut mapping of a color outside sRGB; reading a font size to decide what large text is; a background that is partly see-through; APCA lookup tables that turn Lc into a font size and weight.
 **Done when:** the package passes `pnpm check` and its docs match the code.
 
 <br />
@@ -58,6 +60,8 @@ Callers check that a foreground color is readable on a background color by the W
 ```text
 packages/contrast/package.json      name @sgx4u/contrast-toolkit, one export ".", scripts
 packages/contrast/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
+packages/contrast/src/get-apca-contrast/         getApcaContrast and its tests
+packages/contrast/src/get-contrast-grid/         getContrastGrid, its types and its tests
 packages/contrast/src/get-most-readable-color/   getMostReadableColor, its type and its tests
 packages/contrast/src/parse-color/named-colors.ts   the 148 color names as 0xRRGGBB numbers
 packages/contrast/src/types/        RgbColorType, ColorInputType, ColorPairType and the three WCAG word types
@@ -154,6 +158,25 @@ The repo-wide decisions that govern this package live in [verification](../verif
 **Consequences.**
 
 - An `oklch()` or `oklab()` color can lie outside sRGB, so the package has a rule for it ([Q-001](#open-questions)).
+
+<h3 id="d-004">⚖️ contrast/D-004 · The package measures APCA and rates whole palettes</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-21, accepted by the Owner: "Please update the functions as you listed."
+
+**Source.** The Owner approved a list of additions that named `getApcaContrast` and `getContrastGrid`.
+
+**Context.** WCAG 2.2 is the conformance test, and it rates some pairs, mostly on dark backgrounds, differently from how readable they look. A design system also needs the contrast of every pair of its palette, not of one pair.
+
+**Decision.** `getApcaContrast` returns the signed APCA 0.0.98G-4g lightness contrast. It gives no pass or fail. `getContrastGrid` lists the WCAG 2.2 ratio and level of every foreground on every background.
+
+**Options.**
+
+- **Our own code from the published formula** — chosen. No dependency.
+- **The `apca-w3` package** — rejected: its licence limits how a caller may use it.
+
+**Consequences.**
+
+- A new APCA version changes the constants in `get-apca-contrast.ts`, and so the numbers callers see.
 
 <br />
 

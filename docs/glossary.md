@@ -27,9 +27,11 @@
 
 <h2 id="contrast-words">🎨 Contrast words</h2>
 
+- **APCA** — a candidate method for predicting text contrast on a screen. It is not part of WCAG 2.2. See [contrast](./brain/modules/contrast/README.md).
 - **Background** — the color behind the foreground. It must be fully opaque to have a contrast ratio.
 - **Contrast ratio** — the WCAG 2.2 number from 1 to 21 that says how far apart two colors are in luminance. See [contrast](./brain/modules/contrast/README.md).
 - **Foreground** — the color drawn on top, such as the text. One that is partly see-through is first blended over the background.
+- **Lc** — the APCA lightness contrast of a text color on a background, signed, about `-108` to `106`. Positive is dark text on a light background.
 - **Level** — a WCAG 2.2 conformance level: `AA` is the minimum contrast and `AAA` the enhanced one.
 - **Relative luminance** — how bright a color is by the WCAG 2.2 formula, from 0 for black to 1 for white.
 - **Threshold** — the lowest contrast ratio that meets a level for a usage, such as 4.5 for `AA` normal text.

@@ -19,6 +19,8 @@
 - [What a color object is](#color-object)
 - [Relative luminance](#luminance)
 - [The contrast ratio](#ratio)
+- [APCA lightness contrast](#apca)
+- [A contrast grid](#grid)
 - [A see-through foreground](#see-through)
 - [A see-through background has no answer](#no-answer)
 - [Thresholds](#thresholds)
@@ -128,6 +130,48 @@ getContrastRatio({ foreground: "black", background: "white" }); // 21
 getContrastRatio({ foreground: "white", background: "black" }); // 21
 getContrastRatio({ foreground: "#767676", background: "white" }); // 4.542224959605253
 ```
+
+<br />
+
+<h2 id="apca">🪞 APCA lightness contrast</h2>
+
+APCA is a candidate method for predicting how readable text is on a self-illuminated screen. It is not part of WCAG 2.2, and `getApcaContrast` is not a conformance test. The result is Lc, a signed number about `-108` to `106`, not rounded.
+
+The order of the two colors matters. Dark text on a light background gives a positive Lc. Light text on a dark background gives a negative Lc. Swapping the colors changes both the sign and usually the size of the number, unlike the WCAG ratio of two opaque colors.
+
+```ts
+import { getApcaContrast } from "@sgx4u/contrast-toolkit";
+
+getApcaContrast({ foreground: "#888", background: "#fff" });
+// 63.056469930209424
+getApcaContrast({ foreground: "#fff", background: "#888" });
+// -68.54146436644962
+getApcaContrast({ foreground: "black", background: "white" });
+// 106.04067321268862
+```
+
+The color inputs and the alpha rules are the same as for [the contrast ratio](#ratio): a see-through foreground is blended over the background first, and a see-through background or a string that is not a color gives `undefined`.
+
+<br />
+
+<h2 id="grid">📋 A contrast grid</h2>
+
+`getContrastGrid` compares every foreground with every background and returns a flat list. Each row holds the two colors as you passed them, the WCAG 2.2 ratio, and the strongest level that ratio meets for `usage`. Rows follow the backgrounds in the order you gave them, and for each background the foregrounds in the order you gave them. A color on itself is included, so one palette passed as both lists fills a square table.
+
+```ts
+import { getContrastGrid } from "@sgx4u/contrast-toolkit";
+
+getContrastGrid({
+    foregrounds: ["#767676", "#595959"],
+    backgrounds: ["#ffffff"],
+});
+// [
+//   { foreground: "#767676", background: "#ffffff", ratio: 4.542224959605253, level: "AA" },
+//   { foreground: "#595959", background: "#ffffff", ratio: 7.004..., level: "AAA" },
+// ]
+```
+
+Each color is read once. An empty list on either side gives an empty result. One string that is not a color, or one background that is not fully opaque, gives `undefined` for the whole call.
 
 <br />
 
@@ -267,7 +311,7 @@ It differs from `getNearestPassingColor`. That one changes a color until it pass
 
 <h2 id="rounding">🔢 Rounding</h2>
 
-Nothing is rounded: not the channels, not the luminance, not the contrast ratio. A ratio of 4.499 fails a threshold of 4.5. The only rounding is the `#rrggbb` result of `getNearestPassingColor`, described above.
+Nothing is rounded: not the channels, not the luminance, not the contrast ratio, not the APCA lightness contrast. A ratio of 4.499 fails a threshold of 4.5. The only rounding is the `#rrggbb` result of `getNearestPassingColor`, described above.
 
 <br />
 

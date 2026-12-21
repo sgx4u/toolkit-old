@@ -16,6 +16,7 @@ import { relativeLuminance } from "../utils/luminance.util.js";
  * getRelativeLuminance("not a color") // undefined
  * @see {@link parseColor} Reads a color string into channels.
  * @see {@link getContrastRatio} Compares the luminance of two colors.
+ * @see {@link getApcaContrast} Uses a different screen luminance for APCA contrast.
  */
 export function getRelativeLuminance(
     color: ColorInputType,

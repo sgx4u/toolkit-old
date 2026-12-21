@@ -30,17 +30,22 @@ export function readVisiblePair(
     const background = readColor(pair.background);
     if (!foreground || !background || background.alpha < 1) return undefined;
 
+    return { foreground: blendOver(foreground, background), background };
+}
+
+/** Returns the opaque color a foreground shows as over an opaque background. */
+export function blendOver(
+    foreground: Required<RgbColorType>,
+    background: RgbColorType,
+): RgbColorType {
     const { alpha } = foreground;
     const blend = (top: number, bottom: number): number =>
         top * alpha + bottom * (1 - alpha);
 
     return {
-        foreground: {
-            red: blend(foreground.red, background.red),
-            green: blend(foreground.green, background.green),
-            blue: blend(foreground.blue, background.blue),
-        },
-        background,
+        red: blend(foreground.red, background.red),
+        green: blend(foreground.green, background.green),
+        blue: blend(foreground.blue, background.blue),
     };
 }
 

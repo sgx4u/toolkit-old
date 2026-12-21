@@ -15,6 +15,12 @@ const pair = { foreground: "#767676", background: "white" };
 
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
+    getApcaContrast: pair,
+    getContrastGrid: {
+        foregrounds: ["#767676", "#111111"],
+        backgrounds: ["white", "#eeeeee"],
+        usage: "large-text",
+    },
     getContrastRatio: pair,
     getMostReadableColor: {
         background: "white",
@@ -96,13 +102,18 @@ function listArguments(ordinary: unknown): unknown[] {
         variants.push(...awkwardColors);
     } else {
         for (const field of Object.keys(ordinary as object)) {
-            if (field === "candidates") {
+            if (
+                field === "candidates" ||
+                field === "foregrounds" ||
+                field === "backgrounds"
+            ) {
                 for (const color of awkwardColors) {
                     variants.push({
                         ...(ordinary as object),
-                        candidates: ["#111111", color],
+                        [field]: ["#111111", color],
                     });
                 }
+                if (field !== "candidates") continue;
             }
             if (!colorFields.has(field)) {
                 variants.push({ ...(ordinary as object), [field]: undefined });
