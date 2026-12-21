@@ -191,7 +191,7 @@ function readDates({
                   style: "extended",
                   useZuluForZero: false,
               })
-            : zone,
+            : (zone ?? (/z$/i.test(stamps[0] as string) ? "UTC" : undefined)),
     };
 }
 

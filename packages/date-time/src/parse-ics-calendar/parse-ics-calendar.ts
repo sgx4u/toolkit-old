@@ -10,9 +10,10 @@ import type { ParseIcsCalendarArgumentsType } from "./parse-ics-calendar.type.js
  * The call takes the text itself or one arguments object. Each `VEVENT`
  * becomes an event of the shape `formatIcsCalendar` takes, and other
  * components, such as to-dos, are left out. A day, and a time without a
- * zone, are read in `timeZone`. A `TZID` is an IANA name, a Windows zone
- * name such as `Eastern Standard Time`, or a name that a `VTIMEZONE` of the
- * file describes. An event in a zone of the last kind gets the fixed offset
+ * zone, are read in `timeZone`, and an event whose start ends in `Z` has the
+ * `timeZone` `"UTC"`, so it repeats at the same UTC time. A `TZID` is an
+ * IANA name, a Windows zone name such as `Eastern Standard Time`, or a name
+ * that a `VTIMEZONE` of the file describes. An event in a zone of the last kind gets the fixed offset
  * of its start as `timeZone`, and repeats with that offset. The first
  * display alarm that is set from the start becomes `reminder`. An event that
  * replaces one occurrence of a series is returned on its own, with

@@ -12,7 +12,8 @@ import type { FormatOpeningHoursArgumentsType } from "./format-opening-hours.typ
  * Consecutive days with the same hours are grouped. Several periods in a
  * day are joined with a comma. A period whose end is not after its start
  * is overnight. A period from midnight to midnight is written as those
- * two times. Day names and clock times come from `Intl` for `locale`.
+ * two times. Times are written in hours and minutes, without seconds. Day
+ * names and clock times come from `Intl` for `locale`.
  * `closedLabel` is required, because `Intl` has no word for a closed day.
  * `weekStartsOn` is the first day of the week in the text. Closures of
  * the schedule are calendar dates and are not written. A schedule that

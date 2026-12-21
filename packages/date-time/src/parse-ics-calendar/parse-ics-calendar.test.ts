@@ -197,6 +197,44 @@ describe("parseIcsCalendar", () => {
         ]);
     });
 
+    it("keeps a repeating UTC event in UTC, whatever the zone of the call is", () => {
+        const text = [
+            "BEGIN:VCALENDAR",
+            "BEGIN:VEVENT",
+            "UID:utc@example.com",
+            "DTSTART:20260306T090000Z",
+            "RRULE:FREQ=DAILY;COUNT=5",
+            "EXDATE:20260309T090000Z",
+            "END:VEVENT",
+            "END:VCALENDAR",
+        ].join("\r\n");
+        const timeZone = "America/New_York";
+        const expandFirst = (value: string): string[] | undefined => {
+            const event = parseIcsCalendar({ value, timeZone })?.[0];
+            expect(event?.timeZone).toBe("UTC");
+
+            return listRecurrenceOccurrences({
+                rule: event!.recurrence!,
+                start: "2026-03-01T00:00:00Z",
+                end: "2026-04-01T00:00:00Z",
+            })?.map((date) => date.toISOString().slice(5, 16));
+        };
+        const expected = ["06", "07", "08", "10"].map(
+            (day) => `03-${day}T09:00`,
+        );
+
+        expect(expandFirst(text)).toEqual(expected);
+        expect(
+            expandFirst(
+                formatIcsCalendar({
+                    events: parseIcsCalendar({ value: text, timeZone })!,
+                    now: "2026-03-01T00:00:00Z",
+                    timeZone,
+                })!,
+            ),
+        ).toEqual(expected);
+    });
+
     it("reads dates without a rule as the start and those dates", () => {
         const text = calendar(
             event([
