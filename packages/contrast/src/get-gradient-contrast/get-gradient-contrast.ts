@@ -183,11 +183,6 @@ function lowestSeeThroughOnSegment(
     return { ratio: bestRatio, fraction: bestFraction };
 }
 
-/** Returns the WCAG contrast of two luminances. */
-function contrastFromLuminance(first: number, second: number): number {
-    return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
-}
-
 /** Returns the sRGB color a straight blend reaches at `fraction`. */
 function interpolate(
     start: RgbColorType,
@@ -241,6 +236,30 @@ function crossingFraction(
     return bisectCrossing(luminanceAt, textLuminance, minimumFraction, 1);
 }
 
+/** Returns the WCAG contrast of two luminances. */
+function contrastFromLuminance(first: number, second: number): number {
+    return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+}
+
+/** Refines the lowest contrast on a short stretch by ternary search. */
+function refineMinimum(
+    contrastAt: (fraction: number) => number,
+    left: number,
+    right: number,
+): SegmentMinimumType {
+    let low = left;
+    let high = right;
+    for (let step = 0; step < searchStepCount; step += 1) {
+        const first = low + (high - low) / 3;
+        const second = high - (high - low) / 3;
+        if (contrastAt(first) < contrastAt(second)) high = second;
+        else low = first;
+    }
+    const fraction = (low + high) / 2;
+
+    return { ratio: contrastAt(fraction), fraction };
+}
+
 /** Bisects a luminance crossing on a stretch where the two ends lie on opposite sides. */
 function bisectCrossing(
     luminanceAt: (fraction: number) => number,
@@ -264,23 +283,4 @@ function bisectCrossing(
     }
 
     return (low + high) / 2;
-}
-
-/** Refines the lowest contrast on a short stretch by ternary search. */
-function refineMinimum(
-    contrastAt: (fraction: number) => number,
-    left: number,
-    right: number,
-): SegmentMinimumType {
-    let low = left;
-    let high = right;
-    for (let step = 0; step < searchStepCount; step += 1) {
-        const first = low + (high - low) / 3;
-        const second = high - (high - low) / 3;
-        if (contrastAt(first) < contrastAt(second)) high = second;
-        else low = first;
-    }
-    const fraction = (low + high) / 2;
-
-    return { ratio: contrastAt(fraction), fraction };
 }

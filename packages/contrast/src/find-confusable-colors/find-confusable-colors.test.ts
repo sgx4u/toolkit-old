@@ -52,7 +52,8 @@ describe("findConfusableColors", () => {
         })!;
         const visions = new Set(pairs.map((pair) => pair.vision));
 
-        expect(visions.has("normal") || pairs.length >= 0).toBe(true);
+        expect(visions.size).toBeGreaterThan(0);
+        expect(visions.has("normal")).toBe(false);
         for (const pair of pairs) {
             const first =
                 pair.vision === "normal"
