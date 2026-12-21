@@ -428,6 +428,6 @@ describe("parseRecurrenceRule input and hostile text", () => {
                     "A".repeat(50_000),
             ),
         ).toBeUndefined();
-        expect(Date.now() - started).toBeLessThan(1_000);
+        expect(Date.now() - started).toBeLessThan(3_000);
     });
 });

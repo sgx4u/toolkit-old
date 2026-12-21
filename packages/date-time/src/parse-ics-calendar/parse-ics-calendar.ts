@@ -17,10 +17,13 @@ import type { ParseIcsCalendarArgumentsType } from "./parse-ics-calendar.type.js
  * of its start as `timeZone`, and repeats with that offset. The first
  * display alarm that is set from the start becomes `reminder`. An event that
  * replaces one occurrence of a series is returned on its own, with
- * `recurrenceId`.
+ * `recurrenceId`, and `RANGE` is not read. An all-day event whose end is not
+ * on a later day has no `end` and lasts one day.
  *
- * An event without a `UID` or a `DTSTART`, with a date, zone or recurrence
- * rule that cannot be read, or with an end tag that is missing, is left out.
+ * An event is left out when it has no `UID` or `DTSTART`, a date, zone,
+ * duration or recurrence rule that cannot be read, an end before its start,
+ * a day as the start and a time as the end or the other way round, or no end
+ * tag.
  * Text without a `VCALENDAR`, or an unusable `timeZone`, gives `undefined`.
  * Nothing throws and no input is mutated.
  *

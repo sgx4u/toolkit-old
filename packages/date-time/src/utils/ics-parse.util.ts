@@ -4,6 +4,7 @@ import type {
     IcsPersonType,
     IcsReminderType,
 } from "../types/ics.type.js";
+import type { DurationType } from "../types/duration.type.js";
 import type { RecurrenceRuleType } from "../types/recurrence.type.js";
 import { measureDuration } from "./duration-length.util.js";
 import { parseIsoDurationText } from "./duration-text.util.js";
@@ -97,14 +98,14 @@ function readEvent({
     const uid = findText("UID");
     const startLine = find("DTSTART");
     const start = startLine && readDates({ line: startLine, reading });
-    const end = findDate("DTEND");
+    const length = start && readLength({ find, start, reading });
     const recurrenceId = findDate("RECURRENCE-ID");
     const recurrence =
         start && readRecurrence({ lines: component.lines, start, reading });
     if (
         !uid ||
         start === undefined ||
-        (find("DTEND") !== undefined && end === undefined) ||
+        length === undefined ||
         (find("RECURRENCE-ID") !== undefined && recurrenceId === undefined) ||
         recurrence === undefined
     ) {
@@ -118,11 +119,7 @@ function readEvent({
         .filter((attendee) => attendee !== undefined);
     const fields = {
         title: findText("SUMMARY"),
-        end,
-        duration:
-            end === undefined
-                ? parseIsoDurationText(find("DURATION")?.value.trim() ?? "")
-                : undefined,
+        ...length,
         description: findText("DESCRIPTION"),
         location: findText("LOCATION"),
         url: find("URL")?.value.trim(),
@@ -146,6 +143,49 @@ function readEvent({
             Object.entries(fields).filter(([, value]) => value !== undefined),
         ) as Partial<IcsCalendarEventType>),
     };
+}
+
+/**
+ * Reads `DTEND`, or `DURATION` when there is none.
+ *
+ * @returns Nothing for an event without a length and for an all-day event of one day, or `undefined` when the end cannot be read, is of the other kind than the start, or is before it.
+ */
+function readLength({
+    find,
+    start,
+    reading,
+}: {
+    find: (name: string) => IcsLineType | undefined;
+    start: IcsDatesType;
+    reading: IcsReadingType;
+}): Pick<IcsCalendarEventType, "end" | "duration"> | undefined {
+    const from = start.instants[0] as number;
+    const timeZone = start.timeZone ?? reading.timeZone;
+    const endLine = find("DTEND");
+    const durationLine = find("DURATION");
+    let to: number | undefined;
+    let duration: DurationType | undefined;
+    if (endLine !== undefined) {
+        const end = readDates({ line: endLine, reading });
+        if (end?.allDay !== start.allDay) return undefined;
+
+        to = end.instants[0];
+    } else if (durationLine !== undefined) {
+        duration = parseIsoDurationText(durationLine.value.trim());
+        const length =
+            duration &&
+            measureDuration({ duration, relativeTo: from, timeZone });
+        to = length === undefined ? undefined : from + length;
+    } else {
+        return {};
+    }
+    if (to === undefined || to < from) return undefined;
+
+    const readDay = (instant: number): string | undefined =>
+        formatIcsStamp({ instant, timeZone })?.slice(0, 8);
+    if (start.allDay && readDay(from) === readDay(to)) return {};
+
+    return duration === undefined ? { end: new Date(to) } : { duration };
 }
 
 /** Reads the dates of `DTSTART`, `RDATE` and the like, or gives `undefined` when one cannot be read. */
@@ -182,6 +222,11 @@ function readDates({
         instants.push(instant - fileOffset * 60_000);
     }
 
+    // A stamp that ends in Z is in UTC, also when the line names a zone.
+    if (/z$/i.test(stamps[0] as string)) {
+        return { instants, allDay, timeZone: "UTC" };
+    }
+
     return {
         instants,
         allDay,
@@ -191,7 +236,7 @@ function readDates({
                   style: "extended",
                   useZuluForZero: false,
               })
-            : (zone ?? (/z$/i.test(stamps[0] as string) ? "UTC" : undefined)),
+            : zone,
     };
 }
 

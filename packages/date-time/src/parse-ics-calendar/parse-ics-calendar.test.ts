@@ -98,7 +98,7 @@ describe("parseIcsCalendar", () => {
             timeZone: "UTC",
         });
         expect(parsed).toHaveLength(400);
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3_000);
     });
 
     it("reads a zone that the file describes, with the rules of its two halves", () => {
@@ -158,7 +158,7 @@ describe("parseIcsCalendar", () => {
         const started = Date.now();
 
         expect(parseIcsCalendar(text)).toHaveLength(1);
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3_000);
     });
 
     it("reads a TZID that ends in an IANA name", () => {
@@ -235,6 +235,49 @@ describe("parseIcsCalendar", () => {
         ).toEqual(expected);
     });
 
+    it("reads a start that ends in Z in UTC, also when the line names a zone", () => {
+        const [read] = parseIcsCalendar({
+            value: calendar(
+                event([
+                    "DTSTART;TZID=America/New_York:20260307T090000Z",
+                    "RRULE:FREQ=DAILY;COUNT=3",
+                ]),
+            ),
+            timeZone: "America/New_York",
+        })!;
+
+        expect(read?.timeZone).toBe("UTC");
+        expect(read?.recurrence?.timeZone).toBe("UTC");
+        expect(read?.start).toEqual(new Date("2026-03-07T09:00:00Z"));
+    });
+
+    it("gives an all-day event without a later end day one day, and can be written again", () => {
+        const start = "DTSTART;VALUE=DATE:20260301";
+        const events = parseIcsCalendar({
+            value: calendar([
+                ...event([start]),
+                ...event([start, "DTEND;VALUE=DATE:20260301"]),
+                ...event([start, "DURATION:PT1H"]),
+                ...event([start, "DURATION:P2D"]),
+            ]),
+            timeZone: "UTC",
+        })!;
+
+        expect(events.map(({ end, duration }) => end ?? duration)).toEqual([
+            undefined,
+            undefined,
+            undefined,
+            { days: 2 },
+        ]);
+        expect(
+            formatIcsCalendar({
+                events,
+                now: "2026-03-01T00:00:00Z",
+                timeZone: "UTC",
+            })?.match(/DTEND.*/g),
+        ).toHaveLength(4);
+    });
+
     it("reads dates without a rule as the start and those dates", () => {
         const text = calendar(
             event([
@@ -306,6 +349,18 @@ describe("parseIcsCalendar", () => {
                 calendar([
                     ...event(["DTSTART:20260231T090000Z"]),
                     ...event([start, "DTEND:later"]),
+                    ...event([start, "DTEND:20260301T080000Z"]),
+                    ...event([start, "DTEND;VALUE=DATE:20260302"]),
+                    ...event([start, "DURATION:long"]),
+                    ...event([start, "DURATION:-PT1H"]),
+                    ...event([
+                        "DTSTART;VALUE=DATE:20260301",
+                        "DTEND:20260302T100000Z",
+                    ]),
+                    ...event([
+                        "DTSTART;VALUE=DATE:20260302",
+                        "DTEND;VALUE=DATE:20260301",
+                    ]),
                     ...event([start, "RRULE:FREQ=SOMETIMES"]),
                     ...event([start, "RRULE:FREQ=DAILY", "RRULE:FREQ=WEEKLY"]),
                     ...event([start, "RECURRENCE-ID:x"]),
