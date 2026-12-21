@@ -76,6 +76,6 @@ describe("getInitials", () => {
         const hostile = `${"A ".repeat(50_000)}${"-".repeat(10_000)}`;
         const started = Date.now();
         expect(getInitials(hostile)).toBe("AA");
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });

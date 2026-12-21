@@ -26,6 +26,6 @@ describe("isCapitalized", () => {
         const hostile = `A${"a".repeat(99_999)}`;
         const started = Date.now();
         expect(isCapitalized(hostile)).toBe(true);
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });

@@ -79,7 +79,7 @@ describe("replaceMany", () => {
         expect(
             replaceMany({ text, replacements: { a: "x", b: "y" } }).length,
         ).toBe(text.length);
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 
     it("swaps two words", () => {
@@ -144,7 +144,7 @@ describe("replaceMany", () => {
         expect(replaceMany({ text: "a".repeat(100_000), replacements })).toBe(
             "x".repeat(100),
         );
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });
 

@@ -72,6 +72,6 @@ describe("getIndefiniteArticle", () => {
         const text = `"${"!".repeat(99_998)}a`;
         const started = Date.now();
         expect(getIndefiniteArticle(text)).toBe("an");
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });

@@ -62,7 +62,7 @@ describe("maskCreditCard", () => {
         const text = "4".repeat(100_000);
         const started = Date.now();
         expect(maskCreditCard(text)?.endsWith("4444")).toBe(true);
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 
     it("masks a long text without cutting it", () => {

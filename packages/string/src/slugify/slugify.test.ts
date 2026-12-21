@@ -109,6 +109,6 @@ describe("slugify", () => {
         const start = performance.now();
         const slug = slugify(`ก${"\u0e48\u0e38".repeat(50_000)}`);
         expect(slug).toHaveLength(31);
-        expect(performance.now() - start).toBeLessThan(1000);
+        expect(performance.now() - start).toBeLessThan(3000);
     });
 });

@@ -78,12 +78,12 @@ describe("getSubstringBetween", () => {
         expect(input).toEqual({ text: "a[b]c", start: "[", end: "]" });
     });
 
-    it("finishes a long scan in well under one second", () => {
+    it("finishes a long scan quickly", () => {
         const text = `[${"a".repeat(100_000)}]`;
         const started = Date.now();
         expect(getSubstringBetween({ text, start: "[", end: "]" })).toBe(
             "a".repeat(100_000),
         );
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });

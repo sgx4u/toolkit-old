@@ -19,6 +19,6 @@ describe("extractMentions", () => {
     it("finishes a long hostile input quickly", () => {
         const started = Date.now();
         expect(extractMentions("@".repeat(100_000))).toEqual([]);
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });

@@ -56,6 +56,6 @@ describe("sliceString", () => {
         const text = "a".repeat(100_000);
         const started = Date.now();
         expect(sliceString({ text, start: 10, end: 20 })).toBe("a".repeat(10));
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });

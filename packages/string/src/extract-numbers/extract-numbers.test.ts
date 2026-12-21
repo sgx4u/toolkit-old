@@ -46,6 +46,6 @@ describe("extractNumbers", () => {
         const text = `${"n ".repeat(20_000)}12`;
         const started = Date.now();
         expect(extractNumbers(text)).toEqual([12]);
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });

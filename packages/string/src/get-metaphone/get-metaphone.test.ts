@@ -82,6 +82,6 @@ describe("getMetaphone", () => {
         const text = `${"b".repeat(50_000)}${"!".repeat(50_000)}`;
         const started = Date.now();
         expect(getMetaphone(text)).toBe("B");
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });

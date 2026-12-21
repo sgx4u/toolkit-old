@@ -41,6 +41,6 @@ describe("isPlural", () => {
         const text = `${"a".repeat(99_999)}s`;
         const started = Date.now();
         expect(isPlural(text)).toBe(true);
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });

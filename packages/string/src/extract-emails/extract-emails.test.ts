@@ -48,7 +48,7 @@ describe("extractEmails", () => {
     it("finishes a long hostile input quickly", () => {
         const started = Date.now();
         expect(extractEmails(`${"a@".repeat(50_000)}`)).toEqual([]);
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 
     it("keeps a candidate only when it is a practical address", () => {

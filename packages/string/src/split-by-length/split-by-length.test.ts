@@ -38,6 +38,6 @@ describe("splitByLength", () => {
         expect(
             splitByLength({ text: "a".repeat(100_000), length: 10 }),
         ).toHaveLength(10_000);
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });

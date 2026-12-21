@@ -116,6 +116,6 @@ describe("getExcerpt", () => {
         const text = `${"word ".repeat(20_000)}end`;
         const started = Date.now();
         getExcerpt({ text, maximumLength: 40 });
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });

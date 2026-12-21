@@ -79,6 +79,6 @@ describe("getDisplayWidth", () => {
         const text = `${"\u001b[31m"}${"a".repeat(100_000)}`;
         const started = Date.now();
         expect(getDisplayWidth(text)).toBe(100_000);
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });

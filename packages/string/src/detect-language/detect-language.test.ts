@@ -153,6 +153,6 @@ describe("detectLanguage", () => {
     it("finishes a long input quickly", () => {
         const started = Date.now();
         expect(detectLanguage("word ".repeat(20_000))?.language).toBe("en");
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });

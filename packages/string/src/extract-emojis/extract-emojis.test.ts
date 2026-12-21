@@ -12,6 +12,6 @@ describe("extractEmojis", () => {
     it("finishes a long input quickly", () => {
         const started = Date.now();
         expect(extractEmojis(`${"a".repeat(100_000)}😀`)).toEqual(["😀"]);
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });

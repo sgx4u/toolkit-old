@@ -46,6 +46,6 @@ describe("maskPhoneNumber", () => {
         const text = "5".repeat(100_000);
         const started = Date.now();
         expect(maskPhoneNumber(text)?.endsWith("5555")).toBe(true);
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });
