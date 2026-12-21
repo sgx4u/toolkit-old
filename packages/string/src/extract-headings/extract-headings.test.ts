@@ -96,6 +96,26 @@ describe("extractHeadings", () => {
         ]);
     });
 
+    it("skips a byte order mark at the start", () => {
+        expect(extractHeadings("\uFEFF# Title")).toMatchObject([
+            { text: "Title" },
+        ]);
+    });
+
+    it("makes the anchor from the whitespace as it is written", () => {
+        expect(
+            extractHeadings(
+                "# A  B\n# C&nbsp;D\n#\tE\tF\t#\n# `G  H`\n# I - J",
+            ),
+        ).toEqual([
+            { level: 1, text: "A B", anchor: "a--b" },
+            { level: 1, text: "C D", anchor: "cd" },
+            { level: 1, text: "E F", anchor: "ef" },
+            { level: 1, text: "G H", anchor: "g--h" },
+            { level: 1, text: "I - J", anchor: "i---j" },
+        ]);
+    });
+
     it("reads HTML and character references outside code", () => {
         expect(
             extractHeadings(

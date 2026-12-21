@@ -66,7 +66,9 @@ const htmlMarkers: readonly (readonly [RegExp, RegExp])[] = [
  * @see {@link slugify} Builds a slug from letters and digits.
  */
 export function extractHeadings(markdown: string): MarkdownHeadingType[] {
-    const lines = splitLineTexts(markdown).map(expandTabs);
+    const lines = splitLineTexts(markdown.replace(/^\uFEFF/, "")).map(
+        expandTabs,
+    );
     const references = new Set<string>();
     const found: FoundHeadingType[] = [];
     readBlocks({
@@ -78,30 +80,34 @@ export function extractHeadings(markdown: string): MarkdownHeadingType[] {
 
     const occurrences = new Map<string, number>();
     return found.map(({ level, source }) => {
-        const text = stripInlineMarkdown(
+        // GitHub makes the anchor before whitespace is collapsed.
+        const plain = stripInlineMarkdown(
             source,
             references,
             unescapeHtmlEntities,
-        )
-            .replace(/\s+/g, " ")
-            .trim();
+        );
+        const text = plain.replace(/\s+/g, " ").trim();
 
-        return { level, text, anchor: uniqueGithubAnchor(text, occurrences) };
+        return { level, text, anchor: uniqueGithubAnchor(plain, occurrences) };
     });
 }
 
 /** A heading with its inline markup. */
 type FoundHeadingType = { level: number; source: string };
 
-/** Writes each tab as the spaces up to the next multiple of four. */
+/**
+ * Writes each tab before or between the block markers of a line as the spaces
+ * up to the next multiple of four. A tab in the text stays.
+ */
 function expandTabs(line: string): string {
     if (!line.includes("\t")) return line;
+    const markers = /^[\s>*+\-\d.)#=]*/.exec(line)![0];
     let result = "";
-    for (const part of line.split(/(\t)/)) {
+    for (const part of markers.split(/(\t)/)) {
         result += part === "\t" ? " ".repeat(4 - (result.length % 4)) : part;
     }
 
-    return result;
+    return result + line.slice(markers.length);
 }
 
 /** Index of the first line after YAML front matter, or `0` without it. */
@@ -201,8 +207,8 @@ function removeClosingMarks(content: string): string {
     let end = text.length;
     while (text.charAt(end - 1) === "#") end -= 1;
 
-    return end === 0 || text.charAt(end - 1) === " "
-        ? text.slice(0, end)
+    return end === 0 || /\s/.test(text.charAt(end - 1))
+        ? text.slice(0, end).trimEnd()
         : text;
 }
 
