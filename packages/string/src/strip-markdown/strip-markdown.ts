@@ -1,9 +1,11 @@
 import {
     definitionExpression,
-    readReferences,
     ruleExpression,
 } from "../utils/markdown-block.util.js";
-import { stripInlineMarkdown } from "./strip-inline-markdown.js";
+import {
+    normalizeLabel,
+    stripInlineMarkdown,
+} from "./strip-inline-markdown.js";
 
 const fenceExpression = /^([ \t]*)(`{3,}|~{3,})([^\n]*)$/;
 const setextExpression = /^\s{0,3}(?:=+|-+)\s*$/;
@@ -88,6 +90,17 @@ export function stripMarkdown(text: string): string {
         .join("\n")
         .replace(/\n{3,}/g, "\n\n")
         .trim();
+}
+
+/** The labels of the link definitions in `lines`. */
+function readReferences(lines: string[]): Set<string> {
+    const references = new Set<string>();
+    for (const line of lines) {
+        const label = definitionExpression.exec(line)?.[1];
+        if (label !== undefined) references.add(normalizeLabel(label));
+    }
+
+    return references;
 }
 
 /** Reads the start of a code block, or `undefined` for another line. */

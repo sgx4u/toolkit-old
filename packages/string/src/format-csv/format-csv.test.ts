@@ -33,6 +33,16 @@ describe("formatCsv", () => {
         ]);
     });
 
+    it("keeps a byte order mark that belongs to the first field", () => {
+        for (const rows of [
+            [["\uFEFFhello", "x"]],
+            [["\uFEFF"]],
+            [["\uFEFFa"], ["b,c"]],
+        ]) {
+            expect(parseCsv(formatCsv({ rows }))).toEqual(rows);
+        }
+    });
+
     it("keeps a one-empty-field row", () => {
         expect(formatCsv({ rows: [[""]] })).toBe("\r\n");
         expect(parseCsv(formatCsv({ rows: [[""]] }))).toEqual([[""]]);

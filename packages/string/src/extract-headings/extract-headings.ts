@@ -2,10 +2,12 @@ import { uniqueGithubAnchor } from "../utils/github-slug.util.js";
 import { splitLineTexts } from "../utils/lines.util.js";
 import {
     definitionExpression,
-    readReferences,
     ruleExpression,
 } from "../utils/markdown-block.util.js";
-import { stripInlineMarkdown } from "../strip-markdown/strip-inline-markdown.js";
+import {
+    normalizeLabel,
+    stripInlineMarkdown,
+} from "../strip-markdown/strip-inline-markdown.js";
 import type { MarkdownHeadingType } from "./extract-headings.type.js";
 
 /** Quotes and lists nested deeper than this are read as plain text. */
@@ -64,12 +66,13 @@ const htmlMarkers: readonly (readonly [RegExp, RegExp])[] = [
  */
 export function extractHeadings(markdown: string): MarkdownHeadingType[] {
     const lines = splitLineTexts(markdown).map(expandTabs);
-    const references = readReferences(lines);
+    const references = new Set<string>();
     const found: FoundHeadingType[] = [];
     readBlocks({
         lines: lines.slice(findFrontMatterEnd(lines)),
         depth: 0,
         found,
+        references,
     });
 
     const occurrences = new Map<string, number>();
@@ -108,7 +111,8 @@ function findFrontMatterEnd(lines: readonly string[]): number {
 }
 
 /**
- * Adds the headings of `lines` to `found`, going into quotes and list items.
+ * Adds the headings of `lines` to `found` and the labels of their link
+ * definitions to `references`, going into quotes and list items.
  * Returns whether the last line leaves a paragraph open, which an unmarked
  * line after the quote or the item would continue.
  */
@@ -116,10 +120,12 @@ function readBlocks({
     lines,
     depth,
     found,
+    references,
 }: {
     lines: readonly string[];
     depth: number;
     found: FoundHeadingType[];
+    references: Set<string>;
 }): boolean {
     let paragraph: string[] = [];
     let isInnerOpen = false;
@@ -165,12 +171,16 @@ function readBlocks({
                 lines: container,
                 depth: depth + 1,
                 found,
+                references,
             });
             paragraph = [];
             continue;
         } else if (!ruleExpression.test(line) || isIndented) {
-            const isText = isOpen || !definitionExpression.test(line);
-            if (isText && !isInnerOpen) paragraph.push(text);
+            const label = isOpen
+                ? undefined
+                : definitionExpression.exec(line)?.[1];
+            if (label !== undefined) references.add(normalizeLabel(label));
+            else if (!isInnerOpen) paragraph.push(text);
             continue;
         }
         paragraph = [];

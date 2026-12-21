@@ -67,6 +67,15 @@ describe("extractHeadings", () => {
         ]);
     });
 
+    it("reads a link definition only outside code", () => {
+        expect(
+            extractHeadings("# See [foo][bar]\n\n```\n[bar]: /url\n```"),
+        ).toMatchObject([{ text: "See [foo][bar]" }]);
+        expect(
+            extractHeadings("# See [foo][bar]\n\n> [bar]: /url"),
+        ).toMatchObject([{ text: "See foo" }]);
+    });
+
     it("ends HTML blocks as CommonMark does", () => {
         const texts = (markdown: string): string[] =>
             extractHeadings(markdown).map((heading) => heading.text);

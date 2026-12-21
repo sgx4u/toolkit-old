@@ -43,7 +43,7 @@ export function formatCsv({
             : delimiterInput;
     const table = isRecordRows(rows) ? recordsToRows(rows, columns) : rows;
 
-    return table
+    const csv = table
         .map(
             (row) =>
                 row
@@ -56,6 +56,24 @@ export function formatCsv({
                     .join(delimiter) + lineEnding,
         )
         .join("");
+
+    // A reader drops a byte order mark at the start of a file, unless it is
+    // inside quotes.
+    return csv.startsWith("\uFEFF")
+        ? quoteFirstField(csv, delimiter, lineEnding)
+        : csv;
+}
+
+/** Quotes the first field of `csv`, which has no quotes yet. */
+function quoteFirstField(
+    csv: string,
+    delimiter: string,
+    lineEnding: string,
+): string {
+    const ends = [csv.indexOf(delimiter), csv.indexOf(lineEnding)];
+    const end = Math.min(...ends.filter((index) => index !== -1));
+
+    return `"${csv.slice(0, end)}"${csv.slice(end)}`;
 }
 
 /** Whether `rows` holds records. An empty list counts as one. */
