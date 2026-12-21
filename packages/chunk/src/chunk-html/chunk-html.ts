@@ -12,13 +12,15 @@ import type { ChunkHtmlArgumentsType } from "./chunk-html.type.js";
 /**
  * One node of the HTML tree. A `"tag"` is markup that holds nothing: a void
  * element, a declaration or a closing tag that closes nothing. `openEnd` and
- * `closeStart` mark the content of an element or a comment.
+ * `closeStart` mark the content of an element or a comment. `holdsForeign`
+ * tells whether the elements inside are SVG or MathML.
  */
 type HtmlNodeType = RangeType & {
     kind: "element" | "text" | "raw-text" | "comment" | "tag";
     name: string;
     openEnd: number;
     closeStart: number;
+    holdsForeign: boolean;
     children: HtmlNodeType[];
 };
 
@@ -43,6 +45,17 @@ const voidElements = new Set([
     "source",
     "track",
     "wbr",
+]);
+
+/** Elements of SVG and MathML that hold HTML. */
+const htmlIntegrationPoints = new Set([
+    "foreignobject",
+    "desc",
+    "mi",
+    "mn",
+    "mo",
+    "ms",
+    "mtext",
 ]);
 
 const blockElements = new Set([
@@ -275,7 +288,7 @@ export function chunkHtml(input: string | ChunkHtmlArgumentsType): ChunkType[] {
                           before:
                               wrapper.before +
                               html.slice(node.start, node.openEnd),
-                          after: `</${node.name}>${wrapper.after}`,
+                          after: `</${readSourceName(node)}>${wrapper.after}`,
                       })),
             );
         }
@@ -301,6 +314,11 @@ export function chunkHtml(input: string | ChunkHtmlArgumentsType): ChunkType[] {
         const text = before + html.slice(start, end) + after;
 
         return { text, start, end, tokenCount: countTokens(text) };
+    }
+
+    /** The name of an element as the HTML spells it. */
+    function readSourceName({ start, name }: HtmlNodeType): string {
+        return html.slice(start + 1, start + 1 + name.length);
     }
 
     /** Tells whether a span holds only whitespace. */
@@ -427,9 +445,12 @@ function parseHtml(html: string): HtmlNodeType[] {
 
             return end;
         }
+        // HTML ignores the `/` of a tag such as `<div/>`; SVG and MathML do not.
+        const isForeign =
+            name === "svg" || name === "math" || open.at(-1)!.holdsForeign;
         if (
             tag.kind === "declaration" ||
-            tag.kind === "self-closing" ||
+            (tag.kind === "self-closing" && isForeign) ||
             voidElements.has(name)
         ) {
             append({ kind: "tag", start, end, name });
@@ -438,7 +459,13 @@ function parseHtml(html: string): HtmlNodeType[] {
         }
 
         closeImplied(name, start);
-        const node = append({ kind: "element", start, end, name });
+        const node = append({
+            kind: "element",
+            start,
+            end,
+            name,
+            holdsForeign: isForeign && !htmlIntegrationPoints.has(name),
+        });
         const readsEntities = textElements.get(name);
         if (readsEntities === undefined) {
             open.push(node);
@@ -499,6 +526,7 @@ function createNode(
         name: "",
         openEnd: fields.end,
         closeStart: fields.end,
+        holdsForeign: false,
         children: [],
         ...fields,
     };

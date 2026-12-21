@@ -323,6 +323,76 @@ describe("chunkHtml", () => {
         );
     });
 
+    it("keeps an HTML element open when its tag ends with a slash", () => {
+        const read = (html: string): string[] =>
+            chunkHtml({
+                html,
+                maxTokens: 28,
+                overlapTokens: 0,
+                countTokens: countChars,
+            }).map((chunk) => chunk.text);
+
+        expect(
+            read("<div/>Hello world and more words here</div><p>tail</p>"),
+        ).toEqual([
+            "<div/>Hello world and</div>",
+            "<div/>more words here</div>",
+            "<p>tail</p>",
+        ]);
+        expect(read("<div />Hello world and more words</div>")).toEqual([
+            "<div />Hello world and</div>",
+            "<div />more words</div>",
+        ]);
+        for (const text of read(
+            "<script/>a(1); b(); c(); d(); e();</script>",
+        )) {
+            expect(text).toMatch(/^<script\/>.*<\/script>$/);
+        }
+    });
+
+    it("closes a tag that ends with a slash in SVG and MathML", () => {
+        const read = (html: string): string[] =>
+            chunkHtml({
+                html,
+                maxTokens: 30,
+                overlapTokens: 0,
+                countTokens: countChars,
+            }).map((chunk) => chunk.text);
+
+        expect(read("<svg/><p>one two three four</p>")).toEqual([
+            "<svg/>",
+            "<p>one two three four</p>",
+        ]);
+        expect(read("<svg><g/><text>one two three</text></svg>")).toEqual([
+            "<svg><g/></svg>",
+            "<svg><text>one</text></svg>",
+            "<svg><text>two</text></svg>",
+            "<svg><text>three</text></svg>",
+        ]);
+        expect(
+            chunkHtml({
+                html: "<svg><foreignObject><div/>one two</div></foreignObject></svg>",
+                maxTokens: 57,
+                overlapTokens: 0,
+                countTokens: countChars,
+            }).map((chunk) => chunk.text),
+        ).toEqual([
+            "<svg><foreignObject><div/>one</div></foreignObject></svg>",
+            "<svg><foreignObject><div/>two</div></foreignObject></svg>",
+        ]);
+    });
+
+    it("spells a closing tag as the opening tag is spelled", () => {
+        expect(
+            chunkHtml({
+                html: "<DIV>one two</DIV>",
+                maxTokens: 14,
+                overlapTokens: 0,
+                countTokens: countChars,
+            }).map((chunk) => chunk.text),
+        ).toEqual(["<DIV>one</DIV>", "<DIV>two</DIV>"]);
+    });
+
     it("splits a long document", () => {
         const html = Array.from(
             { length: 40 },

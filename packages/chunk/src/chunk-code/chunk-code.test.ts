@@ -71,6 +71,17 @@ describe("chunkCode", () => {
             expect(chunk.text.trim() === "}").toBe(false);
         }
         expect(chunks.some((chunk) => chunk.text.includes("}"))).toBe(true);
+        expect(
+            chunkCode({
+                code: "function a() {\n    one();\n}\n\nfunction b() {\n    two();\n}\n",
+                maxTokens: 5,
+                overlapTokens: 0,
+                countTokens: countWords,
+            }).map((chunk) => chunk.text),
+        ).toEqual([
+            "function a() {\n    one();\n}",
+            "function b() {\n    two();\n}",
+        ]);
     });
 
     it("splits Python at a blank line before a top-level line", () => {
