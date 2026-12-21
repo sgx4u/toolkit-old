@@ -136,6 +136,31 @@ describe("parseIcsCalendar", () => {
         ]);
     });
 
+    it.each([
+        "FREQ=SECONDLY",
+        "FREQ=MINUTELY;INTERVAL=1",
+        "FREQ=YEARLY;BYHOUR=1,2;BYMINUTE=1,2",
+        "FREQ=NEVER",
+    ])("leaves out an event whose zone has the rule %s", (rule) => {
+        const text = calendar([
+            "BEGIN:VTIMEZONE",
+            "TZID:Odd Zone",
+            "BEGIN:STANDARD",
+            "DTSTART:16010101T030000",
+            "TZOFFSETFROM:+0200",
+            "TZOFFSETTO:+0100",
+            `RRULE:${rule}`,
+            "END:STANDARD",
+            "END:VTIMEZONE",
+            ...event(["DTSTART;TZID=Odd Zone:20260115T090000"]),
+            ...event(["DTSTART:20260115T090000Z"]),
+        ]);
+        const started = Date.now();
+
+        expect(parseIcsCalendar(text)).toHaveLength(1);
+        expect(Date.now() - started).toBeLessThan(1000);
+    });
+
     it("reads a TZID that ends in an IANA name", () => {
         const text = calendar(
             event([

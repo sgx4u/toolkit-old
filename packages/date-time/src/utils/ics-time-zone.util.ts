@@ -228,7 +228,10 @@ function readWindowsZones(): ReadonlyMap<string, string> {
     return windowsZones;
 }
 
-/** Reads the zones a calendar describes, by `TZID`. */
+/**
+ * Reads the zones a calendar describes, by `TZID`. A zone with a block that
+ * cannot be read is left out, because the other blocks would give wrong times.
+ */
 export function readFileTimeZones(
     calendar: IcsComponentType,
 ): Map<string, FileTimeZoneType> {
@@ -237,9 +240,10 @@ export function readFileTimeZones(
         const id = component.lines.find((line) => line.name === "TZID");
         if (component.name !== "VTIMEZONE" || id === undefined) continue;
 
-        const observances = component.children
-            .map(readObservance)
-            .filter((observance) => observance !== undefined);
+        const blocks = component.children.map(readObservance);
+        const observances = blocks.filter((block) => block !== undefined);
+        if (observances.length < blocks.length) continue;
+
         const rules = observances.filter(({ rule }) => rule !== undefined);
         if (observances.length === 0 || rules.length > maximumZoneRules) {
             continue;
@@ -273,14 +277,31 @@ function readObservance(
     }
 
     const ruleText = named("RRULE")[0]?.value;
-    const rule =
-        ruleText === undefined
-            ? undefined
-            : parseRecurrenceText({
-                  value: `DTSTART:${start}\nRRULE:${ruleText}`,
-              });
+    if (ruleText === undefined) {
+        return { onsets, rule: undefined, before, after };
+    }
 
-    return { onsets, rule, before, after };
+    const rule = parseRecurrenceText({
+        value: `DTSTART:${start}\nRRULE:${ruleText}`,
+    });
+
+    return rule !== undefined && isClockChangeRule(rule)
+        ? { onsets, rule, before, after }
+        : undefined;
+}
+
+/**
+ * Whether a rule names days of a year, as every clock change does. A rule
+ * that repeats within a day could give millions of changes to walk through.
+ */
+function isClockChangeRule(rule: RecurrenceRuleType): boolean {
+    const timesOfDay = [rule.byHour, rule.byMinute, rule.bySecond];
+
+    return (
+        rule.frequency === "yearly" &&
+        rule.bySetPosition === undefined &&
+        timesOfDay.every((times) => (times?.length ?? 1) === 1)
+    );
 }
 
 /** Turns the blocks of a zone into a lookup. The changes of a year are worked out once, latest first. */
