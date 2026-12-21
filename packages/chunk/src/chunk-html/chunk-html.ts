@@ -141,6 +141,15 @@ const punctuationEntities = new Set([
     "times",
 ]);
 
+/** Named entities that HTML also reads without their semicolon, as in `&nbspor`. */
+const bareEntities =
+    "AElig|AMP|Aacute|Acirc|Agrave|Aring|Atilde|Auml|COPY|Ccedil|ETH|Eacute|Ecirc|Egrave|Euml|GT|Iacute|Icirc|Igrave|Iuml|LT|Ntilde|Oacute|Ocirc|Ograve|Oslash|Otilde|Ouml|QUOT|REG|THORN|Uacute|Ucirc|Ugrave|Uuml|Yacute|aacute|acirc|acute|aelig|agrave|amp|aring|atilde|auml|brvbar|ccedil|cedil|cent|copy|curren|deg|divide|eacute|ecirc|egrave|eth|euml|frac12|frac14|frac34|gt|iacute|icirc|iexcl|igrave|iquest|iuml|laquo|lt|macr|micro|middot|nbsp|not|ntilde|oacute|ocirc|ograve|ordf|ordm|oslash|otilde|ouml|para|plusmn|pound|quot|raquo|reg|sect|shy|sup1|sup2|sup3|szlig|thorn|times|uacute|ucirc|ugrave|uml|uuml|yacute|yen|yuml";
+
+const entityPattern = new RegExp(
+    `&(?:#\\d+;?|#[xX][\\da-fA-F]+;?|[a-zA-Z][\\da-zA-Z]*;|(?:${bareEntities}))`,
+    "g",
+);
+
 /** Elements whose content is text up to their closing tag. The value says whether entities are read in it. */
 const textElements = new Map([
     ["script", false],
@@ -342,7 +351,7 @@ export function chunkHtml(input: string | ChunkHtmlArgumentsType): ChunkType[] {
  */
 function maskEntities(html: string): string {
     return html.replace(
-        /&(?:#\d+|#x[\da-f]+|[a-z][\da-z]*);/gi,
+        entityPattern,
         (entity) =>
             readEntityClass(entity) + "\u0301".repeat(entity.length - 1),
     );
@@ -350,7 +359,7 @@ function maskEntities(html: string): string {
 
 /** A character that a segmenter treats as it would treat `entity`. */
 function readEntityClass(entity: string): string {
-    const name = entity.slice(1, -1);
+    const name = entity.slice(1).replace(";", "");
     if (name.startsWith("#")) {
         const code = /^#x/i.test(name)
             ? Number.parseInt(name.slice(2), 16)
@@ -366,7 +375,7 @@ function readEntityClass(entity: string): string {
     if (spaceEntities.has(name)) return " ";
     if (name === "apos" || name === "rsquo") return "'";
 
-    return punctuationEntities.has(name) ? "," : "a";
+    return punctuationEntities.has(name.toLowerCase()) ? "," : "a";
 }
 
 /** Groups sibling nodes into units: a block element, or a run of other nodes. */

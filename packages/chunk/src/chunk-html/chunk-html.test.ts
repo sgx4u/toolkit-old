@@ -382,6 +382,42 @@ describe("chunkHtml", () => {
         ]);
     });
 
+    it("reads an entity without its semicolon and in upper case", () => {
+        const read = (html: string, maxTokens: number): string[] =>
+            chunkHtml({
+                html,
+                maxTokens,
+                overlapTokens: 0,
+                countTokens: countChars,
+            }).map((chunk) => chunk.text);
+
+        expect(read("<p>Hello&nbspworld and more</p>", 20)).toEqual([
+            "<p>Hello&nbsp</p>",
+            "<p>world and</p>",
+            "<p>more</p>",
+        ]);
+        expect(read("<p>Tom&ampJerry and more words</p>", 18)).toEqual([
+            "<p>Tom&amp</p>",
+            "<p>Jerry and</p>",
+            "<p>more words</p>",
+        ]);
+        expect(read("<p>Tom&AMP;Jerry and more words</p>", 18)).toEqual([
+            "<p>Tom&AMP;</p>",
+            "<p>Jerry and</p>",
+            "<p>more words</p>",
+        ]);
+        expect(read("<p>one&#32two three</p>", 15)).toEqual([
+            "<p>one&#32</p>",
+            "<p>two</p>",
+            "<p>three</p>",
+        ]);
+        expect(read("<p>AT&T rows here now</p>", 15)).toEqual([
+            "<p>AT&T</p>",
+            "<p>rows</p>",
+            "<p>here now</p>",
+        ]);
+    });
+
     it("spells a closing tag as the opening tag is spelled", () => {
         expect(
             chunkHtml({
