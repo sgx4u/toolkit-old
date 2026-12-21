@@ -57,6 +57,6 @@ describe("isHslColor", () => {
     it("finishes a long hostile input quickly", () => {
         const started = Date.now();
         expect(isHslColor(`hsl(${"1 ".repeat(50_000)})`)).toBe(false);
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });

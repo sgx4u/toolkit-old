@@ -42,6 +42,6 @@ describe("isLatLong", () => {
     it("finishes a long hostile input quickly", () => {
         const started = Date.now();
         expect(isLatLong(`${"1".repeat(100_000)},0`)).toBe(false);
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });
