@@ -24,7 +24,8 @@ const referenceExpression =
  * links, images and backslash escapes. `references` holds the labels that the
  * document defines, as `normalizeLabel` writes them. With `decodeReference`,
  * HTML tags outside code are removed too, and it reads each character
- * reference; without it, both stay as they are.
+ * reference; without it, both stay as they are. An image leaves its alternative
+ * text, or nothing with `dropImages`.
  *
  * The text is read once from left to right. An emphasis marker is paired by
  * the CommonMark rules, and a link closes the emphasis that starts in it.
@@ -35,7 +36,13 @@ const referenceExpression =
 export function stripInlineMarkdown(
     text: string,
     references: ReadonlySet<string>,
-    decodeReference?: (reference: string) => string,
+    {
+        decodeReference,
+        dropImages = false,
+    }: {
+        decodeReference?: (reference: string) => string;
+        dropImages?: boolean;
+    } = {},
 ): string {
     const parts: string[] = [];
     const openRuns: DelimiterRunType[] = [];
@@ -92,6 +99,10 @@ export function stripInlineMarkdown(
                 close === undefined
                     ? undefined
                     : findLinkEnd({ text, open, close, brackets, references });
+            if (end !== undefined && dropImages && character === "!") {
+                index = end;
+                continue;
+            }
             if (close !== undefined && end !== undefined) {
                 openLinks.push({ close, end, runs: openRuns.length });
                 index = open + 1;

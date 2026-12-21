@@ -46,12 +46,13 @@ const htmlMarkers: readonly (readonly [RegExp, RegExp])[] = [
  * Each heading is `{ level, text, anchor }`. Both forms of CommonMark are
  * read: `#` marks, and a line of `=` or `-` under the text. A heading inside
  * a quote or a list counts too. Code, HTML blocks and comments, and YAML
- * front matter at the start are skipped. `text` is what a reader
- * sees: inline markup is removed by the rules of {@link stripMarkdown}, and
- * so are HTML tags outside code, and `&amp;` becomes `&`. `anchor` is the one GitHub
- * makes: lower case, punctuation removed, spaces to `-`, and `-1`, `-2` and
- * so on for a repeated one. Quotes and lists nested more than 50 deep are read
- * as text. Empty text returns `[]`. Nothing throws and no input is mutated.
+ * front matter at the start are skipped. `text` is what a reader sees: inline
+ * markup is removed by the rules of {@link stripMarkdown}, and so are HTML
+ * tags outside code, and `&amp;` becomes `&`. `anchor` is the one GitHub
+ * makes: lower case, punctuation and images removed, spaces to `-`, and `-1`,
+ * `-2` and so on for a repeated one. Quotes and lists nested more than 50
+ * deep are read as text. Empty text returns `[]`. Nothing throws and no input
+ * is mutated.
  *
  * @example
  * extractHeadings("# Hello **world**")
@@ -80,15 +81,20 @@ export function extractHeadings(markdown: string): MarkdownHeadingType[] {
 
     const occurrences = new Map<string, number>();
     return found.map(({ level, source }) => {
-        // GitHub makes the anchor before whitespace is collapsed.
-        const plain = stripInlineMarkdown(
-            source,
-            references,
-            unescapeHtmlEntities,
-        );
-        const text = plain.replace(/\s+/g, " ").trim();
+        const text = stripInlineMarkdown(source, references, {
+            decodeReference: unescapeHtmlEntities,
+        });
+        // GitHub reads no text from an image and keeps every space.
+        const anchorText = stripInlineMarkdown(source, references, {
+            decodeReference: unescapeHtmlEntities,
+            dropImages: true,
+        });
 
-        return { level, text, anchor: uniqueGithubAnchor(plain, occurrences) };
+        return {
+            level,
+            text: text.replace(/\s+/g, " ").trim(),
+            anchor: uniqueGithubAnchor(anchorText, occurrences),
+        };
     });
 }
 

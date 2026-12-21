@@ -55,7 +55,7 @@
 - **Code unit** — one UTF-16 unit, the unit of built-in `length`. A character outside the Basic Multilingual Plane is two code units.
 - **Display width** — the monospaced columns a text occupies. An East Asian wide character or an emoji grapheme is 2; a combining mark is 0.
 - **Fenced code block** — a Markdown block opened and closed by a run of at least three backticks or tildes. `extractCodeBlocks` reads these blocks.
-- **Heading anchor** — the GitHub slug of a Markdown heading: lower case, punctuation removed, spaces turned to `-`, with `-1`, `-2` and so on when the same slug repeats. `extractHeadings` returns these anchors.
+- **Heading anchor** — the GitHub slug of a Markdown heading: lower case, punctuation and images removed, spaces turned to `-`, with `-1`, `-2` and so on when the same slug repeats. `extractHeadings` returns these anchors.
 - **Fuzzy match** — a candidate whose characters contain a query in order, ranked for a command palette. `findFuzzyMatches` returns these matches.
 - **Grapheme** — what a reader sees as one character, so a family emoji, a flag, a letter with a combining mark and `\r\n` are each one. A function that counts or cuts characters counts graphemes by default.
 - **Strong character** — a character whose Unicode Bidi_Class is L, R or AL. `getTextDirection` uses the first strong character, or the majority of them.

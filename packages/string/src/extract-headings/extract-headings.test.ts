@@ -116,6 +116,18 @@ describe("extractHeadings", () => {
         ]);
     });
 
+    it("keeps the text of an image out of the anchor only", () => {
+        expect(
+            extractHeadings(
+                "# Buy ![Icon](a.png)\n# [![x][y] go](/z)\n# !a [b](c)\n\n[y]: /u",
+            ),
+        ).toEqual([
+            { level: 1, text: "Buy Icon", anchor: "buy-" },
+            { level: 1, text: "x go", anchor: "-go" },
+            { level: 1, text: "!a b", anchor: "a-b" },
+        ]);
+    });
+
     it("reads HTML and character references outside code", () => {
         expect(
             extractHeadings(
