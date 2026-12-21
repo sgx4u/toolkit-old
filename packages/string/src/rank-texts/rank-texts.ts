@@ -15,16 +15,16 @@ const b = 0.75;
 /**
  * Ranks texts against a query with Okapi BM25.
  *
- * Each result is `{ index, score }`, best first. A tie keeps the earlier
- * text first. Only texts that share a word with the query are returned.
- * Words are split as {@link countWords} splits them and compared without
- * case. Stop words stay, and words are not stemmed. The score uses `k1`
- * 1.2, `b` 0.75 and the non-negative IDF
- * `log(1 + (N - n + 0.5) / (n + 0.5))`. An empty query, or a query with no
+ * Each result is `{ index, score }`, best first. A tie keeps the earlier text
+ * first. Only texts that share a word with the query are returned. Words are
+ * split as {@link countWords} splits them and compared without case. Stop
+ * words stay, and words are not stemmed. The score uses `k1` 1.2, `b` 0.75 and
+ * the non-negative IDF `log(1 + (N - n + 0.5) / (n + 0.5))`. A word the query
+ * repeats counts as often as it is there. An empty query, or a query with no
  * word, returns `[]`. `limit` cuts the list after ranking. To fuse this
- * ranking with another, give each list a reciprocal-rank score
- * `1 / (k + rank)` and add the scores of the same index. Nothing throws
- * and no input is mutated.
+ * ranking with another, give each list a reciprocal-rank score `1 / (k +
+ * rank)` and add the scores of the same index. Nothing throws and no input is
+ * mutated.
  *
  * @example
  * rankTexts({ texts: ["cat dog", "bird", "cat cat"], query: "cat" }).map((match) => match.index)
@@ -41,8 +41,8 @@ export function rankTexts({
     locale,
 }: RankTextsArgumentsType): RankedTextType[] {
     const tags = readLocale(locale);
-    const queryWords = uniqueWords(listWords(query, tags));
-    if (queryWords.length === 0 || texts.length === 0) return [];
+    const queryWords = countOccurrences(listWords(query, tags));
+    if (queryWords.size === 0 || texts.length === 0) return [];
 
     const documents = texts.map((text) => listWords(text, tags));
     const documentCount = documents.length;
@@ -82,29 +82,24 @@ function listWords(text: string, locale: string[] | undefined): string[] {
     return words;
 }
 
-/** Distinct words, in first-seen order. */
-function uniqueWords(words: readonly string[]): string[] {
-    const seen = new Set<string>();
-    const unique: string[] = [];
-    for (const word of words) {
-        if (seen.has(word)) continue;
-        seen.add(word);
-        unique.push(word);
-    }
+/** How often each word occurs. */
+function countOccurrences(words: readonly string[]): Map<string, number> {
+    const counts = new Map<string, number>();
+    for (const word of words) counts.set(word, (counts.get(word) ?? 0) + 1);
 
-    return unique;
+    return counts;
 }
 
 /** How many documents contain each query word. */
 function countDocumentFrequency(
     documents: readonly (readonly string[])[],
-    queryWords: readonly string[],
+    queryWords: ReadonlyMap<string, number>,
 ): Map<string, number> {
     const frequency = new Map<string, number>();
-    for (const word of queryWords) frequency.set(word, 0);
+    for (const word of queryWords.keys()) frequency.set(word, 0);
     for (const words of documents) {
         const present = new Set(words);
-        for (const word of queryWords) {
+        for (const word of queryWords.keys()) {
             if (present.has(word)) {
                 frequency.set(word, (frequency.get(word) ?? 0) + 1);
             }
@@ -123,27 +118,25 @@ function scoreDocument({
     documentFrequency,
 }: {
     words: readonly string[];
-    queryWords: readonly string[];
+    queryWords: ReadonlyMap<string, number>;
     documentCount: number;
     averageLength: number;
     documentFrequency: Map<string, number>;
 }): number {
     if (words.length === 0) return 0;
 
-    const counts = new Map<string, number>();
-    for (const word of words) {
-        counts.set(word, (counts.get(word) ?? 0) + 1);
-    }
-
+    const counts = countOccurrences(words);
     let score = 0;
     const lengthNorm =
         1 - b + b * (averageLength === 0 ? 0 : words.length / averageLength);
-    for (const word of queryWords) {
+    for (const [word, queryCount] of queryWords) {
         const frequency = counts.get(word) ?? 0;
         if (frequency === 0) continue;
         const n = documentFrequency.get(word) ?? 0;
         const idf = Math.log(1 + (documentCount - n + 0.5) / (n + 0.5));
-        score += (idf * (frequency * (k1 + 1))) / (frequency + k1 * lengthNorm);
+        score +=
+            (queryCount * idf * (frequency * (k1 + 1))) /
+            (frequency + k1 * lengthNorm);
     }
 
     return score;

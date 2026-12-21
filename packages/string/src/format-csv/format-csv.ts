@@ -8,18 +8,19 @@ import type {
 /**
  * Writes CSV by RFC 4180, matching `parseCsv`.
  *
- * Rows of fields and records are both accepted, so reading the result back
- * gives the same data. Records write a header first: `columns` when given,
- * otherwise the union of keys in first-seen order. A missing key writes an
- * empty field. Each row ends with `lineEnding`, including a row of one empty
- * field, which is a blank line. A row without a field is a blank line too,
- * and is read back as one empty field. A string is written as it is. A number is
- * written with `String`. `true` and `false` are written as those words.
- * `null` and `undefined` write an empty field. With `guardFormulas`, a text
- * that starts with `=`, `+`, `-`, `@`, a tab or a carriage return is prefixed
- * with `'`, column names included; a number such as `-5` stays a number. An
- * empty `rows` list writes only the header when `columns` is given, and
- * otherwise returns `""`. Nothing throws and no input is mutated.
+ * Rows of fields and records are both accepted, and reading the result back
+ * gives the same data as text: the number `1` comes back as `"1"`. Records
+ * write a header first: `columns` when given, otherwise the union of keys in
+ * first-seen order. A missing key writes an empty field. Each row ends with
+ * `lineEnding`, including a row of one empty field, which is a blank line. A
+ * row without a field is a blank line too, and is read back as one empty
+ * field. A string is written as it is. A number is written with `String`.
+ * `true` and `false` are written as those words. `null` and `undefined` write
+ * an empty field. With `guardFormulas`, a text that starts with `=`, `+`, `-`,
+ * `@`, a tab or a carriage return is prefixed with `'`, column names included;
+ * a number such as `-5` stays a number. An empty `rows` list writes only the
+ * header when `columns` is given, and otherwise returns `""`. Nothing throws
+ * and no input is mutated.
  *
  * @example
  * formatCsv({ rows: [["a", "b"], ["c", "d"]] }) // "a,b\r\nc,d\r\n"

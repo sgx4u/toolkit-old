@@ -16,6 +16,14 @@ describe("rankTexts", () => {
         expect(ranked[1]?.score).toBeCloseTo(score(1, 2), 10);
     });
 
+    it("counts a word as often as the query has it", () => {
+        const texts = ["cat cat", "dog dog dog dog"];
+        const order = (query: string): number[] =>
+            rankTexts({ texts, query }).map((match) => match.index);
+        expect(order("cat dog")).toEqual([1, 0]);
+        expect(order("cat cat dog")).toEqual([0, 1]);
+    });
+
     it("keeps ties in input order and drops texts that do not match", () => {
         expect(
             rankTexts({
