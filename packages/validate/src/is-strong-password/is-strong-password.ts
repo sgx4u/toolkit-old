@@ -28,6 +28,8 @@ const symbolPattern = /[^\p{L}\p{M}\p{N}\p{Z}\p{C}]/u;
  *     requireSymbol: false,
  * }) // true
  * @see {@link isAlphanumeric} Checks that every grapheme is a letter or digit.
+ * @see {@link getPasswordStrength} Estimates how guessable a password is.
+ * @see {@link isCommonPassword} Checks the common-password list.
  */
 export function isStrongPassword(
     input: string | IsStrongPasswordArgumentsType,

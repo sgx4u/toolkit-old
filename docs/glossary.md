@@ -62,6 +62,9 @@
 
 - **Format check** — a function that takes text and answers `true` or `false`: is this text in the format? It reads the text only. See [validate](./brain/modules/validate/README.md).
 - **Zod-backed check** — a format check whose answer is the one the matching Zod schema gives, with no rule added or removed.
+- **Card brand** — the payment network `getCreditCardBrand` names from the issuer prefix, such as `visa` or `mastercard`.
+- **Password strength** — the guessability estimate `getPasswordStrength` returns: a score from 0 to 4, a guess count and reason codes. A high score is not a promise that the password is safe.
+- **Public IP address** — an IPv4 or IPv6 address that `isPublicIp` accepts as globally reachable. A hostname is resolved first, and the connection is made to the checked address.
 
 <br />
 

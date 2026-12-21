@@ -15,6 +15,7 @@ import { isAsciiDigits, passesGtin } from "../utils/checksum.util.js";
  * isIsbn("978-3-16-148410-0") // true
  * isIsbn("0-306-40615-3") // false
  * @see {@link isEan} Checks an EAN, which uses the same GTIN weight.
+ * @see {@link isGtin} Checks a GTIN, which uses the same check digit.
  * @see {@link isIssn} Checks an ISSN, which also uses a mod-11 check.
  * @see {@link isIsin} Checks an ISIN.
  */

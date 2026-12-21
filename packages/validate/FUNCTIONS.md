@@ -4,6 +4,8 @@ Every function `@sgx4u/validate-toolkit` exports. `pnpm functions` writes this f
 
 | Function                                                                                                | What it does                                                                              |
 | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| [`getCreditCardBrand`](./src/get-credit-card-brand/get-credit-card-brand.ts)                            | Names the brand of a payment-card number, including while it is typed.                    |
+| [`getPasswordStrength`](./src/get-password-strength/get-password-strength.ts)                           | Estimates how many guesses a password takes.                                              |
 | [`isAbaRoutingNumber`](./src/is-aba-routing-number/is-aba-routing-number.ts)                            | Reports whether text is an ABA routing number.                                            |
 | [`isAlpha`](./src/is-alpha/is-alpha.ts)                                                                 | Reports whether every grapheme in the text is a letter.                                   |
 | [`isAlphanumeric`](./src/is-alphanumeric/is-alphanumeric.ts)                                            | Reports whether every grapheme in the text is a letter or a decimal digit.                |
@@ -25,6 +27,7 @@ Every function `@sgx4u/validate-toolkit` exports. `pnpm functions` writes this f
 | [`isEmoji`](./src/is-emoji/is-emoji.ts)                                                                 | Reports whether text is emoji, by the rules of Zod's `emoji`.                             |
 | [`isEthereumAddress`](./src/is-ethereum-address/is-ethereum-address.ts)                                 | Reports whether text has the shape of an Ethereum address.                                |
 | [`isFqdn`](./src/is-fqdn/is-fqdn.ts)                                                                    | Reports whether text is a hostname, not a full URL.                                       |
+| [`isGtin`](./src/is-gtin/is-gtin.ts)                                                                    | Reports whether text is a GTIN-8, GTIN-12, GTIN-13 or GTIN-14.                            |
 | [`isHash`](./src/is-hash/is-hash.ts)                                                                    | Reports whether text is a digest of `algorithm`, by the rules of Zod's `hash`.            |
 | [`isHexColor`](./src/is-hex-color/is-hex-color.ts)                                                      | Reports whether the text is a hexadecimal color.                                          |
 | [`isHexadecimal`](./src/is-hexadecimal/is-hexadecimal.ts)                                               | Reports whether text is hexadecimal digits, by the rules of Zod's `hex`.                  |
@@ -32,6 +35,7 @@ Every function `@sgx4u/validate-toolkit` exports. `pnpm functions` writes this f
 | [`isIban`](./src/is-iban/is-iban.ts)                                                                    | Reports whether text is an IBAN.                                                          |
 | [`isImei`](./src/is-imei/is-imei.ts)                                                                    | Reports whether text is an IMEI.                                                          |
 | [`isIp`](./src/is-ip/is-ip.ts)                                                                          | Reports whether text is an IPv4 or IPv6 address, by the rules of Zod's `ipv4` and `ipv6`. |
+| [`isIpInRange`](./src/is-ip-in-range/is-ip-in-range.ts)                                                 | Reports whether an IP address sits in a CIDR range, or in any of several.                 |
 | [`isIpRange`](./src/is-ip-range/is-ip-range.ts)                                                         | Reports whether text is CIDR notation, by the rules of Zod's `cidrv4` and `cidrv6`.       |
 | [`isIsbn`](./src/is-isbn/is-isbn.ts)                                                                    | Reports whether text is an ISBN-10 or ISBN-13.                                            |
 | [`isIsin`](./src/is-isin/is-isin.ts)                                                                    | Reports whether text is an ISIN.                                                          |
@@ -58,6 +62,7 @@ Every function `@sgx4u/validate-toolkit` exports. `pnpm functions` writes this f
 | [`isPhoneNumber`](./src/is-phone-number/is-phone-number.ts)                                             | Reports whether text is a telephone number in a country's numbering plan.                 |
 | [`isPort`](./src/is-port/is-port.ts)                                                                    | Reports whether the text is a TCP or UDP port as a digit string.                          |
 | [`isPostalCode`](./src/is-postal-code/is-postal-code.ts)                                                | Reports whether text matches the postal-code shape for `country`.                         |
+| [`isPublicIp`](./src/is-public-ip/is-public-ip.ts)                                                      | Reports whether text is a globally reachable IPv4 or IPv6 address.                        |
 | [`isRgbColor`](./src/is-rgb-color/is-rgb-color.ts)                                                      | Reports whether the text is a CSS Color Level 4 `rgb()` or `rgba()` color.                |
 | [`isSemVer`](./src/is-sem-ver/is-sem-ver.ts)                                                            | Reports whether the text is a Semantic Versioning 2.0.0 version.                          |
 | [`isSlug`](./src/is-slug/is-slug.ts)                                                                    | Reports whether the text is a slug.                                                       |
@@ -68,6 +73,7 @@ Every function `@sgx4u/validate-toolkit` exports. `pnpm functions` writes this f
 | [`isUrl`](./src/is-url/is-url.ts)                                                                       | Reports whether text is a URL, by the rules of Zod's `url`.                               |
 | [`isUuid`](./src/is-uuid/is-uuid.ts)                                                                    | Reports whether text is an RFC 9562 UUID, by the rules of Zod's `uuid`.                   |
 | [`isVat`](./src/is-vat/is-vat.ts)                                                                       | Reports whether text is a VAT number for a known prefix.                                  |
+| [`isVin`](./src/is-vin/is-vin.ts)                                                                       | Reports whether text is a 17-character vehicle identification number.                     |
 | [`isXid`](./src/is-xid/is-xid.ts)                                                                       | Reports whether text is an XID, by the rules of Zod's `xid`.                              |
 | [`listLicensePlateCountries`](./src/list-license-plate-countries/list-license-plate-countries.ts)       | Lists the countries `isLicensePlate` knows.                                               |
 | [`listNationalIdCountries`](./src/list-national-id-countries/list-national-id-countries.ts)             | Lists the countries `isNationalId` knows.                                                 |

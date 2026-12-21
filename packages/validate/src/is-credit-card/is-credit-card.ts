@@ -24,6 +24,7 @@ import {
  * isCreditCard("4242-4242-4242-4242") // true
  * isCreditCard("4242 4242 4242 4241") // false
  * @see {@link isLuhn} Checks the Luhn digit without the issuer length rules.
+ * @see {@link getCreditCardBrand} Names the brand from the issuer prefix.
  */
 export function isCreditCard(text: string): boolean {
     const digits = digitsIgnoringSpaceAndHyphen(text);

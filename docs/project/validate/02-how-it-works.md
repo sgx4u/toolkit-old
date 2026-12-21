@@ -24,7 +24,7 @@
 
 <h2 id="answers">🚦 A check answers true or false</h2>
 
-Every check takes text and returns `true` or `false`. No check throws, and no check changes what you pass in. Text that is not in the format gives `false`.
+Every check takes text and returns `true` or `false`. No function throws, and no function changes what you pass in. Text that is not in the format gives `false`. `getCreditCardBrand` returns a brand or `undefined`. `getPasswordStrength` returns a score from 0 to 4, a guess estimate and reason codes; a high score is not a promise that the password is safe.
 
 ```ts
 import { isEmail, isIban, isUuid } from "@sgx4u/validate-toolkit";
@@ -120,14 +120,15 @@ Zod is installed with the package. The code imports each schema by name from `zo
 
 Zod has no schema for the other formats, so each of those checks follows the rules in its JSDoc. Your editor shows them on hover.
 
-- **Check digits.** `isCreditCard`, `isLuhn`, `isIban`, `isIsbn`, `isIssn`, `isEan`, `isImei`, `isIsin` and `isAbaRoutingNumber` compute the check digit, so a mistyped digit gives `false`. `isTaxId` and `isNationalId` do the same for a country whose numbers have one.
+- **Check digits.** `isCreditCard`, `isLuhn`, `isIban`, `isIsbn`, `isIssn`, `isEan`, `isGtin`, `isImei`, `isIsin` and `isAbaRoutingNumber` compute the check digit, so a mistyped digit gives `false`. `isVin` checks the VIN check digit where it is mandatory. `isTaxId` and `isNationalId` do the same for a country whose numbers have one.
+- **Card brand, public address and range.** `getCreditCardBrand` names a brand from the issuer prefix, including while the number is typed. `isPublicIp` is true only for a globally reachable address; resolve a hostname first and connect to the checked address. `isIpInRange` reports whether an address sits in a CIDR range.
 - **Country formats.** `isPostalCode`, `isTaxId`, `isNationalId`, `isPassportNumber` and `isLicensePlate` take a `country`. `isPhoneNumber` takes an optional `country`, and without it accepts only a `+` number. `isVat` reads the country prefix. Each list function returns the countries that check knows. `isCountryCode` and `isCurrencyCode` use shipped ISO tables, so the answer is the same on every runtime.
 - **Telephone plans.** `isE164` checks the E.164 shape. `isPhoneNumber` checks a number against the numbering plan of a country, including the trunk prefix and common punctuation.
 - **Names on a network.** `isFqdn` checks a hostname, with options for international names, underscores and a wildcard label. `isTopLevelDomain` checks one IANA label. `isPort`, `isMimeType`, `isDataUri` and `isMailtoUri` check their formats.
 - **Addresses and tags.** `isEthereumAddress` checks the `0x` shape. `isBitcoinAddress` checks a mainnet address. `isLanguageTag` checks a well-formed BCP 47 tag. `isJson` checks that `JSON.parse` can read the text.
 - **Colors and places.** `isHexColor`, `isRgbColor` and `isHslColor` check CSS colors. `isLatLong` checks a `latitude, longitude` pair.
 - **Characters.** `isAscii`, `isAlpha`, `isAlphanumeric`, `isNumericString`, `isBase32` and `isSlug` check which characters a text holds.
-- **Policy.** `isStrongPassword` checks a text against the minimum length and character kinds you pass. `isCommonPassword` checks the SecLists common-password list, ignoring ASCII case.
+- **Policy.** `isStrongPassword` checks a text against the minimum length and character kinds you pass. `isCommonPassword` checks the SecLists common-password list, ignoring ASCII case. `getPasswordStrength` estimates guessability by the zxcvbn method and does not treat a high score as a promise that the password is safe.
 
 ```ts
 import { isCreditCard, isPostalCode, isVat } from "@sgx4u/validate-toolkit";

@@ -23,6 +23,8 @@ let ipv6Schema: ZodMiniIPv6 | undefined;
  * isIp({ text: "::1", version: 4 }) // false
  * isIp("01.2.3.4") // false
  * @see {@link isIpRange} Checks CIDR notation.
+ * @see {@link isIpInRange} Checks whether an address sits in a CIDR range.
+ * @see {@link isPublicIp} Checks that an address is globally reachable.
  * @see {@link isUrl} Checks a URL, which may carry an IP host.
  */
 export function isIp(input: string | IsIpArgumentsType): boolean {

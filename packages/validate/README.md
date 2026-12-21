@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/validate-toolkit` is 72 functions that answer one question about a text: is it an email address, a URL, a UUID, an IBAN, a card number, a postal code, a telephone number, a tax number, and so on. Every check returns `true` or `false` and never throws. Every function is a named export of one entry point, so a bundler keeps only the ones you import.
+`@sgx4u/validate-toolkit` is 78 functions that answer questions about a text: is it an email address, a URL, a UUID, an IBAN, a card number, a postal code, a telephone number, a tax number, and so on. Most checks return `true` or `false`. `getCreditCardBrand` names a card brand, and `getPasswordStrength` estimates how guessable a password is. No function throws. Every function is a named export of one entry point, so a bundler keeps only the ones you import.
 
 Where [Zod](https://zod.dev) has the format, the check gives the answer Zod gives, so it agrees with a Zod schema in the same application. The other checks are written here. Zod is the only dependency.
 
@@ -63,7 +63,7 @@ isIban("GB82 WEST 1234 5698 7654 32");
 
 How it behaves:
 
-- **Nothing throws.** A check returns `true` or `false`. Text that is not in the format gives `false`, and so does empty text in most checks. The list functions return a separate array on each call.
+- **Nothing throws.** A check returns `true` or `false`. Text that is not in the format gives `false`, and so does empty text in most checks. The list functions return a separate array on each call. `getCreditCardBrand` returns a brand or `undefined`. `getPasswordStrength` returns a score, a guess estimate and reason codes.
 - **The types are the contract.** A function does not check a typed argument's type at run time. One place a function looks at the kind of a value is the bare form of a call, where the text is passed without an arguments object. The other is an option that chooses a Zod schema (`version` of `isUuid`, `delimiter` of `isMacAddress`, `algorithm` and `encoding` of `isHash`): a value that names no schema gives `false`, because building a schema Zod does not have would throw.
 - **Zod's rules where Zod has the format.** These checks return what the matching Zod schema returns: `isEmail`, `isUrl`, `isUuid`, `isUlid`, `isCuid`, `isCuid2`, `isNanoId`, `isKsuid`, `isXid`, `isEmoji`, `isIp`, `isIpRange`, `isMacAddress`, `isBase64`, `isJwt`, `isE164`, `isHash`, `isHexadecimal`, `isIsoDate`, `isIsoTime`, `isIsoDateTime` and `isIsoDuration`. Each one's JSDoc names the schema and states its rules. The other checks follow the rules in their own JSDoc.
 - **Shape, not existence.** A check reads the text only. It does not look up a domain, call a bank or verify a signature.
@@ -89,7 +89,7 @@ isIp({ text: "127.0.0.1", version: 6 });
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/FUNCTIONS.md) lists all 72 functions in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/FUNCTIONS.md) lists all 78 functions in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="text-and-characters">Text and characters</h3>
 
@@ -117,6 +117,8 @@ Check addresses and names used on a network.
 - [`isFqdn`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-fqdn/is-fqdn.ts) — Reports whether text is a hostname, not a full URL.
 - [`isIp`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-ip/is-ip.ts) — Reports whether text is an IPv4 or IPv6 address, by the rules of Zod's `ipv4` and `ipv6`.
 - [`isIpRange`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-ip-range/is-ip-range.ts) — Reports whether text is CIDR notation, by the rules of Zod's `cidrv4` and `cidrv6`.
+- [`isIpInRange`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-ip-in-range/is-ip-in-range.ts) — Reports whether an IP address sits in a CIDR range, or in any of several.
+- [`isPublicIp`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-public-ip/is-public-ip.ts) — Reports whether text is a globally reachable IPv4 or IPv6 address.
 - [`isPort`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-port/is-port.ts) — Reports whether the text is a TCP or UDP port as a digit string.
 - [`isMacAddress`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-mac-address/is-mac-address.ts) — Reports whether text is a 48-bit MAC address, by the rules of Zod's `mac`.
 - [`isMimeType`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-mime-type/is-mime-type.ts) — Reports whether the text is a media type of `type/subtype`.
@@ -143,6 +145,7 @@ Check generated identifiers, tokens and versions.
 Check numbers that carry a check digit or a country format.
 
 - [`isCreditCard`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-credit-card/is-credit-card.ts) — Reports whether text is a payment-card number.
+- [`getCreditCardBrand`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/get-credit-card-brand/get-credit-card-brand.ts) — Names the brand of a payment-card number, including while it is typed.
 - [`isLuhn`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-luhn/is-luhn.ts) — Reports whether text passes the Luhn check.
 - [`isIban`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-iban/is-iban.ts) — Reports whether text is an IBAN.
 - [`isBic`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-bic/is-bic.ts) — Reports whether text is a BIC, also called a SWIFT code.
@@ -151,6 +154,8 @@ Check numbers that carry a check digit or a country format.
 - [`isIsbn`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-isbn/is-isbn.ts) — Reports whether text is an ISBN-10 or ISBN-13.
 - [`isIssn`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-issn/is-issn.ts) — Reports whether text is an ISSN.
 - [`isEan`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-ean/is-ean.ts) — Reports whether text is an EAN-8 or EAN-13 code.
+- [`isGtin`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-gtin/is-gtin.ts) — Reports whether text is a GTIN-8, GTIN-12, GTIN-13 or GTIN-14.
+- [`isVin`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-vin/is-vin.ts) — Reports whether text is a 17-character vehicle identification number.
 - [`isPostalCode`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-postal-code/is-postal-code.ts) — Reports whether text matches the postal-code shape for `country`.
 - [`listPostalCodeCountries`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/list-postal-code-countries/list-postal-code-countries.ts) — Lists the countries `isPostalCode` knows.
 - [`isCurrencyCode`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-currency-code/is-currency-code.ts) — Reports whether text is an ISO 4217 currency code.
@@ -182,6 +187,7 @@ Check a telephone number, a coordinate pair, a CSS color and a password policy.
 - [`isHslColor`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-hsl-color/is-hsl-color.ts) — Reports whether the text is a CSS Color Level 4 `hsl()` or `hsla()` color.
 - [`isStrongPassword`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-strong-password/is-strong-password.ts) — Reports whether the text meets a password policy.
 - [`isCommonPassword`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-common-password/is-common-password.ts) — Reports whether text is one of the most common passwords.
+- [`getPasswordStrength`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/get-password-strength/get-password-strength.ts) — Estimates how many guesses a password takes.
 - [`isLanguageTag`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-language-tag/is-language-tag.ts) — Reports whether text is a well-formed BCP 47 language tag.
 
 <h3 id="dates-and-times">Dates and times</h3>

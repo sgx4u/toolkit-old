@@ -13,18 +13,19 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-`@sgx4u/validate-toolkit` is a set of 72 functions that each answer one question about a text: is this an email address, a URL, a UUID, an IP address, an IBAN, a card number, a postal code, a telephone number, a tax number? Every [format check](../../glossary.md#validate-words) returns `true` or `false`. It never throws and never changes what you give it. Where [Zod](https://zod.dev) has the format, the check gives Zod's answer, so it agrees with the schemas in your application.
+`@sgx4u/validate-toolkit` is a set of 78 functions that each answer one question about a text: is this an email address, a URL, a UUID, an IP address, an IBAN, a card number, a postal code, a telephone number, a tax number? Every [format check](../../glossary.md#validate-words) returns `true` or `false`. `getCreditCardBrand` names a card brand, and `getPasswordStrength` estimates how guessable a password is. The package never throws and never changes what you give it. Where [Zod](https://zod.dev) has the format, the check gives Zod's answer, so it agrees with the schemas in your application.
 
 <br />
 
 <h2 id="what-you-can-do">🧩 What you can do with it</h2>
 
 - Check which characters a text is made of: ASCII, letters, letters and digits, a number, hexadecimal, Base32, Base64, a slug, JSON and emoji
-- Check an email address, a URL, a `mailto:` or `data:` URL, a hostname, a top-level domain, an IP address, a CIDR range, a port, a MAC address and a media type
+- Check an email address, a URL, a `mailto:` or `data:` URL, a hostname, a top-level domain, an IP address, a CIDR range, whether an address sits in a range, whether an address is globally reachable, a port, a MAC address and a media type
 - Check a UUID, ULID, CUID, CUID2, NanoID, KSUID, XID, MongoDB ObjectId, JSON Web Token, digest and semantic version
-- Check a card number, a Luhn number, an IBAN, a BIC, a VAT number, an ISBN, an ISSN, an EAN, an ISIN, an IMEI, an ABA routing number, a postal code, a tax number, a national identity number, a passport number, a license plate, a country code and a currency code
+- Check a card number, a Luhn number, an IBAN, a BIC, a VAT number, an ISBN, an ISSN, an EAN, a GTIN, a VIN, an ISIN, an IMEI, an ABA routing number, a postal code, a tax number, a national identity number, a passport number, a license plate, a country code and a currency code
+- Name the brand of a card number, also while it is typed
 - Check an Ethereum address and a Bitcoin mainnet address
-- Check an E.164 telephone number, a telephone number against a country's plan, a latitude and longitude pair, a hex, `rgb()` or `hsl()` color, a language tag, an ISO 8601 date or time, a password against a policy, and whether a password is on the common-password list
+- Check an E.164 telephone number, a telephone number against a country's plan, a latitude and longitude pair, a hex, `rgb()` or `hsl()` color, a language tag, an ISO 8601 date or time, a password against a policy, whether a password is on the common-password list, and how guessable a password is
 - List the countries the postal-code, VAT, telephone, tax, identity, passport and license-plate checks know
 
 Each area has its own list in the [Functions section of the package README](../../../packages/validate/README.md#functions).

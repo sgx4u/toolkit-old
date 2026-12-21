@@ -18,7 +18,7 @@ updated: 2026-12-21
 <br />
 
 > [!NOTE]
-> **72 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/validate`](../../../project/validate/README.md).
+> **78 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/validate`](../../../project/validate/README.md).
 
 <br />
 
@@ -36,11 +36,11 @@ updated: 2026-12-21
 
 <h2 id="goal">🎯 Goal</h2>
 
-Callers ask whether a text is in a format and get `true` or `false`.
+Callers ask whether a text is in a format and usually get `true` or `false`. Two functions return a richer answer: `getCreditCardBrand` names a card brand, and `getPasswordStrength` estimates how guessable a password is.
 
-1. Every check takes text and returns a boolean. The list functions return the countries a country-table check knows, as a separate array on each call.
+1. Every check takes text and returns a boolean. The list functions return the countries a country-table check knows, as a separate array on each call. `getCreditCardBrand` returns a brand or `undefined`. `getPasswordStrength` returns a score, a guess estimate and reason codes.
 2. A [Zod-backed check](../../../glossary.md#validate-words) returns what the matching Zod schema returns ([D-002](#d-002)): `isEmail`, `isUrl`, `isUuid`, `isUlid`, `isCuid`, `isCuid2`, `isNanoId`, `isKsuid`, `isXid`, `isEmoji`, `isIp`, `isIpRange`, `isMacAddress`, `isBase64`, `isJwt`, `isE164`, `isHash`, `isHexadecimal`, `isIsoDate`, `isIsoTime`, `isIsoDateTime` and `isIsoDuration`.
-3. Every other check follows the rules its JSDoc states: character classes, encodings, hostnames, ports, media types, data and `mailto:` URLs, colors, coordinates, version numbers, check-digit numbers, postal codes, VAT numbers, telephone numbers, tax numbers, national identity numbers, passport numbers, license plates, ISO country and currency codes, language tags, JSON, top-level domains, IMEI, ISIN, ABA routing numbers, cryptocurrency addresses, a password policy and a common-password list.
+3. Every other check follows the rules its JSDoc states: character classes, encodings, hostnames, ports, media types, data and `mailto:` URLs, colors, coordinates, version numbers, check-digit numbers, postal codes, VAT numbers, telephone numbers, tax numbers, national identity numbers, passport numbers, license plates, ISO country and currency codes, language tags, JSON, top-level domains, IMEI, ISIN, ABA routing numbers, cryptocurrency addresses, a password policy, a common-password list, a card brand, password guessability, a public IP address, membership of a CIDR range, a GTIN and a VIN.
 4. No function throws. Text that is not in the format gives `false`.
 5. A check reads the text only. It does not look up a domain, a bank or a live registry, and it does not verify a signature. Country-table checks use the plans and patterns shipped with the package ([D-004](#d-004)).
 6. Nothing mutates its input.
@@ -56,9 +56,9 @@ Callers ask whether a text is in a format and get `true` or `false`.
 ```text
 packages/validate/package.json      name @sgx4u/validate-toolkit, one export ".", the zod dependency, scripts
 packages/validate/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
-packages/validate/src/utils/        helpers two or more functions share: arguments, ASCII case, checksums, CSS color functions, hexadecimal text, HTTP tokens, letter scripts, tax and identity rules
+packages/validate/src/utils/        helpers two or more functions share: arguments, ASCII case, checksums, CSS color functions, hexadecimal text, HTTP tokens, IP address parsing, letter scripts, tax and identity rules
 packages/validate/src/types/        the shared locale type
-packages/validate/src/data/         postal-code patterns, VAT countries, telephone plans, tax and identity rules, passport and license-plate patterns, ISO 3166-1, ISO 4217, IANA TLDs and common passwords
+packages/validate/src/data/         postal-code patterns, VAT countries, telephone plans, tax and identity rules, passport and license-plate patterns, ISO 3166-1, ISO 4217, IANA TLDs, common passwords and card IIN ranges
 packages/validate/src/input-sweep.test.ts     the input sweep: every export called with awkward values on frozen input
 packages/validate/src/hostile-input.test.ts   every check finishes a 100,000 character input in time
 packages/validate/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary

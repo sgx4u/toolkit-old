@@ -53,6 +53,7 @@ describe("hostile input", () => {
 /** Builds a typed argument that carries `text` for `name`. */
 function argumentFor(name: string, text: string): unknown {
     if (name === "isHash") return { text, algorithm: "md5" };
+    if (name === "isIpInRange") return { text, range: "10.0.0.0/8" };
     if (name === "isPostalCode") return { text, country: "US" };
     if (name === "isPhoneNumber") return { text, country: "US" };
     if (name === "isTaxId") return { text, country: "IN" };

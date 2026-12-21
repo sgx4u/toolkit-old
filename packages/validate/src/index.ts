@@ -1,3 +1,11 @@
+export { getCreditCardBrand } from "./get-credit-card-brand/get-credit-card-brand.js";
+export type { CreditCardBrandType } from "./get-credit-card-brand/get-credit-card-brand.type.js";
+export { getPasswordStrength } from "./get-password-strength/get-password-strength.js";
+export type {
+    GetPasswordStrengthArgumentsType,
+    GetPasswordStrengthResultType,
+    PasswordStrengthReasonType,
+} from "./get-password-strength/get-password-strength.type.js";
 export { isAbaRoutingNumber } from "./is-aba-routing-number/is-aba-routing-number.js";
 export { isAlpha } from "./is-alpha/is-alpha.js";
 export type { IsAlphaArgumentsType } from "./is-alpha/is-alpha.type.js";
@@ -27,6 +35,11 @@ export { isEmoji } from "./is-emoji/is-emoji.js";
 export { isEthereumAddress } from "./is-ethereum-address/is-ethereum-address.js";
 export { isFqdn } from "./is-fqdn/is-fqdn.js";
 export type { IsFqdnArgumentsType } from "./is-fqdn/is-fqdn.type.js";
+export { isGtin } from "./is-gtin/is-gtin.js";
+export type {
+    GtinLengthType,
+    IsGtinArgumentsType,
+} from "./is-gtin/is-gtin.type.js";
 export { isHash } from "./is-hash/is-hash.js";
 export type {
     HashAlgorithmType,
@@ -41,6 +54,8 @@ export { isIban } from "./is-iban/is-iban.js";
 export { isImei } from "./is-imei/is-imei.js";
 export { isIp } from "./is-ip/is-ip.js";
 export type { IpVersionType, IsIpArgumentsType } from "./is-ip/is-ip.type.js";
+export { isIpInRange } from "./is-ip-in-range/is-ip-in-range.js";
+export type { IsIpInRangeArgumentsType } from "./is-ip-in-range/is-ip-in-range.type.js";
 export { isIpRange } from "./is-ip-range/is-ip-range.js";
 export { isIsbn } from "./is-isbn/is-isbn.js";
 export { isIsin } from "./is-isin/is-isin.js";
@@ -79,6 +94,7 @@ export type { IsPhoneNumberArgumentsType } from "./is-phone-number/is-phone-numb
 export { isPort } from "./is-port/is-port.js";
 export { isPostalCode } from "./is-postal-code/is-postal-code.js";
 export type { IsPostalCodeArgumentsType } from "./is-postal-code/is-postal-code.type.js";
+export { isPublicIp } from "./is-public-ip/is-public-ip.js";
 export { isRgbColor } from "./is-rgb-color/is-rgb-color.js";
 export { isSemVer } from "./is-sem-ver/is-sem-ver.js";
 export type { IsSemVerArgumentsType } from "./is-sem-ver/is-sem-ver.type.js";
@@ -98,6 +114,7 @@ export type {
 } from "./is-uuid/is-uuid.type.js";
 export { isVat } from "./is-vat/is-vat.js";
 export type { IsVatArgumentsType } from "./is-vat/is-vat.type.js";
+export { isVin } from "./is-vin/is-vin.js";
 export { isXid } from "./is-xid/is-xid.js";
 export { listLicensePlateCountries } from "./list-license-plate-countries/list-license-plate-countries.js";
 export { listNationalIdCountries } from "./list-national-id-countries/list-national-id-countries.js";

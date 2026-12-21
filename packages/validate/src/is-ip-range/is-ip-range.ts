@@ -21,6 +21,7 @@ let cidrv6Schema: ZodMiniCIDRv6 | undefined;
  * isIpRange("192.168.0.0/33") // false
  * isIpRange("192.168.0.0") // false
  * @see {@link isIp} Checks either IP version without a prefix.
+ * @see {@link isIpInRange} Checks whether an address sits in a CIDR range.
  */
 export function isIpRange(text: string): boolean {
     cidrv4Schema ??= cidrv4();

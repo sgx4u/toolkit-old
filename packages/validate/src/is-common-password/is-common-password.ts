@@ -18,6 +18,7 @@ let passwords: Set<string> | undefined;
  * isCommonPassword("PASSWORD") // true
  * isCommonPassword("correct horse battery staple") // false
  * @see {@link isStrongPassword} Checks a password policy.
+ * @see {@link getPasswordStrength} Estimates how guessable a password is.
  */
 export function isCommonPassword(text: string): boolean {
     return readPasswords().has(toAsciiLowerCase(text));
