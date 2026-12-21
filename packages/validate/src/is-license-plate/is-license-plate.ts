@@ -7,8 +7,8 @@ import type { IsLicensePlateArgumentsType } from "./is-license-plate.type.js";
  *
  * `country` is required, so the call takes one arguments object. Letters
  * are compared without ASCII case. Spaces and hyphens are accepted only
- * where the country pattern allows them. An unknown country, empty text
- * and a shape that does not match give `false`. Nothing throws and no
+ * where the country pattern allows them. An unknown country, empty text,
+ * surrounding whitespace and a shape that does not match give `false`. Nothing throws and no
  * input is mutated.
  *
  * @example
@@ -23,5 +23,5 @@ export function isLicensePlate({
     const pattern = licensePlatePatternByCountry[toAsciiUpperCase(country)];
     if (pattern === undefined) return false;
 
-    return pattern.test(toAsciiUpperCase(text.trim()));
+    return pattern.test(toAsciiUpperCase(text));
 }

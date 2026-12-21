@@ -14,6 +14,12 @@ describe("isLicensePlate", () => {
         expect(isLicensePlate({ text: "AA·00·00", country: "PT" })).toBe(true);
         expect(isLicensePlate({ text: "AA!00!00", country: "PT" })).toBe(false);
         expect(isLicensePlate({ text: "123", country: "IN" })).toBe(false);
+        expect(isLicensePlate({ text: " MH 12 AB 1234", country: "IN" })).toBe(
+            false,
+        );
+        expect(isLicensePlate({ text: "MH 12 AB 1234\n", country: "IN" })).toBe(
+            false,
+        );
         expect(isLicensePlate({ text: "MH 12 AB 1234", country: "ZZ" })).toBe(
             false,
         );

@@ -14,6 +14,12 @@ describe("isTaxId", () => {
         expect(isTaxId({ text: "1", country: "ZZ" })).toBe(false);
     });
 
+    it("takes eleven digits as a German Steuernummer", () => {
+        const text = "36574261808";
+        expect(isTaxId({ text, country: "DE" })).toBe(true);
+        expect(isNationalId({ text, country: "DE" })).toBe(false);
+    });
+
     it("knows the state codes of an Indian GSTIN", () => {
         expect(isTaxId({ text: "38AAPPV8261K1ZO", country: "IN" })).toBe(true);
         expect(isTaxId({ text: "39AAPPV8261K1ZM", country: "IN" })).toBe(false);

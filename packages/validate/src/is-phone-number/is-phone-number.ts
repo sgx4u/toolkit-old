@@ -19,8 +19,9 @@ const patternCache = new Map<string, RegExp>();
  * international number written with `+` or that country's international
  * dialling prefix. A valid number of another region that shares the calling
  * code also gives `true`, matching libphonenumber's `isValidNumber`. Without
- * `country`, only the `+` form is accepted. An unknown country, empty text
- * and a number that matches no type pattern give `false`. Nothing throws and
+ * `country`, only the `+` form is accepted. An unknown country, empty text,
+ * text longer than 250 characters and a number that matches no type pattern
+ * give `false`. Nothing throws and
  * no input is mutated.
  *
  * @example
