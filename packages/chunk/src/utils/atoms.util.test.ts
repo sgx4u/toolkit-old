@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+    findFittingEnd,
     findFittingStart,
     keepTogetherRank,
     listAtoms,
@@ -494,5 +495,42 @@ describe("findFittingStart", () => {
     it("cuts inside the first word only", () => {
         expect(text.slice(0, find(2))).toBe("On");
         expect(text.slice(0, find(6))).toBe("One ");
+    });
+});
+
+describe("findFittingEnd", () => {
+    const text = "One two. Three four.\n\nFive six.";
+    const find = (limit: number): number =>
+        findFittingEnd({
+            text,
+            locale: "en",
+            fits: (start) => text.length - start <= limit,
+        });
+
+    it("returns 0 for a text that passes whole", () => {
+        expect(find(text.length)).toBe(0);
+    });
+
+    it("returns the length when not even the last character passes", () => {
+        expect(find(0)).toBe(text.length);
+    });
+
+    it("starts at the first paragraph, line, sentence or word that passes", () => {
+        expect(text.slice(find(10))).toBe("Five six.");
+        expect(text.slice(find(16))).toBe("four.\n\nFive six.");
+        expect(text.slice(find(5))).toBe("six.");
+    });
+
+    it("cuts inside the last word only", () => {
+        const plain = "One two three";
+        const findPlain = (limit: number): number =>
+            findFittingEnd({
+                text: plain,
+                locale: "en",
+                fits: (start) => plain.length - start <= limit,
+            });
+
+        expect(plain.slice(findPlain(2))).toBe("ee");
+        expect(plain.slice(findPlain(5))).toBe("three");
     });
 });

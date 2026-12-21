@@ -6,6 +6,9 @@ export type TextTruncationOmittedType = {
     tokens: number;
 };
 
+/** Which end of a text `truncateTextToTokens` keeps. */
+export type TruncateTextKeepType = "start" | "end" | "both";
+
 /** The arguments of `truncateTextToTokens`. */
 export type TruncateTextToTokensArgumentsType = {
     /** The text to shorten. */
@@ -36,11 +39,23 @@ export type TruncateTextToTokensArgumentsType = {
      * @defaultValue A note such as `[truncated: ~120 tokens omitted]`
      */
     marker?: (omitted: TextTruncationOmittedType) => string;
+    /**
+     * Which part of the text to keep: the start, the end, or a start and an
+     * end of about equal token size with the marker between them.
+     *
+     * @defaultValue "start"
+     */
+    keep?: TruncateTextKeepType;
 };
 
 /** The result of `truncateTextToTokens`. */
 export type TruncateTextToTokensResultType = {
-    /** The kept start of the text, then the marker when part of the text was left out. */
+    /**
+     * The kept part of the text, with the marker when part of the text was
+     * left out. With `keep: "start"` the marker follows the kept start; with
+     * `"end"` it comes first; with `"both"` it sits between the kept start
+     * and the kept end.
+     */
     text: string;
     /** `false` when `text` is the input unchanged. */
     truncated: boolean;

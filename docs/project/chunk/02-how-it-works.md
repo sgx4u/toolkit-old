@@ -26,6 +26,8 @@
 - [Splitting JSON](#json)
 - [Splitting a table](#table)
 - [Splitting a transcript](#transcript)
+- [Splitting a chat history](#chunk-messages)
+- [Joining chunks](#merge)
 - [Cutting a document down](#truncation)
 - [Cutting a text down](#text-truncation)
 - [Fitting a chat history](#messages)
@@ -58,7 +60,7 @@ chunkText({ text: "One two.", maxTokens: 0 });
 // RangeError: chunkText: maxTokens must be a positive integer, received 0
 ```
 
-The same error tells you when `maxTokens` is too small to hold a single character, the marker of a truncated text or document, the header or one row of a table, the system messages or the last message of a chat history, or the smallest form of a JSON value. A `locale` the engine does not accept throws the engine's own `RangeError` when a text has to be cut into sentences, words or characters; a text that fits whole is not cut.
+The same error tells you when `maxTokens` is too small to hold a single character, the marker of a truncated text or document, the header or one row of a table, the system messages or the last message of a chat history, a message of `chunkMessages` with the messages kept with it, or the smallest form of a JSON value. A `locale` the engine does not accept throws the engine's own `RangeError` when a text has to be cut into sentences, words or characters; a text that fits whole is not cut.
 
 <br />
 
@@ -66,7 +68,7 @@ The same error tells you when `maxTokens` is too small to hold a single characte
 
 - `estimateTokenCount` and `countTokens` take the bare text.
 - `chunkText`, `chunkMarkdown`, `chunkCode` and `chunkHtml` take the bare text, or one flat object when you set an option: `chunkText(text)` and `chunkText({ text, maxTokens: 400 })`.
-- `chunkJson`, `chunkTable`, `chunkTranscript`, `selectWithinTokenBudget`, `truncateJsonToTokens`, `truncateMarkdownToTokens`, `truncateMessagesToTokens` and `truncateTextToTokens` take one flat object. `chunkJson` always takes `{ value }`, because a JSON object could not be told apart from the arguments.
+- `chunkJson`, `chunkMessages`, `chunkTable`, `chunkTranscript`, `mergeChunks`, `selectWithinTokenBudget`, `truncateJsonToTokens`, `truncateMarkdownToTokens`, `truncateMessagesToTokens` and `truncateTextToTokens` take one flat object. `chunkJson` always takes `{ value }`, because a JSON object could not be told apart from the arguments.
 
 <br />
 
@@ -179,6 +181,18 @@ One character or one tag that does not fit with the open elements around it thro
 
 <br />
 
+<h2 id="chunk-messages">💬 Splitting a chat history</h2>
+
+`chunkMessages` cuts a long chat into consecutive chunks of at most `maxTokens`, between messages. A tool result stays with the call it answers. `overlapMessages` repeats that many messages at the start of the next chunk, fewer when they would not fit. A message, or a call with its results, that does not fit alone throws `RangeError`. Each chunk has the messages, their start and end index, and `tokenCount`.
+
+<br />
+
+<h2 id="merge">🧩 Joining chunks</h2>
+
+After retrieval, `mergeChunks` joins chunks of one document that overlap or touch, so a prompt repeats nothing. Chunks may come in any order. Pass the document as `text` to also join chunks with only whitespace between them, and to keep that whitespace. Each result lists the positions of the input chunks that went into it. Pass chunks from `chunkText` or `chunkCode`, or from `chunkMarkdown` when the chunk text is the document slice.
+
+<br />
+
 <h2 id="truncation">🪚 Cutting a document down</h2>
 
 `truncateMarkdownToTokens` keeps the start of a document within `maxTokens`. A document that fits comes back unchanged. A document that fits once the whitespace at its end is removed comes back without it, and without a marker, because no block was left out. Otherwise it keeps as many whole blocks as fit, then the sentences that fit of the next block when that block is text, and adds a marker that says what was left out. A code fence or a table that does not fit is left out whole.
@@ -201,7 +215,7 @@ The default marker is a comment such as `<!-- truncated: 3 blocks, ~120 tokens o
 
 <h2 id="text-truncation">✂️ Cutting a text down</h2>
 
-`truncateTextToTokens` keeps the start of a plain text within `maxTokens`. Use it for a log, a transcript or a message, where a line that starts with `#` or `|` must not be read as Markdown. Use `truncateMarkdownToTokens` for a Markdown document, where a code fence or a table should stay whole.
+`truncateTextToTokens` keeps a plain text within `maxTokens`. By default it keeps the start. Pass `keep: "end"` to keep the end with the marker first, or `keep: "both"` to keep a start and an end with the marker between them. Use it for a log, a transcript or a message, where a line that starts with `#` or `|` must not be read as Markdown. Use `truncateMarkdownToTokens` for a Markdown document, where a code fence or a table should stay whole.
 
 A text that fits comes back unchanged. A text that fits once the whitespace at its end is removed comes back without it, and without a marker, because nothing was left out. Otherwise it keeps the start of the text that fits together with the marker, cut at the largest natural boundary: whole paragraphs, then whole lines of the paragraph that does not fit, then whole sentences, then whole words. A word is cut between characters only when it is the first word of the text and does not fit whole.
 
@@ -217,7 +231,7 @@ truncateTextToTokens({
 // { text: "# Not a heading\n\nOne two three.\n\n[cut]", truncated: true, tokenCount: 8 }
 ```
 
-The result is the kept part, a blank line, then the marker. When nothing fits, it is the marker alone. The default marker is plain text, such as `[truncated: ~120 tokens omitted]`. Pass `marker` to write your own from the number of tokens left out, or return `""` to add nothing. The marker's tokens count towards `maxTokens`, and a `maxTokens` below the marker's own size throws `RangeError`.
+With the default `keep: "start"`, the result is the kept part, a blank line, then the marker. With `keep: "end"` the marker comes first. With `keep: "both"` the marker sits between the kept start and the kept end. When nothing fits, it is the marker alone. The default marker is plain text, such as `[truncated: ~120 tokens omitted]`. Pass `marker` to write your own from the number of tokens left out, or return `""` to add nothing. The marker's tokens count towards `maxTokens`, and a `maxTokens` below the marker's own size throws `RangeError`.
 
 <br />
 

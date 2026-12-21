@@ -290,4 +290,166 @@ describe("truncateTextToTokens", () => {
             expect(countTokens(result.text)).toBeLessThanOrEqual(maxTokens);
         }
     });
+
+    it("keeps the end and puts the marker first", () => {
+        expect(
+            truncateTextToTokens({
+                text: "One two.\n\nThree four. Five six.",
+                maxTokens: 3,
+                countTokens: countWords,
+                marker: cut,
+                keep: "end",
+            }),
+        ).toEqual({
+            text: "[cut]\n\nFive six.",
+            truncated: true,
+            tokenCount: 3,
+        });
+    });
+
+    it("keeps whole words of a kept end and does not cut inside a word that precedes a kept word", () => {
+        expect(
+            truncateTextToTokens({
+                text: "Alpha beta gamma",
+                maxTokens: 15,
+                countTokens: countCharacters,
+                marker: cut,
+                keep: "end",
+            }).text,
+        ).toBe("[cut]\n\ngamma");
+    });
+
+    it("cuts inside the last word when it does not fit whole", () => {
+        expect(
+            truncateTextToTokens({
+                text: "abcdefghijklmnop",
+                maxTokens: 10,
+                countTokens: countCharacters,
+                marker: cut,
+                keep: "end",
+            }),
+        ).toEqual({ text: "[cut]\n\nnop", truncated: true, tokenCount: 10 });
+    });
+
+    it("keeps a start and an end with the marker between them", () => {
+        const result = truncateTextToTokens({
+            text: "One two three four five six seven eight nine ten.",
+            maxTokens: 8,
+            countTokens: countWords,
+            marker: cut,
+            keep: "both",
+        });
+
+        expect(result.truncated).toBe(true);
+        expect(result.tokenCount).toBeLessThanOrEqual(8);
+        expect(result.text).toContain("[cut]");
+        expect(result.text.startsWith("One")).toBe(true);
+        expect(result.text.endsWith("ten.")).toBe(true);
+        const [start, , end] = result.text.split("\n\n");
+        expect(start).toBeDefined();
+        expect(end).toBeDefined();
+        expect(
+            "One two three four five six seven eight nine ten.".includes(
+                start!,
+            ),
+        ).toBe(true);
+        expect(
+            "One two three four five six seven eight nine ten.".endsWith(end!),
+        ).toBe(true);
+        expect(start!.length + end!.length).toBeLessThan(
+            "One two three four five six seven eight nine ten.".length,
+        );
+    });
+
+    it("returns the marker alone with keep both when no character fits beside it", () => {
+        expect(
+            truncateTextToTokens({
+                text: "abcdefghijklmnop",
+                maxTokens: 5,
+                countTokens: countCharacters,
+                marker: cut,
+                keep: "both",
+            }),
+        ).toEqual({ text: "[cut]", truncated: true, tokenCount: 5 });
+    });
+
+    it("leaves text out, not only whitespace, between the two parts", () => {
+        const text = `one${"\n".repeat(30)}two${" ".repeat(30)}`;
+        const result = truncateTextToTokens({
+            text,
+            maxTokens: 12,
+            countTokens: (value) => value.length,
+            marker: () => "[m]",
+            keep: "both",
+        });
+        expect(result.text).toBe("one\n\n[m]");
+        expect(
+            truncateTextToTokens({
+                text,
+                maxTokens: 40,
+                countTokens: (value) => value.length,
+                keep: "both",
+            }).text,
+        ).toBe(text.trim());
+    });
+
+    it("never overlaps the kept start and end", () => {
+        const text = "Alpha beta gamma delta epsilon zeta eta theta.";
+        const result = truncateTextToTokens({
+            text,
+            maxTokens: 7,
+            countTokens: countWords,
+            marker: cut,
+            keep: "both",
+        });
+        const parts = result.text.split("\n\n");
+        if (parts.length === 3) {
+            const start = parts[0]!;
+            const end = parts[2]!;
+            expect(text.startsWith(start)).toBe(true);
+            expect(text.endsWith(end)).toBe(true);
+            expect(text.indexOf(start) + start.length).toBeLessThanOrEqual(
+                text.lastIndexOf(end),
+            );
+        }
+        expect(result.tokenCount).toBeLessThanOrEqual(7);
+    });
+
+    it("drops only the whitespace at the start when the rest fits with keep end", () => {
+        expect(
+            truncateTextToTokens({
+                text: "\n\nHello world",
+                maxTokens: 11,
+                countTokens: countCharacters,
+                keep: "end",
+            }),
+        ).toEqual({ text: "Hello world", truncated: true, tokenCount: 11 });
+    });
+
+    it("returns a text that fits unchanged for every keep mode", () => {
+        const text = "One two.";
+        for (const keep of ["start", "end", "both"] as const) {
+            expect(
+                truncateTextToTokens({
+                    text,
+                    maxTokens: 4,
+                    countTokens: countWords,
+                    keep,
+                }),
+            ).toEqual({ text, truncated: false, tokenCount: 2 });
+        }
+    });
+
+    it("stays within the limit for every keep mode and many sizes", () => {
+        const text =
+            "First paragraph, with two sentences. Here is the second.\n\nSecond paragraph\non two lines.\n\nThird.";
+        for (const keep of ["start", "end", "both"] as const) {
+            for (let maxTokens = 8; maxTokens <= 40; maxTokens += 1) {
+                const result = truncateTextToTokens({ text, maxTokens, keep });
+
+                expect(result.tokenCount).toBe(estimateTokenCount(result.text));
+                expect(result.tokenCount).toBeLessThanOrEqual(maxTokens);
+            }
+        }
+    });
 });

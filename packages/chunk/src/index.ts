@@ -9,6 +9,11 @@ export type {
     ChunkJsonArgumentsType,
     JsonValueType,
 } from "./chunk-json/chunk-json.type.js";
+export { chunkMessages } from "./chunk-messages/chunk-messages.js";
+export type {
+    ChunkMessagesArgumentsType,
+    MessageChunkType,
+} from "./chunk-messages/chunk-messages.type.js";
 export { chunkMarkdown } from "./chunk-markdown/chunk-markdown.js";
 export type {
     ChunkMarkdownArgumentsType,
@@ -29,6 +34,12 @@ export type {
 } from "./chunk-transcript/chunk-transcript.type.js";
 export { countTokens } from "./count-tokens/count-tokens.js";
 export { estimateTokenCount } from "./estimate-token-count/estimate-token-count.js";
+export { mergeChunks } from "./merge-chunks/merge-chunks.js";
+export type {
+    MergeableChunkType,
+    MergeChunksArgumentsType,
+    MergedChunkType,
+} from "./merge-chunks/merge-chunks.type.js";
 export { selectWithinTokenBudget } from "./select-within-token-budget/select-within-token-budget.js";
 export type { SelectWithinTokenBudgetArgumentsType } from "./select-within-token-budget/select-within-token-budget.type.js";
 export { truncateJsonToTokens } from "./truncate-json-to-tokens/truncate-json-to-tokens.js";
@@ -47,6 +58,7 @@ export type { TruncateMessagesToTokensArgumentsType } from "./truncate-messages-
 export { truncateTextToTokens } from "./truncate-text-to-tokens/truncate-text-to-tokens.js";
 export type {
     TextTruncationOmittedType,
+    TruncateTextKeepType,
     TruncateTextToTokensArgumentsType,
     TruncateTextToTokensResultType,
 } from "./truncate-text-to-tokens/truncate-text-to-tokens.type.js";

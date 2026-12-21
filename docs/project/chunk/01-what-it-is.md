@@ -1,7 +1,7 @@
 <div align="center">
 <h1 align="center">✂️ What @sgx4u/chunk-toolkit Is ✂️</h1>
 
-<h3 align="center">Splits text, Markdown, code, HTML, JSON, tables and transcripts into chunks that fit a token limit, and cuts a text, a Markdown document, a chat history or a JSON value down to one.</h3>
+<h3 align="center">Splits text, Markdown, code, HTML, JSON, tables, transcripts and chats into chunks that fit a token limit, joins retrieved chunks, and cuts a text, a Markdown document, a chat history or a JSON value down to one.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/CHAPTER_1/2-2563eb?style=for-the-badge&labelColor=353535" alt="Chapter 1 of 2" />
@@ -13,7 +13,7 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-A language model reads a limited number of tokens at a time. `@sgx4u/chunk-toolkit` is a set of 14 functions for fitting text into that limit: split a long text, a Markdown document, source code, HTML, JSON, a table or a subtitle transcript into chunks you can embed and search, keep only the start of a text or a document when it must fit one prompt, fit a chat history, shorten JSON, pick ranked passages that fit a budget, estimate a token count when you have no tokenizer at hand, and count the exact tokens of OpenAI's `o200k_base` encoding. It never changes the text you give it, and it has no dependencies.
+A language model reads a limited number of tokens at a time. `@sgx4u/chunk-toolkit` is a set of 16 functions for fitting text into that limit: split a long text, a Markdown document, source code, HTML, JSON, a table, a subtitle transcript or a chat history into chunks you can embed and search, join retrieved chunks of one document so a prompt repeats nothing, keep the start, the end or both ends of a text, or only the start of a document, when it must fit one prompt, fit a chat history, shorten JSON, pick ranked passages that fit a budget, estimate a token count when you have no tokenizer at hand, and count the exact tokens of OpenAI's `o200k_base` encoding. It never changes the text you give it, and it has no dependencies.
 
 <br />
 
@@ -26,10 +26,12 @@ A language model reads a limited number of tokens at a time. `@sgx4u/chunk-toolk
 - Split JSON so each chunk is valid JSON and keeps the path from the root
 - Split a table so every chunk repeats the header, as Markdown or as CSV
 - Split SRT or WebVTT on cue boundaries, with times and speakers
+- Split a chat history into chunks that fit a token limit, without separating a tool result from its call
+- Join retrieved chunks of one document that overlap or touch, so a prompt repeats nothing
 - Know where each chunk came from: its offsets in the input, and the headings it sits under
 - Repeat the end of one chunk at the start of the next, so a search hit keeps its context
 - Cut a Markdown document down to a token limit and note what was left out
-- Cut a plain text, such as a log or a transcript, down to a token limit and note what was left out
+- Cut a plain text, such as a log or a transcript, down to a token limit and note what was left out, keeping the start, the end or both
 - Fit a chat history by keeping the system messages and the newest turns that fit
 - Shorten a JSON value to valid JSON text within a token limit
 - Pick ranked passages that fit a token budget

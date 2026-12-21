@@ -44,6 +44,7 @@ import type { TruncateMessagesToTokensArgumentsType } from "./truncate-messages-
  *     canStartRun: (message) => message.role !== "tool",
  * })
  * // the tool result stays with the assistant call, or both are dropped together
+ * @see {@link chunkMessages} Splits a chat history into chunks that fit a token limit.
  * @see {@link selectWithinTokenBudget} Picks ranked passages that fit a token budget.
  * @see {@link truncateTextToTokens} Shortens a plain text instead of a history.
  * @see {@link estimateTokenCount} The token counter used when `countTokens` is not passed.

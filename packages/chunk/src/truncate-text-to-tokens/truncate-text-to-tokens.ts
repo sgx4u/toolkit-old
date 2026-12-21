@@ -1,5 +1,5 @@
 import { estimateTokenCount } from "../estimate-token-count/estimate-token-count.js";
-import { findFittingStart } from "../utils/atoms.util.js";
+import { findFittingEnd, findFittingStart } from "../utils/atoms.util.js";
 import { assertMaxTokens } from "../utils/chunk-options.util.js";
 import type {
     TextTruncationOmittedType,
@@ -8,20 +8,26 @@ import type {
 } from "./truncate-text-to-tokens.type.js";
 
 /**
- * Shortens a text to a token limit by keeping its start and adding a note.
+ * Shortens a text to a token limit by keeping its start, its end, or both,
+ * and adding a note.
  *
- * A text that fits is returned unchanged. One that fits once the whitespace
- * at its end is removed is returned without that whitespace and without a
- * marker, because no text is left out. Otherwise the result keeps the start
- * of the text that fits together with the marker, cut at the largest natural
- * boundary: whole paragraphs first, then whole lines of the paragraph that
- * does not fit, then its whole sentences and whole words. A word is cut
- * between characters only when it is the first word of the text and does not
- * fit whole.
- * The result is the kept part without the whitespace at its end, a blank line
- * written as two line feeds, and the marker, or the marker alone when nothing
- * is kept, or the kept part alone when the marker is `""`. The input is not
- * mutated.
+ * A text that fits is returned unchanged. With `keep: "start"`, one that fits
+ * once the whitespace at its end is removed is returned without that
+ * whitespace and without a marker, because no text is left out. Otherwise the
+ * result keeps the chosen part of the text that fits together with the
+ * marker, cut at the largest natural boundary: whole paragraphs first, then
+ * whole lines of the paragraph that does not fit, then its whole sentences
+ * and whole words. A word is cut between characters only when it is the first
+ * word of a kept start, or the last word of a kept end, and does not fit
+ * whole.
+ *
+ * With `keep: "start"` the result is the kept part without the whitespace at
+ * its end, a blank line written as two line feeds, and the marker. With
+ * `keep: "end"` the marker comes first, then a blank line, then the kept end
+ * without the whitespace at its start. With `keep: "both"` a start and an end
+ * of about equal token size are kept, with the marker between them, and the
+ * two parts never overlap. The marker alone is returned when nothing is kept,
+ * and the kept part alone when the marker is `""`. The input is not mutated.
  *
  * @throws {@link RangeError} When `maxTokens` is not a positive integer.
  * @throws {@link RangeError} When `maxTokens` is below the token count of the marker alone.
@@ -34,6 +40,10 @@ import type {
  * truncateTextToTokens({ text, maxTokens: 5, countTokens, marker: () => "[cut]" }).text // "One two.\n\nThree four.\n\n[cut]"
  * truncateTextToTokens({ text, maxTokens: 4, countTokens, marker: () => "[cut]" }).text // "One two.\n\nThree\n\n[cut]"
  * truncateTextToTokens({ text, maxTokens: 6, countTokens }).truncated // false
+ * @example
+ * const countTokens = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
+ * truncateTextToTokens({ text: "One two. Three four. Five six.", maxTokens: 3, countTokens, marker: () => "[cut]", keep: "end" }).text
+ * // "[cut]\n\nFive six."
  * @see {@link truncateMarkdownToTokens} Shortens a Markdown document and keeps its blocks whole.
  * @see {@link truncateMessagesToTokens} Fits a chat history to a token limit.
  * @see {@link truncateJsonToTokens} Shortens a JSON value to valid JSON text.
@@ -46,6 +56,7 @@ export function truncateTextToTokens({
     countTokens = estimateTokenCount,
     locale = "en",
     marker = writeDefaultMarker,
+    keep = "start",
 }: TruncateTextToTokensArgumentsType): TruncateTextToTokensResultType {
     assertMaxTokens("truncateTextToTokens", maxTokens);
     const totalTokens = countTokens(text);
@@ -53,6 +64,32 @@ export function truncateTextToTokens({
         return { text, truncated: false, tokenCount: totalTokens };
     }
 
+    const call = { text, maxTokens, countTokens, locale, marker, totalTokens };
+    if (keep === "end") return truncateEnd(call);
+    if (keep === "both") return truncateBoth(call);
+
+    return truncateStart(call);
+}
+
+/** The shared values of one truncation call. */
+type TruncateCallType = {
+    text: string;
+    maxTokens: number;
+    countTokens: (text: string) => number;
+    locale: string;
+    marker: (omitted: TextTruncationOmittedType) => string;
+    totalTokens: number;
+};
+
+/** Keeps the start of the text, as the function always did. */
+function truncateStart({
+    text,
+    maxTokens,
+    countTokens,
+    locale,
+    marker,
+    totalTokens,
+}: TruncateCallType): TruncateTextToTokensResultType {
     const trimmed = text.trimEnd();
     const trimmedTokens = countTokens(trimmed);
     if (trimmedTokens <= maxTokens) {
@@ -66,11 +103,7 @@ export function truncateTextToTokens({
         return kept !== "" && note !== "" ? `${kept}\n\n${note}` : kept + note;
     };
 
-    if (countTokens(build(0)) > maxTokens) {
-        throw new RangeError(
-            `truncateTextToTokens: maxTokens must be at least the token count of the marker, received ${maxTokens}`,
-        );
-    }
+    assertMarkerFits(build(0), maxTokens, countTokens);
 
     const result = build(
         findFittingStart({
@@ -85,6 +118,123 @@ export function truncateTextToTokens({
     );
 
     return { text: result, truncated: true, tokenCount: countTokens(result) };
+}
+
+/** Keeps the end of the text, with the marker first. */
+function truncateEnd({
+    text,
+    maxTokens,
+    countTokens,
+    locale,
+    marker,
+    totalTokens,
+}: TruncateCallType): TruncateTextToTokensResultType {
+    const trimmed = text.trimStart();
+    const trimmedTokens = countTokens(trimmed);
+    if (trimmedTokens <= maxTokens) {
+        return { text: trimmed, truncated: true, tokenCount: trimmedTokens };
+    }
+
+    const build = (keptStart: number): string => {
+        const kept = text.slice(keptStart).trimStart();
+        const note = marker({ tokens: totalTokens - countTokens(kept) });
+
+        return kept !== "" && note !== "" ? `${note}\n\n${kept}` : note + kept;
+    };
+
+    assertMarkerFits(build(text.length), maxTokens, countTokens);
+
+    const result = build(
+        findFittingEnd({
+            text,
+            locale,
+            fits: (start) =>
+                text.slice(0, start).trim() !== "" &&
+                countTokens(build(start)) <= maxTokens,
+        }),
+    );
+
+    return { text: result, truncated: true, tokenCount: countTokens(result) };
+}
+
+/** Keeps a start and an end of about equal token size, with the marker between them. */
+function truncateBoth({
+    text,
+    maxTokens,
+    countTokens,
+    locale,
+    marker,
+    totalTokens,
+}: TruncateCallType): TruncateTextToTokensResultType {
+    const trimmed = text.trim();
+    const trimmedTokens = countTokens(trimmed);
+    if (trimmedTokens <= maxTokens) {
+        return { text: trimmed, truncated: true, tokenCount: trimmedTokens };
+    }
+
+    const build = (keptEnd: number, keptStart: number): string => {
+        const start = text.slice(0, keptEnd).trimEnd();
+        const end = text.slice(keptStart).trimStart();
+        const keptTokens = countTokens(start) + countTokens(end);
+
+        return joinBoth(
+            start,
+            marker({ tokens: totalTokens - keptTokens }),
+            end,
+        );
+    };
+    /** Whether the two parts leave text out between them and fit. */
+    const fits = (keptEnd: number, keptStart: number): boolean =>
+        keptEnd <= keptStart &&
+        text.slice(keptEnd, keptStart).trim() !== "" &&
+        countTokens(build(keptEnd, keptStart)) <= maxTokens;
+
+    const markerAlone = build(0, text.length);
+    assertMarkerFits(markerAlone, maxTokens, countTokens);
+
+    // The start gets half of the room, the end what is then left, and the
+    // start what the end could not use.
+    const half = (maxTokens - countTokens(markerAlone)) / 2;
+    const firstEnd = findFittingStart({
+        text,
+        locale,
+        fits: (end) =>
+            countTokens(text.slice(0, end).trimEnd()) <= half &&
+            fits(end, text.length),
+    });
+    const keptStart = findFittingEnd({
+        text,
+        locale,
+        fits: (start) => fits(firstEnd, start),
+    });
+    const widerEnd = findFittingStart({
+        text,
+        locale,
+        fits: (end) => fits(end, keptStart),
+    });
+    const result = build(Math.max(firstEnd, widerEnd), keptStart);
+
+    return { text: result, truncated: true, tokenCount: countTokens(result) };
+}
+
+/** Joins a kept start, the marker and a kept end. */
+function joinBoth(start: string, note: string, end: string): string {
+    const parts = [start, note, end].filter((part) => part !== "");
+
+    return parts.join("\n\n");
+}
+
+/** Throws when the marker alone is above the limit. */
+function assertMarkerFits(
+    markerAlone: string,
+    maxTokens: number,
+    countTokens: (text: string) => number,
+): void {
+    if (countTokens(markerAlone) > maxTokens) {
+        throw new RangeError(
+            `truncateTextToTokens: maxTokens must be at least the token count of the marker, received ${maxTokens}`,
+        );
+    }
 }
 
 /** Writes the default note: the omitted token count in square brackets. */

@@ -8,7 +8,7 @@ updated: 2026-12-21
 <div align="center">
 <h1 align="center">⚙️ Chunk ⚙️</h1>
 
-<h3 align="center">Splits text, Markdown, code, HTML, JSON, tables and transcripts into chunks that fit a token limit, and cuts a text, a Markdown document, a chat history or a JSON value down to one.</h3>
+<h3 align="center">Splits text, Markdown, code, HTML, JSON, tables, transcripts and chats into chunks that fit a token limit, joins retrieved chunks, and cuts a text, a Markdown document, a chat history or a JSON value down to one.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
@@ -18,7 +18,7 @@ updated: 2026-12-21
 <br />
 
 > [!NOTE]
-> **14 functions, published on npm.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/chunk`](../../../project/chunk/README.md).
+> **16 functions, published on npm.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/chunk`](../../../project/chunk/README.md).
 
 <br />
 
@@ -36,7 +36,7 @@ updated: 2026-12-21
 
 <h2 id="goal">🎯 Goal</h2>
 
-Callers fit text into the token limit of a language model: they split plain text, Markdown, source code, HTML, JSON, a table or a subtitle transcript into chunks, keep the start of a text or a Markdown document, fit a chat history, shorten JSON, or pick ranked passages, and trust that no result is above the limit they passed.
+Callers fit text into the token limit of a language model: they split plain text, Markdown, source code, HTML, JSON, a table, a subtitle transcript or a chat history into chunks, join retrieved chunks of one document, keep the start, the end or both ends of a text, keep the start of a Markdown document, fit a chat history, shorten JSON, or pick ranked passages, and trust that no result is above the limit they passed.
 
 1. `chunkText`, `chunkMarkdown`, `chunkCode`, `chunkHtml` and `chunkJson` return chunks in order, each with at most `maxTokens` tokens by the caller's `countTokens`. Every part of the input that is not whitespace is in at least one chunk.
 2. A chunk ends at the largest natural boundary that fits: a blank line, a line break, the end of a sentence, a word, then a single character.
@@ -44,7 +44,7 @@ Callers fit text into the token limit of a language model: they split plain text
 4. `chunkMarkdown` tells four kinds of top-level block apart: a heading, a fenced code block, a table, and text up to the next blank line ([D-002](#d-002)). It prefers to start a chunk at a heading, keeps a heading with the block after it by cutting text so its first piece fits beside the heading, never cuts a fence or a table that fits, so a heading can stand alone before one, and gives every chunk the titles of the headings it starts under.
 5. A fence or a table too big for one chunk becomes chunks of its own, each written as a complete fence, with its blank lines, or with the table's header rows. The headings right before it are a chunk of their own.
 6. `truncateMarkdownToTokens` keeps as many whole blocks from the start as fit with the marker, then the leading sentences that fit of a text block, short of the whole block ([D-003](#d-003)), and returns a result within `maxTokens`.
-7. `truncateTextToTokens` keeps the start of a text that fits with the marker, cut at the largest natural boundary: whole paragraphs, then whole lines of the paragraph that does not fit, then whole sentences, then whole words. It cuts a word between characters only when it is the first word of the text and does not fit whole. It does not read Markdown, and it returns a result within `maxTokens`.
+7. `truncateTextToTokens` keeps the start of a text that fits with the marker, cut at the largest natural boundary: whole paragraphs, then whole lines of the paragraph that does not fit, then whole sentences, then whole words. It cuts a word between characters only when it is the first word of the text and does not fit whole. With `keep: "end"` it keeps the end and puts the marker first; with `keep: "both"` it keeps a start and an end of about equal token size with the marker between them, never overlapping. It does not read Markdown, and it returns a result within `maxTokens`.
 8. `estimateTokenCount` counts a quarter token for each ASCII character and one for every other character, rounded up.
 9. `countTokens` counts the exact tokens of OpenAI's `o200k_base` encoding ([D-005](#d-005)). The vocabulary is decoded on the first call.
 10. `chunkCode` cuts source without a parser: first at a blank line before a line with no indentation, then at a line that returns to the smallest indentation, then as `chunkText` cuts text. A closing line such as `}` stays with its block.
@@ -55,8 +55,10 @@ Callers fit text into the token limit of a language model: they split plain text
 15. `truncateMessagesToTokens` keeps leading system messages and the newest unbroken run that fits. `canStartRun` can keep a tool result with the call it answers. System messages or the last group that do not fit throw `RangeError`.
 16. `selectWithinTokenBudget` walks ranked items best first, keeps those that fit, and skips one that does not so a later smaller item can still be kept.
 17. `truncateJsonToTokens` returns valid JSON text within `maxTokens`, cutting long strings and long arrays together and saying how much was left out. When the smallest form does not fit, the call throws `RangeError`.
-18. No function mutates an input. A size a function cannot use throws `RangeError` as `<functionName>: <argument> must be <requirement>, received <value>`.
-19. One entry point, `@sgx4u/chunk-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
+18. `mergeChunks` joins chunks of one document that overlap or touch. With the document text, chunks with only whitespace between them also join, and that whitespace is kept. Each result lists the input indexes that went into it.
+19. `chunkMessages` splits a chat history into consecutive chunks of at most `maxTokens`, cut between messages. A tool result stays with the call it answers. A message or a call with its results that does not fit alone throws `RangeError`.
+20. No function mutates an input. A size a function cannot use throws `RangeError` as `<functionName>: <argument> must be <requirement>, received <value>`.
+21. One entry point, `@sgx4u/chunk-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
 
 **Out of scope:** structure nested inside a list item or a quote ([D-002](#d-002)); partial fences and tables in a truncated document ([D-003](#d-003)); size presets and a configuration factory ([D-004](#d-004)).
 **Done when:** the package passes `pnpm check` and its docs match the code.
@@ -69,7 +71,7 @@ Callers fit text into the token limit of a language model: they split plain text
 packages/chunk/package.json      name @sgx4u/chunk-toolkit, one export ".", scripts
 packages/chunk/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
 packages/chunk/src/types/        ChunkType, ChunkOptionsType, CountTokensType
-packages/chunk/src/utils/atoms.util.ts            listAtoms splits a span into pieces that fit (findAtoms does the same without the error); packAtoms groups them into chunks; findFittingStart finds the longest start of a text that fits, for truncateTextToTokens
+packages/chunk/src/utils/atoms.util.ts            listAtoms splits a span into pieces that fit (findAtoms does the same without the error); packAtoms groups them into chunks; findFittingStart and findFittingEnd find the longest start or end of a text that fits, for truncateTextToTokens
 packages/chunk/src/utils/markdown-blocks.util.ts  parseMarkdownBlocks reads the top-level blocks
 packages/chunk/src/data/o200k-base.data.ts        the mergeable tokens of o200k_base, imported only by countTokens
 packages/chunk/src/utils/chunk-options.util.ts    the defaults and the two size checks

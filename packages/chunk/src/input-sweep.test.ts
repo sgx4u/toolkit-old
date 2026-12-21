@@ -63,6 +63,14 @@ const ordinaryArguments: Record<string, unknown> = {
         overlapTokens: 3,
     },
     chunkMarkdown: { markdown, maxTokens: 12, overlapTokens: 3 },
+    chunkMessages: {
+        messages: [
+            { role: "user", content: "One two three." },
+            { role: "assistant", content: "Four five six." },
+        ],
+        maxTokens: 12,
+        overlapMessages: 1,
+    },
     // chunkMarkdown also takes the bare document; the unit tests call it so.
     chunkText: {
         text: "One two three. Four five six.\n\nSeven eight nine ten.",
@@ -71,6 +79,13 @@ const ordinaryArguments: Record<string, unknown> = {
     },
     countTokens: "One two three.",
     estimateTokenCount: "One two three.",
+    mergeChunks: {
+        chunks: [
+            { text: "One two three.", start: 0, end: 14 },
+            { text: "Four five six.", start: 15, end: 29 },
+        ],
+        text: "One two three. Four five six.",
+    },
     selectWithinTokenBudget: {
         items: ["alpha", "beta", "gamma"],
         maxTokens: 12,
@@ -105,7 +120,7 @@ const awkwardNumbers = [0, -1, 1.5, 1, 1_000_000];
 const awkwardStrings = ["", " \n\n ", "a"];
 
 /** Fields the sweep also leaves out, because every function that takes them has a default. */
-const optionalFields = ["overlapTokens"];
+const optionalFields = ["overlapTokens", "overlapMessages"];
 
 /** The functions that also take their text alone, as the whole argument. */
 const bareTextFunctions = [

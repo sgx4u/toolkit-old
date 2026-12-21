@@ -169,6 +169,47 @@ export function findFittingStart({
 }
 
 /**
+ * Finds where the longest end of a text that passes `fits` starts, cutting at
+ * the largest natural boundary: whole paragraphs from the end first, then
+ * whole lines of the last paragraph that does not pass, then its whole
+ * sentences and words. A word is cut between characters only when it is the
+ * last word and does not pass whole, so a kept end never starts inside a
+ * word that could have been left out.
+ *
+ * @returns The index the kept end starts at, as `String#slice` counts it. `text.length` when not even the last character passes.
+ */
+export function findFittingEnd({
+    text,
+    locale,
+    fits,
+}: {
+    text: string;
+    locale: string;
+    /** Tells whether the end of the text from `start` on may be kept. */
+    fits: (start: number) => boolean;
+}): number {
+    let range: RangeType = { start: 0, end: text.length };
+    let keptStart = text.length;
+    for (const [level, splitter] of splitters.entries()) {
+        if (level === splitters.length - 1 && keptStart < text.length) break;
+        let firstTooLong: RangeType | undefined;
+        const pieces = splitter(text, range, locale);
+        for (let index = pieces.length - 1; index >= 0; index -= 1) {
+            const piece = pieces[index]!;
+            if (!fits(piece.start)) {
+                firstTooLong = piece;
+                break;
+            }
+            keptStart = piece.start;
+        }
+        if (firstTooLong === undefined) break;
+        range = firstTooLong;
+    }
+
+    return keptStart;
+}
+
+/**
  * Groups atoms into chunks, each as long as fits.
  *
  * A chunk that cannot take the next atom ends at the best boundary in its
