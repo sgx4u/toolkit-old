@@ -38,6 +38,8 @@ import type { ChunkTextArgumentsType } from "./chunk-text.type.js";
  * @see {@link chunkCode} Splits source code at blank lines and indentation.
  * @see {@link chunkHtml} Splits HTML between block elements.
  * @see {@link chunkJson} Splits a JSON value into valid JSON chunks.
+ * @see {@link chunkTable} Splits tabular data and repeats the header.
+ * @see {@link chunkTranscript} Splits SRT or WebVTT text on cue boundaries.
  * @see {@link estimateTokenCount} Estimates the tokens of a text, which is the default `countTokens`.
  * @see {@link countTokens} Counts the exact tokens of OpenAI's `o200k_base` encoding.
  */

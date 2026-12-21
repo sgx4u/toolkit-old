@@ -88,6 +88,7 @@ type WrapperType = {
  * @see {@link chunkCode} Splits source code at blank lines and indentation.
  * @see {@link chunkHtml} Splits HTML between block elements.
  * @see {@link truncateMarkdownToTokens} Keeps only the start of a Markdown document, cut to a token limit.
+ * @see {@link chunkTable} Splits tabular data and repeats the header on every chunk.
  */
 export function chunkMarkdown(
     input: string | ChunkMarkdownArgumentsType,

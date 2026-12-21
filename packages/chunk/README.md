@@ -1,7 +1,7 @@
 <div align="center">
 <h1 align="center">⚙️ @sgx4u/chunk-toolkit ⚙️</h1>
 
-<h3 align="center">Splits text, Markdown, code, HTML and JSON into chunks that fit a token limit, and cuts a text or a Markdown document down to one.</h3>
+<h3 align="center">Splits text, Markdown, code, HTML, JSON, tables and transcripts into chunks that fit a token limit, and cuts a text, a Markdown document, a chat history or a JSON value down to one.</h3>
 
 <p align="center">
     <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/chunk-toolkit` is 9 functions for fitting text into the token limit of a language model: split plain text, Markdown, source code, HTML or JSON into chunks for search and retrieval, cut a plain text or a Markdown document down to a limit, estimate a token count, and count the exact tokens of OpenAI's `o200k_base` encoding. You pass the tokenizer of your model, use the built-in estimate, or pass `countTokens`. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
+`@sgx4u/chunk-toolkit` is 14 functions for fitting text into the token limit of a language model: split plain text, Markdown, source code, HTML, JSON, a table or a subtitle transcript into chunks for search and retrieval, cut a plain text, a Markdown document, a chat history or a JSON value down to a limit, pick ranked passages that fit a budget, estimate a token count, and count the exact tokens of OpenAI's `o200k_base` encoding. You pass the tokenizer of your model, use the built-in estimate, or pass `countTokens`. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -45,10 +45,15 @@ import {
     chunkHtml,
     chunkJson,
     chunkMarkdown,
+    chunkTable,
     chunkText,
+    chunkTranscript,
     countTokens,
     estimateTokenCount,
+    selectWithinTokenBudget,
+    truncateJsonToTokens,
     truncateMarkdownToTokens,
+    truncateMessagesToTokens,
     truncateTextToTokens,
 } from "@sgx4u/chunk-toolkit";
 
@@ -102,20 +107,20 @@ truncateTextToTokens({
 
 - **Nothing is mutated.** No function changes an input.
 - **The types are the contract.** A function takes what its types say and returns the plain result. It does not check a typed argument at run time.
-- **A size it cannot use throws.** `maxTokens` must be a positive integer and `overlapTokens` a non-negative integer below it. Anything else throws `RangeError` with the message `<functionName>: <argument> must be <requirement>, received <value>`, for example `chunkText: maxTokens must be a positive integer, received 0`. So does a `maxTokens` too small to hold one character, the marker of `truncateMarkdownToTokens` or `truncateTextToTokens`, one tag of `chunkHtml` with the open elements around it, or one value of `chunkJson` with its path.
-- **Argument shape.** `estimateTokenCount` and `countTokens` take the bare text. `chunkText`, `chunkMarkdown`, `chunkCode` and `chunkHtml` take the bare text or one flat object with options. `chunkJson`, `truncateMarkdownToTokens` and `truncateTextToTokens` take one flat object, because `maxTokens` is required or the value could not be told apart from the arguments.
+- **A size it cannot use throws.** `maxTokens` must be a positive integer and `overlapTokens` a non-negative integer below it. Anything else throws `RangeError` with the message `<functionName>: <argument> must be <requirement>, received <value>`, for example `chunkText: maxTokens must be a positive integer, received 0`. So does a `maxTokens` too small to hold one character, the marker of `truncateMarkdownToTokens` or `truncateTextToTokens`, one tag of `chunkHtml` with the open elements around it, one value of `chunkJson` with its path, the header of `chunkTable` with one character of a row, the system messages or the last message of `truncateMessagesToTokens`, or the smallest form of `truncateJsonToTokens`.
+- **Argument shape.** `estimateTokenCount` and `countTokens` take the bare text. `chunkText`, `chunkMarkdown`, `chunkCode` and `chunkHtml` take the bare text or one flat object with options. `chunkJson`, `chunkTable`, `chunkTranscript`, `selectWithinTokenBudget`, `truncateJsonToTokens`, `truncateMarkdownToTokens`, `truncateMessagesToTokens` and `truncateTextToTokens` take one flat object, because `maxTokens` is required or the value could not be told apart from the arguments.
 - **Tokens.** The `countTokens` option is any function from a text to a number; pass your model's tokenizer for exact sizes. The default is `estimateTokenCount`: a quarter token for each ASCII character and one for every other character, rounded up, which is on the high side for English and for code. The exported `countTokens` function counts OpenAI's `o200k_base` encoding exactly. A longer text must never count fewer tokens than a text it starts or ends with.
 - **Defaults.** `maxTokens` is 800 and `overlapTokens` is 15% of `maxTokens`, rounded down, so 120 at 800. `locale` is `"en"`; it is the language `Intl.Segmenter` uses to find sentences, words and characters, and a tag the engine does not accept throws the engine's own `RangeError` when a text has to be cut into sentences, words or characters.
 - **Where a chunk ends.** At the largest natural boundary that fits: a blank line, a line break, the end of a sentence, a word, then a single character. `chunkMarkdown` also prefers to start a chunk at a heading, and keeps a heading with the start of the text after it. `chunkCode` prefers a blank line before an unindented line, then a line that returns to the smallest indentation. `chunkHtml` prefers a cut between block elements. `chunkJson` prefers a cut between object keys or array items.
-- **Overlap.** A chunk starts by repeating the end of the chunk before it: at most `overlapTokens` tokens, from the start of a sentence or a larger piece, and less when the chunk would not fit. Nothing is repeated into or out of the parts of a code fence or a table that `chunkMarkdown` had to split. In HTML, the repeated text and the chunk are always in the same element. `chunkJson` has no overlap. Pass `overlapTokens: 0` for chunks that share nothing.
-- **Offsets.** `start` and `end` are offsets into the input, as `String#slice` counts them, and `text` is `input.slice(start, end)`. The exceptions are a code fence or a table too big for one chunk, an HTML chunk written with reopened elements, and every `chunkJson` chunk: `text` is rewritten, so it can be longer than the slice. `chunkJson` offsets are into `JSON.stringify(value)`.
+- **Overlap.** A chunk starts by repeating the end of the chunk before it: at most `overlapTokens` tokens, from the start of a sentence or a larger piece, and less when the chunk would not fit. Nothing is repeated into or out of the parts of a code fence or a table that `chunkMarkdown` had to split. In HTML, the repeated text and the chunk are always in the same element. `chunkTable` and `chunkTranscript` repeat whole rows or whole cues. `chunkJson` has no overlap. Pass `overlapTokens: 0` for chunks that share nothing.
+- **Offsets.** `start` and `end` are offsets into the input, as `String#slice` counts them, and `text` is `input.slice(start, end)`. The exceptions are a code fence or a table too big for one chunk, an HTML chunk written with reopened elements, and every `chunkJson` chunk: `text` is rewritten, so it can be longer than the slice. `chunkJson` offsets are into `JSON.stringify(value)`. `chunkTable` uses `start` and `end` as data-row indexes. `chunkTranscript` uses them as start and end times in milliseconds.
 - **Markdown blocks.** `chunkMarkdown` and `truncateMarkdownToTokens` tell four kinds of top-level block apart: a heading, a fenced code block, a table, and text up to the next blank line. A fence or a table inside a list item or a quote is part of that item's text.
 
 <br />
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/chunk-toolkit/v1/packages/chunk/FUNCTIONS.md) lists all 9 in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/chunk-toolkit/v1/packages/chunk/FUNCTIONS.md) lists all 14 in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="chunks">Chunks</h3>
 
@@ -126,13 +131,18 @@ Split a text into pieces that each fit a token limit.
 - [`chunkCode`](https://github.com/sgx4u/toolkit/blob/release/chunk-toolkit/v1/packages/chunk/src/chunk-code/chunk-code.ts) — Splits source code into chunks of at most `maxTokens` tokens, in order.
 - [`chunkHtml`](https://github.com/sgx4u/toolkit/blob/release/chunk-toolkit/v1/packages/chunk/src/chunk-html/chunk-html.ts) — Splits HTML into chunks of at most `maxTokens` tokens, in order.
 - [`chunkJson`](https://github.com/sgx4u/toolkit/blob/release/chunk-toolkit/v1/packages/chunk/src/chunk-json/chunk-json.ts) — Splits a JSON value into chunks of at most `maxTokens` tokens, in order.
+- [`chunkTable`](https://github.com/sgx4u/toolkit/blob/release/chunk-toolkit/v1/packages/chunk/src/chunk-table/chunk-table.ts) — Splits tabular data into chunks of at most `maxTokens` tokens, each with the header.
+- [`chunkTranscript`](https://github.com/sgx4u/toolkit/blob/release/chunk-toolkit/v1/packages/chunk/src/chunk-transcript/chunk-transcript.ts) — Splits SRT or WebVTT subtitle text into chunks of at most `maxTokens` tokens, on cue boundaries.
 
 <h3 id="truncation">Truncation</h3>
 
-Keep the start of a text or a document within a token limit.
+Keep the start of a text or a document within a token limit, fit a chat history, shorten JSON, or pick ranked items that fit a budget.
 
 - [`truncateMarkdownToTokens`](https://github.com/sgx4u/toolkit/blob/release/chunk-toolkit/v1/packages/chunk/src/truncate-markdown-to-tokens/truncate-markdown-to-tokens.ts) — Shortens a Markdown document to a token limit by keeping its start and adding a note.
 - [`truncateTextToTokens`](https://github.com/sgx4u/toolkit/blob/release/chunk-toolkit/v1/packages/chunk/src/truncate-text-to-tokens/truncate-text-to-tokens.ts) — Shortens a text to a token limit by keeping its start and adding a note.
+- [`truncateMessagesToTokens`](https://github.com/sgx4u/toolkit/blob/release/chunk-toolkit/v1/packages/chunk/src/truncate-messages-to-tokens/truncate-messages-to-tokens.ts) — Fits a chat history to a token limit by keeping the leading system messages and the newest messages that fit.
+- [`truncateJsonToTokens`](https://github.com/sgx4u/toolkit/blob/release/chunk-toolkit/v1/packages/chunk/src/truncate-json-to-tokens/truncate-json-to-tokens.ts) — Shortens a JSON value to a token limit and returns valid JSON text.
+- [`selectWithinTokenBudget`](https://github.com/sgx4u/toolkit/blob/release/chunk-toolkit/v1/packages/chunk/src/select-within-token-budget/select-within-token-budget.ts) — Picks ranked items that fit in a token budget, best first.
 
 <h3 id="tokens">Tokens</h3>
 

@@ -47,6 +47,21 @@ const ordinaryArguments: Record<string, unknown> = {
         value: { a: 1, b: [true, "two"], c: null },
         maxTokens: 12,
     },
+    chunkTable: {
+        rows: [
+            ["name", "n"],
+            ["a", "1"],
+            ["b", "2"],
+        ],
+        maxTokens: 12,
+        overlapTokens: 3,
+    },
+    chunkTranscript: {
+        transcript:
+            "1\n00:00:00,000 --> 00:00:01,000\nHello there.\n\n2\n00:00:01,000 --> 00:00:02,000\nNext cue.",
+        maxTokens: 12,
+        overlapTokens: 3,
+    },
     chunkMarkdown: { markdown, maxTokens: 12, overlapTokens: 3 },
     // chunkMarkdown also takes the bare document; the unit tests call it so.
     chunkText: {
@@ -56,7 +71,24 @@ const ordinaryArguments: Record<string, unknown> = {
     },
     countTokens: "One two three.",
     estimateTokenCount: "One two three.",
+    selectWithinTokenBudget: {
+        items: ["alpha", "beta", "gamma"],
+        maxTokens: 12,
+        toText: (item: string) => item,
+    },
+    truncateJsonToTokens: {
+        value: { a: 1, b: [true, "two"], c: null },
+        maxTokens: 12,
+    },
     truncateMarkdownToTokens: { markdown, maxTokens: 30 },
+    truncateMessagesToTokens: {
+        messages: [
+            { role: "system", content: "Be brief." },
+            { role: "user", content: "One two three." },
+            { role: "assistant", content: "Four five six." },
+        ],
+        maxTokens: 12,
+    },
     truncateTextToTokens: {
         text: "One two three. Four five six.\n\nSeven eight nine ten.",
         maxTokens: 12,

@@ -17,6 +17,8 @@
  * @see {@link chunkText} Splits a text into chunks that fit a token limit.
  * @see {@link truncateMarkdownToTokens} Cuts a Markdown text down to a token limit.
  * @see {@link truncateTextToTokens} Cuts a plain text down to a token limit.
+ * @see {@link truncateMessagesToTokens} Fits a chat history to a token limit.
+ * @see {@link selectWithinTokenBudget} Picks ranked items that fit a token budget.
  */
 export function estimateTokenCount(text: string): number {
     let asciiCount = 0;

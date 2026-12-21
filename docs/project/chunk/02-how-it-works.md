@@ -24,8 +24,13 @@
 - [Splitting code](#code)
 - [Splitting HTML](#html)
 - [Splitting JSON](#json)
+- [Splitting a table](#table)
+- [Splitting a transcript](#transcript)
 - [Cutting a document down](#truncation)
 - [Cutting a text down](#text-truncation)
+- [Fitting a chat history](#messages)
+- [Shortening JSON](#json-truncation)
+- [Picking passages](#budget)
 - [What you can import](#import)
 
 <br />
@@ -53,7 +58,7 @@ chunkText({ text: "One two.", maxTokens: 0 });
 // RangeError: chunkText: maxTokens must be a positive integer, received 0
 ```
 
-The same error tells you when `maxTokens` is too small to hold a single character, or the marker of a truncated text or document. A `locale` the engine does not accept throws the engine's own `RangeError` when a text has to be cut into sentences, words or characters; a text that fits whole is not cut.
+The same error tells you when `maxTokens` is too small to hold a single character, the marker of a truncated text or document, the header or one row of a table, the system messages or the last message of a chat history, or the smallest form of a JSON value. A `locale` the engine does not accept throws the engine's own `RangeError` when a text has to be cut into sentences, words or characters; a text that fits whole is not cut.
 
 <br />
 
@@ -61,7 +66,7 @@ The same error tells you when `maxTokens` is too small to hold a single characte
 
 - `estimateTokenCount` and `countTokens` take the bare text.
 - `chunkText`, `chunkMarkdown`, `chunkCode` and `chunkHtml` take the bare text, or one flat object when you set an option: `chunkText(text)` and `chunkText({ text, maxTokens: 400 })`.
-- `chunkJson`, `truncateMarkdownToTokens` and `truncateTextToTokens` take one flat object. `chunkJson` always takes `{ value }`, because a JSON object could not be told apart from the arguments.
+- `chunkJson`, `chunkTable`, `chunkTranscript`, `selectWithinTokenBudget`, `truncateJsonToTokens`, `truncateMarkdownToTokens`, `truncateMessagesToTokens` and `truncateTextToTokens` take one flat object. `chunkJson` always takes `{ value }`, because a JSON object could not be told apart from the arguments.
 
 <br />
 
@@ -108,7 +113,7 @@ chunkText({
 
 <h2 id="overlap">🔁 Overlap</h2>
 
-With `overlapTokens` above 0, a chunk starts by repeating the end of the chunk before it, so a passage cut in two is still found whole in one of them. The repeated part is at most `overlapTokens` tokens and starts at the start of a sentence, a line or a paragraph. It is shorter when the chunk would not fit otherwise, and a long run of words without a sentence end repeats nothing. Nothing is repeated into or out of the parts of a code fence or a table that `chunkMarkdown` had to split. In HTML, the repeated text and the chunk are always in the same element. Pass `overlapTokens: 0` for chunks that share nothing.
+With `overlapTokens` above 0, a chunk starts by repeating the end of the chunk before it, so a passage cut in two is still found whole in one of them. The repeated part is at most `overlapTokens` tokens and starts at the start of a sentence, a line or a paragraph. It is shorter when the chunk would not fit otherwise, and a long run of words without a sentence end repeats nothing. Nothing is repeated into or out of the parts of a code fence or a table that `chunkMarkdown` had to split. In HTML, the repeated text and the chunk are always in the same element. `chunkTable` repeats whole rows, and `chunkTranscript` repeats whole cues. Pass `overlapTokens: 0` for chunks that share nothing.
 
 <br />
 
@@ -162,6 +167,18 @@ One character or one tag that does not fit with the open elements around it thro
 
 <br />
 
+<h2 id="table">📋 Splitting a table</h2>
+
+`chunkTable` takes rows, or delimited text whose quoted fields may hold the delimiter and line breaks. Every chunk repeats the header. Write the chunk as a Markdown table or as CSV with `format`. `start` and `end` are indexes of data rows. A row too long for one chunk is written as several rows with the same columns, each holding the part that fits. A header that leaves no room for one character of a row throws `RangeError`.
+
+<br />
+
+<h2 id="transcript">🎬 Splitting a transcript</h2>
+
+`chunkTranscript` reads SRT or WebVTT and cuts on cue boundaries. Each chunk has `start` and `end` in milliseconds, the cue text with tags removed, and speakers from WebVTT `<v>` tags. Overlap repeats whole cues. A cue that does not fit alone is split as `chunkText` splits text, and a chunk that holds a part of a cue has that cue's times.
+
+<br />
+
 <h2 id="truncation">🪚 Cutting a document down</h2>
 
 `truncateMarkdownToTokens` keeps the start of a document within `maxTokens`. A document that fits comes back unchanged. A document that fits once the whitespace at its end is removed comes back without it, and without a marker, because no block was left out. Otherwise it keeps as many whole blocks as fit, then the sentences that fit of the next block when that block is text, and adds a marker that says what was left out. A code fence or a table that does not fit is left out whole.
@@ -201,6 +218,24 @@ truncateTextToTokens({
 ```
 
 The result is the kept part, a blank line, then the marker. When nothing fits, it is the marker alone. The default marker is plain text, such as `[truncated: ~120 tokens omitted]`. Pass `marker` to write your own from the number of tokens left out, or return `""` to add nothing. The marker's tokens count towards `maxTokens`, and a `maxTokens` below the marker's own size throws `RangeError`.
+
+<br />
+
+<h2 id="messages">💬 Fitting a chat history</h2>
+
+`truncateMessagesToTokens` keeps the leading system messages and the newest messages that fit, as one run up to the last message. Pass `canStartRun` so a tool result stays with the call it answers. If the system messages or the last group do not fit, the call throws `RangeError`.
+
+<br />
+
+<h2 id="json-truncation">🧾 Shortening JSON</h2>
+
+`truncateJsonToTokens` returns valid JSON text within `maxTokens`. Long strings and long arrays are cut together, so a list of records keeps its first records with readable fields instead of many empty ones, and the output says how much was left out. Every object key stays. When even the smallest form does not fit, the call throws `RangeError`.
+
+<br />
+
+<h2 id="budget">🧺 Picking passages</h2>
+
+`selectWithinTokenBudget` walks ranked items best first and keeps those that fit. An item that does not fit is skipped, and a later smaller item can still be kept. Pass `separator` when the chosen texts will be joined with that text.
 
 <br />
 

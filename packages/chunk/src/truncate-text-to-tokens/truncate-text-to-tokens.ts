@@ -35,6 +35,8 @@ import type {
  * truncateTextToTokens({ text, maxTokens: 4, countTokens, marker: () => "[cut]" }).text // "One two.\n\nThree\n\n[cut]"
  * truncateTextToTokens({ text, maxTokens: 6, countTokens }).truncated // false
  * @see {@link truncateMarkdownToTokens} Shortens a Markdown document and keeps its blocks whole.
+ * @see {@link truncateMessagesToTokens} Fits a chat history to a token limit.
+ * @see {@link truncateJsonToTokens} Shortens a JSON value to valid JSON text.
  * @see {@link chunkText} Splits a text into chunks instead of cutting it.
  * @see {@link estimateTokenCount} The token counter used when `countTokens` is not passed.
  */

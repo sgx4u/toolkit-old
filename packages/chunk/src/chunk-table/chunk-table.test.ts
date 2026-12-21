@@ -1,0 +1,201 @@
+import { describe, expect, it } from "vitest";
+import { chunkTable } from "./chunk-table.js";
+
+const countWords = (text: string): number =>
+    text.trim().split(/\s+/).filter(Boolean).length;
+const countChars = (text: string): number => text.length;
+
+const rows = [
+    ["name", "n"],
+    ["a", "1"],
+    ["b", "2"],
+    ["c", "3"],
+];
+
+describe("chunkTable", () => {
+    it("returns a table that fits as one chunk", () => {
+        const chunks = chunkTable({
+            rows,
+            maxTokens: 40,
+            overlapTokens: 0,
+            countTokens: countWords,
+        });
+
+        expect(chunks).toHaveLength(1);
+        expect(chunks[0]!.start).toBe(0);
+        expect(chunks[0]!.end).toBe(3);
+        expect(chunks[0]!.text).toContain("| name | n |");
+    });
+
+    it("repeats the header on every chunk", () => {
+        const chunks = chunkTable({
+            rows,
+            maxTokens: 45,
+            overlapTokens: 0,
+            countTokens: countChars,
+        });
+
+        expect(chunks.length).toBeGreaterThan(1);
+        for (const chunk of chunks) {
+            expect(chunk.text.startsWith("| name | n |")).toBe(true);
+            expect(chunk.tokenCount).toBeLessThanOrEqual(45);
+        }
+        expect(chunks[0]!.start).toBe(0);
+        expect(chunks.at(-1)!.end).toBe(3);
+    });
+
+    it("takes a header separately and writes CSV", () => {
+        const chunks = chunkTable({
+            header: ["name", "n"],
+            rows: [
+                ["a", "1"],
+                ["b", "2"],
+            ],
+            format: "csv",
+            maxTokens: 40,
+            overlapTokens: 0,
+            countTokens: countChars,
+        });
+
+        expect(chunks[0]!.text).toBe("name,n\na,1\nb,2");
+    });
+
+    it("parses quoted CSV fields that hold a comma, a quote and a line break", () => {
+        const chunks = chunkTable({
+            text: 'name,note\n"a,b","say ""hi""\nthere"\nc,d\n',
+            format: "csv",
+            maxTokens: 80,
+            overlapTokens: 0,
+            countTokens: countChars,
+        });
+
+        expect(chunks).toHaveLength(1);
+        expect(chunks[0]!.text).toContain('"a,b"');
+        expect(chunks[0]!.text).toContain('"say ""hi""\nthere"');
+        expect(chunks[0]!.end).toBe(2);
+    });
+
+    it("repeats whole rows when overlapTokens allows it", () => {
+        const chunks = chunkTable({
+            rows,
+            maxTokens: 50,
+            overlapTokens: 20,
+            countTokens: countChars,
+        });
+
+        expect(chunks.length).toBeGreaterThan(1);
+        expect(chunks[1]!.start).toBeLessThan(chunks[0]!.end);
+    });
+
+    it("returns [] for a header with no data rows", () => {
+        expect(
+            chunkTable({
+                rows: [["name", "n"]],
+                maxTokens: 20,
+                countTokens: countChars,
+            }),
+        ).toEqual([]);
+    });
+
+    it("throws when one row with the header does not fit", () => {
+        expect(() =>
+            chunkTable({
+                rows: [
+                    ["name", "n"],
+                    ["abcdefghij", "1"],
+                ],
+                maxTokens: 4,
+                overlapTokens: 0,
+                countTokens: countChars,
+            }),
+        ).toThrow(RangeError);
+    });
+
+    it("throws a RangeError for a bad maxTokens", () => {
+        expect(() => chunkTable({ rows, maxTokens: 0 })).toThrow(
+            new RangeError(
+                "chunkTable: maxTokens must be a positive integer, received 0",
+            ),
+        );
+    });
+
+    it("covers every data row and stays within the limit", () => {
+        const data = Array.from({ length: 12 }, (_, index) => [
+            `r${index}`,
+            String(index),
+        ]);
+        const chunks = chunkTable({
+            header: ["id", "n"],
+            rows: data,
+            maxTokens: 70,
+            overlapTokens: 0,
+            countTokens: countChars,
+        });
+        const seen = new Set<number>();
+        for (const chunk of chunks) {
+            expect(chunk.tokenCount).toBe(countChars(chunk.text));
+            expect(chunk.tokenCount).toBeLessThanOrEqual(70);
+            for (let row = chunk.start; row < chunk.end; row += 1) {
+                seen.add(row);
+            }
+        }
+        expect([...seen].sort((left, right) => left - right)).toEqual(
+            data.map((_, index) => index),
+        );
+    });
+
+    it("writes a row that does not fit as several rows with the same columns", () => {
+        const chunks = chunkTable({
+            rows: [
+                ["id", "note"],
+                ["1", "one two three four five six seven eight nine ten"],
+                ["2", "x"],
+            ],
+            maxTokens: 55,
+            overlapTokens: 0,
+            countTokens: countChars,
+        });
+
+        expect(chunks.map(({ start, end }) => [start, end])).toEqual([
+            [0, 1],
+            [0, 1],
+            [0, 2],
+        ]);
+        expect(chunks.map(({ text }) => text.split("\n").slice(2))).toEqual([
+            ["| 1 | one two three four |"],
+            ["|  | five six seven eight |"],
+            ["|  | nine ten |", "| 2 | x |"],
+        ]);
+    });
+
+    it("fills a short row and widens a short header, so every chunk has the same columns", () => {
+        const [chunk] = chunkTable({
+            rows: [["a"], ["1", "2"], ["3"]],
+            format: "csv",
+        });
+
+        expect(chunk!.text).toBe("a,\n1,2\n3,");
+    });
+
+    it("skips blank lines of delimited text", () => {
+        const [chunk] = chunkTable({
+            text: "a,b\r\n\r\n1,2\r\n",
+            format: "csv",
+        });
+
+        expect(chunk!.text).toBe("a,b\n1,2");
+    });
+
+    it("throws for an empty row when the header leaves no room for it", () => {
+        expect(() =>
+            chunkTable({
+                rows: [["header"], [""]],
+                format: "csv",
+                maxTokens: 6,
+                countTokens: countChars,
+            }),
+        ).toThrow(
+            "chunkTable: maxTokens must be at least the token count of the header with one character of a row, received 6",
+        );
+    });
+});

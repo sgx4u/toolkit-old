@@ -19,9 +19,11 @@
 <h2 id="chunk-words">✂️ Chunk words</h2>
 
 - **Chunk** — one piece of a text that fits a token limit, with its `start` and `end` offsets in the input. See [chunk](./brain/modules/chunk/README.md).
+- **Cue** — one timed subtitle in SRT or WebVTT, with a start time, an end time and the spoken text.
 - **Heading path** — the titles of the headings a chunk of Markdown starts under, outermost first.
 - **Overlap** — the end of one chunk repeated at the start of the next, at most `overlapTokens` tokens.
 - **Token** — the unit a language model counts text in. The caller's `countTokens` says how many a text holds.
+- **Token budget** — a `maxTokens` limit that a chosen set of passages, a chat history or a JSON text must stay within.
 
 <br />
 
