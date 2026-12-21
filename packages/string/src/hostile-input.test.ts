@@ -91,6 +91,11 @@ function argumentFor(name: string, text: string): unknown {
         return { text, searches: ["a"] };
     }
     if (name === "highlightMatches") return { text, query: "a" };
+    if (name === "splitByMatches") return { text, query: "a" };
+    if (name === "rankTexts") return { texts: [text], query: "a" };
+    if (name === "formatCsv") return { rows: [[text]] };
+    if (name === "formatUnifiedDiff")
+        return { first: text, second: `${text}b` };
     if (name === "replaceAllOccurrences") {
         return { text, pattern: "a", replacement: "b" };
     }

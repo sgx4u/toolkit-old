@@ -24,6 +24,7 @@ import type { ParseCsvArgumentsType } from "./parse-csv.type.js";
  * // [{ name: "Ada", city: "London" }]
  * parseCsv('"a,b",c') // [["a,b", "c"]]
  * @see {@link escapeCsv} Quotes one CSV field.
+ * @see {@link formatCsv} Writes CSV that this function can read back.
  * @see {@link stripBom} Removes one leading byte order mark.
  */
 export function parseCsv(text: string): string[][];

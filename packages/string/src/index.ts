@@ -57,6 +57,8 @@ export type {
 export { extractEmails } from "./extract-emails/extract-emails.js";
 export { extractEmojis } from "./extract-emojis/extract-emojis.js";
 export { extractHashtags } from "./extract-hashtags/extract-hashtags.js";
+export { extractHeadings } from "./extract-headings/extract-headings.js";
+export type { MarkdownHeadingType } from "./extract-headings/extract-headings.type.js";
 export { extractKeywords } from "./extract-keywords/extract-keywords.js";
 export type {
     ExtractKeywordsArgumentsType,
@@ -78,9 +80,18 @@ export type {
 export { formatCount } from "./format-count/format-count.js";
 export type { FormatCountArgumentsType } from "./format-count/format-count.type.js";
 export { formatCreditCardNumber } from "./format-credit-card-number/format-credit-card-number.js";
+export { formatCsv } from "./format-csv/format-csv.js";
+export type {
+    CsvFieldValueType,
+    CsvRecordType,
+    CsvRowsType,
+    FormatCsvArgumentsType,
+} from "./format-csv/format-csv.type.js";
 export { formatIban } from "./format-iban/format-iban.js";
 export { formatSprintf } from "./format-sprintf/format-sprintf.js";
 export type { FormatSprintfArgumentsType } from "./format-sprintf/format-sprintf.type.js";
+export { formatUnifiedDiff } from "./format-unified-diff/format-unified-diff.js";
+export type { FormatUnifiedDiffArgumentsType } from "./format-unified-diff/format-unified-diff.type.js";
 export { fromPunycode } from "./from-punycode/from-punycode.js";
 export { getDamerauLevenshteinDistance } from "./get-damerau-levenshtein-distance/get-damerau-levenshtein-distance.js";
 export type { GetDamerauLevenshteinDistanceArgumentsType } from "./get-damerau-levenshtein-distance/get-damerau-levenshtein-distance.type.js";
@@ -200,10 +211,20 @@ export { padStart } from "./pad-start/pad-start.js";
 export type { PadStartArgumentsType } from "./pad-start/pad-start.type.js";
 export { parseCsv } from "./parse-csv/parse-csv.js";
 export type { ParseCsvArgumentsType } from "./parse-csv/parse-csv.type.js";
+export { parseSearchQuery } from "./parse-search-query/parse-search-query.js";
+export type {
+    ParseSearchQueryArgumentsType,
+    SearchQueryTermType,
+} from "./parse-search-query/parse-search-query.type.js";
 export { pluralize } from "./pluralize/pluralize.js";
 export type { PluralizeArgumentsType } from "./pluralize/pluralize.type.js";
 export { quoteString } from "./quote-string/quote-string.js";
 export type { QuoteStringArgumentsType } from "./quote-string/quote-string.type.js";
+export { rankTexts } from "./rank-texts/rank-texts.js";
+export type {
+    RankTextsArgumentsType,
+    RankedTextType,
+} from "./rank-texts/rank-texts.type.js";
 export { removeDiacritics } from "./remove-diacritics/remove-diacritics.js";
 export { removeEmojis } from "./remove-emojis/remove-emojis.js";
 export { removePrefix } from "./remove-prefix/remove-prefix.js";
@@ -238,6 +259,11 @@ export type {
 } from "./sounds-alike/sounds-alike.type.js";
 export { splitByLength } from "./split-by-length/split-by-length.js";
 export type { SplitByLengthArgumentsType } from "./split-by-length/split-by-length.type.js";
+export { splitByMatches } from "./split-by-matches/split-by-matches.js";
+export type {
+    SplitByMatchesArgumentsType,
+    SplitByMatchesPartType,
+} from "./split-by-matches/split-by-matches.type.js";
 export { splitGraphemes } from "./split-graphemes/split-graphemes.js";
 export { splitLines } from "./split-lines/split-lines.js";
 export type { SplitLinesArgumentsType } from "./split-lines/split-lines.type.js";

@@ -1,0 +1,104 @@
+import { readTextArguments } from "../utils/arguments.util.js";
+import type {
+    ParseSearchQueryArgumentsType,
+    SearchQueryTermType,
+} from "./parse-search-query.type.js";
+
+const exclusionExpression = /-(?=[^\s-])/y;
+const fieldExpression = /([^\s:"\u201C\u201D]+):(?=\S)/y;
+const phraseExpression = /["\u201C\u201D]([^"\u201C\u201D]*)["\u201C\u201D]?/y;
+
+/** A word, with the quoted value of a name that is no field. */
+const wordExpression =
+    /(?:(?!:["\u201C\u201D])\S)*(?::["\u201C\u201D][^"\u201C\u201D]*["\u201C\u201D]?)?/y;
+
+/**
+ * Reads what people type in a search box, in order.
+ *
+ * Each term is `{ text, isPhrase, isExcluded, field? }`. `"exact phrase"`,
+ * `-word`, `-"a phrase"`, `field:value`, `field:"two words"` and
+ * `-field:value` are recognised. With `fields`, only those names are fields:
+ * they are compared without case, and `field` is the name as the list has
+ * it. Without it, a name of ASCII letters, digits, `_` and `-` directly
+ * followed by `:` and a value is a field, except that `http://x` and `10:30`
+ * stay words. A quote opens a phrase at the start of a term or of a field's
+ * value, an unclosed one runs to the end, and curly double quotes work as
+ * straight ones. An empty phrase is left out. There are no boolean
+ * operators: `AND` and `OR` are ordinary words. Empty text returns `[]`.
+ * The call takes the bare text or one arguments object. Nothing throws and
+ * no input is mutated.
+ *
+ * @example
+ * parseSearchQuery('cat -dog "exact phrase"')
+ * // [{ text: "cat", isPhrase: false, isExcluded: false }, { text: "dog", isPhrase: false, isExcluded: true }, { text: "exact phrase", isPhrase: true, isExcluded: false }]
+ * parseSearchQuery({ text: "title:hello", fields: ["title"] })
+ * // [{ text: "hello", isPhrase: false, isExcluded: false, field: "title" }]
+ * parseSearchQuery("http://x 10:30")
+ * // [{ text: "http://x", isPhrase: false, isExcluded: false }, { text: "10:30", isPhrase: false, isExcluded: false }]
+ * @see {@link extractKeywords} Counts words of prose after stop words are dropped.
+ * @see {@link highlightMatches} Wraps literal matches of a query.
+ */
+export function parseSearchQuery(
+    input: string | ParseSearchQueryArgumentsType,
+): SearchQueryTermType[] {
+    const { text, fields } =
+        readTextArguments<ParseSearchQueryArgumentsType>(input);
+    const listed =
+        fields &&
+        new Map(fields.map((name) => [name.toLowerCase(), name] as const));
+    const terms: SearchQueryTermType[] = [];
+    let index = 0;
+    while (index < text.length) {
+        if (/\s/u.test(text.charAt(index))) {
+            index += 1;
+            continue;
+        }
+
+        const exclusion = matchAt(exclusionExpression, text, index);
+        index += exclusion?.[0].length ?? 0;
+        const name = matchAt(fieldExpression, text, index);
+        const isUrl = text.startsWith("//", index + (name?.[0].length ?? 0));
+        const field = name && readField(name[1]!, isUrl, listed);
+        if (field !== undefined) index += name![0].length;
+
+        const phrase = matchAt(phraseExpression, text, index);
+        const term = phrase ?? matchAt(wordExpression, text, index)!;
+        index += term[0].length;
+        const value = phrase?.[1] ?? term[0];
+        if (value === "") continue;
+        terms.push({
+            text: value,
+            isPhrase: phrase !== undefined,
+            isExcluded: exclusion !== undefined,
+            ...(field !== undefined && { field }),
+        });
+    }
+
+    return terms;
+}
+
+/** The match of a sticky `expression` at `index` of `text`. */
+function matchAt(
+    expression: RegExp,
+    text: string,
+    index: number,
+): RegExpExecArray | undefined {
+    expression.lastIndex = index;
+
+    return expression.exec(text) ?? undefined;
+}
+
+/**
+ * The field that `name` stands for, or `undefined` when it is part of a word:
+ * a name the list does not have or, without a list, a scheme or a number.
+ */
+function readField(
+    name: string,
+    isUrl: boolean,
+    listed: ReadonlyMap<string, string> | undefined,
+): string | undefined {
+    if (listed !== undefined) return listed.get(name.toLowerCase());
+    const isField = !isUrl && /^[\w-]+$/.test(name) && !/^\d+$/.test(name);
+
+    return isField ? name : undefined;
+}

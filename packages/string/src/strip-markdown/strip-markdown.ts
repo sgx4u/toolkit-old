@@ -1,12 +1,14 @@
 import {
+    definitionExpression,
+    ruleExpression,
+} from "../utils/markdown-block.util.js";
+import {
     normalizeLabel,
     stripInlineMarkdown,
 } from "./strip-inline-markdown.js";
 
 const fenceExpression = /^([ \t]*)(`{3,}|~{3,})([^\n]*)$/;
-const ruleExpression = /^\s{0,3}(?:(?:\*\s*){3,}|(?:-\s*){3,}|(?:_\s*){3,})$/;
 const setextExpression = /^\s{0,3}(?:=+|-+)\s*$/;
-const definitionExpression = /^\s{0,3}\[([^\]^][^\]]*)\]:\s*\S/;
 
 /** A quote, list, task, heading or footnote marker at the start of a line. */
 const blockMarkerExpression =
@@ -30,6 +32,7 @@ const blockMarkerExpression =
  * stripMarkdown("snake_case and 2 * 3 * 4") // "snake_case and 2 * 3 * 4"
  * @see {@link escapeMarkdown} Escapes Markdown punctuation.
  * @see {@link extractCodeBlocks} Returns the fenced code blocks of Markdown.
+ * @see {@link extractHeadings} Returns the ATX and setext headings of Markdown.
  */
 export function stripMarkdown(text: string): string {
     const lines = text.split(/\r\n?|\n/);
