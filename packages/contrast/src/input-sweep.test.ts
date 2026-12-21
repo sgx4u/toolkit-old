@@ -15,6 +15,7 @@ const pair = { foreground: "#767676", background: "white" };
 
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
+    blendColors: pair,
     findConfusableColors: {
         colors: ["#767676", "#111111", "#eeeeee"],
         threshold: 10,

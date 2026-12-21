@@ -289,7 +289,17 @@ getContrastRatio({ foreground: "rgb(0 0 0 / 50%)", background: "white" });
 
 <h2 id="no-answer">❔ A see-through background has no answer</h2>
 
-If the background has an alpha below 1, what shows through it is unknown: it could be a white page or a black one. So there is no contrast ratio, and every function returns `undefined`. This is not the same as a failing pair. Put a fully opaque color under it first, or use the color you know shows there.
+If the background has an alpha below 1, what shows through it is unknown: it could be a white page or a black one. So there is no contrast ratio, and every function returns `undefined`. This is not the same as a failing pair. Use the color you know shows there. When you know the solid color below it, `blendColors` gives you that color:
+
+```ts
+import { blendColors, getContrastRatio } from "@sgx4u/contrast-toolkit";
+
+const card = blendColors({ foreground: "#ffffff1a", background: "#111827" });
+if (card) getContrastRatio({ foreground: "#9ca3af", background: card });
+// 5.24...
+```
+
+For several layers, start at the bottom and pass each result as the next background.
 
 <br />
 

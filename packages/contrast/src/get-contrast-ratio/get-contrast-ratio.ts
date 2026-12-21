@@ -16,6 +16,7 @@ import { readContrastRatio } from "../utils/contrast-ratio.util.js";
  * getContrastRatio({ foreground: "#767676", background: "#fff" }) // 4.54...
  * getContrastRatio({ foreground: "rgba(0, 0, 0, 0.5)", background: "white" }) // 3.97...
  * getContrastRatio({ foreground: "red", background: "#ffffff80" }) // undefined
+ * @see {@link blendColors} Makes a see-through background solid.
  * @see {@link parseColor} Reads a color string into channels.
  * @see {@link getRelativeLuminance} Gives the luminance each color brings to the ratio.
  * @see {@link meetsWcagContrast} Checks a pair against a WCAG level.

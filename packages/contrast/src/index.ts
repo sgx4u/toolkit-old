@@ -1,5 +1,6 @@
 /** Import one name and a bundler can drop the rest. */
 
+export { blendColors } from "./blend-colors/blend-colors.js";
 export { findConfusableColors } from "./find-confusable-colors/find-confusable-colors.js";
 export type {
     ConfusableColorPairType,

@@ -4,6 +4,7 @@ Every function `@sgx4u/contrast-toolkit` exports. `pnpm functions` writes this f
 
 | Function                                                                                 | What it does                                                                                                                       |
 | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| [`blendColors`](./src/blend-colors/blend-colors.ts)                                      | Returns the solid color that a see-through color shows as over a background.                                                       |
 | [`findConfusableColors`](./src/find-confusable-colors/find-confusable-colors.ts)         | Lists the pairs of a palette whose CIEDE2000 difference is under a threshold, for normal vision and for simulated color blindness. |
 | [`getApcaContrast`](./src/get-apca-contrast/get-apca-contrast.ts)                        | Returns the APCA lightness contrast (Lc) of a text color on a background.                                                          |
 | [`getColorDifference`](./src/get-color-difference/get-color-difference.ts)               | Returns the CIEDE2000 difference of two colors.                                                                                    |

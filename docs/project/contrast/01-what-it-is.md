@@ -13,13 +13,14 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-Text is hard to read when it is too close in brightness to the color behind it. WCAG 2.2 gives a number for this, the contrast ratio, and a minimum for each use. APCA gives another number, the lightness contrast Lc. `@sgx4u/contrast-toolkit` is a set of 14 functions that read a color, measure those numbers for a foreground on a background, check the WCAG ratio or the Lc against a minimum, list the WCAG contrast of every pair in two color lists, find a color that passes when your pair does not, choose the most readable of several colors for a background, simulate a color as a color blindness sees it, measure how different two colors are, list palette pairs that look alike, and find the lowest contrast of text over a gradient. It reads the color strings a project already has in its stylesheets, including the `oklch()` colors that Tailwind CSS v4 writes. It never changes what you give it, it never throws, and it has no dependencies.
+Text is hard to read when it is too close in brightness to the color behind it. WCAG 2.2 gives a number for this, the contrast ratio, and a minimum for each use. APCA gives another number, the lightness contrast Lc. `@sgx4u/contrast-toolkit` is a set of 15 functions that read a color, measure those numbers for a foreground on a background, check the WCAG ratio or the Lc against a minimum, list the WCAG contrast of every pair in two color lists, find a color that passes when your pair does not, choose the most readable of several colors for a background, simulate a color as a color blindness sees it, measure how different two colors are, list palette pairs that look alike, find the lowest contrast of text over a gradient, and blend a see-through surface into a solid color. It reads the color strings a project already has in its stylesheets, including the `oklch()` colors that Tailwind CSS v4 writes. It never changes what you give it, it never throws, and it has no dependencies.
 
 <br />
 
-<h2 id="functions">🧩 The fourteen functions</h2>
+<h2 id="functions">🧩 The fifteen functions</h2>
 
 - `parseColor` — reads a CSS color string into red, green and blue from 0 to 255, and an alpha.
+- `blendColors` — gives the solid color a see-through color shows as over another.
 - `getRelativeLuminance` — tells how bright a color is, from 0 (black) to 1 (white).
 - `getContrastRatio` — gives the contrast ratio of a foreground on a background, from 1 to 21.
 - `getApcaContrast` — gives the APCA lightness contrast of a text color on a background, signed, about `-108` to `106`.
@@ -93,7 +94,7 @@ getContrastRatio({
 - **APCA as a WCAG conformance test.** `getApcaContrast` reports Lc and does not turn that number into a pass or a fail. `meetsApcaContrast` compares the absolute Lc with a Bronze Simple level or a plain number. Neither looks up a font size. APCA is not part of WCAG 2.2.
 - **Other notations.** `hwb()`, `lab()`, `lch()`, `color()`, `currentcolor`, system colors and the keyword `none` are not read. The result is `undefined`.
 - **Font size.** It does not look at your text to decide what large text is. You say which usage applies. See [Thresholds](./02-how-it-works.md#thresholds).
-- **See-through backgrounds.** A background that is not fully opaque has no answer, because what shows through it is unknown.
+- **See-through backgrounds.** A background that is not fully opaque has no answer, because what shows through it is unknown. Blend it over the solid color below it with `blendColors`, and measure on the result.
 - **Gamut mapping.** A color outside sRGB is clipped, not mapped into the range. See [Colors outside sRGB](./02-how-it-works.md#gamut).
 
 <br />

@@ -18,7 +18,7 @@ updated: 2026-12-21
 <br />
 
 > [!NOTE]
-> **14 functions, version 1.0.1.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/contrast`](../../../project/contrast/README.md).
+> **15 functions, version 1.0.1.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/contrast`](../../../project/contrast/README.md).
 
 <br />
 
@@ -36,7 +36,7 @@ updated: 2026-12-21
 
 <h2 id="goal">🎯 Goal</h2>
 
-Callers check that a foreground color is readable on a background color by the WCAG 2.2 contrast rules, with the color strings they already have in their stylesheets, get a passing color when the pair fails, choose the most readable of several colors for a background, read the APCA lightness contrast of a pair, check that Lc against a Bronze Simple level, list the WCAG 2.2 contrast of every pair in two color lists, see a color as a color blindness sees it, measure how different two colors are, list palette pairs that a vision type confuses, and find the lowest contrast of text over a gradient.
+Callers check that a foreground color is readable on a background color by the WCAG 2.2 contrast rules, with the color strings they already have in their stylesheets, get a passing color when the pair fails, choose the most readable of several colors for a background, read the APCA lightness contrast of a pair, check that Lc against a Bronze Simple level, list the WCAG 2.2 contrast of every pair in two color lists, see a color as a color blindness sees it, measure how different two colors are, list palette pairs that a vision type confuses, find the lowest contrast of text over a gradient, and blend a see-through surface into a solid color to measure on.
 
 1. `parseColor` reads a CSS color string into sRGB channels from 0 to 255 and an alpha from 0 to 1, not rounded: the hex forms, `rgb()`, `rgba()`, `hsl()`, `hsla()`, `oklch()`, `oklab()`, the 148 color names and `transparent` ([D-003](#d-003)). Any other string gives `undefined`.
 2. `getRelativeLuminance` returns the WCAG 2.2 relative luminance of a color, from 0 to 1. Alpha plays no part.
@@ -51,11 +51,12 @@ Callers check that a foreground color is readable on a background color by the W
 11. `getColorDifference` returns the CIEDE2000 difference of two sRGB colors under D65. Alpha plays no part.
 12. `findConfusableColors` lists the pairs of a palette whose CIEDE2000 difference is under a threshold, for normal vision and for each simulated color blindness. Each pair names its indexes, the vision type and the difference.
 13. `getGradientContrast` returns the lowest WCAG 2.2 contrast of a text color over a gradient that interpolates in sRGB between neighbouring stops, including a point inside a segment where the contrast is 1.
-14. A color is a CSS string or an object `{ red, green, blue, alpha? }`. A string that is not a color, and a background that is not fully opaque, have no answer: every function returns `undefined` for them ([D-002](#d-002)).
-15. No function mutates an input, and no function throws.
-16. One entry point, `@sgx4u/contrast-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
+14. `blendColors` returns the solid color a see-through foreground shows as over an opaque background, mixed in sRGB and not rounded, so a see-through surface can then be measured as a background.
+15. A color is a CSS string or an object `{ red, green, blue, alpha? }`. A string that is not a color, and a background that is not fully opaque, have no answer: every function returns `undefined` for them ([D-002](#d-002)).
+16. No function mutates an input, and no function throws.
+17. One entry point, `@sgx4u/contrast-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
 
-**Out of scope:** `hwb()`, `lab()`, `lch()`, `color()`, `currentcolor`, system colors and the keyword `none` ([D-003](#d-003)); gamut mapping of a color outside sRGB; reading a font size to decide what large text is; a background that is partly see-through; APCA lookup tables that turn Lc into a font size and weight; gradient interpolation in a space other than sRGB; stop positions on a gradient.
+**Out of scope:** `hwb()`, `lab()`, `lch()`, `color()`, `currentcolor`, system colors and the keyword `none` ([D-003](#d-003)); gamut mapping of a color outside sRGB; reading a font size to decide what large text is; measuring on a background that is partly see-through without blending it first; APCA lookup tables that turn Lc into a font size and weight; gradient interpolation in a space other than sRGB; stop positions on a gradient.
 **Done when:** the package passes `pnpm check` and its docs match the code.
 
 <br />
@@ -65,6 +66,7 @@ Callers check that a foreground color is readable on a background color by the W
 ```text
 packages/contrast/package.json      name @sgx4u/contrast-toolkit, one export ".", scripts
 packages/contrast/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
+packages/contrast/src/blend-colors/              blendColors and its tests
 packages/contrast/src/get-apca-contrast/         getApcaContrast and its tests
 packages/contrast/src/meets-apca-contrast/       meetsApcaContrast, its types and its tests
 packages/contrast/src/get-contrast-grid/         getContrastGrid, its types and its tests
