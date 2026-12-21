@@ -65,6 +65,8 @@
 <h2 id="validate-words">✅ Validate words</h2>
 
 - **Format check** — a function that takes text and answers `true` or `false`: is this text in the format? It reads the text only. See [validate](./brain/modules/validate/README.md).
+- **Mailbox form** — one form for all spellings of an email address that reach the same mailbox, such as `janedoe@gmail.com` for `Jane.Doe+news@gmail.com`.
+- **Safe redirect** — a redirect target that keeps a browser on the same site, or on a site that is allowed.
 - **Zod-backed check** — a format check whose answer is the one the matching Zod schema gives, with no rule added or removed.
 - **Card brand** — the payment network `getCreditCardBrand` names from the issuer prefix, such as `visa` or `mastercard`.
 - **Password strength** — the guessability estimate `getPasswordStrength` returns: a score from 0 to 4, a guess count and reason codes. A high score is not a promise that the password is safe.

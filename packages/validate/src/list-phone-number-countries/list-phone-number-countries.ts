@@ -10,6 +10,7 @@ import { phonePlanByCountry } from "../data/phone-number.data.js";
  * listPhoneNumberCountries().includes("IN") // true
  * listPhoneNumberCountries().includes("ZZ") // false
  * @see {@link isPhoneNumber} Checks one telephone number.
+ * @see {@link formatPhoneNumber} Writes an accepted number in a chosen format.
  * @see {@link listPostalCodeCountries} Lists the countries that check knows.
  */
 export function listPhoneNumberCountries(): string[] {

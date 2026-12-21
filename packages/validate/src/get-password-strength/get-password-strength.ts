@@ -117,6 +117,7 @@ let commonPasswordRanks: RanksType | undefined;
  * getPasswordStrength({ text: "alice1987", userInputs: ["alice@example.com"] }).reasons // ["userInput", "year"]
  * @see {@link isCommonPassword} Checks the same common-password list.
  * @see {@link isStrongPassword} Checks a character-rule policy, not guessability.
+ * @see {@link listPasswordIssues} Lists the rules a password policy finds missing.
  */
 export function getPasswordStrength(
     input: string | GetPasswordStrengthArgumentsType,

@@ -24,6 +24,7 @@ import type { CreditCardBrandType } from "./get-credit-card-brand.type.js";
  * getCreditCardBrand("34") // "american-express"
  * getCreditCardBrand("65") // undefined
  * @see {@link isCreditCard} Checks Luhn and the issuer length rules.
+ * @see {@link isCardSecurityCode} Checks a card security code for a brand.
  */
 export function getCreditCardBrand(
     text: string,

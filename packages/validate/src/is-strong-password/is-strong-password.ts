@@ -1,10 +1,6 @@
 import { readTextArguments } from "../utils/arguments.util.js";
+import { listFailedPasswordRules } from "../utils/password-policy.util.js";
 import type { IsStrongPasswordArgumentsType } from "./is-strong-password.type.js";
-
-const lowercasePattern = /\p{Ll}/u;
-const uppercasePattern = /\p{Lu}/u;
-const numberPattern = /\p{Nd}/u;
-const symbolPattern = /[^\p{L}\p{M}\p{N}\p{Z}\p{C}]/u;
 
 /**
  * Reports whether the text meets a password policy.
@@ -30,6 +26,7 @@ const symbolPattern = /[^\p{L}\p{M}\p{N}\p{Z}\p{C}]/u;
  * @see {@link isAlphanumeric} Checks that every grapheme is a letter or digit.
  * @see {@link getPasswordStrength} Estimates how guessable a password is.
  * @see {@link isCommonPassword} Checks the common-password list.
+ * @see {@link listPasswordIssues} Lists the rules this check finds missing.
  */
 export function isStrongPassword(
     input: string | IsStrongPasswordArgumentsType,
@@ -43,16 +40,14 @@ export function isStrongPassword(
         requireSymbol = true,
     } = readTextArguments<IsStrongPasswordArgumentsType>(input);
 
-    if (countCodePoints(text) < Math.trunc(minimumLength)) return false;
-    if (requireLowercase && !lowercasePattern.test(text)) return false;
-    if (requireUppercase && !uppercasePattern.test(text)) return false;
-    if (requireNumber && !numberPattern.test(text)) return false;
-    if (requireSymbol && !symbolPattern.test(text)) return false;
-
-    return true;
-}
-
-/** Counts Unicode code points in `text`. */
-function countCodePoints(text: string): number {
-    return Array.from(text).length;
+    return (
+        listFailedPasswordRules({
+            text,
+            minimumLength,
+            requireLowercase,
+            requireUppercase,
+            requireNumber,
+            requireSymbol,
+        }).length === 0
+    );
 }

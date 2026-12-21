@@ -29,6 +29,7 @@ let httpSchema: ZodMiniURL | undefined;
  * @see {@link isIp} Checks an IP address that a URL host may carry.
  * @see {@link isMailtoUri} Checks a `mailto:` URL.
  * @see {@link isDataUri} Checks a `data:` URL.
+ * @see {@link isSafeRedirectUrl} Checks that a redirect stays on this origin.
  */
 export function isUrl(input: string | IsUrlArgumentsType): boolean {
     const { text, requireHttp = false } =

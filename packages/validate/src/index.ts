@@ -1,5 +1,11 @@
+export { formatPhoneNumber } from "./format-phone-number/format-phone-number.js";
+export type {
+    FormatPhoneNumberArgumentsType,
+    PhoneNumberFormatType,
+} from "./format-phone-number/format-phone-number.type.js";
 export { getCreditCardBrand } from "./get-credit-card-brand/get-credit-card-brand.js";
 export type { CreditCardBrandType } from "./get-credit-card-brand/get-credit-card-brand.type.js";
+export { getEmailSuggestion } from "./get-email-suggestion/get-email-suggestion.js";
 export { getPasswordStrength } from "./get-password-strength/get-password-strength.js";
 export type {
     GetPasswordStrengthArgumentsType,
@@ -16,6 +22,8 @@ export { isBase32 } from "./is-base32/is-base32.js";
 export { isBase64 } from "./is-base64/is-base64.js";
 export type { IsBase64ArgumentsType } from "./is-base64/is-base64.type.js";
 export { isBic } from "./is-bic/is-bic.js";
+export { isCardSecurityCode } from "./is-card-security-code/is-card-security-code.js";
+export type { IsCardSecurityCodeArgumentsType } from "./is-card-security-code/is-card-security-code.type.js";
 export { isBitcoinAddress } from "./is-bitcoin-address/is-bitcoin-address.js";
 export { isCommonPassword } from "./is-common-password/is-common-password.js";
 export { isCountryCode } from "./is-country-code/is-country-code.js";
@@ -96,6 +104,8 @@ export { isPostalCode } from "./is-postal-code/is-postal-code.js";
 export type { IsPostalCodeArgumentsType } from "./is-postal-code/is-postal-code.type.js";
 export { isPublicIp } from "./is-public-ip/is-public-ip.js";
 export { isRgbColor } from "./is-rgb-color/is-rgb-color.js";
+export { isSafeRedirectUrl } from "./is-safe-redirect-url/is-safe-redirect-url.js";
+export type { IsSafeRedirectUrlArgumentsType } from "./is-safe-redirect-url/is-safe-redirect-url.type.js";
 export { isSemVer } from "./is-sem-ver/is-sem-ver.js";
 export type { IsSemVerArgumentsType } from "./is-sem-ver/is-sem-ver.type.js";
 export { isSlug } from "./is-slug/is-slug.js";
@@ -117,9 +127,15 @@ export type { IsVatArgumentsType } from "./is-vat/is-vat.type.js";
 export { isVin } from "./is-vin/is-vin.js";
 export { isXid } from "./is-xid/is-xid.js";
 export { listLicensePlateCountries } from "./list-license-plate-countries/list-license-plate-countries.js";
+export { listPasswordIssues } from "./list-password-issues/list-password-issues.js";
+export type {
+    ListPasswordIssuesArgumentsType,
+    PasswordIssueType,
+} from "./list-password-issues/list-password-issues.type.js";
 export { listNationalIdCountries } from "./list-national-id-countries/list-national-id-countries.js";
 export { listPassportNumberCountries } from "./list-passport-number-countries/list-passport-number-countries.js";
 export { listPhoneNumberCountries } from "./list-phone-number-countries/list-phone-number-countries.js";
 export { listPostalCodeCountries } from "./list-postal-code-countries/list-postal-code-countries.js";
 export { listTaxIdCountries } from "./list-tax-id-countries/list-tax-id-countries.js";
 export { listVatCountries } from "./list-vat-countries/list-vat-countries.js";
+export { normalizeEmail } from "./normalize-email/normalize-email.js";

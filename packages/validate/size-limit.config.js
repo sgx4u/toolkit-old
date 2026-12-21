@@ -32,28 +32,28 @@ const sizeLimitConfig = [
         name: "isPhoneNumber",
         path: "dist/index.js",
         import: "{ isPhoneNumber }",
-        limit: "28.14 kB",
+        limit: "28.16 kB",
         brotli: true,
     },
     {
         name: "isTaxId",
         path: "dist/index.js",
         import: "{ isTaxId }",
-        limit: "11.21 kB",
+        limit: "11.22 kB",
         brotli: true,
     },
     {
         name: "isNationalId",
         path: "dist/index.js",
         import: "{ isNationalId }",
-        limit: "9.87 kB",
+        limit: "9.85 kB",
         brotli: true,
     },
     {
         name: "getPasswordStrength",
         path: "dist/index.js",
         import: "{ getPasswordStrength }",
-        limit: "38.16 kB",
+        limit: "38.15 kB",
         brotli: true,
     },
     {
@@ -66,7 +66,7 @@ const sizeLimitConfig = [
     {
         name: "root",
         path: "dist/index.js",
-        limit: "106.26 kB",
+        limit: "114.86 kB",
         brotli: true,
     },
 ];

@@ -4,7 +4,9 @@ Every function `@sgx4u/validate-toolkit` exports. `pnpm functions` writes this f
 
 | Function                                                                                                | What it does                                                                              |
 | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| [`formatPhoneNumber`](./src/format-phone-number/format-phone-number.ts)                                 | Writes a telephone number in E.164, international or national form.                       |
 | [`getCreditCardBrand`](./src/get-credit-card-brand/get-credit-card-brand.ts)                            | Names the brand of a payment-card number, including while it is typed.                    |
+| [`getEmailSuggestion`](./src/get-email-suggestion/get-email-suggestion.ts)                              | Suggests the address someone meant when its mail provider is mistyped.                    |
 | [`getPasswordStrength`](./src/get-password-strength/get-password-strength.ts)                           | Estimates how many guesses a password takes.                                              |
 | [`isAbaRoutingNumber`](./src/is-aba-routing-number/is-aba-routing-number.ts)                            | Reports whether text is an ABA routing number.                                            |
 | [`isAlpha`](./src/is-alpha/is-alpha.ts)                                                                 | Reports whether every grapheme in the text is a letter.                                   |
@@ -14,6 +16,7 @@ Every function `@sgx4u/validate-toolkit` exports. `pnpm functions` writes this f
 | [`isBase64`](./src/is-base64/is-base64.ts)                                                              | Reports whether text is Base64, by the rules of Zod's `base64` and `base64url`.           |
 | [`isBic`](./src/is-bic/is-bic.ts)                                                                       | Reports whether text is a BIC, also called a SWIFT code.                                  |
 | [`isBitcoinAddress`](./src/is-bitcoin-address/is-bitcoin-address.ts)                                    | Reports whether text is a Bitcoin mainnet address.                                        |
+| [`isCardSecurityCode`](./src/is-card-security-code/is-card-security-code.ts)                            | Reports whether text is a card security code.                                             |
 | [`isCommonPassword`](./src/is-common-password/is-common-password.ts)                                    | Reports whether text is one of the most common passwords.                                 |
 | [`isCountryCode`](./src/is-country-code/is-country-code.ts)                                             | Reports whether text is an ISO 3166-1 country code.                                       |
 | [`isCreditCard`](./src/is-credit-card/is-credit-card.ts)                                                | Reports whether text is a payment-card number.                                            |
@@ -64,6 +67,7 @@ Every function `@sgx4u/validate-toolkit` exports. `pnpm functions` writes this f
 | [`isPostalCode`](./src/is-postal-code/is-postal-code.ts)                                                | Reports whether text matches the postal-code shape for `country`.                         |
 | [`isPublicIp`](./src/is-public-ip/is-public-ip.ts)                                                      | Reports whether text is a globally reachable IPv4 or IPv6 address.                        |
 | [`isRgbColor`](./src/is-rgb-color/is-rgb-color.ts)                                                      | Reports whether the text is a CSS Color Level 4 `rgb()` or `rgba()` color.                |
+| [`isSafeRedirectUrl`](./src/is-safe-redirect-url/is-safe-redirect-url.ts)                               | Reports whether a redirect target stays on your own site.                                 |
 | [`isSemVer`](./src/is-sem-ver/is-sem-ver.ts)                                                            | Reports whether the text is a Semantic Versioning 2.0.0 version.                          |
 | [`isSlug`](./src/is-slug/is-slug.ts)                                                                    | Reports whether the text is a slug.                                                       |
 | [`isStrongPassword`](./src/is-strong-password/is-strong-password.ts)                                    | Reports whether the text meets a password policy.                                         |
@@ -78,7 +82,9 @@ Every function `@sgx4u/validate-toolkit` exports. `pnpm functions` writes this f
 | [`listLicensePlateCountries`](./src/list-license-plate-countries/list-license-plate-countries.ts)       | Lists the countries `isLicensePlate` knows.                                               |
 | [`listNationalIdCountries`](./src/list-national-id-countries/list-national-id-countries.ts)             | Lists the countries `isNationalId` knows.                                                 |
 | [`listPassportNumberCountries`](./src/list-passport-number-countries/list-passport-number-countries.ts) | Lists the countries `isPassportNumber` knows.                                             |
+| [`listPasswordIssues`](./src/list-password-issues/list-password-issues.ts)                              | Lists the password-policy rules the text fails.                                           |
 | [`listPhoneNumberCountries`](./src/list-phone-number-countries/list-phone-number-countries.ts)          | Lists the countries `isPhoneNumber` knows.                                                |
 | [`listPostalCodeCountries`](./src/list-postal-code-countries/list-postal-code-countries.ts)             | Lists the countries `isPostalCode` knows.                                                 |
 | [`listTaxIdCountries`](./src/list-tax-id-countries/list-tax-id-countries.ts)                            | Lists the countries `isTaxId` knows.                                                      |
 | [`listVatCountries`](./src/list-vat-countries/list-vat-countries.ts)                                    | Lists the VAT prefixes `isVat` knows.                                                     |
+| [`normalizeEmail`](./src/normalize-email/normalize-email.ts)                                            | Writes one form of an email address for all spellings of its mailbox.                     |

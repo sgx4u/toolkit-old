@@ -12,7 +12,13 @@ import * as validatePackage from "./index.js";
 
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
+    formatPhoneNumber: {
+        text: "2015550123",
+        country: "US",
+        format: "e164",
+    },
     getCreditCardBrand: "Hello",
+    getEmailSuggestion: "sam@gmial.com",
     getPasswordStrength: "Hello",
     isAbaRoutingNumber: "Hello",
     isAlpha: "Hello",
@@ -21,6 +27,7 @@ const ordinaryArguments: Record<string, unknown> = {
     isBase32: "Hello",
     isBase64: "Hello",
     isBic: "Hello",
+    isCardSecurityCode: "Hello",
     isBitcoinAddress: "Hello",
     isCommonPassword: "Hello",
     isCountryCode: "Hello",
@@ -72,6 +79,7 @@ const ordinaryArguments: Record<string, unknown> = {
     isPostalCode: { text: "10001", country: "US" },
     isPublicIp: "Hello",
     isRgbColor: "Hello",
+    isSafeRedirectUrl: { text: "/account", origin: "https://example.com" },
     isSemVer: "Hello",
     isSlug: "Hello",
     isStrongPassword: "Hello",
@@ -84,12 +92,14 @@ const ordinaryArguments: Record<string, unknown> = {
     isVin: "Hello",
     isXid: "Hello",
     listLicensePlateCountries: undefined,
+    listPasswordIssues: "Hello",
     listNationalIdCountries: undefined,
     listPassportNumberCountries: undefined,
     listPhoneNumberCountries: undefined,
     listPostalCodeCountries: undefined,
     listTaxIdCountries: undefined,
     listVatCountries: undefined,
+    normalizeEmail: "Sam.Lee+a@gmail.com",
 };
 
 const awkwardTexts = [
@@ -133,6 +143,8 @@ const bareStringFunctions = new Set([
     "isNumericString",
     "isSemVer",
     "isStrongPassword",
+    "isCardSecurityCode",
+    "listPasswordIssues",
     "isUrl",
     "isUuid",
     "isPhoneNumber",
