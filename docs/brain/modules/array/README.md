@@ -18,7 +18,7 @@ updated: 2026-12-19
 <br />
 
 > [!NOTE]
-> **114 functions, version 1.0.0, published on npm.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/array`](../../../project/array/README.md).
+> **114 functions, published on npm.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/array`](../../../project/array/README.md).
 
 <br />
 

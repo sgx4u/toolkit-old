@@ -47,7 +47,7 @@ Each area has its own list in the [Functions section of the package README](../.
 
 <h2 id="where-it-stands">📍 Where it stands</h2>
 
-Version 1.0.0 is on npm as [`@sgx4u/array-toolkit`](https://www.npmjs.com/package/@sgx4u/array-toolkit). What each version changed is in the package's [changelog](../../../packages/array/CHANGELOG.md).
+It is on npm as [`@sgx4u/array-toolkit`](https://www.npmjs.com/package/@sgx4u/array-toolkit). What each version changed is in the package's [changelog](../../../packages/array/CHANGELOG.md).
 
 <br />
 
