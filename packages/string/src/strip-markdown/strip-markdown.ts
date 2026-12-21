@@ -1,12 +1,12 @@
 import {
-    normalizeLabel,
-    stripInlineMarkdown,
-} from "./strip-inline-markdown.js";
+    definitionExpression,
+    readReferences,
+    ruleExpression,
+} from "../utils/markdown-block.util.js";
+import { stripInlineMarkdown } from "./strip-inline-markdown.js";
 
 const fenceExpression = /^([ \t]*)(`{3,}|~{3,})([^\n]*)$/;
-const ruleExpression = /^\s{0,3}(?:(?:\*\s*){3,}|(?:-\s*){3,}|(?:_\s*){3,})$/;
 const setextExpression = /^\s{0,3}(?:=+|-+)\s*$/;
-const definitionExpression = /^\s{0,3}\[([^\]^][^\]]*)\]:\s*\S/;
 
 /** A quote, list, task, heading or footnote marker at the start of a line. */
 const blockMarkerExpression =
@@ -30,6 +30,7 @@ const blockMarkerExpression =
  * stripMarkdown("snake_case and 2 * 3 * 4") // "snake_case and 2 * 3 * 4"
  * @see {@link escapeMarkdown} Escapes Markdown punctuation.
  * @see {@link extractCodeBlocks} Returns the fenced code blocks of Markdown.
+ * @see {@link extractHeadings} Returns the ATX and setext headings of Markdown.
  */
 export function stripMarkdown(text: string): string {
     const lines = text.split(/\r\n?|\n/);
@@ -87,17 +88,6 @@ export function stripMarkdown(text: string): string {
         .join("\n")
         .replace(/\n{3,}/g, "\n\n")
         .trim();
-}
-
-/** The labels of the link definitions in `lines`. */
-function readReferences(lines: string[]): Set<string> {
-    const references = new Set<string>();
-    for (const line of lines) {
-        const label = definitionExpression.exec(line)?.[1];
-        if (label !== undefined) references.add(normalizeLabel(label));
-    }
-
-    return references;
 }
 
 /** Reads the start of a code block, or `undefined` for another line. */

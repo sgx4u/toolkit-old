@@ -33,6 +33,7 @@ type FenceType = {
  * extractCodeBlocks("no fence") // []
  * @see {@link stripMarkdown} Returns the plain text of a Markdown document.
  * @see {@link escapeMarkdown} Escapes Markdown punctuation.
+ * @see {@link extractHeadings} Returns the ATX and setext headings of Markdown.
  */
 export function extractCodeBlocks(
     input: string | ExtractCodeBlocksArgumentsType,

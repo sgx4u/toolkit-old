@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/string-toolkit` is 170 functions for grapheme-safe text: case, slicing, search, comparison, escaping, encoding, English word forms, emoji and language, built on `Intl`. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies. Format checks such as `isEmail`, `isUrl` and `isUuid` are in [`@sgx4u/validate-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/validate#readme).
+`@sgx4u/string-toolkit` is 176 functions for grapheme-safe text: case, slicing, search, comparison, escaping, encoding, English word forms, emoji and language, built on `Intl`. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies. Format checks such as `isEmail`, `isUrl` and `isUuid` are in [`@sgx4u/validate-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/validate#readme).
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -97,7 +97,7 @@ capitalize({ text: "hello" });
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/FUNCTIONS.md) lists all 170 functions in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/FUNCTIONS.md) lists all 176 functions in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="case">Case</h3>
 
@@ -169,6 +169,7 @@ Find, test and replace text without splitting a grapheme.
 - [`replaceAllOccurrences`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/replace-all-occurrences/replace-all-occurrences.ts) — Replaces every match of `pattern` with `replacement`.
 - [`replaceMany`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/replace-many/replace-many.ts) — Replaces many search texts in one pass over the original.
 - [`highlightMatches`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/highlight-matches/highlight-matches.ts) — Wraps literal matches of `query` with `prefix` and `suffix`.
+- [`splitByMatches`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/split-by-matches/split-by-matches.ts) — Splits `text` into the parts that match `query` and the parts that do not.
 - [`getSubstringBefore`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/get-substring-before/get-substring-before.ts) — Returns the text before the first `separator`.
 - [`getSubstringBeforeLast`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/get-substring-before-last/get-substring-before-last.ts) — Returns the text before the last `separator`.
 - [`getSubstringAfter`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/get-substring-after/get-substring-after.ts) — Returns the text after the first `separator`.
@@ -192,6 +193,8 @@ Measure how close two texts are.
 - [`findClosestMatches`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/find-closest-matches/find-closest-matches.ts) — Returns the closest candidates, best first.
 - [`findFuzzyMatches`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/find-fuzzy-matches/find-fuzzy-matches.ts) — Finds candidates whose characters contain the query in order, best first.
 - [`diffText`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/diff-text/diff-text.ts) — Compares two texts and returns the parts in order.
+- [`formatUnifiedDiff`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/format-unified-diff/format-unified-diff.ts) — Writes the unified diff of `first` and `second`, the format of `git diff` and `diff -u`.
+- [`rankTexts`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/rank-texts/rank-texts.ts) — Ranks texts against a query with Okapi BM25.
 - [`getLongestCommonPrefix`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/get-longest-common-prefix/get-longest-common-prefix.ts) — Returns the longest shared grapheme prefix of `texts`.
 - [`getLongestCommonSuffix`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/get-longest-common-suffix/get-longest-common-suffix.ts) — Returns the longest shared grapheme suffix of `texts`.
 - [`getLongestCommonSubstring`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/get-longest-common-substring/get-longest-common-substring.ts) — Returns the longest contiguous shared substring.
@@ -247,10 +250,12 @@ Escape markup and encode text.
 - [`unescapeHtmlEntities`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/unescape-html-entities/unescape-html-entities.ts) — Decodes HTML character references in the text.
 - [`escapeCsv`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/escape-csv/escape-csv.ts) — Quotes a CSV field when the field would otherwise split or break a line.
 - [`parseCsv`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/parse-csv/parse-csv.ts) — Reads CSV by RFC 4180.
+- [`formatCsv`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/format-csv/format-csv.ts) — Writes CSV by RFC 4180, matching `parseCsv`.
 - [`escapeJavaScriptString`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/escape-javascript-string/escape-javascript-string.ts) — Escapes text so it can sit inside a JavaScript string literal.
 - [`escapeMarkdown`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/escape-markdown/escape-markdown.ts) — Escapes ASCII punctuation so CommonMark renders the text literally.
 - [`stripMarkdown`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/strip-markdown/strip-markdown.ts) — Returns the plain text of a Markdown document, for a preview or a search index.
 - [`extractCodeBlocks`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/extract-code-blocks/extract-code-blocks.ts) — Returns the fenced code blocks of Markdown text or a model reply.
+- [`extractHeadings`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/extract-headings/extract-headings.ts) — Returns the headings of a Markdown document, for a table of contents.
 - [`escapeRegExp`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/escape-reg-exp/escape-reg-exp.ts) — Escapes text so it can be pasted into a regular expression as a literal.
 - [`quoteString`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/quote-string/quote-string.ts) — Wraps text in quotes and escapes that quote and backslashes inside it.
 - [`unquoteString`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/unquote-string/unquote-string.ts) — Removes one matching surrounding quote pair and unescapes it.
@@ -292,6 +297,7 @@ Find addresses and URLs, and format identifiers.
 - [`extractMentions`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/extract-mentions/extract-mentions.ts) — Finds `@` mentions in the text.
 - [`extractNumbers`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/extract-numbers/extract-numbers.ts) — Finds numbers written in the text.
 - [`extractKeywords`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/extract-keywords/extract-keywords.ts) — Counts keywords in the text, most frequent first.
+- [`parseSearchQuery`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/parse-search-query/parse-search-query.ts) — Reads what people type in a search box, in order.
 - [`extractEmojis`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/extract-emojis/extract-emojis.ts) — Lists the emoji graphemes of the text.
 - [`formatCreditCardNumber`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/format-credit-card-number/format-credit-card-number.ts) — Groups the digits in the text as the card prints them.
 - [`formatIban`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/format-iban/format-iban.ts) — Groups the letters and digits in the text into fours.

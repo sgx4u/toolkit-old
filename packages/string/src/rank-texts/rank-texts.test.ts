@@ -1,0 +1,48 @@
+import { describe, expect, it } from "vitest";
+import { rankTexts } from "./rank-texts.js";
+
+describe("rankTexts", () => {
+    it("ranks a hand-computed BM25 case", () => {
+        const texts = ["cat dog", "bird", "cat cat"];
+        const ranked = rankTexts({ texts, query: "cat" });
+        const idf = Math.log(1 + (3 - 2 + 0.5) / (2 + 0.5));
+        const average = 5 / 3;
+        const score = (frequency: number, length: number): number => {
+            const norm = 1 - 0.75 + 0.75 * (length / average);
+            return (idf * (frequency * 2.2)) / (frequency + 1.2 * norm);
+        };
+        expect(ranked.map((match) => match.index)).toEqual([2, 0]);
+        expect(ranked[0]?.score).toBeCloseTo(score(2, 2), 10);
+        expect(ranked[1]?.score).toBeCloseTo(score(1, 2), 10);
+    });
+
+    it("keeps ties in input order and drops texts that do not match", () => {
+        expect(
+            rankTexts({
+                texts: ["cat", "dog", "cat"],
+                query: "cat",
+            }).map((match) => match.index),
+        ).toEqual([0, 2]);
+        expect(rankTexts({ texts: ["cat"], query: "" })).toEqual([]);
+        expect(rankTexts({ texts: [], query: "cat" })).toEqual([]);
+    });
+
+    it("folds case, keeps stop words and honours limit", () => {
+        expect(
+            rankTexts({
+                texts: ["The Cat", "the"],
+                query: "the",
+            }).map((match) => match.index),
+        ).toEqual([1, 0]);
+        expect(
+            rankTexts({
+                texts: ["cat cat", "cat"],
+                query: "cat",
+                limit: 1,
+            }),
+        ).toHaveLength(1);
+        expect(rankTexts({ texts: ["cat"], query: "cat", limit: 0 })).toEqual(
+            [],
+        );
+    });
+});

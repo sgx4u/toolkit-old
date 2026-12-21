@@ -1,11 +1,7 @@
 import { readTextArguments } from "../utils/arguments.util.js";
-import {
-    createBoundaryTest,
-    findWholeGraphemeMatch,
-} from "../utils/grapheme-match.util.js";
-import { readLocale } from "../utils/locale.util.js";
 import { escapeHtmlMarkup } from "../utils/html.util.js";
-import { foldSearchText } from "../utils/search.util.js";
+import { findLiteralMatches } from "../utils/literal-matches.util.js";
+import { readLocale } from "../utils/locale.util.js";
 import type { HighlightMatchesArgumentsType } from "./highlight-matches.type.js";
 
 /**
@@ -28,6 +24,7 @@ import type { HighlightMatchesArgumentsType } from "./highlight-matches.type.js"
  * @see {@link replaceAllOccurrences} Replaces every match of a pattern.
  * @see {@link escapeHtml} Escapes the five ASCII characters that start HTML markup.
  * @see {@link findFuzzyMatches} Returns matched ranges of a fuzzy query.
+ * @see {@link splitByMatches} Splits the text on the same literal matches.
  */
 export function highlightMatches(
     input: string | HighlightMatchesArgumentsType,
@@ -77,32 +74,20 @@ function wrapMatches({
         escapeValue ? escapeHtmlMarkup(text) : text;
     if (query.length === 0) return render(source);
 
-    const folded = foldSearchText(source, ignoreCase, locale);
-    const search = foldSearchText(query, ignoreCase, locale);
+    const matches = findLiteralMatches({
+        text: source,
+        queries: [query],
+        ignoreCase,
+        locale,
+    });
     let result = "";
     let cursor = 0;
-    const isBoundary = createBoundaryTest(source);
-    let index = findWholeGraphemeMatch({
-        haystack: folded,
-        search,
-        fromIndex: 0,
-        fromEnd: false,
-        isBoundary,
-    });
-    while (index !== -1) {
-        const end = index + search.length;
-        result += render(source.slice(cursor, index));
+    for (const match of matches) {
+        result += render(source.slice(cursor, match.start));
         result += prefix;
-        result += render(source.slice(index, end));
+        result += render(source.slice(match.start, match.end));
         result += suffix;
-        cursor = end;
-        index = findWholeGraphemeMatch({
-            haystack: folded,
-            search,
-            fromIndex: cursor,
-            fromEnd: false,
-            isBoundary,
-        });
+        cursor = match.end;
     }
 
     result += render(source.slice(cursor));
