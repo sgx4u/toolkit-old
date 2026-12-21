@@ -1,8 +1,12 @@
 /**
  * Counts the tokens of a text.
  *
- * It returns a number of at least 0, and a longer text never counts fewer
- * tokens than a text it starts or ends with.
+ * It returns a number of at least 0, and a longer text counts at least as many
+ * tokens as a text it starts or ends with. A model's tokenizer, `countTokens`
+ * included, can count one fewer inside a word or a run of punctuation:
+ * `"interna"` is two tokens and `"international"` is one. The limit still
+ * holds with such a counter, and a cut can fall a few characters earlier than
+ * it had to.
  */
 export type CountTokensType = (text: string) => number;
 

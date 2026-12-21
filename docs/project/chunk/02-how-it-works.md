@@ -43,7 +43,7 @@ No function changes a text or an object you pass in.
 
 <h2 id="types">📐 The types are the contract</h2>
 
-A function takes what its types say and returns the plain result. TypeScript tells you about a wrong call; the function does not check at run time. That includes the functions you pass: `countTokens` must return a number of at least 0, and a longer text must never count fewer tokens than a text it starts or ends with.
+A function takes what its types say and returns the plain result. TypeScript tells you about a wrong call; the function does not check at run time. That includes the functions you pass: `countTokens` must return a number of at least 0, and a longer text must count at least as many tokens as a text it starts or ends with. A real tokenizer can count one fewer inside a word or a run of punctuation (`"interna"` is two tokens and `"international"` is one): the limit still holds, and a cut can fall a few characters earlier than it had to.
 
 <br />
 

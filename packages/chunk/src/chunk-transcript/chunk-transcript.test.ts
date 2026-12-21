@@ -81,14 +81,18 @@ describe("chunkTranscript", () => {
 
     it("repeats whole cues when overlapTokens allows it", () => {
         const chunks = chunkTranscript({
-            transcript: srt,
-            maxTokens: 5,
-            overlapTokens: 2,
+            transcript:
+                "1\n00:00:00,000 --> 00:00:01,000\nOne two three.\n\n2\n00:00:01,000 --> 00:00:02,000\nFour.\n\n3\n00:00:02,000 --> 00:00:03,000\nFive six three.\n",
+            maxTokens: 4,
+            overlapTokens: 1,
             countTokens: countWords,
         });
 
-        expect(chunks.length).toBeGreaterThan(1);
-        expect(chunks[1]!.text.startsWith("Next cue.")).toBe(true);
+        expect(chunks.map((chunk) => chunk.text)).toEqual([
+            "One two three.\nFour.",
+            "Four.\nFive six three.",
+        ]);
+        expect(chunks[1]!.start).toBe(1000);
     });
 
     it("splits a cue that does not fit and keeps its times", () => {

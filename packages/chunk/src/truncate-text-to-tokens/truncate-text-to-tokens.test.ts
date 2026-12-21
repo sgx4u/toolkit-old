@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { countTokens } from "../count-tokens/count-tokens.js";
 import { estimateTokenCount } from "../estimate-token-count/estimate-token-count.js";
 import { truncateTextToTokens } from "./truncate-text-to-tokens.js";
 
@@ -267,5 +268,26 @@ describe("truncateTextToTokens", () => {
                 marker: cut,
             }),
         ).toThrow(RangeError);
+    });
+
+    it("keeps the limit with a real tokenizer, for every size", () => {
+        const text =
+            "Internationalization is hard. Interoperability is harder.";
+        for (
+            let maxTokens = 1;
+            maxTokens <= countTokens(text);
+            maxTokens += 1
+        ) {
+            const result = truncateTextToTokens({
+                text,
+                maxTokens,
+                countTokens,
+                marker: () => "",
+            });
+
+            expect(result.text.length).toBeGreaterThan(0);
+            expect(text.startsWith(result.text)).toBe(true);
+            expect(countTokens(result.text)).toBeLessThanOrEqual(maxTokens);
+        }
     });
 });
