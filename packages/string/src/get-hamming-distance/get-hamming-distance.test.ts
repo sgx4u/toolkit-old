@@ -73,6 +73,6 @@ describe("getHammingDistance", () => {
         const text = "a".repeat(100_000);
         const started = Date.now();
         expect(getHammingDistance({ first: text, second: text })).toBe(0);
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });

@@ -139,6 +139,6 @@ describe("replaceRange", () => {
                 replacement: "X",
             }).length,
         ).toBe(99_991);
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });

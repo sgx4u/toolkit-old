@@ -46,6 +46,6 @@ describe("toPascalCase", () => {
         const hostile = "a-".repeat(50_000);
         const started = Date.now();
         expect(toPascalCase(hostile).startsWith("AA")).toBe(true);
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });

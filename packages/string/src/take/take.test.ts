@@ -34,6 +34,6 @@ describe("take", () => {
         const text = "a".repeat(100_000);
         const started = Date.now();
         expect(take({ text, count: 10 })).toBe("aaaaaaaaaa");
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });

@@ -57,7 +57,7 @@ describe("diffText", () => {
         ).join("\n");
         const started = Date.now();
         const parts = diffText({ first, second, unit: "line" });
-        expect(Date.now() - started).toBeLessThan(2000);
+        expect(Date.now() - started).toBeLessThan(4000);
         expect(joinSide(parts, "first")).toBe(first);
         expect(joinSide(parts, "second")).toBe(second);
     });

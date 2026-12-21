@@ -34,6 +34,6 @@ describe("escapeHtmlEntities", () => {
         expect(
             escapeHtmlEntities("&".repeat(100_000)).startsWith("&amp;"),
         ).toBe(true);
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });

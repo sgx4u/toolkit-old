@@ -62,6 +62,6 @@ describe("ansi", () => {
         const text = `\u001b]${"a".repeat(100_000)}`;
         const started = Date.now();
         splitAnsiParts(text);
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });

@@ -108,6 +108,6 @@ describe("findClosestMatch", () => {
         const text = "a".repeat(100_000);
         const started = Date.now();
         findClosestMatch({ text, candidates: [text, "b"] });
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });

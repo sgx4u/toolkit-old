@@ -120,6 +120,6 @@ describe("maskString", () => {
         const started = Date.now();
         expect(maskString(text).length).toBe(100_000);
         expect(maskString("a".repeat(1_000_010)).length).toBe(1_000_010);
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });

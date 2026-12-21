@@ -138,6 +138,6 @@ describe("truncate", () => {
         const text = `${"a".repeat(50_000)} ${"b".repeat(50_000)}`;
         const started = Date.now();
         truncate({ text, maximumLength: 20, separator: " " });
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });

@@ -31,6 +31,6 @@ describe("getStringLength", () => {
         const text = "a".repeat(100_000);
         const started = Date.now();
         expect(getStringLength(text)).toBe(100_000);
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });

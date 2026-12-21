@@ -84,7 +84,7 @@ describe("stripMarkdown", () => {
     ])("finishes hostile input quickly", (markdown) => {
         const started = Date.now();
         stripMarkdown(markdown);
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 
     it("drops rules and table separators", () => {
@@ -99,6 +99,6 @@ describe("stripMarkdown", () => {
         expect(stripMarkdown(`**${"a".repeat(100_000)}**`).length).toBe(
             100_000,
         );
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });

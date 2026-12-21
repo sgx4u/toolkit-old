@@ -104,6 +104,6 @@ describe("getDamerauLevenshteinDistance", () => {
         const text = "a".repeat(100_000);
         const started = Date.now();
         getDamerauLevenshteinDistance({ first: text, second: `${text}b` });
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });

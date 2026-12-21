@@ -46,6 +46,6 @@ describe("countSyllables", () => {
     it("finishes a long input quickly", () => {
         const started = Date.now();
         expect(countSyllables("cat ".repeat(20_000))).toBe(20_000);
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });

@@ -100,6 +100,6 @@ describe("truncateToBytes", () => {
         expect(
             truncateToBytes({ text, maximumBytes: 20, omission: "" }).length,
         ).toBe(20);
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });

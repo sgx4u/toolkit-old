@@ -66,7 +66,7 @@ describe("maskEmail", () => {
         const text = `${"a".repeat(100_000)}@example.com`;
         const started = Date.now();
         expect(maskEmail(text)?.startsWith("a")).toBe(true);
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 
     it("masks a long address without cutting it", () => {

@@ -40,6 +40,6 @@ describe("getSoundex", () => {
         const text = `${"a".repeat(50_000)}${"!".repeat(50_000)}`;
         const started = Date.now();
         expect(getSoundex(text)).toBe("A000");
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });

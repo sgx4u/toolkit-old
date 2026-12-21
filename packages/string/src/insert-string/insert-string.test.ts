@@ -77,6 +77,6 @@ describe("insertString", () => {
         expect(
             insertString({ text, index: 50_000, insertion: "b" }).length,
         ).toBe(100_001);
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });

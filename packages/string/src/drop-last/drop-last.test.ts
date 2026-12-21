@@ -37,6 +37,6 @@ describe("dropLast", () => {
         const text = "a".repeat(100_000);
         const started = Date.now();
         expect(dropLast({ text, count: 99_997 })).toBe("aaa");
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });

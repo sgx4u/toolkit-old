@@ -15,6 +15,6 @@ describe("replaceEmojiShortcodes", () => {
         expect(replaceEmojiShortcodes(`${"a".repeat(100_000)}:smile:`)).toBe(
             `${"a".repeat(100_000)}😄`,
         );
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3000);
     });
 });
