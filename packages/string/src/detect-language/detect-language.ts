@@ -48,6 +48,7 @@ let ngrams: Map<string, string> | undefined;
  * detectLanguage("All human beings are born free and equal")?.language // "en"
  * detectLanguage("Todos los seres humanos nacen libres")?.language // "es"
  * detectLanguage("hi") // undefined
+ * @see {@link getTextDirection} Returns the direction of the text.
  * @see {@link removeStopWords} Drops stop words of a named language.
  */
 export function detectLanguage(

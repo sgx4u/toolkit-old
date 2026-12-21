@@ -13,6 +13,7 @@ const whitespaceRunExpression = /\p{White_Space}+/gu;
  * collapseWhitespace("a\u00A0\u00A0b") // "a b"
  * @see {@link isBlank} Reports whether text is empty or only whitespace.
  * @see {@link stripBom} Removes one leading byte-order mark.
+ * @see {@link normalizePunctuation} Maps special spaces and other typographic punctuation.
  */
 export function collapseWhitespace(text: string): string {
     return text.replace(whitespaceRunExpression, " ").replace(/^ | $/gu, "");

@@ -18,7 +18,7 @@ updated: 2026-12-20
 <br />
 
 > [!NOTE]
-> **162 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/string`](../../../project/string/README.md).
+> **170 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/string`](../../../project/string/README.md).
 
 <br />
 
@@ -36,13 +36,13 @@ updated: 2026-12-20
 
 <h2 id="goal">🎯 Goal</h2>
 
-Callers count, cut, search, compare, reshape, escape and encode text, and get text, a number, `true` or `false`, a list, or `undefined` when there is no answer.
+Callers count, cut, search, compare, reshape, escape, encode, parse and diff text, and get text, a number, `true` or `false`, a list, or `undefined` when there is no answer.
 
 1. A function that counts or cuts characters counts [graphemes](../../../glossary.md#string-words) by default. When it takes `unit`, the caller may choose `"codePoint"` or `"codeUnit"` ([D-003](#d-003)). `countBytes` counts UTF-8 bytes, `getDisplayWidth` counts [display width](../../../glossary.md#string-words), and `countWords`, `countSentences` and `countLines` count those units.
 2. Without a `locale`, case functions use locale-independent rules, so the same call gives the same result on every machine ([D-004](#d-004)). A valid `locale` uses that locale's case and `Intl` rules. A malformed `locale` falls back to the locale-independent rules ([D-005](#d-005)).
 3. No function throws. A text function returns text. A count, length, index or width is clamped the way built-in `slice` does it: `NaN` and a negative count are `0`, and a fraction is cut to a whole number. A predicate (`is…`, `has…`, `includes…`, `starts…`, `ends…`, `sounds…`) gives `false`. A list function gives `[]`. `undefined` is kept for a real "no answer", such as decoding text that is not Base64 ([D-005](#d-005)).
 4. Nothing mutates its input, and every array result is a separate array.
-5. The text a function creates from a count is at most 1,000,000 code units, and the given text is never cut. A two-text comparison whose unit lengths multiply past 16,000,000 cells has no answer: a distance, a shared text or a similarity score gives `undefined`, and `findClosestMatch` and `findClosestMatches` skip that candidate.
+5. The text a function creates from a count is at most 1,000,000 code units, and the given text is never cut. A two-text comparison whose unit lengths multiply past 16,000,000 cells has no answer: a distance, a shared text or a similarity score gives `undefined`, and `findClosestMatch` and `findClosestMatches` skip that candidate. `diffText` always has an answer: above 3,000 inserted and deleted tokens, everything between the shared start and the shared end is one delete and one insert.
 6. Format checks such as `isEmail`, `isUrl`, `isUuid` and `isIban` are not here: they are the [`validate`](../validate/README.md) package ([D-007](#d-007)). The predicates that stay describe text: its case, whether it is blank, an English plural or singular, and character width. HTML work here is escaping and unescaping ([D-002](#d-002)).
 7. A function about language or emoji carries the data it needs, and only its own caller bundles it ([D-008](#d-008)).
 8. One entry point, `@sgx4u/string-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
@@ -57,11 +57,11 @@ Callers count, cut, search, compare, reshape, escape and encode text, and get te
 ```text
 packages/string/package.json      name @sgx4u/string-toolkit, one export ".", scripts
 packages/string/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
-packages/string/src/              case, slicing and length, search and replace, comparison and phonetics, escaping, encoding, English word forms, padding wrapping and indent, slugs and filenames, masking and quoting, extracting, interpolating, emoji, language
+packages/string/src/              case, slicing and length, search and replace, comparison and phonetics, escaping, encoding, English word forms, padding wrapping and indent, slugs and filenames, masking and quoting, extracting, interpolating, emoji, language, CSV, diffs and text direction
 packages/string/src/utils/        helpers two or more functions share: arguments, counts, locale, units, segmenter, case, words, search, distance, similarity, encoding, HTML entities, padding, masking, inflection, slug, transliteration, display width, lines, ANSI, emoji, stop words
 packages/string/src/types/        shared types: string unit, locale, case name, title-case style, truncation location, HTML entity level, quote style, missing part, reading time, similarity
 packages/string/src/constants/    maximumGeneratedLength (1000000) and maximumComparisonCells (16000000)
-packages/string/src/data/         East Asian width, HTML named characters, inflection, title-case small words, transliteration, stop words, emoji shortcodes, emoji names, syllable exceptions, language letter sequences
+packages/string/src/data/         East Asian width, HTML named characters, inflection, title-case small words, transliteration, stop words, emoji shortcodes, emoji names, syllable exceptions, language letter sequences, Unicode bidi strong ranges, plain punctuation
 packages/string/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
 packages/string/src/hostile-input.test.ts   every export finishes a 100,000 character input in time
 packages/string/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary
@@ -82,7 +82,7 @@ packages/string/README.md         what it is, install, usage, conventions and th
 - A `locale` is read by `readLocale` in `utils/locale.util.ts`. A tag `Intl` refuses, an empty list and an omitted locale all mean the locale-independent rules. Without a locale, case mapping uses `toLowerCase` and `toUpperCase`.
 - Graphemes come from `splitIntoUnits` and `countUnits` in `utils/units.util.ts`, which use `getSegmenter` in `utils/segmenter.util.ts`. Text that is all ASCII and has no carriage return has one grapheme per code unit.
 - A search skips a match that starts or ends inside a grapheme, except between `\r` and `\n` ([D-006](#d-006)). The functions that compare code-unit positions use `createBoundaryTest` in `utils/grapheme-match.util.ts`; `startsWith`, `endsWith`, `indexOfMatch` and `lastIndexOfMatch` use `splitSearchParts` in `utils/search.util.ts`, which gives a `\r\n` grapheme as its two characters and keeps positions and results in units.
-- Text created from a count is limited by `maximumGeneratedLength` (1,000,000 code units) in `constants/limits.constant.ts`: the padding of `pad`, `padStart` and `padEnd`, and the prefixes `indent` adds to all lines together. The limit never cuts the given text, so a function that rewrites its text, such as `wrapText` or `maskString`, returns all of it. Two-text comparisons are limited by `maximumComparisonCells` (16,000,000): `getLevenshteinDistance`, `getDamerauLevenshteinDistance`, `getLongestCommonSubsequence`, `getLongestCommonSubstring` and `getSimilarity` give `undefined` past the bound; `findClosestMatch` and `findClosestMatches` skip a candidate past it.
+- Text created from a count is limited by `maximumGeneratedLength` (1,000,000 code units) in `constants/limits.constant.ts`: the padding of `pad`, `padStart` and `padEnd`, and the prefixes `indent` adds to all lines together. The limit never cuts the given text, so a function that rewrites its text, such as `wrapText` or `maskString`, returns all of it. Two-text comparisons are limited by `maximumComparisonCells` (16,000,000): `getLevenshteinDistance`, `getDamerauLevenshteinDistance`, `getLongestCommonSubsequence`, `getLongestCommonSubstring` and `getSimilarity` give `undefined` past the bound; `findClosestMatch` and `findClosestMatches` skip a candidate past it. `diffText` still returns a correct list; when its own work bound is hit the list may not be minimal.
 - Each data set is one file in `src/data/`, imported only by the function that needs it or the helper such functions share. A set taken from elsewhere names its source and license at the top ([D-008](#d-008)).
 - Every regular expression on caller text is linear. Prefer `indexOf`, `split`, `trim` and character loops.
 - No function mutates its input, and every array result is a separate array.

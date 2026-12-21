@@ -75,6 +75,7 @@ const reservedCharacters: ReadonlySet<string> = new Set([
  * toFilename("a<b>c") // "a-b-c"
  * toFilename("") // "_"
  * @see {@link slugify} Builds a slug from letters and digits.
+ * @see {@link getUniqueName} Returns a free name when this one is taken.
  */
 export function toFilename(input: string | ToFilenameArgumentsType): string {
     const {

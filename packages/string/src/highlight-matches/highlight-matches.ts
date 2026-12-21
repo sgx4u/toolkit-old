@@ -27,6 +27,7 @@ import type { HighlightMatchesArgumentsType } from "./highlight-matches.type.js"
  * @see {@link includes} Reports whether the text contains a search.
  * @see {@link replaceAllOccurrences} Replaces every match of a pattern.
  * @see {@link escapeHtml} Escapes the five ASCII characters that start HTML markup.
+ * @see {@link findFuzzyMatches} Returns matched ranges of a fuzzy query.
  */
 export function highlightMatches(
     input: string | HighlightMatchesArgumentsType,

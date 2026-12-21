@@ -29,6 +29,7 @@ const blockMarkerExpression =
  * stripMarkdown("- [x] Read [the *guide*](https://example.com)") // "Read the guide"
  * stripMarkdown("snake_case and 2 * 3 * 4") // "snake_case and 2 * 3 * 4"
  * @see {@link escapeMarkdown} Escapes Markdown punctuation.
+ * @see {@link extractCodeBlocks} Returns the fenced code blocks of Markdown.
  */
 export function stripMarkdown(text: string): string {
     const lines = text.split(/\r\n?|\n/);

@@ -97,6 +97,15 @@ function argumentFor(name: string, text: string): unknown {
     if (name === "findClosestMatch" || name === "findClosestMatches") {
         return { text, candidates: ["aa", "bb"] };
     }
+    if (name === "findFuzzyMatches") {
+        return { query: "a", candidates: [text] };
+    }
+    if (name === "diffText") return { first: text, second: text };
+    if (name === "replaceMany") {
+        return { text, replacements: { a: "b" } };
+    }
+    if (name === "getUniqueName") return { name: text, taken: [text] };
+    if (name === "parseCsv") return text;
     if (name === "getSubstringBetween") {
         return { text, start: "a", end: "b" };
     }

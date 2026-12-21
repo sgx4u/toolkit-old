@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/string-toolkit` is 162 functions for grapheme-safe text: case, slicing, search, comparison, escaping, encoding, English word forms, emoji and language, built on `Intl`. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies. Format checks such as `isEmail`, `isUrl` and `isUuid` are in [`@sgx4u/validate-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/validate#readme).
+`@sgx4u/string-toolkit` is 170 functions for grapheme-safe text: case, slicing, search, comparison, escaping, encoding, English word forms, emoji and language, built on `Intl`. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies. Format checks such as `isEmail`, `isUrl` and `isUuid` are in [`@sgx4u/validate-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/validate#readme).
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -74,7 +74,7 @@ How it behaves:
 - **Options on each call.** Every option is passed on each call. Nothing is stored between calls, and there are no factories.
 - **Argument shape.** A function whose only required argument is the text takes the bare string or one flat object. With two or more required values it takes one flat object. A function with no option at all takes only the bare string.
 - **Nothing is mutated.** No function changes its input, and every array result is a separate array.
-- **Long calls are bounded.** The text a function creates from a count, which is the padding of `pad`, `padStart` and `padEnd` and the prefixes of `indent`, is at most 1,000,000 code units, and the text you pass is never cut. A comparison of two texts whose unit lengths multiply past 16,000,000 has no answer.
+- **Long calls are bounded.** The text a function creates from a count, which is the padding of `pad`, `padStart` and `padEnd` and the prefixes of `indent`, is at most 1,000,000 code units, and the text you pass is never cut. A comparison of two texts whose unit lengths multiply past 16,000,000 has no answer. `diffText` always has an answer: above 3,000 inserted and deleted tokens, everything between the shared start and the shared end is one delete and one insert.
 - **Large data only where it is used.** `detectLanguage` brings about 350 kB (compressed) of letter statistics, `countSyllables` and `getReadabilityScore` about 30 kB of words. A bundler leaves them out unless you import those functions.
 
 ```ts
@@ -97,7 +97,7 @@ capitalize({ text: "hello" });
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/FUNCTIONS.md) lists all 162 functions in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/FUNCTIONS.md) lists all 170 functions in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="case">Case</h3>
 
@@ -167,6 +167,7 @@ Find, test and replace text without splitting a grapheme.
 - [`lastIndexOfMatch`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/last-index-of-match/last-index-of-match.ts) — Returns the last unit index of `search`, or `-1` when it is missing.
 - [`countOccurrences`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/count-occurrences/count-occurrences.ts) — Counts how many times `search` occurs in `text`.
 - [`replaceAllOccurrences`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/replace-all-occurrences/replace-all-occurrences.ts) — Replaces every match of `pattern` with `replacement`.
+- [`replaceMany`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/replace-many/replace-many.ts) — Replaces many search texts in one pass over the original.
 - [`highlightMatches`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/highlight-matches/highlight-matches.ts) — Wraps literal matches of `query` with `prefix` and `suffix`.
 - [`getSubstringBefore`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/get-substring-before/get-substring-before.ts) — Returns the text before the first `separator`.
 - [`getSubstringBeforeLast`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/get-substring-before-last/get-substring-before-last.ts) — Returns the text before the last `separator`.
@@ -189,6 +190,8 @@ Measure how close two texts are.
 - [`getSimilarity`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/get-similarity/get-similarity.ts) — Returns a similarity score from 0 to 1.
 - [`findClosestMatch`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/find-closest-match/find-closest-match.ts) — Returns the candidate closest to `text`.
 - [`findClosestMatches`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/find-closest-matches/find-closest-matches.ts) — Returns the closest candidates, best first.
+- [`findFuzzyMatches`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/find-fuzzy-matches/find-fuzzy-matches.ts) — Finds candidates whose characters contain the query in order, best first.
+- [`diffText`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/diff-text/diff-text.ts) — Compares two texts and returns the parts in order.
 - [`getLongestCommonPrefix`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/get-longest-common-prefix/get-longest-common-prefix.ts) — Returns the longest shared grapheme prefix of `texts`.
 - [`getLongestCommonSuffix`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/get-longest-common-suffix/get-longest-common-suffix.ts) — Returns the longest shared grapheme suffix of `texts`.
 - [`getLongestCommonSubstring`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/get-longest-common-substring/get-longest-common-substring.ts) — Returns the longest contiguous shared substring.
@@ -207,6 +210,7 @@ Trim, pad, wrap and split lines.
 - [`trimStart`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/trim-start/trim-start.ts) — Trims graphemes from the start of `text`.
 - [`trimEnd`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/trim-end/trim-end.ts) — Trims graphemes from the end of `text`.
 - [`collapseWhitespace`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/collapse-whitespace/collapse-whitespace.ts) — Collapses each whitespace run to one ASCII space and trims the ends.
+- [`normalizePunctuation`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/normalize-punctuation/normalize-punctuation.ts) — Turns typographic punctuation into plain ASCII punctuation.
 - [`isBlank`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-blank/is-blank.ts) — Reports whether text is empty or contains only Unicode whitespace.
 - [`pad`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/pad/pad.ts) — Pads `text` out to `maximumLength` units.
 - [`padStart`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/pad-start/pad-start.ts) — Pads `text` on the left until it reaches `maximumLength` units.
@@ -242,9 +246,11 @@ Escape markup and encode text.
 - [`escapeHtmlEntities`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/escape-html-entities/escape-html-entities.ts) — Escapes characters that HTML or XML would treat as markup.
 - [`unescapeHtmlEntities`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/unescape-html-entities/unescape-html-entities.ts) — Decodes HTML character references in the text.
 - [`escapeCsv`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/escape-csv/escape-csv.ts) — Quotes a CSV field when the field would otherwise split or break a line.
+- [`parseCsv`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/parse-csv/parse-csv.ts) — Reads CSV by RFC 4180.
 - [`escapeJavaScriptString`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/escape-javascript-string/escape-javascript-string.ts) — Escapes text so it can sit inside a JavaScript string literal.
 - [`escapeMarkdown`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/escape-markdown/escape-markdown.ts) — Escapes ASCII punctuation so CommonMark renders the text literally.
 - [`stripMarkdown`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/strip-markdown/strip-markdown.ts) — Returns the plain text of a Markdown document, for a preview or a search index.
+- [`extractCodeBlocks`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/extract-code-blocks/extract-code-blocks.ts) — Returns the fenced code blocks of Markdown text or a model reply.
 - [`escapeRegExp`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/escape-reg-exp/escape-reg-exp.ts) — Escapes text so it can be pasted into a regular expression as a literal.
 - [`quoteString`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/quote-string/quote-string.ts) — Wraps text in quotes and escapes that quote and backslashes inside it.
 - [`unquoteString`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/unquote-string/unquote-string.ts) — Removes one matching surrounding quote pair and unescapes it.
@@ -261,6 +267,7 @@ Escape markup and encode text.
 - [`transliterate`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/transliterate/transliterate.ts) — Maps text to Latin letters.
 - [`removeDiacritics`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/remove-diacritics/remove-diacritics.ts) — Removes the diacritics of Latin letters and maps a few of them to ASCII.
 - [`toFilename`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/to-filename/to-filename.ts) — Turns text into one safe file name.
+- [`getUniqueName`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/get-unique-name/get-unique-name.ts) — Returns `name`, or the same stem with the next free number.
 
 <h3 id="english-word-forms">English word forms</h3>
 
@@ -305,6 +312,7 @@ Find emoji, rewrite shortcodes, drop stop words and guess a language.
 - [`getEmojiName`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/get-emoji-name/get-emoji-name.ts) — Returns the English CLDR short name of an emoji.
 - [`removeStopWords`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/remove-stop-words/remove-stop-words.ts) — Removes stop words from the text.
 - [`detectLanguage`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/detect-language/detect-language.ts) — Guesses the language of the text.
+- [`getTextDirection`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/get-text-direction/get-text-direction.ts) — Returns `"ltr"`, `"rtl"` or `undefined` when the text has no strong character.
 
 <br />
 
