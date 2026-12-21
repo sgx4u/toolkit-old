@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/array-toolkit` is 120 small functions for the array work that `Array` methods leave to you: grouping, chunking, sorting by several keys, set operations, diffs and patches, statistics, sampling and running async callbacks with a limit. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
+`@sgx4u/array-toolkit` is 123 small functions for the array work that `Array` methods leave to you: grouping, chunking, sorting by several keys, set operations, diffs and patches, statistics, sampling and running async callbacks with a limit. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -95,7 +95,7 @@ await mapAsync({
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/FUNCTIONS.md) lists all 120 in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/FUNCTIONS.md) lists all 123 in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="check-and-convert">Check and convert</h3>
 
@@ -136,6 +136,7 @@ Break an array into groups or windows.
 - [`partitionBy`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/partition-by/partition-by.ts) — Places each item in the array of the first predicate that accepts it.
 - [`createWindows`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/create-windows/create-windows.ts) — Copies windows of `size` items that start at `0`, `step`, `2 * step`, and so on.
 - [`getWindowAggregates`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-window-aggregates/get-window-aggregates.ts) — Computes a value for each sliding window of an array.
+- [`distributeItems`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/distribute-items/distribute-items.ts) — Deals items into `groupCount` groups by always giving the next item to the lightest group.
 
 <h3 id="unique-count-and-sets">Unique, count and sets</h3>
 
@@ -178,6 +179,7 @@ Sort by one or more keys, and search or merge sorted arrays.
 - [`getTopItems`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-top-items/get-top-items.ts) — Returns the `count` highest items by one or more keys, best first.
 - [`sortTopologically`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/sort-topologically/sort-topologically.ts) — Orders items so each comes after the items it depends on.
 - [`fuseRankings`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/fuse-rankings/fuse-rankings.ts) — Combines ranked lists into one by reciprocal rank fusion.
+- [`getOrderKeyBetween`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-order-key-between/get-order-key-between.ts) — Returns a key that sorts strictly between two keys by plain code-unit order.
 
 <h3 id="update-without-mutating">Update without mutating</h3>
 
@@ -212,6 +214,7 @@ Combine arrays, or reshape rows and trees.
 - [`flattenTree`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/flatten-tree/flatten-tree.ts) — Lists every node of a forest in depth-first pre-order.
 - [`buildTree`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/build-tree/build-tree.ts) — Builds a forest from flat items that each name an id and a parent id.
 - [`filterTree`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/filter-tree/filter-tree.ts) — Filters a forest, keeping the ancestors of every match.
+- [`findTreePath`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/find-tree-path/find-tree-path.ts) — Returns the nodes from the root to the first match in depth-first pre-order.
 - [`joinByKey`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/join-by-key/join-by-key.ts) — Joins two arrays on a key, as a SQL join does.
 
 <h3 id="numbers-and-statistics">Numbers and statistics</h3>

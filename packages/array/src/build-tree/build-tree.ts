@@ -27,6 +27,7 @@ import { readArrayArguments } from "../utils/arguments.util.js";
  * // [{ id: 1, parentId: null, children: [{ id: 2, parentId: 1, children: [] }] }, { id: 3, parentId: null, children: [] }]
  * @see {@link flattenTree} Lists every node of a forest in depth-first pre-order.
  * @see {@link filterTree} Keeps matching nodes of a forest and their ancestors.
+ * @see {@link findTreePath} Returns the path to the first matching node.
  * @see {@link sortTopologically} Orders items by the keys they depend on.
  */
 export function buildTree<Item>(

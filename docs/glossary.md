@@ -19,6 +19,7 @@
 <h2 id="array-words">📦 Array words</h2>
 
 - **Join** — pairing items of two arrays that share a key, as a SQL join does. See [array](./brain/modules/array/README.md).
+- **Order key** — a string that sorts by code unit between two neighbouring keys, so a row can move without rewriting the other keys. See [array](./brain/modules/array/README.md).
 - **Reciprocal rank fusion** — combining ranked lists by scoring each item as the sum of `weight / (constant + rank)` over the lists that hold it.
 - **Topological order** — an order of items in which each item comes after the items it depends on, except inside a cycle.
 - **Upsert** — replacing an item that shares a key, or appending the item when no key matches.

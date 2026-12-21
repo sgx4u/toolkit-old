@@ -30,6 +30,7 @@ import {
  * @see {@link sortNatural} Sorts by one key with numeric text order.
  * @see {@link getTopItems} Returns only the first items of this order.
  * @see {@link sortTopologically} Orders items by the keys they depend on.
+ * @see {@link getOrderKeyBetween} Makes a key that sorts between two others.
  */
 export function sortBy<Item>({
     array,

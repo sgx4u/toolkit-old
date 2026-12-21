@@ -51,6 +51,8 @@ export type {
 } from "./diff-arrays/diff-arrays.type.js";
 export { diffArraysByKey } from "./diff-arrays-by-key/diff-arrays-by-key.js";
 export type { DiffArraysByKeyArgumentsType } from "./diff-arrays-by-key/diff-arrays-by-key.type.js";
+export { distributeItems } from "./distribute-items/distribute-items.js";
+export type { DistributeItemsArgumentsType } from "./distribute-items/distribute-items.type.js";
 export { dropLastWhile } from "./drop-last-while/drop-last-while.js";
 export type { DropLastWhileArgumentsType } from "./drop-last-while/drop-last-while.type.js";
 export { dropWhile } from "./drop-while/drop-while.js";
@@ -70,6 +72,8 @@ export { findDuplicateItems } from "./find-duplicate-items/find-duplicate-items.
 export type { FindDuplicateItemsArgumentsType } from "./find-duplicate-items/find-duplicate-items.type.js";
 export { findIndexes } from "./find-indexes/find-indexes.js";
 export type { FindIndexesArgumentsType } from "./find-indexes/find-indexes.type.js";
+export { findTreePath } from "./find-tree-path/find-tree-path.js";
+export type { FindTreePathArgumentsType } from "./find-tree-path/find-tree-path.type.js";
 export { flatMapAsync } from "./flat-map-async/flat-map-async.js";
 export type { FlatMapAsyncArgumentsType } from "./flat-map-async/flat-map-async.type.js";
 export { flattenTree } from "./flatten-tree/flatten-tree.js";
@@ -120,6 +124,8 @@ export { getMin } from "./get-min/get-min.js";
 export type { GetMinArgumentsType } from "./get-min/get-min.type.js";
 export { getMode } from "./get-mode/get-mode.js";
 export type { GetModeArgumentsType } from "./get-mode/get-mode.type.js";
+export { getOrderKeyBetween } from "./get-order-key-between/get-order-key-between.js";
+export type { GetOrderKeyBetweenArgumentsType } from "./get-order-key-between/get-order-key-between.type.js";
 export { getPageItems } from "./get-page-items/get-page-items.js";
 export type { GetPageItemsArgumentsType } from "./get-page-items/get-page-items.type.js";
 export { getPairs } from "./get-pairs/get-pairs.js";

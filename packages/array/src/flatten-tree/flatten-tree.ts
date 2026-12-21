@@ -18,6 +18,7 @@ import { readArrayArguments } from "../utils/arguments.util.js";
  * @see {@link buildTree} Builds a forest from flat items with an id and a parent id.
  * @see {@link flatMapAsync} Maps and flattens one level, not a tree.
  * @see {@link filterTree} Keeps matching nodes and their ancestors.
+ * @see {@link findTreePath} Returns the path to the first matching node.
  */
 export function flattenTree<Item>(array: readonly Item[]): Item[];
 export function flattenTree<Item>(

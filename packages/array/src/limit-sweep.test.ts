@@ -53,6 +53,7 @@ const ordinaryArguments: Record<string, unknown> = {
     diffArraysByKey: { first: rows, second: rows.slice(1), by: "id" },
     dropLastWhile: { array: [1, 2, 4, 6], predicate: isEven },
     dropWhile: { array: [2, 4, 5, 6], predicate: isEven },
+    distributeItems: { array: [1, 2, 3, 4], groupCount: 2 },
     ensureArray: [1, 2],
     everyAsync: { array: [2, 4], predicate: isEven, concurrency: 2 },
     filterAsync: { array: [1, 2, 3], predicate: isEven, concurrency: 2 },
@@ -64,6 +65,10 @@ const ordinaryArguments: Record<string, unknown> = {
     findDuplicateIndexes: { array: [1, 2, 1] },
     findDuplicateItems: { array: [1, 2, 1] },
     findIndexes: { array: [1, 2, 4], predicate: isEven },
+    findTreePath: {
+        array: [{ id: 1, children: [{ id: 2 }] }],
+        predicate: (node: { id: number }) => node.id === 2,
+    },
     flatMapAsync: {
         array: [1, 2],
         mapper: (item: number) => [item, item],
@@ -98,6 +103,7 @@ const ordinaryArguments: Record<string, unknown> = {
     getMedian: { array: [3, 1, 2] },
     getMin: { array: [3, 1, 2] },
     getMode: { array: ["a", "b", "a"] },
+    getOrderKeyBetween: {},
     getPageItems: { array: [1, 2, 3], page: 1, pageSize: 2 },
     getPairs: [1, 2, 3],
     getPercentile: { array: [1, 2, 3, 4], percentile: 50 },

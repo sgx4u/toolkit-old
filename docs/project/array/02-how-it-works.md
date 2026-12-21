@@ -125,7 +125,14 @@ When a set function such as `getUnion` gets both `by` and `equals`, `by` wins: t
 
 <h2 id="sorting">🔤 Sorting</h2>
 
-`sortBy` takes several keys, and a later key only breaks a tie. The sort is stable. Every sort, merge, sorted search, `getRanks` and `getTopItems` takes the same options (`direction`, `locale`, `numeric`, `sensitivity`, `nulls`), so an array you sorted by one key can be searched, ranked or cut to its first items with the same options. `getTopItems` is the one that starts from the highest value unless you pass `direction`:
+`sortBy` takes several keys, and a later key only breaks a tie. The sort is stable. Every sort, merge, sorted search, `getRanks` and `getTopItems` takes the same options (`direction`, `locale`, `numeric`, `sensitivity`, `nulls`), so an array you sorted by one key can be searched, ranked or cut to its first items with the same options. `getTopItems` is the one that starts from the highest value unless you pass `direction`. `getOrderKeyBetween` is different: its keys compare with plain `<`, so a database column that stores them needs a binary (`"C"`) collation:
+
+```ts
+import { getOrderKeyBetween } from "@sgx4u/array-toolkit";
+
+getOrderKeyBetween({}); // "a0"
+getOrderKeyBetween({ before: "a0", after: "a1" }); // "a0V"
+```
 
 ```ts
 import { binarySearch, sortBy } from "@sgx4u/array-toolkit";
