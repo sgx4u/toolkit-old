@@ -6,12 +6,11 @@ let exceptions: Map<string, number> | undefined;
 /**
  * Counts English syllables in a word or in a text.
  *
- * The count of a word is the one of its first pronunciation in the CMU
- * Pronouncing Dictionary, about 125,000 words. A word the dictionary does
- * not have is counted by its spelling. A word is a run of the letters `A`
- * to `Z`, with or without accents, and an apostrophe between two letters
- * belongs to it. Digits have no syllables. Empty text returns `0`. Nothing
- * throws and no input is mutated.
+ * A word is counted by its spelling, and a list holds the words of the CMU
+ * Pronouncing Dictionary whose first pronunciation has another count. A word
+ * is a run of the letters `A` to `Z`, with or without accents, and an
+ * apostrophe between two letters belongs to it. Digits have no syllables.
+ * Empty text returns `0`. Nothing throws and no input is mutated.
  *
  * @example
  * countSyllables("hello") // 2

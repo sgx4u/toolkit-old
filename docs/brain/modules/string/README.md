@@ -61,7 +61,7 @@ packages/string/src/              case, slicing and length, search and replace, 
 packages/string/src/utils/        helpers two or more functions share: arguments, counts, locale, units, segmenter, case, words, search, distance, similarity, encoding, HTML entities, padding, masking, inflection, slug, transliteration, display width, lines, ANSI, emoji, stop words
 packages/string/src/types/        shared types: string unit, locale, case name, title-case style, truncation location, HTML entity level, quote style, missing part, reading time, similarity
 packages/string/src/constants/    maximumGeneratedLength (1000000) and maximumComparisonCells (16000000)
-packages/string/src/data/         East Asian width, English nouns, HTML named characters, inflection, title-case small words, transliteration, stop words, emoji shortcodes, emoji names, syllable exceptions, language letter sequences
+packages/string/src/data/         East Asian width, HTML named characters, inflection, title-case small words, transliteration, stop words, emoji shortcodes, emoji names, syllable exceptions, language letter sequences
 packages/string/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
 packages/string/src/hostile-input.test.ts   every export finishes a 100,000 character input in time
 packages/string/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary
@@ -83,7 +83,7 @@ packages/string/README.md         what it is, install, usage, conventions and th
 - Graphemes come from `splitIntoUnits` and `countUnits` in `utils/units.util.ts`, which use `getSegmenter` in `utils/segmenter.util.ts`. Text that is all ASCII and has no carriage return has one grapheme per code unit.
 - A search skips a match that starts or ends inside a grapheme, except between `\r` and `\n` ([D-006](#d-006)). The functions that compare code-unit positions use `createBoundaryTest` in `utils/grapheme-match.util.ts`; `startsWith`, `endsWith`, `indexOfMatch` and `lastIndexOfMatch` use `splitSearchParts` in `utils/search.util.ts`, which gives a `\r\n` grapheme as its two characters and keeps positions and results in units.
 - Text created from a count is limited by `maximumGeneratedLength` (1,000,000 code units) in `constants/limits.constant.ts`: the padding of `pad`, `padStart` and `padEnd`, and the prefixes `indent` adds to all lines together. The limit never cuts the given text, so a function that rewrites its text, such as `wrapText` or `maskString`, returns all of it. Two-text comparisons are limited by `maximumComparisonCells` (16,000,000): `getLevenshteinDistance`, `getDamerauLevenshteinDistance`, `getLongestCommonSubsequence`, `getLongestCommonSubstring` and `getSimilarity` give `undefined` past the bound; `findClosestMatch` and `findClosestMatches` skip a candidate past it.
-- Each data set is one file in `src/data/` with its source and license at the top, imported only by the function that needs it or the helper such functions share ([D-008](#d-008)).
+- Each data set is one file in `src/data/`, imported only by the function that needs it or the helper such functions share. A set taken from elsewhere names its source and license at the top ([D-008](#d-008)).
 - Every regular expression on caller text is linear. Prefer `indexOf`, `split`, `trim` and character loops.
 - No function mutates its input, and every array result is a separate array.
 - Every option is passed on each call; nothing is stored between calls and there are no factories.
@@ -244,7 +244,7 @@ The repo-wide decisions that govern this package live in [verification](../verif
 
 **Context.** These functions are only as good as their data. A short table names the wrong language for close ones, and a spelling rule alone miscounts the syllables of one English word in thirteen.
 
-**Decision.** The package carries the data. Each data set is one file in `src/data/`, imported only by the function that needs it or by the helper such functions share, with its source and its license at the top.
+**Decision.** The package carries the data. Each data set is one file in `src/data/`, imported only by the function that needs it or by the helper such functions share. A set taken from elsewhere names its source and its license at the top.
 
 **Options.**
 
