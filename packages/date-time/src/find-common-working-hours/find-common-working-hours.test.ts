@@ -138,13 +138,46 @@ describe("findCommonWorkingHours", () => {
         expect(
             findCommonWorkingHours({
                 participants: [participant, participant],
-                within: { start: "2026-01-01", end: "2027-02-01" },
+                within: { start: "2026-01-01", end: "2027-01-02" },
                 timeZone: "UTC",
             }),
         ).toEqual([
             {
                 start: new Date("2026-01-01T00:00:00Z"),
-                end: new Date("2027-02-01T00:00:00Z"),
+                end: new Date("2027-01-02T00:00:00Z"),
+            },
+        ]);
+    });
+
+    it("reads a closure at the very end of the longest window", () => {
+        const always = [{ start: "00:00", end: "00:00" }];
+
+        expect(
+            findCommonWorkingHours({
+                participants: [
+                    {
+                        timeZone: "Pacific/Kiritimati",
+                        schedule: {
+                            hours: Object.fromEntries(
+                                [1, 2, 3, 4, 5, 6, 7].map((day) => [
+                                    day,
+                                    always,
+                                ]),
+                            ),
+                            closures: [{ year: 2027, month: 1, day: 3 }],
+                        },
+                    },
+                ],
+                within: {
+                    start: "2026-01-01T12:00:00Z",
+                    end: "2027-01-03T10:00:00Z",
+                },
+                timeZone: "Etc/GMT+12",
+            }),
+        ).toEqual([
+            {
+                start: new Date("2026-01-01T12:00:00Z"),
+                end: new Date("2027-01-02T10:00:00Z"),
             },
         ]);
     });
@@ -185,13 +218,13 @@ describe("findCommonWorkingHours", () => {
         ).toEqual([]);
     });
 
-    it("returns undefined for a window longer than 400 days", () => {
+    it("returns undefined for a window longer than 366 days", () => {
         expect(
             findCommonWorkingHours({
                 participants: [{ timeZone: "UTC", schedule: weekdayHours }],
                 within: {
                     start: "2026-01-01T00:00:00Z",
-                    end: "2027-03-01T00:00:00Z",
+                    end: "2027-01-03T00:00:00Z",
                 },
                 timeZone: "UTC",
             }),

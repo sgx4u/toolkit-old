@@ -14,7 +14,9 @@ import {
 import { resolveTimeZone } from "../utils/time-zone.util.js";
 import type { FindCommonWorkingHoursArgumentsType } from "./find-common-working-hours.type.js";
 
-const searchDays = 400;
+// Opening hours are searched for 400 days. A year stays inside that in the zone
+// of every participant, where the window can cover two more calendar days.
+const maximumWindowDays = 366;
 const maximumResultCount = 100_000;
 
 /**
@@ -27,7 +29,7 @@ const maximumResultCount = 100_000;
  * condition holds at every instant, so the result is `within` itself, or
  * an empty list when `within` is empty. `shortest` drops a stretch whose
  * length is less than that duration, measured from the start of the
- * stretch. A `within` longer than 400 days, more than 100000 stretches, a
+ * stretch. A `within` longer than 366 days, more than 100000 stretches, a
  * schedule, duration, interval or zone that cannot be used, or a
  * `shortest` that does not move time forward, gives `undefined`. The
  * returned `Date` objects are new, and the inputs are not mutated.
@@ -74,7 +76,7 @@ export function findCommonWorkingHours(
     if (
         clock.dayOf({ epochMilliseconds: window.end.getTime() }) -
             clock.dayOf({ epochMilliseconds: window.start.getTime() }) >
-        searchDays
+        maximumWindowDays
     ) {
         return undefined;
     }
