@@ -136,6 +136,28 @@ describe("getBillingPeriod", () => {
         });
     });
 
+    it("starts the first period at an anchor in the later pass of a repeated hour", () => {
+        for (const every of [{ days: 1 }, { months: 1 }]) {
+            const period = getBillingPeriod({
+                anchor: "2024-11-03T06:30:00.000Z",
+                date: "2024-11-03T06:30:00.000Z",
+                every,
+                timeZone: "America/New_York",
+            });
+            expect(period?.index).toBe(0);
+            expect(period?.start.toISOString()).toBe(
+                "2024-11-03T06:30:00.000Z",
+            );
+            expect(period?.end.toISOString()).toBe(
+                addDuration({
+                    date: "2024-11-03T06:30:00.000Z",
+                    duration: every,
+                    timeZone: "America/New_York",
+                })?.toISOString(),
+            );
+        }
+    });
+
     it("returns undefined before the anchor or for a step that does not move", () => {
         expect(
             getBillingPeriod({
