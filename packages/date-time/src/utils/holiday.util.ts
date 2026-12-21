@@ -113,6 +113,16 @@ export function holidaysInYear({
         placed.push({ ...holiday, observedDate: observed });
     }
 
+    if (
+        rules.some(
+            (rule) =>
+                rule.date.kind === "japan-rest-days" &&
+                ruleIsActive({ rule, year }),
+        )
+    ) {
+        addJapanRestDays({ year, placed, taken });
+    }
+
     return placed.sort((first, second) => {
         const byDate =
             gregorianDayNumber(first.observedDate) -
@@ -124,6 +134,67 @@ export function holidaysInYear({
 
         return first.name < second.name ? -1 : 1;
     });
+}
+
+/**
+ * Adds Japan's substitute holidays and citizen's holidays to a placed year.
+ *
+ * A Sunday holiday keeps its own date. The next day that is not already a
+ * holiday becomes a substitute holiday. From 1986, a day other than a Sunday
+ * that is not a holiday and whose neighbours are holidays becomes a
+ * citizen's holiday.
+ */
+function addJapanRestDays({
+    year,
+    placed,
+    taken,
+}: {
+    year: number;
+    placed: HolidayType[];
+    taken: Set<string>;
+}): void {
+    const sundayHolidays = placed.filter(
+        (holiday) =>
+            holiday.date.year === year && isoWeekdayNumber(holiday.date) === 7,
+    );
+    for (const holiday of sundayHolidays) {
+        let candidate = addGregorianDays({ ...holiday.date, dayCount: 1 });
+        while (taken.has(dateKey(candidate))) {
+            candidate = addGregorianDays({ ...candidate, dayCount: 1 });
+        }
+        taken.add(dateKey(candidate));
+        placed.push({
+            name: "Substitute Holiday",
+            type: "public",
+            date: { ...candidate },
+            observedDate: { ...candidate },
+        });
+    }
+
+    if (year < 1986) return;
+
+    const start = { year, month: 1, day: 1 };
+    const end = { year, month: 12, day: 31 };
+    let cursor = start;
+    while (gregorianDayNumber(cursor) <= gregorianDayNumber(end)) {
+        const previous = addGregorianDays({ ...cursor, dayCount: -1 });
+        const next = addGregorianDays({ ...cursor, dayCount: 1 });
+        if (
+            !taken.has(dateKey(cursor)) &&
+            isoWeekdayNumber(cursor) !== 7 &&
+            taken.has(dateKey(previous)) &&
+            taken.has(dateKey(next))
+        ) {
+            taken.add(dateKey(cursor));
+            placed.push({
+                name: "Citizen's Holiday",
+                type: "public",
+                date: { ...cursor },
+                observedDate: { ...cursor },
+            });
+        }
+        cursor = next;
+    }
 }
 
 /** A holiday with the policy that placed it. */
@@ -204,6 +275,10 @@ function datesForRule({
         return published === undefined ? [] : [published];
     }
 
+    if (ruleDate.kind === "japan-rest-days") {
+        return [];
+    }
+
     return intlCalendarDates({
         year,
         calendar: ruleDate.calendar,
@@ -269,6 +344,22 @@ export function observeDate({
             month: date.month,
             day: date.day,
             dayCount: daysUntilMonday,
+        });
+    }
+
+    if (policy === "sunday-to-monday") {
+        const weekday = isoWeekdayNumber({
+            year: date.year,
+            month: date.month,
+            day: date.day,
+        });
+        if (weekday !== 7) return date;
+
+        return addGregorianDays({
+            year: date.year,
+            month: date.month,
+            day: date.day,
+            dayCount: 1,
         });
     }
 
@@ -615,6 +706,7 @@ const observancePolicies = [
     "nearest-weekday",
     "next-weekday",
     "next-monday",
+    "sunday-to-monday",
 ];
 
 /**
@@ -723,6 +815,8 @@ function isUsableDateRule(dateRule: HolidayRuleType["date"]): boolean {
                     return false;
                 }
             }
+            return true;
+        case "japan-rest-days":
             return true;
         default:
             return false;
