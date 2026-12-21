@@ -41,6 +41,8 @@ export type {
     DescribeCronExpressionArgumentsType,
 } from "./describe-cron-expression/describe-cron-expression.type.js";
 export { describeRecurrenceRule } from "./describe-recurrence-rule/describe-recurrence-rule.js";
+export { detectDatePattern } from "./detect-date-pattern/detect-date-pattern.js";
+export type { DetectDatePatternArgumentsType } from "./detect-date-pattern/detect-date-pattern.type.js";
 export { differenceAsDuration } from "./difference-as-duration/difference-as-duration.js";
 export type {
     DifferenceAsDurationOptionsType,
@@ -81,6 +83,11 @@ export { findClosestDateIndex } from "./find-closest-date-index/find-closest-dat
 export type { FindClosestDateIndexArgumentsType } from "./find-closest-date-index/find-closest-date-index.type.js";
 export { findDatesInText } from "./find-dates-in-text/find-dates-in-text.js";
 export type { FindDatesInTextArgumentsType } from "./find-dates-in-text/find-dates-in-text.type.js";
+export { findIntervalConflicts } from "./find-interval-conflicts/find-interval-conflicts.js";
+export type {
+    IntervalConflictType,
+    FindIntervalConflictsArgumentsType,
+} from "./find-interval-conflicts/find-interval-conflicts.type.js";
 export { formatDate } from "./format-date/format-date.js";
 export type { FormatDateArgumentsType } from "./format-date/format-date.type.js";
 export { formatDuration } from "./format-duration/format-duration.js";
@@ -99,6 +106,8 @@ export type {
     FormatDurationCompactArgumentsType,
 } from "./format-duration-compact/format-duration-compact.type.js";
 export { formatHttpDate } from "./format-http-date/format-http-date.js";
+export { formatIcsCalendar } from "./format-ics-calendar/format-ics-calendar.js";
+export type { FormatIcsCalendarArgumentsType } from "./format-ics-calendar/format-ics-calendar.type.js";
 export { formatIsoDate } from "./format-iso-date/format-iso-date.js";
 export type { FormatIsoDateArgumentsType } from "./format-iso-date/format-iso-date.type.js";
 export { formatIsoDateTime } from "./format-iso-date-time/format-iso-date-time.js";
@@ -107,6 +116,8 @@ export type {
     FormatIsoDateTimeArgumentsType,
 } from "./format-iso-date-time/format-iso-date-time.type.js";
 export { formatIsoDuration } from "./format-iso-duration/format-iso-duration.js";
+export { formatOpeningHours } from "./format-opening-hours/format-opening-hours.js";
+export type { FormatOpeningHoursArgumentsType } from "./format-opening-hours/format-opening-hours.type.js";
 export { formatRecurrenceRule } from "./format-recurrence-rule/format-recurrence-rule.js";
 export { formatRelativeCalendarDay } from "./format-relative-calendar-day/format-relative-calendar-day.js";
 export type {
@@ -229,6 +240,8 @@ export { getNextTimeZoneTransition } from "./get-next-time-zone-transition/get-n
 export type { GetNextTimeZoneTransitionArgumentsType } from "./get-next-time-zone-transition/get-next-time-zone-transition.type.js";
 export { getNextWeekday } from "./get-next-weekday/get-next-weekday.js";
 export type { GetNextWeekdayArgumentsType } from "./get-next-weekday/get-next-weekday.type.js";
+export { getNthBusinessDayOfMonth } from "./get-nth-business-day-of-month/get-nth-business-day-of-month.js";
+export type { GetNthBusinessDayOfMonthArgumentsType } from "./get-nth-business-day-of-month/get-nth-business-day-of-month.type.js";
 export { getNthWeekdayOfMonth } from "./get-nth-weekday-of-month/get-nth-weekday-of-month.js";
 export type { GetNthWeekdayOfMonthArgumentsType } from "./get-nth-weekday-of-month/get-nth-weekday-of-month.type.js";
 export { getObservedDate } from "./get-observed-date/get-observed-date.js";
@@ -360,6 +373,8 @@ export { parseDateWithPattern } from "./parse-date-with-pattern/parse-date-with-
 export type { ParseDateWithPatternArgumentsType } from "./parse-date-with-pattern/parse-date-with-pattern.type.js";
 export { parseDurationText } from "./parse-duration-text/parse-duration-text.js";
 export { parseHttpDate } from "./parse-http-date/parse-http-date.js";
+export { parseIcsCalendar } from "./parse-ics-calendar/parse-ics-calendar.js";
+export type { ParseIcsCalendarArgumentsType } from "./parse-ics-calendar/parse-ics-calendar.type.js";
 export { parseIsoDate } from "./parse-iso-date/parse-iso-date.js";
 export type { ParseIsoDateArgumentsType } from "./parse-iso-date/parse-iso-date.type.js";
 export { parseIsoDateTime } from "./parse-iso-date-time/parse-iso-date-time.js";
@@ -433,6 +448,15 @@ export type {
     HolidayType,
 } from "./types/holiday.type.js";
 export type { IntervalType, IntervalInputType } from "./types/interval.type.js";
+export type {
+    IcsPersonType,
+    IcsAttendeeRoleType,
+    IcsAttendeeStatusType,
+    IcsAttendeeType,
+    IcsReminderType,
+    IcsEventStatusType,
+    IcsCalendarEventType,
+} from "./types/ics.type.js";
 export type { FoundDateType } from "./types/natural-language.type.js";
 export type {
     DisambiguationType,

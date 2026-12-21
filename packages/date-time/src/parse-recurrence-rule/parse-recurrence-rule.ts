@@ -38,6 +38,7 @@ import { parseRecurrenceText } from "../utils/recurrence.util.js";
  * @see {@link formatRecurrenceRule} Writes a rule as RFC 5545 text.
  * @see {@link isValidRecurrenceRule} Reports whether text is supported.
  * @see {@link describeRecurrenceRule} Describes a rule in English.
+ * @see {@link parseIcsCalendar} Reads the events of an iCalendar file.
  */
 export function parseRecurrenceRule(
     value: string,

@@ -1,0 +1,43 @@
+import { isArgumentsObject } from "../utils/arguments.util.js";
+import { parseIcsText } from "../utils/ics-parse.util.js";
+import { resolveTimeZone } from "../utils/time-zone.util.js";
+import type { IcsCalendarEventType } from "../types/ics.type.js";
+import type { ParseIcsCalendarArgumentsType } from "./parse-ics-calendar.type.js";
+
+/**
+ * Reads the events of RFC 5545 iCalendar text.
+ *
+ * The call takes the text itself or one arguments object. Each `VEVENT`
+ * becomes an event of the shape `formatIcsCalendar` takes, and other
+ * components, such as to-dos, are left out. A day, and a time without a
+ * zone, are read in `timeZone`. A `TZID` is an IANA name, a Windows zone
+ * name such as `Eastern Standard Time`, or a name that a `VTIMEZONE` of the
+ * file describes. An event in a zone of the last kind gets the fixed offset
+ * of its start as `timeZone`, and repeats with that offset. The first
+ * display alarm that is set from the start becomes `reminder`. An event that
+ * replaces one occurrence of a series is returned on its own, with
+ * `recurrenceId`.
+ *
+ * An event without a `UID` or a `DTSTART`, with a date, zone or recurrence
+ * rule that cannot be read, or with an end tag that is missing, is left out.
+ * Text without a `VCALENDAR`, or an unusable `timeZone`, gives `undefined`.
+ * Nothing throws and no input is mutated.
+ *
+ * @returns The events, in file order, or `undefined` when the text is not a calendar.
+ * @example
+ * parseIcsCalendar(
+ *     "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:standup@example.com\r\nDTSTART:20261126T090000Z\r\nDTEND:20261126T093000Z\r\nSUMMARY:Stand-up\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+ * )?.[0]?.title // "Stand-up"
+ * @see {@link formatIcsCalendar} Writes events as this text.
+ * @see {@link parseRecurrenceRule} Reads a recurrence rule.
+ */
+export function parseIcsCalendar(
+    input: string | ParseIcsCalendarArgumentsType,
+): IcsCalendarEventType[] | undefined {
+    const { value, timeZone: timeZoneOption }: ParseIcsCalendarArgumentsType =
+        isArgumentsObject(input) ? input : { value: input };
+    const timeZone = resolveTimeZone({ timeZone: timeZoneOption });
+    if (timeZone === undefined) return undefined;
+
+    return parseIcsText({ value, timeZone });
+}

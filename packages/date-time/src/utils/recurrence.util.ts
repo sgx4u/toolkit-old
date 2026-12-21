@@ -42,7 +42,15 @@ const frequencies: readonly RecurrenceFrequencyType[] = [
 ];
 /** The last instant a `Date` can hold. */
 const lastInstant = 8_640_000_000_000_000;
-const weekdayTokens = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"] as const;
+export const weekdayTokens = [
+    "MO",
+    "TU",
+    "WE",
+    "TH",
+    "FR",
+    "SA",
+    "SU",
+] as const;
 
 /** The longest one period of each frequency lasts, in milliseconds. */
 const periodMilliseconds: Readonly<Record<RecurrenceFrequencyType, number>> = {

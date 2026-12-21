@@ -18,7 +18,7 @@ updated: 2026-12-20
 <br />
 
 > [!NOTE]
-> **194 functions, published on npm.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/date-time`](../../../project/date-time/README.md).
+> **200 functions, published on npm.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/date-time`](../../../project/date-time/README.md).
 
 <br />
 
@@ -36,14 +36,14 @@ updated: 2026-12-20
 
 <h2 id="goal">🎯 Goal</h2>
 
-Callers read, move, compare, format and parse dates in a time zone, work with durations, half-open intervals, business calendars, holidays, cron schedules, recurrence rules and English date phrases, and get `undefined` or `false` when a value cannot be used.
+Callers read, move, compare, format and parse dates in a time zone, work with durations, half-open intervals, business calendars, holidays, cron schedules, recurrence rules, iCalendar files and English date phrases, and get `undefined` or `false` when a value cannot be used.
 
 1. A date input is a `Date`, a number of milliseconds, or a strict ISO string: `YYYY-MM-DD` at midnight in the call's time zone, or a date-time with an explicit offset ([D-003](#d-003)). A `YYYY-MM-DD` string for a day its zone skipped whole is not a date ([D-005](#d-005)).
 2. An omitted `timeZone` is the system time zone, read on each call. A zone is an IANA name, `"UTC"` or a fixed offset such as `+05:30`. A zone the runtime cannot use gives `undefined` ([D-004](#d-004)). `convertToTimeZone` gives the wall-clock fields of a time in a target zone.
 3. No function throws. A value that cannot be used gives `undefined`; a predicate (`is…`, `does…`, `matches…`) gives `false`; `findDatesInText` gives an empty list.
 4. Months are 1 to 12 and weekdays are ISO numbers, Monday 1 to Sunday 7. ISO weeks start on Monday; `getIsoWeek`, `getIsoWeekYear` and `getIsoWeeksInYear` read them, and `getDateOfIsoWeek` returns the start of a named ISO week day. Intervals are half-open, `[start, end)`; `doesIntervalContain` reports whether one interval lies inside another.
 5. Nothing mutates its input, and a result never shares a `Date` object with the input.
-6. Calls that could run very long are bounded and give `undefined` above the bound: cron `count` 1 through 1000 (the cron search covers 400 years and returns the runs found in it, which can be fewer than `count`); recurrence `limit` 1 through 10,000,000 and a million `bySetPosition` steps; interval and slot lists of 100,000; 25,000 working days for business hours; 50 years of zone transitions; 400 days of opening hours; two years of next or previous zone transitions.
+6. Calls that could run very long are bounded and give `undefined` above the bound: cron `count` 1 through 1000 (the cron search covers 400 years and returns the runs found in it, which can be fewer than `count`); recurrence `limit` 1 through 10,000,000 and a million `bySetPosition` steps; interval, slot and conflict lists of 100,000; 25,000 working days for business hours; 50 years of zone transitions; 400 days of opening hours; two years of next or previous zone transitions.
 7. One entry point, `@sgx4u/date-time-toolkit`, with tree-shakeable named exports that take their options on each call ([D-002](#d-002)), and no dependencies. Cron, recurrence, English phrases, astronomy and the country holiday lists are imported from the package root.
 
 **Out of scope:** copies of a built-in, and factories that bind defaults ([D-001](#d-001), [D-002](#d-002)).
@@ -56,11 +56,11 @@ Callers read, move, compare, format and parse dates in a time zone, work with du
 ```text
 packages/date-time/package.json      name @sgx4u/date-time-toolkit, one export ".", scripts
 packages/date-time/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
-packages/date-time/src/              dates and arithmetic, comparing and searching, durations, times of day, intervals, formatting, parsing, time zones, calendar facts, business time, holidays, cron, recurrence, English phrases, sun and moon
-packages/date-time/src/utils/        helpers two or more functions share: arguments, date input, time zones, wall time, durations, intervals, business calendars, holidays, cron, recurrence, patterns, locale
-packages/date-time/src/types/        shared types: date input, duration, interval, time zone, options, holiday, cron, recurrence, schedule, astronomy
+packages/date-time/src/              dates and arithmetic, comparing and searching, durations, times of day, intervals, formatting, parsing, time zones, calendar facts, business time, holidays, cron, recurrence, iCalendar, English phrases, sun and moon
+packages/date-time/src/utils/        helpers two or more functions share: arguments, date input, time zones, wall time, durations, intervals, business calendars, holidays, cron, recurrence, iCalendar, patterns, locale
+packages/date-time/src/types/        shared types: date input, duration, interval, time zone, options, holiday, cron, recurrence, schedule, iCalendar, astronomy
 packages/date-time/src/constants/    time units and milliseconds per clock unit
-packages/date-time/src/data/         the holiday rule lists of the countries the package ships, and the IANA time zones of each country
+packages/date-time/src/data/         the holiday rule lists of the countries the package ships, the IANA time zones of each country, and the CLDR mapping of Windows time zone names
 packages/date-time/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
 packages/date-time/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary
 packages/date-time/README.md         what it is, install, usage, conventions and the list of exports
@@ -81,7 +81,7 @@ packages/date-time/README.md         what it is, install, usage, conventions and
 - A function with one required value takes it bare; with one required value and optional fields it takes the bare value or one flat object; with two or more required values it takes one flat object.
 - Nothing mutates its input, and a result never shares a `Date` object with the input.
 - Months are 1 to 12 and weekdays are ISO numbers, Monday 1 to Sunday 7. Intervals are half-open, `[start, end)`.
-- Calls that could run very long are bounded and give `undefined` above the bound. `getNextCronRuns` and `getPreviousCronRuns`: `count` from 1 through 1000. Their search covers 400 years and ends there without an `undefined`: the runs found are returned, which can be fewer than `count`. Recurrence: `listRecurrenceOccurrences` `limit` from 1 through 10,000,000 (default 1000); a `bySetPosition` rule that reads more than a million steps; next and previous occurrence search 400 years times the interval. Intervals: `listDatesInInterval`, `splitInterval`, `divideInterval` and `findAvailableSlots` at 100,000 results (slots also 100,000 steps). Business: `listBusinessDaysInInterval` at 100,000 days; `addBusinessHours` and `differenceInBusinessHours` at 25,000 working days; opening and closing search 400 days. Time zones: `getTimeZoneTransitions` at 50 years; next and previous transition search two years.
+- Calls that could run very long are bounded and give `undefined` above the bound. `getNextCronRuns` and `getPreviousCronRuns`: `count` from 1 through 1000. Their search covers 400 years and ends there without an `undefined`: the runs found are returned, which can be fewer than `count`. Recurrence: `listRecurrenceOccurrences` `limit` from 1 through 10,000,000 (default 1000); a `bySetPosition` rule that reads more than a million steps; next and previous occurrence search 400 years times the interval. Intervals: `listDatesInInterval`, `splitInterval`, `divideInterval`, `findAvailableSlots` and `findIntervalConflicts` at 100,000 results (slots also 100,000 steps). Business: `listBusinessDaysInInterval` at 100,000 days; `addBusinessHours` and `differenceInBusinessHours` at 25,000 working days; opening and closing search 400 days. Time zones: `getTimeZoneTransitions` at 50 years; next and previous transition search two years.
 - Every export has one ordinary argument in `src/input-sweep.test.ts`, which calls it with awkward values on frozen input and accepts only a return.
 - A choice about one function is a `@decision` line in that function's JSDoc ([Function documentation](../../../../CONTRIBUTING.md#function-documentation)), not a Rule here. A Rule and a `@decision` line are decided: only the Owner changes one.
 

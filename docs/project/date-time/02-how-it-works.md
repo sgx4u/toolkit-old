@@ -260,7 +260,7 @@ A call that could run very long gives `undefined` above its bound, so a mistake 
 - `getNextCronRuns` and `getPreviousCronRuns` take `count` from 1 through 1000. They search 400 years and return the runs they find there, which can be fewer than `count`.
 - `listRecurrenceOccurrences` takes `limit` from 1 through 10,000,000 (default 1000). A `bySetPosition` rule that reads more than a million steps gives `undefined`.
 - `getNextRecurrenceOccurrence` and `getPreviousRecurrenceOccurrence` search 400 years, times the interval for a daily or longer rule.
-- `listDatesInInterval`, `listBusinessDaysInInterval`, `splitInterval`, `divideInterval` and `findAvailableSlots` stop at 100,000 results. Slots also stop after 100,000 steps.
+- `listDatesInInterval`, `listBusinessDaysInInterval`, `splitInterval`, `divideInterval`, `findAvailableSlots` and `findIntervalConflicts` stop at 100,000 results. Slots also stop after 100,000 steps.
 - `addBusinessHours` and `differenceInBusinessHours` stop after 25,000 working days.
 - `getTimeZoneTransitions` refuses an interval longer than 50 years.
 - `getNextOpeningTime` and `getNextClosingTime` search 400 days.

@@ -30,6 +30,7 @@ import type { DoIntervalsOverlapArgumentsType } from "./do-intervals-overlap.typ
  * @see {@link isWithinInterval} Tests one instant against an interval.
  * @see {@link doesIntervalContain} Reports whether one interval contains another.
  * @see {@link findAvailableSlots} Finds free slots of a fixed length inside a window.
+ * @see {@link findIntervalConflicts} Lists every pair of overlapping intervals.
  */
 export function doIntervalsOverlap(
     doIntervalsOverlapArguments: DoIntervalsOverlapArgumentsType,

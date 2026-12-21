@@ -37,6 +37,7 @@ import type { IsOpenAtArgumentsType } from "./is-open-at.type.js";
  * @see {@link getNextClosingTime} Finds the next closing of the same schedule.
  * @see {@link isWithinBusinessHours} Reports whether a business calendar is open.
  * @see {@link isTimeOfDayInRange} Reports whether a time falls in a daily range.
+ * @see {@link formatOpeningHours} Writes the weekly schedule as text.
  */
 export function isOpenAt(isOpenAtArguments: IsOpenAtArgumentsType): boolean {
     const { date, schedule, timeZone } = isOpenAtArguments;

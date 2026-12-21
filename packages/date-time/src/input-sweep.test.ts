@@ -49,6 +49,7 @@ const ordinaryArguments: Record<string, unknown> = {
     createMonthCalendarGrid: { year: 2026, month: 11, timeZone: "UTC" },
     describeCronExpression: { schedule: "0 9 * * *" },
     describeRecurrenceRule: rule,
+    detectDatePattern: { texts: ["2026-11-26"], timeZone: "UTC" },
     differenceAsDuration: { later, earlier: date, timeZone: "UTC" },
     differenceInBusinessDays: { later, earlier: date, timeZone: "UTC" },
     differenceInBusinessHours: { later, earlier: date, timeZone: "UTC" },
@@ -78,6 +79,7 @@ const ordinaryArguments: Record<string, unknown> = {
     findClosestDate: { target: date, candidates: [date], timeZone: "UTC" },
     findClosestDateIndex: { target: date, candidates: [date], timeZone: "UTC" },
     findDatesInText: { text: "see you tomorrow", now: date, timeZone: "UTC" },
+    findIntervalConflicts: { intervals: [interval] },
     formatDate: {
         date,
         pattern: "yyyy-MM-dd",
@@ -88,9 +90,25 @@ const ordinaryArguments: Record<string, unknown> = {
     formatDurationAsClock: { duration: { hours: 1 } },
     formatDurationCompact: { duration: { hours: 1 } },
     formatHttpDate: date,
+    formatIcsCalendar: {
+        events: [
+            {
+                uid: "one@example.com",
+                start: date,
+                end: later,
+            },
+        ],
+        now: date,
+        timeZone: "UTC",
+    },
     formatIsoDate: { date, timeZone: "UTC" },
     formatIsoDateTime: { date, timeZone: "UTC" },
     formatIsoDuration: { hours: 1 },
+    formatOpeningHours: {
+        schedule: weeklyHours,
+        closedLabel: "closed",
+        locale: "en-US",
+    },
     formatRecurrenceRule: rule,
     formatRelativeCalendarDay: { date, now: date, timeZone: "UTC" },
     formatRelativeTime: { date, now: date, timeZone: "UTC", locale: "en-US" },
@@ -185,6 +203,11 @@ const ordinaryArguments: Record<string, unknown> = {
     getNextRecurrenceOccurrence: { rule, now: date },
     getNextTimeZoneTransition: { date, timeZone: "America/New_York" },
     getNextWeekday: { date, weekday: 1, timeZone: "UTC" },
+    getNthBusinessDayOfMonth: {
+        date,
+        occurrence: 1,
+        timeZone: "UTC",
+    },
     getNthWeekdayOfMonth: {
         year: 2026,
         month: 11,
@@ -304,6 +327,10 @@ const ordinaryArguments: Record<string, unknown> = {
     },
     parseDurationText: "1h",
     parseHttpDate: "Thu, 26 Nov 2026 12:00:00 GMT",
+    parseIcsCalendar: {
+        value: "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:one@example.com\r\nDTSTART:20261126T090000Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+        timeZone: "UTC",
+    },
     parseIsoDate: { value: "2026-11-26", timeZone: "UTC" },
     parseIsoDateTime: "2026-11-26T12:00:00Z",
     parseIsoDuration: "PT1H",

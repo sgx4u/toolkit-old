@@ -43,6 +43,7 @@ import type { GetNextOpeningTimeArgumentsType } from "./get-next-opening-time.ty
  * @see {@link getNextClosingTime} Finds the next closing of the same schedule.
  * @see {@link isOpenAt} Reports whether the schedule is open at a date.
  * @see {@link getNextBusinessHoursStart} Finds the current or next business opening.
+ * @see {@link formatOpeningHours} Writes the weekly schedule as text.
  */
 export function getNextOpeningTime(
     getNextOpeningTimeArguments: GetNextOpeningTimeArgumentsType,
