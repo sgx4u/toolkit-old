@@ -15,6 +15,7 @@
  * @see {@link escapeHtml} Escapes HTML markup characters.
  * @see {@link escapeCsv} Quotes a CSV field.
  * @see {@link escapeRegExp} Escapes text for a regular expression.
+ * @see {@link stripMarkdown} Returns the plain text of a Markdown document.
  */
 export function escapeMarkdown(text: string): string {
     let escaped = "";

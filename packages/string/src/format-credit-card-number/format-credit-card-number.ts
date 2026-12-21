@@ -1,7 +1,7 @@
 /**
  * Groups the digits in the text as the card prints them.
  *
- * Non-digits are dropped. A 15-digit number that starts with `34` or `37`
+ * Every character other than `0` to `9` is dropped. A 15-digit number that starts with `34` or `37`
  * is grouped 4-6-5, and a 14-digit number that starts with `30`, `36` or
  * `38` is grouped 4-6-4. Every other number is grouped in fours. A value
  * with no digits or more than 19 digits gives `undefined`. The check

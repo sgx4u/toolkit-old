@@ -18,7 +18,7 @@ updated: 2026-12-20
 <br />
 
 > [!NOTE]
-> **145 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/string`](../../../project/string/README.md).
+> **162 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/string`](../../../project/string/README.md).
 
 <br />
 
@@ -44,7 +44,8 @@ Callers count, cut, search, compare, reshape, escape and encode text, and get te
 4. Nothing mutates its input, and every array result is a separate array.
 5. The text a function creates from a count is at most 1,000,000 code units, and the given text is never cut. A two-text comparison whose unit lengths multiply past 16,000,000 cells has no answer: a distance, a shared text or a similarity score gives `undefined`, and `findClosestMatch` and `findClosestMatches` skip that candidate.
 6. Format checks such as `isEmail`, `isUrl`, `isUuid` and `isIban` are not here: they are the [`validate`](../validate/README.md) package ([D-007](#d-007)). The predicates that stay describe text: its case, whether it is blank, an English plural or singular, and character width. HTML work here is escaping and unescaping ([D-002](#d-002)).
-7. One entry point, `@sgx4u/string-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
+7. A function about language or emoji carries the data it needs, and only its own caller bundles it ([D-008](#d-008)).
+8. One entry point, `@sgx4u/string-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
 
 **Out of scope:** copies of a built-in, factories and a config object; format checks ([D-007](#d-007)); HTML tokenizing, parsing and tag stripping ([D-002](#d-002)).
 **Done when:** the package passes `pnpm check` and its docs match the code.
@@ -56,11 +57,11 @@ Callers count, cut, search, compare, reshape, escape and encode text, and get te
 ```text
 packages/string/package.json      name @sgx4u/string-toolkit, one export ".", scripts
 packages/string/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
-packages/string/src/              case, slicing and length, search and replace, comparison and phonetics, escaping, encoding, English word forms, padding wrapping and indent, slugs and filenames, masking and quoting, extracting, interpolating
-packages/string/src/utils/        helpers two or more functions share: arguments, counts, locale, units, segmenter, case, words, search, distance, similarity, encoding, HTML entities, padding, masking, inflection, slug, transliteration, display width, lines, ANSI
+packages/string/src/              case, slicing and length, search and replace, comparison and phonetics, escaping, encoding, English word forms, padding wrapping and indent, slugs and filenames, masking and quoting, extracting, interpolating, emoji, language
+packages/string/src/utils/        helpers two or more functions share: arguments, counts, locale, units, segmenter, case, words, search, distance, similarity, encoding, HTML entities, padding, masking, inflection, slug, transliteration, display width, lines, ANSI, emoji, stop words
 packages/string/src/types/        shared types: string unit, locale, case name, title-case style, truncation location, HTML entity level, quote style, missing part, reading time, similarity
 packages/string/src/constants/    maximumGeneratedLength (1000000) and maximumComparisonCells (16000000)
-packages/string/src/data/         East Asian width, English nouns, HTML named characters, inflection, title-case small words, transliteration
+packages/string/src/data/         East Asian width, HTML named characters, inflection, title-case small words, transliteration, stop words, emoji shortcodes, emoji names, syllable exceptions, language letter sequences
 packages/string/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
 packages/string/src/hostile-input.test.ts   every export finishes a 100,000 character input in time
 packages/string/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary
@@ -82,6 +83,7 @@ packages/string/README.md         what it is, install, usage, conventions and th
 - Graphemes come from `splitIntoUnits` and `countUnits` in `utils/units.util.ts`, which use `getSegmenter` in `utils/segmenter.util.ts`. Text that is all ASCII and has no carriage return has one grapheme per code unit.
 - A search skips a match that starts or ends inside a grapheme, except between `\r` and `\n` ([D-006](#d-006)). The functions that compare code-unit positions use `createBoundaryTest` in `utils/grapheme-match.util.ts`; `startsWith`, `endsWith`, `indexOfMatch` and `lastIndexOfMatch` use `splitSearchParts` in `utils/search.util.ts`, which gives a `\r\n` grapheme as its two characters and keeps positions and results in units.
 - Text created from a count is limited by `maximumGeneratedLength` (1,000,000 code units) in `constants/limits.constant.ts`: the padding of `pad`, `padStart` and `padEnd`, and the prefixes `indent` adds to all lines together. The limit never cuts the given text, so a function that rewrites its text, such as `wrapText` or `maskString`, returns all of it. Two-text comparisons are limited by `maximumComparisonCells` (16,000,000): `getLevenshteinDistance`, `getDamerauLevenshteinDistance`, `getLongestCommonSubsequence`, `getLongestCommonSubstring` and `getSimilarity` give `undefined` past the bound; `findClosestMatch` and `findClosestMatches` skip a candidate past it.
+- Each data set is one file in `src/data/`, imported only by the function that needs it or the helper such functions share. A set taken from elsewhere names its source and license at the top ([D-008](#d-008)).
 - Every regular expression on caller text is linear. Prefer `indexOf`, `split`, `trim` and character loops.
 - No function mutates its input, and every array result is a separate array.
 - Every option is passed on each call; nothing is stored between calls and there are no factories.
@@ -233,6 +235,27 @@ The repo-wide decisions that govern this package live in [verification](../verif
 
 - `extractEmails` and `extractUrls` keep their own rules for what they find, each in its own file. Those rules are not the ones `isEmail` and `isUrl` of the validate package use.
 - `maskEmail`, `maskCreditCard`, `formatCreditCardNumber` and `formatIban` reshape text and do not check it.
+
+<h3 id="d-008">⚖️ string/D-008 · Language work ships with the data it needs</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-21, accepted by the Owner: "Please update the functions as you listed."
+
+**Source.** The Owner approved a list of additions that named `detectLanguage`, `countSyllables`, `getReadabilityScore`, `removeStopWords`, `extractKeywords`, `replaceEmojiShortcodes` and `getEmojiName`, after saying that "Even if we need a large data set that should not prevent us from adding an useful helper/utility function in the package."
+
+**Context.** These functions are only as good as their data. A short table names the wrong language for close ones, and a spelling rule alone miscounts the syllables of one English word in thirteen.
+
+**Decision.** The package carries the data. Each data set is one file in `src/data/`, imported only by the function that needs it or by the helper such functions share. A set taken from elsewhere names its source and its license at the top.
+
+**Options.**
+
+- **Full data in the package, one file per set** — chosen: a bundler keeps a set only for a caller that imports its function.
+- **A small table made by hand** — rejected: the answers are too often wrong.
+- **Another package as a dependency** — rejected: the package has no dependencies.
+
+**Consequences.**
+
+- `detectLanguage` uses the letter sequences of Nito-ELD (Apache-2.0), about 344 kB compressed. `countSyllables` uses the words of the CMU Pronouncing Dictionary that its spelling rule gets wrong, about 29 kB.
+- A package installed with every function is larger by these files. A caller of `capitalize` or `slugify` bundles none of them.
 
 <br />
 

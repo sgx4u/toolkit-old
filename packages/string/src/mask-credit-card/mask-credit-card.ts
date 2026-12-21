@@ -18,6 +18,7 @@ import type { MaskCreditCardArgumentsType } from "./mask-credit-card.type.js";
  * maskCreditCard("no digits") // undefined
  * @see {@link maskString} Masks the middle of text.
  * @see {@link maskEmail} Masks the local part of an email address.
+ * @see {@link maskPhoneNumber} Masks the digits of a phone number.
  */
 export function maskCreditCard(
     input: string | MaskCreditCardArgumentsType,

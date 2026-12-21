@@ -1,10 +1,9 @@
 /**
  * Groups the letters and digits in the text into fours.
  *
- * Existing spaces and other non-alphanumeric characters are removed, then
- * the rest is uppercased. The checksum is not checked. A value with no
- * letters or digits gives `undefined`. Nothing throws and no input is
- * mutated.
+ * Every character other than an ASCII letter or digit is removed, then the
+ * rest is uppercased. The checksum is not checked. A value with no such
+ * letter or digit gives `undefined`. Nothing throws and no input is mutated.
  *
  * @example
  * formatIban("GB82WEST12345698765432") // "GB82 WEST 1234 5698 7654 32"

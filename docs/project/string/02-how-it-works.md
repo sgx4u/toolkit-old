@@ -20,6 +20,7 @@
 - [How you pass arguments](#arguments)
 - [Counts and indexes](#counts)
 - [Long calls are bounded](#bounds)
+- [Emoji and language](#language)
 - [What you can import](#import)
 
 <br />
@@ -218,6 +219,38 @@ wrapText({ text: "hello world", maximumWidth: 8 });
 getLevenshteinDistance({ first: "kitten", second: "sitting" });
 // 3
 ```
+
+<br />
+
+<h2 id="language">🗣️ Emoji and language</h2>
+
+Some functions need data: which words are common, what an emoji is called, which letters a language uses. The package carries that data, and a bundler keeps it only if you import the function that reads it. The largest is `detectLanguage`, about 350 kB compressed; `countSyllables` and `getReadabilityScore` bring about 30 kB.
+
+```ts
+import {
+    countSyllables,
+    detectLanguage,
+    getEmojiName,
+    stripMarkdown,
+} from "@sgx4u/string-toolkit";
+
+detectLanguage("Todos los seres humanos nacen libres")?.language;
+// "es"
+
+detectLanguage("hi");
+// undefined
+
+countSyllables("hello");
+// 2
+
+getEmojiName("😀");
+// "grinning face"
+
+stripMarkdown("**Hello** [world](https://example.com)");
+// "Hello world"
+```
+
+`detectLanguage` guesses, so read its `confidence` before you act on it, and give it a whole sentence when you can. Close languages, such as Danish and Norwegian, need more text than distant ones. Syllables, readability and stems are for English.
 
 <br />
 

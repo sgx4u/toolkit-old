@@ -21,6 +21,7 @@ import type { GetSimilarityArgumentsType } from "./get-similarity.type.js";
  * @see {@link getHammingDistance} Counts substitutions when the lengths match.
  * @see {@link findClosestMatch} Picks the candidate closest to a text.
  * @see {@link findClosestMatches} Lists the closest candidates, best first.
+ * @see {@link isEqualText} Reports whether two texts are equal after normalization.
  */
 export function getSimilarity({
     first,

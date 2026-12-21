@@ -17,6 +17,7 @@ import type { SplitLinesArgumentsType } from "./split-lines.type.js";
  * splitLines("") // [""]
  * @see {@link countLines} Counts the lines of the same split.
  * @see {@link unwrapText} Joins wrapped lines back into paragraphs.
+ * @see {@link normalizeLineEndings} Rewrites the same line breaks.
  */
 export function splitLines(input: string | SplitLinesArgumentsType): string[] {
     const { text, omitEmpty = false } =

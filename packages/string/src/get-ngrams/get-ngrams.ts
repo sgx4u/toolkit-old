@@ -20,6 +20,7 @@ import type { GetNgramsArgumentsType } from "./get-ngrams.type.js";
  * getNgrams("hello") // ["he", "el", "ll", "lo"]
  * @see {@link splitGraphemes} Lists the graphemes of text.
  * @see {@link sliceString} Returns a range of units.
+ * @see {@link splitByLength} Splits text into non-overlapping pieces.
  */
 export function getNgrams(input: string | GetNgramsArgumentsType): string[] {
     const {
