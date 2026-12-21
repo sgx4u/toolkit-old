@@ -11,6 +11,11 @@ export { addDurations } from "./add-durations/add-durations.js";
 export type { AddDurationsArgumentsType } from "./add-durations/add-durations.type.js";
 export { addToTimeOfDay } from "./add-to-time-of-day/add-to-time-of-day.js";
 export type { AddToTimeOfDayArgumentsType } from "./add-to-time-of-day/add-to-time-of-day.type.js";
+export { assignIntervalLanes } from "./assign-interval-lanes/assign-interval-lanes.js";
+export type {
+    IntervalLaneType,
+    AssignIntervalLanesArgumentsType,
+} from "./assign-interval-lanes/assign-interval-lanes.type.js";
 export { australiaHolidays } from "./australia-holidays/australia-holidays.js";
 export { brazilHolidays } from "./brazil-holidays/brazil-holidays.js";
 export { canadaHolidays } from "./canada-holidays/canada-holidays.js";
@@ -26,6 +31,12 @@ export { compareTimesOfDay } from "./compare-times-of-day/compare-times-of-day.j
 export type { CompareTimesOfDayArgumentsType } from "./compare-times-of-day/compare-times-of-day.type.js";
 export { convertToTimeZone } from "./convert-to-time-zone/convert-to-time-zone.js";
 export type { ConvertToTimeZoneArgumentsType } from "./convert-to-time-zone/convert-to-time-zone.type.js";
+export { createCalendarLink } from "./create-calendar-link/create-calendar-link.js";
+export type {
+    CalendarLinkProviderType,
+    CalendarLinkEventType,
+    CreateCalendarLinkArgumentsType,
+} from "./create-calendar-link/create-calendar-link.type.js";
 export { createDate } from "./create-date/create-date.js";
 export type { CreateDateArgumentsType } from "./create-date/create-date.type.js";
 export { createInterval } from "./create-interval/create-interval.js";
@@ -81,6 +92,11 @@ export { findClosestDate } from "./find-closest-date/find-closest-date.js";
 export type { FindClosestDateArgumentsType } from "./find-closest-date/find-closest-date.type.js";
 export { findClosestDateIndex } from "./find-closest-date-index/find-closest-date-index.js";
 export type { FindClosestDateIndexArgumentsType } from "./find-closest-date-index/find-closest-date-index.type.js";
+export { findCommonWorkingHours } from "./find-common-working-hours/find-common-working-hours.js";
+export type {
+    CommonWorkingHoursParticipantType,
+    FindCommonWorkingHoursArgumentsType,
+} from "./find-common-working-hours/find-common-working-hours.type.js";
 export { findDatesInText } from "./find-dates-in-text/find-dates-in-text.js";
 export type { FindDatesInTextArgumentsType } from "./find-dates-in-text/find-dates-in-text.type.js";
 export { findIntervalConflicts } from "./find-interval-conflicts/find-interval-conflicts.js";
@@ -157,6 +173,11 @@ export type {
 export { getAgeAsDuration } from "./get-age-as-duration/get-age-as-duration.js";
 export type { GetAgeAsDurationArgumentsType } from "./get-age-as-duration/get-age-as-duration.type.js";
 export { getAustraliaHolidayRules } from "./get-australia-holiday-rules/get-australia-holiday-rules.js";
+export { getBillingPeriod } from "./get-billing-period/get-billing-period.js";
+export type {
+    BillingPeriodType,
+    GetBillingPeriodArgumentsType,
+} from "./get-billing-period/get-billing-period.type.js";
 export { getBrazilHolidayRules } from "./get-brazil-holiday-rules/get-brazil-holiday-rules.js";
 export { getCanadaHolidayRules } from "./get-canada-holiday-rules/get-canada-holiday-rules.js";
 export { getCountdownParts } from "./get-countdown-parts/get-countdown-parts.js";
@@ -246,6 +267,11 @@ export { getNthWeekdayOfMonth } from "./get-nth-weekday-of-month/get-nth-weekday
 export type { GetNthWeekdayOfMonthArgumentsType } from "./get-nth-weekday-of-month/get-nth-weekday-of-month.type.js";
 export { getObservedDate } from "./get-observed-date/get-observed-date.js";
 export type { GetObservedDateArgumentsType } from "./get-observed-date/get-observed-date.type.js";
+export { getPeakOverlap } from "./get-peak-overlap/get-peak-overlap.js";
+export type {
+    PeakOverlapType,
+    GetPeakOverlapArgumentsType,
+} from "./get-peak-overlap/get-peak-overlap.type.js";
 export { getPreviousBusinessDay } from "./get-previous-business-day/get-previous-business-day.js";
 export type { GetPreviousBusinessDayArgumentsType } from "./get-previous-business-day/get-previous-business-day.type.js";
 export { getPreviousCronRuns } from "./get-previous-cron-runs/get-previous-cron-runs.js";

@@ -34,6 +34,8 @@ const maximumResultCount = 100_000;
  * @see {@link doIntervalsOverlap} Reports whether two intervals overlap.
  * @see {@link getIntervalIntersection} Returns the shared part of two intervals.
  * @see {@link mergeIntervals} Joins overlapping intervals.
+ * @see {@link assignIntervalLanes} Places overlapping intervals on calendar lanes.
+ * @see {@link getPeakOverlap} Returns the busiest overlap of a list.
  */
 export function findIntervalConflicts(
     input: readonly IntervalInputType[] | FindIntervalConflictsArgumentsType,

@@ -42,6 +42,7 @@
 - **Business day** — a calendar day whose ISO weekday is a working day and that is not a holiday. The default working week is Monday through Friday. See [date-time](./brain/modules/date-time/README.md).
 - **Disambiguation** — how a skipped or repeated wall time becomes an instant: `"compatible"`, `"earlier"`, `"later"` or `"reject"`.
 - **Half-open interval** — a range of instants `[start, end)`: the start is included and the end is not. An interval whose start equals its end is empty.
+- **Lane** — a row of a calendar day view. Overlapping intervals never share a lane.
 - **iCalendar** — the RFC 5545 text format of a `.ics` file that calendar apps import, with events, time zones and recurrence rules.
 - **Instant** — a point on the timeline, stored as a `Date` or as a number of milliseconds.
 - **Observed date** — the substitute day when a holiday falls on a weekend or another closed day.

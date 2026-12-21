@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/date-time-toolkit` is 200 functions for dates, durations, intervals, time zones, business time, holidays, cron, recurrence rules and English date phrases, built on `Date` and `Intl`. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
+`@sgx4u/date-time-toolkit` is 205 functions for dates, durations, intervals, time zones, business time, holidays, cron, recurrence rules and English date phrases, built on `Date` and `Intl`. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -112,7 +112,7 @@ How it behaves:
 - **Argument shape.** A function with one required value takes it bare. With one required value and optional fields it takes the bare value or one flat object. With two or more required values it takes one flat object.
 - **Nothing is mutated.** No function changes its input, and a result never shares a `Date` object with the input.
 - **Calendar numbers.** Months are 1 to 12. Weekdays are ISO numbers, Monday 1 to Sunday 7. Intervals are half-open, `[start, end)`.
-- **Long calls are bounded.** A call that could run very long gives `undefined` above its bound. `getNextCronRuns` and `getPreviousCronRuns` take `count` from 1 through 1000; their search covers 400 years and returns the runs found in it, which can be fewer than `count`. `listRecurrenceOccurrences` takes `limit` from 1 through 10,000,000 (default 1000); a `bySetPosition` rule that reads more than a million steps gives `undefined`. `getNextRecurrenceOccurrence` and `getPreviousRecurrenceOccurrence` search 400 years, times the interval for a daily or longer rule, and stop a `bySetPosition` rule after a million steps. `listDatesInInterval`, `listBusinessDaysInInterval`, `splitInterval`, `divideInterval`, `findAvailableSlots` and `findIntervalConflicts` stop at 100,000 results (and 100,000 steps for slots). `addBusinessHours` and `differenceInBusinessHours` stop after 25,000 working days. `getTimeZoneTransitions` refuses an interval longer than 50 years. `getNextOpeningTime` and `getNextClosingTime` search 400 days. `getNextTimeZoneTransition` and `getPreviousTimeZoneTransition` search two years.
+- **Long calls are bounded.** A call that could run very long gives `undefined` above its bound. `getNextCronRuns` and `getPreviousCronRuns` take `count` from 1 through 1000; their search covers 400 years and returns the runs found in it, which can be fewer than `count`. `listRecurrenceOccurrences` takes `limit` from 1 through 10,000,000 (default 1000); a `bySetPosition` rule that reads more than a million steps gives `undefined`. `getNextRecurrenceOccurrence` and `getPreviousRecurrenceOccurrence` search 400 years, times the interval for a daily or longer rule, and stop a `bySetPosition` rule after a million steps. `listDatesInInterval`, `listBusinessDaysInInterval`, `splitInterval`, `divideInterval`, `findAvailableSlots` and `findIntervalConflicts` stop at 100,000 results (and 100,000 steps for slots). `addBusinessHours` and `differenceInBusinessHours` stop after 25,000 working days. `getTimeZoneTransitions` refuses an interval longer than 50 years. `getNextOpeningTime` and `getNextClosingTime` search 400 days. `findCommonWorkingHours` refuses a window longer than 400 days and stops at 100,000 stretches. `getNextTimeZoneTransition` and `getPreviousTimeZoneTransition` search two years.
 
 ```ts
 toDate("2024-02-30");
@@ -149,7 +149,7 @@ createDate({
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/FUNCTIONS.md) lists all 200 functions and the holiday rule lists in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/FUNCTIONS.md) lists all 205 functions and the holiday rule lists in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="dates-and-arithmetic">Dates and arithmetic</h3>
 
@@ -235,7 +235,7 @@ Read, write and compare a clock time with no date.
 
 <h3 id="intervals">Intervals</h3>
 
-Build, split, merge and search half-open ranges of instants.
+Build, split, merge and search half-open ranges of instants, place them on calendar lanes, and find a billing period.
 
 - [`createInterval`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/create-interval/create-interval.ts) — Builds a half-open interval from two dates.
 - [`isValidInterval`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/is-valid-interval/is-valid-interval.ts) — Reports whether a value is a half-open interval.
@@ -251,10 +251,13 @@ Build, split, merge and search half-open ranges of instants.
 - [`divideInterval`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/divide-interval/divide-interval.ts) — Splits an interval into equal parts of elapsed milliseconds.
 - [`listDatesInInterval`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/list-dates-in-interval/list-dates-in-interval.ts) — Lists the dates inside an interval.
 - [`findIntervalConflicts`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/find-interval-conflicts/find-interval-conflicts.ts) — Lists every pair of overlapping half-open intervals.
+- [`assignIntervalLanes`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/assign-interval-lanes/assign-interval-lanes.ts) — Places overlapping intervals on lanes for a calendar day view.
+- [`getPeakOverlap`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-peak-overlap/get-peak-overlap.ts) — Returns the most intervals active at one instant, and every stretch at that count.
+- [`getBillingPeriod`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-billing-period/get-billing-period.ts) — Returns the half-open billing period that contains `date`.
 
 <h3 id="formatting">Formatting</h3>
 
-Write a date, a duration, a zone name, a locale's names, a weekly schedule or an iCalendar file.
+Write a date, a duration, a zone name, a locale's names, a weekly schedule, an iCalendar file or an add-to-calendar link.
 
 - [`formatDate`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/format-date/format-date.ts) — Formats a date with Unicode CLDR field tokens.
 - [`formatIsoDate`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/format-iso-date/format-iso-date.ts) — Formats the calendar date in a time zone as `YYYY-MM-DD`.
@@ -270,6 +273,7 @@ Write a date, a duration, a zone name, a locale's names, a weekly schedule or an
 - [`getWeekdayNames`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-weekday-names/get-weekday-names.ts) — Returns the 7 weekday names, starting on `weekStartsOn`.
 - [`formatOpeningHours`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/format-opening-hours/format-opening-hours.ts) — Writes a weekly schedule as text such as `Mon–Fri 09:00–17:00, Sat closed`.
 - [`formatIcsCalendar`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/format-ics-calendar/format-ics-calendar.ts) — Writes events as RFC 5545 iCalendar text.
+- [`createCalendarLink`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/create-calendar-link/create-calendar-link.ts) — Returns an "add to calendar" URL for one event.
 
 <h3 id="parsing">Parsing</h3>
 
@@ -329,7 +333,7 @@ Ask about a year, a week, a quarter, a fiscal year or a calendar grid.
 
 <h3 id="business-time-and-opening-hours">Business time and opening hours</h3>
 
-Count working days and hours, and ask when a weekly schedule is open.
+Count working days and hours, ask when a weekly schedule is open, and find hours when every participant is at work.
 
 - [`addBusinessDays`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/add-business-days/add-business-days.ts) — Moves a date by a number of business days, keeping the time of day.
 - [`addBusinessHours`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/add-business-hours/add-business-hours.ts) — Adds working time, skipping nights, weekends, and holidays.
@@ -346,6 +350,7 @@ Count working days and hours, and ask when a weekly schedule is open.
 - [`getNextOpeningTime`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-next-opening-time/get-next-opening-time.ts) — Returns the next time a weekly schedule opens.
 - [`getNextClosingTime`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-next-closing-time/get-next-closing-time.ts) — Returns the next time a weekly schedule closes.
 - [`findAvailableSlots`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/find-available-slots/find-available-slots.ts) — Finds free slots of a fixed length inside a window.
+- [`findCommonWorkingHours`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/find-common-working-hours/find-common-working-hours.ts) — Returns the intervals inside `within` when every participant is at work.
 
 <h3 id="holidays">Holidays</h3>
 

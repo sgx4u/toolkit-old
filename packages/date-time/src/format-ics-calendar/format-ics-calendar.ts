@@ -43,6 +43,7 @@ const defaultProductId = "-//sgx4u//date-time-toolkit//EN";
  * })?.includes("DTSTART:20261126T090000Z") // true
  * @see {@link parseIcsCalendar} Reads the events of this text.
  * @see {@link formatRecurrenceRule} Writes a recurrence rule as RFC 5545 text.
+ * @see {@link createCalendarLink} Returns an "add to calendar" URL for one event.
  */
 export function formatIcsCalendar(
     input: readonly IcsCalendarEventType[] | FormatIcsCalendarArgumentsType,

@@ -38,6 +38,7 @@ import type { IsOpenAtArgumentsType } from "./is-open-at.type.js";
  * @see {@link isWithinBusinessHours} Reports whether a business calendar is open.
  * @see {@link isTimeOfDayInRange} Reports whether a time falls in a daily range.
  * @see {@link formatOpeningHours} Writes the weekly schedule as text.
+ * @see {@link findCommonWorkingHours} Finds when every participant is at work.
  */
 export function isOpenAt(isOpenAtArguments: IsOpenAtArgumentsType): boolean {
     const { date, schedule, timeZone } = isOpenAtArguments;

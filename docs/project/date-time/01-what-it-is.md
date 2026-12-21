@@ -13,7 +13,7 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-`@sgx4u/date-time-toolkit` is a set of 200 functions for the date work that `Date` and `Intl` leave you to write yourself: move a date by a month without landing on 31 February, ask whether two [half-open intervals](../../glossary.md#date-time-words) overlap, count [business days](../../glossary.md#date-time-words), list holidays, find the next cron run, expand a [recurrence rule](../../glossary.md#date-time-words), write or read an [iCalendar](../../glossary.md#date-time-words) file, or read `tomorrow` from English text. It never changes the date you give it, it never throws, and it has no dependencies.
+`@sgx4u/date-time-toolkit` is a set of 205 functions for the date work that `Date` and `Intl` leave you to write yourself: move a date by a month without landing on 31 February, ask whether two [half-open intervals](../../glossary.md#date-time-words) overlap, count [business days](../../glossary.md#date-time-words), list holidays, find the next cron run, expand a [recurrence rule](../../glossary.md#date-time-words), write or read an [iCalendar](../../glossary.md#date-time-words) file, open an add-to-calendar link, or read `tomorrow` from English text. It never changes the date you give it, it never throws, and it has no dependencies.
 
 <br />
 
@@ -23,12 +23,12 @@
 - Compare dates and search a list
 - Add, round and write durations
 - Read and write a time of day
-- Build, split and merge intervals, ask whether one contains another, and list overlapping pairs
-- Format a date for a locale, ISO, HTTP or email, write opening hours, and write an iCalendar file
+- Build, split and merge intervals, ask whether one contains another, list overlapping pairs, place events on calendar lanes, and find a billing period
+- Format a date for a locale, ISO, HTTP or email, write opening hours, write an iCalendar file, and make an add-to-calendar link
 - Parse ISO text, a pattern, a locale date, a header or an iCalendar file, and detect the pattern of a column of dates
 - Read offsets, clock changes and [wall time](../../glossary.md#date-time-words), and show a time in another zone
 - Ask about weeks, ISO weeks, quarters, fiscal years and calendar grids
-- Count business time and ask when a weekly schedule is open
+- Count business time, ask when a weekly schedule is open, and find hours when every participant is at work
 - List holidays and find the [observed date](../../glossary.md#date-time-words)
 - Parse cron and list the next or previous runs
 - Expand a recurrence rule

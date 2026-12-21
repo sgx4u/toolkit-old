@@ -7,28 +7,16 @@ import type {
     IcsPersonType,
     IcsReminderType,
 } from "../types/ics.type.js";
-import { addDurationToInstant } from "./arithmetic.util.js";
 import { readDateInput } from "./date-input.util.js";
-import { readDuration } from "./duration.util.js";
-import { addGregorianDays } from "./gregorian.util.js";
-import {
-    formatIcsDates,
-    formatIcsStamp,
-    type IcsDateFormType,
-    moveWallTime,
-} from "./ics-date.util.js";
+import { formatIcsDates, type IcsDateFormType } from "./ics-date.util.js";
+import { formatIcsRecurrence, readIcsEnd } from "./ics-event.util.js";
 import {
     escapeIcsParameter,
     escapeIcsText,
     writeIcsLines,
 } from "./ics-text.util.js";
 import { formatIcsTimeZone } from "./ics-time-zone.util.js";
-import { formatRecurrenceText, readRecurrenceRule } from "./recurrence.util.js";
-import {
-    instantFromWallTime,
-    readDateParts,
-    resolveTimeZone,
-} from "./time-zone.util.js";
+import { resolveTimeZone } from "./time-zone.util.js";
 
 /** The iCalendar word of each event status. */
 export const icsEventStatuses: Readonly<Record<IcsEventStatusType, string>> = {
@@ -201,72 +189,16 @@ function formatEnd({
     start: number;
     form: IcsDateFormType;
 }): (string | undefined)[] {
-    const end = readEnd({ event, start, form });
-    if (end === undefined) return [undefined];
-    if (form.kind !== "day") {
-        if (end < start) return [undefined];
-        if (end === start) return [];
-
-        return [formatIcsDates({ name: "DTEND", instants: [end], form })];
-    }
-
-    const startDay = formatIcsStamp({
-        instant: start,
+    const end = readIcsEnd({
+        event,
+        start,
+        allDay: form.kind === "day",
         timeZone: form.timeZone,
     });
-    const endDay = formatIcsStamp({ instant: end, timeZone: form.timeZone });
-    const isLater =
-        startDay !== undefined &&
-        endDay !== undefined &&
-        endDay.slice(0, 8) > startDay.slice(0, 8);
+    if (end === undefined) return [undefined];
+    if (end === start) return [];
 
-    return [
-        isLater
-            ? formatIcsDates({ name: "DTEND", instants: [end], form })
-            : undefined,
-    ];
-}
-
-/** Finds the end of an event, or `undefined` when its `end` and `duration` give none. */
-function readEnd({
-    event: { end, duration },
-    start,
-    form: { kind, timeZone },
-}: {
-    event: IcsCalendarEventType;
-    start: number;
-    form: IcsDateFormType;
-}): number | undefined {
-    if (end !== undefined) {
-        return duration === undefined
-            ? readDateInput({ value: end, timeZone })?.getTime()
-            : undefined;
-    }
-
-    if (duration === undefined) {
-        if (kind !== "day") return start;
-
-        const parts = readDateParts({ epochMilliseconds: start, timeZone });
-
-        return instantFromWallTime({
-            parts: { ...parts, ...addGregorianDays({ ...parts, dayCount: 1 }) },
-            timeZone,
-            disambiguation: "compatible",
-        });
-    }
-
-    const length = readDuration(duration);
-
-    return (
-        length &&
-        addDurationToInstant({
-            epochMilliseconds: start,
-            duration: length,
-            timeZone,
-            disambiguation: "compatible",
-            overflow: "constrain",
-        })
-    );
+    return [formatIcsDates({ name: "DTEND", instants: [end], form })];
 }
 
 /** Writes `RECURRENCE-ID`, the occurrence that this event replaces. */
@@ -310,41 +242,19 @@ function formatRecurrence({
 }): (string | undefined)[] {
     if (recurrence === undefined) return [];
 
-    const rule = readRecurrenceRule({
-        rule: { ...recurrence, start: new Date(start) },
+    const written = formatIcsRecurrence({
+        recurrence,
+        start,
+        allDay: form.kind === "day",
+        timeZone: form.timeZone,
     });
-    if (rule === undefined) return [undefined];
-
-    const {
-        additionalDates = [],
-        excludedDates = [],
-        until,
-        timeZone: _timeZone,
-        ...pattern
-    } = rule;
-    const isDay = form.kind === "day";
-    const ruleLine = formatRecurrenceText({
-        ...pattern,
-        ...(until === undefined
-            ? {}
-            : {
-                  until: isDay
-                      ? new Date(
-                            moveWallTime({
-                                instant: until.getTime(),
-                                from: form.timeZone,
-                                to: "UTC",
-                            }),
-                        )
-                      : until,
-              }),
-    })?.split("\n")[1];
+    if (written === undefined) return [undefined];
 
     return [
-        isDay ? ruleLine?.replace(/(UNTIL=\d{8})T\d{6}Z/, "$1") : ruleLine,
+        written.line,
         ...[
-            { name: "RDATE", dates: additionalDates },
-            { name: "EXDATE", dates: excludedDates },
+            { name: "RDATE", dates: written.additionalDates },
+            { name: "EXDATE", dates: written.excludedDates },
         ]
             .filter(({ dates }) => dates.length > 0)
             .map(({ name, dates }) =>

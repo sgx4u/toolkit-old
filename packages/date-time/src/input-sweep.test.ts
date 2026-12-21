@@ -27,6 +27,7 @@ const ordinaryArguments: Record<string, unknown> = {
     addDuration: { date, duration: { hours: 1 }, timeZone: "UTC" },
     addDurations: { first: { hours: 1 }, second: { minutes: 30 } },
     addToTimeOfDay: { time, duration: { hours: 1 } },
+    assignIntervalLanes: { intervals: [interval] },
     australiaHolidays: 2026,
     brazilHolidays: 2026,
     canadaHolidays: 2026,
@@ -43,6 +44,11 @@ const ordinaryArguments: Record<string, unknown> = {
         date,
         timeZone: "Asia/Kolkata",
         fromTimeZone: "UTC",
+    },
+    createCalendarLink: {
+        event: { title: "Stand-up", start: date, end: later },
+        provider: "google",
+        timeZone: "UTC",
     },
     createDate: { year: 2026, month: 11, day: 26, timeZone: "UTC" },
     createInterval: { start: date, end: later },
@@ -78,6 +84,11 @@ const ordinaryArguments: Record<string, unknown> = {
     },
     findClosestDate: { target: date, candidates: [date], timeZone: "UTC" },
     findClosestDateIndex: { target: date, candidates: [date], timeZone: "UTC" },
+    findCommonWorkingHours: {
+        participants: [{ timeZone: "UTC", schedule: weeklyHours }],
+        within: interval,
+        timeZone: "UTC",
+    },
     findDatesInText: { text: "see you tomorrow", now: date, timeZone: "UTC" },
     findIntervalConflicts: { intervals: [interval] },
     formatDate: {
@@ -127,6 +138,12 @@ const ordinaryArguments: Record<string, unknown> = {
         timeZone: "UTC",
     },
     getAustraliaHolidayRules: undefined,
+    getBillingPeriod: {
+        anchor: date,
+        date: later,
+        every: { days: 1 },
+        timeZone: "UTC",
+    },
     getBrazilHolidayRules: undefined,
     getCanadaHolidayRules: undefined,
     getCountdownParts: { target: later, now: date, timeZone: "UTC" },
@@ -219,6 +236,7 @@ const ordinaryArguments: Record<string, unknown> = {
         date: { year: 2026, month: 12, day: 25 },
         policy: "nearest-weekday",
     },
+    getPeakOverlap: { intervals: [interval] },
     getPreviousBusinessDay: { date, timeZone: "UTC" },
     getPreviousCronRuns: {
         schedule: "0 9 * * *",
@@ -443,6 +461,7 @@ const optionalFields = new Set([
     "referenceDate",
     "relativeTo",
     "seconds",
+    "shortest",
     "showMilliseconds",
     "smallestUnit",
     "startDate",
@@ -537,6 +556,7 @@ function listAwkwardValues(value: unknown, field: string): unknown[] {
     if (field === "locale") return awkwardZones;
     if (
         field === "date" ||
+        field === "anchor" ||
         field === "now" ||
         field === "start" ||
         field === "end" ||

@@ -264,6 +264,7 @@ A call that could run very long gives `undefined` above its bound, so a mistake 
 - `addBusinessHours` and `differenceInBusinessHours` stop after 25,000 working days.
 - `getTimeZoneTransitions` refuses an interval longer than 50 years.
 - `getNextOpeningTime` and `getNextClosingTime` search 400 days.
+- `findCommonWorkingHours` refuses a window longer than 400 days and stops at 100,000 stretches.
 - `getNextTimeZoneTransition` and `getPreviousTimeZoneTransition` search two years.
 
 <br />
