@@ -116,10 +116,15 @@ function expandTabs(line: string): string {
     return result + line.slice(markers.length);
 }
 
-/** Index of the first line after YAML front matter, or `0` without it. */
+/**
+ * Index of the first line after YAML front matter, or `0` without it. Its
+ * first line after any comment is a `key:`, which tells it from a rule.
+ */
 function findFrontMatterEnd(lines: readonly string[]): number {
     if (lines[0]?.trimEnd() !== "---") return 0;
-    if (!/^[^\s#:][^:]*:(?:\s|$)/.test(lines[1] ?? "")) return 0;
+    let first = 1;
+    while (lines[first]?.startsWith("#") === true) first += 1;
+    if (!/^[^\s#:][^:]*:(?:\s|$)/.test(lines[first] ?? "")) return 0;
     const end = lines.findIndex(
         (line, index) => index > 0 && line.trimEnd() === "---",
     );
