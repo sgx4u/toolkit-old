@@ -82,4 +82,40 @@ describe("filterTree", () => {
         expect(ids(result)).toHaveLength(100_000);
         expect(flattenTree(result)[99_999]?.id).toBe(99_999);
     });
+
+    it("treats a node whose children are missing or not an array as a leaf", () => {
+        const array = [{ id: 1 }, { id: 2, children: "none" }];
+
+        expect(filterTree({ array, predicate: () => true })).toEqual([
+            { id: 1, children: [] },
+            { id: 2, children: [] },
+        ]);
+    });
+
+    it("reads and writes the children under childrenKey", () => {
+        const array = [{ id: 1, items: [{ id: 2 }, { id: 3 }] }];
+
+        expect(
+            filterTree({
+                array,
+                childrenKey: "items",
+                predicate: (node) => node.id === 3,
+            }),
+        ).toEqual([{ id: 1, items: [{ id: 3, items: [] }] }]);
+    });
+
+    it("reads the children with getChildren", () => {
+        type NodeType = { id: number; nested?: { list: NodeType[] } };
+        const array: NodeType[] = [
+            { id: 1, nested: { list: [{ id: 2 }, { id: 3 }] } },
+        ];
+
+        expect(
+            filterTree({
+                array,
+                getChildren: (node) => node.nested?.list,
+                predicate: (node) => node.id === 3,
+            }),
+        ).toMatchObject([{ id: 1, children: [{ id: 3, children: [] }] }]);
+    });
 });

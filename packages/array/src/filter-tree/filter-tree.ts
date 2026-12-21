@@ -9,7 +9,8 @@ import type { FilterTreeArgumentsType } from "./filter-tree.type.js";
  * nodes are not mutated and are not the objects in the result. A node whose
  * children are missing or not an array is a leaf. An empty forest, and a
  * forest with no match, give `[]`. The walk uses its own stack, so a tree of
- * 100,000 levels does not overflow the call stack.
+ * 100,000 levels does not overflow the call stack. A forest that contains
+ * itself is not detected, so the walk does not end.
  *
  * @example
  * filterTree({

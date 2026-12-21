@@ -11,7 +11,7 @@ import {
  *
  * The result equals `sortBy` with the same arguments, cut to `count` items,
  * except that `direction` is `"descending"` unless you pass it. Items whose
- * keys all tie keep their input order. The call does not sort the whole array. Each key function
+ * keys all tie keep their input order. The call sorts only the kept items. Each key function
  * is called once per item. An empty array gives `[]`. A `count` at or above
  * the length returns every item in that order. The result is a new array and
  * the input is not mutated. `numeric` and `sensitivity` take precedence over

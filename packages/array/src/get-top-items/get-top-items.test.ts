@@ -63,4 +63,21 @@ describe("getTopItems", () => {
 
         expect(array).toEqual([3, 1, 2]);
     });
+
+    it("keeps the input order when there is no key", () => {
+        expect(getTopItems({ array: [3, 1, 2], keys: [], count: 2 })).toEqual([
+            3, 1,
+        ]);
+    });
+
+    it("throws for an invalid locale, even for an empty array", () => {
+        expect(() =>
+            getTopItems({
+                array: [] as string[],
+                keys: [(text) => text],
+                count: 1,
+                locale: "not a locale",
+            }),
+        ).toThrow(RangeError);
+    });
 });
