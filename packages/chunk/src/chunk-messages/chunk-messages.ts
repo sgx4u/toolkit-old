@@ -11,9 +11,12 @@ import type {
  * Splits a chat history into consecutive chunks of at most `maxTokens`
  * tokens, cut between messages.
  *
- * A history that fits is one chunk, and an empty history gives `[]`. A message that `canStartRun` rejects stays with the
- * message before it, so a tool result is never separated from the call it
- * answers. `overlapMessages` repeats that many messages at the start of the
+ * A history that fits is one chunk, and an empty history gives `[]`. A
+ * message that `canStartRun` rejects stays with the message before it. By
+ * default it rejects a tool result, so a result is never separated from the
+ * call it answers: a message with the `role` `"tool"`, a message that holds a
+ * `tool_result` block, or an item such as `function_call_output`. It keeps
+ * calls made together in one chunk too. `overlapMessages` repeats that many messages at the start of the
  * next chunk, fewer when they would not fit or when repeating them would
  * split a call from its results. Each chunk holds the same message objects,
  * in order, with `start` and `end` as indexes into the input (`end`

@@ -106,35 +106,45 @@ function listCodeAtoms({
     locale: string;
     maxTokens: number;
 }): AtomType[] {
-    return splitCode(range, 6);
+    return splitCode(range, 6, 6);
 
-    /** Splits one span at the next code boundary, or as text when none is left. */
-    function splitCode(piece: RangeType, rank: number): AtomType[] {
+    /**
+     * Splits one span at the next code boundary, or as text when none is
+     * left. `level` is the rank of the boundary to try, and `rank` that of
+     * the span's own start, which its first atom keeps.
+     */
+    function splitCode(
+        piece: RangeType,
+        level: number,
+        rank: number,
+    ): AtomType[] {
         if (fits(piece)) return [{ ...piece, rank }];
 
         const parts =
-            rank === 6
+            level === 6
                 ? splitBeforeUnindented(text, piece)
-                : rank === 5
+                : level === 5
                   ? splitAtIndentReturn(text, piece)
                   : undefined;
         if (parts !== undefined && parts.length > 1) {
             const atoms: AtomType[] = [];
             for (const [index, part] of parts.entries()) {
-                const partRank = index === 0 ? rank : rank === 6 ? 6 : 5;
-                for (const atom of splitCode(part, partRank)) atoms.push(atom);
+                const partRank = index === 0 ? rank : level;
+                for (const atom of splitCode(part, level, partRank)) {
+                    atoms.push(atom);
+                }
             }
 
             return atoms;
         }
-        if (rank > 4) return splitCode(piece, rank - 1);
+        if (level > 4) return splitCode(piece, level - 1, rank);
 
         return keepClosingLines(
             text,
             listAtoms({
                 text,
                 range: piece,
-                rank: paragraphRank,
+                rank,
                 fits,
                 locale,
                 functionName: "chunkCode",

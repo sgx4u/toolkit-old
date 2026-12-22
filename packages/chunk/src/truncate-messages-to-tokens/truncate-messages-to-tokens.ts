@@ -10,11 +10,13 @@ import type { TruncateMessagesToTokensArgumentsType } from "./truncate-messages-
  * A history that fits is returned as the same message objects, in the same
  * order. Otherwise the leading system messages are always kept, and the
  * newest messages are kept as one unbroken run that ends at the last message.
- * The run starts at a message that `canStartRun` allows. By default that is
- * every message but a tool result, so a tool result stays with the call it
- * answers. Each kept message is turned into text with `toText`, those
- * texts are joined with `separator`, and `overheadTokens` is added once per
- * kept message. The input is not changed.
+ * The run starts at a message that `canStartRun` allows. By default a tool
+ * result may not start it, so it stays with the call it answers. A tool
+ * result is a message with the `role` `"tool"`, a message that holds a
+ * `tool_result` block, or an item such as `function_call_output`, and calls
+ * made together stay together. Each kept message is turned into text with
+ * `toText`, those texts are joined with `separator`, and `overheadTokens` is
+ * added once per kept message. The input is not changed.
  *
  * @returns The kept messages, the same objects in the same order.
  * @throws {@link RangeError} When `maxTokens` is not a positive integer.

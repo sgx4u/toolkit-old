@@ -224,7 +224,8 @@ function percentileOf(values: readonly number[], percentile: number): number {
     const upper = Math.ceil(rank);
     const weight = rank - lower;
 
-    return sorted[lower]! * (1 - weight) + sorted[upper]! * weight;
+    // Written this way so that two equal values give that value exactly.
+    return sorted[lower]! + (sorted[upper]! - sorted[lower]!) * weight;
 }
 
 /**

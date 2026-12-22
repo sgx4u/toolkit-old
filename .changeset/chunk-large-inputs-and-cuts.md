@@ -4,7 +4,7 @@
 
 Fixed: `chunkText` and `chunkMarkdown` split a text of more than about 100,000 lines in place of a stack overflow.
 
-Fixed: `truncateTextToTokens` and `truncateMarkdownToTokens` count far less often, so a limit of 100,000 tokens takes well under a second.
+Fixed: `truncateTextToTokens` and `truncateMarkdownToTokens` count far less often, so with the default estimate a limit of 100,000 tokens takes well under a second.
 
 Fixed: `chunkMarkdown` and `truncateMarkdownToTokens` read a line that starts with inline code in three backticks as text, not as an open code fence.
 

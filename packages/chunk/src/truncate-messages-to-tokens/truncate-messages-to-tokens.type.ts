@@ -52,7 +52,9 @@ export type TruncateMessagesToTokensArgumentsType<MessageType extends object> =
          * message. Return `false` for a message that must stay with the one
          * before it, as a tool result does.
          *
-         * @defaultValue A message whose `role` is not `"tool"`
+         * @defaultValue Rejects a message whose `role` is `"tool"`, a message that
+         * holds a `tool_result` block, an item whose `type` ends in
+         * `_call_output`, and a `_call` item right after another one
          */
         canStartRun?: (
             message: MessageType,

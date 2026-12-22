@@ -45,16 +45,16 @@ describe("chunkCode", () => {
     it("cuts first at a blank line before a line with no indentation", () => {
         const chunks = chunkCode({
             code: sampleJs,
-            maxTokens: 12,
+            maxTokens: 13,
             overlapTokens: 0,
             countTokens: countWords,
         });
 
-        expect(chunks.length).toBeGreaterThan(1);
-        expect(chunks[0]!.text.startsWith("function greet")).toBe(true);
-        expect(chunks.at(-1)!.text.includes("farewell")).toBe(true);
+        expect(chunks.map((chunk) => chunk.text)).toEqual(
+            sampleJs.split("\n\n"),
+        );
         for (const chunk of chunks) {
-            expect(chunk.tokenCount).toBeLessThanOrEqual(12);
+            expect(chunk.tokenCount).toBeLessThanOrEqual(13);
             expect(chunk.text).toBe(sampleJs.slice(chunk.start, chunk.end));
         }
     });
@@ -92,10 +92,34 @@ describe("chunkCode", () => {
             countTokens: countWords,
         });
 
-        expect(chunks.length).toBeGreaterThan(1);
-        expect(chunks[0]!.text.includes("greet")).toBe(true);
-        expect(chunks.at(-1)!.text.includes("farewell")).toBe(true);
+        expect(chunks.map((chunk) => chunk.text)).toEqual(
+            samplePy.split("\n\n"),
+        );
     });
+
+    it.each([110, 120, 130])(
+        "ends a chunk before a block that does not fit, at %i characters",
+        (maxTokens) => {
+            const first = `function first() {\n    ${"a".repeat(36)}();\n}`;
+            const second = [
+                "function second() {",
+                "    one();",
+                "    two();",
+                "",
+                `    ${"b".repeat(91)}();`,
+                "}",
+            ].join("\n");
+            const chunks = chunkCode({
+                code: `${first}\n\n${second}`,
+                maxTokens,
+                overlapTokens: 0,
+                countTokens: (text) => text.length,
+            });
+
+            expect(chunks[0]!.text).toBe(first);
+            expect(chunks[1]!.text.startsWith("function second")).toBe(true);
+        },
+    );
 
     it("keeps indentation of a nested line", () => {
         const chunks = chunkCode({
@@ -140,7 +164,11 @@ describe("chunkCode", () => {
             countTokens: countWords,
         });
 
-        expect(chunks.length).toBeGreaterThan(1);
+        expect(chunks.map((chunk) => chunk.text)).toEqual([
+            "        deeply indented start",
+            "that is long",
+            "    middle();\ntop();\nend();",
+        ]);
     });
 
     it("cuts at a line that returns to the smallest indentation", () => {
@@ -159,9 +187,10 @@ describe("chunkCode", () => {
             countTokens: countWords,
         });
 
-        expect(chunks.length).toBeGreaterThan(1);
-        expect(chunks.some((chunk) => chunk.text.includes("}"))).toBe(true);
-        expect(chunks.every((chunk) => chunk.text.trim() !== "}")).toBe(true);
+        expect(chunks.map((chunk) => chunk.text)).toEqual([
+            "if (ok) {\n    one();",
+            "    two();\n}\nthree();\nfour();",
+        ]);
     });
 
     it("repeats overlap from the previous chunk", () => {
