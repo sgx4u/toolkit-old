@@ -3,7 +3,7 @@ import * as colorPackage from "./index.js";
 
 /**
  * The input sweep: every export is called with one ordinary argument and with
- * the awkward values its types allow. No function of this package throws, so
+ * the awkward values its types allow, empty and uneven lists among them. No function of this package throws, so
  * every call must return. A thrown error fails the sweep, and so does a
  * changed input, because every argument is frozen.
  *
@@ -137,6 +137,34 @@ const awkwardNumbers = [
     1e308,
 ];
 
+/** Awkward lists of numbers or of colors, by the field that holds them. */
+const awkwardLists: Record<string, unknown[]> = {
+    colors: [[]],
+    stops: [[], ["#111111"]],
+    pixels: [[], [118, 118, 118], [118, 118, 118, 255, 1]],
+    weights: [
+        [],
+        [1],
+        [0, 0],
+        [-1, 2],
+        [Number.NaN, 1],
+        [Number.POSITIVE_INFINITY, 1],
+        [1e308, 1e308],
+    ],
+    positions: [
+        [],
+        [0.5],
+        [0.9, 0.1],
+        [Number.NaN, 1],
+        [Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY],
+    ],
+};
+
+/** Optional list fields that an ordinary argument does not hold. */
+const unlistedFields: Record<string, string[]> = {
+    getColorAtPosition: ["positions"],
+};
+
 const functionNames = Object.entries(colorPackage)
     .filter(([, value]) => typeof value === "function")
     .map(([name]) => name)
@@ -155,7 +183,10 @@ describe("input sweep", () => {
             >
         )[name]!;
 
-        const variants = listArguments(ordinaryArguments[name]).filter(
+        const variants = listArguments(
+            ordinaryArguments[name],
+            unlistedFields[name],
+        ).filter(
             (argument) =>
                 !textOnlyFunctions.has(name) || typeof argument === "string",
         );
@@ -172,16 +203,20 @@ describe("input sweep", () => {
  * Lists the ordinary argument and its awkward forms: a color replaced by
  * every awkward color, a list of candidate colors given every awkward color,
  * each number
- * field given every awkward number, and each field that is not a color left out,
+ * field given every awkward number, each list field given its awkward lists,
+ * and each field that is not a color left out,
  * because it has a default. Every value is frozen, so a
  * function that changes its input throws a `TypeError` and fails the sweep.
  */
-function listArguments(ordinary: unknown): unknown[] {
+function listArguments(ordinary: unknown, unlisted: string[] = []): unknown[] {
     const variants: unknown[] = [ordinary];
     if (typeof ordinary === "string") {
         variants.push(...awkwardColors);
     } else {
-        for (const field of Object.keys(ordinary as object)) {
+        for (const field of [...Object.keys(ordinary as object), ...unlisted]) {
+            for (const list of awkwardLists[field] ?? []) {
+                variants.push({ ...(ordinary as object), [field]: list });
+            }
             if (numberFields.has(field)) {
                 for (const value of awkwardNumbers) {
                     variants.push({ ...(ordinary as object), [field]: value });
