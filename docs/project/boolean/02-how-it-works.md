@@ -35,7 +35,7 @@ No function changes a list or an object you pass in, and a list it returns is a 
 
 A function takes what its types say and returns the plain result. TypeScript tells you about a wrong call; the function does not check at run time. `countTrue(["yes"])` does not compile.
 
-`parseBoolean` is the exception by design. Its job is to read a value you have not checked, so it takes any value and gives `undefined`, or your `fallback`, for one it does not recognise.
+`parseBoolean` is the exception by design. Its job is to read a value you have not checked, so it takes any value and gives `undefined`, or your `fallback`, for one it does not recognise. Data that may be an object goes in as `parseBoolean({ value: data })`: a bare object is read as the options, so an object from a request could set them.
 
 <br />
 
@@ -156,6 +156,8 @@ const isSmallEven = allPass([
 ```
 
 With an empty list, `allPass` and `nonePass` give a predicate that is always `true`, and `anyPass` and `exactlyOnePass` one that is always `false`. The list is read each time the returned predicate is called.
+
+When the list is written in the call of `allPass` or `anyPass` and holds only type guards, the result is one too, so `filter` returns a list of the narrower type. One plain predicate, or one generic guard that proves no known type on its own, such as `(value: T | null): value is T`, makes the result a plain predicate, because a type guard that also checks something else would tell TypeScript a wrong type when it is `false`. Write each guard itself, not a choice between two such as `flag ? isText : isNumber`, which TypeScript reads as one guard for both types.
 
 <br />
 

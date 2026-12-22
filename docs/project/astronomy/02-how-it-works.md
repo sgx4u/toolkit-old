@@ -16,6 +16,7 @@
 - [Your input is never changed, and nothing throws](#contract)
 - [A place and a day](#place-and-day)
 - [When the sun does not set](#polar)
+- [The moon](#moon)
 - [What you can import](#import)
 
 <br />
@@ -45,7 +46,7 @@ getSunTimes({
 
 <h2 id="polar">❄️ When the sun does not set</h2>
 
-At the north pole in June there is no sunrise. The field is absent, and solar noon is still there.
+At the north pole in June there is no sunrise. The field is absent, and solar noon is still there. `getSunPosition` at solar noon tells the midnight sun from the polar night: its `altitude` is above -0.833° or below it.
 
 ```ts
 import { getSunTimes } from "@sgx4u/astronomy-toolkit";
@@ -57,6 +58,24 @@ getSunTimes({
 })?.sunrise;
 // undefined
 ```
+
+<br />
+
+<h2 id="moon">🌕 The moon</h2>
+
+`getMoonPhase` says how far the moon is through its cycle, how much of the disc is lit, and the name of the phase. `getNextMoonPhase` finds the instant of the next one. Pass `result.date` back as `date` to get the one after it.
+
+```ts
+import { getNextMoonPhase } from "@sgx4u/astronomy-toolkit";
+
+const full = getNextMoonPhase({
+    date: "2026-01-01T00:00:00Z",
+    phase: "full-moon",
+});
+full?.date; // Date 2026-01-03T10:04:30.867Z
+```
+
+Format the instant in the time zone of the reader: the same full moon falls on different days in Tokyo and in New York.
 
 <br />
 
