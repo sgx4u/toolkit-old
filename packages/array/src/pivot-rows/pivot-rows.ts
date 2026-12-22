@@ -43,7 +43,7 @@ export function pivotRows<Item, Row, Column, Value>(
     pivotRowsArguments: Omit<
         PivotRowsArgumentsType<Item, Row, Column, Value>,
         "aggregate"
-    > & { aggregate?: undefined },
+    > & { aggregate?: never },
 ): PivotTableType<Row, Column, Value>;
 export function pivotRows<Item, Row, Column, Value, Cell>(
     pivotRowsArguments: PivotRowsArgumentsType<Item, Row, Column, Value, Cell>,
