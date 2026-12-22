@@ -13,8 +13,13 @@ describe("decodeBase64Url", () => {
         );
     });
 
-    it("returns undefined for padding, the standard alphabet, or bad UTF-8", () => {
-        expect(decodeBase64Url("YQ==")).toBeUndefined();
+    it("reads padding and skips line breaks", () => {
+        expect(decodeBase64Url("aGk_Pg==")).toBe("hi?>");
+        expect(decodeBase64Url("aGk_\r\nPg\n")).toBe("hi?>");
+    });
+
+    it("returns undefined for the wrong alphabet, padding, or UTF-8", () => {
+        expect(decodeBase64Url("YQ=")).toBeUndefined();
         expect(decodeBase64Url("a+b/")).toBeUndefined();
         expect(decodeBase64Url("abcde")).toBeUndefined();
         expect(decodeBase64Url("_w")).toBeUndefined();
