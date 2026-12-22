@@ -141,6 +141,8 @@ describe("calculateGst", () => {
     it.each<Partial<CalculateGstArgumentsType>>([
         { supplierStateCode: "28" },
         { placeOfSupplyStateCode: "28" },
+        { supplierStateCode: "constructor" },
+        { placeOfSupplyStateCode: "__proto__" },
         { placeOfSupplyStateCode: "x", isInterState: true },
         { amount: Number.NaN },
         { amount: Number.POSITIVE_INFINITY },

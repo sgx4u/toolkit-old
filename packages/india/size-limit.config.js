@@ -25,7 +25,7 @@ const sizeLimitConfig = [
         name: "calculateGst",
         path: "dist/index.js",
         import: "{ calculateGst }",
-        limit: "0.76 kB",
+        limit: "0.78 kB",
         brotli: true,
     },
     {
@@ -63,7 +63,7 @@ const sizeLimitConfig = [
         limit: "0.95 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "5.19 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "5.21 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

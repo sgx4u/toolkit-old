@@ -50,8 +50,8 @@ export function calculateGst({
     isInclusive = false,
     isInterState = false,
 }: CalculateGstArgumentsType): GstBreakdownType | undefined {
-    const supplier = gstinStateNameByCode[supplierStateCode];
-    const place = gstinStateNameByCode[placeOfSupplyStateCode];
+    const supplier = findStateName(supplierStateCode);
+    const place = findStateName(placeOfSupplyStateCode);
     const paise = toPaise(amount);
     const isPlaceValid = isInterState
         ? /^\d{2}$/.test(placeOfSupplyStateCode)
@@ -83,6 +83,13 @@ export function calculateGst({
         integratedTax: isSplit ? 0 : tax / 100,
         total: (taxable + taxes) / 100,
     };
+}
+
+/** Finds the state of a code, and nothing for a name every object has. */
+function findStateName(code: string): string | undefined {
+    return Object.hasOwn(gstinStateNameByCode, code)
+        ? gstinStateNameByCode[code]
+        : undefined;
 }
 
 /** Turns rupees into whole paise. */
