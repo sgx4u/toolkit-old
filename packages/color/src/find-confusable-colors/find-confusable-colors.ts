@@ -48,6 +48,7 @@ type ParsedColorType = {
  * })
  * @see {@link getColorDifference} Gives the CIEDE2000 difference of one pair.
  * @see {@link simulateColorBlindness} Gives one color as a vision type sees it.
+ * @see {@link createCategoricalPalette} Makes a palette for chart series.
  */
 export function findConfusableColors({
     colors,

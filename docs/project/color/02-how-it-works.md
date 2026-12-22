@@ -17,6 +17,10 @@
 - [How a color string is read](#parsing)
 - [How a color is written](#formatting)
 - [Colors outside sRGB](#gamut)
+- [Color spaces](#spaces)
+- [Changing and mixing](#adjusting)
+- [Scales and palettes](#palettes)
+- [Names and image colors](#names)
 - [See-through layers](#layers)
 - [Color difference](#difference)
 - [Color blindness](#blindness)
@@ -87,13 +91,85 @@ formatColor({ color: "black", format: "oklch" }); // "oklch(0 0 0)"
 
 <h2 id="gamut">🌈 Colors outside sRGB</h2>
 
-An `oklch()` or `oklab()` color can name a color that an sRGB screen cannot show. Each of its channels is then clipped to 0 or 255, which is what a browser shows on an sRGB screen. Nothing is mapped or searched.
+An `oklch()` or `oklab()` color can name a color that an sRGB screen cannot show. `parseColor`, and the functions that read through it, clip each of its channels to 0 or 255, which is fast but can change the hue. `clampToGamut` lowers the chroma instead, as CSS Color 4 does, so lightness and hue stay close. The other functions of this package do the same.
 
 ```ts
 import { parseColor } from "@sgx4u/color-toolkit";
 
 parseColor("oklch(0.7 0.4 150)");
 // { red: 0, green: 213.85679358480087, blue: 0, alpha: 1 }
+```
+
+```ts
+import { clampToGamut, formatColor, isInGamut } from "@sgx4u/color-toolkit";
+
+isInGamut("oklch(0.7 0.4 150)"); // false
+
+formatColor({
+    color: clampToGamut("oklch(0.7 0.4 150)")!,
+    format: "hex",
+});
+// "#00c248"
+```
+
+<br />
+
+<h2 id="spaces">🧮 Color spaces</h2>
+
+`convertColor` returns the numbers of a color as `rgb`, `hsl`, `hsv`, `oklab` or `oklch`. `oklab` and `oklch` can hold a color outside sRGB and keep it. The other three cannot, so such a color is mapped first.
+
+```ts
+import { convertColor } from "@sgx4u/color-toolkit";
+
+convertColor({ color: "#ff0000", space: "hsl" });
+// { hue: 0, saturation: 100, lightness: 50, alpha: 1 }
+```
+
+<br />
+
+<h2 id="adjusting">🎚️ Changing and mixing</h2>
+
+`lighten` and `darken` move OKLCH lightness by an amount from 0 to 1. `saturate` and `desaturate` move chroma, which reaches about 0.32 in sRGB. `rotateHue` turns the hue in degrees, and `setColorChannel` sets one channel of any space. A gray has no hue, so saturating or rotating it changes nothing. `mixColors` mixes in OKLCH unless you choose `oklab` or `srgb`; `srgb` matches CSS `color-mix(in srgb, …)`.
+
+```ts
+import { desaturate, formatColor, mixColors } from "@sgx4u/color-toolkit";
+
+formatColor({
+    color: desaturate({ color: "#336699", amount: 1 })!,
+    format: "hex",
+});
+// "#636363"
+
+mixColors({ colors: ["red", "blue"], space: "srgb" });
+// { red: 127.5, green: 0, blue: 127.5, alpha: 1 }
+```
+
+<br />
+
+<h2 id="palettes">🖌️ Scales and palettes</h2>
+
+`createColorScale` gives evenly spaced colors between stops, and `getColorAtPosition` gives the one color at a place from 0 to 1, with stop positions if you need them. `createShades` gives the steps 50 to 950 of one color; the color itself is the step nearest its lightness. `getHarmonyColors` gives complementary, analogous, triadic, split-complementary or tetradic hues. `createCategoricalPalette` gives chart colors of equal lightness, about eight of which are easy to tell apart.
+
+```ts
+import { createColorScale, formatColor } from "@sgx4u/color-toolkit";
+
+createColorScale({ stops: ["white", "black"], count: 3 })?.map((color) =>
+    formatColor({ color, format: "hex" }),
+);
+// ["#ffffff", "#636363", "#000000"]
+```
+
+<br />
+
+<h2 id="names">🏷️ Names and image colors</h2>
+
+`getColorName` gives the CSS name that looks nearest. `getDominantColors` reads red, green, blue and alpha bytes, such as `ImageData.data` of a canvas, groups similar shades, skips pixels under half opacity, and returns each color with its share. Scale a large photo down before the call.
+
+```ts
+import { getDominantColors } from "@sgx4u/color-toolkit";
+
+getDominantColors({ pixels: [255, 0, 0, 255, 0, 0, 255, 0], count: 1 });
+// [{ color: { red: 255, green: 0, blue: 0, alpha: 1 }, share: 1 }]
 ```
 
 <br />

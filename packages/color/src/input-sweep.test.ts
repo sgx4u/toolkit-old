@@ -15,6 +15,33 @@ const pair = { foreground: "#767676", background: "white" };
 
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
+    clampToGamut: "#767676",
+    convertColor: { color: "#767676", space: "hsl" },
+    createCategoricalPalette: {
+        count: 3,
+        lightness: 0.6,
+        chroma: 0.1,
+        hue: 20,
+    },
+    createColorScale: { stops: ["#767676", "white"], count: 3 },
+    createShades: "#767676",
+    darken: { color: "#767676", amount: 0.1 },
+    desaturate: { color: "#767676", amount: 0.1 },
+    getColorAtPosition: { stops: ["#767676", "white"], position: 0.5 },
+    getColorName: "#767676",
+    getDominantColors: { pixels: [118, 118, 118, 255], count: 3 },
+    getHarmonyColors: { color: "#767676", harmony: "triadic" },
+    isInGamut: "#767676",
+    lighten: { color: "#767676", amount: 0.1 },
+    mixColors: { colors: ["#767676", "white"], weights: [1, 2] },
+    rotateHue: { color: "#767676", degrees: 90 },
+    saturate: { color: "#767676", amount: 0.1 },
+    setColorChannel: {
+        color: "#767676",
+        space: "oklch",
+        channel: "chroma",
+        value: 0.1,
+    },
     blendColors: pair,
     findConfusableColors: {
         colors: ["#767676", "#111111", "#eeeeee"],
@@ -80,7 +107,35 @@ const optionalFields = new Set([
     "threshold",
     "visions",
     "severity",
+    "weights",
+    "lightness",
+    "chroma",
+    "hue",
 ]);
+
+/**
+ * Fields that hold a number, each given the awkward numbers its type allows.
+ */
+const numberFields = new Set([
+    "amount",
+    "chroma",
+    "count",
+    "degrees",
+    "hue",
+    "lightness",
+    "position",
+    "value",
+]);
+
+const awkwardNumbers = [
+    Number.NaN,
+    Number.POSITIVE_INFINITY,
+    Number.NEGATIVE_INFINITY,
+    -1,
+    0,
+    2.5,
+    1e308,
+];
 
 const functionNames = Object.entries(colorPackage)
     .filter(([, value]) => typeof value === "function")
@@ -116,7 +171,9 @@ describe("input sweep", () => {
 /**
  * Lists the ordinary argument and its awkward forms: a color replaced by
  * every awkward color, a list of candidate colors given every awkward color,
- * and each field that is not a color left out, because it has a default. Every value is frozen, so a
+ * each number
+ * field given every awkward number, and each field that is not a color left out,
+ * because it has a default. Every value is frozen, so a
  * function that changes its input throws a `TypeError` and fails the sweep.
  */
 function listArguments(ordinary: unknown): unknown[] {
@@ -125,6 +182,11 @@ function listArguments(ordinary: unknown): unknown[] {
         variants.push(...awkwardColors);
     } else {
         for (const field of Object.keys(ordinary as object)) {
+            if (numberFields.has(field)) {
+                for (const value of awkwardNumbers) {
+                    variants.push({ ...(ordinary as object), [field]: value });
+                }
+            }
             if (colorListFields.has(field)) {
                 for (const color of awkwardColors) {
                     variants.push({
