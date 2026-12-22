@@ -44,7 +44,7 @@ Callers read the parts of a Markdown document, turn it into plain text, and writ
 4. `escapeMarkdown` escapes text so CommonMark shows it literally, and `formatMarkdownTable` writes a GitHub table whose source lines up.
 5. The functions follow CommonMark and GitHub's additions. Where one of them leaves something out, its JSDoc says so.
 6. Nothing throws and nothing mutates its input. Every document has an answer.
-7. One entry point, `@sgx4u/markdown-toolkit`, with tree-shakeable named exports. Its one dependency is the [`string`](../string/README.md) package.
+7. One entry point, `@sgx4u/markdown-toolkit`, with tree-shakeable named exports. Its dependencies are the [`string`](../string/README.md) and [`html`](../html/README.md) packages.
 
 **Out of scope:** rendering Markdown to HTML, a syntax tree, and making HTML safe; parsing the front matter; converting HTML to Markdown; cutting Markdown to a token limit, which is the [`chunk`](../chunk/README.md) package's.
 **Done when:** the package passes `pnpm check` and its docs match the code.
@@ -71,7 +71,7 @@ packages/markdown/README.md         what it is, install, usage, conventions and 
 - Names and types follow [verification/D-001](../verification/README.md#d-001) and [D-002](../verification/README.md#d-002): abbreviations are ordinary words, public shapes are `type`. Size limits are fitted under [verification/D-005](../verification/README.md#d-005).
 - The package is not published. Until its first release a change carries no changeset. Do not bump the version, publish, tag or edit `release.yml`.
 - Types are the contract: no run-time check of a typed argument, no function throws, and no function mutates its input.
-- Character references are decoded with `unescapeHtmlEntities`, lines are split with `splitLines`, and cells are measured with `getDisplayWidth`, all of `@sgx4u/string-toolkit`. Do not copy them here.
+- Character references are decoded with `unescapeHtmlEntities` of `@sgx4u/html-toolkit`. Lines are split with `splitLines` and cells are measured with `getDisplayWidth`, both of `@sgx4u/string-toolkit`. Do not copy them here.
 - The block rules two or more functions need are in `utils/markdown-block.util.ts`, so front matter and a link definition are read the same way everywhere.
 - A choice between two readings of a document follows CommonMark first and GitHub second.
 - Every regular expression on caller text is linear, and `src/hostile-input.test.ts` times every export on 100,000 characters.
@@ -82,7 +82,7 @@ packages/markdown/README.md         what it is, install, usage, conventions and 
 
 <h2 id="decisions">⚖️ Decisions</h2>
 
-The repo-wide decisions that govern this package live in [verification](../verification/README.md#decisions). [string/D-009](../string/README.md#d-009) says why this work is a package of its own.
+The repo-wide decisions that govern this package live in [product](../../product.md#decisions) and in [verification](../verification/README.md#decisions). [D-003](../../product.md#d-003) says why this work is a package of its own.
 
 <br />
 

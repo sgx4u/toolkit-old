@@ -8,7 +8,7 @@ updated: 2026-12-22
 <div align="center">
 <h1 align="center">⚙️ String ⚙️</h1>
 
-<h3 align="center">Grapheme-safe text helpers: case, slicing, search, comparison, escaping, encoding and emoji, built on Intl.</h3>
+<h3 align="center">Grapheme-safe text helpers: case, slicing, search and replace, comparison, wrapping, slugs and quoting, built on Intl.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
@@ -18,7 +18,7 @@ updated: 2026-12-22
 <br />
 
 > [!NOTE]
-> **166 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/string`](../../../project/string/README.md).
+> **127 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/string`](../../../project/string/README.md).
 
 <br />
 
@@ -36,18 +36,18 @@ updated: 2026-12-22
 
 <h2 id="goal">🎯 Goal</h2>
 
-Callers count, cut, search, compare, reshape, escape and encode text, and get text, a number, `true` or `false`, a list, or `undefined` when there is no answer.
+Callers count, cut, search, compare, reshape, escape and quote text, and get text, a number, `true` or `false`, a list, or `undefined` when there is no answer.
 
 1. A function that counts or cuts characters counts [graphemes](../../../glossary.md#string-words) by default. When it takes `unit`, the caller may choose `"codePoint"` or `"codeUnit"` ([D-003](#d-003)). `countBytes` counts UTF-8 bytes, `getDisplayWidth` counts [display width](../../../glossary.md#string-words), and `countWords`, `countSentences` and `countLines` count those units.
 2. Without a `locale`, case functions use locale-independent rules, so the same call gives the same result on every machine ([D-004](#d-004)). A valid `locale` uses that locale's case and `Intl` rules. A malformed `locale` falls back to the locale-independent rules ([D-005](#d-005)).
-3. No function throws. A text function returns text. A count, length, index or width is clamped the way built-in `slice` does it: `NaN` and a negative count are `0`, and a fraction is cut to a whole number. A predicate (`is…`, `has…`, `includes…`, `starts…`, `ends…`) gives `false`. A list function gives `[]`. `undefined` is kept for a real "no answer", such as decoding text that is not Base64 ([D-005](#d-005)).
+3. No function throws. A text function returns text. A count, length, index or width is clamped the way built-in `slice` does it: `NaN` and a negative count are `0`, and a fraction is cut to a whole number. A predicate (`is…`, `has…`, `includes…`, `starts…`, `ends…`) gives `false`. A list function gives `[]`. `undefined` is kept for a real "no answer", such as a character past the end of the text ([D-005](#d-005)).
 4. Nothing mutates its input, and every array result is a separate array.
-5. The text a function creates from a count is at most 1,000,000 code units, and the given text is never cut. A two-text comparison whose unit lengths multiply past 16,000,000 cells has no answer: a distance, a shared text or a similarity score gives `undefined`, and `findClosestMatch` and `findClosestMatches` skip that candidate.
-6. Format checks such as `isEmail`, `isUrl`, `isUuid` and `isIban` are not here: they are the [`validate`](../validate/README.md) package ([D-007](#d-007)). The predicates that stay describe text: its case, whether it is blank, and character width. HTML work here is escaping and unescaping ([D-002](#d-002)).
-7. A function about emoji carries the data it needs, and only its own caller bundles it ([D-008](#d-008)). Markdown, text diffs, CSV, `.env` and logfmt, and the words of a language are the [`markdown`](../markdown/README.md), [`diff`](../diff/README.md), [`data-format`](../data-format/README.md) and [`language`](../language/README.md) packages ([D-009](#d-009)).
+5. The text a function creates from a count is at most 1,000,000 code units, and the given text is never cut. A two-text comparison whose unit lengths multiply past 16,000,000 cells has no answer: a distance, a shared text or a similarity score gives `undefined`.
+6. Format checks such as `isEmail`, `isUrl`, `isUuid` and `isIban` are not here: they are the [`validate`](../validate/README.md) package ([D-007](#d-007)). The predicates that stay describe text: its case, whether it is blank, and character width.
+7. A subject with its own rules is its own package ([toolkit D-003](../../product.md#d-003)): [`data-format`](../data-format/README.md), [`diff`](../diff/README.md), [`emoji`](../emoji/README.md), [`encoding`](../encoding/README.md), [`git`](../git/README.md), [`glob`](../glob/README.md), [`html`](../html/README.md), [`http`](../http/README.md), [`language`](../language/README.md), [`markdown`](../markdown/README.md), [`number`](../number/README.md), [`redact`](../redact/README.md), [`search`](../search/README.md), [`shell`](../shell/README.md). This package depends on none of them.
 8. One entry point, `@sgx4u/string-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
 
-**Out of scope:** copies of a built-in, factories and a config object; format checks ([D-007](#d-007)); Markdown, diffs, data formats and language work ([D-009](#d-009)); HTML tokenizing, parsing and tag stripping ([D-002](#d-002)).
+**Out of scope:** copies of a built-in, factories and a config object; format checks ([D-007](#d-007)); the subjects that are packages of their own, listed above; HTML tokenizing, parsing and tag stripping ([D-002](#d-002)).
 **Done when:** the package passes `pnpm check` and its docs match the code.
 
 <br />
@@ -57,11 +57,11 @@ Callers count, cut, search, compare, reshape, escape and encode text, and get te
 ```text
 packages/string/package.json      name @sgx4u/string-toolkit, one export ".", scripts
 packages/string/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
-packages/string/src/              case, slicing and length, search and replace, comparison, escaping, encoding, padding wrapping and indent, slugs and filenames, masking and quoting, extracting, interpolating, emoji, globs, HTTP headers, conventional commits, locale numbers, smart quotes, text direction, shell arguments and Roman numerals
-packages/string/src/utils/        helpers two or more functions share: arguments, counts, locale, units, segmenter, case, words, search, distance, similarity, encoding, HTML entities, padding, masking, slug, transliteration, display width, lines, ANSI, emoji, Roman numerals, globs and Accept-Language
-packages/string/src/types/        shared types: string unit, locale, case name, title-case style, truncation location, HTML entity level, quote style, missing part, reading time, similarity
+packages/string/src/              case, slicing and length, search and replace, comparison, escaping and quoting, padding wrapping and indent, slugs and filenames, extracting, interpolating, smart quotes and text direction
+packages/string/src/utils/        helpers two or more functions share: arguments, counts, locale, units, segmenter, case, words, search, distance, padding, slug, transliteration, display width, lines and ANSI
+packages/string/src/types/        shared types: string unit, locale, case name, title-case style, truncation location, quote style, missing part, reading time, similarity
 packages/string/src/constants/    maximumGeneratedLength (1000000) and maximumComparisonCells (16000000)
-packages/string/src/data/         East Asian width, HTML named characters, title-case small words, transliteration, emoji shortcodes, emoji names, Unicode bidi strong ranges, plain punctuation, secret shape patterns
+packages/string/src/data/         East Asian width, title-case small words, transliteration, Unicode bidi strong ranges, plain punctuation
 packages/string/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
 packages/string/src/hostile-input.test.ts   every export finishes a 100,000 character input in time
 packages/string/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary
@@ -75,14 +75,14 @@ packages/string/README.md         what it is, install, usage, conventions and th
 - Follow the toolkit's package rules in [AGENTS.md](../../../../AGENTS.md#project-rules) and the `sgx4u-package-development` skill: one folder per function with its `.ts` and `.test.ts`, and `.type.ts` when it has a public type, JSDoc on every function written to the [Function documentation](../../../../CONTRIBUTING.md#function-documentation) standard, a row in `FUNCTIONS.md` (`pnpm functions` writes it), declarations in top-down order.
 - Names and types follow [verification/D-001](../verification/README.md#d-001) and [D-002](../verification/README.md#d-002): abbreviations are ordinary words, public shapes are `type`. Size limits are fitted under [verification/D-005](../verification/README.md#d-005).
 - The package is not published. Until its first release a change carries no changeset. Do not bump the version, publish, tag or edit `release.yml`.
-- No function throws. A text function returns text. A predicate (`is…`, `has…`, `includes…`, `starts…`, `ends…`) returns `false`. A list function returns `[]`. `undefined` is only for a real "no answer", such as `decodeBase64` of text that is not Base64, `atString` past either end, `findClosestMatch` with no candidates, or a comparison past the cell bound.
+- No function throws. A text function returns text. A predicate (`is…`, `has…`, `includes…`, `starts…`, `ends…`) returns `false`. A list function returns `[]`. `undefined` is only for a real "no answer", such as `atString` past either end, or a comparison past the cell bound.
 - Types are the contract: no run-time check of a typed argument. The places a function looks at the kind of a value are the bare form of a call (`readTextArguments` and `readTextsArguments` in `utils/arguments.util.ts`), a `pattern` that may be a string or a `RegExp`, and a runtime function read as `unknown` (`RegExp.escape`).
 - The text argument is `text`. Two texts are `first` and `second`. A list of texts is `texts`. A function whose only required argument is the text takes it bare or as one flat object. A function with no option takes only the bare text. A function with two or more required values takes one flat object. A function whose only required argument is a list takes the bare list or one flat object.
 - Counts and slice-style indexes go through `toCount` and `toIndex` in `utils/count.util.ts`: `NaN` and a negative count are `0`, a fraction is cut to a whole number, and a negative slice index counts from the end. `atString` reads a negative index from the end and gives `undefined` past either end.
 - A `locale` is read by `readLocale` in `utils/locale.util.ts`. A tag `Intl` refuses, an empty list and an omitted locale all mean the locale-independent rules. Without a locale, case mapping uses `toLowerCase` and `toUpperCase`.
 - Graphemes come from `splitIntoUnits` and `countUnits` in `utils/units.util.ts`, which use `getSegmenter` in `utils/segmenter.util.ts`. Text that is all ASCII and has no carriage return has one grapheme per code unit.
 - A search skips a match that starts or ends inside a grapheme, except between `\r` and `\n` ([D-006](#d-006)). The functions that compare code-unit positions use `createBoundaryTest` in `utils/grapheme-match.util.ts`; `startsWith`, `endsWith`, `indexOfMatch` and `lastIndexOfMatch` use `splitSearchParts` in `utils/search.util.ts`, which gives a `\r\n` grapheme as its two characters and keeps positions and results in units.
-- Text created from a count is limited by `maximumGeneratedLength` (1,000,000 code units) in `constants/limits.constant.ts`: the padding of `pad`, `padStart` and `padEnd`, and the prefixes `indent` adds to all lines together. The limit never cuts the given text, so a function that rewrites its text, such as `wrapText` or `maskString`, returns all of it. Two-text comparisons are limited by `maximumComparisonCells` (16,000,000): `getLevenshteinDistance`, `getDamerauLevenshteinDistance`, `getLongestCommonSubsequence`, `getLongestCommonSubstring` and `getSimilarity` give `undefined` past the bound; `findClosestMatch` and `findClosestMatches` skip a candidate past it.
+- Text created from a count is limited by `maximumGeneratedLength` (1,000,000 code units) in `constants/limits.constant.ts`: the padding of `pad`, `padStart` and `padEnd`, and the prefixes `indent` adds to all lines together. The limit never cuts the given text, so a function that rewrites its text, such as `wrapText`, returns all of it. Two-text comparisons are limited by `maximumComparisonCells` (16,000,000): `getLevenshteinDistance`, `getDamerauLevenshteinDistance`, `getLongestCommonSubsequence`, `getLongestCommonSubstring` and `getSimilarity` give `undefined` past the bound.
 - Each data set is one file in `src/data/`, imported only by the function that needs it or the helper such functions share. A set taken from elsewhere names its source and license at the top ([D-008](#d-008)).
 - Every regular expression on caller text is linear. Prefer `indexOf`, `split`, `trim` and character loops.
 - No function mutates its input, and every array result is a separate array.
@@ -94,7 +94,7 @@ packages/string/README.md         what it is, install, usage, conventions and th
 
 <h2 id="decisions">⚖️ Decisions</h2>
 
-The repo-wide decisions that govern this package live in [verification](../verification/README.md#decisions).
+The repo-wide decisions that govern this package live in [product](../../product.md#decisions) and in [verification](../verification/README.md#decisions). A decision below about a function that is in another package holds there.
 
 <h3 id="d-001">⚖️ string/D-001 · Format checks are part of the package</h3>
 
@@ -117,7 +117,7 @@ The repo-wide decisions that govern this package live in [verification](../verif
 
 <h3 id="d-002">⚖️ string/D-002 · HTML work here is escaping and unescaping</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-20, accepted by the Owner: "Only escape and unescape".
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-20, accepted by the Owner: "Only escape and unescape". · [D-003 of the toolkit](../../product.md#d-003) puts the four functions in the [`html`](../html/README.md) package, where this decision holds
 
 **Source.** The Owner chose "Only escape and unescape".
 
@@ -217,7 +217,7 @@ The repo-wide decisions that govern this package live in [verification](../verif
 
 <h3 id="d-007">⚖️ string/D-007 · Format checks live in the validate package</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-20, accepted by the Owner: "Move all these validation related functions to a different package called validate" · supersedes [D-001](#d-001) · [D-009](#d-009) replaces the part about `isPlural` and `isSingular`
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-20, accepted by the Owner: "Move all these validation related functions to a different package called validate" · supersedes [D-001](#d-001) · [D-003 of the toolkit](../../product.md#d-003) puts `isPlural` and `isSingular` in the [`language`](../language/README.md) package
 
 **Source.** The Owner said: "Move all these validation related functions to a different package called validate."
 
@@ -238,7 +238,7 @@ The repo-wide decisions that govern this package live in [verification](../verif
 
 <h3 id="d-008">⚖️ string/D-008 · Language work ships with the data it needs</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-21, accepted by the Owner: "Please update the functions as you listed." · [D-009](#d-009) replaces the part about language
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-21, accepted by the Owner: "Please update the functions as you listed." · [D-003 of the toolkit](../../product.md#d-003) puts these functions in the [`language`](../language/README.md) and [`emoji`](../emoji/README.md) packages, where this decision holds
 
 **Source.** The Owner approved a list of additions that named `detectLanguage`, `countSyllables`, `getReadabilityScore`, `removeStopWords`, `extractKeywords`, `replaceEmojiShortcodes` and `getEmojiName`, after saying that "Even if we need a large data set that should not prevent us from adding an useful helper/utility function in the package."
 
@@ -257,30 +257,6 @@ The repo-wide decisions that govern this package live in [verification](../verif
 - `detectLanguage` uses the letter sequences of Nito-ELD (Apache-2.0), about 344 kB compressed. `countSyllables` uses the words of the CMU Pronouncing Dictionary that its spelling rule gets wrong, about 29 kB.
 - A package installed with every function is larger by these files. A caller of `capitalize` or `slugify` bundles none of them.
 
-<h3 id="d-009">⚖️ string/D-009 · A subject with its own rules is its own package</h3>
-
-<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-22, accepted by the Owner: "If a move is correct then create that package and move the function." · replaces the part of [D-007](#d-007) about `isPlural` and `isSingular`, and the part of [D-008](#d-008) about language
-
-**Source.** The Owner asked to "evaluate if we should move some function to another package", such as "dedicated markdown package or others", and said: "If a move is correct then create that package and move the function."
-
-**Context.** The package held work that is about a subject and not about text in general: Markdown, text diffs, CSV, `.env` and logfmt, and English and other languages. Each has its own rules, and language brings 1.3 MB of data that every install downloads. No other function of the package uses any of them. After the first release a move is a breaking change.
-
-**Decision.** A group of functions is its own package when it is about one subject with its own rules, nothing else in this package uses it, and it has at least four functions. Four groups are: [`markdown`](../markdown/README.md) (7 functions), [`diff`](../diff/README.md) (4), [`data-format`](../data-format/README.md) (7) and [`language`](../language/README.md) (18). A new function about one of these subjects goes to that package.
-
-**Options.**
-
-- **Four packages** — chosen.
-- **Keep everything here** — rejected: the name says nothing about a diff or a language, and every install carries the language data.
-- **Also search, such as `rankTexts` and `findFuzzyMatches`** — rejected: it is built on this package's own matching, similarity and grapheme rules.
-- **Also emoji** — rejected: an emoji is a character, and finding or removing one follows the grapheme rules here.
-- **Also HTTP headers, globs, shell arguments and commit messages** — rejected: one to three functions each, too few for a package.
-
-**Consequences.**
-
-- `markdown` and `language` depend on this package for character references, display width, words and sentences. This package depends on none of them, so it still has no dependencies.
-- This package is published before `markdown` and `language`.
-- Masking and `redactSecrets`, and the Roman and locale number functions, stay here ([Q-014](#q-014)).
-
 <br />
 
 <h2 id="open-questions">❓ Open questions</h2>
@@ -298,7 +274,6 @@ The repo-wide decisions that govern this package live in [verification](../verif
 - ✅ **Q-011 — May the `separator` of `truncate` be a pattern?** Raised 2026-12-20. Answered by the Owner on 2026-12-20, "The defaults are good": no, it is literal text.
 - ✅ **Q-012 — Does `trim` with `characters: "\n"` trim a `\r\n` line end?** Raised 2026-12-20. Answered by the Owner on 2026-12-20, "The defaults are good": no, `characters` is matched one grapheme at a time, in `trim`, `trimStart` and `trimEnd`.
 - ✅ **Q-013 — Where do format checks live?** Raised 2026-12-20. Answered by [D-007](#d-007): in `@sgx4u/validate-toolkit`.
-- <a id="q-014"></a>❓ **Q-014 — Should masking and number reading leave the package too?** Raised 2026-12-22. `maskString`, `maskEmail`, `maskCreditCard`, `maskPhoneNumber` and `redactSecrets` would fit a redact package, and `toRomanNumeral`, `fromRomanNumeral`, `parseLocaleNumber` and `extractNumbers` a number package. Default: they stay here until such a package is planned. After the first release a move is a breaking change.
 
 <br />
 

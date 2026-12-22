@@ -85,13 +85,13 @@ packages/language/README.md         what it is, install, usage, conventions and 
 
 <h2 id="decisions">⚖️ Decisions</h2>
 
-The repo-wide decisions that govern this package live in [verification](../verification/README.md#decisions). [string/D-009](../string/README.md#d-009) says why this work is a package of its own.
+The repo-wide decisions that govern this package live in [product](../../product.md#decisions) and in [verification](../verification/README.md#decisions). [D-003](../../product.md#d-003) says why this work is a package of its own.
 
 <h3 id="d-001">⚖️ language/D-001 · Language work ships with the data it needs</h3>
 
 <img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-22, accepted by the Owner: "If a move is correct then create that package and move the function."
 
-**Source.** [string/D-008](../string/README.md#d-008) decided this for the string package, after the Owner said that "Even if we need a large data set that should not prevent us from adding an useful helper/utility function in the package." [string/D-009](../string/README.md#d-009) makes this package the place for that work.
+**Source.** [string/D-008](../string/README.md#d-008) decided this for the string package, after the Owner said that "Even if we need a large data set that should not prevent us from adding an useful helper/utility function in the package." [D-003 of the toolkit](../../product.md#d-003) makes this package the place for that work.
 
 **Context.** These functions are only as good as their data. A short table names the wrong language for close ones, and a spelling rule alone miscounts the syllables of one English word in thirteen.
 

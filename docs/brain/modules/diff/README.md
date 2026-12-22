@@ -80,7 +80,7 @@ packages/diff/README.md         what it is, install, usage, conventions and the 
 
 <h2 id="decisions">⚖️ Decisions</h2>
 
-The repo-wide decisions that govern this package live in [verification](../verification/README.md#decisions). [string/D-009](../string/README.md#d-009) says why this work is a package of its own.
+The repo-wide decisions that govern this package live in [product](../../product.md#decisions) and in [verification](../verification/README.md#decisions). [D-003](../../product.md#d-003) says why this work is a package of its own.
 
 <br />
 
