@@ -39,7 +39,16 @@ import { assertResultCount } from "../utils/result-limit.util.js";
  * // }
  * @see {@link groupByKeys} Nests the items themselves by several keys.
  */
-export function pivotRows<Item, Row, Column, Value, Cell = Value>({
+export function pivotRows<Item, Row, Column, Value>(
+    pivotRowsArguments: Omit<
+        PivotRowsArgumentsType<Item, Row, Column, Value>,
+        "aggregate"
+    > & { aggregate?: undefined },
+): PivotTableType<Row, Column, Value>;
+export function pivotRows<Item, Row, Column, Value, Cell>(
+    pivotRowsArguments: PivotRowsArgumentsType<Item, Row, Column, Value, Cell>,
+): PivotTableType<Row, Column, Cell>;
+export function pivotRows<Item, Row, Column, Value, Cell>({
     array,
     row,
     column,
@@ -48,7 +57,7 @@ export function pivotRows<Item, Row, Column, Value, Cell = Value>({
 }: PivotRowsArgumentsType<Item, Row, Column, Value, Cell>): PivotTableType<
     Row,
     Column,
-    Cell
+    Value | Cell
 > {
     const readRow = resolveIteratee(row);
     const readColumn = resolveIteratee(column);
@@ -90,9 +99,7 @@ export function pivotRows<Item, Row, Column, Value, Cell = Value>({
                 const values = cells.get(place);
                 if (values === undefined) return undefined;
 
-                return aggregate === undefined
-                    ? (values[0] as unknown as Cell)
-                    : aggregate(values);
+                return aggregate === undefined ? values[0] : aggregate(values);
             }),
         })),
     };

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pivotRows } from "./pivot-rows.js";
+import type { PivotTableType } from "./pivot-rows.type.js";
 
 const sales = [
     { month: "Jan", product: "Tea", sold: 2 },
@@ -123,5 +124,22 @@ describe("pivotRows", () => {
         expect(
             pivotRows({ array: [], row: "a", column: "b", value: "c" }),
         ).toEqual({ columns: [], rows: [] });
+    });
+
+    it("types a cell as the value when there is no aggregate", () => {
+        const people = [{ team: "a", role: "lead", name: "Ada" }];
+        const options = {
+            array: people,
+            row: (person: { team: string }) => person.team,
+            column: (person: { role: string }) => person.role,
+            value: (person: { name: string }) => person.name,
+        };
+        const table: PivotTableType<string, string, string> =
+            pivotRows(options);
+        // @ts-expect-error a cell holds a name, not a number
+        const wrong: PivotTableType<string, string, number> =
+            pivotRows(options);
+
+        expect(table).toEqual(wrong);
     });
 });

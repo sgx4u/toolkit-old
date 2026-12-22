@@ -11,9 +11,9 @@ import { assertResultCount } from "../utils/result-limit.util.js";
  * Returns `count` keys in ascending order that all sort between two keys.
  *
  * Use it to give a list its first keys, to insert several items at one place,
- * or to replace keys that have grown long. The keys are spread over the gap,
- * so they stay shorter than keys made one after another between the same two
- * bounds. They follow the rules of `getOrderKeyBetween` and mix with its keys.
+ * or to replace keys that have grown long. Between two neighbouring keys,
+ * such as `"a0"` and `"a1"`, they are spread evenly over the gap, so they stay
+ * shorter than keys made one after another. They follow the rules of `getOrderKeyBetween` and mix with its keys.
  * A `count` of 0 gives `[]`.
  *
  * @throws {@link RangeError} When `count` is not a whole number of at least 0 or is above 1,000,000, when `before` or `after` is not an order key, or when `before` is greater than or equal to `after`.

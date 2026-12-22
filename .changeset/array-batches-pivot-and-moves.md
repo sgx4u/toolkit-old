@@ -10,7 +10,7 @@ Added: `sortByOrder` sorts items to follow a list of keys.
 
 Added: `moveItems` moves several items together to one place.
 
-Added: `getOrderKeysBetween` returns several evenly spread keys between two keys.
+Added: `getOrderKeysBetween` returns several keys between two keys, in order.
 
 Added: `getDependencyLevels` groups items into levels that can run one after another.
 

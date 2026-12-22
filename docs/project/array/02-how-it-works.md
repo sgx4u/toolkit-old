@@ -180,7 +180,7 @@ The async functions keep their output in input order and run at most `concurrenc
 
 - `someAsync`, `everyAsync` and `findAsync` resolve as soon as the answer is known, and ignore what the callbacks still running do after that, failures too.
 - An aborted `signal` rejects the call with the signal's reason.
-- With `stopOnError: true` (the default) the first failure rejects the call. With `false` the call waits for every item, or for the answer of the three functions above, and rejects with an `AggregateError` when one failed by then; its `errors` are the failures in input order.
+- With `stopOnError: true` (the default) the first failure rejects the call. With `false` the call waits for every item, or for the answer of the three functions above, and rejects with an `AggregateError` when one failed by then (for `findAsync`, one before the match); its `errors` are the failures in input order.
 - `mapAsyncSettled` never rejects because a callback failed; it reports that item as `rejected`.
 
 ```ts

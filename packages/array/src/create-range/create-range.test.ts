@@ -169,4 +169,15 @@ describe("createRange", () => {
             ).toEqual([start, start + 1000]);
         },
     );
+
+    it("gives decimals for an end that is a computed number", () => {
+        const range = createRange({ end: 1.1 + 2.2, step: 0.1 });
+
+        expect(range).toHaveLength(33);
+        expect(range[3]).toBe(0.3);
+        expect(range[6]).toBe(0.6);
+        expect(createRange({ end: 0.35, step: 0.1 })).toEqual([
+            0, 0.1, 0.2, 0.3,
+        ]);
+    });
 });

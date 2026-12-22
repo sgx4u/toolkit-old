@@ -7,7 +7,7 @@ import { assertResultCount } from "../utils/result-limit.util.js";
  *
  * `createRange(end)` is the same as `createRange({ end })`. A value is the
  * decimal it was meant to be: the function counts the steps and builds every
- * value from whole numbers at the decimal scale of `start`, `end` and `step`,
+ * value from whole numbers at the decimal scale of `start` and `step`,
  * so `createRange({ start: 0, end: 1, step: 0.1 })` holds `0.3`, not
  * `0.30000000000000004`, and an inclusive `end` that a step lands on is part of
  * the range. `end` is not part of the range when no step lands on it. A step
@@ -49,18 +49,14 @@ export function createRange(
         );
     }
 
-    const { isExact, scale, scaledStart, scaledEnd, scaledStep } =
-        scaleToWholeNumbers({ start, end, step });
-    const quotient = (scaledEnd - scaledStart) / scaledStep;
-    const steps = roundNearInteger({
-        steps: quotient,
-        // Exact whole numbers leave only the rounding of the step itself.
-        tolerance:
-            4 *
-            Number.EPSILON *
-            (isExact
-                ? Math.abs(quotient)
-                : Math.max(Math.abs(start), Math.abs(end)) / Math.abs(step)),
+    const { scale, scaledStart, scaledStep } = scaleToWholeNumbers({
+        start,
+        step,
+    });
+    const steps = countSteps({
+        start: scaledStart,
+        end: end * scale,
+        step: scaledStep,
     });
     if (steps < 0) return [];
 
@@ -73,54 +69,58 @@ export function createRange(
 }
 
 /**
- * Turns the inputs into whole numbers at their decimal scale, so the count of
- * steps and every value are exact.
+ * Turns `start` and `step` into whole numbers at their decimal scale, so every
+ * value of the range is exact. `end` has no part in it, because a computed one
+ * such as `1.1 + 2.2` has digits the values do not need.
  *
  * A step such as `1 / 3` has so many digits that the whole numbers would be
  * too large to be exact. The inputs then stay as they are, with a scale of 1.
  */
 function scaleToWholeNumbers({
     start,
-    end,
     step,
-}: Required<Omit<CreateRangeArgumentsType, "inclusive">>): {
-    isExact: boolean;
+}: {
+    start: number;
+    step: number;
+}): {
     scale: number;
     scaledStart: number;
-    scaledEnd: number;
     scaledStep: number;
 } {
-    const scale = getDecimalScale([start, end, step]);
-    const [scaledStart, scaledEnd, scaledStep] = [start, end, step].map(
-        (value) => Math.round(value * scale),
-    ) as [number, number, number];
+    const scale = getDecimalScale([start, step]);
+    const scaledStart = Math.round(start * scale);
+    const scaledStep = Math.round(step * scale);
 
-    return [scaledStart, scaledEnd, scaledStep].every(Number.isSafeInteger)
-        ? { isExact: true, scale, scaledStart, scaledEnd, scaledStep }
-        : {
-              isExact: false,
-              scale: 1,
-              scaledStart: start,
-              scaledEnd: end,
-              scaledStep: step,
-          };
+    return Number.isSafeInteger(scaledStart) && Number.isSafeInteger(scaledStep)
+        ? { scale, scaledStart, scaledStep }
+        : { scale: 1, scaledStart: start, scaledStep: step };
 }
 
 /**
- * Rounds a count of steps that misses a whole number only by rounding error.
- * `0.7 / (0.7 / 3)` can be `3.0000000000000004`, which would add a value to the
- * range.
+ * Counts the steps from `start` to `end`. A count that misses a whole number
+ * only by rounding error is that number: `0.7 / (0.7 / 3)` can be
+ * `3.0000000000000004`, which would add a value to the range.
  */
-function roundNearInteger({
-    steps,
-    tolerance,
+function countSteps({
+    start,
+    end,
+    step,
 }: {
-    steps: number;
-    tolerance: number;
+    start: number;
+    end: number;
+    step: number;
 }): number {
+    const steps = (end - start) / step;
     const rounded = Math.round(steps);
+    // Whole numbers subtract exactly, so only the division can round.
+    const isExact = [start, end, step].every(Number.isSafeInteger);
+    const error = isExact
+        ? Math.abs(steps)
+        : Math.max(Math.abs(start), Math.abs(end)) / Math.abs(step);
 
-    return Math.abs(steps - rounded) <= tolerance ? rounded : steps;
+    return Math.abs(steps - rounded) <= 4 * Number.EPSILON * error
+        ? rounded
+        : steps;
 }
 
 /**
