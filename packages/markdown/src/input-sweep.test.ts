@@ -17,6 +17,7 @@ const ordinaryArguments: Record<string, unknown> = {
     extractHeadings: "Hello",
     extractMarkdownLinks: "Hello",
     formatMarkdownTable: { rows: [["Hello"]] },
+    htmlToMarkdown: "<p>Hello</p>",
     splitFrontMatter: "Hello",
     stripMarkdown: "Hello",
 };

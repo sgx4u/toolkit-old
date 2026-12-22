@@ -10,6 +10,8 @@ export { extractMarkdownLinks } from "./extract-markdown-links/extract-markdown-
 export type { MarkdownLinkType } from "./extract-markdown-links/extract-markdown-links.type.js";
 export { formatMarkdownTable } from "./format-markdown-table/format-markdown-table.js";
 export type { FormatMarkdownTableArgumentsType } from "./format-markdown-table/format-markdown-table.type.js";
+export { htmlToMarkdown } from "./html-to-markdown/html-to-markdown.js";
+export type { HtmlToMarkdownArgumentsType } from "./html-to-markdown/html-to-markdown.type.js";
 export { splitFrontMatter } from "./split-front-matter/split-front-matter.js";
 export type {
     FrontMatterFormatType,

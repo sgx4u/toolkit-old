@@ -1,0 +1,43 @@
+import { createSpanWriter, findSpans } from "../utils/redaction.util.js";
+import type {
+    RedactTextArgumentsType,
+    RedactTextResultType,
+} from "./redact-text.type.js";
+
+/**
+ * Replaces personal data and secrets in text with placeholders that
+ * `restoreText` can turn back.
+ *
+ * The call takes the bare text or one arguments object. The built-in kinds
+ * are email addresses, payment card numbers, IP addresses, phone numbers,
+ * Aadhaar numbers, PANs, UPI IDs and secrets with a shape of their own. The
+ * same value gets the same placeholder. Of values that overlap, the earliest,
+ * then the longest, is replaced. A phone number without `+` is found only for
+ * the countries in `phoneCountries`. Any `name@word` without a dot after the
+ * `@` counts as a UPI ID. Text with nothing to hide comes back as it is. The
+ * input text and vault are not changed. An error thrown by your own `find`
+ * or `replacement` is not caught.
+ *
+ * @example
+ * redactText("Mail jane@example.com").text // "Mail [EMAIL_1]"
+ * redactText("jane@example.com").vault // { "[EMAIL_1]": "jane@example.com" }
+ * redactText({ text: "Call 98765 43210", phoneCountries: ["IN"] }).text
+ * // "Call [PHONE_NUMBER_1]"
+ * redactText({ text: "PAN AAPPV8261K", replacement: "***" }).text // "PAN ***"
+ * @see {@link restoreText} Puts the values back.
+ * @see {@link createRedactionStream} Redacts text that arrives in chunks.
+ * @see {@link redactSecrets} Removes only keys and tokens.
+ */
+export function redactText(
+    input: string | RedactTextArgumentsType,
+): RedactTextResultType {
+    const options: RedactTextArgumentsType =
+        typeof input === "string" ? { text: input } : input;
+    const writer = createSpanWriter(options);
+    const { text, findings } = writer.write(
+        options.text,
+        findSpans(options.text, options),
+    );
+
+    return { text, vault: writer.vault, findings };
+}
