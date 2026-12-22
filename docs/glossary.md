@@ -28,15 +28,20 @@
 
 <h2 id="astronomy-words">🌙 Astronomy words</h2>
 
+- **Altitude and azimuth** — where the sun is in the sky: its angle above the horizon, and its compass direction clockwise from north. See [astronomy](./brain/modules/astronomy/README.md).
 - **Civil twilight** — the time before sunrise and after sunset when the sun is less than 6° below the horizon and it is still light enough to see. See [astronomy](./brain/modules/astronomy/README.md).
+- **Principal phase** — one of the four phases a calendar marks: new moon, first quarter, full moon and last quarter.
 
 <br />
 
 <h2 id="async-words">⏱️ Async words</h2>
 
+- **Abort signal** — the platform's `AbortSignal`: a call that gets one stops when it aborts. See [async](./brain/modules/async/README.md).
 - **Backoff** — waiting longer after each failed attempt. See [async](./brain/modules/async/README.md).
 - **Jitter** — a random spread of a wait, so that many callers do not all try again at once.
 - **Limiter** — a queue that caps how many tasks run at once, or how many start in an interval.
+- **Mutex** — a lock that one piece of work can hold at a time; a **semaphore** has room for several. See [async](./brain/modules/async/README.md).
+- **Polling** — asking again and again until the answer is the one you wait for. See [async](./brain/modules/async/README.md).
 
 <br />
 
@@ -63,7 +68,10 @@
 <h2 id="color-words">🎨 Color words</h2>
 
 - **CIEDE2000** — the CIE color-difference formula ΔE00. A value near 1 is a just-noticeable difference under controlled viewing. See [color](./brain/modules/color/README.md).
+- **Chroma** — how colorful a color is, apart from its lightness. A gray has none. See [color](./brain/modules/color/README.md).
 - **Color blindness** — a color vision deficiency: protanopia, deuteranopia, tritanopia or achromatopsia.
+- **Gamut** — the colors a screen or color space can show. A color outside the sRGB gamut is brought in by lowering its chroma.
+- **OKLCH** — a color space of lightness, chroma and hue, in which equal steps look equal. OKLab is the same space as two color axes.
 
 <br />
 
@@ -82,6 +90,7 @@
 <h2 id="data-format-words">🗂️ Data format words</h2>
 
 - **Logfmt** — one line of `key=value` fields, with quoted values and bare keys. `parseLogfmt` reads a line and `formatLogfmt` writes one. See [data-format](./brain/modules/data-format/README.md).
+- **Cue** — one timed piece of subtitle text in an SRT or WebVTT file, with a start and an end in milliseconds. `parseSubtitles` reads cues and `formatSubtitles` writes them.
 
 <br />
 
@@ -117,6 +126,7 @@
 <h2 id="emoji-words">😀 Emoji words</h2>
 
 - **Shortcode** — a name between colons, such as `:smile:`, that chat apps and GitHub show as an emoji. See [emoji](./brain/modules/emoji/README.md).
+- **Skin tone** — one of five modifiers, light to dark, that changes the color of the people in an emoji. See [emoji](./brain/modules/emoji/README.md).
 
 <br />
 

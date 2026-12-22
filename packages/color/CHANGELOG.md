@@ -4,4 +4,4 @@
 
 ### Major Changes
 
-- First release: 6 functions for CSS colors: read one, write one in another notation, blend a see-through color, measure how different two colors are, see a color as a color-blind person does, and find the colors of a palette that are easy to confuse. The package ships ESM and CommonJS with types, has no dependencies and needs Node 22.12 or newer.
+- First release: 23 functions for CSS colors: read, write and convert them, keep them inside sRGB, lighten, darken, saturate and mix them, make scales, shades, harmonies and chart palettes, name a color, find the main colors of an image, measure how different two colors are, and check a palette for color-blind eyes. The package ships ESM and CommonJS with types, has no dependencies and needs Node 22.12 or newer.

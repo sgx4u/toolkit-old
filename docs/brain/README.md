@@ -53,20 +53,11 @@ Never load for a coding task: `../project/` (the human manual, which retells thi
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-`done 0 · todo 62 · cancelled 0 · ready 27`
+`done 9 · todo 53 · cancelled 0 · ready 18`
 
 | Task                                                                                                                   | Depends on | Status              |
 | ---------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------- |
-| [async/T-001](./modules/async/T-001-waiting-and-cancellation.md): Add waiting, promise and cancellation helpers        | —          | 🟢 ready · **next** |
-| [async/T-002](./modules/async/T-002-locks-and-queues.md): Add locks, a queue and a batcher                             | —          | 🟢 ready            |
-| [async/T-003](./modules/async/T-003-async-iterables.md): Add async iterable helpers                                    | —          | 🟢 ready            |
-| [color/T-001](./modules/color/T-001-converting.md): Add conversion between color spaces                                | —          | 🟢 ready            |
-| [color/T-002](./modules/color/T-002-adjusting-and-mixing.md): Add adjusting and mixing                                 | —          | 🟢 ready            |
-| [color/T-003](./modules/color/T-003-palettes.md): Add palettes and color scales                                        | —          | 🟢 ready            |
-| [color/T-004](./modules/color/T-004-names-and-lightness.md): Add color names and light or dark checks                  | —          | 🟢 ready            |
-| [data-format/T-001](./modules/data-format/T-001-csv-columns-and-delimiter.md): Add CSV delimiter and column helpers    | —          | 🟢 ready            |
-| [data-format/T-002](./modules/data-format/T-002-csv-streaming.md): Add CSV streaming                                   | —          | 🟢 ready            |
-| [http/T-001](./modules/http/T-001-statuses-headers-and-errors.md): Add statuses, methods, headers and errors           | —          | 🟢 ready            |
+| [http/T-001](./modules/http/T-001-statuses-headers-and-errors.md): Add statuses, methods, headers and errors           | —          | 🟢 ready · **next** |
 | [http/T-002](./modules/http/T-002-mime-types.md): Add MIME types                                                       | —          | 🟢 ready            |
 | [http/T-003](./modules/http/T-003-negotiation-and-cookies.md): Add content negotiation and cookies                     | —          | 🟢 ready            |
 | [http/T-004](./modules/http/T-004-caching-ranges-and-authorization.md): Add caching, ranges, authorization and proxies | —          | 🟢 ready            |

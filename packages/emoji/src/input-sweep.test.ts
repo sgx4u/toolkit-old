@@ -15,8 +15,12 @@ const ordinaryArguments: Record<string, unknown> = {
     extractEmojis: "Hello",
     getEmojiName: "😀",
     hasEmoji: "Hello",
+    listEmojis: { group: "Flags" },
     removeEmojis: "Hello",
     replaceEmojiShortcodes: "Hello",
+    replaceEmojisWithShortcodes: "Hello",
+    searchEmojis: { query: "smile", limit: 3 },
+    setEmojiSkinTone: { emoji: "👋", tone: "dark" },
 };
 
 const awkwardTexts = [
