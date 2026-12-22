@@ -3,10 +3,8 @@ import type {
     MoonPhaseType,
     MoonPhaseNameType,
 } from "../types/astronomy.type.js";
-import { MILLISECONDS_PER_DAY } from "../constants/day.constant.js";
-
-const knownNewMoon = Date.UTC(2000, 0, 6, 18, 14, 0);
-const synodicMonthDays = 29.530588853;
+import { radians } from "../utils/angle.util.js";
+import { getMoonElongation } from "../utils/moon.util.js";
 
 const phaseNames: readonly MoonPhaseNameType[] = [
     "new-moon",
@@ -22,35 +20,33 @@ const phaseNames: readonly MoonPhaseNameType[] = [
 /**
  * Returns the moon phase at an instant.
  *
- * `fraction` is the synodic phase in `[0, 1)`, measured from the
- * 2000-01-06 18:14 UTC new moon with a 29.530588853-day month. The eight
- * names split the cycle into equal parts centred on the four principal
- * phases. It is a mean-month model, so the phase is within about 0.6 day
- * of the true one, and the phase names can be a day early or late near
- * their boundaries. A `Date` or a timestamp is the instant it is. A
- * date-only string such as `"2026-11-26"` is midnight in the system time
- * zone, so it is a different instant on a machine in another zone. A value
- * that is not a real date gives `undefined`. The input is not mutated.
+ * The phase comes from the positions of the moon and the sun, so between the
+ * years 1900 and 2100 it is within about ten minutes of the published times.
+ * The eight names split the cycle into equal parts centred on the four
+ * principal phases, so `"full-moon"` covers about four days. A `Date` or a
+ * timestamp is the instant it is. A date-only string such as `"2026-11-26"` is
+ * midnight in the system time zone, so it is a different instant on a machine
+ * in another zone. A value that is not a real date gives `undefined`. The
+ * input is not mutated.
  *
- * @returns The fraction and the phase name, or `undefined` when `date` is not usable.
+ * @returns The place in the cycle, the lit share of the disc and the phase name, or `undefined` when `date` is not usable.
  * @example
- * getMoonPhase("2000-01-06T18:14:00.000Z")?.name // "new-moon"
- * getMoonPhase("2000-01-13T18:14:00.000Z")?.name // "first-quarter"
- * getMoonPhase("2000-01-21T12:36:00.000Z")?.name // "full-moon"
- * @see {@link getSunTimes} Returns sunrise, sunset, and solar noon.
+ * getMoonPhase("2000-01-21T04:40:00Z")?.name // "full-moon"
+ * getMoonPhase("2024-04-08T18:21:00Z")?.name // "new-moon"
+ * getMoonPhase("nope") // undefined
+ * @see {@link getNextMoonPhase} Returns when the next full moon or other principal phase is.
  */
 export function getMoonPhase(date: DateInputType): MoonPhaseType | undefined {
     const instant = toDate(date);
     if (instant === undefined) return undefined;
 
-    const elapsedDays =
-        (instant.getTime() - knownNewMoon) / MILLISECONDS_PER_DAY;
-    let fraction = (elapsedDays / synodicMonthDays) % 1;
-    if (fraction < 0) {
-        fraction += 1;
-    }
+    const elongation = getMoonElongation(instant.getTime());
+    const fraction = elongation / 360;
+    const index = Math.floor(((fraction + 1 / 16) % 1) * 8);
 
-    const shifted = (fraction + 1 / 16) % 1;
-    const index = Math.floor(shifted * 8);
-    return { fraction, name: phaseNames[index] as MoonPhaseNameType };
+    return {
+        fraction,
+        illumination: (1 - Math.cos(radians(elongation))) / 2,
+        name: phaseNames[index] as MoonPhaseNameType,
+    };
 }

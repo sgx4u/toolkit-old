@@ -1,11 +1,13 @@
 {
     "name": "@sgx4u/astronomy-toolkit",
     "version": "1.0.0",
-    "description": "Sunrise, sunset, solar noon and civil twilight for a place and a day, and the phase of the Moon.",
+    "description": "Sunrise, sunset, twilight and the position of the sun for a place, and the phases of the Moon.",
     "keywords": [
         "astronomy",
         "astronomy-toolkit",
         "helpers",
+        "moon-phase",
+        "sunrise",
         "typescript",
         "utility"
     ],
