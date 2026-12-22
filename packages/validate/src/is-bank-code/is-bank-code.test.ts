@@ -23,7 +23,8 @@ describe("isBankCode", () => {
         expect(isBankCode({ text: "0800", country: "CZ" })).toBe(true);
         expect(isBankCode({ text: "1234", country: "DK" })).toBe(true);
         expect(isBankCode({ text: "2100", country: "ES" })).toBe(true);
-        expect(isBankCode({ text: "123456", country: "FI" })).toBe(true);
+        expect(isBankCode({ text: "405", country: "FI" })).toBe(true);
+        expect(isBankCode({ text: "1", country: "FI" })).toBe(true);
         expect(isBankCode({ text: "30004", country: "FR" })).toBe(true);
         expect(isBankCode({ text: "1234567", country: "GR" })).toBe(true);
         expect(isBankCode({ text: "004", country: "HK" })).toBe(true);
@@ -35,7 +36,7 @@ describe("isBankCode", () => {
         expect(isBankCode({ text: "1234", country: "NO" })).toBe(true);
         expect(isBankCode({ text: "123456", country: "NZ" })).toBe(true);
         expect(isBankCode({ text: "10901014", country: "PL" })).toBe(true);
-        expect(isBankCode({ text: "00010001", country: "PT" })).toBe(true);
+        expect(isBankCode({ text: "0035", country: "PT" })).toBe(true);
         expect(isBankCode({ text: "044525225", country: "RU" })).toBe(true);
         expect(isBankCode({ text: "3300", country: "SE" })).toBe(true);
         expect(isBankCode({ text: "7171", country: "SG" })).toBe(true);
@@ -43,7 +44,6 @@ describe("isBankCode", () => {
         expect(isBankCode({ text: "002", country: "TH" })).toBe(true);
         expect(isBankCode({ text: "004", country: "TW" })).toBe(true);
         expect(isBankCode({ text: "123456", country: "ZA" })).toBe(true);
-        expect(isBankCode({ text: "123456", country: "CH" })).toBe(true);
         expect(isBankCode({ text: "3000401234", country: "FR" })).toBe(true);
         expect(isBankCode({ text: "0542812345", country: "IT" })).toBe(true);
         expect(isBankCode({ text: "0001123", country: "JP" })).toBe(true);
@@ -68,6 +68,12 @@ describe("isBankCode", () => {
         expect(isBankCode({ text: "ING", country: "NL" })).toBe(false);
         expect(isBankCode({ text: "1234", country: "CH" })).toBe(true);
         expect(isBankCode({ text: "123", country: "CH" })).toBe(true);
+        expect(isBankCode({ text: "123456", country: "CH" })).toBe(false);
+        expect(isBankCode({ text: "123456", country: "FI" })).toBe(false);
+        expect(isBankCode({ text: "12345", country: "FI" })).toBe(false);
+        expect(isBankCode({ text: "00010001", country: "PT" })).toBe(false);
+        expect(isBankCode({ text: "102100099995", country: "CN" })).toBe(false);
+        expect(isBankCode({ text: "10210009999", country: "CN" })).toBe(false);
     });
 
     it("agrees with isAbaRoutingNumber for US", () => {

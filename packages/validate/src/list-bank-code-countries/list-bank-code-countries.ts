@@ -6,12 +6,12 @@ import { bankCodeCountries } from "../data/bank-code-countries.data.js";
  * The codes are ISO 3166-1 alpha-2 and are sorted. The array is a separate copy
  * on every call. The known shapes are: `AT` 5 digits, `AU` 6 digits or
  * `123-456`, `BE` 3 digits, `BR` 3 digits, `CA` `XXXXX-YYY` or `0YYYXXXXX`,
- * `CH` 3 to 6 digits, `CN` 12 digits, `CZ` 4 digits, `DE` 8 digits, `DK` 4
- * digits, `ES` 4 digits, `FI` 6 digits, `FR` 5 or 10 digits, `GB` 6 digits
+ * `CH` 3 to 5 digits, `CN` 12 digits with a check digit, `CZ` 4 digits, `DE` 8 digits, `DK` 4
+ * digits, `ES` 4 digits, `FI` 1 to 4 digits, `FR` 5 or 10 digits, `GB` 6 digits
  * or `12-34-56`, `GR` 7 digits, `HK` 3 digits, `IE` 6 digits or `12-34-56`,
  * `IN` IFSC, `IT` 5 or 10 digits, `JP` 4 or 7 digits, `KR` 3 digits, `MX` 3
  * digits, `NL` 4 letters, `NO` 4 digits, `NZ` 6 digits, `PL` 8 digits, `PT`
- * 8 digits, `RU` 9 digits, `SE` 4 digits or 5 digits starting with 8, `SG` 4
+ * 4 digits, `RU` 9 digits, `SE` 4 digits or 5 digits starting with 8, `SG` 4
  * or 7 digits, `SK` 4 digits, `TH` 3 digits, `TW` 3 or 7 digits, `US` ABA,
  * `ZA` 6 digits. Nothing throws.
  *

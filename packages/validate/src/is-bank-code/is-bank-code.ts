@@ -1,6 +1,7 @@
 import { isAbaRoutingNumber } from "../is-aba-routing-number/is-aba-routing-number.js";
 import { toAsciiUpperCase } from "../utils/ascii-case.util.js";
 import { isAsciiDigits } from "../utils/checksum.util.js";
+import { passesMod1110 } from "../utils/mod11-10.util.js";
 import type { IsBankCodeArgumentsType } from "./is-bank-code.type.js";
 
 /**
@@ -54,11 +55,19 @@ export function isBankCode({
     }
     if (code === "SK") return isDigitCode(text, 4);
     if (code === "CH") return isSwissIid(text);
-    if (code === "CN") return isDigitCode(text, 12);
-    if (code === "DE" || code === "PL" || code === "PT") {
+    if (code === "CN") return isDigitCode(text, 12) && passesMod1110(text);
+    if (code === "PT") return isDigitCode(text, 4);
+    if (code === "DE" || code === "PL") {
         return isDigitCode(text, 8);
     }
-    if (code === "FI") return isDigitCode(text, 6);
+    if (code === "FI") {
+        return (
+            isDigitCode(text, 1) ||
+            isDigitCode(text, 2) ||
+            isDigitCode(text, 3) ||
+            isDigitCode(text, 4)
+        );
+    }
     if (code === "FR") return isDigitCode(text, 5) || isDigitCode(text, 10);
     if (code === "GR") return isDigitCode(text, 7);
     if (code === "IT") return isDigitCode(text, 5) || isDigitCode(text, 10);
@@ -116,14 +125,9 @@ function isCanadianRoutingNumber(text: string): boolean {
     return text.length === 9 && text.charAt(0) === "0" && isAsciiDigits(text);
 }
 
-/** Swiss IID of 3 to 5 digits, or 6 digits with a trailing check digit. */
+/** Swiss IID of 3 to 5 digits. */
 function isSwissIid(text: string): boolean {
-    return (
-        isDigitCode(text, 3) ||
-        isDigitCode(text, 4) ||
-        isDigitCode(text, 5) ||
-        isDigitCode(text, 6)
-    );
+    return isDigitCode(text, 3) || isDigitCode(text, 4) || isDigitCode(text, 5);
 }
 
 /** Dutch IBAN bank identifier: four ASCII letters. */
