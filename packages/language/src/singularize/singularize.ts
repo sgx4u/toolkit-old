@@ -4,8 +4,8 @@ import { singularForm } from "../utils/inflection.util.js";
  * Returns the English singular of a noun.
  *
  * Uncountable words stay the same. In a phrase the last word is read. The
- * caller's casing is kept. An empty
- * text returns `""`. Nothing throws and the input is not mutated.
+ * caller's casing is kept. An empty text returns `""`. Nothing throws and the
+ * input is not mutated.
  *
  * @decision The rules are English only, so there is no `locale` option.
  * @example
