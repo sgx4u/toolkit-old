@@ -51,6 +51,18 @@ function argumentFor(name: string, text: string): unknown {
         pattern: text,
         properties: { [text]: { $ref: text, description: text } },
     };
+    if (name === "parseLlmError") return text;
+    if (name === "readLlmResponse") {
+        const call = { function: { name: text, arguments: text } };
+        const message = { content: text, tool_calls: [call] };
+        return {
+            response: { choices: [{ message }] },
+            provider: "openai-chat",
+        };
+    }
+    if (name === "restoreToolArguments") {
+        return { schema, arguments: { [text]: null, list: [text] } };
+    }
     if (name === "toToolSchema") return { schema, provider: "anthropic" };
     if (name === "toTool") {
         return { name: text, schema, provider: "openai" };

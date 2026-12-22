@@ -45,63 +45,67 @@ export type ProviderRulesType = {
 };
 
 // The rules below were read from each provider's documentation on 2026-12-14.
+
+// https://developers.openai.com/api/docs/guides/structured-outputs
+// https://developers.openai.com/api/docs/guides/function-calling
+// "Array schema missing items" is reported by users, not by the guide:
+// https://community.openai.com/t/1357778
+const openaiRules: ProviderRulesType = {
+    toolName: /^[A-Za-z0-9_-]{1,64}$/,
+    keywords: [
+        "type",
+        "enum",
+        "const",
+        "anyOf",
+        "description",
+        "title",
+        "pattern",
+        "format",
+        "multipleOf",
+        "maximum",
+        "exclusiveMaximum",
+        "minimum",
+        "exclusiveMinimum",
+        "minItems",
+        "maxItems",
+        "minLength",
+        "maxLength",
+        "properties",
+        "required",
+        "additionalProperties",
+        "items",
+        "$ref",
+        "$defs",
+        "patternProperties",
+    ],
+    formats: [
+        "date-time",
+        "time",
+        "date",
+        "duration",
+        "email",
+        "hostname",
+        "ipv4",
+        "ipv6",
+        "uuid",
+    ],
+    primitiveValuesOnly: true,
+    closedObjects: true,
+    requireEveryProperty: true,
+    definitionsAsDefs: true,
+    refStandsAlone: true,
+    requireItems: true,
+    objectRoot: true,
+    maximumDepth: 10,
+    maximumProperties: 5000,
+    maximumEnumValues: 1000,
+};
+
 export const providerRules: Readonly<
     Record<ToolSchemaProviderType, ProviderRulesType>
 > = {
-    // https://developers.openai.com/api/docs/guides/structured-outputs
-    // https://developers.openai.com/api/docs/guides/function-calling
-    // "Array schema missing items" is reported by users, not by the guide:
-    // https://community.openai.com/t/1357778
-    openai: {
-        toolName: /^[A-Za-z0-9_-]{1,64}$/,
-        keywords: [
-            "type",
-            "enum",
-            "const",
-            "anyOf",
-            "description",
-            "title",
-            "pattern",
-            "format",
-            "multipleOf",
-            "maximum",
-            "exclusiveMaximum",
-            "minimum",
-            "exclusiveMinimum",
-            "minItems",
-            "maxItems",
-            "minLength",
-            "maxLength",
-            "properties",
-            "required",
-            "additionalProperties",
-            "items",
-            "$ref",
-            "$defs",
-            "patternProperties",
-        ],
-        formats: [
-            "date-time",
-            "time",
-            "date",
-            "duration",
-            "email",
-            "hostname",
-            "ipv4",
-            "ipv6",
-            "uuid",
-        ],
-        primitiveValuesOnly: true,
-        closedObjects: true,
-        requireEveryProperty: true,
-        definitionsAsDefs: true,
-        refStandsAlone: true,
-        requireItems: true,
-        objectRoot: true,
-        maximumDepth: 10,
-        maximumProperties: 5000,
-        maximumEnumValues: 1000,
-    },
+    openai: openaiRules,
+    "openai-chat": openaiRules,
     // https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools
     // https://docs.claude.com/en/docs/build-with-claude/structured-outputs
     anthropic: {

@@ -463,4 +463,21 @@ describe("toToolSchema", () => {
             ),
         ).toBe(true);
     });
+
+    it.each(["openai", "openai-chat"] as const)(
+        "gives a tool without arguments an empty property list for %s",
+        (provider) => {
+            const { schema, warnings } = toToolSchema({
+                schema: { type: "object" },
+                provider,
+            });
+            expect(schema).toEqual({
+                type: "object",
+                properties: {},
+                required: [],
+                additionalProperties: false,
+            });
+            expect(warnings.at(-1)?.path).toBe("/properties");
+        },
+    );
 });

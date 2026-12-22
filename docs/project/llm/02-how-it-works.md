@@ -16,6 +16,8 @@
 - [Your input is never changed, and nothing throws](#contract)
 - [Converting a schema](#converting)
 - [What each provider gets](#providers)
+- [Reading a reply](#replies)
+- [Reading an error](#errors)
 - [What you can import](#import)
 
 <br />
@@ -45,18 +47,64 @@ toToolSchema({
 // }
 ```
 
-OpenAI strict mode needs every property to be required, so an optional property accepts `null` instead. With a Standard JSON Schema, `io` picks the input or the output side.
+OpenAI strict mode needs every property to be required, so an optional property accepts `null` instead. `restoreToolArguments` takes those nulls out of the model's arguments, using your original schema. With a Standard JSON Schema, `io` picks the input or the output side.
 
 <br />
 
 <h2 id="providers">🏷️ What each provider gets</h2>
 
-- **OpenAI:** closed objects with every property required, `$defs`, and warnings for the size limits.
+- **OpenAI:** closed objects with every property required, `$defs`, and warnings for the size limits. `openai` is the Responses API and `openai-chat` Chat Completions.
 - **Anthropic:** closed objects, no recursive `$ref`, a smaller set of keywords, and warnings past 24 optional or 16 union properties.
 - **Gemini:** `$defs`, `const` as `enum`, and a warning for a recursive `$ref`.
 - **MCP:** the schema as it is.
 
-The rules were read from each provider's documentation on 2026-12-14.
+The schema rules were read from each provider's documentation on 2026-12-14, and the error and reply shapes on 2026-12-23.
+
+<br />
+
+<h2 id="replies">📨 Reading a reply</h2>
+
+`readLlmResponse` takes a whole reply and the name of the API it came from. The token counts mean the same for every provider: `inputTokens` includes the cached ones and `outputTokens` includes the reasoning ones.
+
+```ts
+import { readLlmResponse } from "@sgx4u/llm-toolkit";
+
+readLlmResponse({
+    provider: "gemini",
+    response: {
+        candidates: [
+            { finishReason: "STOP", content: { parts: [{ text: "Hi" }] } },
+        ],
+        usageMetadata: { promptTokenCount: 4, candidatesTokenCount: 1 },
+    },
+})?.usage;
+// {
+//     inputTokens: 4,
+//     cachedInputTokens: 0,
+//     cacheWriteTokens: 0,
+//     outputTokens: 1,
+//     reasoningTokens: 0,
+// }
+```
+
+A value that is not a reply of that API gives `undefined`.
+
+<br />
+
+<h2 id="errors">🚧 Reading an error</h2>
+
+`parseLlmError` takes the error an SDK throws, or the body of a failed request. Its `kind` says what to do: wait on `rateLimit`, stop on `quotaExceeded`, shorten the history on `contextTooLong`.
+
+```ts
+import { parseLlmError } from "@sgx4u/llm-toolkit";
+
+parseLlmError({
+    error: { code: 429, status: "RESOURCE_EXHAUSTED", message: "Slow down." },
+})?.kind;
+// "rateLimit"
+```
+
+A provider sends no code for some cases, such as a prompt that is too long for Anthropic or Gemini. The words of the message are read then, and a provider may change them.
 
 <br />
 

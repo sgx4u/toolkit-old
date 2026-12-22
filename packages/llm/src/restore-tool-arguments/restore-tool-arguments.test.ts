@@ -1,0 +1,153 @@
+import { describe, expect, it } from "vitest";
+import { restoreToolArguments } from "./restore-tool-arguments.js";
+import { toToolSchema } from "../to-tool-schema/to-tool-schema.js";
+
+const restore = (schema: object, value: unknown) =>
+    restoreToolArguments({ schema, arguments: value });
+const text = { type: "string" };
+const object = (
+    properties: Record<string, unknown>,
+    required: string[] = [],
+) => ({ type: "object", properties, required });
+
+describe("restoreToolArguments", () => {
+    it("removes the null of an optional property without mutating", () => {
+        const value = Object.freeze({ city: "Pune", unit: null });
+        const schema = object({ city: text, unit: text }, ["city"]);
+        expect(restore(schema, value)).toEqual({ city: "Pune" });
+        expect(value).toEqual({ city: "Pune", unit: null });
+    });
+
+    it.each([
+        ["a type with null", { type: ["string", "null"] }],
+        ["nullable", { type: "string", nullable: true }],
+        ["an enum with null", { enum: ["a", null] }],
+        ["a null const", { const: null }],
+        ["a null branch", { anyOf: [text, { type: "null" }] }],
+        ["any value", {}],
+        ["true", true],
+        ["an outside $ref", { $ref: "https://example.com/a" }],
+        ["a $ref to itself", { $ref: "#/properties/a" }],
+    ])("keeps a null allowed by %s", (_, property) => {
+        const schema = object({ a: property });
+        expect(restore(schema, { a: null })).toEqual({ a: null });
+    });
+
+    it.each([
+        ["an enum", { enum: ["a"] }],
+        ["a const", { const: "a" }],
+        ["allOf", { allOf: [text] }],
+        ["oneOf", { oneOf: [text, { type: "number" }] }],
+        ["a $ref", { $ref: "#/$defs/text" }],
+    ])("removes a null refused by %s", (_, property) => {
+        const schema = { ...object({ a: property }), $defs: { text } };
+        expect(restore(schema, { a: null })).toEqual({});
+    });
+
+    it("keeps a required null and an unlisted property", () => {
+        const schema = object({ a: text }, ["a"]);
+        expect(restore(schema, { a: null, b: null })).toEqual({
+            a: null,
+            b: null,
+        });
+    });
+
+    it("follows objects, arrays, tuples and references", () => {
+        const item = object({ note: text });
+        const schema = {
+            ...object({
+                list: { type: "array", items: { $ref: "#/$defs/item" } },
+                pair: { type: "array", prefixItems: [text, item] },
+                old: { type: "array", items: [item] },
+            }),
+            $defs: { item },
+        };
+        const value = {
+            list: [{ note: null }, { note: "x" }],
+            pair: ["a", { note: null }],
+            old: [{ note: null }, null],
+        };
+        expect(restore(schema, value)).toEqual({
+            list: [{}, { note: "x" }],
+            pair: ["a", {}],
+            old: [{}, null],
+        });
+    });
+
+    it("chooses the union branch by its fixed values", () => {
+        const schema = object({
+            shape: {
+                anyOf: [
+                    object({ kind: { const: "a" }, size: text }, ["kind"]),
+                    object(
+                        {
+                            kind: { const: "b" },
+                            size: { type: ["string", "null"] },
+                        },
+                        ["kind", "size"],
+                    ),
+                    { type: "null" },
+                ],
+            },
+        });
+        expect(restore(schema, { shape: { kind: "a", size: null } })).toEqual({
+            shape: { kind: "a" },
+        });
+        expect(restore(schema, { shape: { kind: "b", size: null } })).toEqual({
+            shape: { kind: "b", size: null },
+        });
+        expect(restore(schema, { shape: { kind: "c", size: null } })).toEqual({
+            shape: { kind: "c", size: null },
+        });
+    });
+
+    it("reads allOf as one object", () => {
+        const schema = {
+            allOf: [object({ a: text }), object({ b: text }, ["b"])],
+        };
+        expect(restore(schema, { a: null, b: "x" })).toEqual({ b: "x" });
+    });
+
+    it("undoes what toToolSchema did for OpenAI", () => {
+        const schema = object(
+            {
+                city: text,
+                unit: { enum: ["C", "F"] },
+                days: { type: "integer" },
+            },
+            ["city"],
+        );
+        const converted = toToolSchema({ schema, provider: "openai" }).schema;
+        expect(converted?.["required"]).toEqual(["city", "unit", "days"]);
+        expect(restore(schema, { city: "Pune", unit: null, days: 2 })).toEqual({
+            city: "Pune",
+            days: 2,
+        });
+    });
+
+    it("reads a Standard JSON Schema", () => {
+        const write = () => object({ a: text });
+        const schema = {
+            "~standard": { jsonSchema: { input: write, output: write } },
+        };
+        expect(restore(schema, { a: null })).toEqual({});
+    });
+
+    it.each([null, "text", 4])("gives %j back", (value) => {
+        expect(restore(object({ a: text }), value)).toBe(value);
+    });
+
+    it("gives the arguments back for an unreadable schema", () => {
+        const value = { a: null };
+        expect(restore({ "~standard": {} }, value)).toBe(value);
+    });
+
+    it("stops 500 levels deep in a recursive union", () => {
+        const next = { $ref: "#" };
+        const schema = { anyOf: [object({ next }), object({ next, a: text })] };
+        const value = JSON.parse(
+            `${'{"next":'.repeat(2000)}{}${"}".repeat(2000)}`,
+        ) as unknown;
+        expect(() => restore(schema, value)).not.toThrow();
+    });
+});

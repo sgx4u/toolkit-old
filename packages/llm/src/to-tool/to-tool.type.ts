@@ -11,6 +11,16 @@ export type ToolDefinitionByProviderType = {
         parameters: Record<string, unknown>;
         strict: true;
     };
+    /** A function tool of the OpenAI Chat Completions API. */
+    "openai-chat": {
+        type: "function";
+        function: {
+            name: string;
+            description?: string;
+            parameters: Record<string, unknown>;
+            strict: true;
+        };
+    };
     /** A strict tool of the Anthropic Messages API. */
     anthropic: {
         name: string;

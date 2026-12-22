@@ -10,10 +10,11 @@ import type {
 /**
  * Builds the tool definition a provider takes around a converted schema.
  *
- * The schema is converted as `toToolSchema` converts it. OpenAI gets a
- * Responses API function tool and Anthropic a tool, both strict; Gemini gets
- * a function declaration with `parametersJsonSchema`; MCP gets a tool with
- * `inputSchema`. A name the provider does not accept is kept and adds a
+ * The schema is converted as `toToolSchema` converts it. `openai` gets a
+ * Responses API function tool, `openai-chat` a Chat Completions one, with
+ * the function under `function`, and `anthropic` a tool, all three strict;
+ * `gemini` gets a function declaration with `parametersJsonSchema`; `mcp`
+ * gets a tool with `inputSchema`. A name the provider does not accept is kept and adds a
  * warning. `tool` is `undefined` when the schema could not be read. Nothing
  * throws and no input is mutated.
  *
@@ -60,6 +61,12 @@ function buildTool(
             ...named,
             parameters: schema,
             strict: true,
+        };
+    }
+    if (provider === "openai-chat") {
+        return {
+            type: "function",
+            function: { ...named, parameters: schema, strict: true },
         };
     }
     if (provider === "anthropic") {

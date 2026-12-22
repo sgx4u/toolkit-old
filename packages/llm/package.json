@@ -1,10 +1,15 @@
 {
     "name": "@sgx4u/llm-toolkit",
     "version": "1.0.0",
-    "description": "Turns a JSON Schema into the tool definition OpenAI, Anthropic, Gemini or MCP accepts, lists what was lost, and reads a Gemini retry delay.",
+    "description": "Builds tool definitions for OpenAI, Anthropic, Gemini and MCP, and reads the replies and errors of the model providers.",
     "keywords": [
         "llm",
         "llm-toolkit",
+        "openai",
+        "anthropic",
+        "gemini",
+        "tool-calling",
+        "json-schema",
         "helpers",
         "typescript",
         "utility"

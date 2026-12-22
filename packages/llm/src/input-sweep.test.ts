@@ -22,6 +22,17 @@ const ordinaryArguments: Record<string, unknown> = {
             ],
         },
     },
+    parseLlmError: '{"error":{"message":"no","type":"server_error"}}',
+    readLlmResponse: {
+        response: {
+            choices: [{ finish_reason: "stop", message: { content: "Hi" } }],
+        },
+        provider: "openai-chat",
+    },
+    restoreToolArguments: {
+        schema: { type: "object", properties: { city: { type: "string" } } },
+        arguments: { city: null },
+    },
     toTool: {
         name: "getWeather",
         schema: { type: "object", properties: { city: { type: "string" } } },

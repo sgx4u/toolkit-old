@@ -5,6 +5,7 @@ import type {
     ToToolSchemaArgumentsType,
     ToToolSchemaResultType,
 } from "./to-tool-schema.type.js";
+import { readSchemaText } from "../utils/schema-text.util.js";
 
 type NodeType = Record<string, unknown>;
 
@@ -68,7 +69,8 @@ const ruleSentences: Readonly<Record<string, string>> = {
  * agree are joined, and a tuple a provider cannot write becomes one schema
  * for all its items. OpenAI and Anthropic objects forbid extra properties;
  * OpenAI also lists every property as required and lets the optional ones be
- * null. MCP gets an unchanged copy. A root that is not an object, and a
+ * null, and gives an object without properties an empty list of them;
+ * `restoreToolArguments` removes those nulls from a reply. MCP gets an unchanged copy. A root that is not an object, and a
  * provider limit passed, only add a warning. `schema` is `undefined`, with
  * one warning, when the argument holds itself or is a library schema that
  * writes no JSON Schema. A schema nested more than 500 deep becomes `{}`.
@@ -83,6 +85,7 @@ const ruleSentences: Readonly<Record<string, string>> = {
  * toToolSchema({ schema: { type: "string", minLength: 2 }, provider: "gemini" }).schema
  * // { type: "string", description: "Minimum length: 2." }
  * @see {@link toTool} Builds the whole tool definition.
+ * @see {@link restoreToolArguments} Undoes the nulls in the arguments of a call.
  */
 export function toToolSchema({
     schema,
@@ -122,39 +125,6 @@ export function toToolSchema({
     checkRoot(root, provider === "mcp" && io === "output", context);
 
     return { schema: root, warnings: context.warnings };
-}
-
-/** Writes the JSON text of a plain or Standard JSON Schema. */
-function readSchemaText(
-    schema: object,
-    io: "input" | "output",
-): string | undefined {
-    if (!("~standard" in schema)) return writeJson(schema);
-
-    const standard = schema["~standard"] as {
-        jsonSchema: Record<
-            "input" | "output",
-            (options: { target: string }) => object
-        >;
-    };
-    for (const target of ["draft-2020-12", "draft-07"]) {
-        try {
-            return writeJson(standard.jsonSchema[io]({ target }));
-        } catch {
-            // The next draft may be one the library can write.
-        }
-    }
-
-    return undefined;
-}
-
-/** `JSON.stringify` that returns `undefined` for a cycle or a `BigInt`. */
-function writeJson(value: object): string | undefined {
-    try {
-        return JSON.stringify(value);
-    } catch {
-        return undefined;
-    }
 }
 
 /** Rewrites one schema object, and those inside it, for the provider. */
@@ -536,6 +506,12 @@ function closeObject(node: NodeType, path: string, context: ContextType): void {
     if (!rules.requireEveryProperty) return;
 
     if (!("type" in node || "anyOf" in node)) node["type"] = "object";
+    if (!("properties" in node || "anyOf" in node)) {
+        node["properties"] = {};
+        node["required"] = [];
+        const message = "Added an empty list of properties.";
+        warn(context, path, "properties", "rewritten", message);
+    }
     const { properties } = node;
     if (!isNode(properties)) return;
 

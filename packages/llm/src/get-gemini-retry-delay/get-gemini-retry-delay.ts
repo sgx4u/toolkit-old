@@ -1,19 +1,22 @@
+import { readErrorBody } from "../utils/error-body.util.js";
+import { isDailyQuota } from "../utils/gemini-quota.util.js";
+
 type DetailType = {
     "@type"?: unknown;
     retryDelay?: unknown;
-    violations?: unknown;
 };
 
 const retryInfo = "type.googleapis.com/google.rpc.RetryInfo";
-const quotaFailure = "type.googleapis.com/google.rpc.QuotaFailure";
 
 /**
- * Reads how long a Gemini error body asks to wait, in milliseconds.
+ * Reads how long a Gemini error asks to wait, in milliseconds.
  *
  * Gemini sends no rate limit headers; the delay is the `retryDelay` of a
- * `RetryInfo` detail, such as `"14s"`, in the parsed JSON body. A
+ * `RetryInfo` detail, such as `"14s"`, in the error body. The argument is
+ * the parsed body, its JSON text, the array a streamed request gives, or the
+ * `ApiError` of `@google/genai`, whose `message` holds that text. A
  * `QuotaFailure` of a daily quota gives `undefined`, since a short wait does
- * not help. A body without a readable delay gives `undefined`. Nothing
+ * not help. A value without a readable delay gives `undefined`. Nothing
  * throws and no input is mutated.
  *
  * @example
@@ -25,34 +28,20 @@ const quotaFailure = "type.googleapis.com/google.rpc.QuotaFailure";
  *     },
  * }) // 14000
  * getGeminiRetryDelay({}) // undefined
+ * @see {@link parseLlmError} Says what kind of error it is.
  */
-export function getGeminiRetryDelay(body: unknown): number | undefined {
-    const details = (body as { error?: { details?: unknown } } | null)?.error
-        ?.details;
-    if (!Array.isArray(details)) return undefined;
+export function getGeminiRetryDelay(error: unknown): number | undefined {
+    const details = readErrorBody(error)?.error["details"];
+    if (!Array.isArray(details) || isDailyQuota(details)) return undefined;
 
     let delay: number | undefined;
     for (const detail of details as (DetailType | null)[]) {
-        if (detail?.["@type"] === quotaFailure && isDaily(detail.violations)) {
-            return undefined;
-        }
         if (detail?.["@type"] === retryInfo) {
             delay = readSeconds(detail.retryDelay) ?? delay;
         }
     }
 
     return delay;
-}
-
-/** Whether a quota violation is counted per day. */
-function isDaily(violations: unknown): boolean {
-    return (
-        Array.isArray(violations) &&
-        violations.some((violation) => {
-            const id = (violation as { quotaId?: unknown } | null)?.quotaId;
-            return typeof id === "string" && id.includes("PerDay");
-        })
-    );
 }
 
 /** Reads a protobuf duration such as `"14.5s"` as whole milliseconds. */

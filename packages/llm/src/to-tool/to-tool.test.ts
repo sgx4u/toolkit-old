@@ -3,12 +3,20 @@ import { toTool } from "./to-tool.js";
 
 const schema = Object.freeze({ type: "object" });
 const closed = { type: "object", additionalProperties: false };
+const strict = { ...closed, properties: {}, required: [] };
 
 describe("toTool", () => {
     it.each([
         [
             "openai",
-            { type: "function", name: "a", parameters: closed, strict: true },
+            { type: "function", name: "a", parameters: strict, strict: true },
+        ],
+        [
+            "openai-chat",
+            {
+                type: "function",
+                function: { name: "a", parameters: strict, strict: true },
+            },
         ],
         ["anthropic", { name: "a", input_schema: closed, strict: true }],
         ["gemini", { name: "a", parametersJsonSchema: schema }],
@@ -29,6 +37,7 @@ describe("toTool", () => {
 
     it.each([
         ["openai", "a".repeat(65)],
+        ["openai-chat", "a.b"],
         ["anthropic", "a.b"],
         ["gemini", "1a"],
         ["mcp", "a b"],
