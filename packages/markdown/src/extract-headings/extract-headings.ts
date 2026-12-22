@@ -1,4 +1,5 @@
-import { splitLines, unescapeHtmlEntities } from "@sgx4u/string-toolkit";
+import { unescapeHtmlEntities } from "@sgx4u/html-toolkit";
+import { splitLines } from "@sgx4u/string-toolkit";
 import { uniqueGithubAnchor } from "../utils/github-slug.util.js";
 import {
     definitionExpression,

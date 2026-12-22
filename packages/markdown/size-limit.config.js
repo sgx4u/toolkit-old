@@ -18,7 +18,7 @@ const sizeLimitConfig = [
         name: "extractHeadings",
         path: "dist/index.js",
         import: "{ extractHeadings }",
-        limit: "14.62 kB",
+        limit: "14.65 kB",
         brotli: true,
     },
     {
@@ -28,7 +28,7 @@ const sizeLimitConfig = [
         limit: "1.61 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "20.28 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "20.31 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/markdown-toolkit` is 7 functions for Markdown text: read its headings, links, code blocks and front matter, turn it into plain text, escape text so Markdown shows it as it is, and write a table. Every function is a named export of one entry point, so a bundler keeps only the ones you import. It depends only on [`@sgx4u/string-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/string#readme), which decodes character references and measures the width of a table cell.
+`@sgx4u/markdown-toolkit` is 7 functions for Markdown text: read its headings, links, code blocks and front matter, turn it into plain text, escape text so Markdown shows it as it is, and write a table. Every function is a named export of one entry point, so a bundler keeps only the ones you import. It depends on [`@sgx4u/string-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/string#readme), which splits lines and measures text, and on [`@sgx4u/html-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/html#readme), which decodes character references.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 

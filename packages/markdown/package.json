@@ -47,6 +47,7 @@
         "check:package": "publint && attw --pack . && node ../../scripts/check-size-budget.mjs"
     },
     "dependencies": {
+        "@sgx4u/html-toolkit": "workspace:^",
         "@sgx4u/string-toolkit": "workspace:^"
     },
     "devDependencies": {
