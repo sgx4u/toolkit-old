@@ -33,6 +33,12 @@ const markdown = [
 
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
+    batchByTokens: {
+        items: ["alpha", "beta", "gamma"],
+        maxTokens: 12,
+        toText: (item: string) => item,
+        maxItems: 2,
+    },
     chunkCode: {
         code: "function a() {\n    return 1;\n}\n\nfunction b() {\n    return 2;\n}",
         maxTokens: 12,

@@ -4,6 +4,7 @@ Every function `@sgx4u/chunk-toolkit` exports. `pnpm functions` writes this file
 
 | Function                                                                                       | What it does                                                                                                         |
 | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| [`batchByTokens`](./src/batch-by-tokens/batch-by-tokens.ts)                                    | Groups items into batches that each fit a token limit, and an optional item-count limit, in order.                   |
 | [`chunkCode`](./src/chunk-code/chunk-code.ts)                                                  | Splits source code into chunks of at most `maxTokens` tokens, in order.                                              |
 | [`chunkHtml`](./src/chunk-html/chunk-html.ts)                                                  | Splits HTML into chunks of at most `maxTokens` tokens, in order.                                                     |
 | [`chunkJson`](./src/chunk-json/chunk-json.ts)                                                  | Splits a JSON value into chunks of at most `maxTokens` tokens, in order.                                             |

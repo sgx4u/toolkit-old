@@ -33,6 +33,7 @@
 - [Fitting a chat history](#messages)
 - [Shortening JSON](#json-truncation)
 - [Picking passages](#budget)
+- [Grouping items into batches](#batches)
 - [What you can import](#import)
 
 <br />
@@ -60,7 +61,7 @@ chunkText({ text: "One two.", maxTokens: 0 });
 // RangeError: chunkText: maxTokens must be a positive integer, received 0
 ```
 
-The same error tells you when `maxTokens` is too small to hold a single character, the marker of a truncated text or document, the header or one row of a table, the system messages or the last message of a chat history, a message of `chunkMessages` with the messages kept with it, or the smallest form of a JSON value. A `locale` the engine does not accept throws the engine's own `RangeError` when a text has to be cut into sentences, words or characters; a text that fits whole is not cut.
+The same error tells you when `maxTokens` is too small to hold a single character, the marker of a truncated text or document, the header or one row of a table, the system messages or the last message of a chat history, a message of `chunkMessages` with the messages kept with it, an item of `batchByTokens` whose own count is above `maxTokens`, or the smallest form of a JSON value. `maxItems` of `batchByTokens`, when passed, must be a positive integer. A `locale` the engine does not accept throws the engine's own `RangeError` when a text has to be cut into sentences, words or characters; a text that fits whole is not cut.
 
 <br />
 
@@ -68,7 +69,7 @@ The same error tells you when `maxTokens` is too small to hold a single characte
 
 - `estimateTokenCount` and `countTokens` take the bare text.
 - `chunkText`, `chunkMarkdown`, `chunkCode` and `chunkHtml` take the bare text, or one flat object when you set an option: `chunkText(text)` and `chunkText({ text, maxTokens: 400 })`.
-- `chunkJson`, `chunkMessages`, `chunkTable`, `chunkTranscript`, `mergeChunks`, `selectWithinTokenBudget`, `truncateJsonToTokens`, `truncateMarkdownToTokens`, `truncateMessagesToTokens` and `truncateTextToTokens` take one flat object. `chunkJson` always takes `{ value }`, because a JSON object could not be told apart from the arguments.
+- `batchByTokens`, `chunkJson`, `chunkMessages`, `chunkTable`, `chunkTranscript`, `mergeChunks`, `selectWithinTokenBudget`, `truncateJsonToTokens`, `truncateMarkdownToTokens`, `truncateMessagesToTokens` and `truncateTextToTokens` take one flat object. `chunkJson` always takes `{ value }`, because a JSON object could not be told apart from the arguments.
 
 <br />
 
@@ -250,6 +251,12 @@ With the default `keep: "start"`, the result is the kept part, a blank line, the
 <h2 id="budget">🧺 Picking passages</h2>
 
 `selectWithinTokenBudget` walks ranked items best first and keeps those that fit. An item that does not fit is skipped, and a later smaller item can still be kept. Pass `separator` when the chosen texts will be joined with that text.
+
+<br />
+
+<h2 id="batches">📦 Grouping items into batches</h2>
+
+`batchByTokens` walks items in order and fills batches for a model request that limits both the tokens and, with `maxItems`, the number of inputs. An item goes into the current batch when the batch's token total and item count stay within the limits; otherwise a new batch starts. The tokens of a batch are the sum of its items' counts, with no separator, because each item is a separate input. An item whose own count is above `maxTokens` throws `RangeError`. Empty input gives `[]`. The result holds the same item objects.
 
 <br />
 

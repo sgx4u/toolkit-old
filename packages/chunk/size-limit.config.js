@@ -18,13 +18,13 @@ const sizeLimitConfig = [
         name: "chunkText",
         path: "dist/index.js",
         import: "{ chunkText }",
-        limit: "1.31 kB",
+        limit: "1.28 kB",
         brotli: true,
     },
     {
         name: "root",
         path: "dist/index.js",
-        limit: "993.48 kB",
+        limit: "993.68 kB",
         brotli: true,
     },
 ];

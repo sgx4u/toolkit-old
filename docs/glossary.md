@@ -18,6 +18,7 @@
 
 <h2 id="chunk-words">✂️ Chunk words</h2>
 
+- **Batch** — a group of items that fit a token limit, and optionally an item-count limit, for one model request. See [chunk](./brain/modules/chunk/README.md).
 - **Chunk** — one piece of a text that fits a token limit, with its `start` and `end` offsets in the input. See [chunk](./brain/modules/chunk/README.md).
 - **Cue** — one timed subtitle in SRT or WebVTT, with a start time, an end time and the spoken text.
 - **Heading path** — the titles of the headings a chunk of Markdown starts under, outermost first.

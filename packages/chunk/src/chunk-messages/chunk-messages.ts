@@ -36,6 +36,7 @@ import type {
  * // [["One two three", "Four five"], ["Six seven eight"]]
  * @see {@link truncateMessagesToTokens} Fits a chat history to one token limit.
  * @see {@link chunkText} Splits a plain text into chunks.
+ * @see {@link batchByTokens} Groups items into batches that fit a token limit.
  * @see {@link estimateTokenCount} The token counter used when `countTokens` is not passed.
  */
 export function chunkMessages<MessageType extends object>({

@@ -1,7 +1,7 @@
 <div align="center">
 <h1 align="center">✂️ What @sgx4u/chunk-toolkit Is ✂️</h1>
 
-<h3 align="center">Splits text, Markdown, code, HTML, JSON, tables, transcripts and chats into chunks that fit a token limit, joins retrieved chunks, and cuts a text, a Markdown document, a chat history or a JSON value down to one.</h3>
+<h3 align="center">Splits text, Markdown, code, HTML, JSON, tables, transcripts and chats into chunks that fit a token limit, joins retrieved chunks, groups items into batches, and cuts a text, a Markdown document, a chat history or a JSON value down to one.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/CHAPTER_1/2-2563eb?style=for-the-badge&labelColor=353535" alt="Chapter 1 of 2" />
@@ -13,7 +13,7 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-A language model reads a limited number of tokens at a time. `@sgx4u/chunk-toolkit` is a set of 16 functions for fitting text into that limit: split a long text, a Markdown document, source code, HTML, JSON, a table, a subtitle transcript or a chat history into chunks you can embed and search, join retrieved chunks of one document so a prompt repeats nothing, keep the start, the end or both ends of a text, or only the start of a document, when it must fit one prompt, fit a chat history, shorten JSON, pick ranked passages that fit a budget, estimate a token count when you have no tokenizer at hand, and count the exact tokens of OpenAI's `o200k_base` encoding. It never changes the text you give it, and it has no dependencies.
+A language model reads a limited number of tokens at a time. `@sgx4u/chunk-toolkit` is a set of 17 functions for fitting text into that limit: split a long text, a Markdown document, source code, HTML, JSON, a table, a subtitle transcript or a chat history into chunks you can embed and search, join retrieved chunks of one document so a prompt repeats nothing, group items into batches that fit a token limit, keep the start, the end or both ends of a text, or only the start of a document, when it must fit one prompt, fit a chat history, shorten JSON, pick ranked passages that fit a budget, estimate a token count when you have no tokenizer at hand, and count the exact tokens of OpenAI's `o200k_base` encoding. It never changes the text you give it, and it has no dependencies.
 
 <br />
 
@@ -35,6 +35,7 @@ A language model reads a limited number of tokens at a time. `@sgx4u/chunk-toolk
 - Fit a chat history by keeping the system messages and the newest turns that fit
 - Shorten a JSON value to valid JSON text within a token limit
 - Pick ranked passages that fit a token budget
+- Group items into batches that fit a token limit and an optional item-count limit
 - Count tokens with your model's tokenizer, with `countTokens` for OpenAI's `o200k_base` encoding, or estimate them
 
 Each function has its own line in the [Functions section of the package README](../../../packages/chunk/README.md#functions).

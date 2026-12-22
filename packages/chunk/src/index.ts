@@ -1,5 +1,7 @@
 /** Import one name and a bundler can drop the rest. */
 
+export { batchByTokens } from "./batch-by-tokens/batch-by-tokens.js";
+export type { BatchByTokensArgumentsType } from "./batch-by-tokens/batch-by-tokens.type.js";
 export { chunkCode } from "./chunk-code/chunk-code.js";
 export type { ChunkCodeArgumentsType } from "./chunk-code/chunk-code.type.js";
 export { chunkHtml } from "./chunk-html/chunk-html.js";

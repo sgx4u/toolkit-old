@@ -8,7 +8,7 @@ updated: 2026-12-21
 <div align="center">
 <h1 align="center">⚙️ Chunk ⚙️</h1>
 
-<h3 align="center">Splits text, Markdown, code, HTML, JSON, tables, transcripts and chats into chunks that fit a token limit, joins retrieved chunks, and cuts a text, a Markdown document, a chat history or a JSON value down to one.</h3>
+<h3 align="center">Splits text, Markdown, code, HTML, JSON, tables, transcripts and chats into chunks that fit a token limit, joins retrieved chunks, groups items into batches, and cuts a text, a Markdown document, a chat history or a JSON value down to one.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
@@ -18,7 +18,7 @@ updated: 2026-12-21
 <br />
 
 > [!NOTE]
-> **16 functions, published on npm.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/chunk`](../../../project/chunk/README.md).
+> **17 functions, published on npm.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/chunk`](../../../project/chunk/README.md).
 
 <br />
 
@@ -36,7 +36,7 @@ updated: 2026-12-21
 
 <h2 id="goal">🎯 Goal</h2>
 
-Callers fit text into the token limit of a language model: they split plain text, Markdown, source code, HTML, JSON, a table, a subtitle transcript or a chat history into chunks, join retrieved chunks of one document, keep the start, the end or both ends of a text, keep the start of a Markdown document, fit a chat history, shorten JSON, or pick ranked passages, and trust that no result is above the limit they passed.
+Callers fit text into the token limit of a language model: they split plain text, Markdown, source code, HTML, JSON, a table, a subtitle transcript or a chat history into chunks, join retrieved chunks of one document, group items into batches, keep the start, the end or both ends of a text, keep the start of a Markdown document, fit a chat history, shorten JSON, or pick ranked passages, and trust that no result is above the limit they passed.
 
 1. `chunkText`, `chunkMarkdown`, `chunkCode`, `chunkHtml` and `chunkJson` return chunks in order, each with at most `maxTokens` tokens by the caller's `countTokens`. Every part of the input that is not whitespace is in at least one chunk.
 2. A chunk ends at the largest natural boundary that fits: a blank line, a line break, the end of a sentence, a word, then a single character.
@@ -57,8 +57,9 @@ Callers fit text into the token limit of a language model: they split plain text
 17. `truncateJsonToTokens` returns valid JSON text within `maxTokens`, cutting long strings and long arrays together and saying how much was left out. When the smallest form does not fit, the call throws `RangeError`.
 18. `mergeChunks` joins chunks of one document that overlap or touch. With the document text, chunks with only whitespace between them also join, and that whitespace is kept. Each result lists the input indexes that went into it.
 19. `chunkMessages` splits a chat history into consecutive chunks of at most `maxTokens`, cut between messages. A tool result stays with the call it answers. A message or a call with its results that does not fit alone throws `RangeError`.
-20. No function mutates an input. A size a function cannot use throws `RangeError` as `<functionName>: <argument> must be <requirement>, received <value>`.
-21. One entry point, `@sgx4u/chunk-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
+20. `batchByTokens` groups items into batches that keep the input order and hold every item once. An item goes into the current batch when the batch's token total and item count stay within `maxTokens` and `maxItems`; otherwise a new batch starts. The tokens of a batch are the sum of its items' counts. An item whose own count is above `maxTokens` throws `RangeError`.
+21. No function mutates an input. A size a function cannot use throws `RangeError` as `<functionName>: <argument> must be <requirement>, received <value>`.
+22. One entry point, `@sgx4u/chunk-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
 
 **Out of scope:** structure nested inside a list item or a quote ([D-002](#d-002)); partial fences and tables in a truncated document ([D-003](#d-003)); size presets and a configuration factory ([D-004](#d-004)).
 **Done when:** the package passes `pnpm check` and its docs match the code.
