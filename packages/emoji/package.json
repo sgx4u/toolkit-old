@@ -1,10 +1,14 @@
 {
     "name": "@sgx4u/emoji-toolkit",
     "version": "1.0.0",
-    "description": "Finds emoji in text, removes them, names them, and turns shortcodes such as :smile: into emoji.",
+    "description": "Finds, names and searches emoji, sets their skin tone, and turns them into shortcodes such as :smile: and back.",
     "keywords": [
         "emoji",
         "emoji-toolkit",
+        "emoji-picker",
+        "emoji-search",
+        "shortcode",
+        "skin-tone",
         "helpers",
         "typescript",
         "utility"
