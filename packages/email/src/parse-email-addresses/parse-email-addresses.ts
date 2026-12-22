@@ -1,0 +1,270 @@
+import type {
+    ParsedEmailAddressType,
+    ParsedEmailAddressesType,
+} from "./parse-email-addresses.type.js";
+import { isEmail } from "@sgx4u/validate-toolkit";
+
+/** Words before a `:` that are a header or link prefix and not a group. */
+const prefixes = new Set([
+    "from",
+    "to",
+    "cc",
+    "bcc",
+    "reply-to",
+    "sender",
+    "mailto",
+]);
+
+/** The entry that is being read. */
+type EntryType = {
+    start: number;
+    /** The text outside angle brackets and comments, with quotes removed. */
+    words: string;
+    comment: string;
+    angle: string | undefined;
+    hasQuote: boolean;
+    /** Whether an `@` stands outside quotes, brackets and comments. */
+    hasAt: boolean;
+    /** Whether something other than space follows the angle brackets. */
+    hasRest: boolean;
+};
+
+/**
+ * Reads the names and addresses of a recipient list or a mail header.
+ *
+ * Use it for an "invite people" box that takes a paste from a mail program,
+ * or for the `From`, `To` and `Cc` values of a received message. Addresses
+ * are split at `,`, `;` and line breaks. A quoted name can hold any of them.
+ * A header group such as `Team: a@x.com, b@x.com;` puts its name in `group`.
+ * A leading `To:`, `Cc:` or `mailto:` is skipped.
+ *
+ * A name is the text before `<address>`, or the comment in
+ * `address (Name)`. A name that only repeats the address is left out. An
+ * unquoted `Doe, Jane <jane@x.com>`, as some mail programs write it, is one
+ * entry. Encoded words such as `=?utf-8?q?...?=` are not decoded.
+ *
+ * Every entry without an address that `isEmail` accepts is listed in
+ * `invalid`, so nothing the person typed is lost without notice. Blank
+ * entries are skipped.
+ *
+ * @returns The accepted addresses and the refused entries. Repeated addresses are all kept.
+ * @example
+ * parseEmailAddresses('"Doe, Jane" <jane@x.com>, bob@y.org; nope')
+ * // { addresses: [{ name: "Doe, Jane", address: "jane@x.com" }, { address: "bob@y.org" }], invalid: ["nope"] }
+ * @see {@link formatEmailAddress} Writes one name and address for a header.
+ */
+export function parseEmailAddresses(text: string): ParsedEmailAddressesType {
+    const result: ParsedEmailAddressesType = { addresses: [], invalid: [] };
+    let entry = startEntry(0);
+    // A part such as `Doe` that may be the first half of `Doe, Jane <…>`.
+    let surname: EntryType | undefined;
+    let surnameText = "";
+    let group: string | undefined;
+    let isQuoteOpen = false;
+    let isCommentOpen = false;
+
+    function flushSurname(): void {
+        if (surname !== undefined) result.invalid.push(surnameText);
+        surname = undefined;
+    }
+
+    function finishEntry(end: number, separator: string): void {
+        let typed = text.slice(entry.start, end).trim();
+        const isEmpty = entry.angle === undefined && !entry.words.trim();
+        if (!isEmpty) {
+            const isRestOfName =
+                entry.angle !== undefined && entry.words.trim() !== "";
+            if (surname !== undefined && isRestOfName) {
+                typed = text.slice(surname.start, end).trim();
+                entry.words = `${surname.words.trim()}, ${entry.words.trim()}`;
+                surname = undefined;
+            }
+            flushSurname();
+            const isSurname =
+                separator === "," &&
+                entry.angle === undefined &&
+                !entry.hasAt &&
+                !entry.hasQuote;
+            if (isSurname) {
+                surname = entry;
+                surnameText = typed;
+            } else {
+                const found = readEntry(entry, group);
+                if (found === undefined) result.invalid.push(typed);
+                else result.addresses.push(found);
+            }
+        } else if (separator !== "," && separator !== "\n") {
+            flushSurname();
+        }
+        entry = startEntry(end + 1);
+    }
+
+    for (let index = 0; index < text.length; index += 1) {
+        const character = text[index]!;
+
+        if (character === '"' && !isQuoteOpen) {
+            const end = findQuoteEnd(text, index);
+            // Without a closing quote, this and every later one is plain text.
+            isQuoteOpen = end === -1;
+            if (end !== -1) {
+                addWords(
+                    entry,
+                    text.slice(index + 1, end).replace(/\\(.)/gs, "$1"),
+                );
+                entry.hasQuote = true;
+                index = end;
+                continue;
+            }
+        } else if (character === "(" && !isCommentOpen) {
+            const end = findCommentEnd(text, index);
+            isCommentOpen = end === -1;
+            if (end !== -1) {
+                entry.comment = text.slice(index + 1, end);
+                addWords(entry, " ");
+                index = end;
+                continue;
+            }
+        } else if (character === "<") {
+            const end = findAngleEnd(text, index);
+            if (end !== -1) {
+                entry.hasRest ||= entry.angle !== undefined;
+                entry.angle = text.slice(index + 1, end);
+                index = end;
+                continue;
+            }
+        } else if (character === "," || character === ";") {
+            finishEntry(index, character);
+            if (character === ";") group = undefined;
+            continue;
+        } else if (character === "\n" || character === "\r") {
+            // The `\n` of a `\r\n` decides for the pair.
+            if (character === "\r" && text[index + 1] === "\n") continue;
+            if (isFolded(text, index, entry)) addWords(entry, " ");
+            else finishEntry(index, "\n");
+            continue;
+        } else if (
+            character === ":" &&
+            !entry.hasAt &&
+            entry.angle === undefined
+        ) {
+            const label = entry.words.trim();
+            const isPrefix = prefixes.has(label.toLowerCase());
+            // Brackets show a link such as `[mailto:…]`, not a group name.
+            const isGroup =
+                group === undefined && label !== "" && !label.includes("[");
+            if (isPrefix || isGroup) {
+                if (!isPrefix) {
+                    flushSurname();
+                    group = label;
+                }
+                entry = startEntry(index + 1);
+                continue;
+            }
+        }
+
+        addWords(entry, character);
+        entry.hasAt ||= character === "@";
+    }
+
+    finishEntry(text.length, "");
+    flushSurname();
+
+    return result;
+}
+
+/** An entry with nothing read, which starts at `start`. */
+function startEntry(start: number): EntryType {
+    return {
+        start,
+        words: "",
+        comment: "",
+        angle: undefined,
+        hasQuote: false,
+        hasAt: false,
+        hasRest: false,
+    };
+}
+
+/** The address and name of an entry, or `undefined` when it holds no accepted address. */
+function readEntry(
+    entry: EntryType,
+    group: string | undefined,
+): ParsedEmailAddressType | undefined {
+    const isBare = entry.angle === undefined;
+    const address = (isBare ? entry.words : entry.angle!)
+        .trim()
+        .replace(/^mailto:/i, "");
+    if (entry.hasRest || !isEmail(address)) return undefined;
+
+    const name = cleanName(isBare ? entry.comment : entry.words);
+    const found: ParsedEmailAddressType =
+        name === "" || name.toLowerCase() === address.toLowerCase()
+            ? { address }
+            : { name, address };
+
+    return group === undefined ? found : { ...found, group };
+}
+
+/** Adds text outside angle brackets to the entry. */
+function addWords(entry: EntryType, words: string): void {
+    entry.words += words;
+    entry.hasRest ||= entry.angle !== undefined && words.trim() !== "";
+}
+
+/** The index of the quote that closes the one at `start`, or -1. */
+function findQuoteEnd(text: string, start: number): number {
+    for (let index = start + 1; index < text.length; index += 1) {
+        if (text[index] === "\\") index += 1;
+        else if (text[index] === '"') return index;
+    }
+
+    return -1;
+}
+
+/** The index of the `)` that closes the comment at `start`, or -1. */
+function findCommentEnd(text: string, start: number): number {
+    let depth = 0;
+    for (let index = start; index < text.length; index += 1) {
+        if (text[index] === "\\") index += 1;
+        else if (text[index] === "(") depth += 1;
+        else if (text[index] === ")") {
+            depth -= 1;
+            if (depth === 0) return index;
+        }
+    }
+
+    return -1;
+}
+
+/** The index of the `>` that closes the `<` at `start`, or -1 when another `<` comes first. */
+function findAngleEnd(text: string, start: number): number {
+    for (let index = start + 1; index < text.length; index += 1) {
+        if (text[index] === ">") return index;
+        if (text[index] === "<") return -1;
+    }
+
+    return -1;
+}
+
+/** Whether the line break at `index` is inside one entry and does not end it. */
+function isFolded(text: string, index: number, entry: EntryType): boolean {
+    let next = index + 1;
+    while (text[next] === " " || text[next] === "\t") next += 1;
+    if (text[next] === "<") return entry.angle === undefined;
+
+    return (
+        next > index + 1 &&
+        entry.words.trim() !== "" &&
+        !entry.hasAt &&
+        entry.angle === undefined
+    );
+}
+
+/** A display name with single spaces and without the single quotes around it. */
+function cleanName(words: string): string {
+    const name = words.replace(/\s+/g, " ").trim();
+    const isWrapped =
+        name.length > 1 && name.startsWith("'") && name.endsWith("'");
+
+    return isWrapped ? name.slice(1, -1).trim() : name;
+}

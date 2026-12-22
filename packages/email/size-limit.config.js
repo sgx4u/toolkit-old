@@ -21,7 +21,28 @@ const sizeLimitConfig = [
         limit: "3.68 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "72.76 kB", brotli: true },
+    {
+        name: "parseEmailAddresses",
+        path: "dist/index.js",
+        import: "{ parseEmailAddresses }",
+        limit: "3.83 kB",
+        brotli: true,
+    },
+    {
+        name: "formatEmailAddress",
+        path: "dist/index.js",
+        import: "{ formatEmailAddress }",
+        limit: "3.14 kB",
+        brotli: true,
+    },
+    {
+        name: "extractEmailReply",
+        path: "dist/index.js",
+        import: "{ extractEmailReply }",
+        limit: "1.05 kB",
+        brotli: true,
+    },
+    { name: "root", path: "dist/index.js", limit: "74.7 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

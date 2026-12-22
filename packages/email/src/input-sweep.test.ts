@@ -12,11 +12,14 @@ import * as emailPackage from "./index.js";
 
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
+    extractEmailReply: "Yes.\n\n> Friday?",
+    formatEmailAddress: { name: "Sam Lee", address: "sam@x.com" },
     getEmailSuggestion: "sam@gmial.com",
     isDisposableEmail: "Hello",
     isFreeEmailProvider: "Hello",
     isRoleEmail: "Hello",
     normalizeEmail: "Sam.Lee+a@gmail.com",
+    parseEmailAddresses: "Sam Lee <sam@x.com>, a@b.co",
 };
 
 const awkwardTexts = [

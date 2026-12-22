@@ -45,7 +45,7 @@ Read these first if you will change or release anything; they cover what no sing
 - [`@sgx4u/data-format-toolkit`](./data-format/README.md) — Reads and writes CSV, .env and logfmt text.
 - [`@sgx4u/date-time-toolkit`](./date-time/README.md) — Dates, durations, intervals, time zones, business time, holidays, cron, recurrence rules and English date phrases, built on Date and Intl.
 - [`@sgx4u/diff-toolkit`](./diff/README.md) — Compares two texts by line, word or character, and writes, reads and applies unified diffs.
-- [`@sgx4u/email-toolkit`](./email/README.md) — Normalizes email addresses, suggests fixes for typos, and spots disposable, free and role addresses.
+- [`@sgx4u/email-toolkit`](./email/README.md) — Reads and writes email addresses and replies, suggests fixes for typos, and spots disposable, free and role addresses.
 - [`@sgx4u/emoji-toolkit`](./emoji/README.md) — Finds emoji in text, removes them, names them, and turns shortcodes such as :smile: into emoji.
 - [`@sgx4u/encoding-toolkit`](./encoding/README.md) — Encodes and decodes Base64, URL-safe Base64, hex and Punycode, with full Unicode support.
 - [`@sgx4u/git-toolkit`](./git/README.md) — Reads Conventional Commits messages into their type, scope, description and footers.

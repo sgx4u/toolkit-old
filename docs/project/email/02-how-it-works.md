@@ -14,6 +14,8 @@
 <h2 id="table-of-contents">📑 Table of contents</h2>
 
 - [Your input is never changed, and nothing throws](#contract)
+- [Lists of recipients](#lists)
+- [Replies](#replies)
 - [One mailbox, many spellings](#mailbox)
 - [When it stays silent](#suggestion)
 - [What you can import](#import)
@@ -23,6 +25,35 @@
 <h2 id="contract">🧊 Your input is never changed, and nothing throws</h2>
 
 No function changes a value you pass in, and none throws. A function takes what its types say, and TypeScript tells you about a wrong call. If your data is not checked yet, such as parsed JSON, check it before the call.
+
+<br />
+
+<h2 id="lists">📇 Lists of recipients</h2>
+
+A list is split at commas, semicolons and line breaks, and a quoted name can hold any of them. What is not an address is returned in `invalid`, so you can show it to the person. Writing an address quotes the name only when it has to, and turns line breaks into spaces.
+
+```ts
+import { formatEmailAddress, parseEmailAddresses } from "@sgx4u/email-toolkit";
+
+parseEmailAddresses("Doe, Jane <jane@x.com>; nope");
+// { addresses: [{ name: "Doe, Jane", address: "jane@x.com" }], invalid: ["nope"] }
+
+formatEmailAddress({ name: "Acme, Inc.", address: "hi@acme.com" });
+// '"Acme, Inc." <hi@acme.com>'
+```
+
+<br />
+
+<h2 id="replies">↩️ Replies</h2>
+
+Quoted lines, the "On … wrote:" line, Outlook's header block, signatures after `-- ` and phone lines are removed. Replies written between quoted lines stay. The "On … wrote:" line is known in English, German, French, Spanish, Italian, Portuguese and Dutch. These are the common forms, not every form, so keep the whole message too. When nothing would be left, you get the whole text.
+
+```ts
+import { extractEmailReply } from "@sgx4u/email-toolkit";
+
+extractEmailReply("> Lunch?\nSure.\n> Where?\nThe usual.");
+// "Sure.\nThe usual."
+```
 
 <br />
 
