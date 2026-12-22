@@ -57,17 +57,9 @@ export function isBankCode({
     if (code === "CH") return isSwissIid(text);
     if (code === "CN") return isDigitCode(text, 12) && passesMod1110(text);
     if (code === "PT") return isDigitCode(text, 4);
-    if (code === "DE" || code === "PL") {
-        return isDigitCode(text, 8);
-    }
-    if (code === "FI") {
-        return (
-            isDigitCode(text, 1) ||
-            isDigitCode(text, 2) ||
-            isDigitCode(text, 3) ||
-            isDigitCode(text, 4)
-        );
-    }
+    if (code === "DE") return isDigitCode(text, 8);
+    if (code === "PL") return isPolishSettlementNumber(text);
+    if (code === "FI") return isFinnishInstitutionCode(text);
     if (code === "FR") return isDigitCode(text, 5) || isDigitCode(text, 10);
     if (code === "GR") return isDigitCode(text, 7);
     if (code === "IT") return isDigitCode(text, 5) || isDigitCode(text, 10);
@@ -128,6 +120,40 @@ function isCanadianRoutingNumber(text: string): boolean {
 /** Swiss IID of 3 to 5 digits. */
 function isSwissIid(text: string): boolean {
     return isDigitCode(text, 3) || isDigitCode(text, 4) || isDigitCode(text, 5);
+}
+
+/**
+ * Polish settlement number: 8 digits whose sum with weights 3, 9, 7, 1, 3,
+ * 9, 7, 1 is a multiple of 10.
+ */
+function isPolishSettlementNumber(text: string): boolean {
+    if (!isDigitCode(text, 8)) return false;
+    const weights = [3, 9, 7, 1, 3, 9, 7, 1];
+    let sum = 0;
+    for (let index = 0; index < 8; index += 1) {
+        sum += Number(text[index]) * weights[index]!;
+    }
+
+    return sum % 10 === 0;
+}
+
+/**
+ * Finnish monetary institution code, whose length follows its prefix: 2
+ * digits after `3`, 3 after `4`, `71` or `79`, 4 after `72` to `78`, and 1
+ * digit otherwise.
+ */
+function isFinnishInstitutionCode(text: string): boolean {
+    if (!isAsciiDigits(text) || text.length === 0) return false;
+    const first = text[0];
+    const second = text[1];
+    if (first === "3") return text.length === 2;
+    if (first === "4") return text.length === 3;
+    if (first === "7") {
+        if (second === "1" || second === "9") return text.length === 3;
+        return second !== undefined && text.length === 4;
+    }
+
+    return text.length === 1;
 }
 
 /** Dutch IBAN bank identifier: four ASCII letters. */

@@ -25,6 +25,11 @@ describe("isBankCode", () => {
         expect(isBankCode({ text: "2100", country: "ES" })).toBe(true);
         expect(isBankCode({ text: "405", country: "FI" })).toBe(true);
         expect(isBankCode({ text: "1", country: "FI" })).toBe(true);
+        expect(isBankCode({ text: "33", country: "FI" })).toBe(true);
+        expect(isBankCode({ text: "715", country: "FI" })).toBe(true);
+        expect(isBankCode({ text: "7234", country: "FI" })).toBe(true);
+        expect(isBankCode({ text: "10201026", country: "PL" })).toBe(true);
+        expect(isBankCode({ text: "11402004", country: "PL" })).toBe(true);
         expect(isBankCode({ text: "30004", country: "FR" })).toBe(true);
         expect(isBankCode({ text: "1234567", country: "GR" })).toBe(true);
         expect(isBankCode({ text: "004", country: "HK" })).toBe(true);
@@ -71,6 +76,11 @@ describe("isBankCode", () => {
         expect(isBankCode({ text: "123456", country: "CH" })).toBe(false);
         expect(isBankCode({ text: "123456", country: "FI" })).toBe(false);
         expect(isBankCode({ text: "12345", country: "FI" })).toBe(false);
+        expect(isBankCode({ text: "99", country: "FI" })).toBe(false);
+        expect(isBankCode({ text: "3", country: "FI" })).toBe(false);
+        expect(isBankCode({ text: "7", country: "FI" })).toBe(false);
+        expect(isBankCode({ text: "723", country: "FI" })).toBe(false);
+        expect(isBankCode({ text: "10901015", country: "PL" })).toBe(false);
         expect(isBankCode({ text: "00010001", country: "PT" })).toBe(false);
         expect(isBankCode({ text: "102100099995", country: "CN" })).toBe(false);
         expect(isBankCode({ text: "10210009999", country: "CN" })).toBe(false);
