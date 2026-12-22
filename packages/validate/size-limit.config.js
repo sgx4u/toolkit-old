@@ -39,14 +39,14 @@ const sizeLimitConfig = [
         name: "isTaxId",
         path: "dist/index.js",
         import: "{ isTaxId }",
-        limit: "11.22 kB",
+        limit: "11.18 kB",
         brotli: true,
     },
     {
         name: "isNationalId",
         path: "dist/index.js",
         import: "{ isNationalId }",
-        limit: "9.85 kB",
+        limit: "9.81 kB",
         brotli: true,
     },
     {
@@ -66,7 +66,7 @@ const sizeLimitConfig = [
     {
         name: "root",
         path: "dist/index.js",
-        limit: "186.32 kB",
+        limit: "186.24 kB",
         brotli: true,
     },
 ];
