@@ -2,13 +2,13 @@
 id: emoji
 type: module
 code: [packages/emoji/]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 <div align="center">
 <h1 align="center">⚙️ Emoji ⚙️</h1>
 
-<h3 align="center">Finds emoji in text, removes them, names them, and turns shortcodes such as :smile: into emoji.</h3>
+<h3 align="center">Finds, names and searches emoji, sets their skin tone, and turns them into shortcodes such as :smile: and back.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
@@ -18,7 +18,7 @@ updated: 2026-12-22
 <br />
 
 > [!NOTE]
-> **5 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/emoji`](../../../project/emoji/README.md).
+> **9 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/emoji`](../../../project/emoji/README.md).
 
 <br />
 
@@ -38,9 +38,10 @@ updated: 2026-12-22
 
 1. `hasEmoji`, `extractEmojis` and `removeEmojis` share one rule for what an emoji is, by [grapheme](../../../glossary.md#string-words), so a flag or a skin tone is one emoji.
 2. `getEmojiName` gives the English CLDR short name.
-3. `replaceEmojiShortcodes` turns `:smile:` into the emoji and leaves an unknown code as it is.
-4. Nothing throws and nothing mutates its input.
-5. One entry point, `@sgx4u/emoji-toolkit`, with tree-shakeable named exports that take their options on each call, and one dependency, `@sgx4u/string-toolkit`, which decides what an emoji is.
+3. `replaceEmojiShortcodes` turns `:smile:` into the emoji and leaves as it is an unknown code, or one that touches a letter or a digit. `replaceEmojisWithShortcodes` is its reverse.
+4. `listEmojis` and `searchEmojis` give the emoji of a picker or an autocomplete, and `setEmojiSkinTone` sets or removes a skin tone.
+5. Nothing throws and nothing mutates its input.
+6. One entry point, `@sgx4u/emoji-toolkit`, with tree-shakeable named exports that take their options on each call, and one dependency, `@sgx4u/string-toolkit`, which decides what an emoji is.
 
 **Out of scope:** checking that a text is exactly one emoji, which is `isEmoji` of the [`validate`](../validate/README.md) package; emoji names in other languages; emoji pictures.
 **Done when:** the package passes `pnpm check` and its docs match the code.
@@ -52,8 +53,9 @@ updated: 2026-12-22
 ```text
 packages/emoji/package.json      name @sgx4u/emoji-toolkit, one export ".", scripts
 packages/emoji/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
-packages/emoji/src/data/         the emoji names and the shortcodes, each imported by one function
-packages/emoji/src/utils/        the rule for what an emoji is, shared by the finding functions
+packages/emoji/src/data/         names, shortcodes, keywords, order and skin tones, one module each
+packages/emoji/src/constants/    the skin-tone modifiers
+packages/emoji/src/utils/        the rule for what an emoji is, and the lookups that two or more functions share
 packages/emoji/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
 packages/emoji/src/hostile-input.test.ts   every export finishes a 100,000 character input in time
 packages/emoji/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary
