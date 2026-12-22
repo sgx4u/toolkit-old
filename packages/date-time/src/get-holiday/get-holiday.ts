@@ -54,11 +54,6 @@ import type { GetHolidayArgumentsType } from "./get-holiday.type.js";
  * @see {@link isHoliday} Reports whether a date is in a configured holiday list.
  * @see {@link getObservedDate} Moves a weekend holiday to its substitute day.
  * @see {@link getEasterSunday} Returns Easter Sunday as a Gregorian calendar date.
- * @see {@link getIndiaHolidayRules} Returns the rules for the national holidays of India that `indiaHolidays` lists.
- * @see {@link getUnitedKingdomHolidayRules} Returns the rules for the England and Wales bank holidays that `unitedKingdomHolidays` lists.
- * @see {@link getUnitedStatesHolidayRules} Returns the rules for the United States federal holidays that `unitedStatesHolidays` lists.
- * @see {@link getCanadaHolidayRules} Returns the rules for the general holidays of Canada.
- * @see {@link getJapanHolidayRules} Returns the rules for the national holidays of Japan.
  */
 export function getHoliday(
     getHolidayArguments: GetHolidayArgumentsType,

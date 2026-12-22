@@ -1,4 +1,4 @@
-import type { SeasonType } from "../types/astronomy.type.js";
+import type { SeasonType } from "../types/season.type.js";
 import { isArgumentsObject } from "../utils/arguments.util.js";
 import { readDateInput } from "../utils/date-input.util.js";
 import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
@@ -41,8 +41,6 @@ const northern: readonly SeasonType[] = [
  * getSeason({ date: "2026-03-01T00:00:00Z", timeZone: "UTC" }) // "spring"
  * getSeason({ date: "2026-03-01T00:00:00Z", timeZone: "UTC", method: "astronomical" }) // "winter"
  * @see {@link getQuarter} Returns the calendar quarter of a date.
- * @see {@link getSunTimes} Returns sunrise, sunset, and solar noon.
- * @see {@link getMoonPhase} Returns the moon phase at an instant.
  */
 export function getSeason(
     input: DateInputType | GetSeasonArgumentsType,

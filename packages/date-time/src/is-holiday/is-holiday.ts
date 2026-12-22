@@ -32,10 +32,7 @@ import type {
  * }); // true
  * @see {@link isBusinessDay} Reports whether a date falls on a business day.
  * @see {@link getHoliday} Finds a holiday from rules.
- * @see {@link indiaHolidays} Lists India's national holidays for one year.
  * @see {@link getHolidaysInYear} Expands holiday rules for one Gregorian year.
- * @see {@link unitedKingdomHolidays} England and Wales bank holidays for one year, as `{ date, name }`.
- * @see {@link unitedStatesHolidays} United States federal holidays for one year, as `{ date, name }`.
  */
 export function isHoliday(
     input: DateInputType | (IsHolidayArgumentsType & { includeName: true }),
