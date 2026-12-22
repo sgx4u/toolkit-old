@@ -1,4 +1,4 @@
-import { matchGlob } from "../utils/match-glob.util.js";
+import { matchGlob } from "./glob-automaton.js";
 import { countExclusionMarks } from "../utils/parse-glob.util.js";
 import type { MatchesGlobArgumentsType } from "./matches-glob.type.js";
 

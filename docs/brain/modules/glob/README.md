@@ -52,7 +52,9 @@ updated: 2026-12-23
 ```text
 packages/glob/package.json      name @sgx4u/glob-toolkit, one export ".", scripts
 packages/glob/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
-packages/glob/src/utils/        brace expansion, pattern reading, the automaton and the regular expression writer
+packages/glob/src/utils/        brace expansion and pattern reading, which both matchers share
+packages/glob/src/matches-glob/glob-automaton.ts          the automaton `matchesGlob` runs
+packages/glob/src/glob-to-reg-exp/write-glob-reg-exp.ts   the regular expression writer of `globToRegExp`
 packages/glob/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
 packages/glob/src/hostile-input.test.ts   every export finishes a 100,000 character input in time
 packages/glob/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary

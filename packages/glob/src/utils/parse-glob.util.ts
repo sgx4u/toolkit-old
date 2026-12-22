@@ -25,6 +25,12 @@ const posixRanges: Record<string, string> = {
     xdigit: "09AFaf",
 };
 
+/** Options that change how a glob is read. */
+export type GlobOptionsType = {
+    dot: boolean;
+    ignoreCase: boolean;
+};
+
 /** An inclusive range of characters in a class. */
 export type CharacterRangeType = readonly [string, string];
 

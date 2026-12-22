@@ -1,6 +1,8 @@
-import { parseGlob } from "./parse-glob.util.js";
-import type { GlobOptionsType } from "./match-glob.util.js";
-import type { GlobNodeType } from "./parse-glob.util.js";
+import { parseGlob } from "../utils/parse-glob.util.js";
+import type {
+    GlobNodeType,
+    GlobOptionsType,
+} from "../utils/parse-glob.util.js";
 
 /** Longest compiled source that `.test` still accepts. */
 const maximumSourceLength = 30_000;

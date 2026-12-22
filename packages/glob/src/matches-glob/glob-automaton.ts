@@ -1,15 +1,10 @@
-import { parseGlob, stripDotSlash } from "./parse-glob.util.js";
+import { parseGlob, stripDotSlash } from "../utils/parse-glob.util.js";
 import type {
     CharacterRangeType,
     GlobNodeType,
+    GlobOptionsType,
     ParsedGlobType,
-} from "./parse-glob.util.js";
-
-/** Options that change how a glob is read. */
-export type GlobOptionsType = {
-    dot: boolean;
-    ignoreCase: boolean;
-};
+} from "../utils/parse-glob.util.js";
 
 /** A piece that takes exactly one character. */
 type AtomNodeType = Extract<

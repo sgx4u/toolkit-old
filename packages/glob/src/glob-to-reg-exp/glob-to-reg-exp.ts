@@ -1,4 +1,4 @@
-import { compileGlobRegExp } from "../utils/glob-reg-exp.util.js";
+import { compileGlobRegExp } from "./write-glob-reg-exp.js";
 import type { GlobToRegExpArgumentsType } from "./glob-to-reg-exp.type.js";
 
 /**
