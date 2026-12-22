@@ -19,6 +19,7 @@ import type { GetDisplayWidthArgumentsType } from "./get-display-width.type.js";
  * @see {@link truncateToDisplayWidth} Shortens text to a column budget.
  * @see {@link hasFullWidthCharacter} Reports a wide or fullwidth character.
  * @see {@link hasHalfWidthCharacter} Reports a halfwidth character.
+ * @see {@link formatTextTable} Lines up rows as a text table.
  */
 export function getDisplayWidth(
     input: string | GetDisplayWidthArgumentsType,

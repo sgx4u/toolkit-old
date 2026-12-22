@@ -41,7 +41,9 @@ describe("hostile input", () => {
 
 /** Builds a typed argument that carries `text` for `name`. */
 function argumentFor(name: string, text: string): unknown {
-    if (name === "getOrdinal") return 1;
+    if (name === "getOrdinal" || name === "spellNumber") return 1;
+    if (name === "toRomanNumeral") return 1;
+    if (name === "formatTextTable") return { rows: [[text]] };
     if (
         name === "getLongestCommonPrefix" ||
         name === "getLongestCommonSuffix"

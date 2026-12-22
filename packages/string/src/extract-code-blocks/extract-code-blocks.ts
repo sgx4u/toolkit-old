@@ -34,6 +34,7 @@ type FenceType = {
  * @see {@link stripMarkdown} Returns the plain text of a Markdown document.
  * @see {@link escapeMarkdown} Escapes Markdown punctuation.
  * @see {@link extractHeadings} Returns the ATX and setext headings of Markdown.
+ * @see {@link splitFrontMatter} Separates Markdown front matter from the body.
  */
 export function extractCodeBlocks(
     input: string | ExtractCodeBlocksArgumentsType,

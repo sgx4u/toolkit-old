@@ -19,6 +19,7 @@ import type { MaskStringArgumentsType } from "./mask-string.type.js";
  * maskString({ text: "ab", unmaskedStartLength: 1, unmaskedEndLength: 1 }) // "ab"
  * @see {@link maskEmail} Masks the local part of an email address.
  * @see {@link maskCreditCard} Masks the digits of a card number.
+ * @see {@link redactSecrets} Replaces API keys, tokens and private keys.
  */
 export function maskString(input: string | MaskStringArgumentsType): string {
     const {

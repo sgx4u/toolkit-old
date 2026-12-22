@@ -2,6 +2,8 @@ import { uniqueGithubAnchor } from "../utils/github-slug.util.js";
 import { splitLineTexts } from "../utils/lines.util.js";
 import {
     definitionExpression,
+    expandMarkdownTabs,
+    findYamlFrontMatterEnd,
     ruleExpression,
 } from "../utils/markdown-block.util.js";
 import {
@@ -65,15 +67,16 @@ const htmlMarkers: readonly (readonly [RegExp, RegExp])[] = [
  * @see {@link stripMarkdown} Returns the plain text of a Markdown document.
  * @see {@link extractCodeBlocks} Returns the fenced code blocks of Markdown.
  * @see {@link slugify} Builds a slug from letters and digits.
+ * @see {@link splitFrontMatter} Separates the same YAML front matter.
  */
 export function extractHeadings(markdown: string): MarkdownHeadingType[] {
     const lines = splitLineTexts(markdown.replace(/^\uFEFF/, "")).map(
-        expandTabs,
+        expandMarkdownTabs,
     );
     const references = new Set<string>();
     const found: FoundHeadingType[] = [];
     readBlocks({
-        lines: lines.slice(findFrontMatterEnd(lines)),
+        lines: lines.slice(findYamlFrontMatterEnd(lines)),
         depth: 0,
         found,
         references,
@@ -100,39 +103,6 @@ export function extractHeadings(markdown: string): MarkdownHeadingType[] {
 
 /** A heading with its inline markup. */
 type FoundHeadingType = { level: number; source: string };
-
-/**
- * Writes each tab before or between the block markers of a line as the spaces
- * up to the next multiple of four. A tab in the text stays.
- */
-function expandTabs(line: string): string {
-    if (!line.includes("\t")) return line;
-    const markers = /^[\s>*+\-\d.)#=]*/.exec(line)![0];
-    let result = "";
-    for (const part of markers.split(/(\t)/)) {
-        result += part === "\t" ? " ".repeat(4 - (result.length % 4)) : part;
-    }
-
-    return result + line.slice(markers.length);
-}
-
-/**
- * Index of the first line after YAML front matter, or `0` without it. It
- * starts with a `key:`, after blank lines or after comments. Both together are
- * read as a rule and a heading, which is how a slide deck starts.
- */
-function findFrontMatterEnd(lines: readonly string[]): number {
-    if (lines[0]?.trimEnd() !== "---") return 0;
-    let first = 1;
-    const skipped = lines[1]?.trim() === "" ? /^\s*$/ : /^\s*#/;
-    while (first < lines.length && skipped.test(lines[first]!)) first += 1;
-    if (!/^[^\s#:][^:]*:(?:\s|$)/.test(lines[first] ?? "")) return 0;
-    const end = lines.findIndex(
-        (line, index) => index > 0 && line.trimEnd() === "---",
-    );
-
-    return end + 1;
-}
 
 /**
  * Adds the headings of `lines` to `found` and the labels of their link

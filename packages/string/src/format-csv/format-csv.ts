@@ -29,6 +29,7 @@ import type {
  * formatCsv({ rows: [[""]] }) // "\r\n"
  * @see {@link parseCsv} Reads CSV text into rows or records.
  * @see {@link escapeCsv} Quotes one CSV field.
+ * @see {@link formatTextTable} Lines up rows as a text table.
  */
 export function formatCsv({
     rows,
