@@ -28,7 +28,9 @@
 
 <h2 id="astronomy-words">🌙 Astronomy words</h2>
 
+- **Altitude and azimuth** — where the sun is in the sky: its angle above the horizon, and its compass direction clockwise from north. See [astronomy](./brain/modules/astronomy/README.md).
 - **Civil twilight** — the time before sunrise and after sunset when the sun is less than 6° below the horizon and it is still light enough to see. See [astronomy](./brain/modules/astronomy/README.md).
+- **Principal phase** — one of the four phases a calendar marks: new moon, first quarter, full moon and last quarter.
 
 <br />
 

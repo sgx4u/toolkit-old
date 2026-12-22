@@ -35,7 +35,7 @@ Read these first if you will change or release anything; they cover what no sing
 <h2 id="package-manuals">📦 Package manuals</h2>
 
 - [`@sgx4u/array-toolkit`](./array/README.md) — Immutable array helpers for grouping, sorting, sets, diffing, sampling and async work, with types that say what a call takes and returns.
-- [`@sgx4u/astronomy-toolkit`](./astronomy/README.md) — Sunrise, sunset, solar noon and civil twilight for a place and a day, and the phase of the Moon.
+- [`@sgx4u/astronomy-toolkit`](./astronomy/README.md) — Sunrise, sunset, twilight and the position of the sun for a place, and the phases of the Moon.
 - [`@sgx4u/async-toolkit`](./async/README.md) — Retries, waits, time limits, locks, queues and rate limits for async work, and helpers for async iterables.
 - [`@sgx4u/boolean-toolkit`](./boolean/README.md) — Reads a boolean from text, writes one as a word, and answers questions about lists of booleans and predicates.
 - [`@sgx4u/chunk-toolkit`](./chunk/README.md) — Splits text, Markdown, code, HTML, JSON, tables and transcripts into chunks that fit a token limit, and cuts text, Markdown, JSON or a chat history down to one.
