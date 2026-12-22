@@ -78,12 +78,12 @@ const isSmallEven = allPass([
 <h2 id="conventions">📏 Conventions</h2>
 
 - **Nothing is mutated, and nothing throws.** No function changes an input or throws an error of its own. A predicate you pass may throw, and that error reaches you.
-- **The types are the contract.** A function takes what its types say and returns the plain result. `parseBoolean` is the one function that takes any value, because reading unknown data is its job; it returns `undefined`, or your `fallback`, for a value it does not recognise.
+- **The types are the contract.** A function takes what its types say and returns the plain result. `parseBoolean` is the one function that takes any value, because reading unknown data is its job; it returns `undefined`, or your `fallback`, for a value it does not recognise. Pass data that may be an object as `parseBoolean({ value: data })`, because a bare object is read as the options.
 - **Argument shape.** A function that needs one value takes it bare, such as `countTrue([true, false])`. `parseBoolean` and `formatBoolean` take the bare value or one flat object with options, such as `parseBoolean({ value, locale })`.
 - **Words.** `parseBoolean` reads `true`, `t`, `yes`, `y`, `on`, `1`, `enable` and `enabled` as `true`, and `false`, `f`, `no`, `n`, `off`, `0`, `disable` and `disabled` as `false`, after trimming spaces and ignoring letter case. The numbers `1` and `0` count too. `truthyWords` and `falsyWords` add your own words, and a word on both sides is `true`.
 - **Locales.** A `locale` such as `"fr"` or `"hi-IN"` adds the yes and no words of its language. `listBooleanLocales()` names the languages, and `getBooleanWords(locale)` lists the words. An unknown language adds nothing, and English still works.
 - **Lists of booleans.** An empty list gives `0` for `countTrue`, `true` for `areEqual`, and `false` for `exactlyOne` and `isMajorityTrue`.
-- **Predicates.** `allPass`, `anyPass`, `nonePass` and `exactlyOnePass` return one predicate. It runs your predicates in order, stops as soon as the answer is known, and reads the list each time it is called.
+- **Predicates.** `allPass`, `anyPass`, `nonePass` and `exactlyOnePass` return one predicate. It runs your predicates in order, stops as soon as the answer is known, and reads the list each time it is called. A list of type guards alone, written in the call of `allPass` or `anyPass`, gives a type guard; a generic guard that proves no known type on its own makes the result a plain predicate.
 
 <br />
 

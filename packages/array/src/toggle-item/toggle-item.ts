@@ -22,9 +22,9 @@ export function toggleItem<Item>({
     equals = sameValueZero,
     placement = "end",
 }: ToggleItemArgumentsType<Item>): Item[] {
-    const isOther = (candidate: Item): boolean =>
-        !equals({ left: candidate, right: item });
-    const kept = array.filter(isOther);
+    const kept = array.filter(
+        (candidate) => !equals({ left: candidate, right: item }),
+    );
     if (kept.length < array.length) return kept;
 
     return placement === "start" ? [item, ...array] : [...array, item];

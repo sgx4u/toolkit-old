@@ -13,6 +13,7 @@ import { assertPositiveInteger } from "../utils/number.util.js";
  * chunk({ array: [1, 2, 3, 4, 5], size: 2 }) // [[1, 2], [3, 4], [5]]
  * @see {@link chunkBy} Starts a new group where a key changes, not at a fixed size.
  * @see {@link distributeItems} Deals items into a fixed number of groups by weight.
+ * @see {@link chunkByWeight} Splits by the total weight of a group.
  */
 export function chunk<Item>({
     array,
