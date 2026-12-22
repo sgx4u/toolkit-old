@@ -35,9 +35,9 @@ let ngrams: Map<string, string> | undefined;
  *
  * The letter sequences of the text are compared with those of 60 languages,
  * and a script that belongs to one more language, such as Khmer, names it.
- * The result is a BCP 47 tag without a region and a confidence above 0 and at most 1.
- * Only the first 1,000 characters are read. Text with fewer than 10 UTF-8
- * bytes of letters, such as nine Latin or three Chinese characters, and
+ * The result is a BCP 47 tag without a region and a confidence above 0 and
+ * at most 1. Only the first 1,000 characters are read. Text with fewer than
+ * 10 UTF-8 bytes of letters, such as nine Latin or three Chinese characters, and
  * text in an unknown script return `undefined`, and so does text that two
  * languages match equally well, such as `"Hello world"`. A sentence is usually
  * enough; close languages, such as Danish and Norwegian, need more. A

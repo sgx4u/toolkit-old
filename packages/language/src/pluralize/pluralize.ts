@@ -11,6 +11,7 @@ import type { PluralizeArgumentsType } from "./pluralize.type.js";
  * `0`. The word is reduced to a singular before it is pluralized, so a
  * plural input is not pluralized twice. Uncountable words stay the same. A
  * compound such as `mother-in-law` or `passer-by` inflects its first word.
+ * In a phrase the last word is inflected, so `air traffic` stays the same.
  * An acronym takes a small `s`: a word in capitals with a digit or without a
  * vowel, or a common one such as `API`. Another word in capitals stays in
  * capitals.
@@ -23,6 +24,7 @@ import type { PluralizeArgumentsType } from "./pluralize.type.js";
  * pluralize({ text: "child", count: 2 }) // "children"
  * pluralize("sheep") // "sheep"
  * pluralize("URL") // "URLs"
+ * pluralize("REST API") // "REST APIs"
  * @see {@link singularize} Returns the singular.
  * @see {@link isPlural} Reports whether a noun is plural.
  * @see {@link isSingular} Reports whether a noun is singular.

@@ -6,7 +6,7 @@
  * distributed under the MIT license, with a few plural and verb forms
  * added. Left out on purpose: mild words such as `damn`, `hell` and
  * `crap`, and words that are also names or have a common innocent meaning,
- * such as `cock`, `dick`, `prick` and `pussy`.
+ * such as `cock`, `dick`, `prick`, `pussy`, `tits`, `retard` and `fagot`.
  *
  * (The MIT License)
  *
@@ -38,16 +38,16 @@ bitchin bitching bitchy blowjob blowjobs bollock bollocks boob
 boobies boobs bullshit bullshits bullshitter bullshitting buttfuck
 buttfucker clusterfuck cocksucker cocksuckers cocksucking cumshot
 cunt cunts dickhead dickheads dipshit dumbass dumbasses dumbfuck
-faggot faggots fagot fatass fellatio fuck fucka fucked fucker
+faggot faggots fatass fellatio fuck fucka fucked fucker
 fuckers fuckface fuckhead fuckheads fuckin fucking fuckoff fucks
 fucktard fuckwit gangbang goddamn goddamned goddamnit handjob
 jackass jackasses jackoff jerkoff jizz kike kikes milf mofo
 motherfuck motherfucker motherfuckers motherfucking nigga niggah
 niggas niggaz nigger niggers paki pakis piss pissed pisses pissing
-pissoff pussies raghead ragheads retard retarded retards shit shite
+pissoff pussies raghead ragheads retarded shit shite
 shitface shitfaced shithead shitheads shithole shits shitted shitter
 shitting shitty skank skanky slut sluts slutty sonofabitch
-sonofbitch tits titties titty towelhead towelheads trannie tranny
+sonofbitch titties titty towelhead towelheads trannie tranny
 twat twats wank wanker wankers wanking wetback wetbacks whore whores
 wigger
 `;

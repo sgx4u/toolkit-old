@@ -16,12 +16,14 @@ const vocabulary: ReadonlyMap<string, TokenType> =
  * Reads a number written in English words.
  *
  * It takes cardinals and ordinals, `and`, hyphens, `lakh` and `crore`, a
- * leading `minus` or `negative` and decimals after `point`, in any letter
- * case. A full stop at the end is ignored. A leading `a` or `an` counts as
- * one before `hundred`, a scale or `dozen`, and a last word `dozen` counts
- * twelve. Digits can stand before scale words, such as `3 million` or
- * `2.5 lakh`, with or without grouping commas. Any other text, words that do not form one number such as `"one two"`, and a whole
- * number past the safe integer range give `undefined`. Nothing throws.
+ * leading `minus`, `negative` or `-` and decimals after `point`, in any
+ * letter case. A full stop at the end is ignored. A leading `a` or `an`
+ * counts as one before `hundred`, a scale or `dozen`, and a last word
+ * `dozen` counts twelve. Digits can stand before scale words, such as
+ * `3 million` or `2.5 lakh`. Their commas must group thousands, or lakhs
+ * and crores, so a decimal comma such as `2,50 million` is not read. Any
+ * other text, words that do not form one number such as `"one two"`, and a
+ * whole number past the safe integer range give `undefined`. Nothing throws.
  *
  * @example
  * parseNumberWords("one hundred and twenty-three") // 123
@@ -30,24 +32,32 @@ const vocabulary: ReadonlyMap<string, TokenType> =
  * parseNumberWords("minus one point five") // -1.5
  * parseNumberWords("a hundred and five") // 105
  * parseNumberWords("2.5 lakh") // 250000
+ * parseNumberWords("-2 million") // -2000000
  * parseNumberWords("two dozen") // 24
  * parseNumberWords("one two") // undefined
  * @see {@link spellNumber} Writes a number in words.
  */
 export function parseNumberWords(text: string): number | undefined {
-    const words = dropFullStops(text.trim())
-        .toLowerCase()
-        .split(/[\s-]+/)
-        .filter((word) => word !== "");
-    const sign = words[0] === "minus" || words[0] === "negative" ? -1 : 1;
-    if (sign === -1) words.shift();
+    const trimmed = dropFullStops(text.trim()).toLowerCase();
+    // A hyphen joins words, but one at the start is a minus sign.
+    const hasMinusSign = trimmed.startsWith("-");
+    const body = hasMinusSign ? trimmed.slice(1).trimStart() : trimmed;
+    if (body.startsWith("-")) return undefined;
+    const words = body.split(/[\s-]+/).filter((word) => word !== "");
+    const hasMinusWord = words[0] === "minus" || words[0] === "negative";
+    if (hasMinusSign && hasMinusWord) return undefined;
+    const sign = hasMinusSign || hasMinusWord ? -1 : 1;
+    if (hasMinusWord) words.shift();
     if (words[0] === "and" || words.at(-1) === "and") return undefined;
 
     const fromDigits = readDigitsWithScales(words);
     if (fromDigits !== undefined) return sign * fromDigits || 0;
     if (isArticleForOne(words)) words.shift();
     if (words.at(-1) === "dozen") {
-        const count = words.length === 1 ? 1 : readWhole(words.slice(0, -1));
+        const before = words.slice(0, -1);
+        // A dozen counts a cardinal, so `first dozen` is not a number.
+        if (before.some(isOrdinal)) return undefined;
+        const count = before.length === 0 ? 1 : readWhole(before);
         const total = (count ?? Number.NaN) * 12;
 
         return Number.isSafeInteger(total) ? sign * total || 0 : undefined;
@@ -89,7 +99,11 @@ function dropFullStops(text: string): string {
  */
 function readDigitsWithScales(words: readonly string[]): number | undefined {
     const [digits = "", ...scales] = words;
-    const match = /^(\d+|\d{1,3}(?:,\d{2,3})+)(?:\.(\d+))?$/.exec(digits);
+    // Commas group thousands, as 1,200,000, or lakhs, as 12,00,000.
+    const match =
+        /^(\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})*,\d{3})(?:\.(\d+))?$/.exec(
+            digits,
+        );
     if (match === null || scales.length === 0) return undefined;
 
     const [, whole = "", fraction = ""] = match;

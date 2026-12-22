@@ -81,4 +81,11 @@ describe("getIndefiniteArticle", () => {
             expect(getIndefiniteArticle(text)).toBe("a");
         },
     );
+
+    it.each(["SWAT", "HIPAA", "SARS", "HEPA", "SPAM"])(
+        "says %s as a word",
+        (word) => {
+            expect(getIndefiniteArticle(word)).toBe("a");
+        },
+    );
 });

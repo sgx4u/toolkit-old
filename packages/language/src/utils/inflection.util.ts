@@ -93,8 +93,14 @@ export function englishArticle(word: string): string {
     return /^[aeiou]/u.test(lower) ? "an" : "a";
 }
 
-/** The singular form of `word`, keeping the caller's casing. */
+/**
+ * The singular form of `word`, keeping the caller's casing. In a phrase the
+ * last word is read.
+ */
 export function singularForm(word: string): string {
+    const phrase = splitPhrase(word);
+    if (phrase !== undefined) return phrase.head + singularForm(phrase.last);
+
     const compound = splitHeadCompound(word);
     if (compound !== undefined) {
         return singularForm(compound.head) + compound.tail;
@@ -107,9 +113,13 @@ export function singularForm(word: string): string {
  * The plural form of `word`, keeping the caller's casing.
  *
  * The word is reduced to a singular first, so a plural input is not
- * pluralized twice. A second plural such as `cacti` stays.
+ * pluralized twice. A second plural such as `cacti` stays. In a phrase the
+ * last word is read.
  */
 export function pluralForm(word: string): string {
+    const phrase = splitPhrase(word);
+    if (phrase !== undefined) return phrase.head + pluralForm(phrase.last);
+
     if (Object.hasOwn(alternativePlurals, word.toLowerCase())) {
         return word;
     }
@@ -128,6 +138,21 @@ export function pluralForm(word: string): string {
         original: word,
         replacement: toPluralLower(singular),
     });
+}
+
+/**
+ * Splits a phrase before its last word. A phrase that is itself a lookalike
+ * of a compound, such as `still life`, is read whole.
+ */
+function splitPhrase(word: string): { head: string; last: string } | undefined {
+    const match = /(?<=\s)\S+$/u.exec(word);
+    const lower = word.toLowerCase();
+    const isLookalike =
+        compoundLookalikeSet.has(lower) ||
+        compoundLookalikeSet.has(lower.replace(/s$/u, ""));
+    if (match === null || isLookalike) return undefined;
+
+    return { head: word.slice(0, match.index), last: match[0] };
 }
 
 /**

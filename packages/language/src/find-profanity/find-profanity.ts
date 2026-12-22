@@ -10,6 +10,20 @@ import type {
 /** The listed words, by the word with each run of a letter cut to one. */
 type WordIndexType = Map<string, string[]>;
 
+/** What one call looks for. */
+type SearchType = {
+    /** The caller's words, then the built-in list. */
+    indexes: readonly WordIndexType[];
+    /** The words to let through. */
+    allowed: ReadonlySet<string>;
+    /** The caller's words. */
+    extra: ReadonlySet<string>;
+    /** The length of the longest of the caller's words. */
+    longestExtra: number;
+    /** Splits text written without spaces. */
+    segmenter: Intl.Segmenter;
+};
+
 /** The characters read in place of a letter. */
 const disguises: Readonly<Record<string, string>> = {
     "0": "o",
@@ -28,6 +42,10 @@ const disguises: Readonly<Record<string, string>> = {
 /** Characters that are punctuation at the edge of a word. */
 const edgeSymbols = "!*|+";
 
+/** Letters of the scripts that are written without spaces between words. */
+const unspacedScripts =
+    /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
+
 /** A longer run of characters is not compared with wildcards. */
 const maximumWildcardLength = 30;
 
@@ -41,16 +59,19 @@ let englishIndex: WordIndexType | undefined;
  * are ignored. Simple disguises are read: digits and symbols for letters
  * (`sh1t`, `a$$`), `*` inside a word (`f*ck`) and a letter repeated three
  * times or more (`fuuuck`). Letters spaced apart (`f u c k`) and words
- * joined together (`MyAssHat`) are not found. A number with no letter is
- * never a match. Each find is listed in the order of the text.
+ * joined together (`MyAssHat`) are not found. Text written without spaces,
+ * such as Japanese, Chinese or Thai, is split into words with
+ * `Intl.Segmenter`. A number, also with a plural `s` as in `717s`, is never
+ * a match. Each find is listed in the order of the text.
  *
  * The built-in list holds about 140 English words that are offensive in
  * nearly every use, swear words and slurs among them. It is chosen from the
  * word list of `cuss` (MIT license, Titus Wormer). It leaves out mild words
  * such as `damn`, `hell` and `crap`, and words with a common innocent
- * meaning such as `cock`, `dick` and `prick`; add those with `extraWords`.
+ * meaning such as `cock`, `dick` and `tits`; add those with `extraWords`.
  * No list catches everything, and a listed word can be innocent in context,
- * such as `ass` for a donkey. Text with no find returns `[]`. Nothing
+ * such as `ass` for a donkey or `Kike` as a person's name; let those through
+ * with `allowedWords`. Text with no find returns `[]`. Nothing
  * throws and no input is mutated.
  *
  * @example
@@ -69,18 +90,26 @@ export function findProfanity(
         extraWords = [],
         allowedWords = [],
     } = readTextArguments<FindProfanityArgumentsType>(input);
-    const indexes = [buildIndex(extraWords.map(toPlainForm))];
-    const language = (readLocale(locale)?.[0] ?? "en").split("-")[0];
+    const extra = extraWords.map(toPlainForm);
+    const indexes = [buildIndex(extra)];
+    const tags = readLocale(locale);
+    const language = (tags?.[0] ?? "en").split("-")[0];
     if (language === "en") indexes.push(readEnglishIndex());
     const allowed = new Set(allowedWords.map(toPlainForm));
+    const search: SearchType = {
+        indexes,
+        allowed,
+        extra: new Set(extra),
+        longestExtra: extra.reduce(
+            (longest, word) => Math.max(longest, word.length),
+            0,
+        ),
+        segmenter: new Intl.Segmenter(tags ?? "en", { granularity: "word" }),
+    };
 
     const matches: ProfanityMatchType[] = [];
     for (const token of text.matchAll(/[\p{L}\p{M}\p{N}@$*!|+]+/gu)) {
-        for (const { word, start, end } of matchParts(
-            token[0],
-            indexes,
-            allowed,
-        )) {
+        for (const { word, start, end } of matchParts(token[0], search)) {
             matches.push({
                 word,
                 start: token.index + start,
@@ -122,24 +151,77 @@ function readEnglishIndex(): WordIndexType {
  * The finds of a token: the whole token, or else its parts between `!`, `|`
  * and `+`, so that `shit!now` is found.
  */
-function matchParts(
-    token: string,
-    indexes: readonly WordIndexType[],
-    allowed: ReadonlySet<string>,
-): ProfanityMatchType[] {
-    const whole = matchToken(token, indexes, allowed);
+function matchParts(token: string, search: SearchType): ProfanityMatchType[] {
+    const whole = matchToken(token, search);
     if (whole !== undefined) return [whole];
-    if (allowed.has(toPlainForm(token))) return [];
+    if (search.allowed.has(toPlainForm(token))) return [];
 
     const found: ProfanityMatchType[] = [];
     for (const part of token.matchAll(/[^!|+]+/gu)) {
-        const match = matchToken(part[0], indexes, allowed);
+        const match = matchToken(part[0], search);
+        const matches =
+            match === undefined ? matchSegments(part[0], search) : [match];
+        for (const { word, start, end } of matches) {
+            found.push({
+                word,
+                start: part.index + start,
+                end: part.index + end,
+            });
+        }
+    }
+
+    return found;
+}
+
+/**
+ * The finds in the words of a part written without spaces. A caller's word
+ * that the segmenter cuts in two or more is found across those words.
+ */
+function matchSegments(part: string, search: SearchType): ProfanityMatchType[] {
+    if (!unspacedScripts.test(part)) return [];
+
+    const segments = Array.from(search.segmenter.segment(part));
+    const found: ProfanityMatchType[] = [];
+    let next = 0;
+    for (const [position, { segment, index }] of segments.entries()) {
+        if (index < next) continue;
+        const end = findExtraEnd(part, segments, position, search);
+        if (end !== undefined) {
+            const word = toPlainForm(part.slice(index, end));
+            if (!search.allowed.has(word)) {
+                found.push({ word, start: index, end });
+            }
+            next = end;
+            continue;
+        }
+        const match = matchToken(segment, search);
         if (match === undefined) continue;
         found.push({
             word: match.word,
-            start: part.index + match.start,
-            end: part.index + match.end,
+            start: index + match.start,
+            end: index + match.end,
         });
+    }
+
+    return found;
+}
+
+/**
+ * The index past the longest of the caller's words that starts at the segment
+ * at `position` and ends with a segment.
+ */
+function findExtraEnd(
+    part: string,
+    segments: readonly Intl.SegmentData[],
+    position: number,
+    { extra, longestExtra }: SearchType,
+): number | undefined {
+    const start = segments[position]!.index;
+    let found: number | undefined;
+    for (let last = position; last < segments.length; last += 1) {
+        const end = segments[last]!.index + segments[last]!.segment.length;
+        if (end - start > longestExtra) break;
+        if (extra.has(toPlainForm(part.slice(start, end)))) found = end;
     }
 
     return found;
@@ -152,8 +234,7 @@ function matchParts(
  */
 function matchToken(
     token: string,
-    indexes: readonly WordIndexType[],
-    allowed: ReadonlySet<string>,
+    { indexes, allowed }: SearchType,
 ): ProfanityMatchType | undefined {
     const spans = [
         trimSpan(token, (character) => edgeSymbols.includes(character)),
@@ -161,8 +242,8 @@ function matchToken(
     ];
     for (const [start, end] of spans) {
         const part = token.slice(start, end);
-        // A number or a run of symbols is not a disguised word.
-        if (!/\p{L}/u.test(part)) continue;
+        // A number, such as `717s`, or a run of symbols is not a disguise.
+        if (!/\p{L}/u.test(part.replace(/s$/iu, ""))) continue;
         const plain = toPlainForm(part);
         if (allowed.has(plain)) return undefined;
         const word = findWord(plain, indexes);

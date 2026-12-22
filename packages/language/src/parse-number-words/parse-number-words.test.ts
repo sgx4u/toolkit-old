@@ -38,6 +38,12 @@ describe("parseNumberWords", () => {
         ["negative 2 hundred", -200],
         ["five hundred.", 500],
         ["one point two five", 1.25],
+        ["-2 million", -2_000_000],
+        ["-2.5 lakh", -250_000],
+        ["- 5 thousand", -5000],
+        ["-five", -5],
+        ["1,200,000 thousand", 1_200_000_000],
+        ["12,34,567 crore", 12_345_670_000_000],
     ])("reads %j", (text, expected) => {
         expect(parseNumberWords(text)).toBe(expected);
     });
@@ -74,6 +80,13 @@ describe("parseNumberWords", () => {
         "dozen dozen",
         ".",
         "one decillion",
+        "--five",
+        "-minus five",
+        "2,50 million",
+        "1,23 million",
+        "12,345,67 lakh",
+        "first dozen",
+        "twenty-first dozen",
     ])("gives undefined for %j", (text) => {
         expect(parseNumberWords(text)).toBeUndefined();
     });

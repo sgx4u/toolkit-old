@@ -28,13 +28,13 @@
 - Find offensive words in a username or a comment
 - Guess the language of a text
 
+It does not translate or judge the meaning of a text, so it cannot tell whether a listed word is meant as an insult.
+
 The [Functions section of the package README](../../../packages/language/README.md#functions) lists every function.
 
 <br />
 
 <h2 id="where-it-stands">📍 Where it stands</h2>
-
-It does not translate or judge the meaning of a text, so it cannot tell whether a listed word is meant as an insult.
 
 The package is version 1.0.0 and is not on npm.
 

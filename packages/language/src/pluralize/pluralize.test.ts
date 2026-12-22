@@ -157,4 +157,20 @@ describe("pluralize", () => {
         expect(pluralize(text)).toBe(`${text}s`);
         expect(Date.now() - started).toBeLessThan(3000);
     });
+
+    it.each([
+        ["REST API", "REST APIs"],
+        ["PDF URL", "PDF URLs"],
+        ["air traffic", "air traffic"],
+        ["customer feedback", "customer feedback"],
+        ["innocent passer-by", "innocent passers-by"],
+        ["passerby", "passersby"],
+        ["Passerby", "Passersby"],
+        ["city bus", "city buses"],
+        ["still life", "still lifes"],
+    ])("reads the last word of %j", (text, plural) => {
+        expect(pluralize(text)).toBe(plural);
+        expect(pluralize(plural)).toBe(plural);
+        expect(pluralize({ text: plural, count: 1 })).toBe(text);
+    });
 });

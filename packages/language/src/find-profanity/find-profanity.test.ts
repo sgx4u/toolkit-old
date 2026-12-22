@@ -21,13 +21,56 @@ describe("findProfanity", () => {
         "A class in Scunthorpe",
         "The assassin passed the assessment in Essex and Sussex",
         "Shitake mushrooms, cocktails and Dick Van Dyke",
-        "as an ass_ignment",
         "Order 455 costs $100, not 5! Call 1-800",
         "a*s and 2*3 and **bold** and as*",
         "aaas is a society",
         "",
     ])("finds nothing in %j", (text) => {
-        expect(findProfanity(text).filter((m) => m.word !== "ass")).toEqual([]);
+        expect(findProfanity(text)).toEqual([]);
+    });
+
+    it("reads an underscore as a space between words", () => {
+        expect(listWords("as an ass_ignment")).toEqual(["ass"]);
+    });
+
+    it.each([
+        "blue tits",
+        "a flame retard that retards fire",
+        "a fagot of sticks",
+        "Boeing 717s and 455s",
+    ])("finds no ordinary word or number in %j", (text) => {
+        expect(findProfanity(text)).toEqual([]);
+    });
+
+    it("lets an allowed name through", () => {
+        expect(
+            findProfanity({ text: "Kike is here", allowedWords: ["kike"] }),
+        ).toEqual([]);
+    });
+
+    it.each([
+        ["ja", "これはバカです", "バカ", 3],
+        ["zh", "他真是傻逼啊", "傻逼", 3],
+        ["th", "มึงมันเหี้ยจริง", "เหี้ย", 6],
+    ])(
+        "finds a word in %s text without spaces",
+        (locale, text, word, start) => {
+            expect(findProfanity({ text, locale, extraWords: [word] })).toEqual(
+                [{ word, start, end: start + word.length }],
+            );
+            expect(
+                findProfanity({
+                    text,
+                    locale,
+                    extraWords: [word],
+                    allowedWords: [word],
+                }),
+            ).toEqual([]);
+        },
+    );
+
+    it("finds a listed word inside text without spaces", () => {
+        expect(listWords("これはshitです")).toEqual(["shit"]);
     });
 
     it.each([
@@ -99,6 +142,10 @@ describe("findProfanity", () => {
         findProfanity("a*".repeat(50_000));
         findProfanity("ab*c ".repeat(20_000));
         findProfanity(`${"!".repeat(100_000)}a`);
+        findProfanity({
+            text: "これはバカです".repeat(15_000),
+            extraWords: ["バカ"],
+        });
         expect(performance.now() - started).toBeLessThan(3000);
     });
 });

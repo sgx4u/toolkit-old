@@ -13,8 +13,10 @@ export type FindProfanityArgumentsType = {
      */
     locale?: LocaleType;
     /**
-     * More words to find. Each entry is one word: an entry with a space, a
-     * hyphen or an apostrophe is never found. Case and Latin accents are
+     * More words to find. Each entry is one word of letters and digits. An
+     * entry with a space or punctuation, such as a hyphen, an apostrophe or
+     * the full stop of `f.u`, or with `!`, `*`, `|` or `+` at its edge, as
+     * in `C++` or `yahoo!`, is never found. Case and Latin accents are
      * ignored.
      *
      * @defaultValue `[]`

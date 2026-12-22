@@ -24,6 +24,14 @@ describe("extractKeyPhrases", () => {
         ).toEqual([{ phrase: "red apples", score: 8 }]);
     });
 
+    it("keeps the order of first appearance for equal scores", () => {
+        expect(listPhrases("cat fox. red red. red cat cat")).toEqual([
+            "red cat cat",
+            "cat fox",
+            "red red",
+        ]);
+    });
+
     it("splits on punctuation and line breaks", () => {
         expect(
             listPhrases("battery life, screen quality\ncustomer support"),
@@ -51,6 +59,12 @@ describe("extractKeyPhrases", () => {
             "big cats",
             "the end",
         ]);
+    });
+
+    it("drops an elided article before a hyphenated word", () => {
+        expect(
+            listPhrases("J'aime l'après-midi. Après-midi libre.", "fr"),
+        ).toEqual(["Après-midi libre", "après-midi", "aime"]);
     });
 
     it("gives [] when there is no phrase or the limit is 0", () => {

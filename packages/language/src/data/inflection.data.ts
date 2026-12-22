@@ -6,6 +6,7 @@
  */
 export const irregularPlurals: Readonly<Record<string, string>> = {
     person: "people",
+    passerby: "passersby",
     child: "children",
     mouse: "mice",
     goose: "geese",
@@ -223,7 +224,7 @@ export const uncountableWords: readonly string[] = [
  * Acronyms with a vowel that take a small `s`, such as `APIs`. One without a
  * vowel is found by its letters.
  */
-export const vowelAcronyms: readonly string[] = (
+export const vowelAcronyms: readonly string[] = /* @__PURE__ */ (
     "AI ACL AMI APK API ATM CEO CFO COO CPU CTA CTE DAO EMI ENV ETA EU FAQ " +
     "GIF GPU GUI GUID ID IDE IOU IP ISO KPI LED MOU NGO OKR ORM OTP PIN POC " +
     "SIM SKU UFO UI UID URI URL URN USB UUID UX VIP"
@@ -233,10 +234,10 @@ export const vowelAcronyms: readonly string[] = (
  * Acronyms in capitals that are said as words, so their article follows the
  * word: `a NASA`, not `an NASA`.
  */
-export const spokenAcronyms: readonly string[] = (
+export const spokenAcronyms: readonly string[] = /* @__PURE__ */ (
     "FEMA FIFA FOMO LAN LASER LIDAR MIDI MIME MOSFET NAFTA NAN NASA NASDAQ " +
     "NAT NATO NAS NIC NIST NOAA RADAR RAID RAM REPL REST RISC ROM SAML SCADA " +
-    "SCSI SCUBA SIM SOAP SONAR SPA"
+    "SCSI SCUBA SIM SOAP SONAR SPA HEPA HIPAA SARS SPAM SWAT"
 ).split(" ");
 
 /**

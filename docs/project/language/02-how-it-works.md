@@ -83,7 +83,7 @@ parseNumberWords("minus one point five");
 
 `extractKeyPhrases` treats each run of words between stop words, punctuation and line breaks as one phrase. Long and repeated phrases score highest.
 
-`findProfanity` finds whole words only, so `class` passes. It reads simple disguises such as `sh1t` and `f*ck`, but not letters spaced apart or words joined together. Its list is English, with about 140 swear words and slurs chosen from [`cuss`](https://github.com/words/cuss) (MIT license). It leaves out mild words and words with a common innocent meaning, so add your own with `extraWords` and let one through with `allowedWords`.
+`findProfanity` finds whole words only, so `class` passes. It reads simple disguises such as `sh1t` and `f*ck`, but not letters spaced apart or words joined together. Text written without spaces, such as Japanese or Thai, is split into words first. Its list is English, with about 140 swear words and slurs chosen from [`cuss`](https://github.com/words/cuss) (MIT license). It leaves out mild words and words with a common innocent meaning, so add your own with `extraWords` and let one through with `allowedWords`.
 
 ```ts
 import { extractKeyPhrases, findProfanity } from "@sgx4u/language-toolkit";

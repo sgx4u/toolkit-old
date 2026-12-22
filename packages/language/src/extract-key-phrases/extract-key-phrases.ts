@@ -75,8 +75,18 @@ export function extractKeyPhrases(
         phrase,
         score: score * count,
     }))
-        .sort((left, right) => right.score - left.score)
+        .sort(compareScores)
         .slice(0, limit === undefined ? undefined : toCount(limit));
+}
+
+/**
+ * Orders a larger score first. Sums of fractions that are equal can differ in
+ * their last digit, so scores that close are a tie.
+ */
+function compareScores(left: KeyPhraseType, right: KeyPhraseType): number {
+    const difference = right.score - left.score;
+
+    return Math.abs(difference) < 1e-9 ? 0 : difference;
 }
 
 /** Splits the text into phrases, in order. */
@@ -112,7 +122,8 @@ function listPhrases(
         }
 
         // A hyphen keeps even a stop word, as in `state-of-the-art`.
-        const word = value.includes("-") ? value : readContentWord(value);
+        const word =
+            readContentWord(value) ?? (value.includes("-") ? value : undefined);
         if (word !== value) endPhrase();
         if (word === undefined) continue;
         const lower = word.toLowerCase();
