@@ -27,7 +27,13 @@ const ordinaryArguments: Record<string, unknown> = {
     hashJson: { value: { a: "x" } },
     isJsonValue: { a: 1 },
     isValidJsonPatch: [{ op: "remove", path: "/a" }],
+    findJsonError: '{"a":1}',
     parseJson: '{"a":1}',
+    parseJsonArrayStream: { source: new ReadableStream() },
+    parseTypedJson: '{"typedJson":[1]}',
+    queryJson: { document: { a: ["x"] }, path: "$.a[*]" },
+    serializeTypedJson: { a: "x" },
+    toJsonValue: { value: { a: "x" }, maximumDepth: 2, maximumItems: 2 },
     parseJsonPointer: "/a/b",
     parseLlmJson: "{a: 1}",
     parseNdjsonStream: { source: new ReadableStream() },
@@ -39,10 +45,12 @@ const ordinaryArguments: Record<string, unknown> = {
 /** Exports whose one argument is text. */
 const bareStringFunctions = new Set([
     "extractJson",
+    "findJsonError",
     "parseJson",
     "parseJsonPointer",
     "parseLlmJson",
     "parsePartialJson",
+    "parseTypedJson",
     "repairJson",
 ]);
 

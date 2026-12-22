@@ -47,4 +47,29 @@ describe("repairJson", () => {
         expect(repairJson("[".repeat(500))).toBeDefined();
         expect(repairJson("[".repeat(20_000))).toBeUndefined();
     });
+
+    it.each([
+        ['{\\"a\\":1}', '{"a":1}'],
+        ['Here: [\\"x\\", \\"y\\"]', '["x","y"]'],
+        ['{"a": `b c`}', '{"a":"b c"}'],
+        ['{"a": "b" + "c"}', '{"a":"bc"}'],
+        ['{"a": "b" +\n "c" + \'d\', "e": 1}', '{"a":"bcd","e":1}'],
+        ['["press "+" to add"]', '["press \\"+\\" to add"]'],
+        ["[1, 2, ...]", "[1,2]"],
+        ["[1, …, 9]", "[1,9]"],
+        ['{"a": [1, ...], ...}', '{"a":[1]}'],
+    ])("repairs %j", (text, expected) => {
+        expect(repairJson(text)).toBe(expected);
+    });
+
+    it.each(["[...]", "{...}", '{"a": ...}', "[..., 1]", "[`a`]", "..."])(
+        "does not guess at %j",
+        (text) => {
+            expect(repairJson(text)).toBeUndefined();
+        },
+    );
+
+    it("still finds the value after brackets in prose", () => {
+        expect(repairJson('See [...] and [`x`](y): {"a": 1}')).toBe('{"a":1}');
+    });
 });

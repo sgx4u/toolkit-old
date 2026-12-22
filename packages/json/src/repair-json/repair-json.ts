@@ -6,15 +6,23 @@ import { readLlmValue } from "../utils/llm-value.util.js";
  * It takes the value out of prose or a code fence and repairs the ordinary
  * mistakes: single or smart quotes, quotes inside a text that are not escaped,
  * unquoted keys, missing and trailing commas, comments, `True`, `False`,
- * `None`, `NaN`, `Infinity`, `undefined` and missing closers.
+ * `None`, `NaN`, `Infinity`, `undefined` and missing closers. It also reads
+ * JSON whose quotes are all escaped, such as `{\"a\":1}`, a value of a key in
+ * backticks, texts joined with `+` between spaces, and a `...` or `…` that
+ * stands for more items after at least one. A `...` in the place of a value or
+ * of the first item is not repaired.
+ *
  * `__proto__` keys are dropped. Text that holds no readable value returns
- * `undefined`.
+ * `undefined`. An integer beyond `Number.MAX_SAFE_INTEGER`, such as a 64-bit
+ * id, is rounded without any sign.
  *
  * @example
  * repairJson("{name: 'Ada', tags: ['x',],}"); // '{"name":"Ada","tags":["x"]}'
  * repairJson("[True, None"); // "[true,null]"
+ * repairJson('{"tags": ["a", ...]}'); // '{"tags":["a"]}'
  * repairJson("hello world"); // undefined
  * @see {@link parseLlmJson}
+ * @see {@link findJsonError}
  */
 export function repairJson(text: string): string | undefined {
     const read = readLlmValue(text);

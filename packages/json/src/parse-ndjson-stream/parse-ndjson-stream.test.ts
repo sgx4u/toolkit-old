@@ -75,4 +75,13 @@ describe("parseNdjsonStream", () => {
             "lost",
         );
     });
+
+    it("keeps the first line of a stream with a byte order mark", async () => {
+        const source = chunks('\ufeff{"a":1}\n2');
+
+        expect(await collect(parseNdjsonStream({ source }))).toEqual([
+            { a: 1 },
+            2,
+        ]);
+    });
 });

@@ -11,6 +11,7 @@ import type { JsonValueType } from "../types/json-value.type.js";
  * @example
  * isJsonValue({ a: [1, null] }); // true
  * isJsonValue({ a: undefined }); // false
+ * @see {@link toJsonValue}
  */
 export function isJsonValue(value: unknown): value is JsonValueType {
     return isJsonNode(value, new Set(), new Set());

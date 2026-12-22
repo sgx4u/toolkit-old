@@ -23,6 +23,11 @@ const hostileTexts = [
     `[${"1".repeat(hostileLength)}x`,
     "{}".repeat(50_000),
     "/*".repeat(50_000),
+    `[?${"(".repeat(hostileLength)}`,
+    `${"..*".repeat(30_000)}`,
+    `[1,${"...,".repeat(25_000)}`,
+    `["a"${' + "a"'.repeat(16_000)}`,
+    `{\\"${"\\".repeat(hostileLength)}`,
 ];
 
 const functionNames = Object.entries(jsonPackage)
@@ -54,7 +59,12 @@ describe("hostile input", () => {
 function argumentFor(name: string, text: string): unknown {
     const value = { [text.slice(0, 50)]: text };
     if (name === "stringifyJson") return { value, sortKeys: true };
-    if (name === "hashJson") return { value };
+    if (name === "hashJson" || name === "toJsonValue") return { value };
+    if (name === "queryJson") return { document: value, path: `$${text}` };
+    if (name === "serializeTypedJson") return value;
+    if (name === "parseJsonArrayStream") {
+        return { source: new ReadableStream() };
+    }
     if (name === "isJsonValue" || name === "canonicalizeJson") return value;
     if (name === "isValidJsonPatch") return [{ op: "remove", path: text }];
     if (name === "formatJsonPointer") return [text];

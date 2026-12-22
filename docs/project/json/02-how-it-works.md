@@ -16,6 +16,7 @@
 - [Your input is never changed](#contract)
 - [Reading a model reply](#reading)
 - [Reading a stream](#streams)
+- [Querying, copying and storing](#querying)
 - [Patching and hashing](#patching)
 - [What you can import](#import)
 
@@ -23,11 +24,13 @@
 
 <h2 id="contract">🧊 Your input is never changed</h2>
 
-No function changes a value you pass in. Text that cannot be read and a patch that cannot apply give `undefined`, so there is nothing to catch. Only `parseNdjsonStream` can throw: when the source you gave it fails, you get the source's error.
+No function changes a value you pass in. Text that cannot be read and a patch that cannot apply give `undefined`, so there is nothing to catch. Only `parseNdjsonStream` and `parseJsonArrayStream` can throw: when the source you gave it fails, you get the source's error.
 
 <br />
 
 <h2 id="reading">📖 Reading a model reply</h2>
+
+A JSON number becomes a JavaScript number, so an integer beyond `Number.MAX_SAFE_INTEGER` is rounded. Ask for a 64-bit id as a string.
 
 `parseLlmJson` finds the first object or array, preferring one in a code fence, repairs the usual mistakes and parses it. A reply that was cut off succeeds with what arrived and `complete: false`.
 
@@ -52,6 +55,44 @@ import { parsePartialJson } from "@sgx4u/json-toolkit";
 
 parsePartialJson("[1, 2, 3");
 // { value: [1, 2], complete: false }
+```
+
+<br />
+
+`parseJsonArrayStream` hands you each item of a large array once it is complete, and holds only that item. Pass `onInvalidJson` to learn that the text was cut off or wrong; `findJsonError` gives the same message, line and column for a whole text.
+
+```ts
+import { findJsonError } from "@sgx4u/json-toolkit";
+
+findJsonError("[1,\n 2 3]");
+// { message: "Expected ',' or ']'", offset: 7, line: 2, column: 4 }
+```
+
+<br />
+
+<h2 id="querying">🔎 Querying, copying and storing</h2>
+
+`queryJson` reads JSONPath as RFC 9535 defines it, without `match` and `search`. It runs nothing from the path, and it gives `undefined` rather than look at more than 5,000,000 values. `toJsonValue` makes any value safe to log. `serializeTypedJson` keeps types and shared references, and only `parseTypedJson` reads its text.
+
+```ts
+import {
+    parseTypedJson,
+    queryJson,
+    serializeTypedJson,
+    toJsonValue,
+} from "@sgx4u/json-toolkit";
+
+queryJson({
+    document: { items: [{ n: 1 }, { n: 5 }] },
+    path: "$.items[?@.n > 2]",
+});
+// [{ value: { n: 5 }, pointer: "/items/1" }]
+
+toJsonValue({ value: { id: 10n, tags: new Set(["a"]) } });
+// { id: "10", tags: ["a"] }
+
+parseTypedJson(serializeTypedJson(new Map([["a", 1n]]))!);
+// Map { "a" => 1n }
 ```
 
 <br />

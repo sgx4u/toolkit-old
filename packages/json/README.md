@@ -1,7 +1,7 @@
 <div align="center">
 <h1 align="center">⚙️ @sgx4u/json-toolkit ⚙️</h1>
 
-<h3 align="center">Repairs and parses JSON from language models and streams, and patches, points into, canonicalizes and hashes JSON.</h3>
+<h3 align="center">Repairs and parses JSON from language models and streams, keeps types through it, and queries, patches and hashes it.</h3>
 
 <p align="center">
     <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/json-toolkit` is 19 functions for JSON: take it out of a model reply and repair it, read it while it streams, parse and write it without a throw, point into it, patch it, and give it one canonical form and hash. Every function is a named export of one entry point, so a bundler keeps only the ones you import. It has no runtime dependencies.
+`@sgx4u/json-toolkit` is 25 functions for JSON: take it out of a model reply and repair it, read it while it streams, parse and write it without a throw, keep types through it, point into it, query it, patch it, and give it one canonical form and hash. Every function is a named export of one entry point, so a bundler keeps only the ones you import. It has no runtime dependencies.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -69,18 +69,21 @@ applyJsonPatch({
 
 <h2 id="conventions">📏 Conventions</h2>
 
-- **Nothing is mutated, and nothing throws.** Text that cannot be read and a patch that cannot apply give `undefined`, and `parseLlmJson` resolves with a reason. The one exception is `parseNdjsonStream`, which passes on the error of a source that fails.
+- **Nothing is mutated, and nothing throws.** Text that cannot be read and a patch that cannot apply give `undefined`, and `parseLlmJson` resolves with a reason. The exceptions are `parseNdjsonStream` and `parseJsonArrayStream`, which pass on the error of a source that fails.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time. Use `isValidJsonPatch` for a patch from a model.
 - **`__proto__` is dropped.** A `__proto__` key in text, a patch or a path never changes a prototype.
-- **Depth.** The tolerant parser, the comparisons and `isJsonValue` stop at 500 levels.
-- **Ordinary mistakes only.** The repair covers single and smart quotes, unescaped quotes inside a text, unquoted keys, missing and trailing commas, comments, Python literals and missing closers. It does not guess a missing colon.
+- **Depth.** The tolerant parser, the comparisons, `isJsonValue` and `toJsonValue` stop at 500 levels.
+- **Ordinary mistakes only.** The repair covers single and smart quotes, unescaped quotes inside a text, unquoted keys, missing and trailing commas, comments, Python literals, missing closers, escaped quotes, backtick values, texts joined with `+` and a `...` after the last item. It does not guess a missing colon.
+- **Large integers.** JSON numbers are JavaScript numbers, so an integer beyond `Number.MAX_SAFE_INTEGER` is rounded. Send a 64-bit id as a string.
+- **Byte order mark.** One at the start of a text or a stream is skipped.
+- **JSONPath.** `queryJson` reads RFC 9535 without the functions `match` and `search`.
 - **Argument shape.** A function with one value takes it bare. `stringifyJson`, `hashJson` and every function with two values take one flat object.
 
 <br />
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/FUNCTIONS.md) lists all 19 in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/FUNCTIONS.md) lists all 25 in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="models-and-streams">Models and streams</h3>
 
@@ -92,24 +95,30 @@ Read the JSON a language model or a stream sends.
 - [`parsePartialJson`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/parse-partial-json/parse-partial-json.ts) — Parses JSON that may be cut off at any point.
 - [`createJsonStream`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/create-json-stream/create-json-stream.ts) — Returns a reader for a JSON object or array that a model streams.
 - [`parseNdjsonStream`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/parse-ndjson-stream/parse-ndjson-stream.ts) — Yields the value of each line of a stream of JSON Lines.
+- [`parseJsonArrayStream`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/parse-json-array-stream/parse-json-array-stream.ts) — Yields each item of a JSON array as soon as it has arrived in a stream.
 
 <h3 id="read-and-write">Read, write and hash</h3>
 
-Parse, write, check and hash JSON.
+Parse, write, check, copy and hash JSON.
 
 - [`parseJson`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/parse-json/parse-json.ts) — Parses JSON text, and returns `undefined` instead of throwing.
+- [`findJsonError`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/find-json-error/find-json-error.ts) — Finds the first place where text is not JSON, with its line and column.
 - [`stringifyJson`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/stringify-json/stringify-json.ts) — Writes a value as JSON text, and returns `undefined` instead of throwing.
+- [`toJsonValue`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/to-json-value/to-json-value.ts) — Copies any value into plain JSON data, for a log, a crash report or a tool result.
+- [`serializeTypedJson`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/serialize-typed-json/serialize-typed-json.ts) — Writes a value as JSON text that keeps its types, for {@link parseTypedJson} to read back.
+- [`parseTypedJson`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/parse-typed-json/parse-typed-json.ts) — Reads back the text that {@link serializeTypedJson} wrote.
 - [`isJsonValue`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/is-json-value/is-json-value.ts) — Reports whether a value is JSON data, so writing and parsing it keeps it.
 - [`canonicalizeJson`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/canonicalize-json/canonicalize-json.ts) — Writes a value as canonical JSON (RFC 8785): sorted keys and no white space.
 - [`hashJson`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/hash-json/hash-json.ts) — Hashes the canonical JSON of a value, for a cache key or a change check.
 
-<h3 id="pointers-and-patches">Pointers and patches</h3>
+<h3 id="pointers-and-patches">Pointers, queries and patches</h3>
 
-Point into JSON, and describe and apply changes to it.
+Point into and query JSON, and describe and apply changes to it.
 
 - [`parseJsonPointer`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/parse-json-pointer/parse-json-pointer.ts) — Splits an RFC 6901 JSON Pointer into its keys and indexes, as strings.
 - [`formatJsonPointer`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/format-json-pointer/format-json-pointer.ts) — Joins keys and indexes into an RFC 6901 JSON Pointer.
 - [`getJsonPointerValue`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/get-json-pointer-value/get-json-pointer-value.ts) — Returns the value a JSON Pointer names in a document.
+- [`queryJson`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/query-json/query-json.ts) — Returns every value a JSONPath query selects in a document, with its pointer.
 - [`applyJsonPatch`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/apply-json-patch/apply-json-patch.ts) — Applies an RFC 6902 JSON Patch and returns the edited document.
 - [`createJsonPatch`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/create-json-patch/create-json-patch.ts) — Returns an RFC 6902 JSON Patch that turns `before` into `after`.
 - [`isValidJsonPatch`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/is-valid-json-patch/is-valid-json-patch.ts) — Reports whether a value is a well-formed RFC 6902 JSON Patch, such as one a model wrote.

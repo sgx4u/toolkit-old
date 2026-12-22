@@ -21,6 +21,7 @@ import type { JsonStreamType } from "./create-json-stream.type.js";
  * stream.push('a", "age": 36}');
  * stream.read(); // { value: { name: "Ada", age: 36 }, complete: true }
  * @see {@link parsePartialJson}
+ * @see {@link parseJsonArrayStream}
  */
 export function createJsonStream(): JsonStreamType {
     let reader = createReader();
