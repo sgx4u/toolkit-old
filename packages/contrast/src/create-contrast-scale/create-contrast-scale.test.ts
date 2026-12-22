@@ -285,6 +285,20 @@ describe("createContrastScale", () => {
         ).toEqual(["#ffffff"]);
     });
 
+    it("keeps a shade past a dip in contrast along a saturated color", () => {
+        const [shade] = createContrastScale({
+            color: "#0000ff",
+            background: "#808080",
+            ratios: [4.5],
+        })!;
+        const contrast = getContrastRatio({
+            foreground: shade!,
+            background: "#808080",
+        })!;
+        expect(contrast).toBeGreaterThanOrEqual(4.5);
+        expect(contrast).toBeLessThan(4.51);
+    });
+
     it("does not change its argument", () => {
         const input: CreateContrastScaleArgumentsType = Object.freeze({
             color: Object.freeze({ red: 51, green: 102, blue: 153 }),

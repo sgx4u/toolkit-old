@@ -7,7 +7,6 @@ import { relativeLuminance } from "../utils/luminance.util.js";
 import {
     formatHex,
     readOklch,
-    searchLightness,
     toDisplayColor,
     type OklchType,
 } from "../utils/oklch-search.util.js";
@@ -19,18 +18,25 @@ const white: RgbColorType = { red: 255, green: 255, blue: 255 };
 /** Bisections that settle the lightness whose shade is nearest the background. */
 const lightnessStepCount = 24;
 
+/** Lightness steps along the path; about sixteen per 8-bit step. */
+const pathStepCount = 4096;
+
 /**
  * Returns shades of a color that reach given WCAG 2.2 contrast ratios on a
  * background.
  *
  * Each result is a lowercase `#rrggbb`, in the order of `ratios`. The shade
  * keeps the hue of `color` and changes OKLCH lightness, lowering chroma only
- * to stay displayable in sRGB, the same way `getNearestPassingColor` searches.
+ * to stay displayable in sRGB, as in `getNearestPassingColor`.
  * A see-through `color` is first blended over the background. Every shade
  * moves away from the background in one direction: darker when black has at
  * least as much contrast on the background as white does, otherwise lighter.
- * The shade is the one whose contrast is at least the ratio and as close to
- * it as 8-bit channels allow, and that returned color itself meets the ratio.
+ * The path is read at 4,096 even steps of lightness, about sixteen for each
+ * 8-bit step, and every shade is kept, because contrast can dip along a
+ * saturated color where it meets the edge of sRGB. The result is the shade
+ * of that walk whose contrast is at least the ratio and closest to it, the
+ * nearest to the background on a tie, so the returned color itself meets the
+ * ratio.
  * A ratio below 1 or above 21, or a ratio that direction cannot reach, gives
  * `undefined` at that place. An unusable color or background, or a background
  * that is not fully opaque, gives `undefined` for the whole call. An empty
@@ -68,27 +74,64 @@ export function createContrastScale({
         ...hue,
         lightness: lightnessNearestBackground(hue, pair.background),
     };
-    const endLightness = darker ? 0 : 1;
-    const originShade = toDisplayColor(origin);
+    const shades = listShades(origin, darker ? 0 : 1, pair.background);
 
     return ratios.map((ratio) => {
         if (ratio < 1 || ratio > 21) return undefined;
-        // The shade nearest the background is the closest when it already
-        // passes, as it does for a ratio of 1; the search never tests it.
-        if (contrastRatio(originShade, pair.background) >= ratio) {
-            return formatHex(originShade);
+
+        let chosen: ShadeType | undefined;
+        for (const shade of shades) {
+            if (
+                shade.contrast >= ratio &&
+                (chosen === undefined || shade.contrast < chosen.contrast)
+            ) {
+                chosen = shade;
+            }
         }
 
-        const shade = searchLightness(
-            origin,
-            endLightness,
-            (candidate) => contrastRatio(candidate, pair.background) >= ratio,
-        )?.color;
-        if (!shade) return undefined;
-        if (contrastRatio(shade, pair.background) < ratio) return undefined;
-
-        return formatHex(shade);
+        return formatHex(chosen?.color);
     });
+}
+
+/** An 8-bit shade on the lightness path, with its contrast on the background. */
+type ShadeType = {
+    color: RgbColorType;
+    contrast: number;
+};
+
+/**
+ * Lists the 8-bit shades from `origin` to a lightness end, nearest the origin
+ * first. Contrast does not always rise along the path, because gamut mapping
+ * and rounding can make it dip, so every shade is kept rather than bisected.
+ */
+function listShades(
+    origin: OklchType,
+    endLightness: number,
+    background: RgbColorType,
+): ShadeType[] {
+    const shades: ShadeType[] = [];
+    let previous: RgbColorType | undefined;
+    for (let step = 0; step <= pathStepCount; step += 1) {
+        const color = toDisplayColor({
+            ...origin,
+            lightness:
+                origin.lightness +
+                (step / pathStepCount) * (endLightness - origin.lightness),
+        });
+        if (
+            previous !== undefined &&
+            previous.red === color.red &&
+            previous.green === color.green &&
+            previous.blue === color.blue
+        ) {
+            continue;
+        }
+
+        previous = color;
+        shades.push({ color, contrast: contrastRatio(color, background) });
+    }
+
+    return shades;
 }
 
 /**

@@ -408,9 +408,9 @@ The last pair has no answer because neither black nor white reaches 7 on a mid g
 
 <h2 id="scale">📶 A contrast scale</h2>
 
-`createContrastScale` builds shades of a color for a list of WCAG 2.2 contrast ratios, such as 1.5, 3, 4.5 and 7 against a page color. Each shade is a lowercase `#rrggbb`. The hue of the color is kept. OKLCH lightness changes, and chroma is lowered only as far as needed to stay inside sRGB, the same search `getNearestPassingColor` uses.
+`createContrastScale` builds shades of a color for a list of WCAG 2.2 contrast ratios, such as 1.5, 3, 4.5 and 7 against a page color. Each shade is a lowercase `#rrggbb`. The hue of the color is kept. OKLCH lightness changes, and chroma is lowered only as far as needed to stay inside sRGB, as in `getNearestPassingColor`.
 
-Every shade moves away from the background in one direction: darker when black has at least as much contrast on the background as white does, otherwise lighter. The shade is the one whose contrast is at least the ratio and as close to it as 8-bit channels allow. A ratio below 1 or above 21, or a ratio that direction cannot reach, gives `undefined` at that place. An unusable color or background, or a background that is not fully opaque, gives `undefined` for the whole call.
+Every shade moves away from the background in one direction: darker when black has at least as much contrast on the background as white does, otherwise lighter. The path is read at 4,096 even steps of lightness and every shade is kept, because contrast can dip where a saturated color meets the edge of sRGB. The shade is the one of that walk whose contrast is at least the ratio and closest to it. A ratio below 1 or above 21, or a ratio that direction cannot reach, gives `undefined` at that place. An unusable color or background, or a background that is not fully opaque, gives `undefined` for the whole call.
 
 ```ts
 import { createContrastScale } from "@sgx4u/contrast-toolkit";
