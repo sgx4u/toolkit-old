@@ -16,6 +16,7 @@ import { resolveIteratee } from "../utils/iteratee.util.js";
  * indexBy({ array: [{ id: "a" }, { id: "b" }], by: "id" }) // { a: { id: "a" }, b: { id: "b" } }
  * indexBy({ array: [{ id: "a", n: 1 }, { id: "a", n: 2 }], by: "id", onConflict: "first" }) // { a: { id: "a", n: 1 } }
  * @see {@link groupBy} Keeps every item of a key as a list.
+ * @see {@link orderByKeys} Returns one item per key, in the order of the keys.
  * @see {@link upsertByKey} Replaces or appends items of another array by key.
  */
 export function indexBy<Item>({

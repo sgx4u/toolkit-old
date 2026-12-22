@@ -24,6 +24,7 @@ import { assertResultCount } from "../utils/result-limit.util.js";
  * @see {@link sampleItems} Draws distinct items with equal chances.
  * @see {@link sampleItem} Draws one item with equal chances.
  * @see {@link distributeItems} Places items into groups by weight.
+ * @see {@link getWeightedMean} Averages values with a weight per item.
  */
 export function sampleWeighted<Item>({
     array,

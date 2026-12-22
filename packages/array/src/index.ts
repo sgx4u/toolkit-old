@@ -92,6 +92,13 @@ export type {
 } from "./get-cartesian-product/get-cartesian-product.type.js";
 export { getCombinations } from "./get-combinations/get-combinations.js";
 export type { GetCombinationsArgumentsType } from "./get-combinations/get-combinations.type.js";
+export { getConsecutiveRanges } from "./get-consecutive-ranges/get-consecutive-ranges.js";
+export type {
+    ConsecutiveRangeType,
+    GetConsecutiveRangesArgumentsType,
+} from "./get-consecutive-ranges/get-consecutive-ranges.type.js";
+export { getCorrelation } from "./get-correlation/get-correlation.js";
+export type { GetCorrelationArgumentsType } from "./get-correlation/get-correlation.type.js";
 export { getDifference } from "./get-difference/get-difference.js";
 export type { GetDifferenceArgumentsType } from "./get-difference/get-difference.type.js";
 export { getExtent } from "./get-extent/get-extent.js";
@@ -108,6 +115,11 @@ export { getIntersection } from "./get-intersection/get-intersection.js";
 export type { GetIntersectionArgumentsType } from "./get-intersection/get-intersection.type.js";
 export { getItemsAt } from "./get-items-at/get-items-at.js";
 export type { GetItemsAtArgumentsType } from "./get-items-at/get-items-at.type.js";
+export { getLinearRegression } from "./get-linear-regression/get-linear-regression.js";
+export type {
+    GetLinearRegressionArgumentsType,
+    LinearRegressionType,
+} from "./get-linear-regression/get-linear-regression.type.js";
 export { getLongestCommonPrefix } from "./get-longest-common-prefix/get-longest-common-prefix.js";
 export type { GetLongestCommonPrefixArgumentsType } from "./get-longest-common-prefix/get-longest-common-prefix.type.js";
 export { getLongestCommonSubsequence } from "./get-longest-common-subsequence/get-longest-common-subsequence.js";
@@ -128,6 +140,11 @@ export { getOrderKeyBetween } from "./get-order-key-between/get-order-key-betwee
 export type { GetOrderKeyBetweenArgumentsType } from "./get-order-key-between/get-order-key-between.type.js";
 export { getPageItems } from "./get-page-items/get-page-items.js";
 export type { GetPageItemsArgumentsType } from "./get-page-items/get-page-items.type.js";
+export { getPaginationRange } from "./get-pagination-range/get-pagination-range.js";
+export type {
+    GetPaginationRangeArgumentsType,
+    PaginationRangeEntryType,
+} from "./get-pagination-range/get-pagination-range.type.js";
 export { getPairs } from "./get-pairs/get-pairs.js";
 export { getPercentile } from "./get-percentile/get-percentile.js";
 export type {
@@ -171,6 +188,8 @@ export { getUniqueSorted } from "./get-unique-sorted/get-unique-sorted.js";
 export type { GetUniqueSortedArgumentsType } from "./get-unique-sorted/get-unique-sorted.type.js";
 export { getVariance } from "./get-variance/get-variance.js";
 export type { GetVarianceArgumentsType } from "./get-variance/get-variance.type.js";
+export { getWeightedMean } from "./get-weighted-mean/get-weighted-mean.js";
+export type { GetWeightedMeanArgumentsType } from "./get-weighted-mean/get-weighted-mean.type.js";
 export { getWindowAggregates } from "./get-window-aggregates/get-window-aggregates.js";
 export type {
     WindowAggregateNameType,
@@ -222,10 +241,14 @@ export { mapAsync } from "./map-async/map-async.js";
 export type { MapAsyncArgumentsType } from "./map-async/map-async.type.js";
 export { mapAsyncSettled } from "./map-async-settled/map-async-settled.js";
 export type { MapAsyncSettledArgumentsType } from "./map-async-settled/map-async-settled.type.js";
+export { mapTree } from "./map-tree/map-tree.js";
+export type { MapTreeArgumentsType } from "./map-tree/map-tree.type.js";
 export { mergeSorted } from "./merge-sorted/merge-sorted.js";
 export type { MergeSortedArgumentsType } from "./merge-sorted/merge-sorted.type.js";
 export { moveItem } from "./move-item/move-item.js";
 export type { MoveItemArgumentsType } from "./move-item/move-item.type.js";
+export { orderByKeys } from "./order-by-keys/order-by-keys.js";
+export type { OrderByKeysArgumentsType } from "./order-by-keys/order-by-keys.type.js";
 export { padArrayEnd } from "./pad-array-end/pad-array-end.js";
 export type { PadArrayEndArgumentsType } from "./pad-array-end/pad-array-end.type.js";
 export { padArrayStart } from "./pad-array-start/pad-array-start.js";

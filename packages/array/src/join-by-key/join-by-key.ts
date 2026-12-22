@@ -34,6 +34,7 @@ import {
  * @see {@link zip} Pairs items by index instead of by key.
  * @see {@link getCartesianProduct} Pairs every item of each array, with no key.
  * @see {@link diffArraysByKey} Reports added, removed and updated keys instead of pairs.
+ * @see {@link orderByKeys} Returns one item per key, in the order of the keys.
  */
 export function joinByKey<Left, Right, Kind extends JoinKindType = "inner">(
     joinByKeyArguments: JoinByKeyArgumentsType<Left, Right, Kind>,

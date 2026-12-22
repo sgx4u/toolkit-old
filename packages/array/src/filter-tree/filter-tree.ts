@@ -21,6 +21,7 @@ import type { FilterTreeArgumentsType } from "./filter-tree.type.js";
  * @see {@link flattenTree} Lists every node of a forest in depth-first pre-order.
  * @see {@link findTreePath} Returns the path to the first matching node.
  * @see {@link buildTree} Builds a forest from flat items with an id and a parent id.
+ * @see {@link mapTree} Maps every node and keeps the same shape.
  */
 export function filterTree<Item>({
     array,

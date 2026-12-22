@@ -15,6 +15,7 @@ import { readNumbers } from "../utils/numbers.util.js";
  * getMean([]) // undefined
  * @see {@link getMedian} Returns the middle number, not the average.
  * @see {@link getSum} Returns the total without dividing.
+ * @see {@link getWeightedMean} Averages with a weight per item.
  */
 export function getMean(array: readonly number[]): number | undefined;
 export function getMean<Item>(

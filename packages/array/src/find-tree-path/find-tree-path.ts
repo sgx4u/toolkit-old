@@ -21,6 +21,7 @@ import type { FindTreePathArgumentsType } from "./find-tree-path.type.js";
  * // [{ id: 1, children: [{ id: 2 }, { id: 3 }] }, { id: 3 }]
  * @see {@link flattenTree} Lists every node of a forest in depth-first pre-order.
  * @see {@link filterTree} Keeps matching nodes and their ancestors.
+ * @see {@link mapTree} Maps every node and keeps the same shape.
  * @see {@link findAsync} Returns the first matching item of a flat array.
  */
 export function findTreePath<Item>({

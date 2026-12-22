@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/array-toolkit` is 123 small functions for the array work that `Array` methods leave to you: grouping, chunking, sorting by several keys, set operations, diffs and patches, statistics, sampling and running async callbacks with a limit. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
+`@sgx4u/array-toolkit` is 130 small functions for the array work that `Array` methods leave to you: grouping, chunking, sorting by several keys, set operations, diffs and patches, statistics, sampling and running async callbacks with a limit. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -95,7 +95,7 @@ await mapAsync({
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/FUNCTIONS.md) lists all 123 in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/FUNCTIONS.md) lists all 130 in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="check-and-convert">Check and convert</h3>
 
@@ -121,6 +121,7 @@ Cut an array into the part you want.
 - [`getItemsAt`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-items-at/get-items-at.ts) — Returns the items at `indexes`, in the order of `indexes`.
 - [`getPageItems`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-page-items/get-page-items.ts) — Returns the items on one page and nothing else.
 - [`paginate`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/paginate/paginate.ts) — Returns one page of items plus the metadata for a pager.
+- [`getPaginationRange`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-pagination-range/get-pagination-range.ts) — Returns the page numbers and gaps a pager shows.
 
 <h3 id="chunk-group-and-partition">Chunk, group and partition</h3>
 
@@ -131,6 +132,7 @@ Break an array into groups or windows.
 - [`groupBy`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/group-by/group-by.ts) — Groups items by a key.
 - [`groupByKeys`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/group-by-keys/group-by-keys.ts) — Groups items once for each key, nesting one record per key.
 - [`indexBy`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/index-by/index-by.ts) — Keeps one item for each key.
+- [`orderByKeys`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/order-by-keys/order-by-keys.ts) — Returns one item per key, in the order of `keys`.
 - [`countBy`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/count-by/count-by.ts) — Counts items by a key.
 - [`partition`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/partition/partition.ts) — Splits an array into the items that satisfy `predicate` and the items that do not.
 - [`partitionBy`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/partition-by/partition-by.ts) — Places each item in the array of the first predicate that accepts it.
@@ -214,6 +216,7 @@ Combine arrays, or reshape rows and trees.
 - [`flattenTree`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/flatten-tree/flatten-tree.ts) — Lists every node of a forest in depth-first pre-order.
 - [`buildTree`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/build-tree/build-tree.ts) — Builds a forest from flat items that each name an id and a parent id.
 - [`filterTree`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/filter-tree/filter-tree.ts) — Filters a forest, keeping the ancestors of every match.
+- [`mapTree`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/map-tree/map-tree.ts) — Maps every node of a forest and keeps the same shape.
 - [`findTreePath`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/find-tree-path/find-tree-path.ts) — Returns the nodes from the root to the first match in depth-first pre-order.
 - [`joinByKey`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/join-by-key/join-by-key.ts) — Joins two arrays on a key, as a SQL join does.
 
@@ -224,16 +227,20 @@ Aggregate numbers, bin them and build ranges.
 - [`getSum`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-sum/get-sum.ts) — Adds up the numbers in an array.
 - [`getProduct`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-product/get-product.ts) — Multiplies the numbers in an array.
 - [`getMean`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-mean/get-mean.ts) — Returns the arithmetic mean of the numbers in an array.
+- [`getWeightedMean`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-weighted-mean/get-weighted-mean.ts) — Returns the weighted mean of the values in an array.
 - [`getMedian`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-median/get-median.ts) — Returns the median of the numbers in an array.
 - [`getPercentile`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-percentile/get-percentile.ts) — Returns a percentile of the numbers in an array.
 - [`getVariance`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-variance/get-variance.ts) — Returns the variance of the numbers in an array.
 - [`getStandardDeviation`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-standard-deviation/get-standard-deviation.ts) — Returns the standard deviation of the numbers in an array.
+- [`getCorrelation`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-correlation/get-correlation.ts) — Returns the Pearson correlation of two values per item.
+- [`getLinearRegression`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-linear-regression/get-linear-regression.ts) — Returns the least-squares line of `y` on `x`.
 - [`getRunningTotals`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-running-totals/get-running-totals.ts) — Returns the running total after each number in an array.
 - [`getMin`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-min/get-min.ts) — Returns the first smallest item of an array.
 - [`getMax`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-max/get-max.ts) — Returns the first largest item of an array.
 - [`getExtent`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-extent/get-extent.ts) — Returns the first smallest and the first largest item of an array.
 - [`binItems`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/bin-items/bin-items.ts) — Builds a histogram of the numbers in an array.
 - [`createRange`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/create-range/create-range.ts) — Builds a range of numbers from `start` by `step`.
+- [`getConsecutiveRanges`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-consecutive-ranges/get-consecutive-ranges.ts) — Groups numbers into runs of consecutive integers.
 
 <h3 id="random">Random</h3>
 

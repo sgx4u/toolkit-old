@@ -16,6 +16,7 @@ import { resolveIteratee } from "../utils/iteratee.util.js";
  * @see {@link groupByKeys} Groups by several keys, nesting one record per key.
  * @see {@link countBy} Returns only how many items fall in each group.
  * @see {@link indexBy} Keeps one item per key instead of a list.
+ * @see {@link orderByKeys} Returns one item per key, in the order of the keys.
  */
 export function groupBy<Item>(
     groupByArguments: GroupByArgumentsType<Item> & { asMap: true },
