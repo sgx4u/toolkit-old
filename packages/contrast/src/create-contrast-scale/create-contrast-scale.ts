@@ -92,6 +92,38 @@ export function createContrastScale({
     });
 }
 
+/**
+ * Returns the OKLCH lightness, at the hue and chroma of `color`, whose shade
+ * is nearest the background in WCAG luminance.
+ */
+function lightnessNearestBackground(
+    color: OklchType,
+    background: RgbColorType,
+): number {
+    const target = relativeLuminance(background);
+    let low = 0;
+    let high = 1;
+    for (let step = 0; step < lightnessStepCount; step += 1) {
+        const middle = (low + high) / 2;
+        const luminance = relativeLuminance(
+            toDisplayColor({ ...color, lightness: middle }),
+        );
+        if (luminance < target) low = middle;
+        else high = middle;
+    }
+
+    const lowLuminance = relativeLuminance(
+        toDisplayColor({ ...color, lightness: low }),
+    );
+    const highLuminance = relativeLuminance(
+        toDisplayColor({ ...color, lightness: high }),
+    );
+
+    return Math.abs(lowLuminance - target) <= Math.abs(highLuminance - target)
+        ? low
+        : high;
+}
+
 /** An 8-bit shade on the lightness path, with its contrast on the background. */
 type ShadeType = {
     color: RgbColorType;
@@ -131,36 +163,4 @@ function listShades(
     }
 
     return shades;
-}
-
-/**
- * Returns the OKLCH lightness, at the hue and chroma of `color`, whose shade
- * is nearest the background in WCAG luminance.
- */
-function lightnessNearestBackground(
-    color: OklchType,
-    background: RgbColorType,
-): number {
-    const target = relativeLuminance(background);
-    let low = 0;
-    let high = 1;
-    for (let step = 0; step < lightnessStepCount; step += 1) {
-        const middle = (low + high) / 2;
-        const luminance = relativeLuminance(
-            toDisplayColor({ ...color, lightness: middle }),
-        );
-        if (luminance < target) low = middle;
-        else high = middle;
-    }
-
-    const lowLuminance = relativeLuminance(
-        toDisplayColor({ ...color, lightness: low }),
-    );
-    const highLuminance = relativeLuminance(
-        toDisplayColor({ ...color, lightness: high }),
-    );
-
-    return Math.abs(lowLuminance - target) <= Math.abs(highLuminance - target)
-        ? low
-        : high;
 }
