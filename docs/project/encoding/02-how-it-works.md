@@ -76,6 +76,8 @@ toPunycode("_dmarc.example.com");
 // "_dmarc.example.com"
 ```
 
+A name is first mapped as browsers map it, so `I❤️.ws` and `i❤.ws` give the same result. A name with a zero-width joiner or non-joiner gives `undefined`, and the rules for right-to-left text are not checked.
+
 <br />
 
 <h2 id="no-answer">❓ Text that is not in the form</h2>

@@ -13,6 +13,23 @@ describe("fromPunycode", () => {
         expect(fromPunycode("example.com")).toBe("example.com");
     });
 
+    it("maps a name the way browsers do", () => {
+        expect(fromPunycode("❤️.com")).toBe("❤.com");
+        expect(fromPunycode("a\u034Fb.com")).toBe("ab.com");
+        expect(fromPunycode("ꮳꮃꭹ.com")).toBe("ᏣᎳᎩ.com");
+    });
+
+    it("returns undefined for a label that no mapped name encodes to", () => {
+        // These labels hold U+FE0F, which mapping drops.
+        expect(fromPunycode("xn--qei9934e.com")).toBeUndefined();
+        expect(fromPunycode("xn--i-7iqv272g.ws")).toBeUndefined();
+    });
+
+    it("returns undefined for a zero-width joiner or non-joiner", () => {
+        expect(fromPunycode("می\u200Cخواهم.ir")).toBeUndefined();
+        expect(fromPunycode("क्\u200Dष.com")).toBeUndefined();
+    });
+
     it("reads the names DNS and certificates use", () => {
         expect(fromPunycode("_dmarc.example.com")).toBe("_dmarc.example.com");
         expect(fromPunycode("*.xn--bcher-kva.de")).toBe("*.bücher.de");

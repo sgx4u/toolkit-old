@@ -10,6 +10,15 @@ const maxAsciiLabelLength = 63;
 const maxAsciiDomainLength = 253;
 const maxDomainInputLength = maxAsciiDomainLength * 6;
 
+// The lunate and mathematical forms of the final sigma map to `σ`, not `ς`.
+const finalSigmaForms =
+    /[\u03F2\u{1D6D3}\u{1D70D}\u{1D747}\u{1D781}\u{1D7BB}]/gu;
+
+// The zero-width joiner and non-joiner are not here: a name with one is
+// rejected, not changed.
+const ignoredCharacters =
+    /\p{Variation_Selector}|\u034F|\u17B4|\u17B5|[\u00AD\u115F\u1160\u180E\u200B\u2060-\u2064\u206A-\u206F\uFEFF\u{1BCA0}-\u{1BCA3}\u{1D173}-\u{1D17A}]/gu;
+
 /**
  * Converts a domain or label to its ASCII punycode form.
  *
@@ -89,19 +98,42 @@ function splitDomain(
 }
 
 /**
- * Maps a domain with NFKC and per-character lower case, and `。` to a dot.
+ * Maps a domain the way browsers do before they encode it.
  *
- * Text that is too long to become a domain maps to an empty string.
+ * NFKC and case folding apply, invisible characters that carry no meaning
+ * are dropped, and `。` becomes a dot. Text that is too long to become a
+ * domain maps to an empty string.
  */
 function mapDomainInput(text: string): string {
     if (text.length > maxDomainInputLength) return "";
 
-    return Array.from(text.normalize("NFKC"), (character) =>
-        character.toLowerCase(),
-    )
+    // NFKC would turn these sigmas into a final sigma, so they go first.
+    const normalized = text
+        .replace(finalSigmaForms, "σ")
+        .normalize("NFKC")
+        .replace(ignoredCharacters, "");
+
+    return Array.from(normalized, foldCharacter)
         .join("")
         .normalize("NFKC")
         .replaceAll("\u3002", ".");
+}
+
+/** Folds the case of one character, keeping `ß`, `ς` and dotless `ı`. */
+function foldCharacter(character: string): string {
+    if (character === "ß" || character === "ς" || character === "ı") {
+        return character;
+    }
+
+    // Cherokee is the one script that folds to its capitals.
+    if (/^\p{Script=Cherokee}$/u.test(character)) {
+        return character.toUpperCase();
+    }
+
+    // Lower case first turns `ẞ` into `ß`, which must not become `ss`.
+    const lower = character.toLowerCase();
+
+    return lower === "ß" ? lower : lower.toUpperCase().toLowerCase();
 }
 
 /** Whether one mapped label can be part of a domain. */

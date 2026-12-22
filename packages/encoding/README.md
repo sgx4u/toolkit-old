@@ -33,7 +33,7 @@ npm install @sgx4u/encoding-toolkit    # npm
 yarn add @sgx4u/encoding-toolkit       # yarn
 ```
 
-Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`require`).
+Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`require`). Its types need TypeScript 5.7 or newer.
 
 <br />
 

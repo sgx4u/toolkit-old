@@ -25,10 +25,10 @@ const sizeLimitConfig = [
         name: "toPunycode",
         path: "dist/index.js",
         import: "{ toPunycode }",
-        limit: "1.09 kB",
+        limit: "1.29 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "2.12 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "2.31 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;
