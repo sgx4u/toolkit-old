@@ -31,6 +31,7 @@ import {
  * @see {@link getTopItems} Returns only the first items of this order.
  * @see {@link sortTopologically} Orders items by the keys they depend on.
  * @see {@link getOrderKeyBetween} Makes a key that sorts between two others.
+ * @see {@link sortByOrder} Sorts by a list of keys, such as a priority order.
  */
 export function sortBy<Item>({
     array,

@@ -76,4 +76,14 @@ describe("getExtent", () => {
 
         expect(array).toEqual([3, 1, 2]);
     });
+
+    it("skips an item with no value", () => {
+        const array: { n?: number }[] = [{}, { n: 3 }, {}, { n: 1 }];
+
+        expect(getExtent({ array, by: "n" })).toEqual({
+            min: { n: 1 },
+            max: { n: 3 },
+        });
+        expect(getExtent({ array: [{}, {}], by: "n" })).toBeUndefined();
+    });
 });

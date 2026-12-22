@@ -14,6 +14,7 @@ import { resolveIndex } from "../utils/index.util.js";
  * moveItem({ array: [1, 2, 3, 4], from: 0, to: 2 }) // [2, 3, 1, 4]
  * moveItem({ array: [1, 2, 3], from: -1, to: 0 }) // [3, 1, 2]
  * @see {@link swapItems} Exchanges two items and leaves the rest where they are.
+ * @see {@link moveItems} Moves several items together.
  */
 export function moveItem<Item>({
     array,

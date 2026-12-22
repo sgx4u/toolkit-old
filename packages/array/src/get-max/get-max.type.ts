@@ -9,5 +9,5 @@ export type GetMaxArgumentsType<Item> = {
      *
      * @defaultValue The item.
      */
-    by?: IterateeType<Item, number>;
+    by?: IterateeType<Item, number | null | undefined>;
 };

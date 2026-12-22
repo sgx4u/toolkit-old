@@ -21,6 +21,7 @@ import { resolveIteratee } from "../utils/iteratee.util.js";
  * @see {@link indexBy} Keeps one item for each key, as a record.
  * @see {@link groupBy} Keeps every item of a key as a list.
  * @see {@link joinByKey} Pairs items of two arrays that share a key.
+ * @see {@link sortByOrder} Sorts by a list of keys and keeps every item.
  */
 export function orderByKeys<Item, Key>({
     array,
