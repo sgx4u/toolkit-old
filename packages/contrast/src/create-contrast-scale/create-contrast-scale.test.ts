@@ -268,6 +268,23 @@ describe("createContrastScale", () => {
         expect(contrast).toBeLessThan(4.7);
     });
 
+    it("gives the shade nearest the background for a ratio of 1", () => {
+        expect(
+            createContrastScale({
+                color: "#336699",
+                background: "white",
+                ratios: [1],
+            }),
+        ).toEqual(["#ffffff"]);
+        expect(
+            createContrastScale({
+                color: "red",
+                background: "white",
+                ratios: [1],
+            }),
+        ).toEqual(["#ffffff"]);
+    });
+
     it("does not change its argument", () => {
         const input: CreateContrastScaleArgumentsType = Object.freeze({
             color: Object.freeze({ red: 51, green: 102, blue: 153 }),

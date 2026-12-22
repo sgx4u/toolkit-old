@@ -69,9 +69,15 @@ export function createContrastScale({
         lightness: lightnessNearestBackground(hue, pair.background),
     };
     const endLightness = darker ? 0 : 1;
+    const originShade = toDisplayColor(origin);
 
     return ratios.map((ratio) => {
         if (ratio < 1 || ratio > 21) return undefined;
+        // The shade nearest the background is the closest when it already
+        // passes, as it does for a ratio of 1; the search never tests it.
+        if (contrastRatio(originShade, pair.background) >= ratio) {
+            return formatHex(originShade);
+        }
 
         const shade = searchLightness(
             origin,
