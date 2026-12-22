@@ -1,4 +1,4 @@
-import type { RgbColorType } from "../types/color.type.js";
+import type { RgbColorType } from "@sgx4u/color-toolkit";
 import { oklabToLinearSrgb, oklabToSrgb, srgbToOklab } from "./oklab.util.js";
 
 /** Chroma below this is rounding noise, so the color is a neutral gray. */

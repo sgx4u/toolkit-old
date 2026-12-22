@@ -21,7 +21,7 @@ export type TruncateMarkdownToTokensArgumentsType = {
      * Counts the tokens of a text. Pass the tokenizer of your model for exact
      * sizes.
      *
-     * @defaultValue estimateTokenCount
+     * @defaultValue `estimateTokenCount` of `@sgx4u/token-toolkit`
      */
     countTokens?: CountTokensType;
     /**

@@ -1,5 +1,10 @@
-import { exceedsComparisonBound } from "../utils/distance.util.js";
-import { scoreUnits } from "../utils/similarity.util.js";
+import type { SimilarityAlgorithmType } from "../types/similarity.type.js";
+import {
+    diceCoefficient,
+    exceedsComparisonBound,
+    jaroWinklerSimilarity,
+    normalizedLevenshteinSimilarity,
+} from "../utils/distance.util.js";
 import { splitIntoUnits } from "../utils/units.util.js";
 import type { GetSimilarityArgumentsType } from "./get-similarity.type.js";
 
@@ -19,8 +24,6 @@ import type { GetSimilarityArgumentsType } from "./get-similarity.type.js";
  * @see {@link getLevenshteinDistance} Counts insertions, deletions and substitutions.
  * @see {@link getDamerauLevenshteinDistance} Also counts a transposition of two adjacent units.
  * @see {@link getHammingDistance} Counts substitutions when the lengths match.
- * @see {@link findClosestMatch} Picks the candidate closest to a text.
- * @see {@link findClosestMatches} Lists the closest candidates, best first.
  * @see {@link isEqualText} Reports whether two texts are equal after normalization.
  */
 export function getSimilarity({
@@ -40,4 +43,26 @@ export function getSimilarity({
         second: secondUnits,
         algorithm,
     });
+}
+
+/**
+ * Scores two unit sequences from 0 to 1 with the chosen algorithm.
+ *
+ * An unknown algorithm uses Jaro-Winkler, the default.
+ */
+function scoreUnits({
+    first,
+    second,
+    algorithm,
+}: {
+    first: readonly string[];
+    second: readonly string[];
+    algorithm: SimilarityAlgorithmType;
+}): number {
+    if (algorithm === "dice") return diceCoefficient({ first, second });
+    if (algorithm === "normalized-levenshtein") {
+        return normalizedLevenshteinSimilarity({ first, second });
+    }
+
+    return jaroWinklerSimilarity({ first, second });
 }

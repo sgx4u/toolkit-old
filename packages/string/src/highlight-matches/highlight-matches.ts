@@ -1,8 +1,15 @@
 import { readTextArguments } from "../utils/arguments.util.js";
-import { escapeHtmlMarkup } from "../utils/html.util.js";
 import { findLiteralMatches } from "../utils/literal-matches.util.js";
 import { readLocale } from "../utils/locale.util.js";
 import type { HighlightMatchesArgumentsType } from "./highlight-matches.type.js";
+
+const htmlEscapes: Readonly<Record<string, string>> = {
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+};
 
 /**
  * Wraps literal matches of `query` with `prefix` and `suffix`.
@@ -22,8 +29,6 @@ import type { HighlightMatchesArgumentsType } from "./highlight-matches.type.js"
  * highlightMatches({ text: "Hello", query: "h", ignoreCase: false }) // "Hello"
  * @see {@link includes} Reports whether the text contains a search.
  * @see {@link replaceAllOccurrences} Replaces every match of a pattern.
- * @see {@link escapeHtml} Escapes the five ASCII characters that start HTML markup.
- * @see {@link findFuzzyMatches} Returns matched ranges of a fuzzy query.
  * @see {@link splitByMatches} Splits the text on the same literal matches.
  */
 export function highlightMatches(
@@ -92,4 +97,19 @@ function wrapMatches({
 
     result += render(source.slice(cursor));
     return result;
+}
+
+/**
+ * Escapes the five ASCII characters that start HTML markup.
+ *
+ * @example
+ * escapeHtmlMarkup(`<a href="x">'`) // "&lt;a href=&quot;x&quot;&gt;&#39;"
+ */
+function escapeHtmlMarkup(text: string): string {
+    let escaped = "";
+    for (const character of text) {
+        escaped += htmlEscapes[character] ?? character;
+    }
+
+    return escaped;
 }

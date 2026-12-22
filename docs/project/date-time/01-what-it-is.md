@@ -13,7 +13,7 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-`@sgx4u/date-time-toolkit` is a set of 211 functions for the date work that `Date` and `Intl` leave you to write yourself: move a date by a month without landing on 31 February, ask whether two [half-open intervals](../../glossary.md#date-time-words) overlap, count [business days](../../glossary.md#date-time-words), list holidays, find the next cron run, expand a [recurrence rule](../../glossary.md#date-time-words), write or read an [iCalendar](../../glossary.md#date-time-words) file, open an add-to-calendar link, or read `tomorrow` from English text. It never changes the date you give it, it never throws, and it has no dependencies.
+`@sgx4u/date-time-toolkit` is a set of 177 functions for the date work that `Date` and `Intl` leave you to write yourself: move a date by a month without landing on 31 February, ask whether two [half-open intervals](../../glossary.md#date-time-words) overlap, count [business days](../../glossary.md#date-time-words), work out holiday rules, find the next cron run, expand a [recurrence rule](../../glossary.md#date-time-words), write or read an [iCalendar](../../glossary.md#date-time-words) file, open an add-to-calendar link, or read `tomorrow` from English text. It never changes the date you give it, it never throws, and it has no dependencies.
 
 <br />
 
@@ -29,13 +29,12 @@
 - Read offsets, clock changes and [wall time](../../glossary.md#date-time-words), and show a time in another zone
 - Ask about weeks, ISO weeks, quarters, fiscal years and calendar grids
 - Count business time, ask when a weekly schedule is open, and find hours when every participant is at work
-- List holidays and find the [observed date](../../glossary.md#date-time-words)
+- Work out holiday rules and find the [observed date](../../glossary.md#date-time-words)
 - Parse cron and list the next or previous runs
 - Expand a recurrence rule
 - Read English date phrases
-- Ask for sunrise, sunset and the moon phase
 
-Each area has its own list in the [Functions section of the package README](../../../packages/date-time/README.md#functions).
+Each area has its own list in the [Functions section of the package README](../../../packages/date-time/README.md#functions). The public holidays of 16 countries are in [`@sgx4u/holiday-toolkit`](../holiday/README.md), and the sun and the moon in [`@sgx4u/astronomy-toolkit`](../astronomy/README.md).
 
 <br />
 

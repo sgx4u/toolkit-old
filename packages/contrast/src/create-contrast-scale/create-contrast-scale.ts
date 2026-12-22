@@ -1,4 +1,4 @@
-import type { RgbColorType } from "../types/color.type.js";
+import type { RgbColorType } from "@sgx4u/color-toolkit";
 import {
     contrastRatio,
     readVisiblePair,
@@ -56,7 +56,6 @@ const pathStepCount = 4096;
  * createContrastScale({ color: "nope", background: "white", ratios: [4.5] }) // undefined
  * @see {@link getContrastRatio} Measures the contrast each shade must reach.
  * @see {@link getNearestPassingColor} Finds one nearby color that meets a WCAG level.
- * @see {@link parseColor} Reads a color string into channels.
  */
 export function createContrastScale({
     color,

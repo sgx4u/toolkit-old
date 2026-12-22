@@ -1,0 +1,71 @@
+<div align="center">
+<h1 align="center">⚙️ How @sgx4u/number-toolkit Works ⚙️</h1>
+
+<h3 align="center">The rules every function follows, with examples.</h3>
+
+<p align="center">
+    <img src="https://img.shields.io/badge/CHAPTER_2/2-2563eb?style=for-the-badge&labelColor=353535" alt="Chapter 2 of 2" />
+    <img src="https://img.shields.io/badge/DESIGN-7c3aed?style=for-the-badge&labelColor=353535" alt="Design" />
+</p>
+</div>
+
+<br />
+
+<h2 id="table-of-contents">📑 Table of contents</h2>
+
+- [Your input is never changed](#contract)
+- [The same text, two numbers](#locale)
+- [Sharing without losing a cent](#sharing)
+- [What you can import](#import)
+
+<br />
+
+<h2 id="contract">🧊 Your input is never changed</h2>
+
+No function changes a value you pass in. A function takes what its types say, and TypeScript tells you about a wrong call. If your data is not checked yet, such as parsed JSON, check it before the call. `allocateByWeights` throws a `RangeError` for a total that is not a safe integer, and for weights that are negative or cannot share the total. Nothing else throws.
+
+<br />
+
+<h2 id="locale">🌍 The same text, two numbers</h2>
+
+A comma is a decimal sign in Germany and groups digits in the United States. Say which one the text uses.
+
+```ts
+import { parseLocaleNumber } from "@sgx4u/number-toolkit";
+
+parseLocaleNumber({ text: "1,234", locale: "en" });
+// 1234
+
+parseLocaleNumber({ text: "1,234", locale: "de" });
+// 1.234
+```
+
+<br />
+
+<h2 id="sharing">🪙 Sharing without losing a cent</h2>
+
+Three equal parts of 100 are not whole. Each part gets its whole share, and the units left over go to the largest remainders.
+
+```ts
+import { allocateByWeights } from "@sgx4u/number-toolkit";
+
+allocateByWeights({ total: 100, weights: [1, 1, 1] });
+// [34, 33, 33]
+
+allocateByWeights({ total: 5, weights: [1, 2, 3] });
+// [1, 2, 2]
+```
+
+<br />
+
+<h2 id="import">📦 What you can import</h2>
+
+One entry point, `@sgx4u/number-toolkit`. Every function is a named export, and the package has no side effects, so a bundler keeps only what you import. The package has no dependencies. The JSDoc above each function documents it, and the arguments are described on the fields of its `.type.ts`.
+
+<br />
+
+<p align="center">
+    <a href="./01-what-it-is.md">← Previous: What it is</a>
+    &nbsp;&middot;&nbsp;
+    <a href="./README.md">↑ Contents</a>
+</p>

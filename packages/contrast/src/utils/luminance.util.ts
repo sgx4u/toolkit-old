@@ -1,4 +1,4 @@
-import type { RgbColorType } from "../types/color.type.js";
+import type { RgbColorType } from "@sgx4u/color-toolkit";
 import { linearizeChannel } from "./srgb.util.js";
 
 /** Returns the WCAG 2.2 relative luminance of a color, from 0 to 1; `alpha` plays no part. */

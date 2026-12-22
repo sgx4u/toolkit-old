@@ -1,4 +1,4 @@
-import type { ColorInputType } from "../types/color.type.js";
+import type { ColorInputType } from "@sgx4u/color-toolkit";
 
 /** The color, the background and the contrast ratios `createContrastScale` builds shades for. */
 export type CreateContrastScaleArgumentsType = {

@@ -18,7 +18,7 @@ updated: 2026-12-22
 <br />
 
 > [!NOTE]
-> **138 functions, published on npm.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/array`](../../../project/array/README.md).
+> **113 functions, published on npm.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/array`](../../../project/array/README.md).
 
 <br />
 
@@ -38,14 +38,14 @@ updated: 2026-12-22
 Callers copy, group, sort, join, diff and sample arrays without ever mutating the input, and trust the types to say what a call takes and returns.
 
 1. No function mutates an input, and every array result is a new array.
-2. A function takes what its types say and returns the plain result. `undefined` is in a return type only where an in-type input has no answer, such as the mean of an empty array ([D-001](#d-001)).
+2. A function takes what its types say and returns the plain result. `undefined` is in a return type only where an in-type input has no answer, such as the smallest item of an empty array ([D-001](#d-001)).
 3. An in-type value a function cannot use, such as a size of `0`, a negative count or a fractional index, throws `RangeError` as `<functionName>: <argument> must be <requirement>, received <value>`, or has a documented natural result.
 4. A call may create at most 1,000,000 items (or result arrays) from a count the caller passes; one more throws `RangeError` as `<functionName>: the call would create more than 1000000 items`, before anything is built. For `padArrayStart` and `padArrayEnd` the count is the items added. `createWindows` and `getWindowAggregates` have no limit.
 5. A function that needs nothing but an array takes the bare array; one that needs more takes one flat object; when every other field is optional it takes both. `createRange` also takes a bare number: `createRange(3)` is `createRange({ end: 3 })`.
 6. Equality is SameValueZero unless the caller passes `equals`, which gets the item from the earlier input as `left`. `by` is one property key or a function, and a dotted string is one property name.
 7. One entry point, `@sgx4u/array-toolkit`, with tree-shakeable named exports that take their options on each call ([D-003](#d-003)), and no dependencies.
 
-**Out of scope:** Deep paths such as `"address.city"` (one property name) and a function that only wraps one built-in ([D-002](#d-002)).
+**Out of scope:** Sums, averages and other statistics, which are the [`statistics`](../statistics/README.md) package's; trees, which are the [`tree`](../tree/README.md) package's; ranked search results and embeddings, which are the [`search`](../search/README.md) package's. Deep paths such as `"address.city"` (one property name) and a function that only wraps one built-in ([D-002](#d-002)).
 **Done when:** the package passes `pnpm check` and its docs match the code.
 
 <br />
@@ -55,7 +55,7 @@ Callers copy, group, sort, join, diff and sample arrays without ever mutating th
 ```text
 packages/array/package.json      name @sgx4u/array-toolkit, one export ".", scripts
 packages/array/src/              one folder per function: <name>.ts, <name>.type.ts, <name>.test.ts
-packages/array/src/types/        shared types: equals, iteratee, number-source, page, patch, sort
+packages/array/src/types/        shared types: equals, iteratee, page, patch, sort
 packages/array/src/utils/        helpers two or more functions share
 packages/array/src/limit-sweep.test.ts   the limit sweep: every export called with awkward in-type values
 packages/array/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary
@@ -70,7 +70,6 @@ packages/array/README.md         what it is, install, usage, conventions and the
 - Names and types follow [verification/D-001](../verification/README.md#d-001) and [D-002](../verification/README.md#d-002): abbreviations are ordinary words, public shapes are `type`. Size limits are fitted under [verification/D-005](../verification/README.md#d-005).
 - A change a caller can notice carries a changeset ([`.changeset/README.md`](../../../../.changeset/README.md)). Do not bump the version, publish, tag or edit `release.yml`.
 - A function trusts its types ([D-001](#d-001)): no `typeof` or `Array.isArray` guard on a typed argument. The only places a function looks at the kind of its argument are the bare-array form, which `readArrayArguments` and `readArraysArguments` in `utils/arguments.util.ts` tell from the flat object, and `createRange`'s bare number.
-- A function that does arithmetic (`getSum`, `getMean`, `getMedian`, `getProduct`, `getRunningTotals`, `getVariance`, `getStandardDeviation`, `getPercentile`, `binItems`) takes `NumberSourceType` (`types/number-source.type.ts`): an array of numbers, or any array with a `by` that reads a number. `readNumbers` in `utils/numbers.util.ts` reads them.
 - No function handles exotic input: `NaN` in data, `-0`, infinities, sparse-array holes, unsafe integers, objects from another realm, or an array changed during a call.
 - No function mutates an input, and every array result is a new array.
 - Every export has one ordinary argument in `src/limit-sweep.test.ts`. The sweep calls it with an emptied array, zero, a negative, a fraction and one past the size limit, on frozen input, and accepts only a result or the package's own `RangeError`. Every review runs this same sweep, so two reviews probe the same inputs.
@@ -79,7 +78,7 @@ packages/array/README.md         what it is, install, usage, conventions and the
 - A call that creates items or result arrays from a count goes through `assertResultCount` in `utils/result-limit.util.ts` first. `padArrayStart` and `padArrayEnd` pass the items they add, not the length of the result. `createWindows` and `getWindowAggregates` do not use it.
 - `equals` always gets the earlier input's item as `left`. Without `equals`, `utils/equality.util.ts` and `utils/comparison.util.ts` give SameValueZero; with both `by` and `equals`, the function's JSDoc says which wins.
 - Every sort, merge and sorted search compares through `utils/sort.util.ts` and takes the same `direction`, `locale`, `numeric`, `sensitivity` and `nulls`, so an array `sortBy` returned can be searched with the same options. An invalid `locale` throws the engine's own `RangeError` (`Invalid language tag: ...`), which is not wrapped in a package message.
-- `createRange` and `binItems` build their numbers from whole numbers at the decimal scale of their inputs (`utils/decimal.util.ts`), so `0.1 * 3` is `0.3`. The aggregates use plain floating point. Variance and standard deviation are the sample ones unless `sample: false` is passed.
+- `createRange` builds its numbers from whole numbers at the decimal scale of its inputs, so `0.1 * 3` is `0.3`.
 - The async helpers run through `runPool` in `utils/async-pool.util.ts`: results in input order, `concurrency`, `stopOnError` and `signal` respected, failures collected in input order. `someAsync`, `everyAsync` and `findAsync` resolve early. `reduceAsync` runs its steps one at a time.
 - Random functions take `seed` or `random`, and `seed` wins. A seed gives the same sequence in every version, so changing `utils/random.util.ts` is a breaking change.
 - `applyArrayPatch` takes the `equals` its patch was built with.

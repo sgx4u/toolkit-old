@@ -1,7 +1,7 @@
 ---
 id: product
 type: product
-updated: 2026-12-20
+updated: 2026-12-22
 ---
 
 <div align="center">
@@ -47,7 +47,9 @@ The human version of this story is the [manual](../project/README.md). The words
 name        sgx4u toolkit: typed TypeScript packages for npm, a pnpm workspace
 stack       Node · TypeScript strict, ESM · pnpm + Turborepo · Vitest · tsdown · Prettier · ESLint · lefthook
 layout      libraries under packages/<pkg>, private tooling presets under config/<name>, one docs/ for the repo
-modules     array · boolean · chunk · contrast · date-time · string · validate · verification → README.md#modules
+modules     array · astronomy · boolean · chunk · color · contrast · data-format · date-time · diff · email · emoji
+            encoding · git · glob · holiday · html · http · language · markdown · number · password · phone · redact
+            search · shell · statistics · string · token · tree · validate · verification → README.md#modules
 branches    develop (default, PR only) → beta and production · work on task/<module path with - for />-T-nnn
 commands    pnpm check (what CI runs) · pnpm tasks (task board) · full list in AGENTS.md
 ```
@@ -63,6 +65,7 @@ Rules no change may break. Each links the decision or module that owns it.
 - **I-3** No doc holds a secret or anything sensitive; every doc is safe to make public. → [Public-safe docs](../GUIDE.md#public-safe-docs)
 - **I-4** Every published tarball carries the root `LICENSE`, packed by pnpm; no package keeps its own copy. → [D-001](#d-001)
 - **I-5** The release branch of a library's newest major follows `production`: it takes no pull request and no changeset. → [D-002](#d-002)
+- **I-6** A function lives in the package of its subject, whatever the size of that package. → [D-003](#d-003)
 
 <br />
 
@@ -124,6 +127,32 @@ Repo-wide decisions. A decision only one module cares about lives in that module
 - The release GitHub App is a bypass actor of the `protect-releases` ruleset, so the sync can push without a pull request.
 - A function added on `develop` has a README link that leads nowhere until it is released.
 - The first release branch of a library is pushed by the Owner with its `1.0.0` tag.
+
+<h3 id="d-003">⚖️ D-003 · A function lives in the package of its subject</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-22, accepted by the Owner: "if something belongs to somewhere else then we should make that change."
+
+**Source.** The Owner asked for every package to be checked for functions that fit better elsewhere. They said "If a move is correct then create that package and move the function.", that an earlier release or decision is no reason to leave a function where it is, and that "each package will grow eventually, so do not think only 2 functions so no need for separate package. If it is a function that can fit better in a different package then we should do that."
+
+**Context.** A package name is how a person finds a function. Nobody looks for a mean in an array package, for Base64 in a text package or for the holidays of Japan in a date package. A package that holds several subjects also makes each install carry the data of all of them.
+
+**Decision.** A function lives in the package whose name says what the function is about. When no package fits, it gets one, also when it is the only function. The number of functions, an earlier release and the work of a move are not reasons to leave a function in the wrong package.
+
+**Options.**
+
+- **One package per subject, of any size** — chosen.
+- **A new package only from four functions up** — rejected by the Owner: a package grows.
+- **Subpaths of one large package** — rejected: every install would still carry all the data, and the name would still not say what is inside.
+
+**Consequences.**
+
+- A function that builds on another package depends on it and does not copy it. The direction is from the special to the general: `search`, `emoji`, `redact`, `language` and `markdown` depend on `string`, `markdown` also on `html`, `email` on `validate`, `holiday` and `astronomy` on `date-time`, `contrast` on `color`, and `chunk` on `token`. A general package never depends on a special one, so `string`, `array` and `date-time` have no dependencies.
+- A private helper of a few lines may exist in two packages when a dependency would cost more than the copy, such as the sRGB conversion of `contrast` and `color`.
+- A function stays with the engine it runs on when it cannot work without that engine's private parts: cron, recurrence rules, business time and iCalendar files stay in `date-time`.
+- A format check stays in `validate`, whatever the format is about: `isEmail`, `isE164` and `isHexColor` are there.
+- Moving a released function is a breaking change of the package it leaves, with the new import in the changeset.
+- A dependency is published before the packages that use it.
+- A module decision about a function that moved holds in the function's new package.
 
 <br />
 

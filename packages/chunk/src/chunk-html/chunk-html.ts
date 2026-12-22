@@ -200,7 +200,6 @@ const closedByStart = new Map([
  * chunkHtml({ html: "<ul><li>One</li><li>Two</li></ul>", maxTokens: 21, overlapTokens: 0, countTokens: (text) => text.length }).map((chunk) => chunk.text) // ["<ul><li>One</li></ul>", "<ul><li>Two</li></ul>"]
  * @see {@link chunkText} Splits plain text, which has no tags.
  * @see {@link chunkMarkdown} Splits Markdown and keeps a fence whole when it fits.
- * @see {@link estimateTokenCount} Estimates the tokens of a text, which is the default `countTokens`.
  */
 export function chunkHtml(input: string | ChunkHtmlArgumentsType): ChunkType[] {
     const { html, ...options } =

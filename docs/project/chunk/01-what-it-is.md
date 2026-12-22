@@ -13,7 +13,7 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-A language model reads a limited number of tokens at a time. `@sgx4u/chunk-toolkit` is a set of 19 functions for fitting text into that limit: split a long text, a Markdown document, source code, HTML, JSON, a table, a subtitle transcript or a chat history into chunks you can embed and search, split sentences or paragraphs you have already embedded where neighbouring embeddings diverge, join retrieved chunks of one document so a prompt repeats nothing, group items into batches that fit a token limit, keep the start, the end or both ends of a text, or only the start of a document, when it must fit one prompt, fit a chat history, shorten JSON, pick ranked passages that fit a budget, pick passages that match a query and differ from each other, estimate a token count when you have no tokenizer at hand, and count the exact tokens of OpenAI's `o200k_base` encoding. It never changes the text you give it, and it has no dependencies.
+A language model reads a limited number of tokens at a time. `@sgx4u/chunk-toolkit` is a set of 17 functions for fitting text into that limit: split a long text, a Markdown document, source code, HTML, JSON, a table, a subtitle transcript or a chat history into chunks you can embed and search, split sentences or paragraphs you have already embedded where neighbouring embeddings diverge, join retrieved chunks of one document so a prompt repeats nothing, group items into batches that fit a token limit, keep the start, the end or both ends of a text, or only the start of a document, when it must fit one prompt, fit a chat history, shorten JSON, pick ranked passages that fit a budget, pick passages that match a query and differ from each other, estimate a token count when you have no tokenizer at hand, and count the exact tokens of OpenAI's `o200k_base` encoding. It never changes the text you give it, and it has no dependencies.
 
 <br />
 
@@ -38,7 +38,7 @@ A language model reads a limited number of tokens at a time. `@sgx4u/chunk-toolk
 - Pick ranked passages that fit a token budget
 - Pick passages that match a query and differ from each other, in the order to put them in a prompt
 - Group items into batches that fit a token limit and an optional item-count limit
-- Count tokens with your model's tokenizer, with `countTokens` for OpenAI's `o200k_base` encoding, or estimate them
+- Count tokens with your model's tokenizer, or let the package estimate them
 
 Each function has its own line in the [Functions section of the package README](../../../packages/chunk/README.md#functions).
 
@@ -46,7 +46,7 @@ Each function has its own line in the [Functions section of the package README](
 
 <h2 id="design">🚧 What it is built on</h2>
 
-- You bring the tokenizer. The package calls the `countTokens` you pass, estimates when you pass nothing, and can count OpenAI's `o200k_base` encoding with the exported `countTokens` function.
+- You bring the tokenizer. The package calls the `countTokens` you pass, and estimates when you pass nothing. [`@sgx4u/token-toolkit`](../token/README.md) has a counter for OpenAI's `o200k_base` encoding.
 - The limit is a promise. No chunk and no truncated text or document counts more than the `maxTokens` you passed.
 - It trusts your types. A function takes what its types say, and TypeScript reports a wrong call. See [How it works](./02-how-it-works.md#types).
 - It reads Markdown at the top level: headings, code fences, tables and blocks of text. A code block inside a list item is part of that item's text.

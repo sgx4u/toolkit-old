@@ -1,4 +1,4 @@
-import type { RgbColorType } from "../types/color.type.js";
+import type { RgbColorType } from "@sgx4u/color-toolkit";
 import {
     contrastRatio,
     readVisiblePair,
@@ -36,7 +36,6 @@ import type { GetNearestPassingColorArgumentsType } from "./get-nearest-passing-
  * getNearestPassingColor({ foreground: "#202020", background: "black" }) // "#757575"
  * getNearestPassingColor({ foreground: "black", background: "white" }) // "#000000"
  * getNearestPassingColor({ foreground: "#808080", background: "#808080", level: "AAA" }) // undefined
- * @see {@link parseColor} Reads a color string into channels.
  * @see {@link getRelativeLuminance} Gives the luminance of a color.
  * @see {@link getContrastRatio} Gives the contrast ratio of a pair.
  * @see {@link meetsWcagContrast} Checks a pair against a WCAG level.

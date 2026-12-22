@@ -35,15 +35,15 @@ No function mutates an array you pass in, and every array result is a new array.
 
 <h2 id="types">📐 The types are the contract</h2>
 
-A function takes what its types say and returns the plain result. TypeScript tells you about a wrong call; the function does not check at run time. The functions that do arithmetic, such as `getSum` and `getMean`, take an array of numbers, or any array with a `by` that reads a number: `getSum(["1", "2"])` does not compile.
+A function takes what its types say and returns the plain result. TypeScript tells you about a wrong call; the function does not check at run time.
 
-`undefined` appears in a return type only where a valid input has no answer. The mean of an empty array is such a case, and so is `applyArrayPatch` with a patch that does not fit the array:
+`undefined` appears in a return type only where a valid input has no answer. The smallest item of an empty array is such a case, and so is `applyArrayPatch` with a patch that does not fit the array:
 
 ```ts
-import { getMean } from "@sgx4u/array-toolkit";
+import { getMin } from "@sgx4u/array-toolkit";
 
-getMean([1, 2, 3, 4]); // 2.5
-getMean([]); // undefined
+getMin([3, 1, 2]); // 1
+getMin([]); // undefined
 ```
 
 If your data is not checked yet, such as parsed JSON, check it before the call.
@@ -82,7 +82,7 @@ A result that grows only with an array you already hold, such as the groups of `
 
 <h2 id="arguments">🧾 How you pass arguments</h2>
 
-- A function that needs only an array takes the bare array: `getMean([1, 2, 3])`.
+- A function that needs only an array takes the bare array: `compact([1, null, 2])`.
 - A function that needs more takes one flat object: `chunk({ array, size: 2 })`.
 - A function whose other fields are all optional takes both: `getMin([3, 1, 2])` and `getMin({ array: users, by: "age" })`.
 - `createRange` also takes a bare number: `createRange(3)` is `createRange({ end: 3 })`, which gives `[0, 1, 2]`.
@@ -157,9 +157,7 @@ binarySearch({
 
 <h2 id="numbers">🔢 Numbers</h2>
 
-`getVariance` and `getStandardDeviation` give the sample value by default; pass `sample: false` for the population. `normalizeValues` with `method: "z-score"` uses the population standard deviation. `getCorrelation` uses Pearson by default; pass `method: "spearman"` to correlate the ranks.
-
-`createRange` and `binItems` build their numbers from whole numbers at the decimal scale of what you passed, so you get the decimals you meant:
+`createRange` builds its numbers from whole numbers at the decimal scale of what you passed, so you get the decimals you meant:
 
 ```ts
 import { createRange } from "@sgx4u/array-toolkit";

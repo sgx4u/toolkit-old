@@ -13,7 +13,7 @@ export type BatchByTokensArgumentsType<ItemType> = {
      * Counts the tokens of a text. Pass the tokenizer of your model for exact
      * sizes.
      *
-     * @defaultValue estimateTokenCount
+     * @defaultValue `estimateTokenCount` of `@sgx4u/token-toolkit`
      */
     countTokens?: CountTokensType;
     /** Turns one item into the text that is counted. */

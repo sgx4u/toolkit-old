@@ -40,8 +40,6 @@ export type {
     ChunkTranscriptArgumentsType,
     TranscriptChunkType,
 } from "./chunk-transcript/chunk-transcript.type.js";
-export { countTokens } from "./count-tokens/count-tokens.js";
-export { estimateTokenCount } from "./estimate-token-count/estimate-token-count.js";
 export { mergeChunks } from "./merge-chunks/merge-chunks.js";
 export type {
     MergeableChunkType,

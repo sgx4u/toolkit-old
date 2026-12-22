@@ -1,0 +1,85 @@
+<div align="center">
+<h1 align="center">⚙️ How @sgx4u/markdown-toolkit Works ⚙️</h1>
+
+<h3 align="center">The rules every function follows, with examples.</h3>
+
+<p align="center">
+    <img src="https://img.shields.io/badge/CHAPTER_2/2-2563eb?style=for-the-badge&labelColor=353535" alt="Chapter 2 of 2" />
+    <img src="https://img.shields.io/badge/DESIGN-7c3aed?style=for-the-badge&labelColor=353535" alt="Design" />
+</p>
+</div>
+
+<br />
+
+<h2 id="table-of-contents">📑 Table of contents</h2>
+
+- [Your input is never changed, and nothing throws](#contract)
+- [Reading a document](#reading)
+- [Writing Markdown](#writing)
+- [Text, not HTML](#safety)
+- [What you can import](#import)
+
+<br />
+
+<h2 id="contract">🧊 Your input is never changed, and nothing throws</h2>
+
+No function changes a value you pass in, and none throws. A function takes what its types say, and TypeScript tells you about a wrong call. If your data is not checked yet, such as parsed JSON, check it before the call.
+
+<br />
+
+<h2 id="reading">📖 Reading a document</h2>
+
+The functions follow CommonMark and what GitHub adds to it. A `#` inside a code block is not a heading, and a repeated heading gets the anchor GitHub gives it.
+
+````ts
+import {
+    extractCodeBlocks,
+    extractHeadings,
+    splitFrontMatter,
+} from "@sgx4u/markdown-toolkit";
+
+extractHeadings("## Install\n\n## Install");
+// [
+//     { level: 2, text: "Install", anchor: "install" },
+//     { level: 2, text: "Install", anchor: "install-1" },
+// ]
+
+extractCodeBlocks("```ts\nconst a = 1;\n```");
+// [{ language: "ts", info: "", code: "const a = 1;" }]
+
+splitFrontMatter("---\ntitle: Hi\n---\n# Hi\n");
+// { frontMatter: "title: Hi\n", body: "# Hi\n", format: "yaml" }
+````
+
+<br />
+
+<h2 id="writing">✍️ Writing Markdown</h2>
+
+`escapeMarkdown` is for text you did not write, such as a name that holds `*`. `formatMarkdownTable` escapes `|` for you and pads each column, so the source is easy to read.
+
+```ts
+import { escapeMarkdown } from "@sgx4u/markdown-toolkit";
+
+escapeMarkdown("2 * 3 * 4");
+// "2 \\* 3 \\* 4"
+```
+
+<br />
+
+<h2 id="safety">🛡️ Text, not HTML</h2>
+
+Nothing here renders Markdown, and `stripMarkdown` is not a safety filter. If you put Markdown from someone else in a page, use a renderer and clean the HTML it makes.
+
+<br />
+
+<h2 id="import">📦 What you can import</h2>
+
+One entry point, `@sgx4u/markdown-toolkit`. Every function is a named export, and the package has no side effects, so a bundler keeps only what you import. It depends on `@sgx4u/string-toolkit` and `@sgx4u/html-toolkit`, and only the functions used from them reach your bundle. The JSDoc above each function documents it, and the arguments are described on the fields of its `.type.ts`.
+
+<br />
+
+<p align="center">
+    <a href="./01-what-it-is.md">← Previous: What it is</a>
+    &nbsp;&middot;&nbsp;
+    <a href="./README.md">↑ Contents</a>
+</p>

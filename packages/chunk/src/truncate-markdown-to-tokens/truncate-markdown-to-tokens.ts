@@ -1,4 +1,4 @@
-import { estimateTokenCount } from "../estimate-token-count/estimate-token-count.js";
+import { estimateTokenCount } from "@sgx4u/token-toolkit";
 import { assertMaxTokens } from "../utils/chunk-options.util.js";
 import {
     parseMarkdownBlocks,
@@ -39,7 +39,6 @@ import type {
  * truncateMarkdownToTokens({ markdown, maxTokens: 6, countTokens }).truncated // false
  * @see {@link chunkMarkdown} Splits a document into chunks instead of cutting it.
  * @see {@link truncateTextToTokens} Shortens plain text, where no line is read as Markdown.
- * @see {@link estimateTokenCount} The token counter used when `countTokens` is not passed.
  */
 export function truncateMarkdownToTokens({
     markdown,

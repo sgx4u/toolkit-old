@@ -1,7 +1,7 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { getContrastRatio } from "../get-contrast-ratio/get-contrast-ratio.js";
 import { meetsWcagContrast } from "../meets-wcag-contrast/meets-wcag-contrast.js";
-import type { RgbColorType } from "../types/color.type.js";
+import type { RgbColorType } from "@sgx4u/color-toolkit";
 import { getMostReadableColor } from "./get-most-readable-color.js";
 
 describe("getMostReadableColor", () => {

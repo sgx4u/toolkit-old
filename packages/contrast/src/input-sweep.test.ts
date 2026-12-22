@@ -15,18 +15,11 @@ const pair = { foreground: "#767676", background: "white" };
 
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
-    blendColors: pair,
     createContrastScale: {
         color: "#336699",
         background: "white",
         ratios: [3, 4.5, 7],
     },
-    findConfusableColors: {
-        colors: ["#767676", "#111111", "#eeeeee"],
-        threshold: 10,
-        visions: ["normal", "protanopia"],
-    },
-    getColorDifference: { first: "#767676", second: "white" },
     getContrastGrid: {
         foregrounds: ["#767676", "#111111"],
         backgrounds: ["white", "#eeeeee"],
@@ -45,13 +38,6 @@ const ordinaryArguments: Record<string, unknown> = {
     getRelativeLuminance: "#767676",
     getWcagContrastLevel: { ...pair, usage: "non-text" },
     meetsWcagContrast: { ...pair, level: "AAA", usage: "large-text" },
-    formatColor: { color: "#767676", format: "oklch" },
-    parseColor: "#767676",
-    simulateColorBlindness: {
-        color: "#767676",
-        vision: "protanopia",
-        severity: 0.5,
-    },
 };
 
 /**
@@ -73,9 +59,6 @@ const awkwardColors = [
     { red: 0, green: 0, blue: 0, alpha: 0 },
     { red: -20, green: 300, blue: 127.5 },
 ];
-
-/** Exports that take a color only as text. */
-const textOnlyFunctions = new Set(["parseColor"]);
 
 /** Fields that hold a color. */
 const colorFields = new Set([
@@ -123,11 +106,7 @@ describe("input sweep", () => {
             >
         )[name]!;
 
-        const variants = listArguments(ordinaryArguments[name]).filter(
-            (argument) =>
-                !textOnlyFunctions.has(name) || typeof argument === "string",
-        );
-        for (const argument of variants) {
+        for (const argument of listArguments(ordinaryArguments[name])) {
             expect(
                 () => call(argument),
                 `${name}(${JSON.stringify(argument)})`,

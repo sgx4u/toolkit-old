@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/chunk-toolkit` is 19 functions for fitting text into the token limit of a language model: split plain text, Markdown, source code, HTML, JSON, a table, a subtitle transcript or a chat history into chunks for search and retrieval, split embedded sentences or paragraphs where neighbouring embeddings diverge, join retrieved chunks of one document, group items into batches that fit a token limit, cut a plain text, a Markdown document, a chat history or a JSON value down to a limit, pick ranked passages that fit a budget, pick passages that match a query and differ from each other, estimate a token count, and count the exact tokens of OpenAI's `o200k_base` encoding. You pass the tokenizer of your model, use the built-in estimate, or pass `countTokens`. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
+`@sgx4u/chunk-toolkit` is 17 functions for fitting text into the token limit of a language model: split plain text, Markdown, source code, HTML, JSON, a table, a subtitle transcript or a chat history into chunks for search and retrieval, split embedded sentences or paragraphs where neighbouring embeddings diverge, join retrieved chunks of one document, group items into batches that fit a token limit, cut a plain text, a Markdown document, a chat history or a JSON value down to a limit, pick ranked passages that fit a budget, and pick passages that match a query and differ from each other. You pass the tokenizer of your model, or use the default estimate. Every function is a named export of one entry point, so a bundler keeps only the ones you import. Its one dependency is [`@sgx4u/token-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/token#readme), whose estimate is the default counter and whose `countTokens` counts OpenAI's `o200k_base` encoding exactly.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -51,8 +51,6 @@ import {
     chunkTable,
     chunkText,
     chunkTranscript,
-    countTokens,
-    estimateTokenCount,
     mergeChunks,
     selectDiverseChunks,
     selectWithinTokenBudget,
@@ -61,12 +59,6 @@ import {
     truncateMessagesToTokens,
     truncateTextToTokens,
 } from "@sgx4u/chunk-toolkit";
-
-estimateTokenCount("hello");
-// 2
-
-countTokens("hello");
-// 1
 
 const countWords = (text: string) => text.trim().split(/\s+/).length;
 
@@ -113,8 +105,8 @@ truncateTextToTokens({
 - **Nothing is mutated.** No function changes an input.
 - **The types are the contract.** A function takes what its types say and returns the plain result. It does not check a typed argument at run time.
 - **A size it cannot use throws.** `maxTokens` must be a positive integer and `overlapTokens` a non-negative integer below it. Anything else throws `RangeError` with the message `<functionName>: <argument> must be <requirement>, received <value>`, for example `chunkText: maxTokens must be a positive integer, received 0`. So does a `maxTokens` too small to hold one character, the marker of `truncateMarkdownToTokens` or `truncateTextToTokens`, one tag of `chunkHtml` with the open elements around it, one value of `chunkJson` with its path, the header of `chunkTable` with one character of a row, the system messages or the last message of `truncateMessagesToTokens`, a message of `chunkMessages` with the messages kept with it, an item of `batchByTokens` whose own count is above `maxTokens`, a segment of `chunkBySimilarity` whose own count is above `maxTokens`, or the smallest form of `truncateJsonToTokens`. `maxItems` of `batchByTokens`, when passed, must be a positive integer. `threshold` of `chunkBySimilarity` is from -1 to 1, `percentile` is from 0 to 100, `limit` of `selectDiverseChunks` is a non-negative integer, `relevanceWeight` is from 0 to 1, and embeddings of one call have the same length.
-- **Argument shape.** `estimateTokenCount` and `countTokens` take the bare text. `chunkText`, `chunkMarkdown`, `chunkCode` and `chunkHtml` take the bare text or one flat object with options. `batchByTokens`, `chunkBySimilarity`, `chunkJson`, `chunkMessages`, `chunkTable`, `chunkTranscript`, `mergeChunks`, `selectDiverseChunks`, `selectWithinTokenBudget`, `truncateJsonToTokens`, `truncateMarkdownToTokens`, `truncateMessagesToTokens` and `truncateTextToTokens` take one flat object, because `maxTokens` is required or the value could not be told apart from the arguments.
-- **Tokens.** The `countTokens` option is any function from a text to a number; pass your model's tokenizer for exact sizes. The default is `estimateTokenCount`: a quarter token for each ASCII character and one for every other character, rounded up, which is on the high side for English and for code. The exported `countTokens` function counts OpenAI's `o200k_base` encoding exactly. A longer text must count at least as many tokens as a text it starts or ends with. A real tokenizer can count one fewer inside a word or a run of punctuation (`"interna"` is two tokens and `"international"` is one): the limit still holds, and a cut can fall a few characters earlier than it had to.
+- **Argument shape.** `chunkText`, `chunkMarkdown`, `chunkCode` and `chunkHtml` take the bare text or one flat object with options. `batchByTokens`, `chunkBySimilarity`, `chunkJson`, `chunkMessages`, `chunkTable`, `chunkTranscript`, `mergeChunks`, `selectDiverseChunks`, `selectWithinTokenBudget`, `truncateJsonToTokens`, `truncateMarkdownToTokens`, `truncateMessagesToTokens` and `truncateTextToTokens` take one flat object, because `maxTokens` is required or the value could not be told apart from the arguments.
+- **Tokens.** The `countTokens` option is any function from a text to a number; pass your model's tokenizer for exact sizes. The default is `estimateTokenCount` of `@sgx4u/token-toolkit`: a quarter token for each ASCII character and one for every other character, rounded up, which is on the high side for English and for code. Pass `countTokens` of the same package for the exact count of OpenAI's `o200k_base` encoding. A longer text must count at least as many tokens as a text it starts or ends with. A real tokenizer can count one fewer inside a word or a run of punctuation (`"interna"` is two tokens and `"international"` is one): the limit still holds, and a cut can fall a few characters earlier than it had to.
 - **Defaults.** `maxTokens` is 800 and `overlapTokens` is 15% of `maxTokens`, rounded down, so 120 at 800. `locale` is `"en"`; it is the language `Intl.Segmenter` uses to find sentences, words and characters, and a tag the engine does not accept throws the engine's own `RangeError` when a text has to be cut into sentences, words or characters.
 - **Where a chunk ends.** At the largest natural boundary that fits: a blank line, a line break, the end of a sentence, a word, then a single character. `chunkMarkdown` also prefers to start a chunk at a heading, and keeps a heading with the start of the text after it. `chunkCode` prefers a blank line before an unindented line, then a line that returns to the smallest indentation. `chunkHtml` prefers a cut between block elements. `chunkJson` prefers a cut between object keys or array items.
 - **Overlap.** A chunk starts by repeating the end of the chunk before it: at most `overlapTokens` tokens, from the start of a sentence or a larger piece, and less when the chunk would not fit. Nothing is repeated into or out of the parts of a code fence or a table that `chunkMarkdown` had to split. In HTML, the repeated text and the chunk are always in the same element. `chunkTable` and `chunkTranscript` repeat whole rows or whole cues. `chunkJson` has no overlap. Pass `overlapTokens: 0` for chunks that share nothing.
@@ -125,7 +117,7 @@ truncateTextToTokens({
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/chunk-toolkit/v1/packages/chunk/FUNCTIONS.md) lists all 19 in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/chunk-toolkit/v1/packages/chunk/FUNCTIONS.md) lists all 17 in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="chunks">Chunks</h3>
 
@@ -153,13 +145,6 @@ Keep a text or the start of a document within a token limit, fit a chat history,
 - [`truncateJsonToTokens`](https://github.com/sgx4u/toolkit/blob/release/chunk-toolkit/v1/packages/chunk/src/truncate-json-to-tokens/truncate-json-to-tokens.ts) — Shortens a JSON value to a token limit and returns valid JSON text.
 - [`selectDiverseChunks`](https://github.com/sgx4u/toolkit/blob/release/chunk-toolkit/v1/packages/chunk/src/select-diverse-chunks/select-diverse-chunks.ts) — Picks up to `limit` items by maximal marginal relevance.
 - [`selectWithinTokenBudget`](https://github.com/sgx4u/toolkit/blob/release/chunk-toolkit/v1/packages/chunk/src/select-within-token-budget/select-within-token-budget.ts) — Picks ranked items that fit in a token budget, best first.
-
-<h3 id="tokens">Tokens</h3>
-
-Count tokens with the built-in estimate, or with OpenAI's `o200k_base` encoding.
-
-- [`estimateTokenCount`](https://github.com/sgx4u/toolkit/blob/release/chunk-toolkit/v1/packages/chunk/src/estimate-token-count/estimate-token-count.ts) — Estimates how many tokens a language model would count for `text`, without a tokenizer.
-- [`countTokens`](https://github.com/sgx4u/toolkit/blob/release/chunk-toolkit/v1/packages/chunk/src/count-tokens/count-tokens.ts) — Counts the tokens of `text` in OpenAI's `o200k_base` encoding.
 
 <br />
 

@@ -30,7 +30,6 @@ const localCharacterExpression = /^[\p{L}\p{M}\p{N}!#$%&'*+/=?^_`{|}~.-]$/u;
  * @see {@link extractUrls} Finds `http` and `https` URLs.
  * @see {@link extractHashtags} Finds hashtags.
  * @see {@link extractMentions} Finds `@` mentions.
- * @see {@link extractNumbers} Finds numbers written in the text.
  */
 export function extractEmails(text: string): string[] {
     const results: string[] = [];

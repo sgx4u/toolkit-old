@@ -1,0 +1,92 @@
+<div align="center">
+<h1 align="center">⚙️ How @sgx4u/language-toolkit Works ⚙️</h1>
+
+<h3 align="center">The rules every function follows, with examples.</h3>
+
+<p align="center">
+    <img src="https://img.shields.io/badge/CHAPTER_2/2-2563eb?style=for-the-badge&labelColor=353535" alt="Chapter 2 of 2" />
+    <img src="https://img.shields.io/badge/DESIGN-7c3aed?style=for-the-badge&labelColor=353535" alt="Design" />
+</p>
+</div>
+
+<br />
+
+<h2 id="table-of-contents">📑 Table of contents</h2>
+
+- [Your input is never changed, and nothing throws](#contract)
+- [English, unless it takes a locale](#english)
+- [The data comes with the function](#data)
+- [What is a guess](#guesses)
+- [What you can import](#import)
+
+<br />
+
+<h2 id="contract">🧊 Your input is never changed, and nothing throws</h2>
+
+No function changes a value you pass in, and none throws. A function takes what its types say, and TypeScript tells you about a wrong call. If your data is not checked yet, such as parsed JSON, check it before the call.
+
+<br />
+
+<h2 id="english">🔤 English, unless it takes a locale</h2>
+
+The word forms, number words, syllables, readability scores and phonetic codes follow English. `removeStopWords` and `extractKeywords` take a `locale` for the list of [stop words](../../glossary.md#language-words), and `formatCount` takes one for its number. A language without a list keeps every word, and a malformed locale such as `"en_US"` is read as English.
+
+```ts
+import {
+    getIndefiniteArticle,
+    removeStopWords,
+    singularize,
+    spellNumber,
+} from "@sgx4u/language-toolkit";
+
+singularize("mice");
+// "mouse"
+
+getIndefiniteArticle("hour");
+// "an"
+
+spellNumber(42);
+// "forty-two"
+
+removeStopWords("the cat and the hat");
+// "cat hat"
+```
+
+<br />
+
+<h2 id="data">📚 The data comes with the function</h2>
+
+Some functions need data: which words are common, which spellings break the syllable rule, which letters a language uses. The package carries that data, and a bundler keeps it only if you import the function that reads it. The largest is `detectLanguage`, about 350 kB compressed; `countSyllables` and `getReadabilityScore` bring about 30 kB.
+
+<br />
+
+<h2 id="guesses">🎲 What is a guess</h2>
+
+`detectLanguage` compares letters, so read its `confidence` before you act on it, and give it a whole sentence when you can. Close languages, such as Danish and Norwegian, need more text than distant ones. A phonetic code is rough on purpose: it puts words that sound close in one group.
+
+```ts
+import { countSyllables, detectLanguage } from "@sgx4u/language-toolkit";
+
+detectLanguage("Todos los seres humanos nacen libres")?.language;
+// "es"
+
+detectLanguage("hi");
+// undefined
+
+countSyllables("hello");
+// 2
+```
+
+<br />
+
+<h2 id="import">📦 What you can import</h2>
+
+One entry point, `@sgx4u/language-toolkit`. Every function is a named export, and the package has no side effects, so a bundler keeps only what you import. Its one dependency is `@sgx4u/string-toolkit`, and only the functions used from it reach your bundle. The JSDoc above each function documents it, and the arguments are described on the fields of its `.type.ts`.
+
+<br />
+
+<p align="center">
+    <a href="./01-what-it-is.md">← Previous: What it is</a>
+    &nbsp;&middot;&nbsp;
+    <a href="./README.md">↑ Contents</a>
+</p>

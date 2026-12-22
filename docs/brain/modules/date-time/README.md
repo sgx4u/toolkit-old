@@ -18,7 +18,7 @@ updated: 2026-12-20
 <br />
 
 > [!NOTE]
-> **211 functions.** The package is published on npm. The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/date-time`](../../../project/date-time/README.md).
+> **177 functions.** The package is published on npm. The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/date-time`](../../../project/date-time/README.md).
 
 <br />
 
@@ -44,9 +44,9 @@ Callers read, move, compare, format and parse dates in a time zone, work with du
 4. Months are 1 to 12 and weekdays are ISO numbers, Monday 1 to Sunday 7. ISO weeks start on Monday; `getIsoWeek`, `getIsoWeekYear` and `getIsoWeeksInYear` read them, and `getDateOfIsoWeek` returns the start of a named ISO week day. Intervals are half-open, `[start, end)`; `doesIntervalContain` reports whether one interval lies inside another.
 5. Nothing mutates its input, and a result never shares a `Date` object with the input.
 6. Calls that could run very long are bounded and give `undefined` above the bound: cron `count` 1 through 1000 (the cron search covers 400 years and returns the runs found in it, which can be fewer than `count`); recurrence `limit` 1 through 10,000,000 and a million `bySetPosition` steps; interval, slot and conflict lists of 100,000; 25,000 working days for business hours; 50 years of zone transitions; 400 days of opening hours; 366 days of common working hours; two years of next or previous zone transitions.
-7. One entry point, `@sgx4u/date-time-toolkit`, with tree-shakeable named exports that take their options on each call ([D-002](#d-002)), and no dependencies. Cron, recurrence, English phrases, astronomy and the country holiday lists are imported from the package root.
+7. One entry point, `@sgx4u/date-time-toolkit`, with tree-shakeable named exports that take their options on each call ([D-002](#d-002)), and no dependencies. Cron, recurrence and English phrases are imported from the package root.
 
-**Out of scope:** copies of a built-in, and factories that bind defaults ([D-001](#d-001), [D-002](#d-002)).
+**Out of scope:** the holidays of a country, which are the [`holiday`](../holiday/README.md) package's; the sun and the moon, which are the [`astronomy`](../astronomy/README.md) package's; copies of a built-in, and factories that bind defaults ([D-001](#d-001), [D-002](#d-002)).
 **Done when:** the package passes `pnpm check` and its docs match the code.
 
 <br />
@@ -56,11 +56,11 @@ Callers read, move, compare, format and parse dates in a time zone, work with du
 ```text
 packages/date-time/package.json      name @sgx4u/date-time-toolkit, one export ".", scripts
 packages/date-time/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
-packages/date-time/src/              dates and arithmetic, comparing and searching, durations, times of day, intervals, formatting, parsing, time zones, calendar facts, business time, holidays, cron, recurrence, iCalendar, English phrases, sun and moon
+packages/date-time/src/              dates and arithmetic, comparing and searching, durations, times of day, intervals, formatting, parsing, time zones, calendar facts, business time, holidays, cron, recurrence, iCalendar, English phrases
 packages/date-time/src/utils/        helpers two or more functions share: arguments, date input, time zones, wall time, durations, intervals, business calendars, holidays, cron, recurrence, iCalendar, patterns, locale
-packages/date-time/src/types/        shared types: date input, duration, interval, time zone, options, holiday, cron, recurrence, schedule, iCalendar, astronomy
+packages/date-time/src/types/        shared types: date input, duration, interval, time zone, options, holiday, cron, recurrence, schedule, iCalendar
 packages/date-time/src/constants/    time units and milliseconds per clock unit
-packages/date-time/src/data/         the holiday rule lists of the countries the package ships, the IANA time zones of each country, and the CLDR mapping of Windows time zone names
+packages/date-time/src/data/         the IANA time zones of each country, and the CLDR mapping of Windows time zone names
 packages/date-time/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
 packages/date-time/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary
 packages/date-time/README.md         what it is, install, usage, conventions and the list of exports
@@ -118,7 +118,7 @@ The repo-wide decisions that govern this package live in [verification](../verif
 
 **Context.** Cron, recurrence, English phrases, astronomy and the country holiday lists could live on subpaths or behind factories.
 
-**Decision.** One entry point. Cron, recurrence, English phrases, astronomy and the country holiday lists are imported from the package root. Every option is passed on each call.
+**Decision.** One entry point. Cron, recurrence and English phrases are imported from the package root. Every option is passed on each call.
 
 **Options.**
 
@@ -196,7 +196,7 @@ The repo-wide decisions that govern this package live in [verification](../verif
 
 <h3 id="d-006">⚖️ date-time/D-006 · Country data is nationwide, dated and part of the package</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-21, accepted by the Owner: "Please update the functions as you listed."
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-21, accepted by the Owner: "Please update the functions as you listed." · the holiday lists are the [`holiday`](../holiday/README.md) package under [D-003 of the toolkit](../../product.md#d-003), and this decision holds there
 
 **Source.** The Owner approved a list of additions that named the holidays of thirteen more countries and the time zones of each country.
 

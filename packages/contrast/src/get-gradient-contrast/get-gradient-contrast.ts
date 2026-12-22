@@ -1,5 +1,6 @@
-import type { RgbColorType } from "../types/color.type.js";
-import { blendOver, contrastRatio } from "../utils/contrast-ratio.util.js";
+import { blendColors } from "@sgx4u/color-toolkit";
+import type { RgbColorType } from "@sgx4u/color-toolkit";
+import { contrastRatio } from "../utils/contrast-ratio.util.js";
 import { relativeLuminance } from "../utils/luminance.util.js";
 import { readColor } from "../utils/read-color.util.js";
 import type {
@@ -61,7 +62,10 @@ export function getGradientContrast({
         const background = parsed[0]!;
 
         return {
-            ratio: contrastRatio(blendOver(text, background), background),
+            ratio: contrastRatio(
+                blendColors({ foreground: text, background })!,
+                background,
+            ),
             stop: 0,
             fraction: 0,
         };
@@ -160,7 +164,10 @@ function lowestSeeThroughOnSegment(
     const contrastAt = (fraction: number): number => {
         const background = interpolate(start, end, fraction);
 
-        return contrastRatio(blendOver(text, background), background);
+        return contrastRatio(
+            blendColors({ foreground: text, background })!,
+            background,
+        );
     };
     const sampleCount = 64;
     let bestFraction = 0;

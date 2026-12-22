@@ -1,4 +1,6 @@
-import type { ColorPairType, RgbColorType } from "../types/color.type.js";
+import { blendColors } from "@sgx4u/color-toolkit";
+import type { RgbColorType } from "@sgx4u/color-toolkit";
+import type { ColorPairType } from "../types/color.type.js";
 import { relativeLuminance } from "./luminance.util.js";
 import { readColor } from "./read-color.util.js";
 
@@ -26,27 +28,11 @@ export function readContrastRatio(pair: ColorPairType): number | undefined {
 export function readVisiblePair(
     pair: ColorPairType,
 ): VisiblePairType | undefined {
-    const foreground = readColor(pair.foreground);
     const background = readColor(pair.background);
-    if (!foreground || !background || background.alpha < 1) return undefined;
+    const foreground = blendColors(pair);
+    if (!foreground || !background) return undefined;
 
-    return { foreground: blendOver(foreground, background), background };
-}
-
-/** Returns the opaque color a foreground shows as over an opaque background. */
-export function blendOver(
-    foreground: Required<RgbColorType>,
-    background: RgbColorType,
-): RgbColorType {
-    const { alpha } = foreground;
-    const blend = (top: number, bottom: number): number =>
-        top * alpha + bottom * (1 - alpha);
-
-    return {
-        red: blend(foreground.red, background.red),
-        green: blend(foreground.green, background.green),
-        blue: blend(foreground.blue, background.blue),
-    };
+    return { foreground, background };
 }
 
 /** Returns the WCAG 2.2 contrast ratio of two opaque colors, from 1 to 21 and not rounded. */

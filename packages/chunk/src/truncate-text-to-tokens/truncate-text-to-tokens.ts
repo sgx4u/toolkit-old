@@ -1,4 +1,4 @@
-import { estimateTokenCount } from "../estimate-token-count/estimate-token-count.js";
+import { estimateTokenCount } from "@sgx4u/token-toolkit";
 import { findFittingEnd, findFittingStart } from "../utils/atoms.util.js";
 import { assertMaxTokens } from "../utils/chunk-options.util.js";
 import type {
@@ -47,7 +47,6 @@ import type {
  * @see {@link truncateMessagesToTokens} Fits a chat history to a token limit.
  * @see {@link truncateJsonToTokens} Shortens a JSON value to valid JSON text.
  * @see {@link chunkText} Splits a text into chunks instead of cutting it.
- * @see {@link estimateTokenCount} The token counter used when `countTokens` is not passed.
  */
 export function truncateTextToTokens({
     text,

@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/array-toolkit` is 138 small functions for the array work that `Array` methods leave to you: grouping, chunking, sorting by several keys, set operations, diffs and patches, statistics, sampling and running async callbacks with a limit. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
+`@sgx4u/array-toolkit` is 113 small functions for the array work that `Array` methods leave to you: grouping, chunking, sorting by several keys, set operations, diffs and patches, sampling and running async callbacks with a limit. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies. Sums, averages and other statistics are in [`@sgx4u/statistics-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/statistics#readme), and trees are in [`@sgx4u/tree-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/tree#readme).
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -82,10 +82,10 @@ await mapAsync({
 <h2 id="conventions">📏 Conventions</h2>
 
 - **Nothing is mutated.** No function changes an input, and every array result is a new array.
-- **The types are the contract.** A function takes what its types say and returns the plain result. A function that does arithmetic, such as `getSum` or `getMean`, takes an array of numbers, or any array with a `by` that reads a number. `undefined` is in a return type only where an in-type input has no answer: the mean of an empty array, or `applyArrayPatch` with a patch that does not fit.
+- **The types are the contract.** A function takes what its types say and returns the plain result. `undefined` is in a return type only where an in-type input has no answer: the smallest item of an empty array, or `applyArrayPatch` with a patch that does not fit.
 - **A value the function cannot use throws.** An in-type value such as a size of `0` or a fractional count throws `RangeError` with the message `<functionName>: <argument> must be <requirement>, received <value>`, for example `chunk: size must be a positive integer, received 0`, unless the JSDoc documents a natural result for it.
 - **One size limit.** A call may create at most 1,000,000 items (or result arrays) from a count you pass, such as in `createRange`, `repeatArray`, `getCombinations` or `getPowerSet`. One more throws `RangeError` (`<functionName>: the call would create more than 1000000 items`) before anything is built. For `padArrayStart` and `padArrayEnd` the count is the items added. `joinByKey` uses the same limit for the pairs it would build. `createWindows` and `getWindowAggregates` have no limit.
-- **Argument shape.** A function that needs only an array takes the bare array, such as `getMean([1, 2, 3])`. A function that needs more takes one flat object, such as `chunk({ array, size })`. A function whose other fields are all optional takes both forms. `createRange` also takes a bare number: `createRange(3)` is `[0, 1, 2]`.
+- **Argument shape.** A function that needs only an array takes the bare array, such as `compact([1, null, 2])`. A function that needs more takes one flat object, such as `chunk({ array, size })`. A function whose other fields are all optional takes both forms. `createRange` also takes a bare number: `createRange(3)` is `[0, 1, 2]`.
 - **Equality.** Items are equal by SameValueZero (`===` for ordinary values) unless you pass `equals`. `equals({ left, right })` gets the item from the earlier input as `left`.
 - **`by`** is one property key or a function `(item, index, array) => value`. A dotted string such as `"address.city"` is one property name, not a path.
 - **Async.** The async functions keep results in input order, run at most `concurrency` callbacks at once (default: all), and respect `stopOnError` and an `AbortSignal`. `someAsync`, `everyAsync` and `findAsync` resolve as soon as the answer is known. `reduceAsync` has no `concurrency`: it runs one step at a time.
@@ -95,7 +95,7 @@ await mapAsync({
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/FUNCTIONS.md) lists all 138 in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/FUNCTIONS.md) lists all 113 in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="check-and-convert">Check and convert</h3>
 
@@ -152,7 +152,6 @@ Find duplicates, count items and compare arrays as sets.
 - [`findIndexes`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/find-indexes/find-indexes.ts) — Returns every index whose item satisfies `predicate`, in ascending order.
 - [`countOccurrences`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/count-occurrences/count-occurrences.ts) — Counts the items equal to `value`.
 - [`getFrequencies`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-frequencies/get-frequencies.ts) — Returns how often each distinct value appears, in first-seen order.
-- [`getMode`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-mode/get-mode.ts) — Returns the most frequent items, in first-seen order.
 - [`getUnion`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-union/get-union.ts) — Keeps the first-seen item from every array.
 - [`getIntersection`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-intersection/get-intersection.ts) — Keeps the unique items of the first array that appear in every other array.
 - [`getDifference`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-difference/get-difference.ts) — Keeps the unique items of `array` that appear in none of `others`.
@@ -181,7 +180,6 @@ Sort by one or more keys, and search or merge sorted arrays.
 - [`mergeSorted`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/merge-sorted/merge-sorted.ts) — Merges two sorted arrays into one sorted array.
 - [`getTopItems`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-top-items/get-top-items.ts) — Returns the `count` highest items by one or more keys, best first.
 - [`sortTopologically`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/sort-topologically/sort-topologically.ts) — Orders items so each comes after the items it depends on.
-- [`fuseRankings`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/fuse-rankings/fuse-rankings.ts) — Combines ranked lists into one by reciprocal rank fusion.
 - [`getOrderKeyBetween`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-order-key-between/get-order-key-between.ts) — Returns a key that sorts strictly between two keys by plain code-unit order.
 
 <h3 id="update-without-mutating">Update without mutating</h3>
@@ -207,48 +205,25 @@ Return a changed copy.
 
 <h3 id="zip-interleave-and-flatten">Zip, interleave and flatten</h3>
 
-Combine arrays, or reshape rows and trees.
+Combine arrays, or reshape rows.
 
 - [`zip`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/zip/zip.ts) — Builds tuples from the items at the same index in each array.
 - [`zipWith`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/zip-with/zip-with.ts) — Combines the items at the same index of each array with `combine`.
 - [`unzip`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/unzip/unzip.ts) — Turns an array of rows into columns.
 - [`unzipWith`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/unzip-with/unzip-with.ts) — Turns rows into columns and combines each column with `combine`.
 - [`interleave`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/interleave/interleave.ts) — Reads arrays in round-robin order and returns a new array.
-- [`flattenTree`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/flatten-tree/flatten-tree.ts) — Lists every node of a forest in depth-first pre-order.
-- [`buildTree`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/build-tree/build-tree.ts) — Builds a forest from flat items that each name an id and a parent id.
-- [`filterTree`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/filter-tree/filter-tree.ts) — Filters a forest, keeping the ancestors of every match.
-- [`mapTree`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/map-tree/map-tree.ts) — Maps every node of a forest and keeps the same shape.
-- [`findTreePath`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/find-tree-path/find-tree-path.ts) — Returns the nodes from the root to the first match in depth-first pre-order.
 - [`joinByKey`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/join-by-key/join-by-key.ts) — Joins two arrays on a key, as a SQL join does.
 
-<h3 id="numbers-and-statistics">Numbers and statistics</h3>
+<h3 id="numbers-and-ranges">Numbers and ranges</h3>
 
-Aggregate numbers, bin them and build ranges.
+Find the smallest and largest item, keep every step of a reduction, and build ranges.
 
-- [`getSum`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-sum/get-sum.ts) — Adds up the numbers in an array.
-- [`getProduct`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-product/get-product.ts) — Multiplies the numbers in an array.
-- [`getMean`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-mean/get-mean.ts) — Returns the arithmetic mean of the numbers in an array.
-- [`getGeometricMean`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-geometric-mean/get-geometric-mean.ts) — Returns the geometric mean of the numbers in an array.
-- [`getHarmonicMean`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-harmonic-mean/get-harmonic-mean.ts) — Returns the harmonic mean of the numbers in an array.
-- [`getWeightedMean`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-weighted-mean/get-weighted-mean.ts) — Returns the weighted mean of the values in an array.
-- [`getMedian`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-median/get-median.ts) — Returns the median of the numbers in an array.
-- [`getPercentile`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-percentile/get-percentile.ts) — Returns a percentile of the numbers in an array.
-- [`getVariance`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-variance/get-variance.ts) — Returns the variance of the numbers in an array.
-- [`getStandardDeviation`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-standard-deviation/get-standard-deviation.ts) — Returns the standard deviation of the numbers in an array.
-- [`normalizeValues`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/normalize-values/normalize-values.ts) — Returns the numbers of an array scaled to a common range, in input order.
-- [`getCorrelation`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-correlation/get-correlation.ts) — Returns the Pearson or Spearman correlation of two values per item.
-- [`getLinearRegression`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-linear-regression/get-linear-regression.ts) — Returns the least-squares line of `y` on `x`.
-- [`getRunningTotals`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-running-totals/get-running-totals.ts) — Returns the running total after each number in an array.
 - [`scanItems`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/scan-items/scan-items.ts) — Returns every accumulated value of a left-to-right reduction, one per item.
 - [`getMin`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-min/get-min.ts) — Returns the first smallest item of an array.
 - [`getMax`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-max/get-max.ts) — Returns the first largest item of an array.
 - [`getExtent`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-extent/get-extent.ts) — Returns the first smallest and the first largest item of an array.
-- [`binItems`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/bin-items/bin-items.ts) — Builds a histogram of the numbers in an array.
 - [`createRange`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/create-range/create-range.ts) — Builds a range of numbers from `start` by `step`.
 - [`getConsecutiveRanges`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-consecutive-ranges/get-consecutive-ranges.ts) — Groups numbers into runs of consecutive integers.
-- [`allocateByWeights`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/allocate-by-weights/allocate-by-weights.ts) — Splits an integer total into integers, one per weight, that add up to the total exactly.
-- [`findOutliers`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/find-outliers/find-outliers.ts) — Returns the items whose value is an outlier, in input order.
-- [`getCosineSimilarity`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-cosine-similarity/get-cosine-similarity.ts) — Returns the cosine similarity of two vectors, for comparing embeddings.
 
 <h3 id="random">Random</h3>
 

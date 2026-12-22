@@ -1,4 +1,4 @@
-import { estimateTokenCount } from "../estimate-token-count/estimate-token-count.js";
+import { estimateTokenCount } from "@sgx4u/token-toolkit";
 import type { JsonValueType } from "../chunk-json/chunk-json.type.js";
 import { assertMaxTokens } from "../utils/chunk-options.util.js";
 import type {
@@ -38,7 +38,6 @@ const charactersPerItem = 20;
  * // '{"title":"Hello wonderful world of tokens","items":["alpha passage","… (3 more items)"]}'
  * @see {@link chunkJson} Splits a JSON value into valid JSON chunks.
  * @see {@link truncateTextToTokens} Shortens a plain text instead of JSON.
- * @see {@link estimateTokenCount} The token counter used when `countTokens` is not passed.
  */
 export function truncateJsonToTokens({
     value,

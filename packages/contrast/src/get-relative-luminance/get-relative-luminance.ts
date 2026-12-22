@@ -1,4 +1,4 @@
-import type { ColorInputType } from "../types/color.type.js";
+import type { ColorInputType } from "@sgx4u/color-toolkit";
 import { readColor } from "../utils/read-color.util.js";
 import { relativeLuminance } from "../utils/luminance.util.js";
 
@@ -14,9 +14,7 @@ import { relativeLuminance } from "../utils/luminance.util.js";
  * getRelativeLuminance("black") // 0
  * getRelativeLuminance({ red: 255, green: 0, blue: 0 }) // 0.2126
  * getRelativeLuminance("not a color") // undefined
- * @see {@link parseColor} Reads a color string into channels.
  * @see {@link getContrastRatio} Compares the luminance of two colors.
- * @see {@link getColorDifference} Compares two colors in CIE L*a*b*.
  */
 export function getRelativeLuminance(
     color: ColorInputType,

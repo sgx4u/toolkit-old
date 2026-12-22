@@ -1,4 +1,4 @@
-import type { RgbColorType } from "../types/color.type.js";
+import type { RgbColorType } from "@sgx4u/color-toolkit";
 import { encodeChannel, linearizeChannel } from "./srgb.util.js";
 
 /** A color in OKLab: lightness from 0 to 1, and the green-red and blue-yellow axes. */

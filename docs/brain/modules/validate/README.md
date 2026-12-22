@@ -18,7 +18,7 @@ updated: 2026-12-22
 <br />
 
 > [!NOTE]
-> **98 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/validate`](../../../project/validate/README.md).
+> **86 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/validate`](../../../project/validate/README.md).
 
 <br />
 
@@ -38,15 +38,15 @@ updated: 2026-12-22
 
 Callers ask whether a text is in a format and usually get `true` or `false`. For a format the package already knows, a function can answer more than yes or no ([D-005](#d-005)).
 
-1. Every check takes text and returns a boolean. The list functions return the countries a country-table check knows, as a separate array on each call. `getCreditCardBrand` returns a brand or `undefined`. `getParcelCarrier` returns a carrier or `undefined`. `getPasswordStrength` returns a score, a guess estimate and reason codes. `formatPhoneNumber` writes a telephone number that `isPhoneNumber` accepts. `getEmailSuggestion` corrects a mistyped mail provider, `normalizeEmail` writes one form for all spellings of a mailbox, and `listPasswordIssues` lists the rules a password fails.
+1. Every check takes text and returns a boolean. The list functions return the countries a country-table check knows, as a separate array on each call. `getCreditCardBrand` returns a brand or `undefined`. `getParcelCarrier` returns a carrier or `undefined`.
 2. A [Zod-backed check](../../../glossary.md#validate-words) returns what the matching Zod schema returns ([D-002](#d-002)): `isEmail`, `isUrl`, `isUuid`, `isUlid`, `isCuid`, `isCuid2`, `isNanoId`, `isKsuid`, `isXid`, `isEmoji`, `isIp`, `isIpRange`, `isMacAddress`, `isBase64`, `isJwt`, `isE164`, `isHash`, `isHexadecimal`, `isIsoDate`, `isIsoTime`, `isIsoDateTime` and `isIsoDuration`.
-3. Every other check follows the rules its JSDoc states: character classes, encodings, hostnames, ports, media types, data and `mailto:` URLs, colors, coordinates, version numbers, check-digit numbers, postal codes, VAT numbers, telephone numbers, tax numbers, national identity numbers, passport numbers, license plates, ISO country and currency codes, language tags, JSON, top-level domains, IMEI, ISIN, CUSIP, SEDOL, LEI, ABA routing numbers, national bank codes, cryptocurrency addresses, a password policy, a common-password list, a card brand, a card security code, a card expiry date, password guessability, a public IP address, membership of a CIDR range, a GTIN, a VIN, a parcel tracking number, a safe redirect, a safe relative path, a throwaway mail domain, a role mailbox, a free consumer mail provider, a reserved username and a file name.
+3. Every other check follows the rules its JSDoc states: character classes, encodings, hostnames, ports, media types, data and `mailto:` URLs, colors, coordinates, version numbers, check-digit numbers, postal codes, VAT numbers, tax numbers, national identity numbers, passport numbers, license plates, ISO country and currency codes, language tags, JSON, top-level domains, IMEI, ISIN, CUSIP, SEDOL, LEI, ABA routing numbers, national bank codes, cryptocurrency addresses, a card brand, a card security code, a card expiry date, a public IP address, membership of a CIDR range, a GTIN, a VIN, a parcel tracking number, a safe redirect, a safe relative path, a reserved username and a file name.
 4. No function throws. Text that is not in the format gives `false`, or `undefined` from a function that returns text.
 5. A check reads the text only. It does not look up a domain, a bank or a live registry, and it does not verify a signature. Country-table checks use the plans and patterns shipped with the package ([D-004](#d-004)).
 6. Nothing mutates its input.
 7. One entry point, `@sgx4u/validate-toolkit`, with tree-shakeable named exports that take their options on each call. Zod is the only dependency ([D-003](#d-003)).
 
-**Out of scope:** schemas, parsing a value into another type, and error messages, which are Zod's work; predicates that describe text, such as its case, which are the [`string`](../string/README.md) package's. An answer other than yes or no about a format this package does not check is out of scope too ([D-005](#d-005)).
+**Out of scope:** numbering plans of telephone numbers, which are the [`phone`](../phone/README.md) package's; mail providers, which are the [`email`](../email/README.md) package's; passwords, which are the [`password`](../password/README.md) package's; schemas, parsing a value into another type, and error messages, which are Zod's work; predicates that describe text, such as its case, which are the [`string`](../string/README.md) package's. An answer other than yes or no about a format this package does not check is out of scope too ([D-005](#d-005)).
 **Done when:** the package passes `pnpm check` and its docs match the code.
 
 <br />
@@ -56,9 +56,9 @@ Callers ask whether a text is in a format and usually get `true` or `false`. For
 ```text
 packages/validate/package.json      name @sgx4u/validate-toolkit, one export ".", the zod dependency, scripts
 packages/validate/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
-packages/validate/src/utils/        helpers two or more functions share: arguments, ASCII case, checksums, CSS color functions, email domains, hexadecimal text, HTTP tokens, IP address parsing, letter scripts, parcel tracking, telephone-number parsing, password-policy rules, tax and identity rules
+packages/validate/src/utils/        helpers two or more functions share: arguments, ASCII case, checksums, CSS color functions, hexadecimal text, HTTP tokens, IP address parsing, letter scripts, parcel tracking, tax and identity rules
 packages/validate/src/types/        the shared locale type
-packages/validate/src/data/         postal-code patterns, VAT countries, telephone plans, telephone format rules, mail-provider domains, mailbox rules, throwaway mail domains, role local parts, free mail providers, reserved usernames, bank-code countries, tax and identity rules, passport and license-plate patterns, ISO 3166-1, ISO 4217, IANA TLDs, common passwords and card IIN ranges
+packages/validate/src/data/         postal-code patterns, VAT countries, reserved usernames, bank-code countries, tax and identity rules, passport and license-plate patterns, ISO 3166-1, ISO 4217, IANA TLDs and card IIN ranges
 packages/validate/src/input-sweep.test.ts     the input sweep: every export called with awkward values on frozen input
 packages/validate/src/hostile-input.test.ts   every check finishes a 100,000 character input in time
 packages/validate/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary
@@ -157,7 +157,7 @@ The repo-wide decisions that govern this package live in [verification](../verif
 
 <h3 id="d-004">⚖️ validate/D-004 · Country and code tables ship with the package</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-21, accepted by the Owner: "Please update the functions as you listed."
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-21, accepted by the Owner: "Please update the functions as you listed." · it holds in the [`phone`](../phone/README.md), [`email`](../email/README.md) and [`password`](../password/README.md) packages too
 
 **Source.** The Owner approved a list of additions that named checks for phone numbers, tax and national identity numbers, passports, license plates, country and currency codes, top-level domains and common passwords, after saying that "Even if we need a large data set that should not prevent us from adding an useful helper/utility function in the package."
 
@@ -178,7 +178,7 @@ The repo-wide decisions that govern this package live in [verification](../verif
 
 <h3 id="d-005">⚖️ validate/D-005 · A function can answer more than yes or no about a format the package knows</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-22, accepted by the Owner: "Go with the full set, leave the doubtful ones."
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-22, accepted by the Owner: "Go with the full set, leave the doubtful ones." · [D-003 of the toolkit](../../product.md#d-003) puts the telephone, email and password functions in packages of their own, where the rest of this decision holds
 
 **Source.** The Owner accepted a list of additions that had `formatPhoneNumber`, `getEmailSuggestion`, `normalizeEmail` and `listPasswordIssues` in this package.
 

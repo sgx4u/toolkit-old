@@ -55,7 +55,6 @@ type RowAtomType = AtomType & {
  * // [{ text: "| name | n |\n| --- | --- |\n| a | 1 |", start: 0, end: 1, tokenCount: 36 }, ...]
  * @see {@link chunkMarkdown} Splits a Markdown document, and repeats a table header when a table is split.
  * @see {@link chunkText} Splits plain text, which has no rows.
- * @see {@link estimateTokenCount} The token counter used when `countTokens` is not passed.
  */
 export function chunkTable(input: ChunkTableArgumentsType): TableChunkType[] {
     const { delimiter = ",", format = "markdown" } = input;

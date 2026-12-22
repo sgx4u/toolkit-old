@@ -20,24 +20,18 @@
 - [How you pass arguments](#arguments)
 - [Counts and indexes](#counts)
 - [Long calls are bounded](#bounds)
-- [Emoji and language](#language)
 - [What you can import](#import)
 
 <br />
 
 <h2 id="immutable">🧊 Your input is never changed, and nothing throws</h2>
 
-No function changes a string, a list or an object you pass in. A list it returns is a separate array. No function throws either. A text function returns text. When there is no answer, the function returns `undefined`. A predicate (`is…`, `has…`, `includes…`, `starts…`, `ends…`, `sounds…`) returns `false`. A list function returns an empty list.
+No function changes a string, a list or an object you pass in. A list it returns is a separate array. No function throws either. A text function returns text. When there is no answer, the function returns `undefined`. A predicate (`is…`, `has…`, `includes…`, `starts…`, `ends…`) returns `false`. A list function returns an empty list.
 
 ```ts
-import {
-    decodeBase64,
-    extractUrls,
-    findClosestMatch,
-    isCamelCase,
-} from "@sgx4u/string-toolkit";
+import { atString, extractUrls, isCamelCase } from "@sgx4u/string-toolkit";
 
-decodeBase64("@@@");
+atString({ text: "hi", index: 5 });
 // undefined
 
 isCamelCase("");
@@ -45,9 +39,6 @@ isCamelCase("");
 
 extractUrls("none");
 // []
-
-findClosestMatch({ text: "cat", candidates: [] });
-// undefined
 ```
 
 <br />
@@ -130,22 +121,21 @@ Every option is passed on each call. Nothing is stored between calls, and there 
 
 <h2 id="arguments">🧾 How you pass arguments</h2>
 
-- A function with no option takes the bare text: `escapeHtml("Fish & chips")`.
+- A function with no option takes the bare text: `escapeRegExp("a.b")`.
 - A function whose only required argument is the text takes the bare text or one flat object: `capitalize("hello")` and `capitalize({ text: "istanbul", locale: "tr" })`.
 - A function with two or more required values takes one flat object: `take({ text, count })`.
-- A function whose only required argument is a list or a number takes the bare value or one flat object: `getLongestCommonPrefix(["flower", "flow"])` and `getOrdinal(1)`.
+- A function whose only required argument is a list takes the bare list or one flat object: `getLongestCommonPrefix(["flower", "flow"])`.
 
 ```ts
 import {
     capitalize,
-    escapeHtml,
+    escapeRegExp,
     getLongestCommonPrefix,
-    getOrdinal,
     take,
 } from "@sgx4u/string-toolkit";
 
-escapeHtml("Fish & chips");
-// "Fish &amp; chips"
+escapeRegExp("a.b");
+// "\\x61\\.b"
 
 capitalize("hello");
 // "Hello"
@@ -155,9 +145,6 @@ take({ text: "hello", count: 2 });
 
 getLongestCommonPrefix(["flower", "flow"]);
 // "flow"
-
-getOrdinal(1);
-// "1st"
 ```
 
 <br />
@@ -197,8 +184,6 @@ The text a function creates from a count is at most 1,000,000 code units, so a h
 - `pad`, `padStart` and `padEnd` add at most 1,000,000 code units of padding.
 - `indent` adds at most 1,000,000 code units of prefixes to all lines together, so a large `count` on a text of many lines repeats the character fewer times.
 - `getLevenshteinDistance`, `getDamerauLevenshteinDistance`, `getLongestCommonSubsequence`, `getLongestCommonSubstring` and `getSimilarity` give `undefined` past 16,000,000 cells.
-- `findClosestMatch` and `findClosestMatches` skip a candidate past that bound.
-- `diffText` always has an answer: above 3,000 inserted and deleted tokens, everything between the shared start and the shared end is one delete and one insert.
 
 ```ts
 import {
@@ -223,58 +208,12 @@ getLevenshteinDistance({ first: "kitten", second: "sitting" });
 
 <br />
 
-<h2 id="language">🗣️ Emoji and language</h2>
-
-Some functions need data: which words are common, what an emoji is called, which letters a language uses. The package carries that data, and a bundler keeps it only if you import the function that reads it. The largest is `detectLanguage`, about 350 kB compressed; `countSyllables` and `getReadabilityScore` bring about 30 kB.
-
-```ts
-import {
-    countSyllables,
-    detectLanguage,
-    getEmojiName,
-    stripMarkdown,
-} from "@sgx4u/string-toolkit";
-
-detectLanguage("Todos los seres humanos nacen libres")?.language;
-// "es"
-
-detectLanguage("hi");
-// undefined
-
-countSyllables("hello");
-// 2
-
-getEmojiName("😀");
-// "grinning face"
-
-stripMarkdown("**Hello** [world](https://example.com)");
-// "Hello world"
-```
-
-`detectLanguage` guesses, so read its `confidence` before you act on it, and give it a whole sentence when you can. Close languages, such as Danish and Norwegian, need more text than distant ones. Syllables, readability and stems are for English.
-
-<br />
-
 <h2 id="import">📦 What you can import</h2>
 
 One entry point, `@sgx4u/string-toolkit`. Every function is a named export, and the package has no side effects, so a bundler keeps only what you import. The package has no dependencies. Every function is listed in the [Functions section of the package README](../../../packages/string/README.md#functions); the JSDoc above each one documents it, and the arguments are described on the fields of its `.type.ts`.
 
 ```ts
-import {
-    decodeBase64,
-    encodeBase64,
-    pluralize,
-    slugify,
-} from "@sgx4u/string-toolkit";
-
-encodeBase64("hi");
-// "aGk="
-
-decodeBase64("aGk=");
-// "hi"
-
-pluralize("city");
-// "cities"
+import { slugify } from "@sgx4u/string-toolkit";
 
 slugify("Café au lait");
 // "cafe-au-lait"

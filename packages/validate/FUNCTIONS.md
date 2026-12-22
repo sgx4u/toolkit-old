@@ -4,11 +4,8 @@ Every function `@sgx4u/validate-toolkit` exports. `pnpm functions` writes this f
 
 | Function                                                                                                | What it does                                                                              |
 | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| [`formatPhoneNumber`](./src/format-phone-number/format-phone-number.ts)                                 | Writes a telephone number in E.164, international or national form.                       |
 | [`getCreditCardBrand`](./src/get-credit-card-brand/get-credit-card-brand.ts)                            | Names the brand of a payment-card number, including while it is typed.                    |
-| [`getEmailSuggestion`](./src/get-email-suggestion/get-email-suggestion.ts)                              | Suggests the address someone meant when its mail provider is mistyped.                    |
 | [`getParcelCarrier`](./src/get-parcel-carrier/get-parcel-carrier.ts)                                    | Names the carrier of a parcel tracking number.                                            |
-| [`getPasswordStrength`](./src/get-password-strength/get-password-strength.ts)                           | Estimates how many guesses a password takes.                                              |
 | [`isAbaRoutingNumber`](./src/is-aba-routing-number/is-aba-routing-number.ts)                            | Reports whether text is an ABA routing number.                                            |
 | [`isAlpha`](./src/is-alpha/is-alpha.ts)                                                                 | Reports whether every grapheme in the text is a letter.                                   |
 | [`isAlphanumeric`](./src/is-alphanumeric/is-alphanumeric.ts)                                            | Reports whether every grapheme in the text is a letter or a decimal digit.                |
@@ -20,7 +17,6 @@ Every function `@sgx4u/validate-toolkit` exports. `pnpm functions` writes this f
 | [`isBitcoinAddress`](./src/is-bitcoin-address/is-bitcoin-address.ts)                                    | Reports whether text is a Bitcoin mainnet address.                                        |
 | [`isCardExpiry`](./src/is-card-expiry/is-card-expiry.ts)                                                | Reports whether text is a card expiry date that has not passed.                           |
 | [`isCardSecurityCode`](./src/is-card-security-code/is-card-security-code.ts)                            | Reports whether text is a card security code.                                             |
-| [`isCommonPassword`](./src/is-common-password/is-common-password.ts)                                    | Reports whether text is one of the most common passwords.                                 |
 | [`isCountryCode`](./src/is-country-code/is-country-code.ts)                                             | Reports whether text is an ISO 3166-1 country code.                                       |
 | [`isCreditCard`](./src/is-credit-card/is-credit-card.ts)                                                | Reports whether text is a payment-card number.                                            |
 | [`isCuid`](./src/is-cuid/is-cuid.ts)                                                                    | Reports whether text is a CUID, by the rules of Zod's `cuid`.                             |
@@ -28,7 +24,6 @@ Every function `@sgx4u/validate-toolkit` exports. `pnpm functions` writes this f
 | [`isCurrencyCode`](./src/is-currency-code/is-currency-code.ts)                                          | Reports whether text is an ISO 4217 currency code.                                        |
 | [`isCusip`](./src/is-cusip/is-cusip.ts)                                                                 | Reports whether text is a CUSIP.                                                          |
 | [`isDataUri`](./src/is-data-uri/is-data-uri.ts)                                                         | Reports whether the text is a `data:` URL.                                                |
-| [`isDisposableEmail`](./src/is-disposable-email/is-disposable-email.ts)                                 | Reports whether the domain of an email address is a throwaway mail service.               |
 | [`isE164`](./src/is-e164/is-e164.ts)                                                                    | Reports whether text is an E.164 telephone number, by the rules of Zod's `e164`.          |
 | [`isEan`](./src/is-ean/is-ean.ts)                                                                       | Reports whether text is an EAN-8 or EAN-13 code.                                          |
 | [`isEmail`](./src/is-email/is-email.ts)                                                                 | Reports whether text is an email address, by the rules of Zod's `email`.                  |
@@ -36,7 +31,6 @@ Every function `@sgx4u/validate-toolkit` exports. `pnpm functions` writes this f
 | [`isEthereumAddress`](./src/is-ethereum-address/is-ethereum-address.ts)                                 | Reports whether text has the shape of an Ethereum address.                                |
 | [`isFileName`](./src/is-file-name/is-file-name.ts)                                                      | Reports whether text can be one file name.                                                |
 | [`isFqdn`](./src/is-fqdn/is-fqdn.ts)                                                                    | Reports whether text is a hostname, not a full URL.                                       |
-| [`isFreeEmailProvider`](./src/is-free-email-provider/is-free-email-provider.ts)                         | Reports whether an email address uses a free consumer mailbox provider.                   |
 | [`isGtin`](./src/is-gtin/is-gtin.ts)                                                                    | Reports whether text is a GTIN-8, GTIN-12, GTIN-13 or GTIN-14.                            |
 | [`isHash`](./src/is-hash/is-hash.ts)                                                                    | Reports whether text is a digest of `algorithm`, by the rules of Zod's `hash`.            |
 | [`isHexColor`](./src/is-hex-color/is-hex-color.ts)                                                      | Reports whether the text is a hexadecimal color.                                          |
@@ -70,19 +64,16 @@ Every function `@sgx4u/validate-toolkit` exports. `pnpm functions` writes this f
 | [`isNationalId`](./src/is-national-id/is-national-id.ts)                                                | Reports whether text is a national identity number for `country`.                         |
 | [`isNumericString`](./src/is-numeric-string/is-numeric-string.ts)                                       | Reports whether the text is an ASCII number.                                              |
 | [`isPassportNumber`](./src/is-passport-number/is-passport-number.ts)                                    | Reports whether text matches the passport-number shape for `country`.                     |
-| [`isPhoneNumber`](./src/is-phone-number/is-phone-number.ts)                                             | Reports whether text is a telephone number in a country's numbering plan.                 |
 | [`isPort`](./src/is-port/is-port.ts)                                                                    | Reports whether the text is a TCP or UDP port as a digit string.                          |
 | [`isPostalCode`](./src/is-postal-code/is-postal-code.ts)                                                | Reports whether text matches the postal-code shape for `country`.                         |
 | [`isPublicIp`](./src/is-public-ip/is-public-ip.ts)                                                      | Reports whether text is a globally reachable IPv4 or IPv6 address.                        |
 | [`isReservedUsername`](./src/is-reserved-username/is-reserved-username.ts)                              | Reports whether a username or subdomain should be kept from sign-up.                      |
 | [`isRgbColor`](./src/is-rgb-color/is-rgb-color.ts)                                                      | Reports whether the text is a CSS Color Level 4 `rgb()` or `rgba()` color.                |
-| [`isRoleEmail`](./src/is-role-email/is-role-email.ts)                                                   | Reports whether an email address names a role or a shared mailbox.                        |
 | [`isSafeRedirectUrl`](./src/is-safe-redirect-url/is-safe-redirect-url.ts)                               | Reports whether a redirect target stays on your own site.                                 |
 | [`isSafeRelativePath`](./src/is-safe-relative-path/is-safe-relative-path.ts)                            | Reports whether text is a relative path that cannot leave the folder it is joined to.     |
 | [`isSedol`](./src/is-sedol/is-sedol.ts)                                                                 | Reports whether text is a SEDOL.                                                          |
 | [`isSemVer`](./src/is-sem-ver/is-sem-ver.ts)                                                            | Reports whether the text is a Semantic Versioning 2.0.0 version.                          |
 | [`isSlug`](./src/is-slug/is-slug.ts)                                                                    | Reports whether the text is a slug.                                                       |
-| [`isStrongPassword`](./src/is-strong-password/is-strong-password.ts)                                    | Reports whether the text meets a password policy.                                         |
 | [`isTaxId`](./src/is-tax-id/is-tax-id.ts)                                                               | Reports whether text is a tax identification number for `country`.                        |
 | [`isTopLevelDomain`](./src/is-top-level-domain/is-top-level-domain.ts)                                  | Reports whether text is an IANA top-level domain.                                         |
 | [`isTrackingNumber`](./src/is-tracking-number/is-tracking-number.ts)                                    | Reports whether text is a parcel tracking number.                                         |
@@ -96,9 +87,6 @@ Every function `@sgx4u/validate-toolkit` exports. `pnpm functions` writes this f
 | [`listLicensePlateCountries`](./src/list-license-plate-countries/list-license-plate-countries.ts)       | Lists the countries `isLicensePlate` knows.                                               |
 | [`listNationalIdCountries`](./src/list-national-id-countries/list-national-id-countries.ts)             | Lists the countries `isNationalId` knows.                                                 |
 | [`listPassportNumberCountries`](./src/list-passport-number-countries/list-passport-number-countries.ts) | Lists the countries `isPassportNumber` knows.                                             |
-| [`listPasswordIssues`](./src/list-password-issues/list-password-issues.ts)                              | Lists the password-policy rules the text fails.                                           |
-| [`listPhoneNumberCountries`](./src/list-phone-number-countries/list-phone-number-countries.ts)          | Lists the countries `isPhoneNumber` knows.                                                |
 | [`listPostalCodeCountries`](./src/list-postal-code-countries/list-postal-code-countries.ts)             | Lists the countries `isPostalCode` knows.                                                 |
 | [`listTaxIdCountries`](./src/list-tax-id-countries/list-tax-id-countries.ts)                            | Lists the countries `isTaxId` knows.                                                      |
 | [`listVatCountries`](./src/list-vat-countries/list-vat-countries.ts)                                    | Lists the VAT prefixes `isVat` knows.                                                     |
-| [`normalizeEmail`](./src/normalize-email/normalize-email.ts)                                            | Writes one form of an email address for all spellings of its mailbox.                     |

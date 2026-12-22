@@ -1,4 +1,4 @@
-import { estimateTokenCount } from "../estimate-token-count/estimate-token-count.js";
+import { estimateTokenCount } from "@sgx4u/token-toolkit";
 import { assertMaxTokens } from "../utils/chunk-options.util.js";
 import type { TruncateMessagesToTokensArgumentsType } from "./truncate-messages-to-tokens.type.js";
 
@@ -47,7 +47,6 @@ import type { TruncateMessagesToTokensArgumentsType } from "./truncate-messages-
  * @see {@link chunkMessages} Splits a chat history into chunks that fit a token limit.
  * @see {@link selectWithinTokenBudget} Picks ranked passages that fit a token budget.
  * @see {@link truncateTextToTokens} Shortens a plain text instead of a history.
- * @see {@link estimateTokenCount} The token counter used when `countTokens` is not passed.
  */
 export function truncateMessagesToTokens<MessageType extends object>({
     messages,

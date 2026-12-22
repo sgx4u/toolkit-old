@@ -18,18 +18,17 @@
 
 <h2 id="array-words">📦 Array words</h2>
 
-- **Cosine similarity** — the cosine of the angle between two vectors, from `-1` (opposite) through `0` (orthogonal) to `1` (the same direction). See [array](./brain/modules/array/README.md).
-- **Geometric mean** — the `n`th root of the product of `n` numbers, equal to the exponential of the mean of their logarithms. See [array](./brain/modules/array/README.md).
-- **Harmonic mean** — the count of numbers divided by the sum of their reciprocals. See [array](./brain/modules/array/README.md).
 - **Jaccard similarity** — the size of the intersection of two sets divided by the size of their union, from `0` (nothing shared) to `1` (the same set). See [array](./brain/modules/array/README.md).
 - **Join** — pairing items of two arrays that share a key, as a SQL join does. See [array](./brain/modules/array/README.md).
-- **Largest-remainder method** — splitting an integer total in proportion to weights by giving each part the floor of its exact share, then one leftover unit each to the largest fractional remainders. Also called the Hamilton method. See [array](./brain/modules/array/README.md).
 - **Order key** — a string that sorts by code unit between two neighbouring keys, so a row can move without rewriting the other keys. See [array](./brain/modules/array/README.md).
-- **Outlier** — an item whose value sits outside Tukey fences, or whose sample z-score is above a threshold. See [array](./brain/modules/array/README.md).
-- **Reciprocal rank fusion** — combining ranked lists by scoring each item as the sum of `weight / (constant + rank)` over the lists that hold it.
-- **Spearman correlation** — the Pearson correlation of the ranks of two values, with tied values given their average rank. See [array](./brain/modules/array/README.md).
 - **Topological order** — an order of items in which each item comes after the items it depends on, except inside a cycle.
 - **Upsert** — replacing an item that shares a key, or appending the item when no key matches.
+
+<br />
+
+<h2 id="astronomy-words">🌙 Astronomy words</h2>
+
+- **Civil twilight** — the time before sunrise and after sunset when the sun is less than 6° below the horizon and it is still light enough to see. See [astronomy](./brain/modules/astronomy/README.md).
 
 <br />
 
@@ -42,22 +41,32 @@
 - **Heading path** — the titles of the headings a chunk of Markdown starts under, outermost first.
 - **Maximal marginal relevance** — picking items that are close to a query and unlike the items already picked. See [chunk](./brain/modules/chunk/README.md).
 - **Overlap** — the end of one chunk repeated at the start of the next, at most `overlapTokens` tokens.
-- **Token** — the unit a language model counts text in. The caller's `countTokens` says how many a text holds.
 - **Token budget** — a `maxTokens` limit that a chosen set of passages, a chat history or a JSON text must stay within.
+
+<br />
+
+<h2 id="color-words">🎨 Color words</h2>
+
+- **CIEDE2000** — the CIE color-difference formula ΔE00. A value near 1 is a just-noticeable difference under controlled viewing. See [color](./brain/modules/color/README.md).
+- **Color blindness** — a color vision deficiency: protanopia, deuteranopia, tritanopia or achromatopsia.
 
 <br />
 
 <h2 id="contrast-words">🎨 Contrast words</h2>
 
 - **Background** — the color behind the foreground. It must be fully opaque to have a contrast ratio.
-- **CIEDE2000** — the CIE color-difference formula ΔE00. A value near 1 is a just-noticeable difference under controlled viewing.
-- **Color blindness** — a color vision deficiency: protanopia, deuteranopia, tritanopia or achromatopsia.
 - **Contrast ratio** — the WCAG 2.2 number from 1 to 21 that says how far apart two colors are in luminance. See [contrast](./brain/modules/contrast/README.md).
 - **Foreground** — the color drawn on top, such as the text. One that is partly see-through is first blended over the background.
 - **Level** — a WCAG 2.2 conformance level: `AA` is the minimum contrast and `AAA` the enhanced one.
 - **Relative luminance** — how bright a color is by the WCAG 2.2 formula, from 0 for black to 1 for white.
 - **Threshold** — the lowest contrast ratio that meets a level for a usage, such as 4.5 for `AA` normal text.
 - **Usage** — what the two colors are used for: `normal-text`, `large-text` (at least 18pt, or at least 14pt and bold) or `non-text`.
+
+<br />
+
+<h2 id="data-format-words">🗂️ Data format words</h2>
+
+- **Logfmt** — one line of `key=value` fields, with quoted values and bare keys. `parseLogfmt` reads a line and `formatLogfmt` writes one. See [data-format](./brain/modules/data-format/README.md).
 
 <br />
 
@@ -75,39 +84,161 @@
 
 <br />
 
+<h2 id="diff-words">🔀 Diff words</h2>
+
+- **Text diff** — the equal, inserted and deleted parts that turn one text into another. Joining the equal and deleted parts gives the first text; joining the equal and inserted parts gives the second. See [diff](./brain/modules/diff/README.md).
+- **Unified diff** — the `diff -u` text that turns one file into another, with `---` and `+++` names and `@@` hunks. `formatUnifiedDiff` writes this text.
+
+<br />
+
+<h2 id="email-words">📧 Email words</h2>
+
+- **Disposable email** — an address whose domain is a throwaway mail service, including a subdomain of a listed domain. See [email](./brain/modules/email/README.md).
+- **Mailbox form** — one form for all spellings of an email address that reach the same mailbox, such as `janedoe@gmail.com` for `Jane.Doe+news@gmail.com`.
+- **Role email** — an address whose local part names a role or a shared mailbox rather than a person, such as `admin` or `noreply`.
+
+<br />
+
+<h2 id="emoji-words">😀 Emoji words</h2>
+
+- **Shortcode** — a name between colons, such as `:smile:`, that chat apps and GitHub show as an emoji. See [emoji](./brain/modules/emoji/README.md).
+
+<br />
+
+<h2 id="encoding-words">🔐 Encoding words</h2>
+
+- **Punycode** — the ASCII form of an international domain name, such as `xn--bcher-kva` for `bücher`. See [encoding](./brain/modules/encoding/README.md).
+
+<br />
+
+<h2 id="git-words">🌿 Git words</h2>
+
+- **Conventional commit** — a commit message whose first line is `type(scope)!: description`, with an optional body and footers, as Conventional Commits 1.0.0 defines it. `parseConventionalCommit` reads this form. See [git](./brain/modules/git/README.md).
+
+<br />
+
+<h2 id="glob-words">✳️ Glob words</h2>
+
+- **Glob** — a path pattern with `*`, `?`, `**`, character classes and `{a,b}` alternatives. `matchesGlob` tests a path against a glob. See [glob](./brain/modules/glob/README.md).
+
+<br />
+
+<h2 id="holiday-words">🎉 Holiday words</h2>
+
+- **Holiday rule** — a function or a dated entry that gives one holiday for a year, such as the last Monday of May. A list of them describes a country. See [holiday](./brain/modules/holiday/README.md).
+- **Nationwide holiday** — a public holiday of the whole country. The holiday package lists only these.
+
+<br />
+
+<h2 id="html-words">📰 HTML words</h2>
+
+- **Character reference** — a way to write a character in HTML by name or number, such as `&amp;` or `&#38;`. Also called an entity. See [html](./brain/modules/html/README.md).
+
+<br />
+
+<h2 id="http-words">🌐 HTTP words</h2>
+
+- **Link header** — an HTTP `Link` header of `<url>` values and parameters such as `rel`, as RFC 8288 defines it. `parseLinkHeader` reads this header. See [http](./brain/modules/http/README.md).
+
+<br />
+
+<h2 id="language-words">🗣️ Language words</h2>
+
+- **Phonetic code** — a short code for how an English word sounds, so words that sound alike share one. `getSoundex`, `getMetaphone` and `getDoubleMetaphone` return one. See [language](./brain/modules/language/README.md).
+- **Stem** — the part of a word its forms share, such as `run` for `running`. `stemWord` returns the Porter2 stem, which is not always a word.
+- **Stop word** — a word so common that it says little about the subject of a text, such as `the`. `removeStopWords` and `extractKeywords` drop these words.
+
+<br />
+
+<h2 id="markdown-words">📝 Markdown words</h2>
+
+- **Fenced code block** — a Markdown block opened and closed by a run of at least three backticks or tildes. `extractCodeBlocks` reads these blocks. See [markdown](./brain/modules/markdown/README.md).
+- **Front matter** — the YAML or TOML block at the top of a Markdown file, opened and closed by `---` or `+++`. `splitFrontMatter` separates it from the body, and `extractHeadings` skips the YAML form.
+- **Heading anchor** — the GitHub slug of a Markdown heading: lower case, punctuation and images removed, spaces turned to `-`, with `-1`, `-2` and so on when the same slug repeats. `extractHeadings` returns these anchors.
+
+<br />
+
+<h2 id="number-words">🔢 Number words</h2>
+
+- **Largest-remainder method** — splitting an integer total in proportion to weights by giving each part the floor of its exact share, then one leftover unit each to the largest fractional remainders. Also called the Hamilton method. See [number](./brain/modules/number/README.md).
+
+<br />
+
+<h2 id="password-words">🔑 Password words</h2>
+
+- **Password strength** — the guessability estimate `getPasswordStrength` returns: a score from 0 to 4, a guess count and reason codes. A high score is not a promise that the password is safe. See [password](./brain/modules/password/README.md).
+
+<br />
+
+<h2 id="phone-words">📞 Phone words</h2>
+
+- **E.164** — the standard form of a telephone number: `+`, the country calling code and the number, digits only. See [phone](./brain/modules/phone/README.md).
+- **Trunk prefix** — the digits people dial before a national number, such as the `0` in `020 7946 0958`.
+
+<br />
+
+<h2 id="redact-words">🕶️ Redact words</h2>
+
+- **Mask** — the text with some characters replaced by `*`, in its original shape. See [redact](./brain/modules/redact/README.md).
+- **Redact** — to replace a secret in a longer text with a marker such as `[REDACTED]`.
+
+<br />
+
+<h2 id="search-words">🔍 Search words</h2>
+
+- **BM25** — a formula that ranks texts for a query by how often its words appear and how rare they are. `rankTexts` uses it.
+- **Cosine similarity** — the cosine of the angle between two vectors, from `-1` (opposite) through `0` (orthogonal) to `1` (the same direction). See [search](./brain/modules/search/README.md).
+- **Fuzzy match** — a candidate whose characters contain a query in order, ranked for a command palette. `findFuzzyMatches` returns these matches.
+- **Reciprocal rank fusion** — combining ranked lists by scoring each item as the sum of `weight / (constant + rank)` over the lists that hold it.
+
+<br />
+
+<h2 id="shell-words">🐚 Shell words</h2>
+
+- **POSIX shell** — a command shell such as `sh` or `bash` that follows the POSIX quoting rules. See [shell](./brain/modules/shell/README.md).
+
+<br />
+
+<h2 id="statistics-words">📊 Statistics words</h2>
+
+- **Geometric mean** — the `n`th root of the product of `n` numbers, equal to the exponential of the mean of their logarithms. See [statistics](./brain/modules/statistics/README.md).
+- **Harmonic mean** — the count of numbers divided by the sum of their reciprocals. See [statistics](./brain/modules/statistics/README.md).
+- **Outlier** — an item whose value sits outside Tukey fences, or whose sample z-score is above a threshold. See [statistics](./brain/modules/statistics/README.md).
+- **Spearman correlation** — the Pearson correlation of the ranks of two values, with tied values given their average rank. See [statistics](./brain/modules/statistics/README.md).
+
+<br />
+
 <h2 id="string-words">🔤 String words</h2>
 
 - **Code point** — one Unicode scalar value. A letter with a combining mark is two code points. See [string](./brain/modules/string/README.md).
 - **Code unit** — one UTF-16 unit, the unit of built-in `length`. A character outside the Basic Multilingual Plane is two code units.
-- **Conventional commit** — a commit message whose first line is `type(scope)!: description`, with an optional body and footers, as Conventional Commits 1.0.0 defines it. `parseConventionalCommit` reads this form.
 - **Display width** — the monospaced columns a text occupies. An East Asian wide character or an emoji grapheme is 2; a combining mark is 0.
-- **Fenced code block** — a Markdown block opened and closed by a run of at least three backticks or tildes. `extractCodeBlocks` reads these blocks.
-- **Front matter** — the YAML or TOML block at the top of a Markdown file, opened and closed by `---` or `+++`. `splitFrontMatter` separates it from the body, and `extractHeadings` skips the YAML form.
-- **Heading anchor** — the GitHub slug of a Markdown heading: lower case, punctuation and images removed, spaces turned to `-`, with `-1`, `-2` and so on when the same slug repeats. `extractHeadings` returns these anchors.
-- **Fuzzy match** — a candidate whose characters contain a query in order, ranked for a command palette. `findFuzzyMatches` returns these matches.
 - **Grapheme** — what a reader sees as one character, so a family emoji, a flag, a letter with a combining mark and `\r\n` are each one. A function that counts or cuts characters counts graphemes by default.
-- **Link header** — an HTTP `Link` header of `<url>` values and parameters such as `rel`, as RFC 8288 defines it. `parseLinkHeader` reads this header.
-- **Logfmt** — one line of `key=value` fields, with quoted values and bare keys. `parseLogfmt` reads a line and `formatLogfmt` writes one.
 - **Strong character** — a character whose Unicode Bidi_Class is L, R or AL. `getTextDirection` uses the first strong character, or the majority of them.
-- **Text diff** — the equal, inserted and deleted parts that turn one text into another. Joining the equal and deleted parts gives the first text; joining the equal and inserted parts gives the second.
-- **Glob** — a path pattern with `*`, `?`, `**`, character classes and `{a,b}` alternatives. `matchesGlob` tests a path against a glob.
-- **Unified diff** — the `diff -u` text that turns one file into another, with `---` and `+++` names and `@@` hunks. `formatUnifiedDiff` writes this text.
+
+<br />
+
+<h2 id="token-words">🎟️ Token words</h2>
+
+- **Token** — the unit a language model counts text in. The caller's `countTokens` says how many a text holds. See [token](./brain/modules/token/README.md).
+
+<br />
+
+<h2 id="tree-words">🌳 Tree words</h2>
+
+- **Forest** — a list of trees. Every function of the tree package takes one, because a menu or a comment list has several roots. See [tree](./brain/modules/tree/README.md).
 
 <br />
 
 <h2 id="validate-words">✅ Validate words</h2>
 
 - **Format check** — a function that takes text and answers `true` or `false`: is this text in the format? It reads the text only. See [validate](./brain/modules/validate/README.md).
-- **Mailbox form** — one form for all spellings of an email address that reach the same mailbox, such as `janedoe@gmail.com` for `Jane.Doe+news@gmail.com`.
 - **Safe redirect** — a redirect target that keeps a browser on the same site, or on a site that is allowed.
 - **Zod-backed check** — a format check whose answer is the one the matching Zod schema gives, with no rule added or removed.
 - **Card brand** — the payment network `getCreditCardBrand` names from the issuer prefix, such as `visa` or `mastercard`.
 - **Parcel carrier** — the carrier `getParcelCarrier` names from a tracking number: `ups`, `fedex`, `usps` or `dhl`.
 - **Tracking number** — a parcel identifier whose format and check digit `isTrackingNumber` accepts for UPS, FedEx, USPS or DHL.
-- **Password strength** — the guessability estimate `getPasswordStrength` returns: a score from 0 to 4, a guess count and reason codes. A high score is not a promise that the password is safe.
 - **Public IP address** — an IPv4 or IPv6 address that `isPublicIp` accepts as globally reachable. A hostname is resolved first, and the connection is made to the checked address.
-- **Disposable email** — an address whose domain is a throwaway mail service, including a subdomain of a listed domain.
-- **Role email** — an address whose local part names a role or a shared mailbox rather than a person, such as `admin` or `noreply`.
 - **Bank code** — the national clearing identifier of a bank or branch, such as a UK sort code, an Australian BSB or an Indian IFSC. A valid shape does not say that the code is issued.
 - **Card expiry** — the month and year through which a payment card stays valid, as `isCardExpiry` reads it.
 - **Safe relative path** — a relative path that `isSafeRelativePath` accepts: it cannot leave the folder it is joined to, on Windows or POSIX, from the text alone.

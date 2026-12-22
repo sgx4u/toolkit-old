@@ -1,3 +1,4 @@
+import { blendColors } from "@sgx4u/color-toolkit";
 import { describe, expect, it } from "vitest";
 
 import { getContrastRatio } from "./get-contrast-ratio.js";
@@ -163,5 +164,33 @@ describe("getContrastRatio", () => {
             blue: 255,
             alpha: 1,
         });
+    });
+
+    it("gives a background that the contrast functions accept", () => {
+        const surface = { foreground: "#ffffff1a", background: "#111827" };
+        const text = "#9ca3af";
+        expect(
+            getContrastRatio({
+                foreground: text,
+                background: surface.foreground,
+            }),
+        ).toBeUndefined();
+
+        const card = blendColors(surface)!;
+
+        expect(
+            getContrastRatio({ foreground: text, background: card }),
+        ).toBeCloseTo(5.240682, 5);
+    });
+
+    it("measures a see-through text the same before and after the blend", () => {
+        const pair = {
+            foreground: "rgb(20 40 60 / 70%)",
+            background: "#eeeeee",
+        };
+
+        expect(
+            getContrastRatio({ ...pair, foreground: blendColors(pair)! }),
+        ).toBe(getContrastRatio(pair));
     });
 });

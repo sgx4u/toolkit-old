@@ -1,4 +1,4 @@
-import type { ColorInputType } from "../types/color.type.js";
+import type { ColorInputType } from "@sgx4u/color-toolkit";
 import type {
     WcagContrastRatingType,
     WcagContrastUsageType,

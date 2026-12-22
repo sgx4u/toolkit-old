@@ -25,7 +25,6 @@ import { runPool, valuesOf } from "../utils/async-pool.util.js";
  * await findAsync({ array: [1, 2, 3], predicate: async (item) => item > 1 }) // 2
  * @see {@link filterAsync} Returns every match.
  * @see {@link someAsync} Reports only whether one exists.
- * @see {@link findTreePath} Returns the path to the first match in a forest.
  */
 export async function findAsync<Item>({
     array,

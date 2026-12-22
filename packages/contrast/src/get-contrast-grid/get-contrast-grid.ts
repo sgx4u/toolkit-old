@@ -1,5 +1,6 @@
-import type { ColorInputType, RgbColorType } from "../types/color.type.js";
-import { blendOver, contrastRatio } from "../utils/contrast-ratio.util.js";
+import { blendColors } from "@sgx4u/color-toolkit";
+import type { ColorInputType, RgbColorType } from "@sgx4u/color-toolkit";
+import { contrastRatio } from "../utils/contrast-ratio.util.js";
 import { readColor } from "../utils/read-color.util.js";
 import { wcagRating } from "../utils/wcag-threshold.util.js";
 import type {
@@ -41,7 +42,6 @@ type ParsedColorType = {
  * @see {@link getContrastRatio} Gives the ratio of one pair.
  * @see {@link getWcagContrastLevel} Names the highest WCAG level one pair meets.
  * @see {@link meetsWcagContrast} Checks one pair against a WCAG level.
- * @see {@link findConfusableColors} Lists palette pairs that a vision type confuses.
  */
 export function getContrastGrid({
     foregrounds,
@@ -58,7 +58,10 @@ export function getContrastGrid({
     const pairs: ContrastGridPairType[] = [];
     for (const background of parsedBackgrounds) {
         for (const foreground of parsedForegrounds) {
-            const visible = blendOver(foreground.channels, background.channels);
+            const visible = blendColors({
+                foreground: foreground.channels,
+                background: background.channels,
+            })!;
             const ratio = contrastRatio(visible, background.channels);
             pairs.push({
                 foreground: foreground.input,

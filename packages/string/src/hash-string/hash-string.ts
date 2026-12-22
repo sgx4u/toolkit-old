@@ -18,7 +18,6 @@ import type { HashStringArgumentsType } from "./hash-string.type.js";
  * hashString("a") // 7929297801672961
  * hashString("revenge") // 4051478007546757
  * hashString({ text: "revenue", seed: 1 }) // 8697026808958300
- * @see {@link encodeHex} Encodes text as hexadecimal.
  */
 export function hashString(input: string | HashStringArgumentsType): number {
     const { text, seed = 0 } =

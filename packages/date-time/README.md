@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/date-time-toolkit` is 211 functions for dates, durations, intervals, time zones, business time, holidays, cron, recurrence rules and English date phrases, built on `Date` and `Intl`. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
+`@sgx4u/date-time-toolkit` is 177 functions for dates, durations, intervals, time zones, business time, holidays, cron, recurrence rules and English date phrases, built on `Date` and `Intl`. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies. The public holidays of 16 countries are in [`@sgx4u/holiday-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/holiday#readme), and sunrise, sunset and the phase of the Moon are in [`@sgx4u/astronomy-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/astronomy#readme).
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -149,7 +149,7 @@ createDate({
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/FUNCTIONS.md) lists all 211 functions and the holiday rule lists in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/FUNCTIONS.md) lists all 177 in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="dates-and-arithmetic">Dates and arithmetic</h3>
 
@@ -360,44 +360,12 @@ Count working days and hours, ask when a weekly schedule is open, and find hours
 
 <h3 id="holidays">Holidays</h3>
 
-List holidays, test a date, and move a weekend holiday to its observed day.
+Work out holiday rules, test a date, and move a weekend holiday to its observed day.
 
 - [`getHoliday`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-holiday/get-holiday.ts) — Returns the holiday that falls on a date, if any.
 - [`getHolidaysInYear`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-holidays-in-year/get-holidays-in-year.ts) — Expands holiday rules for one Gregorian year.
 - [`isHoliday`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/is-holiday/is-holiday.ts) — Reports whether a date is one of the given holidays.
 - [`getObservedDate`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-observed-date/get-observed-date.ts) — Returns the substitute day when a holiday falls on a weekend.
-- [`indiaHolidays`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/india-holidays/india-holidays.ts) — National holidays of India for one year, as `{ date, name }`.
-- [`unitedKingdomHolidays`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/united-kingdom-holidays/united-kingdom-holidays.ts) — England and Wales bank holidays for one year, as `{ date, name }`.
-- [`unitedStatesHolidays`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/united-states-holidays/united-states-holidays.ts) — United States federal holidays for one year, as `{ date, name }`.
-- [`canadaHolidays`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/canada-holidays/canada-holidays.ts) — General holidays of Canada for one year, as `{ date, name }`.
-- [`australiaHolidays`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/australia-holidays/australia-holidays.ts) — Nationwide public holidays of Australia for one year, as `{ date, name }`.
-- [`newZealandHolidays`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/new-zealand-holidays/new-zealand-holidays.ts) — National public holidays of New Zealand for one year, as `{ date, name }`.
-- [`irelandHolidays`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/ireland-holidays/ireland-holidays.ts) — Public holidays of Ireland for one year, as `{ date, name }`.
-- [`germanyHolidays`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/germany-holidays/germany-holidays.ts) — Nationwide public holidays of Germany for one year, as `{ date, name }`.
-- [`franceHolidays`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/france-holidays/france-holidays.ts) — National public holidays of France for one year, as `{ date, name }`.
-- [`italyHolidays`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/italy-holidays/italy-holidays.ts) — National public holidays of Italy for one year, as `{ date, name }`.
-- [`spainHolidays`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/spain-holidays/spain-holidays.ts) — National public holidays of Spain for one year, as `{ date, name }`.
-- [`netherlandsHolidays`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/netherlands-holidays/netherlands-holidays.ts) — Official public holidays of the Netherlands for one year, as `{ date, name }`.
-- [`japanHolidays`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/japan-holidays/japan-holidays.ts) — National holidays of Japan for one year, as `{ date, name }`.
-- [`brazilHolidays`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/brazil-holidays/brazil-holidays.ts) — National holidays of Brazil for one year, as `{ date, name }`.
-- [`mexicoHolidays`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/mexico-holidays/mexico-holidays.ts) — Mandatory rest days of Mexico for one year, as `{ date, name }`.
-- [`southAfricaHolidays`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/south-africa-holidays/south-africa-holidays.ts) — Public holidays of South Africa for one year, as `{ date, name }`.
-- [`getIndiaHolidayRules`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-india-holiday-rules/get-india-holiday-rules.ts) — Returns the rules for the national holidays of India that `indiaHolidays` lists.
-- [`getUnitedKingdomHolidayRules`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-united-kingdom-holiday-rules/get-united-kingdom-holiday-rules.ts) — Returns the rules for the England and Wales bank holidays that `unitedKingdomHolidays` lists.
-- [`getUnitedStatesHolidayRules`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-united-states-holiday-rules/get-united-states-holiday-rules.ts) — Returns the rules for the United States federal holidays that `unitedStatesHolidays` lists.
-- [`getCanadaHolidayRules`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-canada-holiday-rules/get-canada-holiday-rules.ts) — Returns the rules for the holidays that `canadaHolidays` lists.
-- [`getAustraliaHolidayRules`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-australia-holiday-rules/get-australia-holiday-rules.ts) — Returns the rules for the holidays that `australiaHolidays` lists.
-- [`getNewZealandHolidayRules`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-new-zealand-holiday-rules/get-new-zealand-holiday-rules.ts) — Returns the rules for the holidays that `newZealandHolidays` lists.
-- [`getIrelandHolidayRules`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-ireland-holiday-rules/get-ireland-holiday-rules.ts) — Returns the rules for the holidays that `irelandHolidays` lists.
-- [`getGermanyHolidayRules`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-germany-holiday-rules/get-germany-holiday-rules.ts) — Returns the rules for the holidays that `germanyHolidays` lists.
-- [`getFranceHolidayRules`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-france-holiday-rules/get-france-holiday-rules.ts) — Returns the rules for the holidays that `franceHolidays` lists.
-- [`getItalyHolidayRules`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-italy-holiday-rules/get-italy-holiday-rules.ts) — Returns the rules for the holidays that `italyHolidays` lists.
-- [`getSpainHolidayRules`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-spain-holiday-rules/get-spain-holiday-rules.ts) — Returns the rules for the holidays that `spainHolidays` lists.
-- [`getNetherlandsHolidayRules`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-netherlands-holiday-rules/get-netherlands-holiday-rules.ts) — Returns the rules for the holidays that `netherlandsHolidays` lists.
-- [`getJapanHolidayRules`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-japan-holiday-rules/get-japan-holiday-rules.ts) — Returns the rules for the holidays that `japanHolidays` lists.
-- [`getBrazilHolidayRules`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-brazil-holiday-rules/get-brazil-holiday-rules.ts) — Returns the rules for the holidays that `brazilHolidays` lists.
-- [`getMexicoHolidayRules`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-mexico-holiday-rules/get-mexico-holiday-rules.ts) — Returns the rules for the holidays that `mexicoHolidays` lists.
-- [`getSouthAfricaHolidayRules`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-south-africa-holiday-rules/get-south-africa-holiday-rules.ts) — Returns the rules for the holidays that `southAfricaHolidays` lists.
 
 <h3 id="cron">Cron</h3>
 
@@ -429,13 +397,6 @@ Read `tomorrow`, `next Friday` or `this weekend` from English text.
 - [`parseNaturalDate`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/parse-natural-date/parse-natural-date.ts) — Parses an English date phrase.
 - [`parseNaturalDateRange`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/parse-natural-date-range/parse-natural-date-range.ts) — Parses an English date range.
 - [`findDatesInText`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/find-dates-in-text/find-dates-in-text.ts) — Finds English date phrases in a longer text.
-
-<h3 id="sun-and-moon">Sun and moon</h3>
-
-Ask for sunrise, sunset and the moon phase.
-
-- [`getSunTimes`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-sun-times/get-sun-times.ts) — Returns sunrise, sunset, solar noon, and civil twilight for one day.
-- [`getMoonPhase`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-moon-phase/get-moon-phase.ts) — Returns the moon phase at an instant.
 
 <br />
 

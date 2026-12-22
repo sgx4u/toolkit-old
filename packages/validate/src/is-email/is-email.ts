@@ -22,11 +22,6 @@ let schema: ZodMiniEmail | undefined;
  * @see {@link isMailtoUri} Checks a `mailto:` URL of addresses.
  * @see {@link isFqdn} Checks a hostname without a local part.
  * @see {@link isUrl} Checks a URL.
- * @see {@link getEmailSuggestion} Suggests a correction for a mistyped provider domain.
- * @see {@link normalizeEmail} Writes one mailbox form of an accepted address.
- * @see {@link isDisposableEmail} Checks a throwaway mail domain.
- * @see {@link isRoleEmail} Checks a role or shared mailbox local part.
- * @see {@link isFreeEmailProvider} Checks a free consumer mailbox provider.
  */
 export function isEmail(text: string): boolean {
     schema ??= email();

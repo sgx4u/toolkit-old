@@ -1,4 +1,4 @@
-import { estimateTokenCount } from "../estimate-token-count/estimate-token-count.js";
+import { estimateTokenCount } from "@sgx4u/token-toolkit";
 import type { ChunkType } from "../types/chunk.type.js";
 import {
     type AtomType,
@@ -48,7 +48,6 @@ type NestedValueType = {
  * chunkJson({ value: { a: 1, b: 2, c: 3 }, maxTokens: 13, countTokens: (text) => text.length }).map((chunk) => chunk.text) // ['{"a":1,"b":2}', '{"c":3}']
  * @see {@link chunkText} Splits plain text, which has no keys.
  * @see {@link truncateJsonToTokens} Shortens a JSON value to one JSON text.
- * @see {@link estimateTokenCount} Estimates the tokens of a text, which is the default `countTokens`.
  */
 export function chunkJson({
     value,

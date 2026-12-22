@@ -20,7 +20,6 @@ const defaultWordsPerMinute = 200;
  * getReadingTime("one two") // { words: 2, minutes: 0.01 }
  * getReadingTime("") // { words: 0, minutes: 0 }
  * @see {@link countWords} Counts the words this estimate divides.
- * @see {@link getReadabilityScore} Scores English readability of the same prose.
  */
 export function getReadingTime(
     input: string | GetReadingTimeArgumentsType,
