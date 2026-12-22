@@ -50,7 +50,8 @@ export const commandRegistry: readonly CliCommandType[] = [
     },
     {
         name: "build",
-        description: "Write the map to graph.json in the view folder (--check)",
+        description:
+            "Write the map to graph.json and index.html in the view folder (--check)",
         run: async (context) =>
             (await import("../load-commands/load-commands.js")).runBuildCommand(
                 context,

@@ -15,6 +15,7 @@ const library = {
 function importEdges(
     text: string,
     sourcePaths?: ReadonlySet<string>,
+    isVerbatim = false,
 ): EdgeFactType[] {
     const files = createInMemorySourceFiles({
         ...library,
@@ -24,6 +25,9 @@ function importEdges(
     if (sourceFile === undefined) {
         throw new Error("The subject was created.");
     }
+    sourceFile
+        .getProject()
+        .compilerOptions.set({ verbatimModuleSyntax: isVerbatim });
     return extractImportEdges({
         root: "/repo",
         sourceFile,
@@ -144,15 +148,50 @@ describe("dynamic imports", () => {
         );
     });
 
-    it("leaves out a path built at run time, a package and a type query", () => {
+    it("leaves out a path built at run time and a package", () => {
         expect(
             importEdges(
                 [
                     "export const load = (name: string) => import(`./${name}`);",
                     'export const dep = () => import("missing-package");',
-                    'export type Lib = typeof import("./lib");',
                 ].join("\n"),
             ),
         ).toEqual([]);
+    });
+
+    it.each([
+        'import { Shape } from "./lib";',
+        'import { Shape as Other } from "./lib";',
+        'export { Shape } from "./lib";',
+    ])("takes %s as type-only unless verbatimModuleSyntax is on", (text) => {
+        expect(importEdges(text)[0]?.typeOnly).toBe(true);
+        expect(importEdges(text, undefined, true)[0]?.typeOnly).toBeUndefined();
+    });
+
+    it.each([
+        'import { Shape, value } from "./lib";',
+        'import run, { Shape } from "./lib";',
+        'export { Shape, value } from "./lib";',
+        'import { gone } from "./lib";',
+    ])("takes %s as an import of values", (text) => {
+        expect(importEdges(text)[0]?.typeOnly).toBeUndefined();
+    });
+
+    it("gives a type written as import() a type-only edge", () => {
+        expect(
+            importEdges(
+                [
+                    'let shape: import("./lib").Shape | undefined;',
+                    'export type Lib = typeof import("./lib");',
+                ].join("\n"),
+            ),
+        ).toEqual(
+            Array.from({ length: 2 }, () => ({
+                from: "src/subject.ts",
+                to: "src/lib.ts",
+                rel: "imports",
+                typeOnly: true,
+            })),
+        );
     });
 });

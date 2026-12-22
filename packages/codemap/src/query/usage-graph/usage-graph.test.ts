@@ -64,4 +64,29 @@ describe("buildUsageGraph", () => {
         ]);
         expect(listDependents(graph, "a.ts#Box.open")).toEqual([]);
     });
+
+    it("counts importers for every Nest class, and constructor callers for a class", () => {
+        const nest = buildUsageGraph([
+            createFacts("guard.ts", {
+                Guard: { kind: "nest-provider" },
+                Module: { kind: "nest-module" },
+                Controller: { kind: "nest-controller" },
+                "Guard.constructor": { kind: "method" },
+            }),
+            createFacts("use.ts", { make: {} }, [
+                ["use.ts", "imports", "guard.ts"],
+                ["use.ts#make", "calls", "guard.ts#Guard.constructor"],
+            ]),
+        ]);
+
+        for (const name of ["Module", "Controller"]) {
+            expect(listDependents(nest, `guard.ts#${name}`)).toEqual([
+                { id: "use.ts", rel: "imports" },
+            ]);
+        }
+        expect(listDependents(nest, "guard.ts#Guard")).toEqual([
+            { id: "use.ts#make", rel: "calls" },
+            { id: "use.ts", rel: "imports" },
+        ]);
+    });
 });

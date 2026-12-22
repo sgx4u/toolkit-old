@@ -52,6 +52,19 @@ export const configSchema: z.ZodType<
         packages: z
             .array(packageSchema)
             .min(1, "must list at least one package")
+            .superRefine((packages, context) => {
+                const seen = new Set<string>();
+                packages.forEach(({ id }, index) => {
+                    if (seen.has(id)) {
+                        context.addIssue({
+                            code: "custom",
+                            path: [index, "id"],
+                            message: `must be unique, "${id}" is already used`,
+                        });
+                    }
+                    seen.add(id);
+                });
+            })
             .describe("The packages to map."),
         include: z
             .array(nonEmptyStringSchema)

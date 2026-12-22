@@ -1,5 +1,13 @@
 import prettierConfig from "@sgx4u/prettier-config";
-import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import {
+    cp,
+    mkdir,
+    readdir,
+    readFile,
+    rename,
+    rm,
+    writeFile,
+} from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { format } from "prettier";
@@ -407,6 +415,29 @@ describe("codemap update", () => {
         expect(noTsconfig.exitCode).toBe(2);
         expect(noTsconfig.stderr).toContain("tsconfig");
         expect(noTsconfig.stdout).toBe("");
+    });
+
+    it("keeps the facts file of a source file renamed only in case", async () => {
+        const directory = await createDemoProject();
+        await writeFiles(directory, {
+            "docs/graph/codemap.config.json": configText({
+                require: { summary: [] },
+            }),
+        });
+        await runUpdate(directory);
+        await rename(
+            path.join(directory, "src", "price.ts"),
+            path.join(directory, "src", "Price.ts"),
+        );
+        await rm(path.join(directory, "src", "cart"), { recursive: true });
+
+        const result = await runUpdate(directory);
+
+        expect(result.exitCode).toBe(0);
+        const facts = await readdir(
+            path.join(directory, "docs", "graph", "facts", "src"),
+        );
+        expect(facts).toEqual(["Price.ts.json"]);
     });
 
     it("exits 2 for an unexpected argument without reading the config", async () => {

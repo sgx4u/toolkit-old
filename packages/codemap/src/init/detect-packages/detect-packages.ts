@@ -28,13 +28,21 @@ export async function detectPackages(
     const usable = found.filter(({ hasTsconfig }) => hasTsconfig);
     const shortNames = new Set(usable.map(({ name }) => removeScope(name)));
 
+    const ids = new Set<string>();
+
     return {
         packages: usable.map((candidate) => {
             const name =
                 shortNames.size === usable.length
                     ? removeScope(candidate.name)
                     : candidate.name;
-            return { id: `pkg:${name}`, name, path: candidate.path };
+            // Two folders can share a name, and each id is one node on the map.
+            let id = `pkg:${name}`;
+            for (let copy = 2; ids.has(id); copy += 1) {
+                id = `pkg:${name}-${copy}`;
+            }
+            ids.add(id);
+            return { id, name, path: candidate.path };
         }),
         skipped: found
             .filter(({ hasTsconfig }) => !hasTsconfig)

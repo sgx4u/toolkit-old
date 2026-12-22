@@ -33,7 +33,8 @@ type ShownNodeType = {
     kind: UsageNodeType["kind"];
     file: string;
     line: number;
-    exported: boolean | undefined;
+    /** `null` for a file, which is not exported or kept inside. */
+    exported: boolean | null;
 
     /** `null` when nobody wrote one. */
     note: ShownNoteType | null;
@@ -140,7 +141,7 @@ function describeNode(options: {
         kind,
         file,
         line,
-        exported,
+        exported: exported ?? null,
         note,
         attention,
         uses: collect((member) => graph.uses.get(member) ?? []),

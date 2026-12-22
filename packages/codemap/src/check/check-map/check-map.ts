@@ -68,6 +68,7 @@ export async function checkMap(options: {
         facts,
         notes,
         requiredKinds: config.require.summary,
+        packagePaths: config.packages.map(({ path }) => path),
     });
     const { renames, missing, orphan } = suggestRenames({
         missing: report.missing,

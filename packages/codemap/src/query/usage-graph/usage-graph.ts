@@ -19,6 +19,9 @@ const NAMED_KINDS: ReadonlySet<string> = new Set([
     "const",
     "class",
     "nest-dto",
+    "nest-module",
+    "nest-controller",
+    "nest-provider",
 ]);
 
 /**
@@ -80,13 +83,19 @@ export function listGroup(graph: UsageGraphType, id: string): string[] {
 
 /**
  * What uses a node directly. For a type, a const or a class, that is also each
- * file that imports its file, because naming it is not a call.
+ * file that imports its file, because naming it is not a call. A class also
+ * counts what calls its constructor, since `new` runs its field initializers.
  */
 export function listDependents(
     graph: UsageGraphType,
     id: string,
 ): UsageLinkType[] {
-    const direct = graph.usedBy.get(id) ?? [];
+    const direct = [
+        ...(graph.usedBy.get(id) ?? []),
+        ...(graph.usedBy.get(`${id}.constructor`) ?? []).filter(
+            (link) => link.id !== id,
+        ),
+    ];
     const node = graph.nodes.get(id);
     if (node === undefined || !NAMED_KINDS.has(node.kind)) {
         return direct;

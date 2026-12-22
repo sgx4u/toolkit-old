@@ -30,14 +30,18 @@ export async function runUpdateCommand(
     const factsDirectory = config.out.facts;
     const allFacts = extractProjectFacts(config);
 
-    const written = new Set<string>();
+    const written = new Set(
+        allFacts.map(({ file }) => toFactsFilePath({ factsDirectory, file })),
+    );
+    // Before writing: where case is ignored, a file renamed only in case would
+    // write into its old facts file, which the removal would then delete.
+    const removed = await removeStaleFacts({ factsDirectory, keep: written });
+
     const counts = { written: 0, kept: 0 };
     for (const facts of allFacts) {
-        written.add(toFactsFilePath({ factsDirectory, file: facts.file }));
         counts[await writeFactsFile({ factsDirectory, facts })] += 1;
     }
 
-    const removed = await removeStaleFacts({ factsDirectory, keep: written });
     stdout.write(
         `codemap update: ${written.size} facts files, ${counts.written} written, ${counts.kept} kept, ${removed} removed.\n`,
     );
@@ -46,6 +50,7 @@ export async function runUpdateCommand(
         notesDirectory: config.out.notes,
         facts: allFacts,
         requiredKinds: config.require.summary,
+        packagePaths: config.packages.map(({ path }) => path),
     });
     stdout.write(
         `codemap update: ${notes.files} notes files, ${notes.written} written, ${notes.kept} kept.\n`,

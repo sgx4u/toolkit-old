@@ -1,8 +1,9 @@
-import { Node, SyntaxKind } from "ts-morph";
+import { Node, SymbolFlags, SyntaxKind } from "ts-morph";
 import type {
     CallExpression,
     ExportDeclaration,
     ImportDeclaration,
+    ImportTypeNode,
     SourceFile,
 } from "ts-morph";
 import type { EdgeFactType } from "../extract-file-facts/extract-file-facts.type.js";
@@ -10,7 +11,9 @@ import { toMappedFilePath } from "../to-mapped-file-path/to-mapped-file-path.js"
 
 /**
  * Reads a file's `imports` and `reexports` edges to other files on the map,
- * `import("…")` of a written path included.
+ * `import("…")` of a written path included, as a value or as a type. An import
+ * or re-export is type-only when it says so, or when every name it brings in is
+ * a type and `verbatimModuleSyntax` is off, which lets TypeScript erase it.
  */
 export function extractImportEdges(options: {
     root: string;
@@ -20,6 +23,9 @@ export function extractImportEdges(options: {
 }): EdgeFactType[] {
     const { root, sourceFile, filePath, sourcePaths } = options;
     const edges: EdgeFactType[] = [];
+    const isVerbatim =
+        sourceFile.getProject().compilerOptions.get().verbatimModuleSyntax ===
+        true;
 
     const addEdge = (
         target: SourceFile | undefined,
@@ -44,7 +50,7 @@ export function extractImportEdges(options: {
         addEdge(
             declaration.getModuleSpecifierSourceFile(),
             "imports",
-            isTypeOnlyImport(declaration) ? "typeOnly" : undefined,
+            isTypeOnlyImport(declaration, isVerbatim) ? "typeOnly" : undefined,
         );
     }
     for (const declaration of sourceFile.getExportDeclarations()) {
@@ -52,7 +58,9 @@ export function extractImportEdges(options: {
             addEdge(
                 declaration.getModuleSpecifierSourceFile(),
                 "reexports",
-                isTypeOnlyExport(declaration) ? "typeOnly" : undefined,
+                isTypeOnlyExport(declaration, isVerbatim)
+                    ? "typeOnly"
+                    : undefined,
             );
         }
     }
@@ -61,33 +69,74 @@ export function extractImportEdges(options: {
     )) {
         addEdge(findDynamicImportTarget(call), "imports", "dynamic");
     }
+    for (const type of sourceFile.getDescendantsOfKind(SyntaxKind.ImportType)) {
+        addEdge(findImportTypeTarget(type), "imports", "typeOnly");
+    }
 
     return edges;
 }
 
-function isTypeOnlyImport(declaration: ImportDeclaration): boolean {
+function isTypeOnlyImport(
+    declaration: ImportDeclaration,
+    isVerbatim: boolean,
+): boolean {
     if (declaration.isTypeOnly()) {
         return true;
     }
-    const namedImports = declaration.getNamedImports();
+    const defaultImport = declaration.getDefaultImport();
+    const names = declaration.getNamedImports();
     return (
-        declaration.getDefaultImport() === undefined &&
         declaration.getNamespaceImport() === undefined &&
-        namedImports.length > 0 &&
-        namedImports.every((namedImport) => namedImport.isTypeOnly())
+        (defaultImport !== undefined || names.length > 0) &&
+        (defaultImport === undefined ||
+            (!isVerbatim && isTypeName(defaultImport))) &&
+        names.every(
+            (name) =>
+                name.isTypeOnly() ||
+                (!isVerbatim && isTypeName(name.getNameNode())),
+        )
     );
 }
 
-function isTypeOnlyExport(declaration: ExportDeclaration): boolean {
+function isTypeOnlyExport(
+    declaration: ExportDeclaration,
+    isVerbatim: boolean,
+): boolean {
     if (declaration.isTypeOnly()) {
         return true;
     }
-    const namedExports = declaration.getNamedExports();
+    const names = declaration.getNamedExports();
     return (
         declaration.getNamespaceExport() === undefined &&
-        namedExports.length > 0 &&
-        namedExports.every((namedExport) => namedExport.isTypeOnly())
+        names.length > 0 &&
+        names.every(
+            (name) =>
+                name.isTypeOnly() ||
+                (!isVerbatim && isTypeName(name.getNameNode())),
+        )
     );
+}
+
+/** Whether an imported or re-exported name stands for a type and no value. */
+function isTypeName(name: Node): boolean {
+    const symbol = name.getSymbol();
+    const target = symbol?.getAliasedSymbol() ?? symbol;
+    // A name that resolves to nothing has no declaration, so it may be a value.
+    return (
+        target !== undefined &&
+        target.getDeclarations().length > 0 &&
+        (target.getFlags() & SymbolFlags.Value) === 0
+    );
+}
+
+/** The file a type written as `import("…").Name` comes from. */
+function findImportTypeTarget(type: ImportTypeNode): SourceFile | undefined {
+    const argument = type.getArgument();
+    if (!Node.isLiteralTypeNode(argument)) {
+        return undefined;
+    }
+    const declaration = argument.getLiteral().getSymbol()?.getDeclarations()[0];
+    return Node.isSourceFile(declaration) ? declaration : undefined;
 }
 
 /**

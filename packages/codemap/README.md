@@ -268,7 +268,7 @@ React and Next.js code gets its own kinds too. A PascalCase function in a `.tsx`
 
 A file whose bytes would not change is left alone, so a second run writes nothing. A facts file whose source file is gone is removed; facts are generated, so this is safe.
 
-Then it brings the notes in `out.notes` up to date. Notes are YAML that agents write, never the tool: `src/a.ts` has `notes/src/a.ts.yml`, with a `file:` note and a `nodes:` map keyed by node id, a folder has `notes/_folders/<folder>.yml`, and the project has `notes/_project.yml`. `update` adds an empty stub for every node whose kind `require.summary` lists (`exported` covers every exported declaration and `internal-function` every function that is not exported), for every folder when it lists `folder`, and for the project. A stub goes in at its place in id order. No line an agent wrote is changed, moved or removed, the result is already as Prettier would write it, and a second run writes nothing. A notes file with CRLF line endings gets its stubs with CRLF. A notes file may not be empty or use a YAML anchor, alias or merge key (`&a`, `*a`, `<<`): the command exits 2 and names the file. A plain `~` or `null` as a value reads as empty, a quoted `"null"` as text. It then prints three lists, each id with its reason:
+Then it brings the notes in `out.notes` up to date. Notes are YAML that agents write, never the tool: `src/a.ts` has `notes/src/a.ts.yml`, with a `file:` note and a `nodes:` map keyed by node id, a folder has `notes/_folders/<folder>.yml`, and the project has `notes/_project.yml`. `update` adds an empty stub for every node whose kind `require.summary` lists (`exported` covers every exported declaration and `internal-function` every function that is not exported), for every folder of the map when it lists `folder` (a package's own folder and those above it have none), and for the project. A stub goes in at its place in id order. No line an agent wrote is changed, moved or removed: where the file system ignores case and a source file was renamed only in case, `update` stops and names the notes file to rename. The result is already as Prettier would write it, and a second run writes nothing. A notes file with CRLF line endings gets its stubs with CRLF. A notes file may not be empty or use a YAML anchor, alias or merge key (`&a`, `*a`, `<<`): the command exits 2 and names the file. A plain `~` or `null` as a value reads as empty, a quoted `"null"` as text. It then prints three lists, each id with its reason:
 
 - **missing**: a note the config requires is absent (`no note`) or its summary is empty (`empty summary`).
 - **stale**: a hash under the note's `reviewed` differs from the facts (`facts changed`, `body changed`, or `file changed` for a file note). A note without `reviewed` is never stale.
@@ -352,13 +352,13 @@ Checks the committed map against the code and writes nothing. It extracts the fa
 - **rename** (error): a missing note and an orphan whose `reviewed` hash matches the missing node's current hash, reported as one likely rename instead of two findings. Move the note to the new id. A hash shared by several nodes, such as an empty body, gives no hint.
 - **prose** (error): a note field breaks a writing rule below. The finding names the field, such as `src/cart.ts#total rules[1] (contains "=>")`.
 - **view** (error): `graph.json` is missing or was built from another config, other facts or other notes. Run `codemap build`.
-- **cycle** (warning): files that import each other, one finding for each group, such as `import cycle: src/a.ts -> src/b.ts -> src/a.ts`. Type-only imports and `import()` do not count, because neither runs when a file is loaded. The config's [`cycles`](#config) makes it an error or turns it off.
+- **cycle** (warning): files that import each other, one finding for each group, such as `import cycle: src/a.ts -> src/b.ts -> src/a.ts`. Type-only imports and `import()` do not count, because neither runs when a file is loaded. An import or re-export is type-only when it says `type`, or when every name it brings in is a type and the package's tsconfig does not set `verbatimModuleSyntax`. The config's [`cycles`](#config) makes it an error or turns it off.
 
 <a id="prose"></a>A note says what the code means, never how it is written. These rules hold for every `summary`, input description, `outputs` and `rules` item, and for the package summaries in the project note:
 
 - **One sentence.** A `.`, `!` or `?` before a space and a capital letter starts a second one. `e.g.`, `i.e.`, `vs.` and numbers such as `2.5` do not.
 - **At most 140 characters**, or the config's `prose.maxSentenceLength`.
-- **No code.** None of the texts in `prose.forbid`, by default a backtick, `=>`, `;`, `{`, `}` and `if (`. A `;` between two clauses, as in `Lists bookmarks; newest first`, is prose and passes. A list in the config replaces the default one.
+- **No code.** None of the texts in `prose.forbid`, by default a backtick, `=>`, `;`, `{`, `}` and `if (`. A `;` between two words, as in `Lists bookmarks; newest first`, is prose and passes. A list in the config replaces the default one.
 
 An empty field breaks no rule; an empty summary is **missing**.
 
@@ -390,7 +390,7 @@ Prints one file or declaration for a person or an agent: its kind, file and line
 
 The name is a node id, or a path from the working folder, with `#Name` for a declaration. A name that matches nothing exits `2` and prints the closest ids. Folders, packages and routes are not names it takes.
 
-The command reads the code as it is, so it needs no `update` first, and it writes nothing. `--json` prints one object with `id`, `kind`, `file`, `line`, `exported`, `note`, `attention`, `uses` and `usedBy`.
+The command reads the code as it is, so it needs no `update` first, and it writes nothing. `--json` prints one object with `id`, `kind`, `file`, `line`, `exported`, `note`, `attention`, `uses` and `usedBy`. For a file, `exported` is `null`.
 
 <br />
 
@@ -406,7 +406,8 @@ pnpm exec codemap impact "src/price.ts#withTax"
 Lists everything that depends on the named files or declarations, directly (`1`) and through others (`2` and up), so you know what a change can break. It takes one or more names, written as for [`show`](#show), and `--json` prints `targets` and `dependents`.
 
 - A function or method is followed through its calls, component tags included.
-- A type, a `const` or a class is also used by naming it, so every file that imports its file is listed, and the importers of those files.
+- A type, a `const` or a class, a NestJS one included, is also used by naming it, so every file that imports its file is listed, and the importers of those files.
+- What calls a class's constructor also depends on what the class itself uses, such as in a field initializer.
 - A file counts with everything it declares, and is followed through its importers and re-exporters.
 - A NestJS class is also followed through constructor injection and module lists.
 
@@ -444,7 +445,10 @@ pnpm exec codemap docs-check
 Checks a docs folder that follows the module layout, with `brain/README.md`, `brain/product.md` and one folder per module under `brain/modules/`. It needs no code map and no config, and it never reads the source code, so it is fast in a repository that only holds docs. Each problem is printed as `path: message`, or `path:line: message`:
 
 - **File names.** A task is `T-<nnn>-<slug>.md`, every folder name is lowercase kebab-case, and every module has a `README.md`. A folder that starts with `_`, such as `_template`, is skipped.
-- **Frontmatter.** Every key of the page's kind is there with the right type, and no other key. A task's status is `todo`, `done` or `cancelled`, a date is `YYYY-MM-DD`, and a `done` task names its `pr`.
+- **Frontmatter.** Every required key of the page's kind is there, no unknown key is, and each value has the right type. A task's status is `todo`, `done` or `cancelled`, a date is `YYYY-MM-DD`, and a `done` task that has a `pr` key names its pull request in it. The required keys are:
+    - `brain/README.md` and `brain/product.md`: `id`, `type`, `updated`.
+    - A module's `README.md`: `id`, `type`, `code`, `updated`. It may add `graph`.
+    - A task: `id`, `title`, `type`, `status`, `depends_on`, `links`, `branch`, `created`, `updated`. It may add `graph` and `pr`.
 - **Ids.** An `id` matches the file's place, such as `bookmarks/tags/T-002`, and no two files share one. The `branch` of an unfinished task is `null` or follows its id.
 - **Decisions and open questions.** Each decision heading has the id `d-<nnn>`, each open question starts with 🟠 or ✅ and its `Q-<nnn>`, and no number is used twice in a file.
 - **References.** Every `depends_on` names an existing task and never goes round in a circle, every `links` path exists under the docs folder with exactly that spelling, and every `graph` id is in the facts or notes.
@@ -489,7 +493,7 @@ A repository describes what to map in one `codemap.config.json`, by default in `
 | `schema`    | yes      | The config format version. Always `1`.                                                                                                                                                                                                        |
 | `root`      | yes      | The repository root, relative to this file.                                                                                                                                                                                                   |
 | `tsconfig`  | yes      | Each package's tsconfig, relative to the package folder.                                                                                                                                                                                      |
-| `packages`  | yes      | At least one `{ id, name, path }`. `id` starts with `pkg:`; `path` is the package folder relative to `root` and must stay inside it (`.` for a single-package repository).                                                                    |
+| `packages`  | yes      | At least one `{ id, name, path }`. `id` starts with `pkg:` and is unique; `path` is the package folder relative to `root` and must stay inside it (`.` for a single-package repository).                                                      |
 | `include`   | yes      | At least one source glob, relative to each package folder.                                                                                                                                                                                    |
 | `exclude`   | yes      | Globs to leave out, relative to each package folder. May be empty.                                                                                                                                                                            |
 | `out`       | yes      | `facts`, `notes` and `view` output folders, relative to this file.                                                                                                                                                                            |
@@ -524,14 +528,14 @@ Repository rules are in [CONTRIBUTING.md](https://github.com/sgx4u/toolkit/blob/
 
 `pnpm --filter @sgx4u/codemap-toolkit check:package` ends with a smoke test of the packed tarball: it installs the tarball in a temporary project outside the repository and runs the commands there.
 
-The page has unit tests in `pnpm test`, and one test in a real browser. It opens the page of the fixture project from disk, goes from the project to a function, searches, opens a dialog, and fails on any network request or console error:
+The page has unit tests in `pnpm test`, and five tests in a real browser. They open the page of the fixture project from disk, go from the project to a function, search, open a dialog and move with the keyboard, and fail on any network request or console error:
 
 ```sh
 pnpm --filter @sgx4u/codemap-toolkit exec playwright install chromium # once
 pnpm --filter @sgx4u/codemap-toolkit test:e2e
 ```
 
-CI does not run that test, because it needs a browser. Run it after a change to the page.
+CI does not run those tests, because they need a browser. Run them after a change to the page.
 
 Owner: `@sgx4u`
 

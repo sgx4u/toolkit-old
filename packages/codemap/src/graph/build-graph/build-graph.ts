@@ -45,6 +45,7 @@ export function buildGraph(options: {
             facts,
             notes,
             requiredKinds: config.require.summary,
+            packagePaths: config.packages.map(({ path }) => path),
         }),
         packages: config.packages,
         routes,
