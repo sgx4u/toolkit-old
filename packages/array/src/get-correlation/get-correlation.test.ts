@@ -129,4 +129,139 @@ describe("getCorrelation", () => {
             { x: 2, y: 3 },
         ]);
     });
+
+    it("gives the same Pearson result when method is pearson", () => {
+        const array = [
+            { x: 1, y: 5 },
+            { x: 2, y: 6 },
+            { x: 3, y: 7 },
+            { x: 4, y: 8 },
+            { x: 5, y: 7 },
+        ];
+
+        expect(getCorrelation({ array, x: "x", y: "y" })).toBeCloseTo(
+            0.8320502943378436,
+            12,
+        );
+        expect(
+            getCorrelation({
+                array,
+                x: "x",
+                y: "y",
+                method: "pearson",
+            }),
+        ).toBeCloseTo(0.8320502943378436, 12);
+    });
+
+    it("returns the Spearman correlation of the ranks", () => {
+        expect(
+            getCorrelation({
+                array: [
+                    { x: 1, y: 5 },
+                    { x: 2, y: 6 },
+                    { x: 3, y: 7 },
+                    { x: 4, y: 8 },
+                    { x: 5, y: 7 },
+                ],
+                x: "x",
+                y: "y",
+                method: "spearman",
+            }),
+        ).toBeCloseTo(0.8207826816681233, 12);
+        expect(
+            getCorrelation({
+                array: [
+                    { x: 1, y: 2 },
+                    { x: 2, y: 4 },
+                    { x: 3, y: 6 },
+                ],
+                x: "x",
+                y: "y",
+                method: "spearman",
+            }),
+        ).toBeCloseTo(1, 12);
+        expect(
+            getCorrelation({
+                array: [
+                    { x: 1, y: 4 },
+                    { x: 2, y: 3 },
+                    { x: 3, y: 2 },
+                    { x: 4, y: 1 },
+                ],
+                x: "x",
+                y: "y",
+                method: "spearman",
+            }),
+        ).toBeCloseTo(-1, 12);
+    });
+
+    it("gives tied values their average rank for Spearman", () => {
+        expect(
+            getCorrelation({
+                array: [
+                    { x: 1, y: 1 },
+                    { x: 2, y: 2 },
+                    { x: 2, y: 3 },
+                    { x: 3, y: 4 },
+                ],
+                x: "x",
+                y: "y",
+                method: "spearman",
+            }),
+        ).toBeCloseTo(0.9486832980505139, 12);
+        expect(
+            getCorrelation({
+                array: [
+                    { x: 10, y: 1 },
+                    { x: 20, y: 2 },
+                    { x: 20, y: 2 },
+                    { x: 30, y: 4 },
+                ],
+                x: "x",
+                y: "y",
+                method: "spearman",
+            }),
+        ).toBeCloseTo(1, 12);
+    });
+
+    it("returns undefined for Spearman when Pearson would be undefined", () => {
+        expect(
+            getCorrelation({
+                array: [],
+                x: "x",
+                y: "y",
+                method: "spearman",
+            }),
+        ).toBeUndefined();
+        expect(
+            getCorrelation({
+                array: [{ x: 1, y: 1 }],
+                x: "x",
+                y: "y",
+                method: "spearman",
+            }),
+        ).toBeUndefined();
+        expect(
+            getCorrelation({
+                array: [
+                    { x: 1, y: 2 },
+                    { x: 1, y: 3 },
+                ],
+                x: "x",
+                y: "y",
+                method: "spearman",
+            }),
+        ).toBeUndefined();
+        expect(
+            getCorrelation({
+                array: [
+                    { x: 1, y: 2 },
+                    { x: 2, y: 2 },
+                ],
+                x: "x",
+                y: "y",
+                method: "spearman",
+            }),
+        ).toBeUndefined();
+    });
 });

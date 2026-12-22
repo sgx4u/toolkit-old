@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/array-toolkit` is 133 small functions for the array work that `Array` methods leave to you: grouping, chunking, sorting by several keys, set operations, diffs and patches, statistics, sampling and running async callbacks with a limit. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
+`@sgx4u/array-toolkit` is 138 small functions for the array work that `Array` methods leave to you: grouping, chunking, sorting by several keys, set operations, diffs and patches, statistics, sampling and running async callbacks with a limit. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -95,7 +95,7 @@ await mapAsync({
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/FUNCTIONS.md) lists all 133 in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/FUNCTIONS.md) lists all 138 in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="check-and-convert">Check and convert</h3>
 
@@ -160,6 +160,7 @@ Find duplicates, count items and compare arrays as sets.
 - [`isDisjoint`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/is-disjoint/is-disjoint.ts) — Reports whether two arrays share no item.
 - [`isSubset`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/is-subset/is-subset.ts) — Reports whether every item of `array` appears in `of`.
 - [`isSuperset`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/is-superset/is-superset.ts) — Reports whether `array` contains every item of `of`.
+- [`getJaccardSimilarity`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-jaccard-similarity/get-jaccard-similarity.ts) — Returns the Jaccard similarity of two arrays as sets.
 - [`isUnique`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/is-unique/is-unique.ts) — Reports whether no two items are equal.
 - [`isEqualArray`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/is-equal-array/is-equal-array.ts) — Reports whether two arrays have the same length and equal items in the same order.
 - [`isPermutationOf`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/is-permutation-of/is-permutation-of.ts) — Reports whether two arrays hold the same items the same number of times.
@@ -227,14 +228,18 @@ Aggregate numbers, bin them and build ranges.
 - [`getSum`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-sum/get-sum.ts) — Adds up the numbers in an array.
 - [`getProduct`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-product/get-product.ts) — Multiplies the numbers in an array.
 - [`getMean`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-mean/get-mean.ts) — Returns the arithmetic mean of the numbers in an array.
+- [`getGeometricMean`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-geometric-mean/get-geometric-mean.ts) — Returns the geometric mean of the numbers in an array.
+- [`getHarmonicMean`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-harmonic-mean/get-harmonic-mean.ts) — Returns the harmonic mean of the numbers in an array.
 - [`getWeightedMean`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-weighted-mean/get-weighted-mean.ts) — Returns the weighted mean of the values in an array.
 - [`getMedian`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-median/get-median.ts) — Returns the median of the numbers in an array.
 - [`getPercentile`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-percentile/get-percentile.ts) — Returns a percentile of the numbers in an array.
 - [`getVariance`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-variance/get-variance.ts) — Returns the variance of the numbers in an array.
 - [`getStandardDeviation`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-standard-deviation/get-standard-deviation.ts) — Returns the standard deviation of the numbers in an array.
-- [`getCorrelation`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-correlation/get-correlation.ts) — Returns the Pearson correlation of two values per item.
+- [`normalizeValues`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/normalize-values/normalize-values.ts) — Returns the numbers of an array scaled to a common range, in input order.
+- [`getCorrelation`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-correlation/get-correlation.ts) — Returns the Pearson or Spearman correlation of two values per item.
 - [`getLinearRegression`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-linear-regression/get-linear-regression.ts) — Returns the least-squares line of `y` on `x`.
 - [`getRunningTotals`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-running-totals/get-running-totals.ts) — Returns the running total after each number in an array.
+- [`scanItems`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/scan-items/scan-items.ts) — Returns every accumulated value of a left-to-right reduction, one per item.
 - [`getMin`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-min/get-min.ts) — Returns the first smallest item of an array.
 - [`getMax`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-max/get-max.ts) — Returns the first largest item of an array.
 - [`getExtent`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-extent/get-extent.ts) — Returns the first smallest and the first largest item of an array.

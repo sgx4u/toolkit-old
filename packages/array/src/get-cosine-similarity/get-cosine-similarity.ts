@@ -18,6 +18,7 @@ import type { GetCosineSimilarityArgumentsType } from "./get-cosine-similarity.t
  * getCosineSimilarity({ first: [1, 0], second: [-1, 0] }) // -1
  * getCosineSimilarity({ first: [], second: [] }) // undefined
  * @see {@link getCorrelation} Measures how closely two values move together.
+ * @see {@link getJaccardSimilarity} Compares two arrays as sets.
  */
 export function getCosineSimilarity({
     first,

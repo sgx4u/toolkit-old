@@ -107,7 +107,10 @@ export type {
 export { getCosineSimilarity } from "./get-cosine-similarity/get-cosine-similarity.js";
 export type { GetCosineSimilarityArgumentsType } from "./get-cosine-similarity/get-cosine-similarity.type.js";
 export { getCorrelation } from "./get-correlation/get-correlation.js";
-export type { GetCorrelationArgumentsType } from "./get-correlation/get-correlation.type.js";
+export type {
+    CorrelationMethodType,
+    GetCorrelationArgumentsType,
+} from "./get-correlation/get-correlation.type.js";
 export { getDifference } from "./get-difference/get-difference.js";
 export type { GetDifferenceArgumentsType } from "./get-difference/get-difference.type.js";
 export { getExtent } from "./get-extent/get-extent.js";
@@ -120,10 +123,16 @@ export type {
     FrequencyEntryType,
     GetFrequenciesArgumentsType,
 } from "./get-frequencies/get-frequencies.type.js";
+export { getGeometricMean } from "./get-geometric-mean/get-geometric-mean.js";
+export type { GetGeometricMeanArgumentsType } from "./get-geometric-mean/get-geometric-mean.type.js";
+export { getHarmonicMean } from "./get-harmonic-mean/get-harmonic-mean.js";
+export type { GetHarmonicMeanArgumentsType } from "./get-harmonic-mean/get-harmonic-mean.type.js";
 export { getIntersection } from "./get-intersection/get-intersection.js";
 export type { GetIntersectionArgumentsType } from "./get-intersection/get-intersection.type.js";
 export { getItemsAt } from "./get-items-at/get-items-at.js";
 export type { GetItemsAtArgumentsType } from "./get-items-at/get-items-at.type.js";
+export { getJaccardSimilarity } from "./get-jaccard-similarity/get-jaccard-similarity.js";
+export type { GetJaccardSimilarityArgumentsType } from "./get-jaccard-similarity/get-jaccard-similarity.type.js";
 export { getLinearRegression } from "./get-linear-regression/get-linear-regression.js";
 export type {
     GetLinearRegressionArgumentsType,
@@ -256,6 +265,11 @@ export { mergeSorted } from "./merge-sorted/merge-sorted.js";
 export type { MergeSortedArgumentsType } from "./merge-sorted/merge-sorted.type.js";
 export { moveItem } from "./move-item/move-item.js";
 export type { MoveItemArgumentsType } from "./move-item/move-item.type.js";
+export { normalizeValues } from "./normalize-values/normalize-values.js";
+export type {
+    NormalizeMethodType,
+    NormalizeValuesArgumentsType,
+} from "./normalize-values/normalize-values.type.js";
 export { orderByKeys } from "./order-by-keys/order-by-keys.js";
 export type { OrderByKeysArgumentsType } from "./order-by-keys/order-by-keys.type.js";
 export { padArrayEnd } from "./pad-array-end/pad-array-end.js";
@@ -286,6 +300,8 @@ export { sampleItems } from "./sample-items/sample-items.js";
 export type { SampleItemsArgumentsType } from "./sample-items/sample-items.type.js";
 export { sampleWeighted } from "./sample-weighted/sample-weighted.js";
 export type { SampleWeightedArgumentsType } from "./sample-weighted/sample-weighted.type.js";
+export { scanItems } from "./scan-items/scan-items.js";
+export type { ScanItemsArgumentsType } from "./scan-items/scan-items.type.js";
 export { shuffleItems } from "./shuffle-items/shuffle-items.js";
 export type { ShuffleItemsArgumentsType } from "./shuffle-items/shuffle-items.type.js";
 export { someAsync } from "./some-async/some-async.js";

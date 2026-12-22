@@ -157,7 +157,7 @@ binarySearch({
 
 <h2 id="numbers">🔢 Numbers</h2>
 
-`getVariance` and `getStandardDeviation` give the sample value by default; pass `sample: false` for the population.
+`getVariance` and `getStandardDeviation` give the sample value by default; pass `sample: false` for the population. `normalizeValues` with `method: "z-score"` uses the population standard deviation. `getCorrelation` uses Pearson by default; pass `method: "spearman"` to correlate the ranks.
 
 `createRange` and `binItems` build their numbers from whole numbers at the decimal scale of what you passed, so you get the decimals you meant:
 

@@ -101,6 +101,8 @@ const ordinaryArguments: Record<string, unknown> = {
     getDifference: { array: [1, 2, 3], others: [[2], [4]] },
     getExtent: { array: [3, 1, 2] },
     getFrequencies: { array: ["a", "b", "a"] },
+    getGeometricMean: { array: [1, 2, 4] },
+    getHarmonicMean: { array: [1, 2, 4] },
     getIntersection: {
         arrays: [
             [1, 2],
@@ -108,6 +110,7 @@ const ordinaryArguments: Record<string, unknown> = {
         ],
     },
     getItemsAt: { array: ["a", "b", "c"], indexes: [2, 0, -1] },
+    getJaccardSimilarity: { first: [1, 2, 3], second: [2, 3, 4] },
     getLinearRegression: {
         array: [
             { x: 1, y: 2 },
@@ -197,6 +200,7 @@ const ordinaryArguments: Record<string, unknown> = {
     },
     mergeSorted: { first: [1, 3], second: [2, 4] },
     moveItem: { array: [1, 2, 3], from: 0, to: 2 },
+    normalizeValues: { array: [1, 2, 3] },
     orderByKeys: { array: rows, keys: [1, 2], key: "id" },
     padArrayEnd: { array: [1, 2], length: 4, value: 0 },
     padArrayStart: { array: [1, 2], length: 4, value: 0 },
@@ -216,6 +220,11 @@ const ordinaryArguments: Record<string, unknown> = {
     sampleItem: { array: [1, 2, 3], seed: 1 },
     sampleItems: { array: [1, 2, 3], count: 2, seed: 1 },
     sampleWeighted: { array: rows, weight: "id", count: 2, seed: 1 },
+    scanItems: {
+        array: [1, 2, 3],
+        initial: 0,
+        reducer: (sum: number, item: number) => sum + item,
+    },
     shuffleItems: { array: [1, 2, 3], seed: 1 },
     someAsync: { array: [1, 2], predicate: isEven, concurrency: 2 },
     sortBy: { array: rows, keys: ["group", "id"] },
