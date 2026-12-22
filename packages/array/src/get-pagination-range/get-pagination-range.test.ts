@@ -89,6 +89,19 @@ describe("getPaginationRange", () => {
         }
     });
 
+    it("throws RangeError when the result would hold more than 1,000,000 entries", () => {
+        expect(() =>
+            getPaginationRange({
+                page: 1,
+                pageCount: 1_000_001,
+                boundaryCount: 1_000_001,
+            }),
+        ).toThrow(RangeError);
+        expect(
+            getPaginationRange({ page: 1, pageCount: 1_000_000_000 }),
+        ).toHaveLength(7);
+    });
+
     it("does not mutate and returns a new array", () => {
         const first = getPaginationRange({ page: 5, pageCount: 20 });
         const second = getPaginationRange({ page: 5, pageCount: 20 });

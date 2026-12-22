@@ -6,6 +6,7 @@ import {
     assertNonNegativeInteger,
     assertPositiveInteger,
 } from "../utils/number.util.js";
+import { assertResultCount } from "../utils/result-limit.util.js";
 
 /**
  * Returns the page numbers and gaps a pager shows.
@@ -18,7 +19,7 @@ import {
  * throw, as `getPageItems` does not throw for a page past the end. The result
  * is a new array.
  *
- * @throws {@link RangeError} When `page` is not a positive integer, or when `pageCount`, `siblingCount` or `boundaryCount` is not a non-negative integer.
+ * @throws {@link RangeError} When `page` is not a positive integer, when `pageCount`, `siblingCount` or `boundaryCount` is not a non-negative integer, or when the result would hold more than 1,000,000 entries.
  * @example
  * getPaginationRange({ page: 5, pageCount: 20 })
  * // [1, "gap", 4, 5, 6, "gap", 20]
@@ -53,6 +54,10 @@ export function getPaginationRange({
         value: boundaryCount,
     });
     if (pageCount === 0) return [];
+    assertResultCount({
+        functionName: "getPaginationRange",
+        count: Math.min(pageCount, boundaryCount * 2 + siblingCount * 2 + 3),
+    });
 
     const currentPage = page > pageCount ? pageCount : page;
     const startPages = listPages(1, Math.min(boundaryCount, pageCount));
