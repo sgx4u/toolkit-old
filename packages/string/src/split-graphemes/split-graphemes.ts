@@ -14,7 +14,6 @@ import { splitIntoUnits } from "../utils/units.util.js";
  * @see {@link getStringLength} Counts the units of text.
  * @see {@link reverseString} Reverses text without splitting graphemes.
  * @see {@link getNgrams} Returns overlapping groups of units.
- * @see {@link extractEmojis} Lists the emoji graphemes of text.
  */
 export function splitGraphemes(text: string): string[] {
     return splitIntoUnits(text, "grapheme");
