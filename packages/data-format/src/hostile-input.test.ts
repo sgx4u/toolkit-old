@@ -44,12 +44,58 @@ describe("hostile input", () => {
     );
 });
 
+it("streams 100,000 characters in small chunks in time", () => {
+    const text = `"${"a\n".repeat(hostileLength / 2)}`;
+    const stream = dataFormatPackage.createCsvParseStream();
+    const writer = stream.writable.getWriter();
+    const started = performance.now();
+    for (let index = 0; index < text.length; index += 20) {
+        void writer.write(text.slice(index, index + 20));
+    }
+    void writer.close();
+
+    return new Response(
+        stream.readable.pipeThrough(
+            new TransformStream<string[], Uint8Array>({
+                transform: (row, controller) =>
+                    controller.enqueue(new TextEncoder().encode(row[0])),
+            }),
+        ),
+    )
+        .text()
+        .then((field) => {
+            expect(field).toBe(text.slice(1));
+            expect(performance.now() - started).toBeLessThan(timeLimitMs);
+        });
+});
+
+it("updates many keys of a long file in time", () => {
+    const keys = Array.from({ length: 5000 }, (_, index) => `KEY_${index}`);
+    const started = performance.now();
+    dataFormatPackage.updateDotenv({
+        text: keys.map((key) => `${key}=1`).join("\n"),
+        values: Object.fromEntries(keys.map((key) => [key, "2"])),
+    });
+
+    expect(performance.now() - started).toBeLessThan(timeLimitMs);
+});
+
 /** Builds a typed argument that carries `text` for `name`. */
 function argumentFor(name: string, text: string): unknown {
     if (name === "formatCsv") return { rows: [[text]] };
     if (name === "formatDotenv" || name === "formatLogfmt") {
         return { KEY: text };
     }
+    if (name === "castCsvValues") return [{ a: text }];
+    if (name === "createCsvFormatStream") return { columns: [text] };
+    if (name === "createCsvParseStream") return { delimiter: text };
+    if (name === "formatSubtitles") {
+        return { cues: [{ start: 0, end: 1, text }], format: "vtt" };
+    }
+    if (name === "matchCsvHeader") {
+        return { header: [text], columns: [{ name: text, aliases: [text] }] };
+    }
+    if (name === "updateDotenv") return { text, values: { A: text } };
 
     return text;
 }

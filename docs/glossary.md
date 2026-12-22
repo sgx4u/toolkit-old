@@ -82,6 +82,7 @@
 <h2 id="data-format-words">🗂️ Data format words</h2>
 
 - **Logfmt** — one line of `key=value` fields, with quoted values and bare keys. `parseLogfmt` reads a line and `formatLogfmt` writes one. See [data-format](./brain/modules/data-format/README.md).
+- **Cue** — one timed piece of subtitle text in an SRT or WebVTT file, with a start and an end in milliseconds. `parseSubtitles` reads cues and `formatSubtitles` writes them.
 
 <br />
 

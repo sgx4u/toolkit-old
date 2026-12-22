@@ -1,6 +1,6 @@
 /**
- * Shared `.env` parse and write helpers for {@link parseDotenv} and
- * {@link formatDotenv}.
+ * Shared `.env` parse and write helpers for {@link parseDotenv},
+ * {@link formatDotenv} and {@link updateDotenv}.
  */
 
 const keyExpression = /^[\w.-]+$/u;
@@ -50,19 +50,47 @@ function holdsEscapedLineBreak(value: string): boolean {
     return value.includes("\\n") || value.includes("\\r");
 }
 
+/** One `KEY=value` assignment and its place in the text. */
+export type DotenvEntryType = {
+    /** The key. */
+    key: string;
+    /** The value as `dotenv.parse` reads it. */
+    value: string;
+    /** Where the key starts. */
+    keyStart: number;
+    /** Where the written value ends, before trailing space and a comment. */
+    valueEnd: number;
+    /** Where the line after the assignment starts. */
+    next: number;
+};
+
 /**
  * Reads `.env` text the way `dotenv.parse` does, into a null-prototype
  * record.
  */
 export function readDotenv(text: string): Record<string, string> {
-    const source = text
-        .replace(/^\uFEFF/u, "")
-        .replaceAll("\r\n", "\n")
-        .replaceAll("\r", "\n");
     const values: Record<string, string> = Object.create(null) as Record<
         string,
         string
     >;
+    for (const entry of listDotenvEntries(normalizeDotenv(text))) {
+        values[entry.key] = entry.value;
+    }
+
+    return values;
+}
+
+/** The text without a BOM and with `\n` as its only line break. */
+export function normalizeDotenv(text: string): string {
+    return text
+        .replace(/^\uFEFF/u, "")
+        .replaceAll("\r\n", "\n")
+        .replaceAll("\r", "\n");
+}
+
+/** The assignments of text that `normalizeDotenv` returned, in file order. */
+export function listDotenvEntries(source: string): DotenvEntryType[] {
+    const entries: DotenvEntryType[] = [];
     let index = 0;
     while (index < source.length) {
         index = skipSpace(source, index);
@@ -103,25 +131,26 @@ export function readDotenv(text: string): Record<string, string> {
         }
 
         const parsed = readValue(source, index);
-        values[key] = parsed.value;
+        entries.push({ key, keyStart, ...parsed });
         index = parsed.next;
     }
 
-    return values;
+    return entries;
 }
 
 /** Reads one value starting at `index`. */
 function readValue(
     source: string,
     start: number,
-): { value: string; next: number } {
-    const quoted = readQuotedAlternative(source, start);
-    if (quoted !== undefined) {
-        return { value: finishDotenvValue(quoted.raw), next: quoted.next };
-    }
+): { value: string; valueEnd: number; next: number } {
+    const read =
+        readQuotedAlternative(source, start) ?? readUnquotedRaw(source, start);
 
-    const unquoted = readUnquotedRaw(source, start);
-    return { value: finishDotenvValue(unquoted.raw), next: unquoted.next };
+    return {
+        value: finishDotenvValue(read.raw),
+        valueEnd: start + read.raw.trimEnd().length,
+        next: read.next,
+    };
 }
 
 /**

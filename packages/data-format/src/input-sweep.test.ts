@@ -12,13 +12,25 @@ import * as dataFormatPackage from "./index.js";
 
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
+    castCsvValues: { records: [{ a: "1" }] },
+    createCsvFormatStream: { delimiter: ",", columns: ["a"] },
+    createCsvParseStream: { delimiter: ",", header: true },
+    detectDelimiter: "a,b",
     escapeCsv: "Hello",
+    findCsvProblems: "a,b",
     formatCsv: { rows: [["Hello"]] },
     formatDotenv: { Hello: "world" },
     formatLogfmt: { Hello: "world" },
+    formatSubtitles: {
+        cues: [{ start: 0, end: 1, text: "Hello" }],
+        format: "vtt",
+    },
+    matchCsvHeader: { header: ["a"], columns: [{ name: "a" }] },
     parseCsv: "Hello",
     parseDotenv: "Hello=world",
     parseLogfmt: "Hello=world",
+    parseSubtitles: "00:01.000 --> 00:02.000\nHello",
+    updateDotenv: { text: "A=1", values: { A: "2" } },
 };
 
 const awkwardTexts = [
@@ -43,7 +55,13 @@ const awkwardNumbers = [
 ];
 const awkwardLocale = "en_US";
 
-const bareStringFunctions = new Set(["escapeCsv", "parseCsv", "parseDotenv"]);
+const bareStringFunctions = new Set([
+    "detectDelimiter",
+    "escapeCsv",
+    "findCsvProblems",
+    "parseCsv",
+    "parseDotenv",
+]);
 
 const functionNames = Object.entries(dataFormatPackage)
     .filter(([, value]) => typeof value === "function")
@@ -105,6 +123,8 @@ function listArguments(name: string, ordinary: unknown): unknown[] {
 
 /** Awkward forms of one value, chosen from the field name and the value's kind. */
 function listAwkwardValues(value: unknown, field: string): unknown[] {
+    // A list of columns holds objects, so only the empty list is awkward.
+    if (field === "columns") return [[]];
     if (field === "locale") return [awkwardLocale, "", "en_US"];
     if (typeof value === "string") return awkwardTexts;
     if (typeof value === "number") return awkwardNumbers;
