@@ -12,4 +12,8 @@ Added: `moveItems` moves several items together to one place.
 
 Added: `getOrderKeysBetween` returns several evenly spread keys between two keys.
 
+Added: `getDependencyLevels` groups items into levels that can run one after another.
+
 Added: `pivotRows` turns records into a table with one row and one column for each key.
+
+Fixed: `createRange` counts the steps correctly when `step` is a fraction such as `1 / 3`. It could add `end` to a range that excludes it, or leave it out of an inclusive one.

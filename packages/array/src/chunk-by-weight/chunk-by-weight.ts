@@ -9,8 +9,9 @@ import { assertPositiveInteger, numberError } from "../utils/number.util.js";
  * Items keep their order, and a group takes items until the next one would
  * pass `maximumWeight` or `maximumSize`. Use it for a batch request that is
  * limited by bytes and by count. It does not reorder items to fill groups
- * better, so the number of groups is not always the smallest possible. An
- * empty array gives `[]`. The input is not mutated, and each group is a new
+ * better, so the number of groups is not always the smallest possible. Weights
+ * add as floating-point numbers, so weigh in whole units, such as bytes or
+ * cents: `0.1` and `0.2` together are just above a limit of `0.3`. An empty array gives `[]`. The input is not mutated, and each group is a new
  * array.
  *
  * @throws {@link RangeError} When `maximumWeight` is not above 0, when `maximumSize` is not a positive integer, or when the weight of an item is negative, `NaN` or above `maximumWeight`.

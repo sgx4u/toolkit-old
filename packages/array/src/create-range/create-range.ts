@@ -51,15 +51,16 @@ export function createRange(
     const scale = getDecimalScale([start, end, step]);
     const scaledStart = toScaled(start, scale);
     const scaledStep = toScaled(step, scale);
-    const steps = (toScaled(end, scale) - scaledStart) / scaledStep;
+    const steps = roundNearInteger(
+        (toScaled(end, scale) - scaledStart) / scaledStep,
+    );
     if (steps < 0) return [];
 
     const count = inclusive ? Math.floor(steps) + 1 : Math.ceil(steps);
     assertResultCount({ functionName, count });
 
-    return Array.from(
-        { length: count },
-        (_, index) => (scaledStart + index * scaledStep) / scale,
+    return Array.from({ length: count }, (_, index) =>
+        index === steps ? end : (scaledStart + index * scaledStep) / scale,
     );
 }
 
@@ -83,6 +84,19 @@ function getDecimalScale(values: readonly number[]): number {
 /** Turns a value into the whole number it stands for at `scale`. */
 function toScaled(value: number, scale: number): number {
     return Math.round(value * scale);
+}
+
+/**
+ * Rounds a count of steps that misses a whole number only by rounding error.
+ * `1 / (1 / 3)` at the decimal scale is `3.0000000000000004`, which would add
+ * a value to the range.
+ */
+function roundNearInteger(steps: number): number {
+    const rounded = Math.round(steps);
+
+    return Math.abs(steps - rounded) <= Math.abs(rounded) * 1e-12
+        ? rounded
+        : steps;
 }
 
 /** Counts the digits after the decimal point in the text of a number. */

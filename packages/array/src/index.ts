@@ -82,6 +82,11 @@ export type {
     ConsecutiveRangeType,
     GetConsecutiveRangesArgumentsType,
 } from "./get-consecutive-ranges/get-consecutive-ranges.type.js";
+export { getDependencyLevels } from "./get-dependency-levels/get-dependency-levels.js";
+export type {
+    DependencyLevelsType,
+    GetDependencyLevelsArgumentsType,
+} from "./get-dependency-levels/get-dependency-levels.type.js";
 export { getDifference } from "./get-difference/get-difference.js";
 export type { GetDifferenceArgumentsType } from "./get-difference/get-difference.type.js";
 export { getExtent } from "./get-extent/get-extent.js";

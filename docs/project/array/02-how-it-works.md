@@ -76,7 +76,7 @@ createRange({ end: 2_000_000 });
 // RangeError: createRange: the call would create more than 1000000 items
 ```
 
-A result that grows only with an array you already hold, such as the groups of `chunk`, `createWindows` or `getWindowAggregates`, is not limited. `joinByKey` is limited the same way as `getCartesianProduct`: more than 1,000,000 pairs throws before any pair is built.
+A result that grows only with an array you already hold, such as the groups of `chunk`, `createWindows` or `getWindowAggregates`, is not limited. `joinByKey` is limited the same way as `getCartesianProduct`: more than 1,000,000 pairs throws before any pair is built. So is `pivotRows`, for more than 1,000,000 cells, because rows times columns grows much faster than your list.
 
 <br />
 
@@ -125,7 +125,7 @@ When a set function such as `getUnion` gets both `by` and `equals`, `by` wins: t
 
 <h2 id="sorting">🔤 Sorting</h2>
 
-`sortBy` takes several keys, and a later key only breaks a tie. The sort is stable. Every sort, merge, sorted search, `getRanks` and `getTopItems` takes the same options (`direction`, `locale`, `numeric`, `sensitivity`, `nulls`), so an array you sorted by one key can be searched, ranked or cut to its first items with the same options. `getTopItems` is the one that starts from the highest value unless you pass `direction`. `getOrderKeyBetween` is different: its keys compare with plain `<`, so a database column that stores them needs a binary (`"C"`) collation:
+`sortBy` takes several keys, and a later key only breaks a tie. The sort is stable. Every sort by value, merge, sorted search, `getRanks` and `getTopItems` takes the same options (`direction`, `locale`, `numeric`, `sensitivity`, `nulls`), so an array you sorted by one key can be searched, ranked or cut to its first items with the same options. `getTopItems` is the one that starts from the highest value unless you pass `direction`. `getOrderKeyBetween` is different: its keys compare with plain `<`, so a database column that stores them needs a binary (`"C"`) collation:
 
 ```ts
 import { getOrderKeyBetween } from "@sgx4u/array-toolkit";

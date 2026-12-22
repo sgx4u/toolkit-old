@@ -2,7 +2,7 @@ import type {
     SortTopologicallyArgumentsType,
     SortTopologicallyResultType,
 } from "./sort-topologically.type.js";
-import { resolveIteratee } from "../utils/iteratee.util.js";
+import { listDependents } from "../utils/dependency.util.js";
 
 /**
  * Orders items so each comes after the items it depends on.
@@ -25,6 +25,7 @@ import { resolveIteratee } from "../utils/iteratee.util.js";
  *     dependsOn: (item) => item.needs,
  * }).sorted.map((item) => item.id)
  * // ["lib", "app"]
+ * @see {@link getDependencyLevels} Groups the items that can run at the same time.
  * @see {@link sortBy} Sorts by keys, not by dependencies.
  */
 export function sortTopologically<Item>({
@@ -32,27 +33,10 @@ export function sortTopologically<Item>({
     by,
     dependsOn,
 }: SortTopologicallyArgumentsType<Item>): SortTopologicallyResultType<Item> {
-    const readKey = resolveIteratee(by);
-    const firstIndexByKey = new Map<unknown, number>();
-    for (let index = 0; index < array.length; index += 1) {
-        const key = readKey(array[index] as Item, index, array);
-        if (!firstIndexByKey.has(key)) firstIndexByKey.set(key, index);
-    }
-
-    const dependents: number[][] = array.map(() => []);
-    const selfLoop = new Uint8Array(array.length);
-    for (let index = 0; index < array.length; index += 1) {
-        const seen = new Set<number>();
-        for (const key of dependsOn(array[index] as Item, index, array)) {
-            const dependency = firstIndexByKey.get(key);
-            if (dependency === undefined || seen.has(dependency)) continue;
-
-            seen.add(dependency);
-            dependents[dependency]?.push(index);
-            if (dependency === index) selfLoop[index] = 1;
-        }
-    }
-
+    const dependents = listDependents({ array, by, dependsOn });
+    const selfLoop = Uint8Array.from(dependents, (indexes, index) =>
+        indexes.includes(index) ? 1 : 0,
+    );
     const components = findStronglyConnected(dependents, selfLoop);
     const order = orderComponents(components, dependents);
     const sorted: Item[] = [];

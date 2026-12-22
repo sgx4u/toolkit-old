@@ -10,11 +10,12 @@ export type SortByOrderArgumentsType<Item, Key = Item> = {
     order: readonly Key[];
     /**
      * Property key or function that reads the key of an item. Keys compare
-     * with SameValueZero, as a `Map` does.
+     * with SameValueZero, as a `Map` does. It can be left out only when the
+     * items are the keys themselves.
      *
      * @defaultValue The item.
      */
-    by?: IterateeType<Item, Key>;
+    by: IterateeType<Item, Key>;
     /**
      * Where the items go whose key is not in `order`.
      *

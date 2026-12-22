@@ -13,7 +13,7 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-`@sgx4u/array-toolkit` is a set of 119 functions for the array jobs that `map`, `filter` and `sort` leave you to write yourself: group items, split them into pages, sort by several keys, join or upsert by key, compare two arrays as sets, diff them, take a weighted sample, or run an async callback over every item without starting a thousand at once. It never changes the array you give it, and it has no dependencies.
+`@sgx4u/array-toolkit` is a set of 120 functions for the array jobs that `map`, `filter` and `sort` leave you to write yourself: group items, split them into pages, sort by several keys, join or upsert by key, compare two arrays as sets, diff them, take a weighted sample, or run an async callback over every item without starting a thousand at once. It never changes the array you give it, and it has no dependencies.
 
 <br />
 
@@ -21,10 +21,11 @@
 
 - Check a value, and clean an array of empty items
 - Take, drop and split, and list the page numbers a pager shows
+- Turn records into a table with rows and columns, and split a list into batches by weight
 - Chunk, group, index, order by keys, partition and deal items into groups by weight
 - Find duplicates, count items, use arrays as sets and measure how much two sets overlap
-- Sort by several keys, rank items, take the top items, order by dependencies, make order keys, and search or merge sorted arrays
-- Update an array without mutating it, including upserting by key
+- Sort by several keys, rank items, take the top items, follow a list of priorities, order by dependencies, make order keys, and search or merge sorted arrays
+- Update an array without mutating it, including upserting by key and moving several items at once
 - Zip, join by key and interleave
 - Find the smallest and largest item, keep every step of a reduction, and build ranges
 - Shuffle and sample, repeatably with a seed

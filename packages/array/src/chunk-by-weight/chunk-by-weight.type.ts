@@ -5,7 +5,7 @@ export type ChunkByWeightArgumentsType<Item> = {
     array: readonly Item[];
     /**
      * A property key, or a function of the item, its index and the array, that
-     * reads the weight of an item: its bytes, its price, its height. A weight
+     * reads the weight of an item: its bytes, its tokens, its minutes. A weight
      * is a number of at least 0.
      */
     weight: IterateeType<Item, number>;

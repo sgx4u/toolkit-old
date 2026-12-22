@@ -69,3 +69,12 @@ describe("sortByOrder", () => {
         expect(order).toEqual([1, 2]);
     });
 });
+
+describe("sortByOrder types", () => {
+    it("needs by when the items are not the keys", () => {
+        const array = [{ level: "low" }, { level: "high" }];
+
+        // @ts-expect-error -- objects never match text keys, so `by` is required.
+        expect(sortByOrder({ array, order: ["high", "low"] })).toEqual(array);
+    });
+});

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { chunkByWeight } from "./chunk-by-weight.js";
 
+/** The weight of a text: its number of characters. */
 const readLength = (text: string): number => text.length;
 
 describe("chunkByWeight", () => {

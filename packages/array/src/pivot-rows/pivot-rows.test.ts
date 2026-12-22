@@ -8,6 +8,7 @@ const sales = [
     { month: "Mar", product: "Rice", sold: 1 },
 ];
 
+/** Adds the values of one cell. */
 const sum = (values: number[]): number =>
     values.reduce((total, value) => total + value, 0);
 

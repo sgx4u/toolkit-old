@@ -23,12 +23,20 @@ import { readItem } from "../utils/sort.util.js";
  * @see {@link orderByKeys} Returns one item for each key and drops the rest.
  * @see {@link sortBy} Sorts by the value of keys, not by a list.
  */
-export function sortByOrder<Item, Key = Item>({
+export function sortByOrder<Item>(
+    sortByOrderArguments: Omit<SortByOrderArgumentsType<Item>, "by">,
+): Item[];
+export function sortByOrder<Item, Key>(
+    sortByOrderArguments: SortByOrderArgumentsType<Item, Key>,
+): Item[];
+export function sortByOrder<Item, Key>({
     array,
     order,
     by = readItem as IterateeType<Item, Key>,
     unlisted = "last",
-}: SortByOrderArgumentsType<Item, Key>): Item[] {
+}: Omit<SortByOrderArgumentsType<Item, Key>, "by"> & {
+    by?: IterateeType<Item, Key>;
+}): Item[] {
     const readKey = resolveIteratee(by);
     const places = new Map<Key, number>();
     order.forEach((key, place) => {

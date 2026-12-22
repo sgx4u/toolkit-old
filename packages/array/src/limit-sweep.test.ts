@@ -79,6 +79,11 @@ const ordinaryArguments: Record<string, unknown> = {
     getCartesianProduct: { arrays: [[1, 2], ["a"]] },
     getCombinations: { array: [1, 2, 3], size: 2 },
     getConsecutiveRanges: { array: [1, 2, 3, 5] },
+    getDependencyLevels: {
+        array: rows,
+        by: "id",
+        dependsOn: (row: { id: number }) => [row.id - 1],
+    },
     getDifference: { array: [1, 2, 3], others: [[2], [4]] },
     getExtent: { array: [3, 1, 2] },
     getFrequencies: { array: ["a", "b", "a"] },

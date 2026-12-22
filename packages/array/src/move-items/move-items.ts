@@ -8,10 +8,10 @@ import { resolveIndex } from "../utils/index.util.js";
  * The moved items become one block and keep their order in the array, whatever
  * the order of `indexes`. Use it when a user drags several selected rows or
  * cards at once. With one index it gives what `moveItem` gives. The result is
- * always a new array and the input is not mutated.
+ * always a new array and the input is not mutated. A `to` outside the array
+ * gives an unchanged copy, as in `moveItem`.
  *
  * @throws {@link RangeError} When `to` or one of `indexes` is not an integer.
- * @decision A `to` outside the array gives an unchanged copy, as in `moveItem`.
  * @example
  * moveItems({ array: ["a", "b", "c", "d", "e"], indexes: [0, 3], to: 1 }) // ["b", "a", "d", "c", "e"]
  * moveItems({ array: ["a", "b", "c", "d"], indexes: [0, 1], to: -1 }) // ["c", "d", "a", "b"]

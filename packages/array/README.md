@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/array-toolkit` is 119 small functions for the array work that `Array` methods leave to you: grouping, chunking, sorting by several keys, set operations, diffs and patches, sampling and running async callbacks with a limit. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies. Sums, averages and other statistics are in [`@sgx4u/statistics-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/statistics#readme), and trees are in [`@sgx4u/tree-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/tree#readme).
+`@sgx4u/array-toolkit` is 120 small functions for the array work that `Array` methods leave to you: grouping, chunking, sorting by several keys, set operations, diffs and patches, sampling and running async callbacks with a limit. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies. Sums, averages and other statistics are in [`@sgx4u/statistics-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/statistics#readme), and trees are in [`@sgx4u/tree-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/tree#readme).
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -84,7 +84,7 @@ await mapAsync({
 - **Nothing is mutated.** No function changes an input, and every array result is a new array.
 - **The types are the contract.** A function takes what its types say and returns the plain result. `undefined` is in a return type only where an in-type input has no answer: the smallest item of an empty array, or `applyArrayPatch` with a patch that does not fit.
 - **A value the function cannot use throws.** An in-type value such as a size of `0` or a fractional count throws `RangeError` with the message `<functionName>: <argument> must be <requirement>, received <value>`, for example `chunk: size must be a positive integer, received 0`, unless the JSDoc documents a natural result for it.
-- **One size limit.** A call may create at most 1,000,000 items (or result arrays) from a count you pass, such as in `createRange`, `repeatArray`, `getCombinations` or `getPowerSet`. One more throws `RangeError` (`<functionName>: the call would create more than 1000000 items`) before anything is built. For `padArrayStart` and `padArrayEnd` the count is the items added. `joinByKey` uses the same limit for the pairs it would build. `createWindows` and `getWindowAggregates` have no limit.
+- **One size limit.** A call may create at most 1,000,000 items (or result arrays) from a count you pass, such as in `createRange`, `repeatArray`, `getCombinations` or `getPowerSet`. One more throws `RangeError` (`<functionName>: the call would create more than 1000000 items`) before anything is built. For `padArrayStart` and `padArrayEnd` the count is the items added. `joinByKey` uses the same limit for the pairs it would build, and `pivotRows` for the cells of its table. `createWindows` and `getWindowAggregates` have no limit.
 - **Argument shape.** A function that needs only an array takes the bare array, such as `compact([1, null, 2])`. A function that needs more takes one flat object, such as `chunk({ array, size })`. A function whose other fields are all optional takes both forms. `createRange` also takes a bare number: `createRange(3)` is `[0, 1, 2]`.
 - **Equality.** Items are equal by SameValueZero (`===` for ordinary values) unless you pass `equals`. `equals({ left, right })` gets the item from the earlier input as `left`.
 - **`by`** is one property key or a function `(item, index, array) => value`. A dotted string such as `"address.city"` is one property name, not a path.
@@ -95,7 +95,7 @@ await mapAsync({
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/FUNCTIONS.md) lists all 119 in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/FUNCTIONS.md) lists all 120 in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="check-and-convert">Check and convert</h3>
 
@@ -184,6 +184,7 @@ Sort by one or more keys, and search or merge sorted arrays.
 - [`mergeSorted`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/merge-sorted/merge-sorted.ts) — Merges two sorted arrays into one sorted array.
 - [`getTopItems`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-top-items/get-top-items.ts) — Returns the `count` highest items by one or more keys, best first.
 - [`sortTopologically`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/sort-topologically/sort-topologically.ts) — Orders items so each comes after the items it depends on.
+- [`getDependencyLevels`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-dependency-levels/get-dependency-levels.ts) — Groups items into levels that can run one after another, where the items of one level do not depend on each other.
 - [`getOrderKeyBetween`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-order-key-between/get-order-key-between.ts) — Returns a key that sorts strictly between two keys by plain code-unit order.
 - [`getOrderKeysBetween`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-order-keys-between/get-order-keys-between.ts) — Returns `count` keys in ascending order that all sort between two keys.
 

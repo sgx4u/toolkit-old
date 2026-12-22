@@ -101,6 +101,28 @@ describe("createRange", () => {
         expect(createRange(1_000_000)).toHaveLength(1_000_000);
     });
 
+    it.each([1, 10, 100, 360, 1000])(
+        "counts the steps of end / n up to %s",
+        (end) => {
+            for (let parts = 1; parts <= 100; parts += 1) {
+                const step = end / parts;
+                const inclusive = createRange({ end, step, inclusive: true });
+
+                expect(createRange({ end, step })).toHaveLength(parts);
+                expect(inclusive).toHaveLength(parts + 1);
+                expect(inclusive[parts]).toBe(end);
+            }
+        },
+    );
+
+    it("does not include end when step is a fraction such as 1/3", () => {
+        expect(createRange({ end: 1, step: 1 / 3 })).toHaveLength(3);
+        expect(
+            createRange({ start: 1000, end: 1001, step: 1 / 3 }),
+        ).toHaveLength(3);
+        expect(createRange({ start: 1, end: 0, step: -1 / 7 })).toHaveLength(7);
+    });
+
     it("throws RangeError for more than one million values", () => {
         expect(() => createRange(1_000_001)).toThrow(RangeError);
         expect(() =>
