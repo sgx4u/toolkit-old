@@ -65,7 +65,7 @@ getHoliday({ date: "2026-01-26", rules: getIndiaHolidayRules() });
 
 <h2 id="conventions">📏 Conventions</h2>
 
-- **Nothing is mutated, and nothing throws.** No function changes its input, and every list or object it makes is a separate one.
+- **Nothing is mutated, and nothing throws.** No function changes its input. A list function returns a new list on each call. A rule list is shared by every caller, so copy a rule before you change it.
 - **Two functions per country.** `germanyHolidays(2026)` gives dates and names. `getGermanyHolidayRules()` gives the rules behind them, for any year.
 - **Nationwide only.** A list has the holidays of the whole country. Add a state or a city holiday as a rule of your own.
 - **The observed day.** Where a country moves a holiday off a weekend, `date` is the day people have off.

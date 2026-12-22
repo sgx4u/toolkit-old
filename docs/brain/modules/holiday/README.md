@@ -52,6 +52,7 @@ updated: 2026-12-23
 ```text
 packages/holiday/package.json      name @sgx4u/holiday-toolkit, one export ".", scripts
 packages/holiday/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
+packages/holiday/src/data/         the rule list of each country
 packages/holiday/src/utils/        configuredHolidaysInYear, which lists the holidays of a rule list as `{ date, name }`
 packages/holiday/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
 packages/holiday/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary
