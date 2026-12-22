@@ -53,15 +53,11 @@ Never load for a coding task: `../project/` (the human manual, which retells thi
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-`done 9 · todo 53 · cancelled 0 · ready 18`
+`done 13 · todo 49 · cancelled 0 · ready 14`
 
 | Task                                                                                                                  | Depends on | Status              |
 | --------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------- |
-| [color/T-001](./modules/color/T-001-converting.md): Add conversion between color spaces                               | —          | 🟢 ready · **next** |
-| [color/T-002](./modules/color/T-002-adjusting-and-mixing.md): Add adjusting and mixing                                | —          | 🟢 ready            |
-| [color/T-003](./modules/color/T-003-palettes.md): Add palettes and color scales                                       | —          | 🟢 ready            |
-| [color/T-004](./modules/color/T-004-names-and-lightness.md): Add color names and light or dark checks                 | —          | 🟢 ready            |
-| [cache/T-001](./modules/cache/T-001-create-the-package.md): Create the cache package with its stores                  | —          | 🟢 ready            |
+| [cache/T-001](./modules/cache/T-001-create-the-package.md): Create the cache package with its stores                  | —          | 🟢 ready · **next** |
 | [crypto/T-001](./modules/crypto/T-001-create-the-package.md): Create the crypto package with hashing and HMAC         | —          | 🟢 ready            |
 | [embedding/T-001](./modules/embedding/T-001-create-the-package.md): Create the embedding package with vector math     | —          | 🟢 ready            |
 | [error/T-001](./modules/error/T-001-create-the-package.md): Create the error package with normalizing and assertions  | —          | 🟢 ready            |
