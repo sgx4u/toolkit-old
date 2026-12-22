@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/string-toolkit` is 176 functions for grapheme-safe text: case, slicing, search, comparison, escaping, encoding, English word forms, emoji and language, built on `Intl`. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies. Format checks such as `isEmail`, `isUrl` and `isUuid` are in [`@sgx4u/validate-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/validate#readme).
+`@sgx4u/string-toolkit` is 184 functions for grapheme-safe text: case, slicing, search, comparison, escaping, encoding, English word forms, emoji and language, built on `Intl`. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies. Format checks such as `isEmail`, `isUrl` and `isUuid` are in [`@sgx4u/validate-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/validate#readme).
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -97,7 +97,7 @@ capitalize({ text: "hello" });
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/FUNCTIONS.md) lists all 176 functions in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/FUNCTIONS.md) lists all 184 functions in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="case">Case</h3>
 
@@ -222,6 +222,7 @@ Trim, pad, wrap and split lines.
 - [`dedent`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/dedent/dedent.ts) — Removes the common leading indent and one leading and trailing newline.
 - [`stripIndent`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/strip-indent/strip-indent.ts) — Removes the common indent and keeps a first line that has no indent.
 - [`wrapText`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/wrap-text/wrap-text.ts) — Wraps text onto lines of at most `maximumWidth` display columns.
+- [`formatTextTable`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/format-text-table/format-text-table.ts) — Lines up rows as a text table for a terminal.
 - [`unwrapText`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/unwrap-text/unwrap-text.ts) — Joins wrapped lines back into paragraphs.
 - [`splitLines`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/split-lines/split-lines.ts) — Splits text on `\n`, `\r\n` and `\r`.
 - [`normalizeLineEndings`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/normalize-line-endings/normalize-line-endings.ts) — Rewrites every line ending to one chosen sequence.
@@ -256,9 +257,12 @@ Escape markup and encode text.
 - [`stripMarkdown`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/strip-markdown/strip-markdown.ts) — Returns the plain text of a Markdown document, for a preview or a search index.
 - [`extractCodeBlocks`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/extract-code-blocks/extract-code-blocks.ts) — Returns the fenced code blocks of Markdown text or a model reply.
 - [`extractHeadings`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/extract-headings/extract-headings.ts) — Returns the headings of a Markdown document, for a table of contents.
+- [`splitFrontMatter`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/split-front-matter/split-front-matter.ts) — Separates the front matter at the top of a Markdown file from the rest.
 - [`escapeRegExp`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/escape-reg-exp/escape-reg-exp.ts) — Escapes text so it can be pasted into a regular expression as a literal.
 - [`quoteString`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/quote-string/quote-string.ts) — Wraps text in quotes and escapes that quote and backslashes inside it.
 - [`unquoteString`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/unquote-string/unquote-string.ts) — Removes one matching surrounding quote pair and unescapes it.
+- [`splitShellArguments`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/split-shell-arguments/split-shell-arguments.ts) — Splits a command line as a POSIX shell does, without expansion.
+- [`quoteShellArgument`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/quote-shell-argument/quote-shell-argument.ts) — Quotes one argument for a POSIX shell so `splitShellArguments` reads it back as the same text.
 - [`encodeBase64`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/encode-base64/encode-base64.ts) — Encodes text as standard Base64.
 - [`decodeBase64`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/decode-base64/decode-base64.ts) — Decodes standard Base64 to text.
 - [`encodeBase64Url`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/encode-base64-url/encode-base64-url.ts) — Encodes text as URL-safe Base64 without padding.
@@ -285,6 +289,9 @@ Inflect English nouns and write counts.
 - [`getIndefiniteArticle`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/get-indefinite-article/get-indefinite-article.ts) — Returns the English indefinite article for a word.
 - [`formatCount`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/format-count/format-count.ts) — Formats a count and the matching English noun.
 - [`getOrdinal`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/get-ordinal/get-ordinal.ts) — Writes an English ordinal such as `1st`, `2nd`, `3rd` or `11th`.
+- [`spellNumber`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/spell-number/spell-number.ts) — Writes a whole number in English words.
+- [`toRomanNumeral`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/to-roman-numeral/to-roman-numeral.ts) — Writes an integer from 1 to 3999 as a Roman numeral.
+- [`fromRomanNumeral`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/from-roman-numeral/from-roman-numeral.ts) — Reads a standard Roman numeral as an integer from 1 to 3999.
 - [`stemWord`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/stem-word/stem-word.ts) — Returns the English Porter2 (Snowball English) stem of a word.
 
 <h3 id="extraction-and-formatting">Extraction and formatting</h3>
@@ -307,6 +314,7 @@ Find addresses and URLs, and format identifiers.
 - [`maskEmail`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/mask-email/mask-email.ts) — Masks the local part of an email address.
 - [`maskCreditCard`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/mask-credit-card/mask-credit-card.ts) — Masks the digits of a card number and keeps separators in place.
 - [`maskPhoneNumber`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/mask-phone-number/mask-phone-number.ts) — Masks the digits of a phone number and keeps separators in place.
+- [`redactSecrets`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/redact-secrets/redact-secrets.ts) — Replaces API keys, tokens and private keys in text before it is logged or sent to a model.
 
 <h3 id="emoji-and-language">Emoji and language</h3>
 

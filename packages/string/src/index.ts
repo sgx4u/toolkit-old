@@ -90,9 +90,15 @@ export type {
 export { formatIban } from "./format-iban/format-iban.js";
 export { formatSprintf } from "./format-sprintf/format-sprintf.js";
 export type { FormatSprintfArgumentsType } from "./format-sprintf/format-sprintf.type.js";
+export { formatTextTable } from "./format-text-table/format-text-table.js";
+export type {
+    FormatTextTableArgumentsType,
+    TextTableAlignType,
+} from "./format-text-table/format-text-table.type.js";
 export { formatUnifiedDiff } from "./format-unified-diff/format-unified-diff.js";
 export type { FormatUnifiedDiffArgumentsType } from "./format-unified-diff/format-unified-diff.type.js";
 export { fromPunycode } from "./from-punycode/from-punycode.js";
+export { fromRomanNumeral } from "./from-roman-numeral/from-roman-numeral.js";
 export { getDamerauLevenshteinDistance } from "./get-damerau-levenshtein-distance/get-damerau-levenshtein-distance.js";
 export type { GetDamerauLevenshteinDistanceArgumentsType } from "./get-damerau-levenshtein-distance/get-damerau-levenshtein-distance.type.js";
 export { getDisplayWidth } from "./get-display-width/get-display-width.js";
@@ -218,6 +224,7 @@ export type {
 } from "./parse-search-query/parse-search-query.type.js";
 export { pluralize } from "./pluralize/pluralize.js";
 export type { PluralizeArgumentsType } from "./pluralize/pluralize.type.js";
+export { quoteShellArgument } from "./quote-shell-argument/quote-shell-argument.js";
 export { quoteString } from "./quote-string/quote-string.js";
 export type { QuoteStringArgumentsType } from "./quote-string/quote-string.type.js";
 export { rankTexts } from "./rank-texts/rank-texts.js";
@@ -225,6 +232,12 @@ export type {
     RankTextsArgumentsType,
     RankedTextType,
 } from "./rank-texts/rank-texts.type.js";
+export { redactSecrets } from "./redact-secrets/redact-secrets.js";
+export type {
+    RedactSecretsArgumentsType,
+    SecretKindType,
+    SecretReplacementType,
+} from "./redact-secrets/redact-secrets.type.js";
 export { removeDiacritics } from "./remove-diacritics/remove-diacritics.js";
 export { removeEmojis } from "./remove-emojis/remove-emojis.js";
 export { removePrefix } from "./remove-prefix/remove-prefix.js";
@@ -264,6 +277,13 @@ export type {
     SplitByMatchesArgumentsType,
     SplitByMatchesPartType,
 } from "./split-by-matches/split-by-matches.type.js";
+export { spellNumber } from "./spell-number/spell-number.js";
+export type { SpellNumberArgumentsType } from "./spell-number/spell-number.type.js";
+export { splitFrontMatter } from "./split-front-matter/split-front-matter.js";
+export type {
+    FrontMatterFormatType,
+    SplitFrontMatterResultType,
+} from "./split-front-matter/split-front-matter.type.js";
 export { splitGraphemes } from "./split-graphemes/split-graphemes.js";
 export { splitLines } from "./split-lines/split-lines.js";
 export type { SplitLinesArgumentsType } from "./split-lines/split-lines.type.js";
@@ -274,6 +294,7 @@ export type {
 } from "./split-once/split-once.type.js";
 export { splitSentences } from "./split-sentences/split-sentences.js";
 export type { SplitSentencesArgumentsType } from "./split-sentences/split-sentences.type.js";
+export { splitShellArguments } from "./split-shell-arguments/split-shell-arguments.js";
 export { splitWords } from "./split-words/split-words.js";
 export type { SplitWordsArgumentsType } from "./split-words/split-words.type.js";
 export { startsWith } from "./starts-with/starts-with.js";
@@ -310,6 +331,8 @@ export type { ToPascalSnakeCaseArgumentsType } from "./to-pascal-snake-case/to-p
 export { toPathCase } from "./to-path-case/to-path-case.js";
 export type { ToPathCaseArgumentsType } from "./to-path-case/to-path-case.type.js";
 export { toPunycode } from "./to-punycode/to-punycode.js";
+export { toRomanNumeral } from "./to-roman-numeral/to-roman-numeral.js";
+export type { ToRomanNumeralArgumentsType } from "./to-roman-numeral/to-roman-numeral.type.js";
 export { toSentenceCase } from "./to-sentence-case/to-sentence-case.js";
 export type { ToSentenceCaseArgumentsType } from "./to-sentence-case/to-sentence-case.type.js";
 export { toSnakeCase } from "./to-snake-case/to-snake-case.js";

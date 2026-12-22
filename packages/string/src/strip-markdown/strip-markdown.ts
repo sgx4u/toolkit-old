@@ -33,6 +33,7 @@ const blockMarkerExpression =
  * @see {@link escapeMarkdown} Escapes Markdown punctuation.
  * @see {@link extractCodeBlocks} Returns the fenced code blocks of Markdown.
  * @see {@link extractHeadings} Returns the ATX and setext headings of Markdown.
+ * @see {@link splitFrontMatter} Separates Markdown front matter from the body.
  */
 export function stripMarkdown(text: string): string {
     const lines = text.split(/\r\n?|\n/);

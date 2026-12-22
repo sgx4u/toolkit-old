@@ -13,7 +13,7 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-`@sgx4u/string-toolkit` is a set of 176 functions for the text work that `String` and `Intl` leave you to write yourself: count what a reader sees as one character, cut a family emoji without splitting it, change case, search without landing inside a [grapheme](../../glossary.md#string-words), measure how far two texts are, escape HTML, encode Base64, or write `2 apples`. It never changes the text you give it, it never throws, and it has no dependencies.
+`@sgx4u/string-toolkit` is a set of 184 functions for the text work that `String` and `Intl` leave you to write yourself: count what a reader sees as one character, cut a family emoji without splitting it, change case, search without landing inside a [grapheme](../../glossary.md#string-words), measure how far two texts are, escape HTML, encode Base64, or write `2 apples`. It never changes the text you give it, it never throws, and it has no dependencies.
 
 <br />
 
@@ -26,8 +26,9 @@
 - Compare two texts, score similarity, find the closest candidate, rank a fuzzy query, rank texts against a query and diff two texts
 - Escape and unescape HTML, CSV, Markdown, a JavaScript string and a regular expression, and read or write CSV
 - Encode and decode Base64, Base64 URL, hexadecimal and punycode
-- Write English plurals, ordinals, articles, counts and Porter2 stems
-- Mask a string, an email, a card number or a phone number, and quote text
+- Write English plurals, ordinals, articles, counts, number words, Roman numerals and Porter2 stems
+- Mask a string, an email, a card number or a phone number, redact secrets, quote text and split or quote POSIX shell arguments
+- Line up a text table, and split Markdown front matter from the body
 - Find emoji, drop stop words, count keywords, guess a language and read text direction
 - Number a taken name, and turn typographic punctuation into plain punctuation
 
