@@ -3,6 +3,17 @@ import { formatUnifiedDiff } from "../format-unified-diff/format-unified-diff.js
 import { parseUnifiedDiff } from "./parse-unified-diff.js";
 
 describe("parseUnifiedDiff", () => {
+    it("stays linear on long git headers and tab-filled paths", () => {
+        // A `\r` the line keeps makes a backtracking pattern retry from
+        // every ` b/` or tab, which took seconds before.
+        const header = `diff --git a/ ${"b/ ".repeat(50_000)}\r`;
+        const path = `--- a/x${"\t".repeat(100_000)}\r`;
+        const started = performance.now();
+        expect(parseUnifiedDiff(header)).toHaveLength(1);
+        expect(parseUnifiedDiff(path)[0]?.oldPath).toBe("x");
+        expect(performance.now() - started).toBeLessThan(1000);
+    });
+
     it("reads a removed line that starts with two dashes", () => {
         const patch = [
             "diff --git a/query.sql b/query.sql",

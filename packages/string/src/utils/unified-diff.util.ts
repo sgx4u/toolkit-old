@@ -127,14 +127,38 @@ function splitGitPaths(rest: string): [string, string] | undefined {
         return [first.value, second.value];
     }
 
-    const match = /^(a\/.*|\/dev\/null) (b\/.*|\/dev\/null)$/u.exec(rest);
-    if (match === null) {
-        const space = rest.indexOf(" b/");
-        if (space < 0) return undefined;
-        return [rest.slice(0, space), rest.slice(space + 1)];
-    }
+    const split = splitGitHeaderPaths(rest);
+    if (split !== undefined) return split;
+    const space = rest.indexOf(" b/");
+    if (space < 0) return undefined;
 
-    return [match[1] as string, match[2] as string];
+    return [rest.slice(0, space), rest.slice(space + 1)];
+}
+
+/**
+ * Splits `a/<path> b/<path>`, where either side may be `/dev/null`, at the
+ * last space that can start the second path. Plain string search keeps
+ * it linear where a backtracking pattern is quadratic.
+ */
+function splitGitHeaderPaths(rest: string): [string, string] | undefined {
+    const devNull = "/dev/null";
+    if (rest.startsWith(`${devNull} `)) {
+        const second = rest.slice(devNull.length + 1);
+        if (second.startsWith("b/") || second === devNull) {
+            return [devNull, second];
+        }
+
+        return undefined;
+    }
+    if (!rest.startsWith("a/")) return undefined;
+
+    const nullSpace = rest.endsWith(` ${devNull}`)
+        ? rest.length - devNull.length - 1
+        : -1;
+    const space = Math.max(rest.lastIndexOf(" b/"), nullSpace);
+    if (space < 2) return undefined;
+
+    return [rest.slice(0, space), rest.slice(space + 1)];
 }
 
 /** Reads a C-quoted git path starting at `start`. */
@@ -215,7 +239,8 @@ function decodeGitPathBytes(bytes: number[]): string {
 
 /** Reads a `---` or `+++` path. */
 function readDiffPath(raw: string, prefix: string): string | undefined {
-    const trimmed = raw.replace(/\t.*$/u, "").trimEnd();
+    const tab = raw.indexOf("\t");
+    const trimmed = (tab < 0 ? raw : raw.slice(0, tab)).trimEnd();
     const path = unquoteGitPath(trimmed);
     if (path === "/dev/null") return undefined;
 
