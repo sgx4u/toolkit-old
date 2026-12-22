@@ -24,7 +24,6 @@ const namedEscapes: Readonly<Record<string, string>> = {
  * escapeJavaScriptString('a"b') // 'a\\"b'
  * escapeJavaScriptString("a\nb") // "a\\nb"
  * escapeJavaScriptString("${a} $b") // "\\${a} $b"
- * @see {@link escapeHtml} Escapes HTML markup characters.
  * @see {@link escapeRegExp} Escapes text for a regular expression.
  */
 export function escapeJavaScriptString(text: string): string {

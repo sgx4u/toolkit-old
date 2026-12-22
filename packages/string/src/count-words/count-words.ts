@@ -20,7 +20,6 @@ import type { CountWordsArgumentsType } from "./count-words.type.js";
  * countWords("") // 0
  * @see {@link getReadingTime} Estimates reading time from the same word count.
  * @see {@link splitSentences} Splits the same prose into sentences.
- * @see {@link rankTexts} Ranks texts against a query with the same words.
  */
 export function countWords(input: string | CountWordsArgumentsType): number {
     const { text, locale } = readTextArguments<CountWordsArgumentsType>(input);

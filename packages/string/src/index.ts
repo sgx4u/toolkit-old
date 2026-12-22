@@ -15,46 +15,25 @@ export { countSentences } from "./count-sentences/count-sentences.js";
 export type { CountSentencesArgumentsType } from "./count-sentences/count-sentences.type.js";
 export { countWords } from "./count-words/count-words.js";
 export type { CountWordsArgumentsType } from "./count-words/count-words.type.js";
-export { decodeBase64 } from "./decode-base64/decode-base64.js";
-export { decodeBase64Url } from "./decode-base64-url/decode-base64-url.js";
-export { decodeHex } from "./decode-hex/decode-hex.js";
 export { dedent } from "./dedent/dedent.js";
 export { drop } from "./drop/drop.js";
 export type { DropArgumentsType } from "./drop/drop.type.js";
 export { dropLast } from "./drop-last/drop-last.js";
 export type { DropLastArgumentsType } from "./drop-last/drop-last.type.js";
-export { encodeBase64 } from "./encode-base64/encode-base64.js";
-export { encodeBase64Url } from "./encode-base64-url/encode-base64-url.js";
-export { encodeHex } from "./encode-hex/encode-hex.js";
 export { endsWith } from "./ends-with/ends-with.js";
 export type { EndsWithArgumentsType } from "./ends-with/ends-with.type.js";
 export { ensurePrefix } from "./ensure-prefix/ensure-prefix.js";
 export type { EnsurePrefixArgumentsType } from "./ensure-prefix/ensure-prefix.type.js";
 export { ensureSuffix } from "./ensure-suffix/ensure-suffix.js";
 export type { EnsureSuffixArgumentsType } from "./ensure-suffix/ensure-suffix.type.js";
-export { escapeHtml } from "./escape-html/escape-html.js";
-export { escapeHtmlEntities } from "./escape-html-entities/escape-html-entities.js";
-export type { EscapeHtmlEntitiesArgumentsType } from "./escape-html-entities/escape-html-entities.type.js";
 export { escapeJavaScriptString } from "./escape-javascript-string/escape-javascript-string.js";
 export { escapeRegExp } from "./escape-reg-exp/escape-reg-exp.js";
 export { escapeSqlLike } from "./escape-sql-like/escape-sql-like.js";
 export type { EscapeSqlLikeArgumentsType } from "./escape-sql-like/escape-sql-like.type.js";
 export { extractEmails } from "./extract-emails/extract-emails.js";
-export { extractEmojis } from "./extract-emojis/extract-emojis.js";
 export { extractHashtags } from "./extract-hashtags/extract-hashtags.js";
 export { extractMentions } from "./extract-mentions/extract-mentions.js";
-export { extractNumbers } from "./extract-numbers/extract-numbers.js";
 export { extractUrls } from "./extract-urls/extract-urls.js";
-export { findClosestMatch } from "./find-closest-match/find-closest-match.js";
-export type { FindClosestMatchArgumentsType } from "./find-closest-match/find-closest-match.type.js";
-export { findClosestMatches } from "./find-closest-matches/find-closest-matches.js";
-export type { FindClosestMatchesArgumentsType } from "./find-closest-matches/find-closest-matches.type.js";
-export { findFuzzyMatches } from "./find-fuzzy-matches/find-fuzzy-matches.js";
-export type {
-    FindFuzzyMatchesArgumentsType,
-    FuzzyMatchRangeType,
-    FuzzyMatchType,
-} from "./find-fuzzy-matches/find-fuzzy-matches.type.js";
 export { formatCreditCardNumber } from "./format-credit-card-number/format-credit-card-number.js";
 export { formatIban } from "./format-iban/format-iban.js";
 export { formatSprintf } from "./format-sprintf/format-sprintf.js";
@@ -64,13 +43,10 @@ export type {
     FormatTextTableArgumentsType,
     TextTableAlignType,
 } from "./format-text-table/format-text-table.type.js";
-export { fromPunycode } from "./from-punycode/from-punycode.js";
-export { fromRomanNumeral } from "./from-roman-numeral/from-roman-numeral.js";
 export { getDamerauLevenshteinDistance } from "./get-damerau-levenshtein-distance/get-damerau-levenshtein-distance.js";
 export type { GetDamerauLevenshteinDistanceArgumentsType } from "./get-damerau-levenshtein-distance/get-damerau-levenshtein-distance.type.js";
 export { getDisplayWidth } from "./get-display-width/get-display-width.js";
 export type { GetDisplayWidthArgumentsType } from "./get-display-width/get-display-width.type.js";
-export { getEmojiName } from "./get-emoji-name/get-emoji-name.js";
 export { getExcerpt } from "./get-excerpt/get-excerpt.js";
 export type { GetExcerptArgumentsType } from "./get-excerpt/get-excerpt.type.js";
 export { getHammingDistance } from "./get-hamming-distance/get-hamming-distance.js";
@@ -113,11 +89,8 @@ export type {
 } from "./get-text-direction/get-text-direction.type.js";
 export { getUniqueName } from "./get-unique-name/get-unique-name.js";
 export type { GetUniqueNameArgumentsType } from "./get-unique-name/get-unique-name.type.js";
-export { globToRegExp } from "./glob-to-reg-exp/glob-to-reg-exp.js";
-export type { GlobToRegExpArgumentsType } from "./glob-to-reg-exp/glob-to-reg-exp.type.js";
 export { hashString } from "./hash-string/hash-string.js";
 export type { HashStringArgumentsType } from "./hash-string/hash-string.type.js";
-export { hasEmoji } from "./has-emoji/has-emoji.js";
 export { hasFullWidthCharacter } from "./has-full-width-character/has-full-width-character.js";
 export { hasHalfWidthCharacter } from "./has-half-width-character/has-half-width-character.js";
 export { highlightMatches } from "./highlight-matches/highlight-matches.js";
@@ -155,18 +128,6 @@ export { isTrainCase } from "./is-train-case/is-train-case.js";
 export { isUpperCase } from "./is-upper-case/is-upper-case.js";
 export { lastIndexOfMatch } from "./last-index-of-match/last-index-of-match.js";
 export type { LastIndexOfMatchArgumentsType } from "./last-index-of-match/last-index-of-match.type.js";
-export { maskCreditCard } from "./mask-credit-card/mask-credit-card.js";
-export type { MaskCreditCardArgumentsType } from "./mask-credit-card/mask-credit-card.type.js";
-export { maskEmail } from "./mask-email/mask-email.js";
-export type { MaskEmailArgumentsType } from "./mask-email/mask-email.type.js";
-export { maskPhoneNumber } from "./mask-phone-number/mask-phone-number.js";
-export type { MaskPhoneNumberArgumentsType } from "./mask-phone-number/mask-phone-number.type.js";
-export { maskString } from "./mask-string/mask-string.js";
-export type { MaskStringArgumentsType } from "./mask-string/mask-string.type.js";
-export { matchesGlob } from "./matches-glob/matches-glob.js";
-export type { MatchesGlobArgumentsType } from "./matches-glob/matches-glob.type.js";
-export { negotiateLanguage } from "./negotiate-language/negotiate-language.js";
-export type { NegotiateLanguageArgumentsType } from "./negotiate-language/negotiate-language.type.js";
 export { normalizeLineEndings } from "./normalize-line-endings/normalize-line-endings.js";
 export type {
     LineEndingType,
@@ -179,45 +140,15 @@ export { padEnd } from "./pad-end/pad-end.js";
 export type { PadEndArgumentsType } from "./pad-end/pad-end.type.js";
 export { padStart } from "./pad-start/pad-start.js";
 export type { PadStartArgumentsType } from "./pad-start/pad-start.type.js";
-export { parseAcceptLanguage } from "./parse-accept-language/parse-accept-language.js";
-export type { AcceptLanguageEntryType } from "./parse-accept-language/parse-accept-language.type.js";
-export { parseConventionalCommit } from "./parse-conventional-commit/parse-conventional-commit.js";
-export type {
-    ConventionalCommitFooterType,
-    ConventionalCommitType,
-} from "./parse-conventional-commit/parse-conventional-commit.type.js";
-export { parseLinkHeader } from "./parse-link-header/parse-link-header.js";
-export type { LinkHeaderEntryType } from "./parse-link-header/parse-link-header.type.js";
-export { parseLocaleNumber } from "./parse-locale-number/parse-locale-number.js";
-export type { ParseLocaleNumberArgumentsType } from "./parse-locale-number/parse-locale-number.type.js";
-export { parseSearchQuery } from "./parse-search-query/parse-search-query.js";
-export type {
-    ParseSearchQueryArgumentsType,
-    SearchQueryTermType,
-} from "./parse-search-query/parse-search-query.type.js";
-export { quoteShellArgument } from "./quote-shell-argument/quote-shell-argument.js";
 export { quoteString } from "./quote-string/quote-string.js";
 export type { QuoteStringArgumentsType } from "./quote-string/quote-string.type.js";
-export { rankTexts } from "./rank-texts/rank-texts.js";
-export type {
-    RankTextsArgumentsType,
-    RankedTextType,
-} from "./rank-texts/rank-texts.type.js";
-export { redactSecrets } from "./redact-secrets/redact-secrets.js";
-export type {
-    RedactSecretsArgumentsType,
-    SecretKindType,
-    SecretReplacementType,
-} from "./redact-secrets/redact-secrets.type.js";
 export { removeDiacritics } from "./remove-diacritics/remove-diacritics.js";
-export { removeEmojis } from "./remove-emojis/remove-emojis.js";
 export { removePrefix } from "./remove-prefix/remove-prefix.js";
 export type { RemovePrefixArgumentsType } from "./remove-prefix/remove-prefix.type.js";
 export { removeSuffix } from "./remove-suffix/remove-suffix.js";
 export type { RemoveSuffixArgumentsType } from "./remove-suffix/remove-suffix.type.js";
 export { replaceAllOccurrences } from "./replace-all-occurrences/replace-all-occurrences.js";
 export type { ReplaceAllOccurrencesArgumentsType } from "./replace-all-occurrences/replace-all-occurrences.type.js";
-export { replaceEmojiShortcodes } from "./replace-emoji-shortcodes/replace-emoji-shortcodes.js";
 export { replaceMany } from "./replace-many/replace-many.js";
 export type {
     ReplaceManyArgumentsType,
@@ -250,7 +181,6 @@ export type {
 } from "./split-once/split-once.type.js";
 export { splitSentences } from "./split-sentences/split-sentences.js";
 export type { SplitSentencesArgumentsType } from "./split-sentences/split-sentences.type.js";
-export { splitShellArguments } from "./split-shell-arguments/split-shell-arguments.js";
 export { splitWords } from "./split-words/split-words.js";
 export type { SplitWordsArgumentsType } from "./split-words/split-words.type.js";
 export { startsWith } from "./starts-with/starts-with.js";
@@ -284,9 +214,6 @@ export { toPascalSnakeCase } from "./to-pascal-snake-case/to-pascal-snake-case.j
 export type { ToPascalSnakeCaseArgumentsType } from "./to-pascal-snake-case/to-pascal-snake-case.type.js";
 export { toPathCase } from "./to-path-case/to-path-case.js";
 export type { ToPathCaseArgumentsType } from "./to-path-case/to-path-case.type.js";
-export { toPunycode } from "./to-punycode/to-punycode.js";
-export { toRomanNumeral } from "./to-roman-numeral/to-roman-numeral.js";
-export type { ToRomanNumeralArgumentsType } from "./to-roman-numeral/to-roman-numeral.type.js";
 export { toSentenceCase } from "./to-sentence-case/to-sentence-case.js";
 export type { ToSentenceCaseArgumentsType } from "./to-sentence-case/to-sentence-case.type.js";
 export { toSnakeCase } from "./to-snake-case/to-snake-case.js";
@@ -311,24 +238,17 @@ export { truncateToDisplayWidth } from "./truncate-to-display-width/truncate-to-
 export type { TruncateToDisplayWidthArgumentsType } from "./truncate-to-display-width/truncate-to-display-width.type.js";
 export { uncapitalize } from "./uncapitalize/uncapitalize.js";
 export type { UncapitalizeArgumentsType } from "./uncapitalize/uncapitalize.type.js";
-export { unescapeHtml } from "./unescape-html/unescape-html.js";
-export { unescapeHtmlEntities } from "./unescape-html-entities/unescape-html-entities.js";
-export type { UnescapeHtmlEntitiesArgumentsType } from "./unescape-html-entities/unescape-html-entities.type.js";
 export { unquoteString } from "./unquote-string/unquote-string.js";
 export type { UnquoteStringArgumentsType } from "./unquote-string/unquote-string.type.js";
 export { unwrapText } from "./unwrap-text/unwrap-text.js";
 export { wrapText } from "./wrap-text/wrap-text.js";
 export type { WrapTextArgumentsType } from "./wrap-text/wrap-text.type.js";
 export type { CaseNameType } from "./types/case-name.type.js";
-export type { HtmlEntityLevelType } from "./types/html-entity-level.type.js";
 export type { LocaleType } from "./types/locale.type.js";
 export type { MissingPartType } from "./types/missing-part.type.js";
 export type { QuoteStyleType } from "./types/quote-style.type.js";
 export type { ReadingTimeType } from "./types/reading-time.type.js";
-export type {
-    SimilarityAlgorithmType,
-    ClosestMatchType,
-} from "./types/similarity.type.js";
+export type { SimilarityAlgorithmType } from "./types/similarity.type.js";
 export type { StringUnitType } from "./types/string-unit.type.js";
 export type { TitleCaseStyleType } from "./types/title-case-style.type.js";
 export type { TruncationLocationType } from "./types/truncation-location.type.js";
