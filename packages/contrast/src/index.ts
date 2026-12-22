@@ -1,12 +1,19 @@
 /** Import one name and a bundler can drop the rest. */
 
 export { blendColors } from "./blend-colors/blend-colors.js";
+export { createContrastScale } from "./create-contrast-scale/create-contrast-scale.js";
+export type { CreateContrastScaleArgumentsType } from "./create-contrast-scale/create-contrast-scale.type.js";
 export { findConfusableColors } from "./find-confusable-colors/find-confusable-colors.js";
 export type {
     ConfusableColorPairType,
     FindConfusableColorsArgumentsType,
     PaletteVisionType,
 } from "./find-confusable-colors/find-confusable-colors.type.js";
+export { formatColor } from "./format-color/format-color.js";
+export type {
+    ColorFormatType,
+    FormatColorArgumentsType,
+} from "./format-color/format-color.type.js";
 export { getApcaContrast } from "./get-apca-contrast/get-apca-contrast.js";
 export { getColorDifference } from "./get-color-difference/get-color-difference.js";
 export type { GetColorDifferenceArgumentsType } from "./get-color-difference/get-color-difference.type.js";

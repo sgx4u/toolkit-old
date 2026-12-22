@@ -26,6 +26,7 @@ import { readContrastRatio } from "../utils/contrast-ratio.util.js";
  * @see {@link getApcaContrast} Gives the APCA lightness contrast of the same pair.
  * @see {@link getContrastGrid} Lists the contrast of every pair in two lists.
  * @see {@link getGradientContrast} Gives the lowest ratio of text on a gradient.
+ * @see {@link createContrastScale} Builds shades that reach given ratios.
  */
 export function getContrastRatio(colors: ColorPairType): number | undefined {
     return readContrastRatio(colors);

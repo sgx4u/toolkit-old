@@ -77,6 +77,7 @@ const unsupportedCharacterPattern = /[^ -~\t\n\r\f]/;
  * @see {@link getApcaContrast} Gives the APCA lightness contrast of two colors.
  * @see {@link simulateColorBlindness} Gives a color as a color vision deficiency sees it.
  * @see {@link getColorDifference} Gives the CIEDE2000 difference of two colors.
+ * @see {@link formatColor} Writes a color as CSS text.
  */
 export function parseColor(value: string): Required<RgbColorType> | undefined {
     if (unsupportedCharacterPattern.test(value)) return undefined;

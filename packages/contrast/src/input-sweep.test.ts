@@ -16,6 +16,11 @@ const pair = { foreground: "#767676", background: "white" };
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
     blendColors: pair,
+    createContrastScale: {
+        color: "#336699",
+        background: "white",
+        ratios: [3, 4.5, 7],
+    },
     findConfusableColors: {
         colors: ["#767676", "#111111", "#eeeeee"],
         threshold: 10,
@@ -42,6 +47,7 @@ const ordinaryArguments: Record<string, unknown> = {
     getWcagContrastLevel: { ...pair, usage: "non-text" },
     meetsApcaContrast: { ...pair, usage: "large-text", threshold: 45 },
     meetsWcagContrast: { ...pair, level: "AAA", usage: "large-text" },
+    formatColor: { color: "#767676", format: "oklch" },
     parseColor: "#767676",
     simulateColorBlindness: {
         color: "#767676",

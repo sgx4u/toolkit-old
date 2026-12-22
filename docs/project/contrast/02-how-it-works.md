@@ -15,6 +15,7 @@
 
 - [Your input is never changed, and nothing throws](#immutable)
 - [How a color string is read](#parsing)
+- [How a color is written](#formatting)
 - [Colors outside sRGB](#gamut)
 - [What a color object is](#color-object)
 - [Relative luminance](#luminance)
@@ -31,6 +32,7 @@
 - [Thresholds](#thresholds)
 - [Checking a pair](#checking)
 - [Finding a passing color](#nearest)
+- [A contrast scale](#scale)
 - [Choosing the most readable color](#most-readable)
 - [Rounding](#rounding)
 - [What you can import](#import)
@@ -78,6 +80,22 @@ The rules it follows:
 - **Not read.** `hwb()`, `lab()`, `lch()`, `color()`, `currentcolor`, system colors and the keyword `none` give `undefined`, and so does any string that is not a color.
 
 `transparent` is black with an alpha of 0.
+
+<br />
+
+<h2 id="formatting">✍️ How a color is written</h2>
+
+`formatColor` writes a color as CSS text. The channels are first rounded to 8-bit, so `parseColor` of the result reads back the same 8-bit red, green and blue. Hex is lowercase `#rrggbb`, or `#rrggbbaa` when the alpha is below 1. `rgb()`, `hsl()` and `oklch()` use the modern space-separated syntax, and add ` / alpha` only when the alpha is below 1. An `hsl()` hue, saturation and lightness keep 1 decimal; an `oklch()` lightness, chroma and hue keep 5. Trailing zeros are dropped. A gray has hue 0 in `hsl()` and `oklch()`.
+
+```ts
+import { formatColor } from "@sgx4u/contrast-toolkit";
+
+formatColor({ color: "red", format: "hex" }); // "#ff0000"
+formatColor({ color: "rgb(0 0 255 / 50%)", format: "hex" }); // "#0000ff80"
+formatColor({ color: "#336699", format: "rgb" }); // "rgb(51 102 153)"
+formatColor({ color: "white", format: "hsl" }); // "hsl(0 0% 100%)"
+formatColor({ color: "black", format: "oklch" }); // "oklch(0 0 0)"
+```
 
 <br />
 
@@ -388,6 +406,25 @@ The last pair has no answer because neither black nor white reaches 7 on a mid g
 
 <br />
 
+<h2 id="scale">📶 A contrast scale</h2>
+
+`createContrastScale` builds shades of a color for a list of WCAG 2.2 contrast ratios, such as 1.5, 3, 4.5 and 7 against a page color. Each shade is a lowercase `#rrggbb`. The hue of the color is kept. OKLCH lightness changes, and chroma is lowered only as far as needed to stay inside sRGB, the same search `getNearestPassingColor` uses.
+
+Every shade moves away from the background in one direction: darker when black has at least as much contrast on the background as white does, otherwise lighter. The shade is the one whose contrast is at least the ratio and as close to it as 8-bit channels allow. A ratio below 1 or above 21, or a ratio that direction cannot reach, gives `undefined` at that place. An unusable color or background, or a background that is not fully opaque, gives `undefined` for the whole call.
+
+```ts
+import { createContrastScale } from "@sgx4u/contrast-toolkit";
+
+createContrastScale({
+    color: "#336699",
+    background: "white",
+    ratios: [3, 4.5, 7],
+});
+// ["#6499cf", "#477aae", "#285b8e"]
+```
+
+<br />
+
 <h2 id="most-readable">🖍️ Choosing the most readable color</h2>
 
 `getMostReadableColor` is for text on a background that you only know at run time, such as a badge, a tag or an avatar. You give it the background, and it gives back the color with the highest contrast on it. Without `candidates` it chooses between `"#000000"` and `"#ffffff"`, so the answer is black or white text:
@@ -416,7 +453,7 @@ It differs from `getNearestPassingColor`. That one changes a color until it pass
 
 <h2 id="rounding">🔢 Rounding</h2>
 
-Nothing is rounded: not the channels, not the luminance, not the contrast ratio, not the APCA lightness contrast, not the CIEDE2000 difference. A ratio of 4.499 fails a threshold of 4.5. The only rounding is the `#rrggbb` result of `getNearestPassingColor`, described above.
+Nothing is rounded: not the channels, not the luminance, not the contrast ratio, not the APCA lightness contrast, not the CIEDE2000 difference. A ratio of 4.499 fails a threshold of 4.5. `getNearestPassingColor` and `createContrastScale` round to the 8-bit channels of their `#rrggbb` results. `formatColor` rounds to 8-bit channels so the text reads back as the same color.
 
 <br />
 

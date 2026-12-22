@@ -13,13 +13,14 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-Text is hard to read when it is too close in brightness to the color behind it. WCAG 2.2 gives a number for this, the contrast ratio, and a minimum for each use. APCA gives another number, the lightness contrast Lc. `@sgx4u/contrast-toolkit` is a set of 15 functions that read a color, measure those numbers for a foreground on a background, check the WCAG ratio or the Lc against a minimum, list the WCAG contrast of every pair in two color lists, find a color that passes when your pair does not, choose the most readable of several colors for a background, simulate a color as a color blindness sees it, measure how different two colors are, list palette pairs that look alike, find the lowest contrast of text over a gradient, and blend a see-through surface into a solid color. It reads the color strings a project already has in its stylesheets, including the `oklch()` colors that Tailwind CSS v4 writes. It never changes what you give it, it never throws, and it has no dependencies.
+Text is hard to read when it is too close in brightness to the color behind it. WCAG 2.2 gives a number for this, the contrast ratio, and a minimum for each use. APCA gives another number, the lightness contrast Lc. `@sgx4u/contrast-toolkit` is a set of 17 functions that read a color, write a color as CSS text, measure those numbers for a foreground on a background, check the WCAG ratio or the Lc against a minimum, list the WCAG contrast of every pair in two color lists, find a color that passes when your pair does not, build shades of a color at given contrast ratios, choose the most readable of several colors for a background, simulate a color as a color blindness sees it, measure how different two colors are, list palette pairs that look alike, find the lowest contrast of text over a gradient, and blend a see-through surface into a solid color. It reads the color strings a project already has in its stylesheets, including the `oklch()` colors that Tailwind CSS v4 writes. It never changes what you give it, it never throws, and it has no dependencies.
 
 <br />
 
-<h2 id="functions">🧩 The fifteen functions</h2>
+<h2 id="functions">🧩 The seventeen functions</h2>
 
 - `parseColor` — reads a CSS color string into red, green and blue from 0 to 255, and an alpha.
+- `formatColor` — writes a color as CSS text in hex, `rgb()`, `hsl()` or `oklch()`.
 - `blendColors` — gives the solid color a see-through color shows as over another.
 - `getRelativeLuminance` — tells how bright a color is, from 0 (black) to 1 (white).
 - `getContrastRatio` — gives the contrast ratio of a foreground on a background, from 1 to 21.
@@ -30,6 +31,7 @@ Text is hard to read when it is too close in brightness to the color behind it. 
 - `getContrastGrid` — lists every foreground on every background, with the WCAG ratio and level of each pair.
 - `getGradientContrast` — gives the lowest WCAG contrast of text over a gradient, and where it happens.
 - `getNearestPassingColor` — gives the color closest to your foreground that passes.
+- `createContrastScale` — gives shades of a color that reach the contrast ratios you name on a background.
 - `getMostReadableColor` — gives the color with the most contrast on a background, from the colors you offer. Without a list it chooses black or white.
 - `simulateColorBlindness` — gives a color as protanopia, deuteranopia, tritanopia or achromatopsia sees it.
 - `getColorDifference` — gives the CIEDE2000 difference of two colors.
