@@ -16,6 +16,7 @@ import { readNumbers } from "../utils/numbers.util.js";
  * getMedian([]) // undefined
  * @see {@link getMean} Returns the average, not the middle number.
  * @see {@link getPercentile} Returns any rank, and `50` is the median.
+ * @see {@link findOutliers} Reads values the same way.
  */
 export function getMedian(array: readonly number[]): number | undefined;
 export function getMedian<Item>(

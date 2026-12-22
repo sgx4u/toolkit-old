@@ -15,7 +15,11 @@ import { readArrayArguments } from "../utils/arguments.util.js";
  * @example
  * flattenTree([{ id: 1, children: [{ id: 2 }] }, { id: 3 }]) // nodes 1, 2, 3
  * flattenTree({ array: [{ id: 1, kids: [{ id: 2 }] }], childrenKey: "kids" }) // nodes 1, 2
+ * @see {@link buildTree} Builds a forest from flat items with an id and a parent id.
  * @see {@link flatMapAsync} Maps and flattens one level, not a tree.
+ * @see {@link filterTree} Keeps matching nodes and their ancestors.
+ * @see {@link findTreePath} Returns the path to the first matching node.
+ * @see {@link mapTree} Maps every node and keeps the same shape.
  */
 export function flattenTree<Item>(array: readonly Item[]): Item[];
 export function flattenTree<Item>(

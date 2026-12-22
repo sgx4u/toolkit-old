@@ -20,6 +20,7 @@ import { readArrayArguments } from "../utils/arguments.util.js";
  * getMax([]) // undefined
  * @see {@link getMin} Returns the smallest item.
  * @see {@link getExtent} Returns both in one pass.
+ * @see {@link getTopItems} Returns the first items in `sortBy` order.
  */
 export function getMax<Item>(array: readonly Item[]): Item | undefined;
 export function getMax<Item>(

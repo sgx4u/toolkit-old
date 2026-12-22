@@ -17,6 +17,7 @@ import { readNumbers } from "../utils/numbers.util.js";
  * getPercentile({ array: [1, 2, 3, 4], percentile: 50, method: "nearest" }) // 3
  * getPercentile({ array: [9], percentile: 10 }) // 9
  * @see {@link getMedian} Is the 50th percentile, with no options.
+ * @see {@link findOutliers} Uses the 25th and 75th percentiles as Tukey fences.
  */
 export function getPercentile<Item>(
     getPercentileArguments: GetPercentileArgumentsType<Item>,
