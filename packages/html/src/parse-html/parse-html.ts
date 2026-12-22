@@ -1,16 +1,12 @@
-import { voidElements } from "../constants/html-elements.constant.js";
+import {
+    rawTextElements,
+    voidElements,
+} from "../constants/html-elements.constant.js";
 import { unescapeHtmlEntities } from "../unescape-html-entities/unescape-html-entities.js";
 import type { HtmlElementNodeType, HtmlNodeType } from "./parse-html.type.js";
 
 /** The deepest an element can sit. Deeper elements are added without content. */
 const maximumDepth = 500;
-
-/** Elements whose content is text up to their end tag. */
-const rawTextElements: ReadonlySet<string> = new Set(
-    "script style textarea title xmp iframe noembed noframes noscript plaintext".split(
-        " ",
-    ),
-);
 
 /** Which open elements a start tag ends, and the elements that stop the search. */
 type ImpliedEndType = { closes: string; stopAt: string };
@@ -59,8 +55,9 @@ type TreeType = {
  * Parses HTML into a tree of elements, text and comments.
  *
  * The parser is tolerant: every text has a tree, and `""` gives `[]`. Void
- * elements take no content, the content of `script`, `style`, `textarea`,
- * `title` and the other raw text elements is one text node, and `p`, `li`,
+ * elements take no content, and neither does `<path />` or another
+ * self-closing element of `svg` and `math`. The content of `script`, `style`, `textarea`,
+ * `title` and the other raw text elements is one text node. `p`, `li`,
  * `tr`, `td`, `th`, `dt`, `dd` and `option` end where the next one starts.
  * A stray end tag is ignored, an open element ends with the document, and a
  * tag the document ends inside is dropped. A doctype is dropped. Past 500
@@ -73,6 +70,8 @@ type TreeType = {
  * parseHtml("<p>a<p>b").length // 2
  * @see {@link sanitizeHtml} Removes what is not on an allowlist.
  * @see {@link stripHtml} Returns the readable text.
+ * @see {@link stringifyHtml} Writes a tree back as HTML.
+ * @see {@link findHtmlElements} Finds elements of a tree by a selector.
  */
 export function parseHtml(html: string): HtmlNodeType[] {
     const source = html.replaceAll(/\r\n?/g, "\n").replaceAll("\0", "\uFFFD");
@@ -190,8 +189,9 @@ function readTag({
         attributes: tag.attributes,
         children: [],
     };
+    // Only SVG and MathML read `<x />` as an empty element.
     const isForeignEmpty =
-        tag.isSelfClosing && (name === "svg" || name === "math");
+        tag.isSelfClosing && (isForeign(name) || tree.open.some(isInForeign));
     insertElement(tree, element, isForeignEmpty);
     if (rawTextElements.has(name) && !isForeignEmpty) {
         return readRawText(source, tag.end, element);
@@ -201,6 +201,16 @@ function readTag({
     return name === "pre" && source.charAt(tag.end) === "\n"
         ? tag.end + 1
         : tag.end;
+}
+
+/** Whether an element of this name starts SVG or MathML. */
+function isForeign(name: string): boolean {
+    return name === "svg" || name === "math";
+}
+
+/** Whether an open element puts its content in SVG or MathML. */
+function isInForeign(element: HtmlElementNodeType): boolean {
+    return isForeign(element.name);
 }
 
 /**

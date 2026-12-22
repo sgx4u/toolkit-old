@@ -1,0 +1,94 @@
+import { describe, expect, it } from "vitest";
+import { parseHtml } from "../parse-html/parse-html.js";
+import type { HtmlNodeType } from "../parse-html/parse-html.type.js";
+import { sanitizeHtml } from "../sanitize-html/sanitize-html.js";
+import { linkifyText } from "./linkify-text.js";
+
+function link(address: string, text = address): string {
+    return `<a href="${address}">${text}</a>`;
+}
+
+describe("linkifyText", () => {
+    it.each([
+        ["", ""],
+        ["a < b & \"c\" 'd'", "a &lt; b &amp; &quot;c&quot; &#39;d&#39;"],
+        ["go to https://a.com/x.", `go to ${link("https://a.com/x")}.`],
+        ["(http://a.com/x_(y)), ok?", `(${link("http://a.com/x_(y)")}), ok?`],
+        ["[[https://a.com]]", `[[${link("https://a.com")}]]`],
+        [
+            "https://a.com,https://b.com",
+            `${link("https://a.com")},${link("https://b.com")}`,
+        ],
+        [
+            'https://a.com/"onmouseover="alert(1)',
+            `${link("https://a.com/")}&quot;onmouseover=&quot;alert(1)`,
+        ],
+        [
+            "https://a.com/'><img>",
+            `${link("https://a.com/")}&#39;&gt;&lt;img&gt;`,
+        ],
+        [
+            "javascript:alert(1) data:text/html,x",
+            "javascript:alert(1) data:text/html,x",
+        ],
+        ["javascript://a.com/%0aalert(1)", "javascript://a.com/%0aalert(1)"],
+        ["javascript:https://a.com", `javascript:${link("https://a.com")}`],
+        ["www.example.com and ftp://a.com", "www.example.com and ftp://a.com"],
+        ["https://bücher.example/ü", link("https://bücher.example/ü")],
+        ["ada@bücher.example", "ada@bücher.example"],
+        ["mail ada@x.com!", `mail ${link("mailto:ada@x.com", "ada@x.com")}!`],
+        [
+            "a?bcc=b%40c@x.com",
+            link("mailto:a%3Fbcc%3Db%2540c@x.com", "a?bcc=b%40c@x.com"),
+        ],
+        ["o'neil@x.com", link("mailto:o&#39;neil@x.com", "o&#39;neil@x.com")],
+        ["http://user:pw@example.com", "http://user:pw@example.com"],
+        ["https://a.com/?to=b@x.com", link("https://a.com/?to=b@x.com")],
+        [
+            "https://localhost/?n=https://a.com https://a.com",
+            `https://localhost/?n=https://a.com ${link("https://a.com")}`,
+        ],
+        ["line\r\n\ttwo", "line\r\n\ttwo"],
+    ])("links %j", (text, expected) => {
+        expect(linkifyText(text)).toBe(expected);
+    });
+
+    it("adds the target and rel", () => {
+        expect(linkifyText({ text: "a@x.com", rel: "nofollow  ugc" })).toBe(
+            '<a href="mailto:a@x.com" rel="nofollow ugc">a@x.com</a>',
+        );
+        expect(
+            linkifyText({
+                text: "https://a.com",
+                target: '"><x',
+                rel: "noopener",
+            }),
+        ).toBe(
+            '<a href="https://a.com" target="&quot;&gt;&lt;x" rel="noopener noreferrer">https://a.com</a>',
+        );
+    });
+
+    it("writes only links with a safe address for hostile text", () => {
+        const html = linkifyText(
+            '<script>x</script> <a href="javascript:1">http://a.com/<b> &amp; a@b.co"> vbscript:x http://[::1]',
+        );
+
+        expect(listElements(parseHtml(html))).toEqual([
+            "a http://a.com/",
+            "a mailto:a@b.co",
+        ]);
+        expect(sanitizeHtml(html)).toBe(html);
+    });
+});
+
+/** Each element as its name and address. */
+function listElements(nodes: HtmlNodeType[]): string[] {
+    return nodes.flatMap((node) =>
+        node.type === "element"
+            ? [
+                  `${node.name} ${node.attributes.href}`,
+                  ...listElements(node.children),
+              ]
+            : [],
+    );
+}

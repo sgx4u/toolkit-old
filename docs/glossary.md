@@ -149,6 +149,7 @@
 
 - **Allowlist** — the elements, attributes and schemes `sanitizeHtml` keeps. Everything else is removed.
 - **Character reference** — a way to write a character in HTML by name or number, such as `&amp;` or `&#38;`. Also called an entity. See [html](./brain/modules/html/README.md).
+- **Selector** — a short CSS pattern such as `div > a[href]` that says which elements are meant.
 - **Sanitize** — to rewrite untrusted HTML so that it cannot run a script.
 
 <br />

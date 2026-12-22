@@ -5,6 +5,7 @@ import type {
     HtmlElementNodeType,
     HtmlNodeType,
 } from "../parse-html/parse-html.type.js";
+import { readUrlScheme } from "../utils/url-scheme.util.js";
 import type { SanitizeHtmlArgumentsType } from "./sanitize-html.type.js";
 
 const defaultTags =
@@ -69,7 +70,8 @@ type PolicyType = {
  *
  * By default the text, list, table, link and image elements stay, with
  * `title`, `lang` and `dir`, `href` on links, `src`, `alt`, `width` and
- * `height` on images, and `http`, `https`, `mailto` and relative addresses.
+ * `height` on images, and `http`, `https`, `mailto`, `tel` and relative
+ * addresses.
  * `class`, `id` and forms are left out: an `id` or `name` from a stranger can
  * shadow a property of the page, and a form can ask for a password. Limit the
  * size of the input before the call.
@@ -79,7 +81,10 @@ type PolicyType = {
  * sanitizeHtml('<a href="javascript:alert(1)" title="t">x</a>') // '<a title="t">x</a>'
  * sanitizeHtml({ html: "<p>a <b>b</b></p>", allowedTags: ["b"] }) // "a <b>b</b>"
  * @see {@link stripHtml} Returns the readable text.
+ * @see {@link stringifyHtml} Writes a parsed tree back without cleaning it.
  * @see {@link escapeHtml} Shows HTML as text instead of rendering it.
+ * @see {@link linkifyText} Makes safe HTML from plain text.
+ * @see {@link truncateHtml} Shortens HTML and keeps its formatting.
  */
 export function sanitizeHtml(
     input: string | SanitizeHtmlArgumentsType,
@@ -88,7 +93,7 @@ export function sanitizeHtml(
         html,
         allowedTags = defaultTags,
         allowedAttributes = defaultAttributes,
-        allowedSchemes = ["http", "https", "mailto"],
+        allowedSchemes = ["http", "https", "mailto", "tel"],
     } = typeof input === "string" ? { html: input } : input;
     const policy: PolicyType = {
         tags: new Set(
@@ -193,16 +198,9 @@ function isSafeAttribute(
     return urls.every((url) => isSafeUrl(url, policy.schemes));
 }
 
-/**
- * Whether an address is relative or has an allowed scheme. It is read as a
- * browser reads it: leading control characters and spaces are skipped, and
- * tabs and line breaks are removed.
- */
+/** Whether an address is relative or has an allowed scheme. */
 function isSafeUrl(url: string, schemes: ReadonlySet<string>): boolean {
-    let start = 0;
-    while (start < url.length && url.charCodeAt(start) <= 0x20) start += 1;
-    const text = url.slice(start).replaceAll(/[\t\n\r]/g, "");
-    const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(text)?.[1]?.toLowerCase();
+    const scheme = readUrlScheme(url);
     if (scheme === undefined) return true;
 
     return (

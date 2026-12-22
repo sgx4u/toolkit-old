@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { parseHtml } from "./parse-html.js";
+
+describe("parseHtml in SVG and MathML", () => {
+    it("reads a self-closing element as empty only there", () => {
+        expect(parseHtml("<svg><path/><g/></svg>")).toMatchObject([
+            { name: "svg", children: [{ name: "path" }, { name: "g" }] },
+        ]);
+        expect(parseHtml("<div/>a")).toMatchObject([
+            { name: "div", children: [{ text: "a" }] },
+        ]);
+    });
+});
 import type { HtmlNodeType } from "./parse-html.type.js";
 
 /** A short form of a tree: `name(children)`, `'text'`, `!comment`. */

@@ -122,6 +122,12 @@ function canRun(nodes: HtmlNodeType[]): boolean {
 }
 
 describe("sanitizeHtml", () => {
+    it("keeps a telephone link", () => {
+        expect(sanitizeHtml('<a href="tel:+123">c</a>')).toBe(
+            '<a href="tel:+123">c</a>',
+        );
+    });
+
     it.each([...attacks, ...quoting])("cleans %j", (html, expected) => {
         const output = sanitizeHtml(html);
 
