@@ -217,8 +217,16 @@ function readFooters(lines: readonly string[]): ConventionalCommitFooterType[] {
 
     return footers.map((footer) => ({
         token: footer.token,
-        value: footer.value.replace(/\n+$/u, ""),
+        value: trimTrailingNewlines(footer.value),
     }));
+}
+
+/** `text` without the line endings at its end. */
+function trimTrailingNewlines(text: string): string {
+    let end = text.length;
+    while (end > 0 && text.charAt(end - 1) === "\n") end -= 1;
+
+    return text.slice(0, end);
 }
 
 /** One footer from its first line. */
