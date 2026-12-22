@@ -17,6 +17,6 @@ export function encodeChannel(linear: number): number {
 }
 
 /** Returns `value`, or the nearer limit when it lies outside `lower` to `upper`. */
-export function clamp(value: number, lower: number, upper: number): number {
+function clamp(value: number, lower: number, upper: number): number {
     return Math.min(Math.max(value, lower), upper);
 }

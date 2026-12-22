@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getContrastRatio } from "../get-contrast-ratio/get-contrast-ratio.js";
-import { parseColor } from "../parse-color/parse-color.js";
+import { parseColor } from "@sgx4u/color-toolkit";
 import { contrastRatio } from "../utils/contrast-ratio.util.js";
 import {
     formatHex,

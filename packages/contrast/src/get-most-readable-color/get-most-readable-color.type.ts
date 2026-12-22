@@ -1,4 +1,4 @@
-import type { ColorInputType } from "../types/color.type.js";
+import type { ColorInputType } from "@sgx4u/color-toolkit";
 
 /** The background `getMostReadableColor` reads on, and the colors it chooses from. */
 export type GetMostReadableColorArgumentsType<

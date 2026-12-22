@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseColor } from "../parse-color/parse-color.js";
+import { parseColor } from "@sgx4u/color-toolkit";
 import { contrastRatio } from "../utils/contrast-ratio.util.js";
 import { wcagThreshold } from "../utils/wcag-threshold.util.js";
 import { getNearestPassingColor } from "./get-nearest-passing-color.js";

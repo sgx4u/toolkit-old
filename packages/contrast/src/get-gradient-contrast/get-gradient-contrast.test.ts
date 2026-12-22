@@ -1,7 +1,8 @@
+import { blendColors } from "@sgx4u/color-toolkit";
 import { describe, expect, it } from "vitest";
 import { getContrastRatio } from "../get-contrast-ratio/get-contrast-ratio.js";
-import { parseColor } from "../parse-color/parse-color.js";
-import { blendOver, contrastRatio } from "../utils/contrast-ratio.util.js";
+import { parseColor } from "@sgx4u/color-toolkit";
+import { contrastRatio } from "../utils/contrast-ratio.util.js";
 import { getGradientContrast } from "./get-gradient-contrast.js";
 
 describe("getGradientContrast", () => {
@@ -146,7 +147,10 @@ function sampleLowest(
     const text = parseColor(foreground)!;
     const parsed = stops.map((stop) => parseColor(stop)!);
     if (parsed.length === 1) {
-        return contrastRatio(blendOver(text, parsed[0]!), parsed[0]!);
+        return contrastRatio(
+            blendColors({ foreground: text, background: parsed[0]! })!,
+            parsed[0]!,
+        );
     }
 
     let lowest = Number.POSITIVE_INFINITY;
@@ -163,7 +167,10 @@ function sampleLowest(
             };
             lowest = Math.min(
                 lowest,
-                contrastRatio(blendOver(text, background), background),
+                contrastRatio(
+                    blendColors({ foreground: text, background: background })!,
+                    background,
+                ),
             );
         }
     }

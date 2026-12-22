@@ -1,4 +1,4 @@
-import type { ColorInputType } from "../types/color.type.js";
+import type { ColorInputType } from "@sgx4u/color-toolkit";
 
 /** The text color and the gradient stops `getGradientContrast` measures. */
 export type GetGradientContrastArgumentsType = {
