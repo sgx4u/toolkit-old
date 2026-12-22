@@ -24,7 +24,7 @@
 
 <h2 id="answers">🚦 A check answers true or false</h2>
 
-Every check takes text and returns `true` or `false`. No function throws, and no function changes what you pass in. Text that is not in the format gives `false`. `getCreditCardBrand` returns a brand or `undefined`. `getPasswordStrength` returns a score from 0 to 4, a guess estimate and reason codes; a high score is not a promise that the password is safe. `formatPhoneNumber` writes an accepted number, `getEmailSuggestion` and `normalizeEmail` return text or `undefined`, and `listPasswordIssues` returns the rules that fail.
+Every check takes text and returns `true` or `false`. No function throws, and no function changes what you pass in. Text that is not in the format gives `false`. `getCreditCardBrand` returns a brand or `undefined`. `getParcelCarrier` returns a carrier or `undefined`. `getPasswordStrength` returns a score from 0 to 4, a guess estimate and reason codes; a high score is not a promise that the password is safe. `formatPhoneNumber` writes an accepted number, `getEmailSuggestion` and `normalizeEmail` return text or `undefined`, and `listPasswordIssues` returns the rules that fail.
 
 ```ts
 import { isEmail, isIban, isUuid } from "@sgx4u/validate-toolkit";
@@ -120,7 +120,7 @@ Zod is installed with the package. The code imports each schema by name from `zo
 
 Zod has no schema for the other formats, so each of those checks follows the rules in its JSDoc. Your editor shows them on hover.
 
-- **Check digits.** `isCreditCard`, `isLuhn`, `isIban`, `isIsbn`, `isIssn`, `isEan`, `isGtin`, `isImei`, `isIsin`, `isCusip`, `isSedol`, `isLei` and `isAbaRoutingNumber` compute the check digit, so a mistyped digit gives `false`. `isVin` checks the VIN check digit where it is mandatory. `isTaxId` and `isNationalId` do the same for a country whose numbers have one.
+- **Check digits.** `isCreditCard`, `isLuhn`, `isIban`, `isIsbn`, `isIssn`, `isEan`, `isGtin`, `isImei`, `isIsin`, `isCusip`, `isSedol`, `isLei` and `isAbaRoutingNumber` compute the check digit, so a mistyped digit gives `false`. `isVin` checks the VIN check digit where it is mandatory. `isTrackingNumber` checks a parcel tracking number, and `getParcelCarrier` names its carrier. `isTaxId` and `isNationalId` do the same for a country whose numbers have one.
 - **Card brand, expiry, public address and range.** `getCreditCardBrand` names a brand from the issuer prefix, including while the number is typed. `isCardExpiry` reports whether a card expiry month has not passed. `isPublicIp` is true only for a globally reachable address; resolve a hostname first and connect to the checked address. `isIpInRange` reports whether an address sits in a CIDR range.
 - **Country formats.** `isPostalCode`, `isTaxId`, `isNationalId`, `isPassportNumber`, `isLicensePlate` and `isBankCode` take a `country`. `isPhoneNumber` takes an optional `country`, and without it accepts only a `+` number. `isVat` reads the country prefix. Each list function returns the countries that check knows. `isCountryCode` and `isCurrencyCode` use shipped ISO tables, so the answer is the same on every runtime.
 - **Telephone plans.** `isE164` checks the E.164 shape. `isPhoneNumber` checks a number against the numbering plan of a country, including the trunk prefix and common punctuation. `formatPhoneNumber` writes an accepted number in E.164, international or national form.

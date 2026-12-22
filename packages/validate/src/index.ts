@@ -6,6 +6,8 @@ export type {
 export { getCreditCardBrand } from "./get-credit-card-brand/get-credit-card-brand.js";
 export type { CreditCardBrandType } from "./get-credit-card-brand/get-credit-card-brand.type.js";
 export { getEmailSuggestion } from "./get-email-suggestion/get-email-suggestion.js";
+export { getParcelCarrier } from "./get-parcel-carrier/get-parcel-carrier.js";
+export type { ParcelCarrierType } from "./get-parcel-carrier/get-parcel-carrier.type.js";
 export { getPasswordStrength } from "./get-password-strength/get-password-strength.js";
 export type {
     GetPasswordStrengthArgumentsType,
@@ -131,6 +133,8 @@ export type { IsStrongPasswordArgumentsType } from "./is-strong-password/is-stro
 export { isTaxId } from "./is-tax-id/is-tax-id.js";
 export type { IsTaxIdArgumentsType } from "./is-tax-id/is-tax-id.type.js";
 export { isTopLevelDomain } from "./is-top-level-domain/is-top-level-domain.js";
+export { isTrackingNumber } from "./is-tracking-number/is-tracking-number.js";
+export type { IsTrackingNumberArgumentsType } from "./is-tracking-number/is-tracking-number.type.js";
 export { isUlid } from "./is-ulid/is-ulid.js";
 export { isUrl } from "./is-url/is-url.js";
 export type { IsUrlArgumentsType } from "./is-url/is-url.type.js";

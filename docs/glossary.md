@@ -73,6 +73,8 @@
 - **Safe redirect** — a redirect target that keeps a browser on the same site, or on a site that is allowed.
 - **Zod-backed check** — a format check whose answer is the one the matching Zod schema gives, with no rule added or removed.
 - **Card brand** — the payment network `getCreditCardBrand` names from the issuer prefix, such as `visa` or `mastercard`.
+- **Parcel carrier** — the carrier `getParcelCarrier` names from a tracking number: `ups`, `fedex`, `usps` or `dhl`.
+- **Tracking number** — a parcel identifier whose format and check digit `isTrackingNumber` accepts for UPS, FedEx, USPS or DHL.
 - **Password strength** — the guessability estimate `getPasswordStrength` returns: a score from 0 to 4, a guess count and reason codes. A high score is not a promise that the password is safe.
 - **Public IP address** — an IPv4 or IPv6 address that `isPublicIp` accepts as globally reachable. A hostname is resolved first, and the connection is made to the checked address.
 - **Disposable email** — an address whose domain is a throwaway mail service, including a subdomain of a listed domain.

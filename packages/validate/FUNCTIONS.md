@@ -7,6 +7,7 @@ Every function `@sgx4u/validate-toolkit` exports. `pnpm functions` writes this f
 | [`formatPhoneNumber`](./src/format-phone-number/format-phone-number.ts)                                 | Writes a telephone number in E.164, international or national form.                       |
 | [`getCreditCardBrand`](./src/get-credit-card-brand/get-credit-card-brand.ts)                            | Names the brand of a payment-card number, including while it is typed.                    |
 | [`getEmailSuggestion`](./src/get-email-suggestion/get-email-suggestion.ts)                              | Suggests the address someone meant when its mail provider is mistyped.                    |
+| [`getParcelCarrier`](./src/get-parcel-carrier/get-parcel-carrier.ts)                                    | Names the carrier of a parcel tracking number.                                            |
 | [`getPasswordStrength`](./src/get-password-strength/get-password-strength.ts)                           | Estimates how many guesses a password takes.                                              |
 | [`isAbaRoutingNumber`](./src/is-aba-routing-number/is-aba-routing-number.ts)                            | Reports whether text is an ABA routing number.                                            |
 | [`isAlpha`](./src/is-alpha/is-alpha.ts)                                                                 | Reports whether every grapheme in the text is a letter.                                   |
@@ -84,6 +85,7 @@ Every function `@sgx4u/validate-toolkit` exports. `pnpm functions` writes this f
 | [`isStrongPassword`](./src/is-strong-password/is-strong-password.ts)                                    | Reports whether the text meets a password policy.                                         |
 | [`isTaxId`](./src/is-tax-id/is-tax-id.ts)                                                               | Reports whether text is a tax identification number for `country`.                        |
 | [`isTopLevelDomain`](./src/is-top-level-domain/is-top-level-domain.ts)                                  | Reports whether text is an IANA top-level domain.                                         |
+| [`isTrackingNumber`](./src/is-tracking-number/is-tracking-number.ts)                                    | Reports whether text is a parcel tracking number.                                         |
 | [`isUlid`](./src/is-ulid/is-ulid.ts)                                                                    | Reports whether text is a ULID, by the rules of Zod's `ulid`.                             |
 | [`isUrl`](./src/is-url/is-url.ts)                                                                       | Reports whether text is a URL, by the rules of Zod's `url`.                               |
 | [`isUuid`](./src/is-uuid/is-uuid.ts)                                                                    | Reports whether text is an RFC 9562 UUID, by the rules of Zod's `uuid`.                   |

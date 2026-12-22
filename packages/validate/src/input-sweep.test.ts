@@ -19,6 +19,7 @@ const ordinaryArguments: Record<string, unknown> = {
     },
     getCreditCardBrand: "Hello",
     getEmailSuggestion: "sam@gmial.com",
+    getParcelCarrier: "Hello",
     getPasswordStrength: "Hello",
     isAbaRoutingNumber: "Hello",
     isAlpha: "Hello",
@@ -96,6 +97,7 @@ const ordinaryArguments: Record<string, unknown> = {
     isStrongPassword: "Hello",
     isTaxId: { text: "AAPPV8261K", country: "IN" },
     isTopLevelDomain: "Hello",
+    isTrackingNumber: "Hello",
     isUlid: "Hello",
     isUrl: "Hello",
     isUuid: "Hello",
@@ -163,6 +165,7 @@ const bareStringFunctions = new Set([
     "isPhoneNumber",
     "isVat",
     "isFileName",
+    "isTrackingNumber",
 ]);
 
 const functionNames = Object.entries(validatePackage)
