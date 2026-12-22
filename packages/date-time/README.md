@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/date-time-toolkit` is 209 functions for dates, durations, intervals, time zones, business time, holidays, cron, recurrence rules and English date phrases, built on `Date` and `Intl`. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
+`@sgx4u/date-time-toolkit` is 211 functions for dates, durations, intervals, time zones, business time, holidays, cron, recurrence rules and English date phrases, built on `Date` and `Intl`. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -112,7 +112,7 @@ How it behaves:
 - **Argument shape.** A function with one required value takes it bare. With one required value and optional fields it takes the bare value or one flat object. With two or more required values it takes one flat object.
 - **Nothing is mutated.** No function changes its input, and a result never shares a `Date` object with the input.
 - **Calendar numbers.** Months are 1 to 12. Weekdays are ISO numbers, Monday 1 to Sunday 7. Intervals are half-open, `[start, end)`.
-- **Long calls are bounded.** A call that could run very long gives `undefined` above its bound. `getNextCronRuns` and `getPreviousCronRuns` take `count` from 1 through 1000; their search covers 400 years and returns the runs found in it, which can be fewer than `count`. `listRecurrenceOccurrences` takes `limit` from 1 through 10,000,000 (default 1000); a `bySetPosition` rule that reads more than a million steps gives `undefined`. `getNextRecurrenceOccurrence` and `getPreviousRecurrenceOccurrence` search 400 years, times the interval for a daily or longer rule, and stop a `bySetPosition` rule after a million steps. `listDatesInInterval`, `listBusinessDaysInInterval`, `splitInterval`, `divideInterval`, `findAvailableSlots` and `findIntervalConflicts` stop at 100,000 results (and 100,000 steps for slots). `addBusinessHours` and `differenceInBusinessHours` stop after 25,000 working days. `getTimeZoneTransitions` refuses an interval longer than 50 years. `getNextOpeningTime` and `getNextClosingTime` search 400 days. `findCommonWorkingHours` refuses a window longer than 366 days and stops at 100,000 stretches. `getNextTimeZoneTransition` and `getPreviousTimeZoneTransition` search two years.
+- **Long calls are bounded.** A call that could run very long gives `undefined` above its bound. `getNextCronRuns` and `getPreviousCronRuns` take `count` from 1 through 1000; their search covers 400 years and returns the runs found in it, which can be fewer than `count`. `listRecurrenceOccurrences` takes `limit` from 1 through 10,000,000 (default 1000); a `bySetPosition` rule that reads more than a million steps gives `undefined`. `getNextRecurrenceOccurrence` and `getPreviousRecurrenceOccurrence` search 400 years, times the interval for a daily or longer rule, and stop a `bySetPosition` rule after a million steps. `listDatesInInterval`, `listBusinessDaysInInterval`, `splitInterval`, `divideInterval`, `findAvailableSlots`, `findIntervalConflicts` and `bucketDatesByUnit` stop at 100,000 results (and 100,000 steps for slots). `addBusinessHours` and `differenceInBusinessHours` stop after 25,000 working days. `getTimeZoneTransitions` refuses an interval longer than 50 years. `getNextOpeningTime` and `getNextClosingTime` search 400 days. `findCommonWorkingHours` refuses a window longer than 366 days and stops at 100,000 stretches. `getNextTimeZoneTransition` and `getPreviousTimeZoneTransition` search two years.
 
 ```ts
 toDate("2024-02-30");
@@ -149,7 +149,7 @@ createDate({
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/FUNCTIONS.md) lists all 209 functions and the holiday rule lists in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/FUNCTIONS.md) lists all 211 functions and the holiday rule lists in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="dates-and-arithmetic">Dates and arithmetic</h3>
 
@@ -184,7 +184,7 @@ Build a date, move it, and measure the distance between two dates.
 
 <h3 id="comparing-and-searching">Comparing and searching</h3>
 
-Order dates, find the nearest one, ask whether a date falls in a window, count a streak of active days, and name the group a list puts a date under.
+Order dates, find the nearest one, ask whether a date falls in a window, count a streak of active days, group dates into calendar buckets, and name the group a list puts a date under.
 
 - [`compareDates`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/compare-dates/compare-dates.ts) — Compares two instants.
 - [`findClosestDate`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/find-closest-date/find-closest-date.ts) — Returns the candidate nearest to a target.
@@ -193,6 +193,7 @@ Order dates, find the nearest one, ask whether a date falls in a window, count a
 - [`getDateStreak`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-date-streak/get-date-streak.ts) — Returns the current and longest streaks of a list of activity dates.
 - [`getLatestDate`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-latest-date/get-latest-date.ts) — Returns the latest date in a list.
 - [`sortDates`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/sort-dates/sort-dates.ts) — Returns a new array of dates in time order.
+- [`bucketDatesByUnit`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/bucket-dates-by-unit/bucket-dates-by-unit.ts) — Groups dates into consecutive calendar buckets of one unit.
 - [`removeDuplicateDates`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/remove-duplicate-dates/remove-duplicate-dates.ts) — Returns the first date of each unit, in input order.
 - [`isBetween`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/is-between/is-between.ts) — Reports whether `date` lies between `start` and `end`.
 - [`isSameUnit`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/is-same-unit/is-same-unit.ts) — Reports whether two dates fall in the same unit in a time zone.
@@ -205,7 +206,7 @@ Order dates, find the nearest one, ask whether a date falls in a window, count a
 
 <h3 id="durations">Durations</h3>
 
-Add, compare, round and write a length of time.
+Add, compare, round and write a length of time, and estimate when a job finishes.
 
 - [`addDurations`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/add-durations/add-durations.ts) — Adds two durations field by field.
 - [`compareDurations`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/compare-durations/compare-durations.ts) — Compares two durations by their length.
@@ -222,6 +223,7 @@ Add, compare, round and write a length of time.
 - [`parseIsoDuration`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/parse-iso-duration/parse-iso-duration.ts) — Parses an ISO 8601 duration such as `P1Y2M3DT4H5M6.5S`.
 - [`isValidDuration`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/is-valid-duration/is-valid-duration.ts) — Reports whether a value is a duration.
 - [`getCountdownParts`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-countdown-parts/get-countdown-parts.ts) — Splits the time remaining until a target into countdown fields.
+- [`getEstimatedCompletion`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-estimated-completion/get-estimated-completion.ts) — Estimates when a job finishes from its average rate since `startedAt`.
 - [`getRelativeTimeParts`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-relative-time-parts/get-relative-time-parts.ts) — Returns the signed relative-time value and the unit that was chosen.
 
 <h3 id="times-of-day">Times of day</h3>

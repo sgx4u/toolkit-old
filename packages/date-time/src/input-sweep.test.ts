@@ -30,6 +30,12 @@ const ordinaryArguments: Record<string, unknown> = {
     assignIntervalLanes: { intervals: [interval] },
     australiaHolidays: 2026,
     brazilHolidays: 2026,
+    bucketDatesByUnit: {
+        dates: [date, later],
+        unit: "day",
+        timeZone: "UTC",
+        interval: { start: date, end: later },
+    },
     canadaHolidays: 2026,
     changeTimeZoneKeepingWallTime: {
         date,
@@ -160,6 +166,13 @@ const ordinaryArguments: Record<string, unknown> = {
     getDaysInMonth: { year: 2026, month: 2 },
     getEarliestDate: { dates: [date], timeZone: "UTC" },
     getEasterSunday: 2026,
+    getEstimatedCompletion: {
+        startedAt: date,
+        completed: 25,
+        total: 100,
+        now: later,
+        timeZone: "UTC",
+    },
     getFiscalQuarter: {
         date,
         fiscalYearStartMonth: 4,
@@ -464,6 +477,7 @@ const optionalFields = new Set([
     "includeTimeZoneName",
     "includeToday",
     "increment",
+    "interval",
     "largestUnit",
     "leapDayBirthdayInCommonYears",
     "limit",
@@ -588,7 +602,8 @@ function listAwkwardValues(value: unknown, field: string): unknown[] {
         field === "at" ||
         field === "earlier" ||
         field === "later" ||
-        field === "referenceDate"
+        field === "referenceDate" ||
+        field === "startedAt"
     ) {
         return awkwardDates;
     }

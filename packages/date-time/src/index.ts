@@ -18,6 +18,13 @@ export type {
 } from "./assign-interval-lanes/assign-interval-lanes.type.js";
 export { australiaHolidays } from "./australia-holidays/australia-holidays.js";
 export { brazilHolidays } from "./brazil-holidays/brazil-holidays.js";
+export { bucketDatesByUnit } from "./bucket-dates-by-unit/bucket-dates-by-unit.js";
+export type {
+    DateBucketType,
+    ItemDateBucketType,
+    BucketDatesByUnitArgumentsType,
+    BucketDatesByUnitItemArgumentsType,
+} from "./bucket-dates-by-unit/bucket-dates-by-unit.type.js";
 export { canadaHolidays } from "./canada-holidays/canada-holidays.js";
 export { changeTimeZoneKeepingWallTime } from "./change-time-zone-keeping-wall-time/change-time-zone-keeping-wall-time.js";
 export type { ChangeTimeZoneKeepingWallTimeArgumentsType } from "./change-time-zone-keeping-wall-time/change-time-zone-keeping-wall-time.type.js";
@@ -207,6 +214,11 @@ export type {
     EasterOptionsType,
     GetEasterSundayArgumentsType,
 } from "./get-easter-sunday/get-easter-sunday.type.js";
+export { getEstimatedCompletion } from "./get-estimated-completion/get-estimated-completion.js";
+export type {
+    EstimatedCompletionType,
+    GetEstimatedCompletionArgumentsType,
+} from "./get-estimated-completion/get-estimated-completion.type.js";
 export { getFiscalQuarter } from "./get-fiscal-quarter/get-fiscal-quarter.js";
 export type { GetFiscalQuarterArgumentsType } from "./get-fiscal-quarter/get-fiscal-quarter.type.js";
 export { getFiscalYear } from "./get-fiscal-year/get-fiscal-year.js";

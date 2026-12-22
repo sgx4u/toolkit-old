@@ -31,6 +31,7 @@ import type { StartOfUnitArgumentsType } from "./start-of-unit.type.js";
  * @see {@link differenceInCalendarUnit} Counts calendar boundaries crossed between two dates.
  * @see {@link removeDuplicateDates} Returns the first date of each unit, in input order.
  * @see {@link getDateStreak} Returns the start of each streak day.
+ * @see {@link bucketDatesByUnit} Groups dates into consecutive buckets of a unit.
  */
 export function startOfUnit(
     startOfUnitArguments: StartOfUnitArgumentsType,

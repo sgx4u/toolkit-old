@@ -13,15 +13,15 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-`@sgx4u/date-time-toolkit` is a set of 209 functions for the date work that `Date` and `Intl` leave you to write yourself: move a date by a month without landing on 31 February, ask whether two [half-open intervals](../../glossary.md#date-time-words) overlap, count [business days](../../glossary.md#date-time-words), list holidays, find the next cron run, expand a [recurrence rule](../../glossary.md#date-time-words), write or read an [iCalendar](../../glossary.md#date-time-words) file, open an add-to-calendar link, or read `tomorrow` from English text. It never changes the date you give it, it never throws, and it has no dependencies.
+`@sgx4u/date-time-toolkit` is a set of 211 functions for the date work that `Date` and `Intl` leave you to write yourself: move a date by a month without landing on 31 February, ask whether two [half-open intervals](../../glossary.md#date-time-words) overlap, count [business days](../../glossary.md#date-time-words), list holidays, find the next cron run, expand a [recurrence rule](../../glossary.md#date-time-words), write or read an [iCalendar](../../glossary.md#date-time-words) file, open an add-to-calendar link, or read `tomorrow` from English text. It never changes the date you give it, it never throws, and it has no dependencies.
 
 <br />
 
 <h2 id="what-you-can-do">🧩 What you can do with it</h2>
 
 - Build a date, move it, and measure the distance between two dates
-- Compare dates, search a list, count a streak of active days, and name the group a list puts a date under
-- Add, round and write durations
+- Compare dates, search a list, count a streak of active days, group dates into calendar buckets, and name the group a list puts a date under
+- Add, round and write durations, and estimate when a job finishes
 - Read and write a time of day
 - Build, split and merge intervals, ask whether one contains another, list overlapping pairs, place events on calendar lanes, find a billing period, measure how much of it has passed, and find who is on duty in a rotation
 - Format a date for a locale, ISO, HTTP or email, write opening hours, write an iCalendar file, and make an add-to-calendar link

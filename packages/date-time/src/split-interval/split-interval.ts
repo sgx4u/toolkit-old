@@ -53,6 +53,7 @@ const maximumPieceCount = 100_000;
  * @see {@link listDatesInInterval} Lists the dates inside an interval.
  * @see {@link getIntervalDuration} Returns the length of an interval.
  * @see {@link addDuration} Adds a duration to a date.
+ * @see {@link bucketDatesByUnit} Groups dates into calendar buckets.
  */
 export function splitInterval(
     splitIntervalArguments: SplitIntervalArgumentsType,
