@@ -1,7 +1,18 @@
-dist
-coverage
+# Build outputs
 .turbo
-node_modules
-pnpm-lock.yaml
+coverage
+dist
 *.tgz
+
+# Dependencies
+node_modules
+
+# Lock files
+bun.lock
+bun.lockb
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+
+# Generated
 turbo/generators/templates
