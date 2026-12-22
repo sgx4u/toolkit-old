@@ -49,6 +49,12 @@ describe("linkifyText", () => {
             `https://localhost/?n=https://a.com ${link("https://a.com")}`,
         ],
         ["line\r\n\ttwo", "line\r\n\ttwo"],
+        [
+            "详情见https://a.com/path。然后",
+            `详情见${link("https://a.com/path")}。然后`,
+        ],
+        ["（see https://a.com/x！）", `（see ${link("https://a.com/x")}！）`],
+        ["«https://a.com/x…»", `«${link("https://a.com/x")}…»`],
     ])("links %j", (text, expected) => {
         expect(linkifyText(text)).toBe(expected);
     });

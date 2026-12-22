@@ -42,6 +42,7 @@ describe("parseHtml", () => {
         ["", ""],
         ["plain < text", "'plain < text'"],
         ["<BR/>a<img>b", "br() 'a' img() 'b'"],
+        ["a</br>b</BR x=1>", "'a' br() 'b' br()"],
         ["<ul><li>a<li>b</ul>", "ul(li('a') li('b'))"],
         ["<ul><li><ul><li>a</ul></li></ul>", "ul(li(ul(li('a'))))"],
         [

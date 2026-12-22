@@ -14,5 +14,5 @@ Every function `@sgx4u/html-toolkit` exports. `pnpm functions` writes this file 
 | [`stringifyHtml`](./src/stringify-html/stringify-html.ts)                        | Writes a parsed tree back as HTML.                                                                  |
 | [`stripHtml`](./src/strip-html/strip-html.ts)                                    | Returns the readable text of HTML.                                                                  |
 | [`truncateHtml`](./src/truncate-html/truncate-html.ts)                           | Shortens the visible text of HTML and keeps its formatting.                                         |
-| [`unescapeHtml`](./src/unescape-html/unescape-html.ts)                           | Reverses {@link escapeHtml} and decodes numeric character references.                               |
+| [`unescapeHtml`](./src/unescape-html/unescape-html.ts)                           | Reverses `escapeHtml` and decodes numeric character references.                                     |
 | [`unescapeHtmlEntities`](./src/unescape-html-entities/unescape-html-entities.ts) | Decodes HTML character references in the text.                                                      |

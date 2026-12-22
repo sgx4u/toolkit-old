@@ -8,6 +8,8 @@ import * as htmlPackage from "./index.js";
  */
 const timeLimitMs = 2000;
 const hostileLength = 100_000;
+/** For a whole test, which makes many calls and each has `timeLimitMs`. */
+const testTimeoutMs = 60_000;
 
 const hostileTexts = [
     "a".repeat(hostileLength),
@@ -40,6 +42,8 @@ const hostileTexts = [
     "<svg>" + "<a/>".repeat(hostileLength / 4),
     "<meta property=og:image content=x>".repeat(3000),
     `<!${"-".repeat(hostileLength)}`,
+    `http://a.com/${"）".repeat(hostileLength)}`,
+    "</br>".repeat(hostileLength / 5),
 ];
 
 /** The argument for the exports that do not take a text. */
@@ -58,7 +62,7 @@ const functionNames = Object.entries(htmlPackage)
     .sort();
 
 describe("hostile input", () => {
-    it("reads a long selector in time", () => {
+    it("reads a long selector in time", { timeout: testTimeoutMs }, () => {
         for (const selector of [
             "a ".repeat(hostileLength / 2),
             `[a="${"x".repeat(hostileLength)}`,
@@ -73,6 +77,7 @@ describe("hostile input", () => {
 
     it.each(functionNames)(
         "%s finishes a 100,000 character hostile input",
+        { timeout: testTimeoutMs },
         (name) => {
             const call = (
                 htmlPackage as unknown as Record<

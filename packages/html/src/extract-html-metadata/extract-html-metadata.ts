@@ -21,7 +21,8 @@ import type {
  * With `baseUrl`, `image`, `icon` and `canonicalUrl` are resolved against it,
  * and against the `<base href>` of the page when there is one. An address with
  * a scheme other than `http` or `https`, such as `javascript:` or `data:`, is
- * passed over. Without a base, a relative address stays as written.
+ * passed over, and with a base so is one that cannot be read, such as
+ * `http://[bad`. Without a base, a relative address stays as written.
  *
  * Every value comes from the page: escape it before it goes into HTML, and
  * check an address before a server fetches it. Nothing throws.
@@ -162,7 +163,9 @@ function resolveAddress(
         scheme === undefined || scheme === "http" || scheme === "https";
     if (value === "" || !isWeb) return undefined;
 
-    return base !== undefined && URL.canParse(value, base)
-        ? new URL(value, base).href
-        : value;
+    if (base === undefined) return value;
+    if (URL.canParse(value, base)) return new URL(value, base).href;
+
+    // With a base that cannot be read itself, nothing can be resolved.
+    return URL.canParse(base) ? undefined : value;
 }

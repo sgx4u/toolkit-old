@@ -87,6 +87,15 @@ describe("extractHtmlMetadata", () => {
         ).toEqual({ title: "T", icon: "i.png" });
     });
 
+    it("passes over an address that cannot be read", () => {
+        expect(
+            extractHtmlMetadata({
+                html: '<base href="http://[bad"><meta property=og:image content="http://[bad"><meta name=twitter:image content=a.png>',
+                baseUrl: "https://a.com/p",
+            }),
+        ).toEqual({ image: "https://a.com/a.png" });
+    });
+
     it("keeps an address as written for a base that is not one", () => {
         expect(
             extractHtmlMetadata({

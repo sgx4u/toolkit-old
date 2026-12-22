@@ -13,14 +13,15 @@ import type { LinkifyTextArgumentsType } from "./linkify-text.type.js";
  * An address that starts with `http://` or `https://` is linked by the rules
  * of `extractUrls`, and an email address by the rules of `extractEmails`
  * with a `mailto:` link, both from `@sgx4u/string-toolkit`. Sentence
- * punctuation and unmatched brackets stay outside the link. No other scheme
- * is linked, and neither is `www.example.com` without one, `localhost`, an IP
+ * punctuation and unmatched brackets stay outside the link, and a web address
+ * also ends at `。，！？；：、` inside the text. No other scheme is linked, and neither is `www.example.com` without one, `localhost`, an IP
  * address or an address with a password. An international domain is linked
  * as written, so a look-alike name stays a look-alike. Nothing throws and no
  * input is mutated.
  *
  * @example
  * linkifyText("See https://a.com/?x=1&y=2.") // 'See <a href="https://a.com/?x=1&amp;y=2">https://a.com/?x=1&amp;y=2</a>.'
+ * linkifyText("看 https://a.com。然后") // '看 <a href="https://a.com">https://a.com</a>。然后'
  * linkifyText("<b> ada@example.com") // '&lt;b&gt; <a href="mailto:ada@example.com">ada@example.com</a>'
  * linkifyText({ text: "https://a.com", target: "_blank" }) // '<a href="https://a.com" target="_blank" rel="noopener noreferrer">https://a.com</a>'
  * @see {@link escapeHtml} Escapes text without links.

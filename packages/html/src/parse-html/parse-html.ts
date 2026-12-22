@@ -59,7 +59,7 @@ type TreeType = {
  * self-closing element of `svg` and `math`. The content of `script`, `style`, `textarea`,
  * `title` and the other raw text elements is one text node. `p`, `li`,
  * `tr`, `td`, `th`, `dt`, `dd` and `option` end where the next one starts.
- * A stray end tag is ignored, an open element ends with the document, and a
+ * `</br>` is a line break, as in a browser. Another stray end tag is ignored, an open element ends with the document, and a
  * tag the document ends inside is dropped. A doctype is dropped. Past 500
  * levels an element is added empty and its content follows it. This is not
  * the full HTML tree construction: there is no implied `html`, `body` or
@@ -178,6 +178,17 @@ function readTag({
     const name = namePattern.exec(source)![0].toLowerCase();
     const tag = readAttributes(source, namePattern.lastIndex);
     if (tag === undefined) return source.length;
+    // As a browser does, `</br>` is read as `<br>`.
+    if (isEndTag && name === "br") {
+        const lineBreak: HtmlElementNodeType = {
+            type: "element",
+            name,
+            attributes: {},
+            children: [],
+        };
+        insertElement(tree, lineBreak, false);
+        return tag.end;
+    }
     if (isEndTag) {
         closeElement(tree, name);
         return tag.end;

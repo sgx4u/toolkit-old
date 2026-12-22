@@ -54,6 +54,33 @@ describe("extractUrls", () => {
         expect(extractUrls("https://a.co/\uDC00")).toEqual(["https://a.co/"]);
     });
 
+    it.each([..."。，！？；：、"])("ends a URL at %s inside text", (mark) => {
+        expect(extractUrls(`https://a.com/x${mark}然后`)).toEqual([
+            "https://a.com/x",
+        ]);
+        expect(extractUrls(`https://a.com${mark}https://b.com${mark}`)).toEqual(
+            ["https://a.com", "https://b.com"],
+        );
+    });
+
+    it.each([..."…‘’“”«»‹›）】」』〉》"])(
+        "leaves a trailing %s off",
+        (mark) => {
+            expect(extractUrls(`https://a.com/x${mark}`)).toEqual([
+                "https://a.com/x",
+            ]);
+        },
+    );
+
+    it("keeps matched full-width brackets", () => {
+        expect(extractUrls("（https://a.com/x_（y））。")).toEqual([
+            "https://a.com/x_（y）",
+        ]);
+        expect(extractUrls("《https://a.com/《y》》")).toEqual([
+            "https://a.com/《y》",
+        ]);
+    });
+
     it("finishes a long hostile input quickly", () => {
         const started = Date.now();
         expect(extractUrls(`https://${"a".repeat(100_000)}`)).toEqual([]);

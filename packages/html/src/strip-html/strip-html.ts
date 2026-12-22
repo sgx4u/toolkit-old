@@ -5,8 +5,9 @@ import {
 import { parseHtml } from "../parse-html/parse-html.js";
 import type { HtmlNodeType } from "../parse-html/parse-html.type.js";
 
-/** The text outside `pre`, and the content of each outermost `pre`. */
+/** The content of each outermost `pre`. */
 type TextPartsType = { preformatted: string[] };
+
 /**
  * Returns the readable text of HTML.
  *

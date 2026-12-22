@@ -20,6 +20,18 @@ const droppedHostCharacterExpression =
     /%|(?!\u200c|\u200d)\p{Default_Ignorable_Code_Point}/u;
 const portTailExpression = /:([^\]:]*)$/u;
 const portShapeExpression = /^(?:0|[1-9]\d*)$/u;
+const endingPunctuationExpression = /[。，！？；：、]/u;
+const trailingPunctuationExpression = /[.,;:!?…'‘’“”«»‹›]/u;
+const bracketPairs = [
+    "()",
+    "[]",
+    "（）",
+    "【】",
+    "「」",
+    "『』",
+    "〈〉",
+    "《》",
+];
 
 /**
  * Finds URLs in the text.
@@ -27,17 +39,20 @@ const portShapeExpression = /^(?:0|[1-9]\d*)$/u;
  * Each result uses the default URL rules: `http` or `https`, a protocol,
  * a top-level domain, and no localhost, IP host or credentials. A URL
  * ends at whitespace, a control, a hidden character such as a zero-width
- * space, a backslash, an angle bracket, a double quote or a backtick, and
- * at a comma or semicolon that another URL follows. The zero-width joiner
- * and non-joiner do not end it, because some scripts write them inside
- * words. Sentence punctuation and unmatched
- * closing brackets are left off the end. Matches are returned in order.
+ * space, a backslash, an angle bracket, a double quote or a backtick, at
+ * one of the marks `。，！？；：、` of Chinese and Japanese writing, and at a
+ * comma or semicolon that another URL follows. The zero-width joiner and
+ * non-joiner do not end it, because some scripts write them inside words.
+ * Sentence punctuation such as `.` or `…`, quotes such as `”` or `»` and
+ * unmatched closing brackets such as `)` or `）` are left off the end.
+ * Matches are returned in order.
  * An input with no URL returns `[]`. Nothing throws and no input is
  * mutated.
  *
  * @example
  * extractUrls("See https://example.com/docs.") // ["https://example.com/docs"]
  * extractUrls("see https://example.com.") // ["https://example.com"]
+ * extractUrls("看 https://example.com/a。然后") // ["https://example.com/a"]
  * extractUrls("none") // []
  * @see {@link extractEmails} Finds email addresses.
  * @see {@link extractHashtags} Finds hashtags.
@@ -140,6 +155,7 @@ function isUrlBodyCharacter(text: string, index: number): boolean {
     if (/\s/u.test(character)) return false;
     if (/[\p{Cc}\p{Cf}]/u.test(character)) return false;
     if ('\\<>"`'.includes(character)) return false;
+    if (endingPunctuationExpression.test(character)) return false;
 
     return true;
 }
@@ -151,14 +167,18 @@ function startsWithProtocolAtNext(text: string, index: number): boolean {
 
 /** Removes sentence marks, quotes and unmatched closing brackets. */
 function withoutTrailingPunctuation(candidate: string): string {
+    const unmatched = new Map(
+        bracketPairs.map((pair) => [
+            pair.charAt(1),
+            countUnmatched(candidate, pair.charAt(0), pair.charAt(1)),
+        ]),
+    );
     let end = candidate.length;
-    let unmatchedRound = countUnmatched(candidate, "(", ")");
-    let unmatchedSquare = countUnmatched(candidate, "[", "]");
     for (; end > 0; end -= 1) {
         const last = candidate.charAt(end - 1);
-        if (last === ")" && unmatchedRound > 0) unmatchedRound -= 1;
-        else if (last === "]" && unmatchedSquare > 0) unmatchedSquare -= 1;
-        else if (!/[.,;:!?'’”]/u.test(last)) break;
+        const surplus = unmatched.get(last) ?? 0;
+        if (surplus > 0) unmatched.set(last, surplus - 1);
+        else if (!trailingPunctuationExpression.test(last)) break;
     }
 
     return candidate.slice(0, end);

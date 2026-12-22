@@ -32,10 +32,10 @@ const sizeLimitConfig = [
         name: "htmlToMarkdown",
         path: "dist/index.js",
         import: "{ htmlToMarkdown }",
-        limit: "15.8 kB",
+        limit: "15.84 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "24.25 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "24.24 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

@@ -101,7 +101,7 @@ extractHtmlMetadata("<title>Docs</title>");
 - **Two sizes.** `escapeHtml` and `unescapeHtml` know five characters and are very small. The `Entities` pair, `parseHtml` and the functions that read HTML carry the table of 2,125 names of the HTML standard.
 - **Escaping is not cleaning.** Escape text you want to show. Use `sanitizeHtml` for someone else's HTML you want to render.
 - **A tolerant parser.** Every function that reads HTML takes any text. It is not the full tree construction of a browser.
-- **Argument shape.** `sanitizeHtml`, `linkifyText` and `extractHtmlMetadata` take the bare text or one flat object. `findHtmlElements` and `truncateHtml` take one flat object.
+- **Argument shape.** `escapeHtmlEntities`, `unescapeHtmlEntities`, `sanitizeHtml`, `linkifyText` and `extractHtmlMetadata` take the bare text or one flat object. `findHtmlElements` and `truncateHtml` take one flat object.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.
 
 <br />
@@ -115,7 +115,7 @@ Every function links to its source file, where its JSDoc holds the description, 
 Escape and unescape `&`, `<`, `>`, `"` and `'`.
 
 - [`escapeHtml`](https://github.com/sgx4u/toolkit/blob/release/html-toolkit/v1/packages/html/src/escape-html/escape-html.ts) — Escapes the five ASCII characters that start HTML markup.
-- [`unescapeHtml`](https://github.com/sgx4u/toolkit/blob/release/html-toolkit/v1/packages/html/src/unescape-html/unescape-html.ts) — Reverses {@link escapeHtml} and decodes numeric character references.
+- [`unescapeHtml`](https://github.com/sgx4u/toolkit/blob/release/html-toolkit/v1/packages/html/src/unescape-html/unescape-html.ts) — Reverses `escapeHtml` and decodes numeric character references.
 
 <h3 id="entities">Every reference</h3>
 

@@ -34,11 +34,11 @@ type MeasureType = {
  * Images and line breaks count as nothing.
  *
  * When the text is longer than `maximumLength`, it is cut after a whole
- * grapheme, trailing whitespace goes, the ellipsis follows, every open element
- * is closed and what comes after is left out. The cut may fall inside a word.
+ * grapheme, trailing whitespace outside a `pre` goes, the ellipsis follows,
+ * every open element is closed and what comes after is left out. The cut may fall inside a word.
  * An ellipsis longer than `maximumLength` is itself cut and is the whole
- * result, and `maximumLength` `0` gives `""`. HTML that fits keeps all its
- * content. The result is written from the parsed tree, as
+ * result, so with `maximumLength` `0` a text that is cut gives `""`. HTML
+ * that fits keeps all its content, such as an image with no text. The result is written from the parsed tree, as
  * {@link stringifyHtml} writes it, so it is well formed even when the input is
  * not. This does not sanitize. Nothing throws.
  *
