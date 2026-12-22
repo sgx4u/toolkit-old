@@ -23,6 +23,7 @@ import type { IsYesterdayArgumentsType } from "./is-yesterday.type.js";
  * @see {@link isToday} Reports whether a date falls on today's calendar day.
  * @see {@link isTomorrow} Reports whether a date falls on the next calendar day.
  * @see {@link isWithinLast} Reports whether a date is between now minus a duration and now.
+ * @see {@link getRelativeDateGroup} Names the group a list puts a date under.
  */
 export function isYesterday(
     input: DateInputType | IsYesterdayArgumentsType,

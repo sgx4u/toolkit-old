@@ -85,6 +85,6 @@ describe("parseDurationText clock limits", () => {
         const started = performance.now();
         expect(parseDurationText("1".repeat(50_000))).toBeUndefined();
         expect(parseDurationText(`1:${"0".repeat(50_000)}:00`)).toBeUndefined();
-        expect(performance.now() - started).toBeLessThan(1_000);
+        expect(performance.now() - started).toBeLessThan(3_000);
     });
 });

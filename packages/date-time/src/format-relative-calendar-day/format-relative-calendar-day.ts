@@ -49,6 +49,7 @@ import type { FormatRelativeCalendarDayArgumentsType } from "./format-relative-c
  * }); // "Today at 3:30 AM"
  * @see {@link formatRelativeTime} Writes a relative unit such as `in 3 days`.
  * @see {@link getRelativeTimeParts} Returns the unit and the value.
+ * @see {@link getRelativeDateGroup} Names the group a list puts a date under.
  */
 export function formatRelativeCalendarDay(
     input: DateInputType | FormatRelativeCalendarDayArgumentsType,

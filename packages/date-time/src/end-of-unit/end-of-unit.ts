@@ -27,6 +27,7 @@ import type { EndOfUnitArgumentsType } from "./end-of-unit.type.js";
  * @see {@link startOfUnit} Returns the first millisecond of the same unit.
  * @see {@link differenceInCalendarUnit} Counts boundaries between two instants.
  * @see {@link roundToUnit} Rounds a date to a unit increment.
+ * @see {@link bucketDatesByUnit} Groups dates into consecutive buckets of a unit.
  */
 export function endOfUnit(
     endOfUnitArguments: EndOfUnitArgumentsType,

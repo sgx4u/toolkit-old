@@ -22,6 +22,7 @@ const referenceInstant = 946_684_800_000;
  * @see {@link parseDateWithPattern} Parses the same patterns into a date.
  * @see {@link getLocaleDatePattern} Returns the locale's numeric pattern.
  * @see {@link isValidDate} Reports whether a value is a real date.
+ * @see {@link detectDatePattern} Finds the patterns that read a list of texts.
  */
 export function matchesDatePattern(
     matchesDatePatternArguments: MatchesDatePatternArgumentsType,

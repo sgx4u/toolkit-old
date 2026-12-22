@@ -21,6 +21,7 @@ import type { IsTodayArgumentsType } from "./is-today.type.js";
  * @see {@link isTomorrow} Reports whether a date falls on the next calendar day.
  * @see {@link isYesterday} Reports whether a date falls on the previous calendar day.
  * @see {@link isSameUnit} Reports whether two dates fall in the same unit.
+ * @see {@link getRelativeDateGroup} Names the group a list puts a date under.
  */
 export function isToday(input: DateInputType | IsTodayArgumentsType): boolean {
     const { date, now, timeZone }: IsTodayArgumentsType = isArgumentsObject(

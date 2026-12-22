@@ -39,6 +39,18 @@ describe("getObservedDate", () => {
                 policy: "next-weekday",
             }),
         ).toEqual({ year: 2020, month: 7, day: 6 });
+        expect(
+            getObservedDate({
+                date: { year: 2022, month: 12, day: 25 },
+                policy: "sunday-to-monday",
+            }),
+        ).toEqual({ year: 2022, month: 12, day: 26 });
+        expect(
+            getObservedDate({
+                date: { year: 2021, month: 12, day: 25 },
+                policy: "sunday-to-monday",
+            }),
+        ).toEqual({ year: 2021, month: 12, day: 25 });
     });
 
     it("leaves a weekday in place and moves a weekend by the chosen policy", () => {
@@ -181,6 +193,7 @@ describe("getObservedDate", () => {
         "next-weekday",
         "nearest-weekday",
         "next-monday",
+        "sunday-to-monday",
         "none",
     ] as const)(
         "returns undefined for %s when day arithmetic cannot move",

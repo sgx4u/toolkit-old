@@ -27,6 +27,16 @@ const ordinaryArguments: Record<string, unknown> = {
     addDuration: { date, duration: { hours: 1 }, timeZone: "UTC" },
     addDurations: { first: { hours: 1 }, second: { minutes: 30 } },
     addToTimeOfDay: { time, duration: { hours: 1 } },
+    assignIntervalLanes: { intervals: [interval] },
+    australiaHolidays: 2026,
+    brazilHolidays: 2026,
+    bucketDatesByUnit: {
+        dates: [date, later],
+        unit: "day",
+        timeZone: "UTC",
+        interval: { start: date, end: later },
+    },
+    canadaHolidays: 2026,
     changeTimeZoneKeepingWallTime: {
         date,
         fromTimeZone: "UTC",
@@ -41,11 +51,17 @@ const ordinaryArguments: Record<string, unknown> = {
         timeZone: "Asia/Kolkata",
         fromTimeZone: "UTC",
     },
+    createCalendarLink: {
+        event: { title: "Stand-up", start: date, end: later },
+        provider: "google",
+        timeZone: "UTC",
+    },
     createDate: { year: 2026, month: 11, day: 26, timeZone: "UTC" },
     createInterval: { start: date, end: later },
     createMonthCalendarGrid: { year: 2026, month: 11, timeZone: "UTC" },
     describeCronExpression: { schedule: "0 9 * * *" },
     describeRecurrenceRule: rule,
+    detectDatePattern: { texts: ["2026-11-26"], timeZone: "UTC" },
     differenceAsDuration: { later, earlier: date, timeZone: "UTC" },
     differenceInBusinessDays: { later, earlier: date, timeZone: "UTC" },
     differenceInBusinessHours: { later, earlier: date, timeZone: "UTC" },
@@ -74,7 +90,13 @@ const ordinaryArguments: Record<string, unknown> = {
     },
     findClosestDate: { target: date, candidates: [date], timeZone: "UTC" },
     findClosestDateIndex: { target: date, candidates: [date], timeZone: "UTC" },
+    findCommonWorkingHours: {
+        participants: [{ timeZone: "UTC", schedule: weeklyHours }],
+        within: interval,
+        timeZone: "UTC",
+    },
     findDatesInText: { text: "see you tomorrow", now: date, timeZone: "UTC" },
+    findIntervalConflicts: { intervals: [interval] },
     formatDate: {
         date,
         pattern: "yyyy-MM-dd",
@@ -85,9 +107,25 @@ const ordinaryArguments: Record<string, unknown> = {
     formatDurationAsClock: { duration: { hours: 1 } },
     formatDurationCompact: { duration: { hours: 1 } },
     formatHttpDate: date,
+    formatIcsCalendar: {
+        events: [
+            {
+                uid: "one@example.com",
+                start: date,
+                end: later,
+            },
+        ],
+        now: date,
+        timeZone: "UTC",
+    },
     formatIsoDate: { date, timeZone: "UTC" },
     formatIsoDateTime: { date, timeZone: "UTC" },
     formatIsoDuration: { hours: 1 },
+    formatOpeningHours: {
+        schedule: weeklyHours,
+        closedLabel: "closed",
+        locale: "en-US",
+    },
     formatRecurrenceRule: rule,
     formatRelativeCalendarDay: { date, now: date, timeZone: "UTC" },
     formatRelativeTime: { date, now: date, timeZone: "UTC", locale: "en-US" },
@@ -95,21 +133,46 @@ const ordinaryArguments: Record<string, unknown> = {
     formatTimeOfDay: { time, locale: "en-US" },
     formatTimeZoneName: { timeZone: "UTC", locale: "en-US" },
     formatUtcOffset: 330,
+    franceHolidays: 2026,
     fromExcelSerialDate: { serial: 1, timeZone: "UTC" },
     fromJulianDate: 2_460_000.5,
+    germanyHolidays: 2026,
     getAge: { birthDate: "2000-01-01T00:00:00Z", now: date, timeZone: "UTC" },
     getAgeAsDuration: {
         birthDate: "2000-01-01T00:00:00Z",
         now: date,
         timeZone: "UTC",
     },
+    getAustraliaHolidayRules: undefined,
+    getBillingPeriod: {
+        anchor: date,
+        date: later,
+        every: { days: 1 },
+        timeZone: "UTC",
+    },
+    getBrazilHolidayRules: undefined,
+    getCanadaHolidayRules: undefined,
     getCountdownParts: { target: later, now: date, timeZone: "UTC" },
+    getCountryOfTimeZone: "Asia/Kolkata",
     getDateOfIsoWeek: { year: 2026, week: 1, timeZone: "UTC" },
     getDateParts: { date, timeZone: "UTC" },
+    getDateStreak: {
+        dates: [date],
+        date,
+        timeZone: "UTC",
+        restDays: [6, 7],
+    },
     getDayOfYear: { date, timeZone: "UTC" },
     getDaysInMonth: { year: 2026, month: 2 },
     getEarliestDate: { dates: [date], timeZone: "UTC" },
     getEasterSunday: 2026,
+    getEstimatedCompletion: {
+        startedAt: date,
+        completed: 25,
+        total: 100,
+        now: later,
+        timeZone: "UTC",
+    },
     getFiscalQuarter: {
         date,
         fiscalYearStartMonth: 4,
@@ -121,6 +184,8 @@ const ordinaryArguments: Record<string, unknown> = {
         fiscalYearStartMonth: 4,
         timeZone: "UTC",
     },
+    getFranceHolidayRules: undefined,
+    getGermanyHolidayRules: undefined,
     getHoliday: {
         date,
         rules: [
@@ -148,8 +213,14 @@ const ordinaryArguments: Record<string, unknown> = {
     getIsoWeeksInYear: 2026,
     getLatestDate: { dates: [date], timeZone: "UTC" },
     getIndiaHolidayRules: undefined,
+    getIrelandHolidayRules: undefined,
+    getItalyHolidayRules: undefined,
+    getJapanHolidayRules: undefined,
     getLocaleDatePattern: { locale: "en-US" },
+    getMexicoHolidayRules: undefined,
     getMillisecondsUntilNextUnit: { unit: "day", date, timeZone: "UTC" },
+    getNetherlandsHolidayRules: undefined,
+    getNewZealandHolidayRules: undefined,
     getUnitedKingdomHolidayRules: undefined,
     getUnitedStatesHolidayRules: undefined,
     getMonthNames: { locale: "en-US" },
@@ -168,6 +239,11 @@ const ordinaryArguments: Record<string, unknown> = {
     getNextRecurrenceOccurrence: { rule, now: date },
     getNextTimeZoneTransition: { date, timeZone: "America/New_York" },
     getNextWeekday: { date, weekday: 1, timeZone: "UTC" },
+    getNthBusinessDayOfMonth: {
+        date,
+        occurrence: 1,
+        timeZone: "UTC",
+    },
     getNthWeekdayOfMonth: {
         year: 2026,
         month: 11,
@@ -179,6 +255,7 @@ const ordinaryArguments: Record<string, unknown> = {
         date: { year: 2026, month: 12, day: 25 },
         policy: "nearest-weekday",
     },
+    getPeakOverlap: { intervals: [interval] },
     getPreviousBusinessDay: { date, timeZone: "UTC" },
     getPreviousCronRuns: {
         schedule: "0 9 * * *",
@@ -189,9 +266,25 @@ const ordinaryArguments: Record<string, unknown> = {
     getPreviousRecurrenceOccurrence: { rule, now: later },
     getPreviousTimeZoneTransition: { date, timeZone: "America/New_York" },
     getPreviousWeekday: { date, weekday: 1, timeZone: "UTC" },
+    getProrationFactor: {
+        period: { start: date, end: later },
+        date,
+        by: "time",
+        timeZone: "UTC",
+    },
     getQuarter: { date, timeZone: "UTC" },
+    getRelativeDateGroup: { date, now: date, timeZone: "UTC" },
     getRelativeTimeParts: { date, now: date, timeZone: "UTC" },
+    getRotationMember: {
+        members: ["Ada", "Grace"],
+        start: date,
+        every: { days: 1 },
+        date: later,
+        timeZone: "UTC",
+    },
     getSeason: { date, timeZone: "UTC" },
+    getSouthAfricaHolidayRules: undefined,
+    getSpainHolidayRules: undefined,
     getSunTimes: {
         date,
         location: { latitude: 51.5, longitude: -0.12 },
@@ -204,6 +297,7 @@ const ordinaryArguments: Record<string, unknown> = {
         at: date,
     },
     getTimeZoneTransitions: { interval, timeZone: "America/New_York" },
+    getTimeZonesOfCountry: "IN",
     getUtcOffset: { date, timeZone: "UTC" },
     getWallTimeStatus: {
         parts: { year: 2026, month: 11, day: 26, hour: 9 },
@@ -214,6 +308,7 @@ const ordinaryArguments: Record<string, unknown> = {
     getWeekYear: { date, timeZone: "UTC" },
     getWeekdayNames: { locale: "en-US" },
     indiaHolidays: 2026,
+    irelandHolidays: 2026,
     isBetween: { date, start: date, end: later, timeZone: "UTC" },
     isBusinessDay: { date, timeZone: "UTC" },
     isDaylightSavingTime: { date, timeZone: "America/New_York" },
@@ -239,6 +334,8 @@ const ordinaryArguments: Record<string, unknown> = {
     isWithinLast: { date, duration: { hours: 1 }, now: date, timeZone: "UTC" },
     isWithinNext: { date, duration: { hours: 1 }, now: date, timeZone: "UTC" },
     isYesterday: { date, now: date, timeZone: "UTC" },
+    italyHolidays: 2026,
+    japanHolidays: 2026,
     listBusinessDaysInInterval: {
         start: date,
         end: later,
@@ -250,6 +347,7 @@ const ordinaryArguments: Record<string, unknown> = {
         step: { hours: 6 },
         timeZone: "UTC",
     },
+    listTimeZones: undefined,
     listRecurrenceOccurrences: {
         rule,
         start: date,
@@ -262,8 +360,11 @@ const ordinaryArguments: Record<string, unknown> = {
         timeZone: "UTC",
     },
     mergeIntervals: { intervals: [interval] },
+    mexicoHolidays: 2026,
     millisecondsToDuration: 3_661_000,
     negateDuration: { hours: 1 },
+    netherlandsHolidays: 2026,
+    newZealandHolidays: 2026,
     normalizeDuration: {
         duration: { hours: 1 },
         relativeTo: date,
@@ -277,6 +378,10 @@ const ordinaryArguments: Record<string, unknown> = {
     },
     parseDurationText: "1h",
     parseHttpDate: "Thu, 26 Nov 2026 12:00:00 GMT",
+    parseIcsCalendar: {
+        value: "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:one@example.com\r\nDTSTART:20261126T090000Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+        timeZone: "UTC",
+    },
     parseIsoDate: { value: "2026-11-26", timeZone: "UTC" },
     parseIsoDateTime: "2026-11-26T12:00:00Z",
     parseIsoDuration: "PT1H",
@@ -323,6 +428,8 @@ const ordinaryArguments: Record<string, unknown> = {
     toDate: date,
     toExcelSerialDate: { date, timeZone: "UTC" },
     toJulianDate: date,
+    southAfricaHolidays: 2026,
+    spainHolidays: 2026,
     unitedKingdomHolidays: 2026,
     unitedStatesHolidays: 2026,
 };
@@ -370,6 +477,7 @@ const optionalFields = new Set([
     "includeTimeZoneName",
     "includeToday",
     "increment",
+    "interval",
     "largestUnit",
     "leapDayBirthdayInCommonYears",
     "limit",
@@ -387,6 +495,7 @@ const optionalFields = new Set([
     "referenceDate",
     "relativeTo",
     "seconds",
+    "shortest",
     "showMilliseconds",
     "smallestUnit",
     "startDate",
@@ -402,7 +511,9 @@ const optionalFields = new Set([
     "workingDays",
     "alwaysShowHours",
     "at",
+    "by",
     "countTouchingAsOverlap",
+    "restDays",
 ]);
 
 const functionNames = Object.entries(dateTimePackage)
@@ -481,6 +592,7 @@ function listAwkwardValues(value: unknown, field: string): unknown[] {
     if (field === "locale") return awkwardZones;
     if (
         field === "date" ||
+        field === "anchor" ||
         field === "now" ||
         field === "start" ||
         field === "end" ||
@@ -490,7 +602,8 @@ function listAwkwardValues(value: unknown, field: string): unknown[] {
         field === "at" ||
         field === "earlier" ||
         field === "later" ||
-        field === "referenceDate"
+        field === "referenceDate" ||
+        field === "startedAt"
     ) {
         return awkwardDates;
     }

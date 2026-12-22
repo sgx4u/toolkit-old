@@ -35,6 +35,7 @@ import type { IsBusinessDayArgumentsType } from "./is-business-day.type.js";
  * @see {@link getNextBusinessDay} Returns the start of the next business day.
  * @see {@link getPreviousBusinessDay} Returns the start of the previous business day.
  * @see {@link listBusinessDaysInInterval} Lists the start of each business day that overlaps an interval.
+ * @see {@link getNthBusinessDayOfMonth} Returns the start of the nth business day of a month.
  */
 export function isBusinessDay(
     input: DateInputType | IsBusinessDayArgumentsType,

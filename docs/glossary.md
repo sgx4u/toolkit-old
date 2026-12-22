@@ -35,10 +35,15 @@
 
 <h2 id="chunk-words">✂️ Chunk words</h2>
 
+- **Batch** — a group of items that fit a token limit, and optionally an item-count limit, for one model request. See [chunk](./brain/modules/chunk/README.md).
 - **Chunk** — one piece of a text that fits a token limit, with its `start` and `end` offsets in the input. See [chunk](./brain/modules/chunk/README.md).
+- **Cue** — one timed subtitle in SRT or WebVTT, with a start time, an end time and the spoken text.
+- **Embedding** — a vector of numbers that stands for a text, from any model. See [chunk](./brain/modules/chunk/README.md).
 - **Heading path** — the titles of the headings a chunk of Markdown starts under, outermost first.
+- **Maximal marginal relevance** — picking items that are close to a query and unlike the items already picked. See [chunk](./brain/modules/chunk/README.md).
 - **Overlap** — the end of one chunk repeated at the start of the next, at most `overlapTokens` tokens.
 - **Token** — the unit a language model counts text in. The caller's `countTokens` says how many a text holds.
+- **Token budget** — a `maxTokens` limit that a chosen set of passages, a chat history or a JSON text must stay within.
 
 <br />
 
@@ -59,6 +64,8 @@
 - **Business day** — a calendar day whose ISO weekday is a working day and that is not a holiday. The default working week is Monday through Friday. See [date-time](./brain/modules/date-time/README.md).
 - **Disambiguation** — how a skipped or repeated wall time becomes an instant: `"compatible"`, `"earlier"`, `"later"` or `"reject"`.
 - **Half-open interval** — a range of instants `[start, end)`: the start is included and the end is not. An interval whose start equals its end is empty.
+- **Lane** — a row of a calendar day view. Overlapping intervals never share a lane.
+- **iCalendar** — the RFC 5545 text format of a `.ics` file that calendar apps import, with events, time zones and recurrence rules.
 - **Instant** — a point on the timeline, stored as a `Date` or as a number of milliseconds.
 - **Observed date** — the substitute day when a holiday falls on a weekend or another closed day.
 - **Recurrence rule** — an RFC 5545 rule that names a start and how often an event repeats, with optional extra and excluded dates.
