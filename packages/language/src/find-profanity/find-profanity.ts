@@ -76,13 +76,17 @@ export function findProfanity(
 
     const matches: ProfanityMatchType[] = [];
     for (const token of text.matchAll(/[\p{L}\p{M}\p{N}@$*!|+]+/gu)) {
-        const match = matchToken(token[0], indexes, allowed);
-        if (match === undefined) continue;
-        matches.push({
-            word: match.word,
-            start: token.index + match.start,
-            end: token.index + match.end,
-        });
+        for (const { word, start, end } of matchParts(
+            token[0],
+            indexes,
+            allowed,
+        )) {
+            matches.push({
+                word,
+                start: token.index + start,
+                end: token.index + end,
+            });
+        }
     }
 
     return matches;
@@ -112,6 +116,33 @@ function readEnglishIndex(): WordIndexType {
     englishIndex ??= buildIndex(englishProfanity.trim().split(/\s+/u));
 
     return englishIndex;
+}
+
+/**
+ * The finds of a token: the whole token, or else its parts between `!`, `|`
+ * and `+`, so that `shit!now` is found.
+ */
+function matchParts(
+    token: string,
+    indexes: readonly WordIndexType[],
+    allowed: ReadonlySet<string>,
+): ProfanityMatchType[] {
+    const whole = matchToken(token, indexes, allowed);
+    if (whole !== undefined) return [whole];
+    if (allowed.has(toPlainForm(token))) return [];
+
+    const found: ProfanityMatchType[] = [];
+    for (const part of token.matchAll(/[^!|+]+/gu)) {
+        const match = matchToken(part[0], indexes, allowed);
+        if (match === undefined) continue;
+        found.push({
+            word: match.word,
+            start: part.index + match.start,
+            end: part.index + match.end,
+        });
+    }
+
+    return found;
 }
 
 /**

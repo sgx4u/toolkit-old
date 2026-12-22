@@ -18,14 +18,14 @@ const sizeLimitConfig = [
         name: "findProfanity",
         path: "dist/index.js",
         import: "{ findProfanity }",
-        limit: "1.8 kB",
+        limit: "1.88 kB",
         brotli: true,
     },
     {
         name: "extractKeyPhrases",
         path: "dist/index.js",
         import: "{ extractKeyPhrases }",
-        limit: "11.23 kB",
+        limit: "11.28 kB",
         brotli: true,
     },
     {
@@ -49,7 +49,7 @@ const sizeLimitConfig = [
         limit: "351.65 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "404.71 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "404.96 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

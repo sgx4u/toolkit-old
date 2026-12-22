@@ -13,8 +13,9 @@ export type FindProfanityArgumentsType = {
      */
     locale?: LocaleType;
     /**
-     * More words to find. Each entry is one word: an entry with a space or a
-     * hyphen is never found. Case and Latin accents are ignored.
+     * More words to find. Each entry is one word: an entry with a space, a
+     * hyphen or an apostrophe is never found. Case and Latin accents are
+     * ignored.
      *
      * @defaultValue `[]`
      */

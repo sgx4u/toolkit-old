@@ -49,6 +49,8 @@ describe("findProfanity", () => {
         ["xx_shit99", "shit"],
         ["bull-shit", "shit"],
         ["shit's", "shit"],
+        ["shit!now", "shit"],
+        ["ok|fuck", "fuck"],
     ])("reads %j", (text, word) => {
         expect(listWords(text)).toEqual([word]);
     });

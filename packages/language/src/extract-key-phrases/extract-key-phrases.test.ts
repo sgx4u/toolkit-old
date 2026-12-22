@@ -38,6 +38,7 @@ describe("extractKeyPhrases", () => {
         expect(listPhrases("A state-of-the-art camera in 2024.")).toEqual([
             "state-of-the-art camera",
         ]);
+        expect(listPhrases("an in-depth review")).toEqual(["in-depth review"]);
         expect(listPhrases("iPhone 15 and 100")).toEqual(["iPhone 15"]);
     });
 

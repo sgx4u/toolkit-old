@@ -104,19 +104,16 @@ function listPhrases(
         joint = "";
     };
 
-    for (const { segment, isWordLike } of segmenter.segment(text)) {
-        if (isWordLike !== true) {
-            if (/^[^\S\r\n\u2028\u2029]+$/u.test(segment) && joint !== "-") {
-                joint = " ";
-            } else if (segment === "-" && joint === "" && words.length > 0) {
-                joint = "-";
-            } else endPhrase();
+    for (const { value, isWord } of listUnits(segmenter.segment(text))) {
+        if (!isWord) {
+            if (/^[^\S\r\n\u2028\u2029]+$/u.test(value)) joint = " ";
+            else endPhrase();
             continue;
         }
 
         // A hyphen keeps even a stop word, as in `state-of-the-art`.
-        const word = joint === "-" ? segment : readContentWord(segment);
-        if (word !== segment) endPhrase();
+        const word = value.includes("-") ? value : readContentWord(value);
+        if (word !== value) endPhrase();
         if (word === undefined) continue;
         const lower = word.toLowerCase();
         words.push(words.length === 0 ? word : `${joint}${word}`);
@@ -126,4 +123,22 @@ function listPhrases(
     endPhrase();
 
     return phrases;
+}
+
+/** The segments of the text, with each hyphenated word joined into one. */
+function listUnits(
+    segments: Iterable<Intl.SegmentData>,
+): Array<{ value: string; isWord: boolean }> {
+    const units: Array<{ value: string; isWord: boolean }> = [];
+    for (const { segment, isWordLike } of segments) {
+        const isWord = isWordLike === true;
+        const hyphen = units.at(-1);
+        const head = units.at(-2);
+        if (isWord && hyphen?.value === "-" && head?.isWord === true) {
+            units.pop();
+            head.value = `${head.value}-${segment}`;
+        } else units.push({ value: segment, isWord });
+    }
+
+    return units;
 }
