@@ -27,7 +27,6 @@ import type { MeetsWcagContrastArgumentsType } from "./meets-wcag-contrast.type.
  * @see {@link getNearestPassingColor} Finds a color close to one that meets the level.
  * @see {@link getMostReadableColor} Chooses the color with the highest contrast from a list.
  * @see {@link getContrastGrid} Lists the contrast and WCAG level of every pair in two lists.
- * @see {@link meetsApcaContrast} Checks the APCA lightness contrast of the same pair.
  */
 export function meetsWcagContrast({
     foreground,

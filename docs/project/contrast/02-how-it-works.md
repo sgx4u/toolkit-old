@@ -20,8 +20,6 @@
 - [What a color object is](#color-object)
 - [Relative luminance](#luminance)
 - [The contrast ratio](#ratio)
-- [APCA lightness contrast](#apca)
-- [Checking APCA contrast](#apca-check)
 - [A contrast grid](#grid)
 - [Text on a gradient](#gradient)
 - [Color blindness](#blindness)
@@ -152,55 +150,6 @@ import { getContrastRatio } from "@sgx4u/contrast-toolkit";
 getContrastRatio({ foreground: "black", background: "white" }); // 21
 getContrastRatio({ foreground: "white", background: "black" }); // 21
 getContrastRatio({ foreground: "#767676", background: "white" }); // 4.542224959605253
-```
-
-<br />
-
-<h2 id="apca">🪞 APCA lightness contrast</h2>
-
-APCA is a candidate method for predicting how readable text is on a self-illuminated screen. It is not part of WCAG 2.2, and `getApcaContrast` is not a conformance test. The result is Lc, a signed number about `-108` to `106`, not rounded.
-
-The order of the two colors matters. Dark text on a light background gives a positive Lc. Light text on a dark background gives a negative Lc. Swapping the colors changes both the sign and usually the size of the number, unlike the WCAG ratio of two opaque colors.
-
-```ts
-import { getApcaContrast } from "@sgx4u/contrast-toolkit";
-
-getApcaContrast({ foreground: "#888", background: "#fff" });
-// 63.056469930209424
-getApcaContrast({ foreground: "#fff", background: "#888" });
-// -68.54146436644962
-getApcaContrast({ foreground: "black", background: "white" });
-// 106.04067321268862
-```
-
-The color inputs and the alpha rules are the same as for [the contrast ratio](#ratio): a see-through foreground is blended over the background first, and a see-through background or a string that is not a color gives `undefined`.
-
-<br />
-
-<h2 id="apca-check">✅ Checking APCA contrast</h2>
-
-`meetsApcaContrast` compares the absolute Lc with a threshold. `getApcaContrast` gives the Lc alone, with no pass or fail. The named uses are the APCA Bronze Simple levels:
-
-| Usage                 | Lc  |
-| --------------------- | --- |
-| `body-text-preferred` | 90  |
-| `body-text`           | 75  |
-| `content-text`        | 60  |
-| `large-text`          | 45  |
-| `spot-text`           | 30  |
-| `non-text`            | 15  |
-
-The default is `"body-text"`. A plain `threshold` replaces the named use. The Lc is compared as it is, without rounding.
-
-```ts
-import { meetsApcaContrast } from "@sgx4u/contrast-toolkit";
-
-meetsApcaContrast({ foreground: "#888", background: "#fff" }); // false
-meetsApcaContrast({
-    foreground: "#888",
-    background: "#fff",
-    usage: "content-text",
-}); // true
 ```
 
 <br />
@@ -453,7 +402,7 @@ It differs from `getNearestPassingColor`. That one changes a color until it pass
 
 <h2 id="rounding">🔢 Rounding</h2>
 
-Nothing is rounded: not the channels, not the luminance, not the contrast ratio, not the APCA lightness contrast, not the CIEDE2000 difference. A ratio of 4.499 fails a threshold of 4.5. `getNearestPassingColor` and `createContrastScale` round to the 8-bit channels of their `#rrggbb` results. `formatColor` rounds to 8-bit channels so the text reads back as the same color.
+Nothing is rounded: not the channels, not the luminance, not the contrast ratio, not the CIEDE2000 difference. A ratio of 4.499 fails a threshold of 4.5. `getNearestPassingColor` and `createContrastScale` round to the 8-bit channels of their `#rrggbb` results. `formatColor` rounds to 8-bit channels so the text reads back as the same color.
 
 <br />
 

@@ -14,7 +14,6 @@ export type {
     ColorFormatType,
     FormatColorArgumentsType,
 } from "./format-color/format-color.type.js";
-export { getApcaContrast } from "./get-apca-contrast/get-apca-contrast.js";
 export { getColorDifference } from "./get-color-difference/get-color-difference.js";
 export type { GetColorDifferenceArgumentsType } from "./get-color-difference/get-color-difference.type.js";
 export { getContrastGrid } from "./get-contrast-grid/get-contrast-grid.js";
@@ -35,11 +34,6 @@ export type { GetNearestPassingColorArgumentsType } from "./get-nearest-passing-
 export { getRelativeLuminance } from "./get-relative-luminance/get-relative-luminance.js";
 export { getWcagContrastLevel } from "./get-wcag-contrast-level/get-wcag-contrast-level.js";
 export type { GetWcagContrastLevelArgumentsType } from "./get-wcag-contrast-level/get-wcag-contrast-level.type.js";
-export { meetsApcaContrast } from "./meets-apca-contrast/meets-apca-contrast.js";
-export type {
-    ApcaContrastUsageType,
-    MeetsApcaContrastArgumentsType,
-} from "./meets-apca-contrast/meets-apca-contrast.type.js";
 export { meetsWcagContrast } from "./meets-wcag-contrast/meets-wcag-contrast.js";
 export type { MeetsWcagContrastArgumentsType } from "./meets-wcag-contrast/meets-wcag-contrast.type.js";
 export { parseColor } from "./parse-color/parse-color.js";

@@ -1,7 +1,7 @@
 <div align="center">
 <h1 align="center">⚙️ @sgx4u/contrast-toolkit ⚙️</h1>
 
-<h3 align="center">Reads and writes CSS colors, measures WCAG 2.2 and APCA contrast, checks contrast thresholds, simulates color blindness, and compares a palette.</h3>
+<h3 align="center">Reads and writes CSS colors, measures WCAG 2.2 contrast, checks contrast thresholds, simulates color blindness, and compares a palette.</h3>
 
 <p align="center">
     <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/contrast-toolkit` is 17 functions for checking that colors work together: read a CSS color, write a color as CSS text, measure its luminance, measure the WCAG 2.2 contrast ratio of a foreground on a background, measure the APCA lightness contrast of the same pair, check the ratio or the Lc against a threshold, list the contrast of every pair in two color lists, find the nearest foreground that passes, build shades of a color at given contrast ratios, choose the most readable of several colors for a background, simulate a color as a color blindness sees it, measure the CIEDE2000 difference of two colors, list palette pairs that a vision type confuses, and find the lowest contrast of text over a gradient. Colors are CSS strings, including the `oklch()` colors Tailwind CSS v4 writes, or channel numbers. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
+`@sgx4u/contrast-toolkit` is 15 functions for checking that colors work together: read a CSS color, write a color as CSS text, measure its luminance, measure the WCAG 2.2 contrast ratio of a foreground on a background, check the ratio against a threshold, list the contrast of every pair in two color lists, find the nearest foreground that passes, build shades of a color at given contrast ratios, choose the most readable of several colors for a background, simulate a color as a color blindness sees it, measure the CIEDE2000 difference of two colors, list palette pairs that a vision type confuses, and find the lowest contrast of text over a gradient. Colors are CSS strings, including the `oklch()` colors Tailwind CSS v4 writes, or channel numbers. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -45,7 +45,6 @@ import {
     createContrastScale,
     findConfusableColors,
     formatColor,
-    getApcaContrast,
     getColorDifference,
     getContrastGrid,
     getContrastRatio,
@@ -53,7 +52,6 @@ import {
     getMostReadableColor,
     getNearestPassingColor,
     getWcagContrastLevel,
-    meetsApcaContrast,
     meetsWcagContrast,
     parseColor,
     simulateColorBlindness,
@@ -61,9 +59,6 @@ import {
 
 getContrastRatio({ foreground: "black", background: "white" });
 // 21
-
-getApcaContrast({ foreground: "#888", background: "#fff" });
-// 63.056469930209424
 
 meetsWcagContrast({ foreground: "red", background: "white" });
 // false
@@ -110,9 +105,6 @@ createContrastScale({
 blendColors({ foreground: "rgb(0 0 0 / 50%)", background: "white" });
 // { red: 127.5, green: 127.5, blue: 127.5, alpha: 1 }
 
-meetsApcaContrast({ foreground: "#888", background: "#fff" });
-// false
-
 simulateColorBlindness({ color: "#ff0000", vision: "protanopia" });
 // { red: 108.78..., green: 95.02..., blue: 0, alpha: 1 }
 
@@ -140,11 +132,10 @@ getGradientContrast({
 - **The types are the contract.** A function takes what its types say and returns the plain result. It does not check a typed argument at run time, and no function throws.
 - **Argument shape.** `parseColor` and `getRelativeLuminance` take the bare color. `formatColor` takes `color` and `format`. `createContrastScale` takes `color`, `background` and `ratios`. `getMostReadableColor` takes one flat object with `background` and `candidates`. `getContrastGrid` takes one flat object with `foregrounds`, `backgrounds` and `usage`. `simulateColorBlindness` takes `color`, `vision` and `severity`. `getColorDifference` takes `first` and `second`. `findConfusableColors` takes `colors`, `threshold` and `visions`. `getGradientContrast` takes `foreground` and `stops`. The other functions take one flat object with `foreground`, `background` and their options.
 - **Colors.** A color is a CSS string or an object `{ red, green, blue, alpha? }` with channels from 0 to 255 and an alpha from 0 to 1. A string is read by `parseColor`: `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb()`, `rgba()`, `hsl()`, `hsla()`, `oklch()`, `oklab()`, the 148 CSS color names and `transparent`. Other notations are not read: `hwb()`, `lab()`, `lch()`, `color()`, `currentcolor`, system colors and the keyword `none`.
-- **No answer is `undefined`.** A string that is not a color gives `undefined` from every function, and one candidate of `getMostReadableColor`, one color of `getContrastGrid`, one color of `findConfusableColors` or one stop of `getGradientContrast` that is not a color does the same. A background that is not fully opaque gives `undefined` too, because what shows through it is unknown; `blendColors` over the solid color below it gives a background that works. `meetsWcagContrast` and `meetsApcaContrast` give `undefined` then, not `false`. A gradient stop that is not fully opaque gives `undefined` as well.
+- **No answer is `undefined`.** A string that is not a color gives `undefined` from every function, and one candidate of `getMostReadableColor`, one color of `getContrastGrid`, one color of `findConfusableColors` or one stop of `getGradientContrast` that is not a color does the same. A background that is not fully opaque gives `undefined` too, because what shows through it is unknown; `blendColors` over the solid color below it gives a background that works. `meetsWcagContrast` gives `undefined` then, not `false`. A gradient stop that is not fully opaque gives `undefined` as well.
 - **See-through foreground.** A foreground with an alpha below 1 is first blended over the background, and the blended color is the one measured.
 - **Colors outside sRGB.** WCAG contrast is defined on sRGB. An `oklch()` or `oklab()` color outside the sRGB range has each channel clipped to 0 or 255, which is what a browser shows on an sRGB screen.
-- **Nothing is rounded.** Channels, luminance, the contrast ratio, the APCA lightness contrast and the CIEDE2000 difference are not rounded, so a ratio of 4.499 fails a threshold of 4.5. `getNearestPassingColor` and `createContrastScale` round to the 8-bit channels of their `#rrggbb` results, and those results themselves pass. `formatColor` rounds to 8-bit channels so `parseColor` reads the same color back.
-- **APCA.** `getApcaContrast` is a candidate method. It is not part of WCAG 2.2 and it is not a conformance test. The order of the two colors matters: the result is positive for dark text on a light background and negative for light text on a dark background. `meetsApcaContrast` compares the absolute Lc with a Bronze Simple level or a plain number; `getApcaContrast` itself still gives no pass or fail.
+- **Nothing is rounded.** Channels, luminance, the contrast ratio and the CIEDE2000 difference are not rounded, so a ratio of 4.499 fails a threshold of 4.5. `getNearestPassingColor` and `createContrastScale` round to the 8-bit channels of their `#rrggbb` results, and those results themselves pass. `formatColor` rounds to 8-bit channels so `parseColor` reads the same color back.
 - **Color difference.** `getColorDifference` is CIEDE2000 of two sRGB colors under D65. Alpha plays no part. A see-through color is compared as its channels, not as it would look on a background.
 - **Color blindness.** `simulateColorBlindness` uses the Machado, Oliveira and Fernandes 2009 matrices in linear RGB for protanopia, deuteranopia and tritanopia, and a gray of the same WCAG luminance for achromatopsia. Severity 0 is the color as given; 1 is the full deficiency. A severity between two published Machado steps uses the linear blend of those two matrices.
 - **Gradients.** `getGradientContrast` interpolates in sRGB, in a straight line between neighbouring stops, which is the CSS default. Stop positions are not needed for the lowest contrast.
@@ -156,22 +147,11 @@ getGradientContrast({
 | `large-text`  | 3   | 4.5 |
 | `non-text`    | 3   | 3   |
 
-`meetsApcaContrast` uses `"body-text"` unless given. A plain `threshold` replaces the named use.
-
-| Usage                 | Lc  |
-| --------------------- | --- |
-| `body-text-preferred` | 90  |
-| `body-text`           | 75  |
-| `content-text`        | 60  |
-| `large-text`          | 45  |
-| `spot-text`           | 30  |
-| `non-text`            | 15  |
-
 <br />
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/contrast-toolkit/v1/packages/contrast/FUNCTIONS.md) lists all 17 in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/contrast-toolkit/v1/packages/contrast/FUNCTIONS.md) lists all 15 in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="colors">Colors</h3>
 
@@ -186,12 +166,10 @@ Read a color, write a color, blend one over another, and measure how bright it i
 
 <h3 id="contrast">Contrast</h3>
 
-Measure a foreground on a background, including APCA, and rate WCAG 2.2 contrast.
+Measure a foreground on a background, and rate WCAG 2.2 contrast.
 
 - [`getContrastRatio`](https://github.com/sgx4u/toolkit/blob/release/contrast-toolkit/v1/packages/contrast/src/get-contrast-ratio/get-contrast-ratio.ts) — Returns the WCAG 2.2 contrast ratio of a foreground color on a background color.
-- [`getApcaContrast`](https://github.com/sgx4u/toolkit/blob/release/contrast-toolkit/v1/packages/contrast/src/get-apca-contrast/get-apca-contrast.ts) — Returns the APCA lightness contrast (Lc) of a text color on a background.
 - [`meetsWcagContrast`](https://github.com/sgx4u/toolkit/blob/release/contrast-toolkit/v1/packages/contrast/src/meets-wcag-contrast/meets-wcag-contrast.ts) — Tells whether two colors have enough contrast for a WCAG 2.2 level and usage.
-- [`meetsApcaContrast`](https://github.com/sgx4u/toolkit/blob/release/contrast-toolkit/v1/packages/contrast/src/meets-apca-contrast/meets-apca-contrast.ts) — Tells whether a text color on a background reaches an APCA lightness contrast.
 - [`getWcagContrastLevel`](https://github.com/sgx4u/toolkit/blob/release/contrast-toolkit/v1/packages/contrast/src/get-wcag-contrast-level/get-wcag-contrast-level.ts) — Gives the strongest WCAG 2.2 level the contrast of two colors meets for a usage.
 - [`getContrastGrid`](https://github.com/sgx4u/toolkit/blob/release/contrast-toolkit/v1/packages/contrast/src/get-contrast-grid/get-contrast-grid.ts) — Lists the WCAG 2.2 contrast of every foreground on every background.
 - [`getGradientContrast`](https://github.com/sgx4u/toolkit/blob/release/contrast-toolkit/v1/packages/contrast/src/get-gradient-contrast/get-gradient-contrast.ts) — Returns the lowest WCAG 2.2 contrast of a text color over a gradient.

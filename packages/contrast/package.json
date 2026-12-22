@@ -1,11 +1,10 @@
 {
     "name": "@sgx4u/contrast-toolkit",
     "version": "1.0.1",
-    "description": "Reads CSS colors, measures the WCAG 2.2 and APCA contrast of two colors, checks it against their thresholds, finds a color that passes, simulates color blindness, and measures how different two colors are.",
+    "description": "Reads CSS colors, measures the WCAG 2.2 contrast of two colors, checks it against the AA and AAA thresholds, finds a color that passes, simulates color blindness, and measures how different two colors are.",
     "keywords": [
         "contrast",
         "wcag",
-        "apca",
         "accessibility",
         "a11y",
         "color",

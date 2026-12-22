@@ -26,7 +26,6 @@ const ordinaryArguments: Record<string, unknown> = {
         threshold: 10,
         visions: ["normal", "protanopia"],
     },
-    getApcaContrast: pair,
     getColorDifference: { first: "#767676", second: "white" },
     getContrastGrid: {
         foregrounds: ["#767676", "#111111"],
@@ -45,7 +44,6 @@ const ordinaryArguments: Record<string, unknown> = {
     getNearestPassingColor: { ...pair, level: "AAA", usage: "large-text" },
     getRelativeLuminance: "#767676",
     getWcagContrastLevel: { ...pair, usage: "non-text" },
-    meetsApcaContrast: { ...pair, usage: "large-text", threshold: 45 },
     meetsWcagContrast: { ...pair, level: "AAA", usage: "large-text" },
     formatColor: { color: "#767676", format: "oklch" },
     parseColor: "#767676",

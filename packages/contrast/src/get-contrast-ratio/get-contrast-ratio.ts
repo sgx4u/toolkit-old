@@ -23,7 +23,6 @@ import { readContrastRatio } from "../utils/contrast-ratio.util.js";
  * @see {@link getWcagContrastLevel} Names the highest WCAG level a pair meets.
  * @see {@link getNearestPassingColor} Finds a nearby color that passes.
  * @see {@link getMostReadableColor} Chooses the color with the highest ratio from a list.
- * @see {@link getApcaContrast} Gives the APCA lightness contrast of the same pair.
  * @see {@link getContrastGrid} Lists the contrast of every pair in two lists.
  * @see {@link getGradientContrast} Gives the lowest ratio of text on a gradient.
  * @see {@link createContrastScale} Builds shades that reach given ratios.
