@@ -162,4 +162,16 @@ describe("formatColor", () => {
             alpha: 0.4,
         });
     });
+
+    it("clips channels and alpha of a color object outside their range", () => {
+        const color = { red: -20, green: 300, blue: 127.5, alpha: -1 };
+
+        expect(formatColor({ color, format: "hex" })).toBe("#00ff8000");
+        expect(formatColor({ color, format: "rgb" })).toBe(
+            "rgb(0 255 128 / 0)",
+        );
+        expect(
+            formatColor({ color: { ...color, alpha: 2 }, format: "hex" }),
+        ).toBe("#00ff80");
+    });
 });
