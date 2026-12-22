@@ -23,8 +23,6 @@ import type {
  * // "n\n-\n1"
  * formatTextTable({ rows: [] }) // ""
  * @see {@link getDisplayWidth} Counts the columns a cell occupies.
- * @see {@link formatCsv} Writes the same rows as CSV.
- * @see {@link formatMarkdownTable} Writes the same rows as a Markdown table.
  */
 export function formatTextTable({
     rows,

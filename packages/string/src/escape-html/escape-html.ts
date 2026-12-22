@@ -14,9 +14,7 @@ import { escapeHtmlMarkup } from "../utils/html.util.js";
  * escapeHtml("") // ""
  * @see {@link unescapeHtml} Reverses this escape and numeric references.
  * @see {@link escapeHtmlEntities} Escapes markup and named characters.
- * @see {@link escapeCsv} Quotes a CSV field.
  * @see {@link escapeJavaScriptString} Escapes text for a JavaScript string.
- * @see {@link escapeMarkdown} Escapes Markdown punctuation.
  * @see {@link highlightMatches} Wraps matches and can escape the same characters.
  */
 export function escapeHtml(text: string): string {

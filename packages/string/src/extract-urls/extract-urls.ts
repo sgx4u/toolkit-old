@@ -42,7 +42,6 @@ const portShapeExpression = /^(?:0|[1-9]\d*)$/u;
  * @see {@link extractEmails} Finds email addresses.
  * @see {@link extractHashtags} Finds hashtags.
  * @see {@link extractMentions} Finds `@` mentions.
- * @see {@link extractMarkdownLinks} Returns Markdown links and images.
  * @see {@link parseLinkHeader} Reads an HTTP `Link` header.
  */
 export function extractUrls(text: string): string[] {

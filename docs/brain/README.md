@@ -1,7 +1,7 @@
 ---
 id: brain
 type: brain-entry
-updated: 2026-12-20
+updated: 2026-12-22
 ---
 
 <div align="center">
@@ -95,10 +95,14 @@ In the order the next-task rule searches them. A module's own tasks come before 
 2. [`boolean`](./modules/boolean/README.md) — the `@sgx4u/boolean-toolkit` package. Its manual is [`../project/boolean/README.md`](../project/boolean/README.md).
 3. [`chunk`](./modules/chunk/README.md) — the `@sgx4u/chunk-toolkit` package. Its manual is [`../project/chunk/README.md`](../project/chunk/README.md).
 4. [`contrast`](./modules/contrast/README.md) — the `@sgx4u/contrast-toolkit` package. Its manual is [`../project/contrast/README.md`](../project/contrast/README.md).
-5. [`date-time`](./modules/date-time/README.md) — the `@sgx4u/date-time-toolkit` package. Its manual is [`../project/date-time/README.md`](../project/date-time/README.md).
-6. [`string`](./modules/string/README.md) — the `@sgx4u/string-toolkit` package. Its manual is [`../project/string/README.md`](../project/string/README.md).
-7. [`validate`](./modules/validate/README.md) — the `@sgx4u/validate-toolkit` package. Its manual is [`../project/validate/README.md`](../project/validate/README.md).
-8. [`verification`](./modules/verification/README.md) — what "verified" means for a package, and the scripts that check it.
+5. [`data-format`](./modules/data-format/README.md) — the `@sgx4u/data-format-toolkit` package. Its manual is [`../project/data-format/README.md`](../project/data-format/README.md).
+6. [`date-time`](./modules/date-time/README.md) — the `@sgx4u/date-time-toolkit` package. Its manual is [`../project/date-time/README.md`](../project/date-time/README.md).
+7. [`diff`](./modules/diff/README.md) — the `@sgx4u/diff-toolkit` package. Its manual is [`../project/diff/README.md`](../project/diff/README.md).
+8. [`language`](./modules/language/README.md) — the `@sgx4u/language-toolkit` package. Its manual is [`../project/language/README.md`](../project/language/README.md).
+9. [`markdown`](./modules/markdown/README.md) — the `@sgx4u/markdown-toolkit` package. Its manual is [`../project/markdown/README.md`](../project/markdown/README.md).
+10. [`string`](./modules/string/README.md) — the `@sgx4u/string-toolkit` package. Its manual is [`../project/string/README.md`](../project/string/README.md).
+11. [`validate`](./modules/validate/README.md) — the `@sgx4u/validate-toolkit` package. Its manual is [`../project/validate/README.md`](../project/validate/README.md).
+12. [`verification`](./modules/verification/README.md) — what "verified" means for a package, and the scripts that check it.
 
 A new package joins this list when its module is added.
 

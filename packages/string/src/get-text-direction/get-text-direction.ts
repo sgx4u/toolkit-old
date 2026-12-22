@@ -26,7 +26,6 @@ const isolateEnd = 0x2069;
  * getTextDirection("Hello") // "ltr"
  * getTextDirection("مرحبا") // "rtl"
  * getTextDirection("123") // undefined
- * @see {@link detectLanguage} Guesses the language of the text.
  */
 export function getTextDirection(
     input: string | GetTextDirectionArgumentsType,

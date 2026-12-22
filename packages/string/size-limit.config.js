@@ -36,23 +36,9 @@ const sizeLimitConfig = [
         brotli: true,
     },
     {
-        name: "countSyllables",
-        path: "dist/index.js",
-        import: "{ countSyllables }",
-        limit: "31.75 kB",
-        brotli: true,
-    },
-    {
-        name: "detectLanguage",
-        path: "dist/index.js",
-        import: "{ detectLanguage }",
-        limit: "351.7 kB",
-        brotli: true,
-    },
-    {
         name: "root",
         path: "dist/index.js",
-        limit: "489.81 kB",
+        limit: "77.04 kB",
         brotli: true,
     },
 ];

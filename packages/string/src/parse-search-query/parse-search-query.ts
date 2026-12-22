@@ -35,7 +35,6 @@ const wordExpression =
  * // [{ text: "hello", isPhrase: false, isExcluded: false, field: "title" }]
  * parseSearchQuery("http://x 10:30")
  * // [{ text: "http://x", isPhrase: false, isExcluded: false }, { text: "10:30", isPhrase: false, isExcluded: false }]
- * @see {@link extractKeywords} Counts words of prose after stop words are dropped.
  * @see {@link highlightMatches} Wraps literal matches of a query.
  */
 export function parseSearchQuery(

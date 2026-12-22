@@ -31,7 +31,6 @@ const controlEscapes: Readonly<Record<number, string>> = {
  * escapeRegExp("a+b") // "\\x61\\+b"
  * escapeRegExp("") // ""
  * @see {@link escapeJavaScriptString} Escapes text for a JavaScript string.
- * @see {@link escapeMarkdown} Escapes Markdown punctuation.
  * @see {@link escapeSqlLike} Escapes text for a SQL LIKE pattern.
  */
 export function escapeRegExp(text: string): string {

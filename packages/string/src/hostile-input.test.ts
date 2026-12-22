@@ -46,11 +46,8 @@ describe("hostile input", () => {
 
 /** Builds a typed argument that carries `text` for `name`. */
 function argumentFor(name: string, text: string): unknown {
-    if (name === "getOrdinal" || name === "spellNumber") return 1;
     if (name === "toRomanNumeral") return 1;
-    if (name === "formatTextTable" || name === "formatMarkdownTable") {
-        return { rows: [[text]] };
-    }
+    if (name === "formatTextTable") return { rows: [[text]] };
     if (
         name === "getLongestCommonPrefix" ||
         name === "getLongestCommonSuffix"
@@ -58,7 +55,6 @@ function argumentFor(name: string, text: string): unknown {
         return [text, text];
     }
     if (name === "convertCase") return { text, case: "camel" };
-    if (name === "formatCount") return { text, count: 2 };
     if (name === "formatSprintf") return { template: text, values: ["x"] };
     if (name === "interpolate") return { template: text, values: {} };
     if (name === "wrapText") return { text, maximumWidth: 8 };
@@ -72,8 +68,7 @@ function argumentFor(name: string, text: string): unknown {
         name === "take" ||
         name === "takeLast" ||
         name === "drop" ||
-        name === "dropLast" ||
-        name === "pluralize"
+        name === "dropLast"
     ) {
         return { text, count: 2 };
     }
@@ -102,18 +97,7 @@ function argumentFor(name: string, text: string): unknown {
     if (name === "highlightMatches") return { text, query: "a" };
     if (name === "splitByMatches") return { text, query: "a" };
     if (name === "rankTexts") return { texts: [text], query: "a" };
-    if (name === "formatCsv") return { rows: [[text]] };
-    if (name === "formatUnifiedDiff")
-        return { first: text, second: `${text}b` };
     if (name === "matchesGlob") return { path: text, pattern: "*" };
-    if (name === "applyUnifiedDiff") {
-        return {
-            text,
-            patch: "--- first\n+++ second\n@@ -1 +1 @@\n-a\n+b\n",
-        };
-    }
-    if (name === "formatDotenv") return { KEY: text };
-    if (name === "formatLogfmt") return { KEY: text };
     if (name === "negotiateLanguage") {
         return { header: text, supported: ["en"] };
     }
@@ -127,18 +111,10 @@ function argumentFor(name: string, text: string): unknown {
     if (name === "findFuzzyMatches") {
         return { query: "a", candidates: [text] };
     }
-    if (name === "diffText") return { first: text, second: text };
     if (name === "replaceMany") {
         return { text, replacements: { a: "b" } };
     }
     if (name === "getUniqueName") return { name: text, taken: [text] };
-    if (
-        name === "parseCsv" ||
-        name === "parseDotenv" ||
-        name === "parseUnifiedDiff"
-    ) {
-        return text;
-    }
     if (name === "getSubstringBetween") {
         return { text, start: "a", end: "b" };
     }
@@ -163,8 +139,7 @@ function argumentFor(name: string, text: string): unknown {
         name === "getHammingDistance" ||
         name === "getLongestCommonSubsequence" ||
         name === "getLongestCommonSubstring" ||
-        name === "getSimilarity" ||
-        name === "soundsAlike"
+        name === "getSimilarity"
     ) {
         return { first: text, second: text };
     }

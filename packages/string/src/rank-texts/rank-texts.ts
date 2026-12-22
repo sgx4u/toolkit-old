@@ -31,7 +31,6 @@ const b = 0.75;
  * // [2, 0]
  * rankTexts({ texts: ["cat"], query: "" }) // []
  * @see {@link countWords} Splits the same words.
- * @see {@link extractKeywords} Counts content words after stop words are dropped.
  * @see {@link findClosestMatches} Ranks candidates by edit similarity.
  */
 export function rankTexts({
