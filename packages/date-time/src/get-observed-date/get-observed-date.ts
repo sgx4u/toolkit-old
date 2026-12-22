@@ -16,6 +16,7 @@ const policies: readonly ObservancePolicyType[] = [
     "nearest-weekday",
     "next-weekday",
     "next-monday",
+    "sunday-to-monday",
 ];
 
 const defaultWorkingDays: readonly WeekdayType[] = [1, 2, 3, 4, 5];
@@ -27,7 +28,9 @@ const defaultWorkingDays: readonly WeekdayType[] = [1, 2, 3, 4, 5];
  * Friday and Sunday to Monday when those are open days. A tie keeps that
  * direction. `"next-weekday"` moves forward to the next day that is not a
  * weekend. `"next-monday"` moves a holiday on a closed day to the following
- * Monday, even when `workingDays` closes Monday. `"none"` returns the date.
+ * Monday, even when `workingDays` closes Monday. `"sunday-to-monday"`
+ * moves a Sunday holiday to Monday and leaves a Saturday holiday on
+ * Saturday. `"none"` returns the date.
  * The result is a new object, never the `date` passed in. A year outside
  * the `Date` range, from -271821 to 275760, returns `undefined`. An unknown
  * policy, a `date` that does not exist, unusable `workingDays`, or

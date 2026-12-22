@@ -22,6 +22,7 @@ import { assertResultCount } from "../utils/result-limit.util.js";
  * createRange(3) // [0, 1, 2]
  * createRange({ start: 5, end: 1, step: -2 }) // [5, 3]
  * createRange({ start: 0, end: 0.3, step: 0.1, inclusive: true }) // [0, 0.1, 0.2, 0.3]
+ * @see {@link getConsecutiveRanges} Groups numbers into runs of consecutive integers.
  */
 export function createRange(end: number): number[];
 export function createRange(

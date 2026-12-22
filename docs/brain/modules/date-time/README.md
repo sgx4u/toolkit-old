@@ -18,7 +18,7 @@ updated: 2026-12-20
 <br />
 
 > [!NOTE]
-> **165 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/date-time`](../../../project/date-time/README.md).
+> **211 functions.** The package is published on npm. The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/date-time`](../../../project/date-time/README.md).
 
 <br />
 
@@ -36,14 +36,14 @@ updated: 2026-12-20
 
 <h2 id="goal">🎯 Goal</h2>
 
-Callers read, move, compare, format and parse dates in a time zone, work with durations, half-open intervals, business calendars, holidays, cron schedules, recurrence rules and English date phrases, and get `undefined` or `false` when a value cannot be used.
+Callers read, move, compare, format and parse dates in a time zone, work with durations, half-open intervals, business calendars, holidays, cron schedules, recurrence rules, iCalendar files, add-to-calendar links and English date phrases, and get `undefined` or `false` when a value cannot be used.
 
 1. A date input is a `Date`, a number of milliseconds, or a strict ISO string: `YYYY-MM-DD` at midnight in the call's time zone, or a date-time with an explicit offset ([D-003](#d-003)). A `YYYY-MM-DD` string for a day its zone skipped whole is not a date ([D-005](#d-005)).
 2. An omitted `timeZone` is the system time zone, read on each call. A zone is an IANA name, `"UTC"` or a fixed offset such as `+05:30`. A zone the runtime cannot use gives `undefined` ([D-004](#d-004)). `convertToTimeZone` gives the wall-clock fields of a time in a target zone.
 3. No function throws. A value that cannot be used gives `undefined`; a predicate (`is…`, `does…`, `matches…`) gives `false`; `findDatesInText` gives an empty list.
 4. Months are 1 to 12 and weekdays are ISO numbers, Monday 1 to Sunday 7. ISO weeks start on Monday; `getIsoWeek`, `getIsoWeekYear` and `getIsoWeeksInYear` read them, and `getDateOfIsoWeek` returns the start of a named ISO week day. Intervals are half-open, `[start, end)`; `doesIntervalContain` reports whether one interval lies inside another.
 5. Nothing mutates its input, and a result never shares a `Date` object with the input.
-6. Calls that could run very long are bounded and give `undefined` above the bound: cron `count` 1 through 1000 (the cron search covers 400 years and returns the runs found in it, which can be fewer than `count`); recurrence `limit` 1 through 10,000,000 and a million `bySetPosition` steps; interval and slot lists of 100,000; 25,000 working days for business hours; 50 years of zone transitions; 400 days of opening hours; two years of next or previous zone transitions.
+6. Calls that could run very long are bounded and give `undefined` above the bound: cron `count` 1 through 1000 (the cron search covers 400 years and returns the runs found in it, which can be fewer than `count`); recurrence `limit` 1 through 10,000,000 and a million `bySetPosition` steps; interval, slot and conflict lists of 100,000; 25,000 working days for business hours; 50 years of zone transitions; 400 days of opening hours; 366 days of common working hours; two years of next or previous zone transitions.
 7. One entry point, `@sgx4u/date-time-toolkit`, with tree-shakeable named exports that take their options on each call ([D-002](#d-002)), and no dependencies. Cron, recurrence, English phrases, astronomy and the country holiday lists are imported from the package root.
 
 **Out of scope:** copies of a built-in, and factories that bind defaults ([D-001](#d-001), [D-002](#d-002)).
@@ -56,11 +56,11 @@ Callers read, move, compare, format and parse dates in a time zone, work with du
 ```text
 packages/date-time/package.json      name @sgx4u/date-time-toolkit, one export ".", scripts
 packages/date-time/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
-packages/date-time/src/              dates and arithmetic, comparing and searching, durations, times of day, intervals, formatting, parsing, time zones, calendar facts, business time, holidays, cron, recurrence, English phrases, sun and moon
-packages/date-time/src/utils/        helpers two or more functions share: arguments, date input, time zones, wall time, durations, intervals, business calendars, holidays, cron, recurrence, patterns, locale
-packages/date-time/src/types/        shared types: date input, duration, interval, time zone, options, holiday, cron, recurrence, schedule, astronomy
+packages/date-time/src/              dates and arithmetic, comparing and searching, durations, times of day, intervals, formatting, parsing, time zones, calendar facts, business time, holidays, cron, recurrence, iCalendar, English phrases, sun and moon
+packages/date-time/src/utils/        helpers two or more functions share: arguments, date input, time zones, wall time, durations, intervals, business calendars, holidays, cron, recurrence, iCalendar, patterns, locale
+packages/date-time/src/types/        shared types: date input, duration, interval, time zone, options, holiday, cron, recurrence, schedule, iCalendar, astronomy
 packages/date-time/src/constants/    time units and milliseconds per clock unit
-packages/date-time/src/data/         the holiday rule lists of India, the United Kingdom and the United States
+packages/date-time/src/data/         the holiday rule lists of the countries the package ships, the IANA time zones of each country, and the CLDR mapping of Windows time zone names
 packages/date-time/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
 packages/date-time/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary
 packages/date-time/README.md         what it is, install, usage, conventions and the list of exports
@@ -72,7 +72,7 @@ packages/date-time/README.md         what it is, install, usage, conventions and
 
 - Follow the toolkit's package rules in [AGENTS.md](../../../../AGENTS.md#project-rules) and the `sgx4u-package-development` skill: one folder per function with its `.ts` and `.test.ts`, and `.type.ts` when it has a public type, JSDoc on every function written to the [Function documentation](../../../../CONTRIBUTING.md#function-documentation) standard, a row in `FUNCTIONS.md` (`pnpm functions` writes it), declarations in top-down order.
 - Names and types follow [verification/D-001](../verification/README.md#d-001) and [D-002](../verification/README.md#d-002): abbreviations are ordinary words, public shapes are `type`. Size limits are fitted under [verification/D-005](../verification/README.md#d-005).
-- The package is not published. Until its first release a change carries no changeset. Do not bump the version, publish, tag or edit `release.yml`.
+- A change a caller can notice carries a changeset ([`.changeset/README.md`](../../../../.changeset/README.md)). Do not bump the version, publish, tag or edit `release.yml`.
 - No function throws. A value that cannot be used gives `undefined`; a predicate (`is…`, `does…`, `matches…`) gives `false`; `findDatesInText` gives an empty list. The one error that reaches a caller is one their own code throws: `isValidDuration` and `isValidInterval` take an `unknown` value and read its fields, so a getter on that object that throws is not caught.
 - Types are the contract: no run-time check of a typed argument's type. The only places a function looks at the kind of a value are the bare form of a call, a parameter typed `unknown`, and reading a date input.
 - A date input is a `Date`, a number of milliseconds, or a strict ISO string: `YYYY-MM-DD` (midnight in the call's time zone) or a date-time with an explicit offset.
@@ -81,7 +81,7 @@ packages/date-time/README.md         what it is, install, usage, conventions and
 - A function with one required value takes it bare; with one required value and optional fields it takes the bare value or one flat object; with two or more required values it takes one flat object.
 - Nothing mutates its input, and a result never shares a `Date` object with the input.
 - Months are 1 to 12 and weekdays are ISO numbers, Monday 1 to Sunday 7. Intervals are half-open, `[start, end)`.
-- Calls that could run very long are bounded and give `undefined` above the bound. `getNextCronRuns` and `getPreviousCronRuns`: `count` from 1 through 1000. Their search covers 400 years and ends there without an `undefined`: the runs found are returned, which can be fewer than `count`. Recurrence: `listRecurrenceOccurrences` `limit` from 1 through 10,000,000 (default 1000); a `bySetPosition` rule that reads more than a million steps; next and previous occurrence search 400 years times the interval. Intervals: `listDatesInInterval`, `splitInterval`, `divideInterval` and `findAvailableSlots` at 100,000 results (slots also 100,000 steps). Business: `listBusinessDaysInInterval` at 100,000 days; `addBusinessHours` and `differenceInBusinessHours` at 25,000 working days; opening and closing search 400 days. Time zones: `getTimeZoneTransitions` at 50 years; next and previous transition search two years.
+- Calls that could run very long are bounded and give `undefined` above the bound. `getNextCronRuns` and `getPreviousCronRuns`: `count` from 1 through 1000. Their search covers 400 years and ends there without an `undefined`: the runs found are returned, which can be fewer than `count`. Recurrence: `listRecurrenceOccurrences` `limit` from 1 through 10,000,000 (default 1000); a `bySetPosition` rule that reads more than a million steps; next and previous occurrence search 400 years times the interval. Intervals: `listDatesInInterval`, `splitInterval`, `divideInterval`, `findAvailableSlots` and `findIntervalConflicts` at 100,000 results (slots also 100,000 steps). Business: `listBusinessDaysInInterval` at 100,000 days; `addBusinessHours` and `differenceInBusinessHours` at 25,000 working days; opening and closing search 400 days. Time zones: `getTimeZoneTransitions` at 50 years; next and previous transition search two years.
 - Every export has one ordinary argument in `src/input-sweep.test.ts`, which calls it with awkward values on frozen input and accepts only a return.
 - A choice about one function is a `@decision` line in that function's JSDoc ([Function documentation](../../../../CONTRIBUTING.md#function-documentation)), not a Rule here. A Rule and a `@decision` line are decided: only the Owner changes one.
 
@@ -194,6 +194,28 @@ The repo-wide decisions that govern this package live in [verification](../verif
 - `createMonthCalendarGrid` keeps a cell for the skipped day; it starts with the day after it.
 - A function that names one day by numbers and returns its start gives `undefined` for a skipped day: `getNthWeekdayOfMonth` and `getDateOfIsoWeek`. A function that searches for a day goes past it: `getNextWeekday` and `getPreviousWeekday` take the same weekday a week further, and `getNextAnniversary` takes the anniversary a year later.
 
+<h3 id="d-006">⚖️ date-time/D-006 · Country data is nationwide, dated and part of the package</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-21, accepted by the Owner: "Please update the functions as you listed."
+
+**Source.** The Owner approved a list of additions that named the holidays of thirteen more countries and the time zones of each country.
+
+**Context.** Holiday law and the time zone table change, and many countries add holidays by state or region.
+
+**Decision.** Each country list holds the holidays the whole country has, and its JSDoc says for which years it is right. A day declared for one year is listed when it was nationwide. The zones of a country are those `zone.tab` of the IANA Time Zone Database lists for it.
+
+**Options.**
+
+- **`zone.tab`** — chosen: every zone in it belongs to one country.
+- **`zone1970.tab`** — rejected: it merges zones across borders, so the Netherlands would get `Europe/Brussels`.
+- **`Intl.supportedValuesOf("timeZone")`** — rejected: it names no country, and the list differs between runtimes.
+- **State and regional holidays** — left out: a caller adds them as rules of their own.
+
+**Consequences.**
+
+- A new law, a declared day or a new database release needs a release of the package.
+- Each list is its own data file, so an import pays only for the countries it uses.
+
 <br />
 
 <h2 id="open-questions">❓ Open questions</h2>
@@ -203,8 +225,8 @@ The repo-wide decisions that govern this package live in [verification](../verif
 - ✅ **Q-003 — How should a function with one required value and only optional fields be called?** Raised 2026-12-20. Answered by the Owner on 2026-12-20: "Keep all the defaults you applied". Applied: with the bare value or with one flat object, as the `array`, `boolean` and `chunk` packages do.
 - ✅ **Q-004 — Should the India holiday list carry festival dates for 2028 to 2030?** Raised 2026-12-20. Answered by the Owner on 2026-12-20: "Keep all the defaults you applied". Applied: the list carries them as expected dates, not published ones. Recorded as a `@decision` line on `indiaHolidays`.
 - ✅ **Q-005 — Should tests use property testing or Temporal?** Raised 2026-12-20. Answered by the Owner on 2026-12-20: "Keep all the defaults you applied". Applied: tests use fixed cases only; no property-testing or Temporal dependency is installed.
-- ✅ **Q-006 — Which functions are left out?** Raised 2026-12-20. Answered by the Owner on 2026-12-20: "Keep all the defaults you applied". Applied: the factories (`createDateTime`, `createCron`, `createRecurrence`, `createNaturalLanguage`, `createAstronomy`, `createHolidayPredicate`) and the copies of a built-in (`isDate`, `getLocalTimeZone`, `listTimeZones`, `toTemporalInstant`, `fromTemporal`, `formatDateWithStyle`, `formatDateRange`, `getLocaleHourCycle`, `getLocaleWeekInfo`, `toUnixSeconds`, `fromUnixSeconds`, `getDaysInYear`, `isAfter`, `isBefore`, `isSameInstant`, `isFuture`, `isPast`), under [D-001](#d-001).
-- ✅ **Q-007 — How are the holiday rule lists exported?** Raised 2026-12-20. Answered by the Owner on 2026-12-20: "Keep all the defaults you applied". Applied: as functions, `getIndiaHolidayRules`, `getUnitedKingdomHolidayRules` and `getUnitedStatesHolidayRules`, so every export of the package is a function.
+- ✅ **Q-006 — Which functions are left out?** Raised 2026-12-20. Answered by the Owner on 2026-12-20: "Keep all the defaults you applied". Applied: the factories (`createDateTime`, `createCron`, `createRecurrence`, `createNaturalLanguage`, `createAstronomy`, `createHolidayPredicate`) and the copies of a built-in (`isDate`, `getLocalTimeZone`, `toTemporalInstant`, `fromTemporal`, `formatDateWithStyle`, `formatDateRange`, `getLocaleHourCycle`, `getLocaleWeekInfo`, `toUnixSeconds`, `fromUnixSeconds`, `getDaysInYear`, `isAfter`, `isBefore`, `isSameInstant`, `isFuture`, `isPast`), under [D-001](#d-001).
+- ✅ **Q-007 — How are the holiday rule lists exported?** Raised 2026-12-20. Answered by the Owner on 2026-12-20: "Keep all the defaults you applied". Applied: as one function per country, such as `getIndiaHolidayRules`, so every export of the package is a function.
 - ✅ **Q-008 — What should the cron functions return when the search ends before `count` runs are found?** Raised 2026-12-20. Answered by the Owner on 2026-12-20: "Keep all the defaults you applied". Applied: the runs found inside the 400-year search, which can be fewer than `count`. Recorded as a `@decision` line on `getNextCronRuns` and `getPreviousCronRuns`.
 - ✅ **Q-009 — What should a call that could run very long do?** Raised 2026-12-20. Answered by the Owner on 2026-12-20: "Keep all the defaults you applied". Applied: it gives `undefined` above its bound; the bounds are listed in the Rules.
 - ✅ **Q-010 — What should a day given as numbers do when the zone skipped it whole?** Raised 2026-12-20. Answered by the Owner on 2026-12-20: "Keep all the defaults you applied". Applied: `createDate` and `fromExcelSerialDate` move forward to the day after, as they do for a skipped hour; only a written date gives `undefined` ([D-005](#d-005)). Recorded as a `@decision` line on both functions.

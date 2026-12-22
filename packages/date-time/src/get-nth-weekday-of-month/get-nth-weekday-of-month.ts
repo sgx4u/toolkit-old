@@ -28,6 +28,7 @@ import { startOfExistingCivilDay } from "../utils/wall-time.util.js";
  * @see {@link getNextWeekday} Returns the start of the next matching weekday.
  * @see {@link getPreviousWeekday} Returns the start of the previous matching weekday.
  * @see {@link getWeekOfMonth} Returns the week of the month.
+ * @see {@link getNthBusinessDayOfMonth} Returns the start of the nth business day of a month.
  */
 export function getNthWeekdayOfMonth(
     getNthWeekdayOfMonthArguments: GetNthWeekdayOfMonthArgumentsType,

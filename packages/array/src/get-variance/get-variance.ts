@@ -19,6 +19,8 @@ import { readNumbers } from "../utils/numbers.util.js";
  * getVariance({ array: [5], sample: false }) // 0
  * @see {@link getStandardDeviation} The square root of the variance.
  * @see {@link getMean} The average the variance is measured around.
+ * @see {@link getCorrelation} Measures how closely two values move together.
+ * @see {@link getLinearRegression} Fits the least-squares line of two values.
  */
 export function getVariance(array: readonly number[]): number | undefined;
 export function getVariance<Item>(

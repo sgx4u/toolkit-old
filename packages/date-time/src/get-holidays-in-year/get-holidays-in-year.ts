@@ -21,9 +21,12 @@ import type { GetHolidaysInYearArgumentsType } from "./get-holidays-in-year.type
  * Adar II are both 7, and Nisan is 8. A Chinese or Korean leap month
  * matches no rule. An `"intl-calendar"` rule skips the days outside the
  * `Date` range, and a year the engine's calendar data cannot format has no
- * match for it. The dates in the result are new objects. A `year` that is
- * not an integer from -271821 to 275760, or rules that cannot be used,
- * gives `undefined`.
+ * match for it. The dates in the result are new objects. A
+ * `"japan-rest-days"` rule adds Japan's substitute holidays and citizen's
+ * holidays after the other rules are placed. `"sunday-to-monday"` moves a
+ * Sunday holiday to Monday and leaves a Saturday holiday on Saturday. A
+ * `year` that is not an integer from -271821 to 275760, or rules that
+ * cannot be used, gives `undefined`.
  *
  * @returns `{ name, type, date, observedDate }` for each holiday, or `undefined` when the call has no usable answer.
  * @example
@@ -51,6 +54,8 @@ import type { GetHolidaysInYearArgumentsType } from "./get-holidays-in-year.type
  * @see {@link getIndiaHolidayRules} Returns the rules for the national holidays of India that `indiaHolidays` lists.
  * @see {@link getUnitedKingdomHolidayRules} Returns the rules for the England and Wales bank holidays that `unitedKingdomHolidays` lists.
  * @see {@link getUnitedStatesHolidayRules} Returns the rules for the United States federal holidays that `unitedStatesHolidays` lists.
+ * @see {@link getCanadaHolidayRules} Returns the rules for the general holidays of Canada.
+ * @see {@link getJapanHolidayRules} Returns the rules for the national holidays of Japan.
  */
 export function getHolidaysInYear(
     getHolidaysInYearArguments: GetHolidaysInYearArgumentsType,

@@ -30,6 +30,7 @@ import type { RemoveDuplicateDatesArgumentsType } from "./remove-duplicate-dates
  * @see {@link sortDates} Returns dates in time order.
  * @see {@link isSameUnit} Reports whether two dates share a unit.
  * @see {@link startOfUnit} Returns the start of the unit used as the key.
+ * @see {@link getDateStreak} Counts consecutive active calendar days.
  */
 export function removeDuplicateDates(
     input: readonly DateInputType[] | RemoveDuplicateDatesArgumentsType,
