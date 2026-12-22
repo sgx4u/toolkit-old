@@ -10,7 +10,10 @@ import { assertResultCount } from "../utils/result-limit.util.js";
  * value from whole numbers at the decimal scale of `start`, `end` and `step`,
  * so `createRange({ start: 0, end: 1, step: 0.1 })` holds `0.3`, not
  * `0.30000000000000004`, and an inclusive `end` that a step lands on is part of
- * the range. `end` is not part of the range when no step lands on it.
+ * the range. `end` is not part of the range when no step lands on it. A step
+ * with more digits than a number can scale exactly, such as `1 / 3`, is added
+ * as it is, and still counts as landing on `end` when it misses it only by
+ * rounding error.
  *
  * A `step` that points away from `end` gives `[]`. When `start` equals `end`,
  * the result is `[]`, or `[start]` when `inclusive` is `true`.
@@ -46,14 +49,17 @@ export function createRange(
         );
     }
 
-    // Whole numbers at the decimal scale of the inputs, so the count of steps
-    // and every value are exact.
-    const scale = getDecimalScale([start, end, step]);
-    const scaledStart = toScaled(start, scale);
-    const scaledStep = toScaled(step, scale);
-    const steps = roundNearInteger(
-        (toScaled(end, scale) - scaledStart) / scaledStep,
-    );
+    const { scale, scaledStart, scaledEnd, scaledStep } = scaleToWholeNumbers({
+        start,
+        end,
+        step,
+    });
+    const steps = roundNearInteger({
+        steps: (scaledEnd - scaledStart) / scaledStep,
+        tolerance:
+            (4 * Number.EPSILON * Math.max(Math.abs(start), Math.abs(end))) /
+            Math.abs(step),
+    });
     if (steps < 0) return [];
 
     const count = inclusive ? Math.floor(steps) + 1 : Math.ceil(steps);
@@ -62,6 +68,33 @@ export function createRange(
     return Array.from({ length: count }, (_, index) =>
         index === steps ? end : (scaledStart + index * scaledStep) / scale,
     );
+}
+
+/**
+ * Turns the inputs into whole numbers at their decimal scale, so the count of
+ * steps and every value are exact.
+ *
+ * A step such as `1 / 3` has so many digits that the whole numbers would be
+ * too large to be exact. The inputs then stay as they are, with a scale of 1.
+ */
+function scaleToWholeNumbers({
+    start,
+    end,
+    step,
+}: Required<Omit<CreateRangeArgumentsType, "inclusive">>): {
+    scale: number;
+    scaledStart: number;
+    scaledEnd: number;
+    scaledStep: number;
+} {
+    const scale = getDecimalScale([start, end, step]);
+    const [scaledStart, scaledEnd, scaledStep] = [start, end, step].map(
+        (value) => Math.round(value * scale),
+    ) as [number, number, number];
+
+    return [scaledStart, scaledEnd, scaledStep].every(Number.isSafeInteger)
+        ? { scale, scaledStart, scaledEnd, scaledStep }
+        : { scale: 1, scaledStart: start, scaledEnd: end, scaledStep: step };
 }
 
 /**
@@ -81,22 +114,21 @@ function getDecimalScale(values: readonly number[]): number {
     return 10 ** places;
 }
 
-/** Turns a value into the whole number it stands for at `scale`. */
-function toScaled(value: number, scale: number): number {
-    return Math.round(value * scale);
-}
-
 /**
  * Rounds a count of steps that misses a whole number only by rounding error.
- * `1 / (1 / 3)` at the decimal scale is `3.0000000000000004`, which would add
- * a value to the range.
+ * `0.7 / (0.7 / 3)` can be `3.0000000000000004`, which would add a value to the
+ * range.
  */
-function roundNearInteger(steps: number): number {
+function roundNearInteger({
+    steps,
+    tolerance,
+}: {
+    steps: number;
+    tolerance: number;
+}): number {
     const rounded = Math.round(steps);
 
-    return Math.abs(steps - rounded) <= Math.abs(rounded) * 1e-12
-        ? rounded
-        : steps;
+    return Math.abs(steps - rounded) <= tolerance ? rounded : steps;
 }
 
 /** Counts the digits after the decimal point in the text of a number. */

@@ -117,6 +117,20 @@ describe("createRange", () => {
 
     it("does not include end when step is a fraction such as 1/3", () => {
         expect(createRange({ end: 1, step: 1 / 3 })).toHaveLength(3);
+        for (const start of [0, 1, 11_806, 59_030, 1_000_000, 1e9]) {
+            for (const parts of [3, 6, 7, 9, 11, 13, 30]) {
+                const range = { start, end: start + 1, step: 1 / parts };
+                const values = createRange(range);
+                const inclusive = createRange({ ...range, inclusive: true });
+
+                expect(values).toHaveLength(parts);
+                expect(values[0]).toBe(start);
+                expect(inclusive).toHaveLength(parts + 1);
+                expect(inclusive[parts]).toBe(start + 1);
+            }
+        }
+        expect(createRange({ end: 0.7, step: 0.7 / 3 })).toHaveLength(3);
+        expect(createRange({ end: 1e12 + 0.5, step: 1e12 })).toEqual([0, 1e12]);
         expect(
             createRange({ start: 1000, end: 1001, step: 1 / 3 }),
         ).toHaveLength(3);

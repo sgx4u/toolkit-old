@@ -103,7 +103,12 @@ const ordinaryArguments: Record<string, unknown> = {
     getOrderKeyBetween: {},
     getOrderKeysBetween: { before: "a0", after: "a1", count: 3 },
     getPageItems: { array: [1, 2, 3], page: 1, pageSize: 2 },
-    getPaginationRange: { page: 2, pageCount: 10 },
+    getPaginationRange: {
+        page: 2,
+        pageCount: 10,
+        siblingCount: 1,
+        boundaryCount: 1,
+    },
     getPairs: [1, 2, 3],
     getPermutations: { array: [1, 2, 3], size: 2 },
     getPowerSet: [1, 2],
