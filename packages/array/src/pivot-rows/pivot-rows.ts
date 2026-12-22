@@ -46,8 +46,17 @@ export function pivotRows<Item, Row, Column, Value>(
     > & { aggregate?: never },
 ): PivotTableType<Row, Column, Value>;
 export function pivotRows<Item, Row, Column, Value, Cell>(
-    pivotRowsArguments: PivotRowsArgumentsType<Item, Row, Column, Value, Cell>,
+    pivotRowsArguments: PivotRowsArgumentsType<Item, Row, Column, Value, Cell> &
+        Required<
+            Pick<
+                PivotRowsArgumentsType<Item, Row, Column, Value, Cell>,
+                "aggregate"
+            >
+        >,
 ): PivotTableType<Row, Column, Cell>;
+export function pivotRows<Item, Row, Column, Value, Cell>(
+    pivotRowsArguments: PivotRowsArgumentsType<Item, Row, Column, Value, Cell>,
+): PivotTableType<Row, Column, Value | Cell>;
 export function pivotRows<Item, Row, Column, Value, Cell>({
     array,
     row,

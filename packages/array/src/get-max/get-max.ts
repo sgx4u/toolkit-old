@@ -35,13 +35,14 @@ export function getMax<Item>(
 
     const read =
         by === undefined
-            ? (item: Item): number => item as unknown as number
+            ? (item: Item): number | null | undefined =>
+                  item as unknown as number
             : resolveIteratee(by);
     let maximum: Item | undefined;
     let maximumValue: number | undefined;
     for (let index = 0; index < array.length; index += 1) {
         const item = array[index] as Item;
-        const value = read(item, index, array) as number | null | undefined;
+        const value = read(item, index, array);
         if (value === null || value === undefined) continue;
 
         if (maximumValue === undefined || value > maximumValue) {

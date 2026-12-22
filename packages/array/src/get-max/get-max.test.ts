@@ -79,9 +79,7 @@ describe("getMax", () => {
         for (let shift = 0; shift < items.length; shift += 1) {
             const array = [...items.slice(shift), ...items.slice(0, shift)];
 
-            expect(getMax({ array, by: (item) => item.n as number })).toBe(
-                expected,
-            );
+            expect(getMax({ array, by: (item) => item.n })).toBe(expected);
         }
         expect(getMax({ array: [{}, {}], by: "n" })).toBeUndefined();
         expect(getMax([undefined, 2])).toBe(2);

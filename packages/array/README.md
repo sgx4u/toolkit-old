@@ -88,7 +88,7 @@ await mapAsync({
 - **Argument shape.** A function that needs only an array takes the bare array, such as `compact([1, null, 2])`. A function that needs more takes one flat object, such as `chunk({ array, size })`. A function whose other fields are all optional takes both forms. `createRange` also takes a bare number: `createRange(3)` is `[0, 1, 2]`.
 - **Equality.** Items are equal by SameValueZero (`===` for ordinary values) unless you pass `equals`. `equals({ left, right })` gets the item from the earlier input as `left`.
 - **`by`** is one property key or a function `(item, index, array) => value`. A dotted string such as `"address.city"` is one property name, not a path.
-- **Async.** The async functions keep results in input order, run at most `concurrency` callbacks at once (default: all), and respect `stopOnError` and an `AbortSignal`. `someAsync`, `everyAsync` and `findAsync` resolve as soon as the answer is known. `reduceAsync` has no `concurrency`: it runs one step at a time.
+- **Async.** The async functions keep results in input order, run at most `concurrency` callbacks at once (default: all), and stop at an abort of `signal`. `stopOnError: false` waits for every item before it reports a failure; `mapAsyncSettled` always does. `someAsync`, `everyAsync` and `findAsync` resolve as soon as the answer is known. `reduceAsync` has neither option: it runs one step at a time and ends at the first failure.
 - **Random.** `shuffleItems` and the sample functions take `random` or a `seed`. The same seed gives the same result in every version of the package.
 
 <br />
