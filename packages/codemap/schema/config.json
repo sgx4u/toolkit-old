@@ -128,6 +128,12 @@
             },
             "additionalProperties": false
         },
+        "cycles": {
+            "default": "warning",
+            "description": "How `check` reports files that import each other.",
+            "type": "string",
+            "enum": ["off", "warning", "error"]
+        },
         "prose": {
             "description": "Rules for the sentences in notes.",
             "default": {},

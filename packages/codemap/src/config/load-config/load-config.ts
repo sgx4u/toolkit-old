@@ -152,6 +152,7 @@ function resolveConfig(
         },
         require: parsed.require,
         staleness: parsed.staleness,
+        cycles: parsed.cycles,
         prose: parsed.prose,
         layout: parsed.layout,
     };

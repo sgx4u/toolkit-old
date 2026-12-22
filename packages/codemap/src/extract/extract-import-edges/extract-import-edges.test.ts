@@ -123,3 +123,36 @@ describe("extractImportEdges", () => {
         ]);
     });
 });
+
+describe("dynamic imports", () => {
+    it("gives an imports edge marked dynamic, also inside lazy()", () => {
+        expect(
+            importEdges(
+                [
+                    "declare function lazy(load: () => unknown): unknown;",
+                    'export const Panel = lazy(() => import("./lib"));',
+                    'export const load = async () => await import("./other.js");',
+                ].join("\n"),
+            ),
+        ).toEqual(
+            ["src/lib.ts", "src/other.ts"].map((to) => ({
+                from: "src/subject.ts",
+                to,
+                rel: "imports",
+                dynamic: true,
+            })),
+        );
+    });
+
+    it("leaves out a path built at run time, a package and a type query", () => {
+        expect(
+            importEdges(
+                [
+                    "export const load = (name: string) => import(`./${name}`);",
+                    'export const dep = () => import("missing-package");',
+                    'export type Lib = typeof import("./lib");',
+                ].join("\n"),
+            ),
+        ).toEqual([]);
+    });
+});

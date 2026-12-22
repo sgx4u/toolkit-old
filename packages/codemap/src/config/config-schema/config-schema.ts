@@ -29,7 +29,7 @@ const packageSchema = z.strictObject({
 
 /**
  * The shape of `codemap.config.json`, with the defaults for `require`,
- * `staleness`, `prose` and `layout`.
+ * `staleness`, `cycles`, `prose` and `layout`.
  */
 export const configSchema: z.ZodType<
     ConfigFileOutputType,
@@ -89,6 +89,12 @@ export const configSchema: z.ZodType<
             })
             .prefault({})
             .describe("How a stale note is reported."),
+        cycles: z
+            .enum(["off", "warning", "error"], {
+                error: 'must be "off", "warning" or "error"',
+            })
+            .default("warning")
+            .describe("How `check` reports files that import each other."),
         prose: z
             .strictObject({
                 maxSentenceLength: z

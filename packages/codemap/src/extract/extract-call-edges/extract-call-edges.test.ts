@@ -334,3 +334,84 @@ describe("call edges", () => {
         });
     });
 });
+
+describe("component tags", () => {
+    const components = {
+        "/repo/src/card.tsx": [
+            "export function Card() { return <div />; }",
+            "export default function Panel() { return <div />; }",
+            "export class Legacy { render() { return <div />; } }",
+            "export const Lazy = 1 as unknown as () => null;",
+        ].join("\n"),
+        "/repo/src/memo.tsx": [
+            'import { memo } from "react";',
+            "function Row() { return <li />; }",
+            "export default memo(Row);",
+        ].join("\n"),
+    };
+
+    function tagFacts(text: string): ReturnType<typeof callFacts> {
+        const files = createInMemorySourceFiles({
+            ...components,
+            "/repo/src/subject.tsx": text,
+        });
+        const facts = extractFileFacts({
+            root: "/repo",
+            entry: {
+                path: "src/subject.tsx",
+                sourceFile: files.at(-1) as (typeof files)[number],
+            },
+        });
+        return {
+            edges: facts.edges.filter((edge) => edge.rel === "calls"),
+            unresolvedCalls: facts.unresolvedCalls,
+        };
+    }
+
+    it("calls the component a tag names, from the declaration that renders it", () => {
+        expect(
+            tagFacts(
+                [
+                    'import Panel, { Card, Legacy, Lazy } from "./card";',
+                    'import Row from "./memo";',
+                    "export function Page() {",
+                    "    return <Panel><Card /><Card></Card><Legacy /><Lazy /><Row /></Panel>;",
+                    "}",
+                ].join("\n"),
+            ).edges,
+        ).toEqual(
+            [
+                "src/card.tsx#Card",
+                "src/card.tsx#Lazy",
+                "src/card.tsx#Legacy",
+                "src/card.tsx#default",
+                "src/memo.tsx#Row",
+            ].map((to) => call("src/subject.tsx#Page", to)),
+        );
+    });
+
+    it("adds no edge for HTML elements, fragments or a component's own tag", () => {
+        expect(
+            tagFacts(
+                [
+                    "export function Tree(): unknown {",
+                    "    return <><div><my-element /><svg:path /></div><Tree /></>;",
+                    "}",
+                ].join("\n"),
+            ),
+        ).toEqual({ edges: [], unresolvedCalls: undefined });
+    });
+
+    it("counts a tag it cannot tie to a declaration, a local one aside", () => {
+        expect(
+            tagFacts(
+                [
+                    "export function Page({ Slot }: { Slot: () => null }) {",
+                    "    const Local = () => null;",
+                    "    return <div><Slot /><Missing /><Local /></div>;",
+                    "}",
+                ].join("\n"),
+            ),
+        ).toEqual({ edges: [], unresolvedCalls: 2 });
+    });
+});

@@ -13,6 +13,7 @@ import {
 } from "../../notes/read-notes-directory/read-notes-directory.js";
 import { compareCodeUnits } from "../../utils/compare-code-units.util.js";
 import { findDrift } from "../find-drift/find-drift.js";
+import { findImportCycles } from "../find-import-cycles/find-import-cycles.js";
 import { findProseIssues } from "../find-prose-issues/find-prose-issues.js";
 import { findViewDrift } from "../find-view-drift/find-view-drift.js";
 import { suggestRenames } from "../suggest-renames/suggest-renames.js";
@@ -30,6 +31,7 @@ const KIND_ORDER: readonly FindingKindType[] = [
     "orphan",
     "prose",
     "view",
+    "cycle",
 ];
 
 /**
@@ -42,6 +44,7 @@ export async function checkMap(options: {
     strict: boolean;
 }): Promise<CheckFindingType[]> {
     const { config, strict } = options;
+    const { cycles } = config;
 
     const facts = extractProjectFacts(config);
     const drift = await findDrift({ factsDirectory: config.out.facts, facts });
@@ -119,6 +122,17 @@ export async function checkMap(options: {
                 ...issue,
             }),
         ),
+        // Not raised by `strict`: only `cycles: "error"` makes a cycle fail.
+        ...(cycles === "off"
+            ? []
+            : findImportCycles(facts).map(
+                  ({ id, reason }): CheckFindingType => ({
+                      kind: "cycle",
+                      severity: cycles,
+                      id,
+                      reason,
+                  }),
+              )),
         ...(viewDrift === undefined
             ? []
             : [

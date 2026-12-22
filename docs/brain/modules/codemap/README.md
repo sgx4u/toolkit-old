@@ -43,7 +43,8 @@ A repository keeps a map of its TypeScript code that stays true, because CI fail
 3. `codemap build` draws the map as `graph.json` and one HTML page that opens from disk and makes no network request.
 4. `codemap tasks` and `codemap docs-check` write and check a docs folder of the module layout.
 5. `codemap init` writes the config and the two scripts.
-6. One entry point, `@sgx4u/codemap-toolkit`, exports `runCli` and `loadConfig`.
+6. `codemap show` prints one file or declaration with its note and its uses, and `codemap impact` lists what depends on files or declarations. Both read the code as it is and write nothing.
+7. One entry point, `@sgx4u/codemap-toolkit`, exports `runCli` and `loadConfig`.
 
 **Out of scope:** languages other than TypeScript and JavaScript, the Next.js Pages Router, and writing prose.
 **Done when:** the package passes `pnpm check` and its docs match the code.
@@ -63,6 +64,7 @@ packages/codemap/src/check/     the findings of `codemap check`
 packages/codemap/src/graph/     facts and notes to the map and its positions
 packages/codemap/src/viewer/    the script of the map's page; viewer-html/ puts it in the page
 packages/codemap/src/docs/      the docs checks and generated blocks
+packages/codemap/src/query/     who uses whom, for `show` and `impact`
 packages/codemap/src/init/      package detection, the config and the scripts
 packages/codemap/schema/        the JSON Schema of the config, written by the build
 packages/codemap/test/          fixtures and test helpers; e2e/ holds the browser test

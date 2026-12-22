@@ -65,6 +65,8 @@ const hostileFiles: ReadonlyArray<
 const commands: readonly (readonly string[])[] = [
     ["update"],
     ["check"],
+    ["show", "src/price.ts#withTax"],
+    ["impact", "src/price.ts"],
     ["check", "--strict", "--format", "markdown"],
     ["ack", "src/price.ts#withTax"],
     ["build"],

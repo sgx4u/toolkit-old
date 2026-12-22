@@ -53,6 +53,7 @@ async function loadError(
 }
 
 const defaults = {
+    cycles: "warning",
     require: {
         summary: [
             "exported",

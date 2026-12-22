@@ -1,4 +1,6 @@
+import { Node, SyntaxKind } from "ts-morph";
 import type {
+    CallExpression,
     ExportDeclaration,
     ImportDeclaration,
     SourceFile,
@@ -6,7 +8,10 @@ import type {
 import type { EdgeFactType } from "../extract-file-facts/extract-file-facts.type.js";
 import { toMappedFilePath } from "../to-mapped-file-path/to-mapped-file-path.js";
 
-/** Reads a file's `imports` and `reexports` edges to other files on the map. */
+/**
+ * Reads a file's `imports` and `reexports` edges to other files on the map,
+ * `import("…")` of a written path included.
+ */
 export function extractImportEdges(options: {
     root: string;
     sourceFile: SourceFile;
@@ -17,11 +22,10 @@ export function extractImportEdges(options: {
     const edges: EdgeFactType[] = [];
 
     const addEdge = (
-        declaration: ImportDeclaration | ExportDeclaration,
+        target: SourceFile | undefined,
         rel: "imports" | "reexports",
-        typeOnly: boolean,
+        flag?: "typeOnly" | "dynamic",
     ): void => {
-        const target = declaration.getModuleSpecifierSourceFile();
         const to =
             target === undefined
                 ? undefined
@@ -30,19 +34,32 @@ export function extractImportEdges(options: {
             return;
         }
         const edge: EdgeFactType = { from: filePath, to, rel };
-        if (typeOnly) {
-            edge.typeOnly = true;
+        if (flag !== undefined) {
+            edge[flag] = true;
         }
         edges.push(edge);
     };
 
     for (const declaration of sourceFile.getImportDeclarations()) {
-        addEdge(declaration, "imports", isTypeOnlyImport(declaration));
+        addEdge(
+            declaration.getModuleSpecifierSourceFile(),
+            "imports",
+            isTypeOnlyImport(declaration) ? "typeOnly" : undefined,
+        );
     }
     for (const declaration of sourceFile.getExportDeclarations()) {
         if (declaration.hasModuleSpecifier()) {
-            addEdge(declaration, "reexports", isTypeOnlyExport(declaration));
+            addEdge(
+                declaration.getModuleSpecifierSourceFile(),
+                "reexports",
+                isTypeOnlyExport(declaration) ? "typeOnly" : undefined,
+            );
         }
+    }
+    for (const call of sourceFile.getDescendantsOfKind(
+        SyntaxKind.CallExpression,
+    )) {
+        addEdge(findDynamicImportTarget(call), "imports", "dynamic");
     }
 
     return edges;
@@ -71,4 +88,20 @@ function isTypeOnlyExport(declaration: ExportDeclaration): boolean {
         namedExports.length > 0 &&
         namedExports.every((namedExport) => namedExport.isTypeOnly())
     );
+}
+
+/**
+ * The file an `import("…")` loads; `undefined` for any other call, and for a
+ * path that is not written as one string.
+ */
+function findDynamicImportTarget(call: CallExpression): SourceFile | undefined {
+    if (call.getExpression().getKind() !== SyntaxKind.ImportKeyword) {
+        return undefined;
+    }
+    const [specifier] = call.getArguments();
+    if (!Node.isStringLiteral(specifier)) {
+        return undefined;
+    }
+    const declaration = specifier.getSymbol()?.getDeclarations()[0];
+    return Node.isSourceFile(declaration) ? declaration : undefined;
 }

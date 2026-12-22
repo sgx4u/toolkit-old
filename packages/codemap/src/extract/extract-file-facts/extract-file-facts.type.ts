@@ -202,7 +202,7 @@ export type FileNodeFactType = {
 
 export type NodeFactType = FileNodeFactType | DeclarationNodeFactType;
 
-/** The declaration facts of one source file, before hashes and edges (extract/T-003, extract/T-004). */
+/** The declaration facts of one source file, with its hashes and the edges it owns. */
 export type FileFactsType = {
     /** The repository-relative path with `/`. */
     file: string;
@@ -235,6 +235,12 @@ export type EdgeFactType = {
 
     /** On an import or re-export edge, when every import between the two files is `import type`. */
     typeOnly?: true;
+
+    /**
+     * On an import edge, when the file loads the other one with `import()` and
+     * never with a static import that is there at run time.
+     */
+    dynamic?: true;
 
     /** On a call edge: `static`, resolved by the type checker. */
     confidence?: "static";

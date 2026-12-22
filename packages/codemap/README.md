@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/codemap-toolkit` reads a repository's TypeScript sources into facts, asks agents to write a short note for every node that needs one, fails CI when a note is missing, stale or orphaned, draws the result as one HTML file that opens from disk, and checks the `docs/` folder against the docs standard. The tool itself never calls a language model and never writes prose.
+`@sgx4u/codemap-toolkit` reads a repository's TypeScript sources into facts, asks agents to write a short note for every node that needs one, fails CI when a note is missing, stale or orphaned, draws the result as one HTML file that opens from disk, answers what a node uses and what a change can break, and checks the `docs/` folder against the docs standard. The tool itself never calls a language model and never writes prose.
 
 ![The map page: a file's functions and the files around it in the middle, and the summary, inputs, return type and rules of the selected function on the right](https://raw.githubusercontent.com/sgx4u/toolkit/release/codemap-toolkit/v1/packages/codemap/assets/viewer.png)
 
@@ -198,6 +198,8 @@ pnpm exec codemap --config path/to/codemap.config.json <command>
 | [`codemap ack`](#ack)               | Marks notes as reviewed                      | `--all-edited`, or `<id> …`                     |
 | [`codemap build`](#build)           | Writes the map and its page                  | `--check`                                       |
 | [`codemap check`](#check)           | Checks the facts, the notes and the map      | `--strict`, `--format markdown`                 |
+| [`codemap show`](#show)             | Prints one file or declaration               | `--json`                                        |
+| [`codemap impact`](#impact)         | Lists what depends on files or declarations  | `--json`                                        |
 | [`codemap tasks`](#tasks)           | Writes the task lists in the docs            | `--docs <folder>`                               |
 | [`codemap docs-check`](#docs-check) | Checks the docs folder                       | `--docs <folder>`                               |
 
@@ -256,7 +258,9 @@ Comments, blank lines, indentation, a formatter's trailing comma and CRLF or LF 
 
 Each declaration's id is `<path>#<Name>`, and a class member's is `<path>#<Class>.<member>`. An id is unique in its file: a name declared as both a type and a value (an `interface` and a `class` or `const`) is one node, the value's, and two `interface` declarations of one name are one node. A static member whose name an instance member of the same class also has gets `<path>#<Class>.static.<member>`; no other member has a `static` segment. A file under any `node_modules` folder is never listed, and a package folder whose name has glob characters, such as `pkg (old)`, is listed as normal. A `const`'s `type` has every literal type widened, `as const` ones included, and no comment ever reaches a fact or a hash.
 
-It also lists the file's edges: each import and re-export of another mapped file (`typeOnly` when only types cross), and each call to a mapped declaration, resolved by the type checker. A call it cannot resolve, such as one on an `any` value or through an interface, is counted in `unresolvedCalls` rather than guessed. Calls into packages are left out.
+It also lists the file's edges: each import and re-export of another mapped file (`typeOnly` when only types cross), and each call to a mapped declaration, resolved by the type checker. An `import("./file.js")` whose path is written as one string is an import too, marked `dynamic` when the file has no static import of it that stays at run time, so `lazy(() => import("./card.js"))` is listed. A component used as a JSX tag, such as `<Card />`, is a call of that component. A call it cannot resolve, such as one on an `any` value or through an interface, is counted in `unresolvedCalls` rather than guessed. Calls into packages are left out.
+
+<a id="values"></a>A function passed as a value is not a call: `items.map(format)`, `onClick={save}` and `{ run: format }` add no edge, so `show`, `impact` and the map do not list the code that passes it on. The import between the two files is still listed.
 
 NestJS code is recognised by decorators imported from `@nestjs/common`. Modules, controllers, providers, routes and DTOs get their own kinds (`nest-module`, `nest-controller`, `nest-provider`, `nest-route`, `nest-dto`). A route lists its HTTP method and full path, such as `GET /bookmarks/:id`. A Nest class lists the classes its constructor injects, and a module lists its imports, controllers, providers and exports by id. Anything that cannot be read, such as a provider written as an object, is kept as text and flagged, never guessed.
 
@@ -348,6 +352,7 @@ Checks the committed map against the code and writes nothing. It extracts the fa
 - **rename** (error): a missing note and an orphan whose `reviewed` hash matches the missing node's current hash, reported as one likely rename instead of two findings. Move the note to the new id. A hash shared by several nodes, such as an empty body, gives no hint.
 - **prose** (error): a note field breaks a writing rule below. The finding names the field, such as `src/cart.ts#total rules[1] (contains "=>")`.
 - **view** (error): `graph.json` is missing or was built from another config, other facts or other notes. Run `codemap build`.
+- **cycle** (warning): files that import each other, one finding for each group, such as `import cycle: src/a.ts -> src/b.ts -> src/a.ts`. Type-only imports and `import()` do not count, because neither runs when a file is loaded. The config's [`cycles`](#config) makes it an error or turns it off.
 
 <a id="prose"></a>A note says what the code means, never how it is written. These rules hold for every `summary`, input description, `outputs` and `rules` item, and for the package summaries in the project note:
 
@@ -357,7 +362,7 @@ Checks the committed map against the code and writes nothing. It extracts the fa
 
 An empty field breaks no rule; an empty summary is **missing**.
 
-It exits `1` when an error remains and `0` otherwise, so warnings alone pass. `--strict` turns warnings into errors. `--format markdown` prints the findings as a table and, when the `GITHUB_STEP_SUMMARY` environment variable names a file, appends the table to it, so a GitHub Actions job shows it on its summary page:
+It exits `1` when an error remains and `0` otherwise, so warnings alone pass. `--strict` turns warnings into errors, except **cycle** warnings, which only `"cycles": "error"` makes fail. `--format markdown` prints the findings as a table and, when the `GITHUB_STEP_SUMMARY` environment variable names a file, appends the table to it, so a GitHub Actions job shows it on its summary page:
 
 ```yaml
 - name: Check the code map
@@ -365,6 +370,47 @@ It exits `1` when an error remains and `0` otherwise, so warnings alone pass. `-
 ```
 
 It exits `2` for an unknown argument, a bad config or tsconfig, or a notes file that is not a notes file.
+
+<br />
+
+<h3 id="show">🔍 codemap show</h3>
+
+```sh
+pnpm exec codemap show "src/price.ts#withTax"
+# codemap show: src/price.ts#withTax
+#     function, exported
+#     src/price.ts:2
+#     Summary: Adds the sales tax to a net price.
+#     Uses (0):
+#     Used by (1):
+#         src/cart.ts#total (function, calls)
+```
+
+Prints one file or declaration for a person or an agent: its kind, file and line, its note, what it uses and what uses it directly. A file or class counts with what it declares, so calls to a class's methods are listed under the class.
+
+The name is a node id, or a path from the working folder, with `#Name` for a declaration. A name that matches nothing exits `2` and prints the closest ids. Folders, packages and routes are not names it takes.
+
+The command reads the code as it is, so it needs no `update` first, and it writes nothing. `--json` prints one object with `id`, `kind`, `file`, `line`, `exported`, `note`, `attention`, `uses` and `usedBy`.
+
+<br />
+
+<h3 id="impact">💥 codemap impact</h3>
+
+```sh
+pnpm exec codemap impact "src/price.ts#withTax"
+# codemap impact: 2 dependents of src/price.ts#withTax.
+#     1  src/cart.ts#total (function, src/cart.ts:2, calls src/price.ts#withTax)
+#     2  src/page.ts#render (function, src/page.ts:2, calls src/cart.ts#total)
+```
+
+Lists everything that depends on the named files or declarations, directly (`1`) and through others (`2` and up), so you know what a change can break. It takes one or more names, written as for [`show`](#show), and `--json` prints `targets` and `dependents`.
+
+- A function or method is followed through its calls, component tags included.
+- A type, a `const` or a class is also used by naming it, so every file that imports its file is listed, and the importers of those files.
+- A file counts with everything it declares, and is followed through its importers and re-exporters.
+- A NestJS class is also followed through constructor injection and module lists.
+
+The list can hold more than a change breaks, because an import names a file and not what is used from it. It can also miss a use: see [functions passed as values](#values), and calls the type checker cannot resolve.
 
 <br />
 
@@ -449,6 +495,7 @@ A repository describes what to map in one `codemap.config.json`, by default in `
 | `out`       | yes      | `facts`, `notes` and `view` output folders, relative to this file.                                                                                                                                                                            |
 | `require`   | no       | `summary`: node kinds that must have a note. `exported` stands for every exported declaration and `internal-function` for every function that is not. Default `["exported", "nest-route", "react-component", "next-page", "file", "folder"]`. |
 | `staleness` | no       | `facts` and `body`: `"error"` or `"warning"` for a note whose facts hash or body hash changed. Default `"error"` and `"warning"`.                                                                                                             |
+| `cycles`    | no       | How `check` reports import cycles: `"warning"` (default), `"error"` or `"off"`.                                                                                                                                                               |
 | `prose`     | no       | `maxSentenceLength` (default `140`) and `forbid`, text a note may not contain (default a backtick, `=>`, `;`, `{`, `}` and `if (`).                                                                                                           |
 | `layout`    | no       | `maxNodesPerLayer` for the drawn map: a whole number of at least `3`, the most nodes a layer holds besides its ghosts. A layer over it folds into a `+N more` layer. Default `300`.                                                           |
 

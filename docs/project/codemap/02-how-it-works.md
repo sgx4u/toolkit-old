@@ -16,6 +16,7 @@
 - [The loop](#loop)
 - [Facts and notes](#facts)
 - [Checking](#checking)
+- [Asking](#asking)
 - [The map](#map)
 
 <br />
@@ -38,7 +39,18 @@ Facts are written by the tool, one JSON file per source file: names, kinds, type
 
 <h2 id="checking">🚦 Checking</h2>
 
-`codemap check` reports drift, missing, stale, orphaned and renamed notes, notes that contain code or run too long, and an old map. `codemap docs-check` does the same kind of job for a docs folder. Both exit `0` when all is well, `1` when they found something and `2` when they were called wrongly or could not read a file.
+`codemap check` reports drift, missing, stale, orphaned and renamed notes, notes that contain code or run too long, an old map, and files that import each other (a warning). `codemap docs-check` does the same kind of job for a docs folder. Both exit `0` when all is well, `1` when they found something and `2` when they were called wrongly or could not read a file.
+
+<br />
+
+<h2 id="asking">🔍 Asking</h2>
+
+```sh
+pnpm exec codemap show "src/price.ts#withTax"    # one node, what it uses, what uses it
+pnpm exec codemap impact "src/price.ts#withTax"  # everything that depends on it
+```
+
+Both follow calls, JSX tags and imports. A function passed on as a value, as in `items.map(format)`, is not followed.
 
 <br />
 

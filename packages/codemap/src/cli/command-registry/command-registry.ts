@@ -57,6 +57,23 @@ export const commandRegistry: readonly CliCommandType[] = [
             ),
     },
     {
+        name: "show",
+        description:
+            "Print one node: its note, what it uses and what uses it (--json)",
+        run: async (context) =>
+            (await import("../load-commands/load-commands.js")).runShowCommand(
+                context,
+            ),
+    },
+    {
+        name: "impact",
+        description: "List everything that depends on nodes or files (--json)",
+        run: async (context) =>
+            (
+                await import("../load-commands/load-commands.js")
+            ).runImpactCommand(context),
+    },
+    {
         name: "docs-check",
         description:
             "Fail when the docs folder breaks the docs standard (--docs)",
