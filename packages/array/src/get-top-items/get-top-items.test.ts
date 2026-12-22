@@ -96,4 +96,21 @@ describe("getTopItems", () => {
 
         expect(calls).toBe(4);
     });
+
+    it("gives the start of a full sort, for every count of a shuffled list", () => {
+        // A prime step shuffles the numbers, and 97 makes them repeat.
+        const array = Array.from({ length: 211 }, (_, index) => ({
+            id: index,
+            n: (index * 7919) % 97,
+        }));
+        const sorted = [...array].sort(
+            (left, right) => right.n - left.n || left.id - right.id,
+        );
+
+        for (const count of [1, 2, 3, 10, 100, 211, 500]) {
+            expect(getTopItems({ array, keys: ["n"], count })).toEqual(
+                sorted.slice(0, count),
+            );
+        }
+    });
 });

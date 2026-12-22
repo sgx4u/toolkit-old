@@ -110,4 +110,20 @@ describe("joinByKey", () => {
         expect(left).toEqual(leftCopy);
         expect(right).toEqual(rightCopy);
     });
+
+    it.each(["right", "full"] as const)(
+        "counts the unmatched right items of a %s join",
+        (kind) => {
+            expect(() =>
+                joinByKey({
+                    left: [-1],
+                    right: Array.from({ length: 1_000_001 }, (_, id) => id),
+                    by: (id) => id,
+                    kind,
+                }),
+            ).toThrow(
+                "joinByKey: the call would create more than 1000000 items",
+            );
+        },
+    );
 });

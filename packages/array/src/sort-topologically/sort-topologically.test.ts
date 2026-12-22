@@ -43,6 +43,35 @@ describe("sortTopologically", () => {
         ).toEqual(["c", "a", "b"]);
     });
 
+    it("takes the earliest ready item each time, as a plain search does", () => {
+        // A pseudo-random graph without cycles: an item needs only higher numbers.
+        const size = 300;
+        const array: Node[] = Array.from({ length: size }, (_, index) => ({
+            id: String(index),
+            needs: [index * 7 + 13, index * 31 + 5]
+                .map((value) => index + 1 + (value % 40))
+                .filter((need) => need < size && (index + need) % 3 !== 0)
+                .map(String),
+        }));
+        const expected: string[] = [];
+        while (expected.length < size) {
+            const next = array.find(
+                ({ id, needs }) =>
+                    !expected.includes(id) &&
+                    needs.every((need) => expected.includes(need)),
+            );
+            expected.push((next as Node).id);
+        }
+
+        const { sorted } = sortTopologically({
+            array,
+            by: "id",
+            dependsOn: (item) => item.needs,
+        });
+
+        expect(ids(sorted)).toEqual(expected);
+    });
+
     it("ignores a dependency key that no item has", () => {
         const array: Node[] = [
             { id: "a", needs: ["missing"] },

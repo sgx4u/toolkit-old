@@ -118,4 +118,21 @@ describe("distributeItems", () => {
             }),
         ).toEqual(bruteDistribute(array, 3, (item) => item));
     });
+
+    it.each([undefined, Number.NaN, -1])(
+        "throws for an item that weighs %s",
+        (weight) => {
+            expect(() =>
+                distributeItems({
+                    array: [{ weight: 1 }, { weight }],
+                    groupCount: 2,
+                    weight: "weight",
+                }),
+            ).toThrow(
+                new RangeError(
+                    `distributeItems: weight of item 1 must be a number of 0 or more, received ${weight}`,
+                ),
+            );
+        },
+    );
 });

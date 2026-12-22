@@ -15,7 +15,7 @@ import { runPool, valuesOf } from "../utils/async-pool.util.js";
  *
  * @throws {@link RangeError} When `concurrency` is not a positive integer or `Infinity`.
  * @throws {AggregateError} When `stopOnError` is false and a predicate call fails before the answer is known; its `errors` are those failures in input order.
- * @throws The value of `signal.reason`, when `signal` is already aborted or aborts before every item settles. No queued item starts after the abort.
+ * @throws The value of `signal.reason`, when `signal` is already aborted or aborts before the call resolves. No queued item starts after the abort.
  * @decision With `stopOnError: false`, a failure that settled before the answer was known still rejects the call, even when a later item gives the answer; results and failures that settle after the answer are ignored.
  * @example
  * await everyAsync({ array: [1, 2, 3], predicate: async (item) => item > 0 }) // true
