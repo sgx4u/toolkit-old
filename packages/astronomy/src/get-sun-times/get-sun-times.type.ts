@@ -1,14 +1,5 @@
 import type { DateInputType } from "@sgx4u/date-time-toolkit";
-
-/**
- * A place on Earth. Latitude and longitude are degrees. North and east are positive.
- */
-export type SunLocationType = {
-    /** Degrees north of the equator. Negative is south. */
-    latitude: number;
-    /** Degrees east of Greenwich. Negative is west. */
-    longitude: number;
-};
+import type { SunLocationType } from "../types/astronomy.type.js";
 
 export type GetSunTimesArgumentsType = {
     /**

@@ -2,56 +2,46 @@ import { describe, expect, it } from "vitest";
 import { getMoonPhase } from "./get-moon-phase.js";
 
 describe("getMoonPhase", () => {
-    it("matches every documented example", () => {
-        expect(getMoonPhase("2000-01-06T18:14:00.000Z")?.name).toBe("new-moon");
-        expect(getMoonPhase("2000-01-13T18:14:00.000Z")?.name).toBe(
-            "first-quarter",
-        );
-        expect(getMoonPhase("2000-01-21T12:36:00.000Z")?.name).toBe(
-            "full-moon",
-        );
-    });
-
-    it("is a new moon at the reference instant and stays inside the cycle", () => {
-        const phase = getMoonPhase("2000-01-06T18:14:00.000Z");
-        expect(phase?.name).toBe("new-moon");
-        expect(phase?.fraction).toBe(0);
-        const later = getMoonPhase("2000-01-21T12:00:00.000Z");
-        expect(later?.fraction).toBeGreaterThanOrEqual(0);
-        expect(later?.fraction).toBeLessThan(1);
-        expect(later?.name).toBe("full-moon");
-    });
-
     it.each([
-        { date: "2000-01-06T18:14:00Z", name: "new-moon", fraction: 0 },
-        {
-            date: "2000-01-14T00:00:00Z",
-            name: "first-quarter",
-            fraction: 0.245,
-        },
-        { date: "2000-01-21T00:00:00Z", name: "full-moon", fraction: 0.482 },
-        { date: "2000-01-28T00:00:00Z", name: "last-quarter", fraction: 0.719 },
-    ])("names $date as $name", ({ date, name, fraction }) => {
+        ["2000-01-06T18:14Z", "new-moon", 0],
+        ["2024-01-18T03:53Z", "first-quarter", 0.25],
+        ["2000-01-21T04:40Z", "full-moon", 0.5],
+        ["2024-01-04T03:30Z", "last-quarter", 0.75],
+        ["2024-04-08T18:21Z", "new-moon", 0],
+        ["2025-09-07T18:09Z", "full-moon", 0.5],
+        ["1977-02-18T03:37Z", "new-moon", 0],
+        ["2044-01-21T23:47Z", "last-quarter", 0.75],
+    ])("is within ten minutes of the published %s %s", (date, name, place) => {
         const phase = getMoonPhase(date);
+        const distance = Math.abs((phase?.fraction ?? 0) - place);
 
         expect(phase?.name).toBe(name);
-        expect(phase?.fraction).toBeCloseTo(fraction, 3);
+        // Ten minutes of a mean month, as a share of the cycle.
+        expect(Math.min(distance, 1 - distance)).toBeLessThan(
+            10 / (29.53 * 24 * 60),
+        );
     });
 
-    it("keeps the fraction in [0, 1) for dates before the reference new moon", () => {
-        const phase = getMoonPhase("1990-01-01T00:00:00Z");
-
-        expect(phase?.fraction).toBeGreaterThanOrEqual(0);
-        expect(phase?.fraction).toBeLessThan(1);
-        expect(phase?.fraction).toBeCloseTo(0.1366, 3);
-        expect(phase?.name).toBe("waxing-crescent");
+    it("gives the lit share of the disc", () => {
+        expect(getMoonPhase("2024-04-08T18:21Z")?.illumination).toBeCloseTo(
+            0,
+            4,
+        );
+        expect(getMoonPhase("2024-01-18T03:53Z")?.illumination).toBeCloseTo(
+            0.5,
+            2,
+        );
+        expect(getMoonPhase("2025-09-07T18:09Z")?.illumination).toBeCloseTo(
+            1,
+            4,
+        );
     });
 
-    it("names the remaining phases of the cycle", () => {
+    it("names the phases between the principal ones", () => {
         expect(getMoonPhase("2000-01-10T00:00:00Z")?.name).toBe(
             "waxing-crescent",
         );
-        expect(getMoonPhase("2000-01-18T00:00:00Z")?.name).toBe(
+        expect(getMoonPhase("2000-01-17T12:00:00Z")?.name).toBe(
             "waxing-gibbous",
         );
         expect(getMoonPhase("2000-01-25T00:00:00Z")?.name).toBe(
@@ -60,6 +50,20 @@ describe("getMoonPhase", () => {
         expect(getMoonPhase("2000-02-01T00:00:00Z")?.name).toBe(
             "waning-crescent",
         );
+    });
+
+    it("keeps the fraction in [0, 1) and rising over a cycle", () => {
+        const start = Date.parse("1990-01-01T00:00:00Z");
+        for (let hour = 0; hour < 24 * 60; hour += 1) {
+            const before = getMoonPhase(start + hour * 3_600_000)!.fraction;
+            const after = getMoonPhase(
+                start + (hour + 1) * 3_600_000,
+            )!.fraction;
+
+            expect(before).toBeGreaterThanOrEqual(0);
+            expect(before).toBeLessThan(1);
+            expect(after > before || before > 0.99).toBe(true);
+        }
     });
 
     it("returns undefined for a date that is not usable", () => {
