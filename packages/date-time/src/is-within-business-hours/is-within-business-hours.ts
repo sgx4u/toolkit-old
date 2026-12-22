@@ -35,6 +35,7 @@ import type { IsWithinBusinessHoursArgumentsType } from "./is-within-business-ho
  * @see {@link isOpenAt} Reports whether a weekly schedule is open.
  * @see {@link differenceInBusinessHours} Returns the working hours between two dates.
  * @see {@link isTimeOfDayInRange} Reports whether a time falls in a daily range.
+ * @see {@link findCommonWorkingHours} Finds when every participant is at work.
  */
 export function isWithinBusinessHours(
     input: DateInputType | IsWithinBusinessHoursArgumentsType,
