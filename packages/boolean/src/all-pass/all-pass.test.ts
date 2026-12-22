@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import { allPass } from "./all-pass.js";
 
 describe("allPass", () => {
@@ -112,5 +112,40 @@ describe("allPass", () => {
         ]);
 
         expect([-1, 0, 3, 9, 10, 50].filter(isSmallPositive)).toEqual([3, 9]);
+    });
+
+    it("is a type guard for all types when every predicate is a type guard", () => {
+        const hasName = (value: object): value is { name: string } =>
+            "name" in value;
+        const hasAge = (value: object): value is { age: number } =>
+            "age" in value;
+        const people: object[] = [{ name: "Ada", age: 36 }, { name: "Bo" }];
+
+        const found: { name: string; age: number }[] = people.filter(
+            allPass([hasName, hasAge]),
+        );
+
+        expect(found).toEqual([{ name: "Ada", age: 36 }]);
+    });
+
+    it("stays a plain predicate when one predicate is not a type guard", () => {
+        const isText = (value: unknown): value is string =>
+            typeof value === "string";
+        const isShortText = allPass([
+            isText,
+            (value: unknown) => String(value).length < 3,
+        ]);
+
+        expectTypeOf(isShortText).toEqualTypeOf<(value: unknown) => boolean>();
+        expect(["ab", "abc", 1].filter(isShortText)).toEqual(["ab"]);
+    });
+
+    it("types a predicate without annotations from where it is used", () => {
+        const isSmallPositive: (value: number) => boolean = allPass([
+            (value) => value > 0,
+            (value) => value < 10,
+        ]);
+
+        expect(isSmallPositive(5)).toBe(true);
     });
 });

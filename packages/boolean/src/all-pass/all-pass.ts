@@ -1,4 +1,9 @@
 import type { PredicateType } from "../types/predicate.type.js";
+import type {
+    GuardedByAllType,
+    GuardInputType,
+    TypeGuardListType,
+} from "../types/type-guard.type.js";
 
 /**
  * Combines predicates into one that is `true` when every predicate is `true`.
@@ -7,7 +12,8 @@ import type { PredicateType } from "../types/predicate.type.js";
  * returns `false`, so later predicates are not called. With an empty list the
  * returned predicate is always `true`. The list is read each time the returned
  * predicate is called, and it is not changed. An error thrown by a predicate
- * reaches the caller of the returned predicate.
+ * reaches the caller of the returned predicate. When every predicate is a type
+ * guard, the result is one too, and proves all their types.
  *
  * @example
  * const isSmallPositive = allPass([
@@ -17,10 +23,19 @@ import type { PredicateType } from "../types/predicate.type.js";
  * isSmallPositive(5) // true
  * isSmallPositive(20) // false
  * allPass([])("anything") // true
+ * [1, "a", null].filter(allPass([isDefined, isText])) // typed string[]
  * @see {@link anyPass} Is `true` when at least one predicate is `true`.
  * @see {@link nonePass} Is `true` when every predicate is `false`.
  * @see {@link exactlyOnePass} Is `true` when exactly one predicate is `true`.
  */
+export function allPass<const Guards extends TypeGuardListType>(
+    predicates: Guards,
+): (
+    value: GuardInputType<Guards>,
+) => value is GuardedByAllType<Guards> & GuardInputType<Guards>;
+export function allPass<Value>(
+    predicates: readonly PredicateType<Value>[],
+): PredicateType<Value>;
 export function allPass<Value>(
     predicates: readonly PredicateType<Value>[],
 ): PredicateType<Value> {

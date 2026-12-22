@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import { anyPass } from "./any-pass.js";
 
 describe("anyPass", () => {
@@ -125,5 +125,30 @@ describe("anyPass", () => {
         expect([-1, 0, 3, 10, 11, 50].filter(isOutOfRange)).toEqual([
             -1, 11, 50,
         ]);
+    });
+
+    it("is a type guard for one of the types when every predicate is a type guard", () => {
+        const isText = (value: unknown): value is string =>
+            typeof value === "string";
+        const isNumber = (value: unknown): value is number =>
+            typeof value === "number";
+
+        const found: (number | string)[] = [1, "a", null].filter(
+            anyPass([isNumber, isText]),
+        );
+
+        expect(found).toEqual([1, "a"]);
+    });
+
+    it("stays a plain predicate when one predicate is not a type guard", () => {
+        const isText = (value: unknown): value is string =>
+            typeof value === "string";
+        const isTextOrZero = anyPass([
+            isText,
+            (value: unknown) => String(value) === "0",
+        ]);
+
+        expectTypeOf(isTextOrZero).toEqualTypeOf<(value: unknown) => boolean>();
+        expect(["a", 0, 1].filter(isTextOrZero)).toEqual(["a", 0]);
     });
 });
