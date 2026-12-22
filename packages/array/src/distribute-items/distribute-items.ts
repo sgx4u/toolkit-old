@@ -21,7 +21,7 @@ type GroupHeadType = {
  * of which can be empty. An empty input gives that many empty arrays. The
  * input is not mutated, and each group is a new array.
  *
- * @throws {@link RangeError} When `groupCount` is not a positive integer, when the weight of an item is negative, `NaN` or missing, or when the call would create more than 1,000,000 groups.
+ * @throws {@link RangeError} When `groupCount` is not a positive integer, when the weight of an item is negative, `NaN` or `undefined`, or when the call would create more than 1,000,000 groups.
  * @example
  * distributeItems({ array: [1, 2, 3, 4, 5], groupCount: 2 }) // [[1, 3, 5], [2, 4]]
  * distributeItems({ array: [{ n: 5 }, { n: 1 }, { n: 1 }], groupCount: 2, weight: "n" }) // [[{ n: 5 }], [{ n: 1 }, { n: 1 }]]

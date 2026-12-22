@@ -178,9 +178,9 @@ createRange({ start: 0, end: 1, step: 0.1 });
 
 The async functions keep their output in input order and run at most `concurrency` callbacks at once; the default is all of them, so pass a number for a large array. `reduceAsync` is the exception: it has no `concurrency` and runs one step at a time.
 
-- `someAsync`, `everyAsync` and `findAsync` resolve as soon as the answer is known.
+- `someAsync`, `everyAsync` and `findAsync` resolve as soon as the answer is known, and ignore what the callbacks still running do after that, failures too.
 - An aborted `signal` rejects the call with the signal's reason.
-- With `stopOnError: true` (the default) the first failure rejects the call. With `false` every item finishes, and the call rejects with an `AggregateError` whose `errors` are the failures in input order.
+- With `stopOnError: true` (the default) the first failure rejects the call. With `false` the call waits for every item, or for the answer of the three functions above, and rejects with an `AggregateError` when one failed by then; its `errors` are the failures in input order.
 - `mapAsyncSettled` never rejects because a callback failed; it reports that item as `rejected`.
 
 ```ts

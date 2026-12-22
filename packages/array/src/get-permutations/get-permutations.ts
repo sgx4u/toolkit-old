@@ -50,7 +50,12 @@ export function getPermutations<Item>(
     const permutations: Item[][] = [];
     const used: boolean[] = [];
     const chosen: Item[] = [];
-    const walk = (): void => {
+    walk();
+
+    return permutations;
+
+    /** Extends `chosen` with every unused item, and keeps it when it is full. */
+    function walk(): void {
         if (chosen.length === size) {
             permutations.push(chosen.slice());
             return;
@@ -65,10 +70,7 @@ export function getPermutations<Item>(
             chosen.pop();
             used[index] = false;
         }
-    };
-    walk();
-
-    return permutations;
+    }
 }
 
 /**

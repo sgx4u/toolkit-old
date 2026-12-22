@@ -107,23 +107,6 @@ function scaleToWholeNumbers({
 }
 
 /**
- * The power of ten that turns every value into a whole number, read from the
- * decimal text of each value. `0.1` and `2.25` give `100`.
- *
- * Arithmetic on the scaled whole numbers is exact, so a result divided by the
- * scale is the decimal the caller meant, such as `0.3`, not
- * `0.30000000000000004`.
- */
-function getDecimalScale(values: readonly number[]): number {
-    let places = 0;
-    for (const value of values) {
-        places = Math.max(places, countDecimalPlaces(value));
-    }
-
-    return 10 ** places;
-}
-
-/**
  * Rounds a count of steps that misses a whole number only by rounding error.
  * `0.7 / (0.7 / 3)` can be `3.0000000000000004`, which would add a value to the
  * range.
@@ -138,6 +121,23 @@ function roundNearInteger({
     const rounded = Math.round(steps);
 
     return Math.abs(steps - rounded) <= tolerance ? rounded : steps;
+}
+
+/**
+ * The power of ten that turns every value into a whole number, read from the
+ * decimal text of each value. `0.1` and `2.25` give `100`.
+ *
+ * Arithmetic on the scaled whole numbers is exact, so a result divided by the
+ * scale is the decimal the caller meant, such as `0.3`, not
+ * `0.30000000000000004`.
+ */
+function getDecimalScale(values: readonly number[]): number {
+    let places = 0;
+    for (const value of values) {
+        places = Math.max(places, countDecimalPlaces(value));
+    }
+
+    return 10 ** places;
 }
 
 /** Counts the digits after the decimal point in the text of a number. */

@@ -77,11 +77,12 @@ export async function runPool<Item, Result>({
     const known = new Promise<void>((resolve) => {
         answer = resolve;
     });
-    /** Rejects the pool with the abort reason. */
-    const onAbort = (): void => {
-        stop(signal?.reason);
-    };
     signal?.addEventListener("abort", onAbort, { once: true });
+
+    /** Rejects the pool with the abort reason. */
+    function onAbort(): void {
+        stop(signal?.reason);
+    }
 
     /** Takes the next unstarted item until none is left or the pool stops. */
     async function runLane(): Promise<void> {

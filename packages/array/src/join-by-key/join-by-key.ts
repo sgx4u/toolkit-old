@@ -3,6 +3,7 @@ import type {
     JoinByKeyPairType,
     JoinKindType,
 } from "./join-by-key.type.js";
+import type { IterateeType } from "../types/iteratee.type.js";
 import { resolveIteratee } from "../utils/iteratee.util.js";
 import {
     assertResultCount,
@@ -47,10 +48,8 @@ export function joinByKey<Left, Right, Kind extends JoinKindType = "inner">(
         leftBy,
         rightBy,
     } = joinByKeyArguments;
-    const readLeft = resolveIteratee((leftBy ?? by) as IterateeTypeLike<Left>);
-    const readRight = resolveIteratee(
-        (rightBy ?? by) as IterateeTypeLike<Right>,
-    );
+    const readLeft = resolveIteratee((leftBy ?? by) as IterateeType<Left>);
+    const readRight = resolveIteratee((rightBy ?? by) as IterateeType<Right>);
     const rightIndexes = new Map<unknown, number[]>();
     for (let index = 0; index < right.length; index += 1) {
         const key = readRight(right[index] as Right, index, right);
@@ -108,10 +107,6 @@ export function joinByKey<Left, Right, Kind extends JoinKindType = "inner">(
 
     return pairs;
 }
-
-type IterateeTypeLike<Item> =
-    | PropertyKey
-    | ((item: Item, index: number, array: readonly Item[]) => unknown);
 
 /** Counts the pairs the join would build, and marks which items match. */
 function countPairs<Left, Right>({
