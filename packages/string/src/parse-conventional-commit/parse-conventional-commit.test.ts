@@ -2,6 +2,17 @@ import { describe, expect, it } from "vitest";
 import { parseConventionalCommit } from "./parse-conventional-commit.js";
 
 describe("parseConventionalCommit", () => {
+    it("reads a footer with a long run of blank lines in linear time", () => {
+        const started = performance.now();
+        const parsed = parseConventionalCommit(
+            `feat: a\n\nFixes: x${"\n".repeat(100_000)}y\n\n\n`,
+        );
+        expect(performance.now() - started).toBeLessThan(2000);
+        expect(parsed?.footers).toEqual([
+            { token: "Fixes", value: `x${"\n".repeat(100_000)}y` },
+        ]);
+    });
+
     it("keeps a later paragraph in the last footer's value", () => {
         expect(
             parseConventionalCommit(

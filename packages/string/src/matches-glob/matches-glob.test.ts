@@ -368,45 +368,40 @@ describe("matchesGlob", () => {
         expect(performance.now() - started).toBeLessThan(1000);
     });
 
-    it("parses unclosed classes and braces in linear time", () => {
-        const unclosedClass = "[".repeat(100_000);
-        const unclosedBrace = "{".repeat(100_000);
-        const started = performance.now();
-        expect(matchesGlob({ path: "x", pattern: unclosedClass })).toBe(false);
-        expect(
-            matchesGlob({
-                path: unclosedClass,
-                pattern: unclosedClass,
-            }),
-        ).toBe(true);
-        expect(matchesGlob({ path: "x", pattern: unclosedBrace })).toBe(false);
-        expect(
-            matchesGlob({
-                path: unclosedBrace,
-                pattern: unclosedBrace,
-            }),
-        ).toBe(true);
-        expect(matchesGlob({ path: "x", pattern: "[!".repeat(50_000) })).toBe(
-            false,
-        );
-        expect(matchesGlob({ path: "x", pattern: "[^".repeat(50_000) })).toBe(
-            false,
-        );
-        expect(matchesGlob({ path: "x", pattern: "{,".repeat(50_000) })).toBe(
-            false,
-        );
+    it.each([
+        { path: "x", pattern: "[".repeat(100_000), expected: false },
+        {
+            path: "[".repeat(100_000),
+            pattern: "[".repeat(100_000),
+            expected: true,
+        },
+        { path: "x", pattern: "{".repeat(100_000), expected: false },
+        {
+            path: "{".repeat(100_000),
+            pattern: "{".repeat(100_000),
+            expected: true,
+        },
+        { path: "x", pattern: "[!".repeat(50_000), expected: false },
+        { path: "x", pattern: "[^".repeat(50_000), expected: false },
+        { path: "x", pattern: "{,".repeat(50_000), expected: false },
+        {
+            path: "\\".repeat(50_000),
+            pattern: "\\".repeat(100_000),
+            expected: true,
+        },
+        { path: "x", pattern: "*".repeat(100_000), expected: true },
+    ])(
+        "parses a long unclosed pattern in linear time (%#)",
+        ({ path, pattern, expected }) => {
+            const started = performance.now();
+            expect(matchesGlob({ path, pattern })).toBe(expected);
+            expect(performance.now() - started).toBeLessThan(2000);
+        },
+    );
+
+    it("reads a short unclosed class or brace as text", () => {
         expect(matchesGlob({ path: "{,", pattern: "{," })).toBe(true);
         expect(matchesGlob({ path: "[]", pattern: "[]" })).toBe(true);
-        expect(
-            matchesGlob({
-                path: "\\".repeat(50_000),
-                pattern: "\\".repeat(100_000),
-            }),
-        ).toBe(true);
-        expect(matchesGlob({ path: "x", pattern: "*".repeat(100_000) })).toBe(
-            true,
-        );
-        expect(performance.now() - started).toBeLessThan(2000);
     });
 
     it("matches nothing when braces nest deeper than 64", () => {

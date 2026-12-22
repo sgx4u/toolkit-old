@@ -22,17 +22,23 @@ const htmlBlockExpression =
 const htmlTagLineExpression =
     /^<(?:[a-z][a-z0-9-]*(?:\s+[a-z_:][a-z0-9:._-]*(?:\s*=\s*(?:[^\s"'=<>`]+|'[^']*'|"[^"]*"))?)*\s*\/?|\/[a-z][a-z0-9-]*\s*)>\s*$/i;
 
-/** The start and the end of each HTML block that ends at its own marker. */
-const htmlMarkers: readonly (readonly [RegExp, RegExp])[] = [
+/**
+ * The start of each HTML block that ends at its own marker, and the test
+ * for the line that ends it. CommonMark ends a comment block at `-->`.
+ */
+const htmlMarkers: readonly (readonly [RegExp, HtmlBlockEndType])[] = [
     [
         /^<(?:script|pre|style|textarea)(?:\s|>|$)/i,
-        /<\/(?:script|pre|style|textarea)>/i,
+        (line) => /<\/(?:script|pre|style|textarea)>/i.test(line),
     ],
-    [/^<!--/, /-->/],
-    [/^<\?/, /\?>/],
-    [/^<![a-z]/i, />/],
-    [/^<!\[CDATA\[/, /\]\]>/],
+    [/^<!--/, (line) => line.includes("-->")],
+    [/^<\?/, (line) => line.includes("?>")],
+    [/^<![a-z]/i, (line) => line.includes(">")],
+    [/^<!\[CDATA\[/, (line) => line.includes("]]>")],
 ];
+
+/** Whether a line ends the HTML block it is in. */
+type HtmlBlockEndType = (line: string) => boolean;
 
 type LinkOpenerType = {
     index: number;
@@ -264,7 +270,7 @@ function findFenceEnd(
 function findHtmlEnd(
     text: string,
     isParagraphOpen: boolean,
-): RegExp | undefined {
+): HtmlBlockEndType | undefined {
     if (!text.startsWith("<")) return undefined;
     const marker = htmlMarkers.find(([start]) => start.test(text));
     if (marker !== undefined) return marker[1];
@@ -273,17 +279,17 @@ function findHtmlEnd(
         htmlBlockExpression.test(text) ||
         (!isParagraphOpen && htmlTagLineExpression.test(text));
 
-    return isBlock ? /^\s*$/ : undefined;
+    return isBlock ? (line) => line.trim() === "" : undefined;
 }
 
 /** Index of the first line after the HTML block that starts at `from`. */
 function findHtmlBlockEnd(
     lines: readonly string[],
     from: number,
-    end: RegExp,
+    end: HtmlBlockEndType,
 ): number {
     let index = from;
-    while (index < lines.length && !end.test(lines[index] as string)) {
+    while (index < lines.length && !end(lines[index] as string)) {
         index += 1;
     }
 

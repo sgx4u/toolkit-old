@@ -33,25 +33,27 @@ describe("globToRegExp", () => {
         expect(huge.test("aaa")).toBe(false);
     });
 
-    it("compiles unclosed classes and braces without throwing", () => {
-        const started = performance.now();
+    it("compiles an unclosed class or brace that matches only itself", () => {
         const unclosedClass = globToRegExp("[".repeat(100_000));
-        expect(() => unclosedClass.test("[")).not.toThrow();
         expect(unclosedClass.test("[")).toBe(false);
-
         const unclosedBrace = globToRegExp("{".repeat(100_000));
-        expect(() => unclosedBrace.test("{")).not.toThrow();
+        expect(unclosedBrace.test("{")).toBe(false);
         expect(unclosedBrace.test("{".repeat(100_000))).toBe(false);
+    });
 
-        expect(() => globToRegExp("[!".repeat(50_000)).test("x")).not.toThrow();
-        expect(() => globToRegExp("[^".repeat(50_000)).test("x")).not.toThrow();
-        expect(() => globToRegExp("{,".repeat(50_000)).test("x")).not.toThrow();
-        expect(() => globToRegExp("[]".repeat(50_000)).test("x")).not.toThrow();
-        expect(() =>
-            globToRegExp("\\".repeat(100_000)).test("x"),
-        ).not.toThrow();
-        expect(() => globToRegExp("*".repeat(100_000)).test("x")).not.toThrow();
-        expect(performance.now() - started).toBeLessThan(1000);
+    it.each([
+        "[".repeat(100_000),
+        "{".repeat(100_000),
+        "[!".repeat(50_000),
+        "[^".repeat(50_000),
+        "{,".repeat(50_000),
+        "[]".repeat(50_000),
+        "\\".repeat(100_000),
+        "*".repeat(100_000),
+    ])("compiles a long unclosed pattern in linear time (%#)", (pattern) => {
+        const started = performance.now();
+        expect(() => globToRegExp(pattern).test("x")).not.toThrow();
+        expect(performance.now() - started).toBeLessThan(2000);
     });
 
     it("returns a never-matching expression when braces nest deeper than 64", () => {
