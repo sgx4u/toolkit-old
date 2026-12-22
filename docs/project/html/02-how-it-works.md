@@ -16,6 +16,7 @@
 - [Your input is never changed, and nothing throws](#contract)
 - [Which pair to use](#which-pair)
 - [Escaping is not cleaning](#safety)
+- [Reading HTML](#reading)
 - [What you can import](#import)
 
 <br />
@@ -44,13 +45,40 @@ unescapeHtmlEntities("caf&eacute;");
 
 <h2 id="safety">🛡️ Escaping is not cleaning</h2>
 
-Escaped text shows its tags as letters. When you want to render HTML from someone else, use a sanitizer.
+Escaped text shows its tags as letters. When you want to render HTML from someone else, use `sanitizeHtml`.
 
 ```ts
 import { escapeHtml } from "@sgx4u/html-toolkit";
 
 escapeHtml("<script>alert(1)</script>");
 // "&lt;script&gt;alert(1)&lt;/script&gt;"
+```
+
+`sanitizeHtml` keeps an allowlist and removes the rest. An element that is not listed loses its tags and keeps its text; `script`, `style`, `svg`, `iframe` and the like go with their content.
+
+```ts
+import { sanitizeHtml } from "@sgx4u/html-toolkit";
+
+sanitizeHtml('<a href="javascript:alert(1)" title="t">x</a>');
+// '<a title="t">x</a>'
+```
+
+The [package README](../../../packages/html/README.md#sanitizing) lists what is kept.
+
+<br />
+
+<h2 id="reading">🌳 Reading HTML</h2>
+
+`parseHtml` gives a tree. It closes what a page leaves open, and it never fails.
+
+```ts
+import { parseHtml, stripHtml } from "@sgx4u/html-toolkit";
+
+parseHtml("<p>a<p>b").length;
+// 2
+
+stripHtml("a<br>b<script>x()</script>");
+// "a\nb"
 ```
 
 <br />

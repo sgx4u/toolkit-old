@@ -13,7 +13,7 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-`@sgx4u/statistics-toolkit` is a set of 17 functions that describe a list of numbers, or one number of each item in a list. It never changes what you give it, and it has no dependencies.
+`@sgx4u/statistics-toolkit` is a set of 19 functions that describe a list of numbers, or one number of each item in a list. It never changes what you give it, and it has no dependencies.
 
 <br />
 
@@ -21,7 +21,7 @@
 
 - Add up a list, or one field of a list of objects
 - Find a mean, a weighted mean, a median or the most frequent item
-- Measure the spread, a percentile or a histogram
+- Measure the spread, a percentile, the quartiles, a z-score or a histogram
 - Find outliers, and scale values to a common range
 - See whether two values move together, and fit a line
 

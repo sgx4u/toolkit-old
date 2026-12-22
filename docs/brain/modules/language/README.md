@@ -2,7 +2,7 @@
 id: language
 type: module
 code: [packages/language/]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 <div align="center">
@@ -18,7 +18,7 @@ updated: 2026-12-22
 <br />
 
 > [!NOTE]
-> **18 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/language`](../../../project/language/README.md).
+> **20 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/language`](../../../project/language/README.md).
 
 <br />
 
@@ -39,7 +39,7 @@ updated: 2026-12-22
 Callers write correct English around a word or a number, measure and compare words, and find out what a text is about and which language it is in.
 
 1. `pluralize`, `singularize`, `isPlural`, `isSingular` and `getIndefiniteArticle` follow English spelling and its irregular words. `stemWord` is the Porter2 stemmer.
-2. `formatCount`, `getOrdinal` and `spellNumber` write a number with its noun, as an ordinal and in words.
+2. `formatCount`, `getOrdinal` and `spellNumber` write a number with its noun, as an ordinal and in words. `spellCurrency` writes an amount of money, and `parseNumberWords` reads number words back. Both directions know the international scales and lakh and crore.
 3. `countSyllables` uses a spelling rule and the words that rule gets wrong. `getReadabilityScore` uses it for the Flesch scores.
 4. `getSoundex`, `getMetaphone` and `getDoubleMetaphone` give a [phonetic code](../../../glossary.md#language-words), and `soundsAlike` compares two words by one of them.
 5. `removeStopWords` and `extractKeywords` drop the [stop words](../../../glossary.md#language-words) of `locale`. A language without a list keeps every word.
@@ -57,8 +57,8 @@ Callers write correct English around a word or a number, measure and compare wor
 ```text
 packages/language/package.json      name @sgx4u/language-toolkit, one export ".", scripts
 packages/language/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
-packages/language/src/data/         inflection, stop words, syllable exceptions and language letter sequences
-packages/language/src/utils/        helpers two or more functions share: arguments, counts, locale, inflection, English counts, phonetic letters and content words
+packages/language/src/data/         inflection, number words, stop words, syllable exceptions and language letter sequences
+packages/language/src/utils/        helpers two or more functions share: arguments, counts, locale, inflection, English counts, number words, phonetic letters and content words
 packages/language/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
 packages/language/src/hostile-input.test.ts   every export finishes a 100,000 character input in time
 packages/language/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary

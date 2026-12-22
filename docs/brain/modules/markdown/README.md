@@ -2,13 +2,13 @@
 id: markdown
 type: module
 code: [packages/markdown/]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 <div align="center">
 <h1 align="center">⚙️ Markdown ⚙️</h1>
 
-<h3 align="center">Reads headings, links, code blocks and front matter from Markdown, strips it to plain text, escapes text for it, and writes tables.</h3>
+<h3 align="center">Reads headings, links, code blocks and front matter from Markdown, strips it to plain text, escapes text for it, writes tables, and converts HTML to Markdown.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
@@ -18,7 +18,7 @@ updated: 2026-12-22
 <br />
 
 > [!NOTE]
-> **7 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/markdown`](../../../project/markdown/README.md).
+> **8 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/markdown`](../../../project/markdown/README.md).
 
 <br />
 
@@ -36,17 +36,18 @@ updated: 2026-12-22
 
 <h2 id="goal">🎯 Goal</h2>
 
-Callers read the parts of a Markdown document, turn it into plain text, and write text and tables that Markdown shows as meant.
+Callers read the parts of a Markdown document, turn it into plain text, write text and tables that Markdown shows as meant, and convert HTML to Markdown.
 
 1. `extractHeadings` returns the headings with the [anchor](../../../glossary.md#markdown-words) GitHub gives each. `extractMarkdownLinks` returns the links and images in document order. `extractCodeBlocks` returns the fenced code blocks, also from a model reply that was cut off.
 2. `splitFrontMatter` separates the YAML or TOML [front matter](../../../glossary.md#markdown-words) from the body and does not parse it.
 3. `stripMarkdown` returns the plain text, for a preview or a search index.
 4. `escapeMarkdown` escapes text so CommonMark shows it literally, and `formatMarkdownTable` writes a GitHub table whose source lines up.
-5. The functions follow CommonMark and GitHub's additions. Where one of them leaves something out, its JSDoc says so.
-6. Nothing throws and nothing mutates its input. Every document has an answer.
-7. One entry point, `@sgx4u/markdown-toolkit`, with tree-shakeable named exports. Its dependencies are the [`string`](../string/README.md) and [`html`](../html/README.md) packages.
+5. `htmlToMarkdown` converts HTML for reading, a prompt or a search index. It escapes only what would read as Markdown and drops script and data addresses.
+6. The functions follow CommonMark and GitHub's additions. Where one of them leaves something out, its JSDoc says so.
+7. Nothing throws and nothing mutates its input. Every document has an answer.
+8. One entry point, `@sgx4u/markdown-toolkit`, with tree-shakeable named exports. Its dependencies are the [`string`](../string/README.md) and [`html`](../html/README.md) packages.
 
-**Out of scope:** rendering Markdown to HTML, a syntax tree, and making HTML safe; parsing the front matter; converting HTML to Markdown; cutting Markdown to a token limit, which is the [`chunk`](../chunk/README.md) package's.
+**Out of scope:** rendering Markdown to HTML, a Markdown syntax tree, and making HTML safe, which is the [`html`](../html/README.md) package's; parsing the front matter; a token budget, and cutting Markdown to a token limit, which is the [`chunk`](../chunk/README.md) package's.
 **Done when:** the package passes `pnpm check` and its docs match the code.
 
 <br />
@@ -71,7 +72,7 @@ packages/markdown/README.md         what it is, install, usage, conventions and 
 - Names and types follow [verification/D-001](../verification/README.md#d-001) and [D-002](../verification/README.md#d-002): abbreviations are ordinary words, public shapes are `type`. Size limits are fitted under [verification/D-005](../verification/README.md#d-005).
 - The package is not published. Until its first release a change carries no changeset. Do not bump the version, publish, tag or edit `release.yml`.
 - Types are the contract: no run-time check of a typed argument, no function throws, and no function mutates its input.
-- Character references are decoded with `unescapeHtmlEntities` of `@sgx4u/html-toolkit`. Lines are split with `splitLines` and cells are measured with `getDisplayWidth`, both of `@sgx4u/string-toolkit`. Do not copy them here.
+- HTML is parsed with `parseHtml` and character references are decoded with `unescapeHtmlEntities`, both of `@sgx4u/html-toolkit`. Lines are split with `splitLines` and cells are measured with `getDisplayWidth`, both of `@sgx4u/string-toolkit`. Do not copy them here.
 - The block rules two or more functions need are in `utils/markdown-block.util.ts`, so front matter and a link definition are read the same way everywhere.
 - A choice between two readings of a document follows CommonMark first and GitHub second.
 - Every regular expression on caller text is linear, and `src/hostile-input.test.ts` times every export on 100,000 characters.

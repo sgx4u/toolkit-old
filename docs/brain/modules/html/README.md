@@ -2,13 +2,13 @@
 id: html
 type: module
 code: [packages/html/]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 <div align="center">
 <h1 align="center">⚙️ HTML ⚙️</h1>
 
-<h3 align="center">Escapes text for HTML, and reads and writes HTML character references by the HTML standard.</h3>
+<h3 align="center">Escapes and decodes HTML text, parses HTML into a tree, cleans untrusted HTML by an allowlist and takes its readable text.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
@@ -18,7 +18,7 @@ updated: 2026-12-22
 <br />
 
 > [!NOTE]
-> **4 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/html`](../../../project/html/README.md).
+> **7 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/html`](../../../project/html/README.md).
 
 <br />
 
@@ -38,10 +38,13 @@ updated: 2026-12-22
 
 1. `escapeHtml` writes a text so a browser shows it as text, and `unescapeHtml` reads it back with numeric references.
 2. `escapeHtmlEntities` and `unescapeHtmlEntities` do the same with every named [character reference](../../../glossary.md#html-words), at the level `"xml"`, `"html4"` or `"html5"`.
-3. Nothing throws and nothing mutates its input.
-4. One entry point, `@sgx4u/html-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
+3. `parseHtml` reads any text into a tree of elements, text and comments in linear time, at most 500 levels deep.
+4. `sanitizeHtml` keeps only an [allowlist](#rules) of elements, attributes and address schemes. Its output is well formed, cannot run script, and is unchanged when sanitized again.
+5. `stripHtml` returns the readable text.
+6. Nothing throws and nothing mutates its input.
+7. One entry point, `@sgx4u/html-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
 
-**Out of scope:** parsing, rendering or cleaning HTML; Markdown, which is the [`markdown`](../markdown/README.md) package's; splitting an HTML page into chunks, which is the [`chunk`](../chunk/README.md) package's.
+**Out of scope:** rendering HTML, the full HTML tree construction, cleaning CSS, SVG or MathML; Markdown and converting HTML to it, which is the [`markdown`](../markdown/README.md) package's; splitting an HTML page into chunks, which is the [`chunk`](../chunk/README.md) package's.
 **Done when:** the package passes `pnpm check` and its docs match the code.
 
 <br />
@@ -53,6 +56,7 @@ packages/html/package.json      name @sgx4u/html-toolkit, one export ".", script
 packages/html/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
 packages/html/src/data/         the named references of HTML 5 and HTML 4
 packages/html/src/types/        HtmlEntityLevelType
+packages/html/src/constants/    the void elements
 packages/html/src/utils/        the reading rules the functions share
 packages/html/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
 packages/html/src/hostile-input.test.ts   every export finishes a 100,000 character input in time
@@ -70,6 +74,7 @@ packages/html/README.md         what it is, install, usage, conventions and the 
 - Types are the contract: no run-time check of a typed argument, no function throws, and no function mutates its input.
 - Reading a reference follows the HTML standard, including the names that may leave out the semicolon and the Windows-1252 numbers.
 - The five-character pair never imports the table of names.
+- `sanitizeHtml` is a security function. It writes from the parsed tree and never copies input, escapes every text and value, and never keeps the forbidden elements, event attributes, `style`, `srcdoc` or script addresses, whatever the caller lists. A bypass is a bug even when the input is contrived.
 - Every regular expression on caller text is linear, and `src/hostile-input.test.ts` times every export on 100,000 characters.
 - Every export has one ordinary argument in `src/input-sweep.test.ts`, which calls it with awkward values on frozen input and accepts only a return.
 - A choice about one function is a `@decision` line in that function's JSDoc ([Function documentation](../../../../CONTRIBUTING.md#function-documentation)), not a Rule here. A Rule and a `@decision` line are decided: only the Owner changes one.

@@ -16,7 +16,8 @@
 - [Your input is never changed, and nothing throws](#contract)
 - [Reading a document](#reading)
 - [Writing Markdown](#writing)
-- [Text, not HTML](#safety)
+- [Converting HTML](#converting)
+- [Not a safety filter](#safety)
 - [What you can import](#import)
 
 <br />
@@ -66,9 +67,25 @@ escapeMarkdown("2 * 3 * 4");
 
 <br />
 
-<h2 id="safety">🛡️ Text, not HTML</h2>
+<h2 id="converting">🔁 Converting HTML</h2>
 
-Nothing here renders Markdown, and `stripMarkdown` is not a safety filter. If you put Markdown from someone else in a page, use a renderer and clean the HTML it makes.
+`htmlToMarkdown` keeps headings, lists, links, images, quotes, code and tables, and leaves out scripts and styles. `ignoreTags` leaves out more, such as a menu.
+
+```ts
+import { htmlToMarkdown } from "@sgx4u/markdown-toolkit";
+
+htmlToMarkdown({
+    html: "<nav>Menu</nav><ul><li>One<ul><li>Two</li></ul></li></ul>",
+    ignoreTags: ["nav"],
+});
+// "- One\n  - Two"
+```
+
+<br />
+
+<h2 id="safety">🛡️ Not a safety filter</h2>
+
+Nothing here renders Markdown, and neither `stripMarkdown` nor `htmlToMarkdown` makes text safe. If you put Markdown from someone else in a page, use a renderer and clean the HTML it makes, for example with `sanitizeHtml` of `@sgx4u/html-toolkit`.
 
 <br />
 

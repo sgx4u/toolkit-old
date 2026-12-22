@@ -1,0 +1,80 @@
+<div align="center">
+<h1 align="center">⚙️ How @sgx4u/object-toolkit Works ⚙️</h1>
+
+<h3 align="center">The rules every function follows, with examples.</h3>
+
+<p align="center">
+    <img src="https://img.shields.io/badge/CHAPTER_2/2-2563eb?style=for-the-badge&labelColor=353535" alt="Chapter 2 of 2" />
+    <img src="https://img.shields.io/badge/DESIGN-7c3aed?style=for-the-badge&labelColor=353535" alt="Design" />
+</p>
+</div>
+
+<br />
+
+<h2 id="table-of-contents">📑 Table of contents</h2>
+
+- [Your input is never changed, and nothing throws](#contract)
+- [Paths](#paths)
+- [Comparing and copying](#compare)
+- [Untrusted data](#safety)
+- [What you can import](#import)
+
+<br />
+
+<h2 id="contract">🧊 Your input is never changed, and nothing throws</h2>
+
+A function returns a result and leaves your value as it was; `freezeDeep` is the exception, since freezing is its job. None throws, although an error from your own callback reaches you. A function takes what its types say, and TypeScript tells you about a wrong call.
+
+<br />
+
+<h2 id="paths">🧭 Paths</h2>
+
+A path is text or a list of segments, and every path function reads both. A write copies only the objects and arrays along the way. It creates an array before a number and an object before a name.
+
+```ts
+import { flattenObject, setPath } from "@sgx4u/object-toolkit";
+
+setPath({ object: { a: { b: 1 } }, path: "a.c[0]", value: 2 });
+// { a: { b: 1, c: [2] } }
+
+flattenObject({ a: { b: [1, 2] } });
+// { "a.b[0]": 1, "a.b[1]": 2 }
+```
+
+A path that cannot be written, such as one into a `Date` or to an array index above 100000, gives you your input back.
+
+<br />
+
+<h2 id="compare">⚖️ Comparing and copying</h2>
+
+`isEqual` and `cloneDeep` understand plain objects, arrays, `Date`, `RegExp`, `Map`, `Set` and typed arrays, including values that contain themselves. Functions and class instances are compared and copied by reference. Nested data is followed to 500 levels.
+
+```ts
+import { diffObjects } from "@sgx4u/object-toolkit";
+
+diffObjects({ first: { a: 1, b: 2 }, second: { a: 3 } });
+// [
+//     { path: ["a"], kind: "changed", before: 1, after: 3 },
+//     { path: ["b"], kind: "removed", before: 2 },
+// ]
+```
+
+<br />
+
+<h2 id="safety">🛡️ Untrusted data</h2>
+
+Paths, merges, `unflattenObject` and `zipObject` skip `__proto__`, so text from a request cannot change what every object inherits. Before you hand parsed JSON to other code, `sanitizeObject` removes `__proto__`, `constructor` and `prototype` from it. It does not check that the data has the shape you expect.
+
+<br />
+
+<h2 id="import">📦 What you can import</h2>
+
+One entry point, `@sgx4u/object-toolkit`. Every function is a named export, and the package has no side effects, so a bundler keeps only what you import. It has no dependencies. The JSDoc above each function documents it, and the arguments are described on the fields of its `.type.ts`.
+
+<br />
+
+<p align="center">
+    <a href="./01-what-it-is.md">← Previous: What it is</a>
+    &nbsp;&middot;&nbsp;
+    <a href="./README.md">↑ Contents</a>
+</p>

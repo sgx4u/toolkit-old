@@ -1,7 +1,7 @@
 <div align="center">
 <h1 align="center">🕶️ What @sgx4u/redact-toolkit Is 🕶️</h1>
 
-<h3 align="center">Masks emails, phone numbers and card numbers, and removes API keys and tokens from text.</h3>
+<h3 align="center">Masks and redacts personal data and secrets in text, and puts redacted values back.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/CHAPTER_1/2-2563eb?style=for-the-badge&labelColor=353535" alt="Chapter 1 of 2" />
@@ -13,7 +13,7 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-`@sgx4u/redact-toolkit` is a set of 5 functions that hide private values in text, for a screen, a log or a prompt. It never changes what you give it, it never throws, and it has one dependency, `@sgx4u/string-toolkit`.
+`@sgx4u/redact-toolkit` is a set of 9 functions that hide private values in text, for a screen, a log or a prompt. It never changes what you give it, it never throws, and it builds on three toolkit packages: `string`, `validate` and `phone`.
 
 <br />
 
@@ -23,6 +23,7 @@
 - Show an address as `j***@example.com`
 - Mask any text, by the characters a reader sees
 - Clean a log line or a prompt of API keys and private keys
+- Send a model `[EMAIL_1]` instead of an address, and put the address back in its reply
 
 The [Functions section of the package README](../../../packages/redact/README.md#functions) lists every function.
 

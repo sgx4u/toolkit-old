@@ -16,6 +16,7 @@
 - [Your input is never changed, and nothing throws](#contract)
 - [Picking a language](#language)
 - [Reading links](#links)
+- [Waiting before a retry](#waiting)
 - [What you can import](#import)
 
 <br />
@@ -56,6 +57,27 @@ parseLinkHeader('<https://example.com/2>; rel="next"').find((link) =>
     link.rel.includes("next"),
 )?.url;
 // "https://example.com/2"
+```
+
+<br />
+
+<h2 id="waiting">⏳ Waiting before a retry</h2>
+
+`isRetryableStatus` says whether a status is worth another try, and `getRateLimitReset` reads how long to wait, in milliseconds. It knows `Retry-After` and the reset headers of OpenAI, Groq, Anthropic and GitHub, and the longest wait wins. To retry a request, use it with `retry` of [`@sgx4u/async-toolkit`](../async/README.md).
+
+```ts
+import { getRateLimitReset, isRetryableStatus } from "@sgx4u/http-toolkit";
+
+isRetryableStatus(503);
+// true
+
+getRateLimitReset({
+    headers: new Headers({
+        "x-ratelimit-reset-requests": "1s",
+        "x-ratelimit-reset-tokens": "6m0s",
+    }),
+});
+// 360000
 ```
 
 <br />

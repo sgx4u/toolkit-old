@@ -32,6 +32,14 @@
 
 <br />
 
+<h2 id="async-words">⏱️ Async words</h2>
+
+- **Backoff** — waiting longer after each failed attempt. See [async](./brain/modules/async/README.md).
+- **Jitter** — a random spread of a wait, so that many callers do not all try again at once.
+- **Limiter** — a queue that caps how many tasks run at once, or how many start in an interval.
+
+<br />
+
 <h2 id="chunk-words">✂️ Chunk words</h2>
 
 - **Batch** — a group of items that fit a token limit, and optionally an item-count limit, for one model request. See [chunk](./brain/modules/chunk/README.md).
@@ -42,6 +50,13 @@
 - **Maximal marginal relevance** — picking items that are close to a query and unlike the items already picked. See [chunk](./brain/modules/chunk/README.md).
 - **Overlap** — the end of one chunk repeated at the start of the next, at most `overlapTokens` tokens.
 - **Token budget** — a `maxTokens` limit that a chosen set of passages, a chat history or a JSON text must stay within.
+
+<br />
+
+<h2 id="codemap-words">🗺️ Codemap words</h2>
+
+- **Facts** — what `codemap` reads from the source: files, functions, types and the calls between them. They are generated and never edited. See [codemap](./brain/modules/codemap/README.md).
+- **Note** — a short text an agent or a person writes for one node of the map. `codemap check` reports one that is missing, stale or orphaned.
 
 <br />
 
@@ -132,7 +147,9 @@
 
 <h2 id="html-words">📰 HTML words</h2>
 
+- **Allowlist** — the elements, attributes and schemes `sanitizeHtml` keeps. Everything else is removed.
 - **Character reference** — a way to write a character in HTML by name or number, such as `&amp;` or `&#38;`. Also called an entity. See [html](./brain/modules/html/README.md).
+- **Sanitize** — to rewrite untrusted HTML so that it cannot run a script.
 
 <br />
 
@@ -142,11 +159,37 @@
 
 <br />
 
+<h2 id="india-words">🇮🇳 India words</h2>
+
+- **GSTIN** — the 15-character number of a business registered for GST. It holds a state code, a PAN, an entity number and a check character. See [india](./brain/modules/india/README.md).
+- **IFSC** — the 11-character code of a bank branch: four letters for the bank, a zero and six characters for the branch.
+- **PAN** — the 10-character tax number of a person or a firm. Its fourth letter says what kind of holder it is.
+- **Postal circle** — the India Post area that the first two digits of a PIN code name.
+
+<br />
+
+<h2 id="json-words">🧾 JSON words</h2>
+
+- **Canonical JSON** — the RFC 8785 form of JSON, in which equal data always has equal text. `hashJson` hashes it. See [json](./brain/modules/json/README.md).
+- **JSON Merge Patch** — a partial document, defined by RFC 7396, in which `null` removes a key.
+- **JSON Patch** — a list of operations that edits a document, defined by RFC 6902.
+- **JSON Pointer** — text such as `/items/0/name` that names one place in a document, defined by RFC 6901.
+
+<br />
+
 <h2 id="language-words">🗣️ Language words</h2>
 
+- **Minor unit** — the fraction of a currency, such as a cent or a paisa.
 - **Phonetic code** — a short code for how an English word sounds, so words that sound alike share one. `getSoundex`, `getMetaphone` and `getDoubleMetaphone` return one. See [language](./brain/modules/language/README.md).
 - **Stem** — the part of a word its forms share, such as `run` for `running`. `stemWord` returns the Porter2 stem, which is not always a word.
 - **Stop word** — a word so common that it says little about the subject of a text, such as `the`. `removeStopWords` and `extractKeywords` drop these words.
+
+<br />
+
+<h2 id="llm-words">🤖 LLM words</h2>
+
+- **Schema warning** — one entry of the list `toToolSchema` returns: a change made to a schema, or a provider limit it passes. See [llm](./brain/modules/llm/README.md).
+- **Tool schema** — the JSON Schema of the arguments of a tool, in the form one provider accepts.
 
 <br />
 
@@ -160,7 +203,16 @@
 
 <h2 id="number-words">🔢 Number words</h2>
 
+- **Interpolation** — finding the value at a position between two others, where `0` is the start and `1` the end.
 - **Largest-remainder method** — splitting an integer total in proportion to weights by giving each part the floor of its exact share, then one leftover unit each to the largest fractional remainders. Also called the Hamilton method. See [number](./brain/modules/number/README.md).
+- **Rounding mode** — the rule for a value between two steps, such as `halfEven` or `floor`.
+
+<br />
+
+<h2 id="object-words">🧱 Object words</h2>
+
+- **Object change** — one entry of what `diffObjects` returns: a path, a kind and the values before and after. See [object](./brain/modules/object/README.md).
+- **Object path** — text such as `a.b[0].c`, or a list of segments, that names one nested value.
 
 <br />
 
@@ -177,10 +229,19 @@
 
 <br />
 
+<h2 id="random-words">🎲 Random words</h2>
+
+- **Secure random** — random numbers that nobody can predict, from the system's `crypto` source. `getSecureRandom` returns one. See [random](./brain/modules/random/README.md).
+- **Seed** — the value a random sequence starts from. The same seed gives the same sequence.
+
+<br />
+
 <h2 id="redact-words">🕶️ Redact words</h2>
 
 - **Mask** — the text with some characters replaced by `*`, in its original shape. See [redact](./brain/modules/redact/README.md).
+- **Placeholder** — a numbered marker such as `[EMAIL_1]` that stands for a value `redactText` took out.
 - **Redact** — to replace a secret in a longer text with a marker such as `[REDACTED]`.
+- **Vault** — the record from each placeholder to its original value. It is as private as the text itself.
 
 <br />
 
@@ -230,6 +291,15 @@
 
 <br />
 
+<h2 id="unicode-words">🕵️ Unicode words</h2>
+
+- **Confusable skeleton** — the form that two look-alike texts share, such as `paypal` in Latin letters and with a Cyrillic `а`. See [unicode](./brain/modules/unicode/README.md).
+- **Hidden character** — a character a reader cannot see, or that looks like a blank.
+- **Mixed script** — letters of writing systems that ordinary writing does not mix, such as Latin with Cyrillic.
+- **Tag character** — an invisible copy of an ASCII character, which can carry hidden text.
+
+<br />
+
 <h2 id="validate-words">✅ Validate words</h2>
 
 - **Format check** — a function that takes text and answers `true` or `false`: is this text in the format? It reads the text only. See [validate](./brain/modules/validate/README.md).
@@ -245,6 +315,7 @@
 - **CUSIP** — a 9-character identifier of a North American security, checked by `isCusip`.
 - **SEDOL** — a 7-character identifier of a security on the London Stock Exchange, checked by `isSedol`.
 - **LEI** — a 20-character Legal Entity Identifier under ISO 17442, checked by `isLei`.
+- **UPI ID** — a payment address of the form `name@handle`.
 
 <br />
 

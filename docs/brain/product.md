@@ -47,9 +47,10 @@ The human version of this story is the [manual](../project/README.md). The words
 name        sgx4u toolkit: typed TypeScript packages for npm, a pnpm workspace
 stack       Node · TypeScript strict, ESM · pnpm + Turborepo · Vitest · tsdown · Prettier · ESLint · lefthook
 layout      libraries under packages/<pkg>, private tooling presets under config/<name>, one docs/ for the repo
-modules     array · astronomy · boolean · chunk · color · contrast · data-format · date-time · diff · email · emoji
-            encoding · git · glob · holiday · html · http · language · markdown · number · password · phone · redact
-            search · shell · statistics · string · token · tree · validate · verification → README.md#modules
+modules     array · astronomy · async · boolean · chunk · codemap · color · contrast · data-format · date-time
+            diff · email · emoji · encoding · git · glob · holiday · html · http · india · json · language · llm
+            markdown · number · object · password · phone · random · redact · search · shell · statistics
+            string · token · tree · unicode · validate · verification → README.md#modules
 branches    develop (default, PR only) → beta and production · work on task/<module path with - for />-T-nnn
 commands    pnpm check (what CI runs) · pnpm tasks (task board) · full list in AGENTS.md
 ```
@@ -66,6 +67,7 @@ Rules no change may break. Each links the decision or module that owns it.
 - **I-4** Every published tarball carries the root `LICENSE`, packed by pnpm; no package keeps its own copy. → [D-001](#d-001)
 - **I-5** The release branch of a library's newest major follows `production`: it takes no pull request and no changeset. → [D-002](#d-002)
 - **I-6** A function lives in the package of its subject, whatever the size of that package. → [D-003](#d-003)
+- **I-7** A function handles the general use case, and no input its types allow crashes or hangs it. Code for a case nobody meets in practice does not go in. → [D-004](#d-004)
 
 <br />
 
@@ -154,10 +156,33 @@ Repo-wide decisions. A decision only one module cares about lives in that module
 - A dependency is published before the packages that use it.
 - A module decision about a function that moved holds in the function's new package.
 
+<h3 id="d-004">⚖️ D-004 · A function serves the general use case and is guarded against a crash</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-23, accepted by the Owner: "our goal is to make utility/helper functions for general use case and protect the system from crashes with sufficient guards and not get paranoid about covering every extreme case."
+
+**Source.** The Owner asked for the remaining packages to be rebuilt, not copied, because their code solved cases that are not practical. The example: "if we make a year related utility function then it is sufficient to validate till 9999".
+
+**Context.** Code for input nobody passes makes a function longer, slower and harder to read, and every such case needs its own rule and test. Code with no guard at all can take down the program that calls it.
+
+**Decision.** A function handles the input people have in practice, in the range they use. Outside that range it gives a plain answer, such as `undefined`, `false` or a clamped value, and never crashes, hangs or runs out of memory. A guard is as small as that needs.
+
+**Options.**
+
+- **General use, with guards against a crash** — chosen.
+- **A right answer for every imaginable input** — rejected by the Owner: "we should not chase all extreme cases."
+- **No guards** — rejected by the Owner: "we will put guards so that any input does not crash the function".
+
+**Consequences.**
+
+- A function says its range in the JSDoc when a reader could expect more, such as a year up to 9999.
+- The input sweep of a package calls every export with awkward values and accepts only a return, or the errors the package documents.
+- A review finding about an extreme case is not a defect unless it is a crash or a hang, in line with [verification D-003](./modules/verification/README.md#d-003).
+- [Q-001](#open-questions) asks how far this reaches into the packages that throw a `RangeError` on purpose.
+
 <br />
 
 <h2 id="open-questions">❓ Open questions</h2>
 
 Repo-wide choices only the Owner can make, each with the default applied meanwhile. Agents never decide a product question: add it here or in the module README with the next `Q-` id, apply the safest default, say so in the pull request, and keep going.
 
-None open right now.
+- 🟠 **Q-001 — Should the functions that throw a `RangeError` on purpose stop throwing?** Raised 2026-12-23. [D-004](#d-004) says no input crashes a function. Functions of `array`, `chunk`, `number`, `search` and `statistics` throw for an argument that would give a wrong answer, such as a chunk size of 0, under [array/D-001](./modules/array/README.md#d-001). Default applied: they keep throwing, because the error is documented, two of the packages are released, and a silent wrong result is harder to find. Changing it is a breaking change of `array` and `chunk`.

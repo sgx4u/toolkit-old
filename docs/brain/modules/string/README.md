@@ -117,7 +117,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h3 id="d-002">⚖️ string/D-002 · HTML work here is escaping and unescaping</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-20, accepted by the Owner: "Only escape and unescape". · [D-003 of the toolkit](../../product.md#d-003) puts the four functions in the [`html`](../html/README.md) package, where this decision holds
+<img src="https://img.shields.io/badge/STATUS_-_SUPERSEDED-7c3aed?style=for-the-badge&labelColor=353535" alt="Status: superseded" /> decided 2026-12-20, accepted by the Owner: "Only escape and unescape". · superseded by [D-009](#d-009)
 
 **Source.** The Owner chose "Only escape and unescape".
 
@@ -257,6 +257,26 @@ The repo-wide decisions that govern this package live in [product](../../product
 - `detectLanguage` uses the letter sequences of Nito-ELD (Apache-2.0), about 344 kB compressed. `countSyllables` uses the words of the CMU Pronouncing Dictionary that its spelling rule gets wrong, about 29 kB.
 - A package installed with every function is larger by these files. A caller of `capitalize` or `slugify` bundles none of them.
 
+<h3 id="d-009">⚖️ string/D-009 · HTML work lives in the html package</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-23, accepted by the Owner: "Check if some functions belongs to a different package" · supersedes [D-002](#d-002)
+
+**Source.** The Owner asked for every function to be brought to the package it belongs to, as [D-003 of the toolkit](../../product.md#d-003) says, and for the outdated decisions to be updated.
+
+**Context.** [D-002](#d-002) kept escaping here and left parsing and tag stripping to a sanitize package. Escaping, parsing, cleaning and stripping are all about HTML, and they share the reader of tags and character references.
+
+**Decision.** This package has no HTML functions. Escaping, unescaping, parsing, sanitizing and tag stripping are [`@sgx4u/html-toolkit`](../html/README.md). There is no sanitize package.
+
+**Options.**
+
+- **One html package** — chosen: a caller finds all HTML work under one name.
+- **Escaping here, the rest in a sanitize package** — superseded: one subject in two packages.
+
+**Consequences.**
+
+- `escapeHtml`, `unescapeHtml`, `escapeHtmlEntities`, `unescapeHtmlEntities`, `parseHtml`, `sanitizeHtml` and `stripHtml` are functions of the html package.
+- The `markdown` package builds on the html package, not on this one, for HTML.
+
 <br />
 
 <h2 id="open-questions">❓ Open questions</h2>
@@ -266,7 +286,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 - ✅ **Q-003 — What happens with a bad locale?** Raised 2026-12-20. Answered by [D-004](#d-004) and [D-005](#d-005): a malformed locale falls back to the locale-independent rules.
 - ✅ **Q-004 — Why is there no factory or config object?** Raised 2026-12-20. Answered by the Rules: options are passed on each call.
 - ✅ **Q-005 — Why are there no copies of built-ins?** Raised 2026-12-20. Answered by the Rules and the Goal: a function earns its place. `isString`, `repeatString`, `toLowerCase`, `normalize`, `formatList` and similar are the language's own.
-- ✅ **Q-006 — Where does HTML parsing live?** Raised 2026-12-20. Answered by [D-002](#d-002): tokenizing, parsing and tag stripping belong to the sanitize package.
+- ✅ **Q-006 — Where does HTML parsing live?** Raised 2026-12-20. Answered by [D-009](#d-009): in `@sgx4u/html-toolkit`, with the rest of the HTML work.
 - ✅ **Q-007 — Why is there one entry point?** Raised 2026-12-20. Answered by the Rules: one entry point, `@sgx4u/string-toolkit`, with named exports and options on each call.
 - ✅ **Q-008 — Does a search for `\n` find a Windows line end?** Raised 2026-12-20. Answered by [D-006](#d-006): yes, in every function that searches, replaces, splits or checks a prefix or suffix.
 - ✅ **Q-009 — Are the two bounds right?** Raised 2026-12-20. Answered by the Owner on 2026-12-20, "The defaults are good": text created from a count is at most 1,000,000 code units and never cuts the given text, and a two-text comparison past 16,000,000 cells has no answer. Both are Rules.

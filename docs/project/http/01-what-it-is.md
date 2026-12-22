@@ -1,7 +1,7 @@
 <div align="center">
 <h1 align="center">🌐 What @sgx4u/http-toolkit Is 🌐</h1>
 
-<h3 align="center">Reads HTTP header values: Accept-Language, language negotiation and Link.</h3>
+<h3 align="center">Reads HTTP headers and statuses: Accept-Language, Link, Retry-After and rate limits.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/CHAPTER_1/2-2563eb?style=for-the-badge&labelColor=353535" alt="Chapter 1 of 2" />
@@ -13,7 +13,7 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-`@sgx4u/http-toolkit` is a set of 3 functions that read HTTP header values and give plain objects back. It never changes what you give it, it never throws, and it has no dependencies.
+`@sgx4u/http-toolkit` is a set of 6 functions that read HTTP headers and statuses and give plain values back. It never changes what you give it, it never throws, and it has no dependencies.
 
 <br />
 
@@ -22,6 +22,7 @@
 - Read the languages a browser asks for
 - Pick the best language your site has
 - Read the next and last page from a `Link` header
+- Find how long a server asks you to wait, and whether to try again
 
 The [Functions section of the package README](../../../packages/http/README.md#functions) lists every function.
 

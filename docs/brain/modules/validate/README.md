@@ -2,7 +2,7 @@
 id: validate
 type: module
 code: [packages/validate/]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 <div align="center">
@@ -18,7 +18,7 @@ updated: 2026-12-22
 <br />
 
 > [!NOTE]
-> **86 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/validate`](../../../project/validate/README.md).
+> **87 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/validate`](../../../project/validate/README.md).
 
 <br />
 
@@ -40,7 +40,7 @@ Callers ask whether a text is in a format and usually get `true` or `false`. For
 
 1. Every check takes text and returns a boolean. The list functions return the countries a country-table check knows, as a separate array on each call. `getCreditCardBrand` returns a brand or `undefined`. `getParcelCarrier` returns a carrier or `undefined`.
 2. A [Zod-backed check](../../../glossary.md#validate-words) returns what the matching Zod schema returns ([D-002](#d-002)): `isEmail`, `isUrl`, `isUuid`, `isUlid`, `isCuid`, `isCuid2`, `isNanoId`, `isKsuid`, `isXid`, `isEmoji`, `isIp`, `isIpRange`, `isMacAddress`, `isBase64`, `isJwt`, `isE164`, `isHash`, `isHexadecimal`, `isIsoDate`, `isIsoTime`, `isIsoDateTime` and `isIsoDuration`.
-3. Every other check follows the rules its JSDoc states: character classes, encodings, hostnames, ports, media types, data and `mailto:` URLs, colors, coordinates, version numbers, check-digit numbers, postal codes, VAT numbers, tax numbers, national identity numbers, passport numbers, license plates, ISO country and currency codes, language tags, JSON, top-level domains, IMEI, ISIN, CUSIP, SEDOL, LEI, ABA routing numbers, national bank codes, cryptocurrency addresses, a card brand, a card security code, a card expiry date, a public IP address, membership of a CIDR range, a GTIN, a VIN, a parcel tracking number, a safe redirect, a safe relative path, a reserved username and a file name.
+3. Every other check follows the rules its JSDoc states: character classes, encodings, hostnames, ports, media types, data and `mailto:` URLs, colors, coordinates, version numbers, check-digit numbers, postal codes, VAT numbers, tax numbers, national identity numbers, passport numbers, license plates, ISO country and currency codes, language tags, JSON, top-level domains, IMEI, ISIN, CUSIP, SEDOL, LEI, ABA routing numbers, national bank codes, the shape of a UPI ID, cryptocurrency addresses, a card brand, a card security code, a card expiry date, a public IP address, membership of a CIDR range, a GTIN, a VIN, a parcel tracking number, a safe redirect, a safe relative path, a reserved username and a file name.
 4. No function throws. Text that is not in the format gives `false`, or `undefined` from a function that returns text.
 5. A check reads the text only. It does not look up a domain, a bank or a live registry, and it does not verify a signature. Country-table checks use the plans and patterns shipped with the package ([D-004](#d-004)).
 6. Nothing mutates its input.
@@ -93,7 +93,7 @@ The repo-wide decisions that govern this package live in [verification](../verif
 
 <h3 id="d-001">⚖️ validate/D-001 · Format and character-class checks are this package</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-20, accepted by the Owner: "Groups 1 and 2".
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-20, accepted by the Owner: "Groups 1 and 2". · more checks have joined the package since; its `FUNCTIONS.md` lists them all
 
 **Source.** The Owner said: "Move all these validation related functions to a different package called validate", and chose "Groups 1 and 2" for what moves.
 
