@@ -11,7 +11,9 @@ export type IsGitIgnoredArgumentsType = {
     /**
      * Whether the letters `A` to `Z` match in either case, also inside
      * `[...]`, as with `core.ignorecase` in git. Other letters, such as `é`,
-     * match only themselves.
+     * match only themselves. One difference: git then never matches an
+     * uppercase letter listed alone in `[...]`, as in `[A]`, or written
+     * after a `\`. Here such a letter matches in either case.
      *
      * @defaultValue `false`
      */

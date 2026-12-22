@@ -25,10 +25,10 @@ const sizeLimitConfig = [
         name: "parseGitUrl",
         path: "dist/index.js",
         import: "{ parseGitUrl }",
-        limit: "0.62 kB",
+        limit: "0.7 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "2.76 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "2.83 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

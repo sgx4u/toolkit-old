@@ -55,7 +55,9 @@ const posixClasses: Record<string, RegExp> = {
  * nothing.
  *
  * A rule is not turned into a regular expression, so a rule with many
- * stars cannot make a call backtrack for a long time. Where git's answer
+ * stars cannot make a call backtrack for a long time. The time of a call
+ * can grow with the length of the rules times the length of the path, so
+ * limit both when they come from someone you do not trust. Where git's answer
  * differs from its documentation, such as for `**` inside a part of a
  * path, the documentation is followed.
  *

@@ -68,6 +68,19 @@ describe("isGitIgnored", () => {
         }
     });
 
+    // git 2.51 with `core.ignorecase` matches none of the two letters here.
+    it.each([
+        ["q[A]", true],
+        ["q[!A]", false],
+        ["q\\A*", true],
+    ])("folds the uppercase letter of %j, unlike git", (rules, expected) => {
+        for (const path of ["qa", "qA"]) {
+            expect(isGitIgnored({ path, rules, ignoreCase: true })).toBe(
+                expected,
+            );
+        }
+    });
+
     it("folds only the letters A to Z when the case is ignored", () => {
         const ignores = (path: string, rules: string) =>
             isGitIgnored({ path, rules, ignoreCase: true });

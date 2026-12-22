@@ -81,6 +81,30 @@ describe("parseGitUrl", () => {
         expect(parseGitUrl("git@work:a/b")?.host).toBe("work");
     });
 
+    it.each([
+        "git+ssh://git@github.com:a/b.git",
+        "GIT+SSH://git@github.com:a/b.git/",
+        "git+ssh://git@github.com:a/b.git#v1.0.0",
+        "git+ssh://git@github.com:a/b?x=1",
+    ])("reads the scp form after git+ssh in %j", (url) => {
+        expect(parseGitUrl(url)).toStrictEqual({
+            protocol: "ssh",
+            host: "github.com",
+            port: undefined,
+            user: "git",
+            owner: "a",
+            name: "b",
+            path: "a/b",
+        });
+    });
+
+    it("reads digits after the host of a git+ssh URL as a port", () => {
+        expect(parseGitUrl("git+ssh://git@host.example:22/a/b")?.port).toBe(22);
+        expect(parseGitUrl("git+ssh://git@host.example:1a/b")?.owner).toBe(
+            "1a",
+        );
+    });
+
     it("drops a .git folder at the end", () => {
         expect(parseGitUrl("git@host.example:a/b/.git")?.path).toBe("a/b");
         expect(parseGitUrl("git@host.example:.git")).toBeUndefined();
@@ -116,6 +140,26 @@ describe("parseGitUrl", () => {
         "https://host.example/a/..git",
         "ssh://host.example/a\\..\\b",
         "http://[bad",
+        "ssh://git@host.example/a/b\\c",
+        "git@host.example:a/C:",
+        "https://host.example/a:b/c",
+        "git@host.example:a/.. .git",
+        "git@host.example:a/...",
+        "git@host.example:a./b",
+        "git@host.example:a /b",
+        "git@host.example:a/b .git",
+        "git@host.example:a/.git.git",
+        "git@host.example:a/.GIT",
+        "git@host.example:a/b\nrm",
+        "git@host.example:a/b\u0000",
+        "git@-oProxyCommand=calc:a/b",
+        "ssh://git@-host.example/a/b",
+        "ssh://git@%2Dhost.example/a/b",
+        "ssh://-oProxyCommand=calc@host.example/a/b",
+        "-l@host.example:a/b",
+        "git+ssh://git@-host.example:a/b",
+        "git+ssh://git@host.example:a/..",
+        "git+ssh://user:secret@host.example:a/b",
     ])("gives undefined for %j", (url) => {
         expect(parseGitUrl(url)).toBeUndefined();
     });

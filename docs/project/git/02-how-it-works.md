@@ -52,7 +52,7 @@ parseConventionalCommit(
 
 <h2 id="urls">🔗 Repository URLs</h2>
 
-`parseGitUrl` reads `https`, `http`, `ssh`, `git`, `git+https`, `git+http` and `git+ssh` URLs, and the short `user@host:path` form that `new URL` cannot read. It never returns a password. A local path gives `undefined`. A token written as the user name comes back as `user`, so do not log the whole result.
+`parseGitUrl` reads `https`, `http`, `ssh`, `git`, `git+https`, `git+http` and `git+ssh` URLs, and the short `user@host:path` form that `new URL` cannot read, also after `git+ssh://` as npm writes it. It never returns a password. A local path gives `undefined`. So does a URL whose name would not be safe as a folder name, and a host or user that starts with `-`. A token written as the user name comes back as `user`, so do not log the whole result.
 
 ```ts
 import { parseGitUrl } from "@sgx4u/git-toolkit";
