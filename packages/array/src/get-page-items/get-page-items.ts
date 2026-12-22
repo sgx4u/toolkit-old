@@ -13,6 +13,7 @@ import { assertPositiveInteger } from "../utils/number.util.js";
  * @example
  * getPageItems({ array: ["a", "b", "c"], page: 2, pageSize: 2 }) // ["c"]
  * @see {@link paginate} Also returns the page count and the neighbour flags.
+ * @see {@link getPaginationRange} Returns the page numbers and gaps a pager shows.
  */
 export function getPageItems<Item>({
     array,

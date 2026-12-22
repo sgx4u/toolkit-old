@@ -48,16 +48,21 @@ describe("diffArraySequence", () => {
     });
 
     it("never makes an empty run or two runs of one type in a row", () => {
-        for (const first of allSequences(4, "abc")) {
-            for (const second of allSequences(4, "abc")) {
-                const patch = diffArraySequence({ first, second });
+        const sequences = allSequences(4, "abc");
+        const faultyPatches = sequences.flatMap((first) =>
+            sequences
+                .map((second) => diffArraySequence({ first, second }))
+                .filter((patch) =>
+                    patch.some(
+                        (run, index) =>
+                            run.items.length === 0 ||
+                            run.type === patch[index - 1]?.type,
+                    ),
+                ),
+        );
 
-                patch.forEach((run, index) => {
-                    expect(run.items.length).toBeGreaterThan(0);
-                    expect(run.type).not.toBe(patch[index - 1]?.type);
-                });
-            }
-        }
+        expect(sequences.length).toBeGreaterThan(100);
+        expect(faultyPatches).toEqual([]);
     });
 
     it("stores second's items in keep runs and first's in remove runs", () => {
@@ -86,15 +91,21 @@ describe("diffArraySequence", () => {
             [6, "ab"],
         ] as const) {
             const sequences = allSequences(maximumLength, alphabet);
-            for (const first of sequences) {
-                for (const second of sequences) {
-                    const patch = diffArraySequence({ first, second });
+            const failingPairs = sequences.flatMap((first) =>
+                sequences
+                    .filter((second) => {
+                        const patch = diffArraySequence({ first, second });
+                        const applied = applyArrayPatch({
+                            array: first,
+                            patch,
+                        });
 
-                    expect(applyArrayPatch({ array: first, patch })).toEqual(
-                        second,
-                    );
-                }
-            }
+                        return applied?.join() !== second.join();
+                    })
+                    .map((second) => ({ first, second })),
+            );
+
+            expect(failingPairs).toEqual([]);
         }
     });
 

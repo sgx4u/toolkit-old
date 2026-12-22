@@ -21,6 +21,7 @@ import { zipRows } from "../utils/zip.util.js";
  * @see {@link zipWith} Combines each tuple with a function instead of returning it.
  * @see {@link unzip} Turns rows back into columns.
  * @see {@link interleave} Gives one flat list instead of tuples.
+ * @see {@link joinByKey} Pairs items of two arrays by key.
  */
 export function zip<Arrays extends readonly (readonly unknown[])[] | []>(
     arrays: Arrays,

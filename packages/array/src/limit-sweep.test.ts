@@ -22,6 +22,7 @@ const rows = [
 
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
+    allocateByWeights: { total: 10, weights: [1, 2, 3] },
     applyArrayPatch: {
         array: [1, 2],
         patch: [
@@ -32,6 +33,12 @@ const ordinaryArguments: Record<string, unknown> = {
     },
     binItems: { array: [1, 2, 3, 4, 5], binCount: 2 },
     binarySearch: { array: [1, 2, 2, 3], value: 2 },
+    buildTree: {
+        array: [
+            { id: 1, parentId: null },
+            { id: 2, parentId: 1 },
+        ],
+    },
     chunk: { array: [1, 2, 3, 4, 5], size: 2 },
     chunkBy: { array: rows, by: "group" },
     compact: [0, 1, null, "a"],
@@ -47,13 +54,23 @@ const ordinaryArguments: Record<string, unknown> = {
     diffArraysByKey: { first: rows, second: rows.slice(1), by: "id" },
     dropLastWhile: { array: [1, 2, 4, 6], predicate: isEven },
     dropWhile: { array: [2, 4, 5, 6], predicate: isEven },
+    distributeItems: { array: [1, 2, 3, 4], groupCount: 2 },
     ensureArray: [1, 2],
     everyAsync: { array: [2, 4], predicate: isEven, concurrency: 2 },
     filterAsync: { array: [1, 2, 3], predicate: isEven, concurrency: 2 },
+    filterTree: {
+        array: [{ id: 1, children: [{ id: 2 }] }],
+        predicate: (node: { id: number }) => node.id === 2,
+    },
     findAsync: { array: [1, 2, 3], predicate: isEven, concurrency: 2 },
     findDuplicateIndexes: { array: [1, 2, 1] },
     findDuplicateItems: { array: [1, 2, 1] },
     findIndexes: { array: [1, 2, 4], predicate: isEven },
+    findOutliers: { array: [1, 2, 3, 4, 100], threshold: 1.5 },
+    findTreePath: {
+        array: [{ id: 1, children: [{ id: 2 }] }],
+        predicate: (node: { id: number }) => node.id === 2,
+    },
     flatMapAsync: {
         array: [1, 2],
         mapper: (item: number) => [item, item],
@@ -61,11 +78,31 @@ const ordinaryArguments: Record<string, unknown> = {
     },
     flattenTree: { array: [{ id: 1, children: [{ id: 2 }] }] },
     forEachAsync: { array: [1, 2], visitor: () => undefined, concurrency: 2 },
+    fuseRankings: {
+        rankings: [
+            [{ id: 1 }, { id: 2 }],
+            [{ id: 2 }, { id: 3 }],
+        ],
+        by: "id",
+    },
     getCartesianProduct: { arrays: [[1, 2], ["a"]] },
     getCombinations: { array: [1, 2, 3], size: 2 },
+    getConsecutiveRanges: { array: [1, 2, 3, 5] },
+    getCosineSimilarity: { first: [1, 0], second: [0, 1] },
+    getCorrelation: {
+        array: [
+            { x: 1, y: 2 },
+            { x: 2, y: 3 },
+            { x: 3, y: 5 },
+        ],
+        x: "x",
+        y: "y",
+    },
     getDifference: { array: [1, 2, 3], others: [[2], [4]] },
     getExtent: { array: [3, 1, 2] },
     getFrequencies: { array: ["a", "b", "a"] },
+    getGeometricMean: { array: [1, 2, 4] },
+    getHarmonicMean: { array: [1, 2, 4] },
     getIntersection: {
         arrays: [
             [1, 2],
@@ -73,6 +110,16 @@ const ordinaryArguments: Record<string, unknown> = {
         ],
     },
     getItemsAt: { array: ["a", "b", "c"], indexes: [2, 0, -1] },
+    getJaccardSimilarity: { first: [1, 2, 3], second: [2, 3, 4] },
+    getLinearRegression: {
+        array: [
+            { x: 1, y: 2 },
+            { x: 2, y: 3 },
+            { x: 3, y: 5 },
+        ],
+        x: "x",
+        y: "y",
+    },
     getLongestCommonPrefix: { first: [1, 2, 3], second: [1, 2, 9] },
     getLongestCommonSubsequence: { first: [1, 2, 3, 4], second: [2, 4, 6] },
     getLongestCommonSuffix: { first: [1, 2, 3], second: [9, 2, 3] },
@@ -81,12 +128,15 @@ const ordinaryArguments: Record<string, unknown> = {
     getMedian: { array: [3, 1, 2] },
     getMin: { array: [3, 1, 2] },
     getMode: { array: ["a", "b", "a"] },
+    getOrderKeyBetween: {},
     getPageItems: { array: [1, 2, 3], page: 1, pageSize: 2 },
+    getPaginationRange: { page: 2, pageCount: 10 },
     getPairs: [1, 2, 3],
     getPercentile: { array: [1, 2, 3, 4], percentile: 50 },
     getPermutations: { array: [1, 2, 3], size: 2 },
     getPowerSet: [1, 2],
     getProduct: { array: [2, 3] },
+    getRanks: { array: [3, 1, 2] },
     getRunningTotals: { array: [1, 2, 3] },
     getSortedInsertIndex: { array: [1, 2, 4], value: 3 },
     getSortedLastInsertIndex: { array: [1, 2, 4], value: 2 },
@@ -98,6 +148,7 @@ const ordinaryArguments: Record<string, unknown> = {
             [2, 3],
         ],
     },
+    getTopItems: { array: rows, keys: ["id"], count: 2 },
     getUnion: {
         arrays: [
             [1, 2],
@@ -108,6 +159,7 @@ const ordinaryArguments: Record<string, unknown> = {
     getUniqueItemsBy: { array: rows, by: "group" },
     getUniqueSorted: { array: [1, 1, 2] },
     getVariance: { array: [1, 2, 3] },
+    getWeightedMean: { array: [1, 2, 3], weight: (item: number) => item },
     getWindowAggregates: {
         array: [1, 2, 3, 4],
         size: 2,
@@ -130,6 +182,7 @@ const ordinaryArguments: Record<string, unknown> = {
     isSuperset: { array: [1, 2], of: [1] },
     isTypedArray: new Uint8Array(2),
     isUnique: { array: [1, 2, 3] },
+    joinByKey: { left: rows, right: rows.slice(1), by: "id" },
     joinItems: { array: ["a", "b", "c"], lastSeparator: " and " },
     mapAsync: {
         array: [1, 2],
@@ -141,8 +194,14 @@ const ordinaryArguments: Record<string, unknown> = {
         mapper: (item: number) => item * 2,
         concurrency: 2,
     },
+    mapTree: {
+        array: [{ id: 1, children: [{ id: 2 }] }],
+        mapper: (node: { id: number }) => ({ id: node.id }),
+    },
     mergeSorted: { first: [1, 3], second: [2, 4] },
     moveItem: { array: [1, 2, 3], from: 0, to: 2 },
+    normalizeValues: { array: [1, 2, 3] },
+    orderByKeys: { array: rows, keys: [1, 2], key: "id" },
     padArrayEnd: { array: [1, 2], length: 4, value: 0 },
     padArrayStart: { array: [1, 2], length: 4, value: 0 },
     paginate: { array: [1, 2, 3], page: 1, pageSize: 2 },
@@ -161,10 +220,23 @@ const ordinaryArguments: Record<string, unknown> = {
     sampleItem: { array: [1, 2, 3], seed: 1 },
     sampleItems: { array: [1, 2, 3], count: 2, seed: 1 },
     sampleWeighted: { array: rows, weight: "id", count: 2, seed: 1 },
+    scanItems: {
+        array: [1, 2, 3],
+        initial: 0,
+        reducer: (sum: number, item: number) => sum + item,
+    },
     shuffleItems: { array: [1, 2, 3], seed: 1 },
     someAsync: { array: [1, 2], predicate: isEven, concurrency: 2 },
     sortBy: { array: rows, keys: ["group", "id"] },
     sortNatural: { array: ["item10", "item2"] },
+    sortTopologically: {
+        array: [
+            { id: 2, needs: [1] },
+            { id: 1, needs: [] },
+        ],
+        by: "id",
+        dependsOn: (item: { needs: number[] }) => item.needs,
+    },
     splitAt: { array: [1, 2, 3], index: 1 },
     splitWhen: { array: [1, 2, 3], predicate: isEven },
     swapItems: { array: [1, 2, 3], firstIndex: 0, secondIndex: 2 },
@@ -181,6 +253,11 @@ const ordinaryArguments: Record<string, unknown> = {
             [3, 4],
         ],
         combine: (column: unknown[]) => column.length,
+    },
+    upsertByKey: {
+        array: rows,
+        items: [{ id: 1, name: "z", group: "x" }],
+        by: "id",
     },
     updateAt: { array: [1, 2, 3], index: 1, updater: 9 },
     updateWhere: {
