@@ -12,13 +12,18 @@ import * as markdownPackage from "./index.js";
 
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
+    closePartialMarkdown: "Hello",
     escapeMarkdown: "Hello",
     extractCodeBlocks: "Hello",
     extractHeadings: "Hello",
     extractMarkdownLinks: "Hello",
+    extractMarkdownTables: "Hello",
+    formatCodeBlock: { code: "Hello" },
     formatMarkdownTable: { rows: [["Hello"]] },
     htmlToMarkdown: "<p>Hello</p>",
+    replaceMarkdownLinks: { markdown: "[a](b)", replace: () => "c" },
     splitFrontMatter: "Hello",
+    splitMarkdownSections: "Hello",
     stripMarkdown: "Hello",
 };
 
@@ -47,6 +52,7 @@ const awkwardLocale = "en_US";
 const bareStringFunctions = new Set([
     "extractCodeBlocks",
     "extractHeadings",
+    "splitMarkdownSections",
     "splitFrontMatter",
 ]);
 

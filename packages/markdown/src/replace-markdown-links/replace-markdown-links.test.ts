@@ -1,0 +1,104 @@
+import { describe, expect, it } from "vitest";
+import { extractMarkdownLinks } from "../extract-markdown-links/extract-markdown-links.js";
+import { replaceMarkdownLinks } from "./replace-markdown-links.js";
+
+/** Puts `/x` in front of every address. */
+function prefix(markdown: string): string {
+    return replaceMarkdownLinks({ markdown, replace: ({ url }) => `/x${url}` });
+}
+
+describe("replaceMarkdownLinks", () => {
+    it.each([
+        ["[a](/b)", "[a](/x/b)"],
+        ['[a]( /b "T" ) end', '[a]( /x/b "T" ) end'],
+        ["[a](</b c>)", "[a](</x/b%20c>)"],
+        ["[![i](/i.png)](/p)", "[![i](/x/i.png)](/x/p)"],
+        ["[a]()", "[a](/x)"],
+        [
+            "\uFEFF# [a](/b)\r\n\r\n> - [c](/d)\r\n",
+            "\uFEFF# [a](/x/b)\r\n\r\n> - [c](/x/d)\r\n",
+        ],
+        ["text\n\t[a](\n\t/b) x", "text\n\t[a](\n\t/x/b) x"],
+        ["-\t[a](/b)", "-\t[a](/x/b)"],
+        ["---\nt: x\n---\n[a](/b)", "---\nt: x\n---\n[a](/x/b)"],
+        ["[a][r] [r]\n\n[r]: /u 'T'", "[a][r] [r]\n\n[r]: /x/u 'T'"],
+        ["[r]:\n  </u>\n\n[r][]", "[r]:\n  </x/u>\n\n[r][]"],
+    ])("changes only the addresses of %j", (markdown, expected) => {
+        expect(prefix(markdown)).toBe(expected);
+    });
+
+    it.each([
+        "`[a](/b)`",
+        "```\n[a](/b)\n```",
+        "    [a](/b)",
+        "<!-- [a](/b) -->",
+        "[unused]: /u",
+        "See https://example.com",
+        "",
+    ])("leaves %j alone", (markdown) => {
+        expect(prefix(markdown)).toBe(markdown);
+    });
+
+    it("keeps the written form for undefined and for the same address", () => {
+        const markdown = "[a](/b&amp;c) <https://e.com> [d](\\(e)";
+
+        expect(
+            replaceMarkdownLinks({ markdown, replace: () => undefined }),
+        ).toBe(markdown);
+        expect(
+            replaceMarkdownLinks({ markdown, replace: ({ url }) => url }),
+        ).toBe(markdown);
+    });
+
+    it("gives replace each link once for each address written", () => {
+        const seen: string[] = [];
+        replaceMarkdownLinks({
+            markdown: "![i][r] [t][r] [u](/u)\n\n[r]: /r",
+            replace: ({ kind, text, url }) => {
+                seen.push(`${kind} ${text} ${url}`);
+                return undefined;
+            },
+        });
+
+        expect(seen).toEqual(["image i /r", "link u /u"]);
+    });
+
+    it("rewrites autolinks", () => {
+        const change = (markdown: string, url: string): string =>
+            replaceMarkdownLinks({ markdown, replace: () => url });
+
+        expect(change("<https://a.com>", "https://b.com")).toBe(
+            "<https://b.com>",
+        );
+        expect(change("<a@b.com>", "mailto:c@d.com")).toBe("<c@d.com>");
+        expect(change("<https://a.com/x_y>", "/local")).toBe(
+            "[https://a.com/x\\_y](/local)",
+        );
+    });
+
+    it.each(["a b", "a)b", "(a", "a<b>", "a\\*b", "a&amp;b", "x?q=1&y=2", ""])(
+        "writes %j so that it is read back",
+        (url) => {
+            for (const markdown of ["[a](/b)", "[a](</b>)", "[a]\n\n[a]: /b"]) {
+                const result = replaceMarkdownLinks({
+                    markdown,
+                    replace: () => url,
+                });
+                const [link] = extractMarkdownLinks(result);
+
+                expect(decodeURIComponent(link!.url)).toBe(url);
+            }
+        },
+    );
+
+    it("passes on an error from replace", () => {
+        expect(() =>
+            replaceMarkdownLinks({
+                markdown: "[a](/b)",
+                replace: () => {
+                    throw new Error("no");
+                },
+            }),
+        ).toThrow("no");
+    });
+});

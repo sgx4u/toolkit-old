@@ -15,6 +15,7 @@
 
 - [Your input is never changed, and nothing throws](#contract)
 - [Reading a document](#reading)
+- [Changing a document](#changing)
 - [Writing Markdown](#writing)
 - [Converting HTML](#converting)
 - [Not a safety filter](#safety)
@@ -52,11 +53,33 @@ splitFrontMatter("---\ntitle: Hi\n---\n# Hi\n");
 // { frontMatter: "title: Hi\n", body: "# Hi\n", format: "yaml" }
 ````
 
+`splitMarkdownSections` cuts a document at its headings, and the contents of the sections joined give the document back. `extractMarkdownTables` reads tables in the shape `formatMarkdownTable` takes. A bare address in the text is not read as a link.
+
+```ts
+import { extractMarkdownTables } from "@sgx4u/markdown-toolkit";
+
+extractMarkdownTables("| name |\n| --- |\n| a |");
+// [{ header: ["name"], rows: [["a"]], align: ["left"] }]
+```
+
+<br />
+
+<h2 id="changing">🔧 Changing a document</h2>
+
+`replaceMarkdownLinks` rewrites only the addresses, so code and every other character stay. `closePartialMarkdown` closes the marks and the code fence that a cut-off text leaves open, and drops a link address that is not finished. It guesses: a literal mark with no partner near the end is closed too.
+
+```ts
+import { closePartialMarkdown } from "@sgx4u/markdown-toolkit";
+
+closePartialMarkdown("Run `npm te");
+// "Run `npm te`"
+```
+
 <br />
 
 <h2 id="writing">✍️ Writing Markdown</h2>
 
-`escapeMarkdown` is for text you did not write, such as a name that holds `*`. `formatMarkdownTable` escapes `|` for you and pads each column, so the source is easy to read.
+`escapeMarkdown` is for text you did not write, such as a name that holds `*`. `formatMarkdownTable` escapes `|` for you and pads each column, so the source is easy to read. `formatCodeBlock` picks a fence longer than any in the code, so a file that holds its own fences stays in one block.
 
 ```ts
 import { escapeMarkdown } from "@sgx4u/markdown-toolkit";

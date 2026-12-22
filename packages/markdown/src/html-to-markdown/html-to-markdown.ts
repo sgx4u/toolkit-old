@@ -4,6 +4,7 @@ import {
     type HtmlNodeType,
 } from "@sgx4u/html-toolkit";
 import type { TextTableAlignType } from "@sgx4u/string-toolkit";
+import { formatCodeBlock } from "../format-code-block/format-code-block.js";
 import type { HtmlToMarkdownArgumentsType } from "./html-to-markdown.type.js";
 import type { RenderContextType } from "./render-context.js";
 import { blockElements, readText, renderInline } from "./render-inline.js";
@@ -27,6 +28,9 @@ const maximumSpan = 100;
  * emphasis, strikethrough, code, fenced code with its language, links,
  * images, ordered, unordered and task lists, quotes, tables, `hr` and `br`
  * are written as GitHub reads them; any other element gives its content.
+ * A code block takes its language from a `language-` or `lang-` class, or
+ * from the `highlight-source-` class GitHub puts around it. A `br` in a
+ * table cell is written as `<br>`.
  * The content of `script`, `style`, `noscript`, `template`, `title`, `svg`,
  * `math`, `iframe`, `object`, `embed` and `canvas` is left out, as are
  * comments. Text is escaped only where it would read as Markdown. A
@@ -41,6 +45,7 @@ const maximumSpan = 100;
  * htmlToMarkdown({ html: '<a href="/docs">Docs</a>', baseUrl: "https://example.com" }) // "[Docs](https://example.com/docs)"
  * @see {@link stripMarkdown} Returns the plain text of Markdown.
  * @see {@link formatMarkdownTable} Writes rows as a table.
+ * @see {@link formatCodeBlock} Writes code as a fenced block.
  */
 export function htmlToMarkdown(
     input: string | HtmlToMarkdownArgumentsType,
@@ -150,7 +155,12 @@ function renderBlock(
     }
     if (name === "table") return renderTable(element, context);
 
-    return renderBlocks(children, context);
+    const language = /(?:^|\s)highlight-(?:source|text)-([a-z0-9+#]+)/.exec(
+        element.attributes.class ?? "",
+    )?.[1];
+    if (language === undefined) return renderBlocks(children, context);
+
+    return renderBlocks(children, { ...context, codeLanguage: language });
 }
 
 /** Inline content on one line. */
@@ -173,14 +183,10 @@ function renderCodeBlock(
     ) as HtmlElementNodeType | undefined;
     const classes = `${element.attributes.class ?? ""} ${child?.attributes.class ?? ""}`;
     const language =
-        /(?:^|\s)(?:language|lang)-([\w+#.-]+)/.exec(classes)?.[1] ?? "";
-    let longest = 2;
-    for (const run of code.match(/`{3,}/g) ?? []) {
-        longest = Math.max(longest, run.length);
-    }
-    const fence = "`".repeat(longest + 1);
+        /(?:^|\s)(?:language|lang)-([\w+#.-]+)/.exec(classes)?.[1] ??
+        context.codeLanguage;
 
-    return [`${fence}${language}\n${code}\n${fence}`];
+    return [formatCodeBlock({ code, language: language ?? "" })];
 }
 
 /** Writes a quote with `>` in front of each line. */
@@ -348,7 +354,7 @@ function readCells(
         if (node.type !== "element") continue;
         if (node.name !== "td" && node.name !== "th") continue;
         cells.push({
-            text: renderLine(node.children, context).replaceAll("|", "\\|"),
+            text: renderCell(node.children, context),
             align: readAlign(node),
         });
         const span = Number(node.attributes.colspan ?? 1);
@@ -358,6 +364,15 @@ function readCells(
     }
 
     return cells;
+}
+
+/** Inline content of a cell, with `<br>` for each line break. */
+function renderCell(nodes: HtmlNodeType[], context: RenderContextType): string {
+    return renderInline(nodes, context)
+        .replaceAll(/ {2,}/g, " ")
+        .trim()
+        .replaceAll(/ ?\n ?/g, "<br>")
+        .replaceAll("|", "\\|");
 }
 
 /** The alignment a cell asks for. */

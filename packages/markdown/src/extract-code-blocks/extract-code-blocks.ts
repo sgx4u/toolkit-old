@@ -34,6 +34,8 @@ type FenceType = {
  * @see {@link escapeMarkdown} Escapes Markdown punctuation.
  * @see {@link extractHeadings} Returns the ATX and setext headings of Markdown.
  * @see {@link splitFrontMatter} Separates Markdown front matter from the body.
+ * @see {@link formatCodeBlock} Writes code as a fenced block.
+ * @see {@link closePartialMarkdown} Closes what a cut-off reply leaves open.
  */
 export function extractCodeBlocks(
     input: string | ExtractCodeBlocksArgumentsType,

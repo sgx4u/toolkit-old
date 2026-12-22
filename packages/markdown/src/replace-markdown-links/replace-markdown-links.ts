@@ -1,0 +1,103 @@
+import {
+    locateMarkdownLinks,
+    type LocatedMarkdownLinkType,
+} from "../utils/markdown-links.util.js";
+import { encodeUnpairedParentheses } from "../utils/address.util.js";
+import type { ReplaceMarkdownLinksArgumentsType } from "./replace-markdown-links.type.js";
+
+/** An address CommonMark reads between `<` and `>` as a link. */
+const autolinkAddressExpression = /^[a-z][a-z\d+.-]{1,31}:[^\s<>]*$/i;
+
+/**
+ * Changes the addresses of the links and images of a Markdown document.
+ *
+ * The links are those {@link extractMarkdownLinks} returns, and `replace` gets
+ * each one in that order and returns its address. Only the addresses it
+ * changes are rewritten; every other character stays. A return of `undefined`,
+ * or of the address as it was, keeps the text as written. A reference link is
+ * changed in its definition, so `replace` is called once for each definition
+ * in use, with the first link that uses it. Characters that would end an
+ * address early, such as a space or an unpaired parenthesis, are
+ * percent-encoded. An autolink that can no longer be written as `<...>`
+ * becomes `[text](address)`. An error from `replace` is passed on.
+ *
+ * @example
+ * replaceMarkdownLinks({
+ *     markdown: "[guide](docs/a.md) and `[b](docs/b.md)`",
+ *     replace: ({ url }) => `https://example.com/${url}`,
+ * })
+ * // "[guide](https://example.com/docs/a.md) and `[b](docs/b.md)`"
+ * replaceMarkdownLinks({
+ *     markdown: "![logo][l]\n\n[l]: /logo.png",
+ *     replace: ({ kind }) => (kind === "image" ? "/cdn/logo.png" : undefined),
+ * })
+ * // "![logo][l]\n\n[l]: /cdn/logo.png"
+ * @see {@link extractMarkdownLinks} Returns the links and images of Markdown.
+ */
+export function replaceMarkdownLinks({
+    markdown,
+    replace,
+}: ReplaceMarkdownLinksArgumentsType): string {
+    const seen = new Set<number>();
+    const edits: { start: number; end: number; text: string }[] = [];
+    for (const located of locateMarkdownLinks(markdown)) {
+        const { link, place } = located;
+        if (seen.has(place.start)) continue;
+        seen.add(place.start);
+        const { url: previous } = link;
+        const url = replace({ ...link });
+        if (url === undefined || url === previous) continue;
+        edits.push(writeEdit(markdown, located, url));
+    }
+    edits.sort((first, second) => first.start - second.start);
+
+    const parts: string[] = [];
+    let index = 0;
+    for (const { start, end, text } of edits) {
+        parts.push(markdown.slice(index, start), text);
+        index = end;
+    }
+    parts.push(markdown.slice(index));
+
+    return parts.join("");
+}
+
+/** The part of the document to rewrite for a link, and its new text. */
+function writeEdit(
+    markdown: string,
+    { link, place }: LocatedMarkdownLinkType,
+    url: string,
+): { start: number; end: number; text: string } {
+    const { form, start, end } = place;
+    if (form !== "autolink") {
+        const isAngled = markdown.charAt(start) === "<";
+        return { start, end, text: writeAddress(url, isAngled) };
+    }
+
+    const isEmail = link.url === `mailto:${link.text}`;
+    const address =
+        isEmail && url.startsWith("mailto:") ? url.slice(7) : undefined;
+    if (address !== undefined && /^[^\s<>:@]+@[a-z\d.-]+$/i.test(address)) {
+        return { start, end, text: `<${address}>` };
+    }
+    if (autolinkAddressExpression.test(url)) {
+        return { start, end, text: `<${url}>` };
+    }
+    const label = link.text.replaceAll(/[\\`*_[\]<&]/g, "\\$&");
+
+    return { start, end, text: `[${label}](${writeAddress(url, false)})` };
+}
+
+/** An address as a link holds it, between `<` and `>` when it was. */
+function writeAddress(url: string, isAngled: boolean): string {
+    // A backslash and an entity would be decoded when the link is read.
+    const safe = url
+        .replaceAll("\\", "%5C")
+        .replaceAll(/&(?=#?[a-z\d]+;)/gi, "&amp;");
+    if (isAngled || safe === "") {
+        return `<${safe.replaceAll(/[<>\r\n]/g, encodeURIComponent)}>`;
+    }
+    const bare = safe.replaceAll(/[\p{Cc} <>]/gu, encodeURIComponent);
+
+    return encodeUnpairedParentheses(bare);
+}

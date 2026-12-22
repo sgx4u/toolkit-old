@@ -102,3 +102,21 @@ describe("stripMarkdown", () => {
         expect(Date.now() - started).toBeLessThan(3000);
     });
 });
+
+describe("stripMarkdown front matter", () => {
+    it.each([
+        "---\ntitle: Hello\n---\n# A",
+        "\uFEFF---\r\ntitle: Hello\r\n---\r\n# A",
+        '+++\ntitle = "Hello"\n+++\n# A',
+    ])("leaves it out of %j", (markdown) => {
+        expect(stripMarkdown(markdown)).toBe("A");
+    });
+
+    it("keeps the text of a slide that starts with a rule", () => {
+        expect(stripMarkdown("---\n\n# A\n\n---")).toBe("A");
+    });
+
+    it("reads three backticks with code after them as code, not a fence", () => {
+        expect(stripMarkdown("```a``` **b**")).toBe("a b");
+    });
+});

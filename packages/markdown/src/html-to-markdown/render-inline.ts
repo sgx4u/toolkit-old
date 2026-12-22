@@ -1,4 +1,5 @@
 import type { HtmlElementNodeType, HtmlNodeType } from "@sgx4u/html-toolkit";
+import { encodeUnpairedParentheses } from "../utils/address.util.js";
 import type { RenderContextType } from "./render-context.js";
 
 /** Elements that start a block of their own. */
@@ -176,21 +177,7 @@ function readUrl(
         encodeURIComponent(character),
     );
 
-    return isBalanced(url)
-        ? url
-        : url.replaceAll("(", "%28").replaceAll(")", "%29");
-}
-
-/** Whether every parenthesis has its partner. */
-function isBalanced(text: string): boolean {
-    let open = 0;
-    for (const character of text) {
-        if (character === "(") open += 1;
-        if (character === ")") open -= 1;
-        if (open < 0) return false;
-    }
-
-    return open === 0;
+    return encodeUnpairedParentheses(url);
 }
 
 /** The title part of a link or an image. */

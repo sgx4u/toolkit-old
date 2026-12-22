@@ -1,5 +1,7 @@
 import {
     definitionExpression,
+    findTomlFrontMatterEnd,
+    findYamlFrontMatterEnd,
     ruleExpression,
 } from "../utils/markdown-block.util.js";
 import {
@@ -23,8 +25,9 @@ const blockMarkerExpression =
  * image its alternative text and code its content. The cells of a table row
  * are joined with a space. Emphasis follows the CommonMark rules, so
  * `snake_case` and `2 * 3 * 4` stay. A link definition is removed. HTML tags
- * and entities stay, and code that is only indented is read as text. Blank
- * lines between blocks become one. Nothing throws and no input is mutated.
+ * and entities stay, and code that is only indented is read as text. YAML or
+ * TOML front matter at the start is left out, as {@link splitFrontMatter}
+ * reads it. Blank lines between blocks become one. Nothing throws and no input is mutated.
  *
  * @example
  * stripMarkdown("# Hello **world**") // "Hello world"
@@ -34,9 +37,14 @@ const blockMarkerExpression =
  * @see {@link extractCodeBlocks} Returns the fenced code blocks of Markdown.
  * @see {@link extractHeadings} Returns the ATX and setext headings of Markdown.
  * @see {@link splitFrontMatter} Separates Markdown front matter from the body.
+ * @see {@link extractMarkdownTables} Returns the cells of each table.
+ * @see {@link closePartialMarkdown} Closes what a cut-off reply leaves open.
  */
 export function stripMarkdown(text: string): string {
-    const lines = text.split(/\r\n?|\n/);
+    const written = text.replace(/^\uFEFF/, "").split(/\r\n?|\n/);
+    const frontMatterEnd =
+        findYamlFrontMatterEnd(written) || findTomlFrontMatterEnd(written);
+    const lines = written.slice(frontMatterEnd);
     const references = readReferences(lines);
     const blocks: string[] = [];
     let paragraph: string[] = [];

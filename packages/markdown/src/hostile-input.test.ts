@@ -27,6 +27,16 @@ const hostileTexts = [
     "<b> a".repeat(20_000),
     `<pre>${"`".repeat(hostileLength)}`,
     "_*~`\\".repeat(hostileLength / 5),
+    "a **".repeat(25_000),
+    "**a _b ".repeat(12_500),
+    "` `` ".repeat(20_000),
+    '[a]("'.repeat(20_000),
+    "![[".repeat(30_000),
+    "```\n".repeat(25_000),
+    "# a\n".repeat(25_000),
+    "[a](/b) ".repeat(12_500),
+    `${"a|".repeat(10_000)}\n${"-|".repeat(10_000)}\n${"b\n".repeat(30_000)}`,
+    "a\n|-|\n".repeat(14_000),
 ];
 
 const functionNames = Object.entries(markdownPackage)
@@ -57,6 +67,10 @@ describe("hostile input", () => {
 /** Builds a typed argument that carries `text` for `name`. */
 function argumentFor(name: string, text: string): unknown {
     if (name === "formatMarkdownTable") return { rows: [[text]] };
+    if (name === "formatCodeBlock") return { code: text };
+    if (name === "replaceMarkdownLinks") {
+        return { markdown: text, replace: () => "x" };
+    }
 
     return text;
 }

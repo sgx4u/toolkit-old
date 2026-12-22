@@ -40,7 +40,7 @@ describe("htmlToMarkdown", () => {
         ],
         [
             '<table><caption>T</caption><thead><tr><th align="right">a</th><th style="text-align: center">b</th></tr></thead><tbody><tr><td>x|y</td><td><p>1</p><br><p>2</p></td></tr><tr><td>z</td></tr></tbody></table>',
-            "T\n\n| a | b |\n| --: | :-: |\n| x\\|y | 1 2 |\n| z |",
+            "T\n\n| a | b |\n| --: | :-: |\n| x\\|y | 1<br>2 |\n| z |",
         ],
         [
             "<table><tr><td colspan=2>a<tr><td>b<td><table><tr><td>c</table></table>",
@@ -125,5 +125,32 @@ describe("htmlToMarkdown", () => {
         );
 
         expect(output.length).toBeLessThan(2000);
+    });
+});
+
+describe("htmlToMarkdown line breaks and GitHub code", () => {
+    it("writes br in a table cell as br", () => {
+        const html =
+            "<table><tr><th>a</th></tr><tr><td><br>x <br> y<br/>z<br></td></tr></table>";
+
+        expect(htmlToMarkdown(html)).toBe("| a |\n| --- |\n| x<br>y<br>z |");
+    });
+
+    it.each([
+        ["highlight-source-ts", "ts"],
+        ["highlight-source-shell", "shell"],
+        ["highlight-text-html-basic", "html"],
+        ["highlight-source-c++", "c++"],
+    ])("reads the language of %s", (scope, language) => {
+        const html = `<div class="highlight ${scope} notranslate"><pre>a</pre></div>`;
+
+        expect(htmlToMarkdown(html)).toBe(`\`\`\`${language}\na\n\`\`\``);
+    });
+
+    it("does not carry the language past its wrapper", () => {
+        const html =
+            '<div class="highlight-source-ts"><pre>a</pre></div><pre>b</pre>';
+
+        expect(htmlToMarkdown(html)).toBe("```ts\na\n```\n\n```\nb\n```");
     });
 });

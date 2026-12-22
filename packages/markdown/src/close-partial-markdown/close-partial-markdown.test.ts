@@ -1,0 +1,95 @@
+import { describe, expect, it } from "vitest";
+import { closePartialMarkdown } from "./close-partial-markdown.js";
+
+describe("closePartialMarkdown", () => {
+    it.each([
+        ["This is **bol", "This is **bol**"],
+        ["This is __bol", "This is __bol__"],
+        ["an *ita", "an *ita*"],
+        ["an _ita", "an _ita_"],
+        ["~~gone", "~~gone~~"],
+        ["~~gone~", "~~gone~~"],
+        ["**bold*", "**bold**"],
+        ["***both", "***both***"],
+        ["**a _b", "**a _b_**"],
+        ["**bold ", "**bold** "],
+        ["**bold\n", "**bold**\n"],
+        ["**over\ntwo lines", "**over\ntwo lines**"],
+        ["Run `npm te", "Run `npm te`"],
+        ["``a ` b`", "``a ` b``"],
+        ["``a ```", "``a ``` ``"],
+        ["un**frig", "un**frig**"],
+        ["**see `x", "**see `x`**"],
+        ["`a **b", "`a **b`"],
+        ["Hello **", "Hello "],
+        ["Hello `", "Hello "],
+        ["Hello **_", "Hello "],
+        ["**", ""],
+        ["- **ite", "- **ite**"],
+        ["- [x] **do", "- [x] **do**"],
+        ["1. a\n2. `b", "1. a\n2. `b`"],
+        ["## The **pla", "## The **pla**"],
+        ["> quote **x", "> quote **x**"],
+        ["| a | **b", "| a | **b**"],
+        ["See [the docs](https://exa", "See the docs"],
+        ['See [the docs](https://e.com "Ti', "See the docs"],
+        ["See [the docs](", "See the docs"],
+        ["See [the doc", "See the doc"],
+        ["See [the docs][re", "See the docs"],
+        ["[**bo", "**bo**"],
+        ["An ![image](https://exa", "An "],
+        ["An ![ima", "An "],
+        ["**![al", ""],
+        ["**see https://a.com/x_y", "**see https://a.com/x_y**"],
+    ])("closes %j", (partial, expected) => {
+        expect(closePartialMarkdown(partial)).toBe(expected);
+    });
+
+    it.each([
+        ["```js\nconst a", "```js\nconst a\n```"],
+        ["```", "```\n```"],
+        ["~~~~\na\n```\n", "~~~~\na\n```\n~~~~"],
+        ["```\na\n``", "```\na\n```"],
+        ["- item\n\n  ```sh\n  ls", "- item\n\n  ```sh\n  ls\n  ```"],
+        ["- ```sh\n  ls", "- ```sh\n  ls\n  ```"],
+        ["> ```\n> a", "> ```\n> a\n> ```"],
+        ["```\na **b [c](d", "```\na **b [c](d\n```"],
+    ])("closes the fence of %j", (partial, expected) => {
+        expect(closePartialMarkdown(partial)).toBe(expected);
+    });
+
+    it.each([
+        "",
+        "**bold** and *italic*, ~~old~~, `code`",
+        '[a](https://e.com/x_(y) "T") ![b](c.png) <https://a.com/_x>',
+        "[a][r] and [b] and [x]: y",
+        "snake_case, __init__ and 2 * 3, 2*3, 2**10",
+        "Use *.ts and src/*/a files, about ~5 minutes",
+        "```a``` text",
+        "```\n**a\n```\n",
+        "```\n```\ndone",
+        "    **code",
+        "text **a\n\n",
+        "***",
+        "* one\n* two",
+        "a \\*literal",
+        "`**` and `[x](`",
+        "| `a|b` |\n",
+        "list[0 and arr[",
+        "a (*) and [_] b",
+    ])("leaves %j as it is", (markdown) => {
+        expect(closePartialMarkdown(markdown)).toBe(markdown);
+    });
+
+    it("never throws while a reply streams", () => {
+        const reply =
+            '# A\n\n- **b** `c` [d](https://e.com "f")\n\n```ts\nconst g = 1;\n```\n\n> *h* ![i](j.png)\n';
+
+        for (let end = 0; end <= reply.length; end += 1) {
+            expect(typeof closePartialMarkdown(reply.slice(0, end))).toBe(
+                "string",
+            );
+        }
+        expect(closePartialMarkdown(reply)).toBe(reply);
+    });
+});
