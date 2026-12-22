@@ -23,6 +23,7 @@ import type { LinkHeaderEntryType } from "./parse-link-header.type.js";
  */
 export function parseLinkHeader(header: string): LinkHeaderEntryType[] {
     const links: LinkHeaderEntryType[] = [];
+    const lastClosingQuote = findLastClosingQuote(header);
     let index = 0;
     while (index < header.length) {
         index = skipLinkSpace(header, index);
@@ -32,9 +33,9 @@ export function parseLinkHeader(header: string): LinkHeaderEntryType[] {
             continue;
         }
 
-        const parsed = readLink(header, index);
+        const parsed = readLink(header, index, lastClosingQuote);
         if (parsed === undefined) {
-            index = skipMalformedLink(header, index);
+            index = skipMalformedLink(header, index, lastClosingQuote);
             continue;
         }
 
@@ -49,6 +50,7 @@ export function parseLinkHeader(header: string): LinkHeaderEntryType[] {
 function readLink(
     header: string,
     start: number,
+    lastClosingQuote: number,
 ): { link: LinkHeaderEntryType; next: number } | undefined {
     if (header.charAt(start) !== "<") return undefined;
     const close = findUriEnd(header, start + 1);
@@ -63,7 +65,7 @@ function readLink(
     let index = skipLinkSpace(header, close + 1);
     while (header.charAt(index) === ";") {
         index = skipLinkSpace(header, index + 1);
-        const parameter = readParameter(header, index);
+        const parameter = readParameter(header, index, lastClosingQuote);
         if (parameter === undefined) return undefined;
         index = skipLinkSpace(header, parameter.next);
         if (parameter.name === "rel") {
@@ -102,10 +104,24 @@ function findUriEnd(header: string, start: number): number {
     return -1;
 }
 
+/** Index of the last `"` that no `\` escapes, or `-1`. */
+function findLastClosingQuote(header: string): number {
+    let last = -1;
+    let backslashes = 0;
+    for (let index = 0; index < header.length; index += 1) {
+        const character = header.charAt(index);
+        if (character === '"' && backslashes % 2 === 0) last = index;
+        backslashes = character === "\\" ? backslashes + 1 : 0;
+    }
+
+    return last;
+}
+
 /** One parameter name and value. */
 function readParameter(
     header: string,
     start: number,
+    lastClosingQuote: number,
 ): { name: string; value: string; next: number } | undefined {
     let index = start;
     while (index < header.length && isTokenCharacter(header.charAt(index))) {
@@ -120,7 +136,7 @@ function readParameter(
 
     index = skipLinkSpace(header, index + 1);
     if (header.charAt(index) === '"') {
-        const quoted = readQuoted(header, index);
+        const quoted = readQuoted(header, index, lastClosingQuote);
         if (quoted === undefined) return undefined;
 
         return { name, value: quoted.value, next: quoted.next };
@@ -143,7 +159,10 @@ function readParameter(
 function readQuoted(
     header: string,
     start: number,
+    lastClosingQuote: number,
 ): { value: string; next: number } | undefined {
+    // Without this, each unclosed quote would be read to the end again.
+    if (start >= lastClosingQuote) return undefined;
     let value = "";
     let index = start + 1;
     while (index < header.length) {
@@ -241,7 +260,11 @@ function isHex(hex: string): boolean {
  * and a closed `<` `>`. An unclosed quote or `<` is read as plain text, so
  * the links after it are still read.
  */
-function skipMalformedLink(header: string, start: number): number {
+function skipMalformedLink(
+    header: string,
+    start: number,
+    lastClosingQuote: number,
+): number {
     let index = start;
     while (index < header.length) {
         const character = header.charAt(index);
@@ -251,7 +274,7 @@ function skipMalformedLink(header: string, start: number): number {
             continue;
         }
         if (character === '"') {
-            const quoted = readQuoted(header, index);
+            const quoted = readQuoted(header, index, lastClosingQuote);
             index = quoted === undefined ? index + 1 : quoted.next;
             continue;
         }

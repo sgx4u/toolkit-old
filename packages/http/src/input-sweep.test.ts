@@ -12,12 +12,58 @@ import * as httpPackage from "./index.js";
 
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
+    HttpError: { status: 404, statusText: "Not Found", headers: {} },
+    formatCacheControl: { maxAge: 60 },
+    formatContentDisposition: { filename: "a.txt", type: "inline" },
+    formatContentSecurityPolicy: { defaultSrc: ["self"] },
+    formatLinkHeader: [{ url: "https://example.com", rel: "next" }],
+    formatSetCookieHeader: {
+        name: "a",
+        value: "1",
+        maxAge: 1,
+        domain: "example.com",
+        path: "/",
+    },
+    getClientIpAddress: {
+        headers: { "x-forwarded-for": "1.1.1.1" },
+        trustedProxyCount: 1,
+    },
+    getCorsHeaders: {
+        origin: "https://example.com",
+        allowedOrigins: ["https://example.com"],
+        allowedMethods: ["GET"],
+        maximumAge: 1,
+    },
+    getExtension: "text/html",
+    getMimeCategory: "text/html",
+    getMimeType: "a.html",
     getRateLimitReset: { headers: { "retry-after": "1" }, now: 0 },
     getRetryAfter: "120",
+    getStatusText: 404,
+    headersToObject: [["a", "1"]],
+    isFreshRequest: { headers: { "if-none-match": '"1"' }, etag: '"1"' },
+    isHttpError: "x",
+    isIdempotentMethod: "GET",
+    isJsonMimeType: "application/json",
+    isNetworkError: "x",
     isRetryableStatus: 429,
+    isTextMimeType: "text/html",
+    negotiateContentType: { header: "text/html", supported: ["text/html"] },
     negotiateLanguage: { header: "en", supported: ["en"] },
+    parseAcceptHeader: "text/html",
     parseAcceptLanguage: "en",
+    parseAuthorizationHeader: "Bearer a",
+    parseCacheControl: "max-age=1",
+    parseContentDisposition: "attachment; filename=a",
+    parseContentType: "text/html",
+    parseCookieHeader: "a=1",
+    parseForwardedHeader: "for=1.1.1.1",
     parseLinkHeader: '<https://example.com>; rel="next"',
+    parseProblemDetails: '{"status":404}',
+    parseRangeHeader: { header: "bytes=0-1", size: 10 },
+    parseSetCookieHeader: "a=1",
+    parseUserAgent: "curl/8",
+    toProblemDetails: "x",
 };
 
 const awkwardTexts = [
@@ -55,12 +101,7 @@ describe("input sweep", () => {
     it.each(functionNames)(
         "%s returns for ordinary and awkward input",
         (name) => {
-            const call = (
-                httpPackage as unknown as Record<
-                    string,
-                    (...arguments_: unknown[]) => unknown
-                >
-            )[name]!;
+            const call = readCall(name);
 
             for (const argument of listArguments(
                 name,
@@ -71,6 +112,18 @@ describe("input sweep", () => {
         },
     );
 });
+
+/** The export as a function, with `new` for the error class. */
+function readCall(name: string): (argument: unknown) => unknown {
+    if (name === "HttpError") {
+        return (argument) =>
+            new httpPackage.HttpError(argument as { status: number });
+    }
+
+    return (
+        httpPackage as unknown as Record<string, (argument: unknown) => unknown>
+    )[name]!;
+}
 
 /** Lists the ordinary argument and its awkward forms, all deeply frozen. */
 function listArguments(name: string, ordinary: unknown): unknown[] {
@@ -85,15 +138,20 @@ function listArguments(name: string, ordinary: unknown): unknown[] {
                 variants.push({ ...ordinary, [field]: awkward });
             }
         }
-        variants.push({ ...ordinary, locale: awkwardLocale });
+        // Every name of a policy is a directive, which holds a list.
+        if (name !== "formatContentSecurityPolicy") {
+            variants.push({ ...ordinary, locale: awkwardLocale });
+        }
     }
+    if (Array.isArray(ordinary)) variants.push([]);
     if (typeof ordinary === "string") {
         variants.push(...awkwardTexts);
     }
     if (typeof ordinary === "number") {
         variants.push(...awkwardNumbers);
     }
-    if (Array.isArray(ordinary)) {
+    // A list of links or pairs does not take a text in its place.
+    if (Array.isArray(ordinary) && typeof ordinary[0] === "string") {
         variants.push([], [""], ["\uD800"], ["x".repeat(10_000)]);
     }
 

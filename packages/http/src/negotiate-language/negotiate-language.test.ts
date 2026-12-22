@@ -38,19 +38,26 @@ describe("negotiateLanguage", () => {
         ).toBe("fr");
     });
 
-    it("never falls back to a sibling tag when cutting the range", () => {
-        expect(
-            negotiateLanguage({ header: "zh-Hant", supported: ["zh-Hans"] }),
-        ).toBeUndefined();
-        expect(
-            negotiateLanguage({ header: "en-GB", supported: ["en-US"] }),
-        ).toBeUndefined();
-        expect(
-            negotiateLanguage({ header: "pt-BR", supported: ["pt-PT"] }),
-        ).toBeUndefined();
-        expect(
-            negotiateLanguage({ header: "en-GB", supported: ["en-US", "en"] }),
-        ).toBe("en");
+    it.each<[string, string[], string | undefined]>([
+        ["en-GB", ["fr", "en-US"], "en-US"],
+        ["pt-BR", ["pt-PT"], "pt-PT"],
+        ["en-GB", ["en-US", "en"], "en"],
+        ["en-GB", ["en-AU", "en-GB"], "en-GB"],
+        ["en-GB,en-US;q=0.9", ["en-AU", "en-US"], "en-US"],
+        ["en-GB,fr;q=0.9", ["fr", "en-US"], "en-US"],
+        ["en-GB,*;q=0.9", ["fr", "en-US"], "en-US"],
+        ["en-GB,en;q=0.9", ["en-US"], "en-US"],
+        ["en-US;q=0, en-GB", ["en-US"], undefined],
+        ["zh-TW", ["zh-Hans", "zh-Hant"], "zh-Hant"],
+        ["zh-CN", ["zh-Hant", "zh-Hans"], "zh-Hans"],
+        ["zh-TW", ["zh", "zh-Hant"], "zh-Hant"],
+        ["zh-HK", ["zh-TW", "zh-Hant-HK"], "zh-Hant-HK"],
+        ["zh-CN", ["zh-TW"], undefined],
+        ["zh-Hant", ["zh-Hans"], undefined],
+        ["de-CH", ["en_US", "de-DE"], "de-DE"],
+        ["de-CH", ["en_US"], undefined],
+    ])("reads %s with %o", (header, supported, expected) => {
+        expect(negotiateLanguage({ header, supported })).toBe(expected);
     });
 
     it("matches exactly, then by prefix, then by cutting the range", () => {

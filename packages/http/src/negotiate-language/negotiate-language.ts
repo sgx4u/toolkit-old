@@ -5,28 +5,30 @@ import type { NegotiateLanguageArgumentsType } from "./negotiate-language.type.j
  * Picks the best supported language for an `Accept-Language` header.
  *
  * Ranges are tried from highest quality to lowest, ties in header order.
- * For each range: an exact match, ignoring case; then a supported tag
- * that the range is a prefix of at a `-` boundary, the first such in
- * `supported` order (`en` picks `en-US`); then the range cut back one
- * subtag at a time, exact matches only (`en-GB` picks `en`, never a
- * sibling such as `en-US`). A `q=0` range excludes the
- * supported tags equal to it or starting with it at a `-` boundary, at
- * every step and for `*`: `en;q=0` excludes `en` and `en-US`, while
- * `en-US;q=0` excludes `en-US` and leaves `en`. A later
- * range with a higher quality does not lift that exclusion. `*` picks
- * the first supported tag not excluded by a `q=0` range. The result is
- * the tag as written in `supported`. No match returns `undefined`.
+ * For each range: an exact match, ignoring case; then a supported tag that
+ * the range is a prefix of at a `-` boundary, the first such in `supported`
+ * order (`en` picks `en-US`); then a tag of the same language and script with
+ * the same region or with none, where `Intl.Locale` supplies a script that is
+ * not written, so `zh-TW` picks `zh-Hant` and `en-GB` picks `en`; then the
+ * range cut back one subtag at a time. A range with no such match takes
+ * another region of its language and script (`en-GB` picks `en-US`, `zh-CN`
+ * picks `zh-Hans`), unless a later range of that language matches directly.
+ * A `q=0` range excludes the supported tags equal to it or starting with it
+ * at a `-` boundary, at every step and for `*`: `en;q=0` excludes `en` and
+ * `en-US`, while `en-US;q=0` excludes `en-US` and leaves `en`. A later range
+ * with a higher quality does not lift that exclusion. `*` picks the first
+ * supported tag not excluded. The result is the tag as written in
+ * `supported`. No match returns `undefined`.
  *
- * Prefix expansion follows `negotiator`. Cutting a range back follows
- * `@formatjs/intl-localematcher` with `lookup`. `lookup` alone does not
- * let `en` pick `en-US`. Ranges are tried in quality order, so `en-GB, fr`
- * with supported `en` and `fr` picks `en`, while `negotiator` may pick
- * `fr` by supported-tag score. `*` is tried in that same quality order.
+ * Prefix expansion follows `negotiator`. Ranges are tried in quality order,
+ * so `en-GB, fr` with supported `en` and `fr` picks `en`, while `negotiator`
+ * may pick `fr` by supported-tag score. `*` is tried in that same order.
  * Nothing throws and no input is mutated.
  *
  * @example
  * negotiateLanguage({ header: "en", supported: ["en-US", "fr"] }) // "en-US"
- * negotiateLanguage({ header: "en-GB", supported: ["en", "de"] }) // "en"
+ * negotiateLanguage({ header: "en-GB", supported: ["fr", "en-US"] }) // "en-US"
+ * negotiateLanguage({ header: "zh-TW", supported: ["zh-Hans", "zh-Hant"] }) // "zh-Hant"
  * negotiateLanguage({ header: "de", supported: ["en"] }) // undefined
  * @see {@link parseAcceptLanguage} Lists the ranges of a header.
  */
@@ -38,28 +40,72 @@ export function negotiateLanguage({
 
     const ranges = readAcceptLanguage(header, true);
     const excluded = ranges.filter((range) => range.quality === 0);
+    const readLocale = createLocaleReader();
+    let sibling: { language: string; tag: string } | undefined;
     for (const range of ranges) {
         if (range.quality === 0) continue;
+        const locale = readLocale(range.tag);
+        // A sibling of a higher range beats any other language.
+        if (sibling !== undefined && locale?.language !== sibling.language) {
+            return sibling.tag;
+        }
         if (range.tag === "*") {
             const picked = firstSupported(supported, excluded);
             if (picked !== undefined) return picked;
             continue;
         }
 
-        const matched = matchRange(
-            range.tag,
-            supported.filter((tag) => !isExcluded(tag, excluded)),
-        );
+        const open = supported.filter((tag) => !isExcluded(tag, excluded));
+        const matched = matchRange(range.tag, open, readLocale);
         if (matched !== undefined) return matched;
+
+        const other =
+            locale &&
+            open.find((tag) => readLocale(tag)?.language === locale.language);
+        if (other !== undefined) {
+            sibling ??= { language: locale!.language, tag: other };
+        }
     }
 
-    return undefined;
+    return sibling?.tag;
 }
 
-/** The first supported tag that `range` selects, or `undefined`. */
+/** The language with its script, and the region, of a tag. */
+type LocaleType = { language: string; region: string | undefined };
+
+/**
+ * Returns a reader of tags that fills in the script and remembers each
+ * answer. A tag that `Intl.Locale` does not accept gives `undefined`.
+ */
+function createLocaleReader(): (tag: string) => LocaleType | undefined {
+    const known = new Map<string, LocaleType | undefined>();
+
+    return (tag) => {
+        if (!known.has(tag)) known.set(tag, readLocaleParts(tag));
+        return known.get(tag);
+    };
+}
+
+/** Reads one tag with `Intl.Locale`. */
+function readLocaleParts(tag: string): LocaleType | undefined {
+    try {
+        const locale = new Intl.Locale(tag);
+        const full = locale.maximize();
+
+        return {
+            language: `${full.language}-${full.script ?? ""}`,
+            region: locale.region,
+        };
+    } catch {
+        return undefined;
+    }
+}
+
+/** The supported tag that `range` selects directly, or `undefined`. */
 function matchRange(
     range: string,
     supported: readonly string[],
+    readLocale: (tag: string) => LocaleType | undefined,
 ): string | undefined {
     const lowered = range.toLowerCase();
     for (const tag of supported) {
@@ -67,6 +113,19 @@ function matchRange(
     }
     for (const tag of supported) {
         if (isPrefixAtBoundary(lowered, tag.toLowerCase())) return tag;
+    }
+
+    const wanted = readLocale(range);
+    if (wanted !== undefined) {
+        const sameScript = supported.filter(
+            (tag) => readLocale(tag)?.language === wanted.language,
+        );
+        const found =
+            sameScript.find(
+                (tag) => readLocale(tag)!.region === wanted.region,
+            ) ??
+            sameScript.find((tag) => readLocale(tag)!.region === undefined);
+        if (found !== undefined) return found;
     }
 
     let candidate = lowered;
