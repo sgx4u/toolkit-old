@@ -53,19 +53,14 @@ Never load for a coding task: `../project/` (the human manual, which retells thi
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-`done 4 · todo 58 · cancelled 0 · ready 23`
+`done 9 · todo 53 · cancelled 0 · ready 18`
 
 | Task                                                                                                                  | Depends on | Status              |
 | --------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------- |
-| [async/T-001](./modules/async/T-001-waiting-and-cancellation.md): Add waiting, promise and cancellation helpers       | —          | 🟢 ready · **next** |
-| [async/T-002](./modules/async/T-002-locks-and-queues.md): Add locks, a queue and a batcher                            | —          | 🟢 ready            |
-| [async/T-003](./modules/async/T-003-async-iterables.md): Add async iterable helpers                                   | —          | 🟢 ready            |
-| [color/T-001](./modules/color/T-001-converting.md): Add conversion between color spaces                               | —          | 🟢 ready            |
+| [color/T-001](./modules/color/T-001-converting.md): Add conversion between color spaces                               | —          | 🟢 ready · **next** |
 | [color/T-002](./modules/color/T-002-adjusting-and-mixing.md): Add adjusting and mixing                                | —          | 🟢 ready            |
 | [color/T-003](./modules/color/T-003-palettes.md): Add palettes and color scales                                       | —          | 🟢 ready            |
 | [color/T-004](./modules/color/T-004-names-and-lightness.md): Add color names and light or dark checks                 | —          | 🟢 ready            |
-| [data-format/T-001](./modules/data-format/T-001-csv-columns-and-delimiter.md): Add CSV delimiter and column helpers   | —          | 🟢 ready            |
-| [data-format/T-002](./modules/data-format/T-002-csv-streaming.md): Add CSV streaming                                  | —          | 🟢 ready            |
 | [cache/T-001](./modules/cache/T-001-create-the-package.md): Create the cache package with its stores                  | —          | 🟢 ready            |
 | [crypto/T-001](./modules/crypto/T-001-create-the-package.md): Create the crypto package with hashing and HMAC         | —          | 🟢 ready            |
 | [embedding/T-001](./modules/embedding/T-001-create-the-package.md): Create the embedding package with vector math     | —          | 🟢 ready            |

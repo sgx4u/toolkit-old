@@ -10,16 +10,95 @@ const timeLimitMs = 2000;
 const hugeCount = 1e12;
 
 /** One hostile argument for each export, keyed by its name. */
-const hostileArguments: Record<string, object> = {
+const hostileArguments: Record<string, unknown> = {
+    chunkAsyncIterable: {
+        source: [1],
+        size: hugeCount,
+        maximumWait: hugeCount,
+    },
+    createBatcher: { loadMany: async () => [], maximumSize: hugeCount },
+    createKeyedMutex: undefined,
+    createLatestRunner: { run: async () => 1 },
     createLimiter: { concurrency: hugeCount, limit: hugeCount },
+    createMutex: undefined,
+    createQueue: { concurrency: hugeCount },
+    createRateLimiter: { limit: hugeCount, interval: hugeCount },
+    createSemaphore: { permits: hugeCount },
     getBackoffDelay: { attempt: hugeCount },
+    isAbortError: { name: "x".repeat(1_000_000) },
+    isTimeoutError: { name: "x".repeat(1_000_000) },
+    iteratePages: {
+        getPage: async () => ({}),
+        getNextCursor: () => "same",
+        maximumPages: hugeCount,
+    },
+    mapAsyncIterable: {
+        source: Array.from({ length: 10_000 }, (_, index) => index),
+        mapper: (item: number) => item,
+        concurrency: hugeCount,
+    },
+    mergeAsyncIterables: Array.from({ length: 1000 }, () => [1]),
+    onAbort: {
+        signal: new AbortController().signal,
+        listener: () => undefined,
+    },
+    poll: { run: () => true, maximumAttempts: hugeCount },
+    raceWithSignal: {
+        promise: new Promise(() => undefined),
+        signal: AbortSignal.abort(),
+    },
+    resolveObject: Object.fromEntries(
+        Array.from({ length: 10_000 }, (_, index) => [`key ${index}`, index]),
+    ),
     retry: {
         run: () => Promise.reject(new Error("down")),
         maximumAttempts: hugeCount,
         baseDelay: 0,
     },
+    sleep: { duration: hugeCount, signal: AbortSignal.abort() },
+    timeoutAsyncIterable: { source: [1], idleTimeout: hugeCount },
+    toAsyncIterable: Array.from({ length: 10_000 }, () => 1),
     withTimeout: { run: async () => 1, timeout: hugeCount },
+    yieldToEventLoop: undefined,
 };
+
+/** Uses what a `create` function returned, 5000 times. */
+const uses: Record<string, (created: never) => unknown> = {
+    createBatcher: (load: (key: number) => Promise<unknown>) =>
+        Promise.allSettled(manyIndexes.map((key) => load(key))),
+    createKeyedMutex: (
+        mutex: ReturnType<typeof asyncPackage.createKeyedMutex>,
+    ) =>
+        Promise.all(
+            manyIndexes.map((index) =>
+                mutex.runExclusive({ key: String(index), run: () => 1 }),
+            ),
+        ),
+    createLatestRunner: (runner: {
+        run: (input: number) => Promise<unknown>;
+    }) => Promise.allSettled(manyIndexes.map((input) => runner.run(input))),
+    createLimiter: (limiter: (task: object) => unknown) =>
+        Promise.all(manyIndexes.map(() => limiter({ run: async () => 1 }))),
+    createMutex: (mutex: ReturnType<typeof asyncPackage.createMutex>) =>
+        Promise.all(
+            manyIndexes.map(() => mutex.runExclusive({ run: () => 1 })),
+        ),
+    createQueue: (queue: ReturnType<typeof asyncPackage.createQueue>) =>
+        Promise.all(manyIndexes.map(() => queue.add({ run: () => 1 }))),
+    createRateLimiter: (
+        limiter: ReturnType<typeof asyncPackage.createRateLimiter>,
+    ) => {
+        for (const _index of manyIndexes) limiter.consume({ key: "a" });
+    },
+    createSemaphore: (
+        semaphore: ReturnType<typeof asyncPackage.createSemaphore>,
+    ) =>
+        Promise.all(
+            manyIndexes.map(() => semaphore.runExclusive({ run: () => 1 })),
+        ),
+};
+
+const manyIndexes = Array.from({ length: 5000 }, (_, index) => index);
 
 const functionNames = Object.entries(asyncPackage)
     .filter(([, value]) => typeof value === "function")
@@ -36,9 +115,17 @@ describe("hostile input", () => {
         )[name]!;
         const started = performance.now();
 
-        await Promise.resolve(call(hostileArguments[name])).catch(
-            () => undefined,
-        );
+        try {
+            const result = await call(hostileArguments[name]);
+            if (name in uses) await uses[name]!(result as never);
+            if (Symbol.asyncIterator in Object(result)) {
+                for await (const item of result as AsyncIterable<unknown>) {
+                    expect(item).toBeDefined();
+                }
+            }
+        } catch {
+            // Only the time matters here.
+        }
 
         expect(performance.now() - started).toBeLessThan(timeLimitMs);
     });
