@@ -39,7 +39,7 @@ const sizeLimitConfig = [
         name: "linkifyText",
         path: "dist/index.js",
         import: "{ linkifyText }",
-        limit: "2.95 kB",
+        limit: "3.03 kB",
         brotli: true,
     },
     {
@@ -56,7 +56,7 @@ const sizeLimitConfig = [
         limit: "14.14 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "19.12 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "19.2 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

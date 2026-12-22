@@ -72,6 +72,13 @@ describe("extractUrls", () => {
         },
     );
 
+    it("ends at a full-width closing bracket the URL did not open", () => {
+        expect(extractUrls("（https://a.com）然后")).toEqual(["https://a.com"]);
+        expect(extractUrls("「https://a.com/（y）」と")).toEqual([
+            "https://a.com/（y）",
+        ]);
+    });
+
     it("keeps matched full-width brackets", () => {
         expect(extractUrls("（https://a.com/x_（y））。")).toEqual([
             "https://a.com/x_（y）",
