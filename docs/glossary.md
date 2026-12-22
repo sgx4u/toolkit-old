@@ -123,6 +123,7 @@
 <h2 id="emoji-words">😀 Emoji words</h2>
 
 - **Shortcode** — a name between colons, such as `:smile:`, that chat apps and GitHub show as an emoji. See [emoji](./brain/modules/emoji/README.md).
+- **Skin tone** — one of five modifiers, light to dark, that changes the color of the people in an emoji. See [emoji](./brain/modules/emoji/README.md).
 
 <br />
 

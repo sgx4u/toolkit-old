@@ -12,6 +12,7 @@ let names: Map<string, string> | undefined;
  * getEmojiName("😀") // "grinning face"
  * getEmojiName("👍🏻") // "thumbs up: light skin tone"
  * getEmojiName("hello") // undefined
+ * @see {@link listEmojis} Lists every emoji with its name.
  * @see {@link replaceEmojiShortcodes} Turns a `:shortcode:` into an emoji.
  */
 export function getEmojiName(emoji: string): string | undefined {
