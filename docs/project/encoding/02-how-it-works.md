@@ -15,6 +15,8 @@
 
 - [Your input is never changed, and nothing throws](#contract)
 - [Any text works](#any-text)
+- [Bytes](#bytes)
+- [Domain names](#domains)
 - [Text that is not in the form](#no-answer)
 - [What you can import](#import)
 
@@ -42,6 +44,40 @@ decodeBase64("8J+YgA==");
 
 <br />
 
+<h2 id="bytes">💾 Bytes</h2>
+
+An image, a key or a hash is not text. The encoders take a `Uint8Array` as well as a string, and the decoders ending in `ToBytes` give one back.
+
+```ts
+import { decodeBase64ToBytes, encodeHex } from "@sgx4u/encoding-toolkit";
+
+decodeBase64ToBytes("iVA=");
+// Uint8Array [137, 80]
+
+encodeHex(new Uint8Array([137, 80]));
+// "8950"
+```
+
+The Base64 and Base32 decoders skip spaces and line breaks, so wrapped text such as an email body is read. Padding may be left out. The hex decoders accept hex digits only.
+
+<br />
+
+<h2 id="domains">🌐 Domain names</h2>
+
+The Punycode pair reads names as DNS and certificates write them.
+
+```ts
+import { toPunycode } from "@sgx4u/encoding-toolkit";
+
+toPunycode("*.bücher.de.");
+// "*.xn--bcher-kva.de."
+
+toPunycode("_dmarc.example.com");
+// "_dmarc.example.com"
+```
+
+<br />
+
 <h2 id="no-answer">❓ Text that is not in the form</h2>
 
 A decoder never guesses. Wrong text gives `undefined`.
@@ -56,7 +92,7 @@ import {
 decodeBase64("@@@");
 // undefined
 
-decodeBase64Url("YQ==");
+decodeBase64Url("a+b/");
 // undefined
 
 decodeHex("zz");

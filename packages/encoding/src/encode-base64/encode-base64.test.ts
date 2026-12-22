@@ -24,4 +24,9 @@ describe("encodeBase64", () => {
         expect(encodeBase64("a".repeat(100_000)).length).toBeGreaterThan(0);
         expect(Date.now() - started).toBeLessThan(3000);
     });
+
+    it("writes bytes as they are", () => {
+        expect(encodeBase64(new Uint8Array([137, 80]))).toBe("iVA=");
+        expect(encodeBase64(Buffer.from("hi").subarray(1))).toBe("aQ==");
+    });
 });

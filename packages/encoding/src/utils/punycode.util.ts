@@ -17,14 +17,11 @@ const maxDomainInputLength = maxAsciiDomainLength * 6;
  * domainToPunycode("bücher.example") // "xn--bcher-kva.example"
  */
 export function domainToPunycode(text: string): string | undefined {
-    const mapped = mapDomainInput(text);
-    if (mapped.length === 0 || mapped.includes("..")) {
-        return undefined;
-    }
+    const domain = splitDomain(text);
+    if (domain === undefined) return undefined;
 
     const encoded: string[] = [];
-    for (const label of mapped.split(".")) {
-        if (!isDomainLabel(label)) return undefined;
+    for (const label of domain.labels) {
         if (
             label.startsWith("xn--") &&
             decodePunycodeLabel(label) === undefined
@@ -35,7 +32,9 @@ export function domainToPunycode(text: string): string | undefined {
         encoded.push(encodeDomainLabel(label));
     }
 
-    return isValidEncodedDomain(encoded) ? encoded.join(".") : undefined;
+    return isValidEncodedDomain(encoded)
+        ? encoded.join(".") + domain.rootDot
+        : undefined;
 }
 
 /**
@@ -45,15 +44,12 @@ export function domainToPunycode(text: string): string | undefined {
  * domainFromPunycode("xn--bcher-kva.example") // "bücher.example"
  */
 export function domainFromPunycode(text: string): string | undefined {
-    const mapped = mapDomainInput(text);
-    if (mapped.length === 0 || mapped.includes("..")) {
-        return undefined;
-    }
+    const domain = splitDomain(text);
+    if (domain === undefined) return undefined;
 
     const decoded: string[] = [];
     const encoded: string[] = [];
-    for (const label of mapped.split(".")) {
-        if (!isDomainLabel(label)) return undefined;
+    for (const label of domain.labels) {
         if (label.startsWith("xn--")) {
             const unicode = decodePunycodeLabel(label);
             if (unicode === undefined) return undefined;
@@ -66,11 +62,34 @@ export function domainFromPunycode(text: string): string | undefined {
         }
     }
 
-    return isValidEncodedDomain(encoded) ? decoded.join(".") : undefined;
+    return isValidEncodedDomain(encoded)
+        ? decoded.join(".") + domain.rootDot
+        : undefined;
 }
 
 /**
- * Maps a domain with NFKC and per-character lower case.
+ * Splits a domain into mapped labels and the dot at its end, if it has one.
+ *
+ * A label that cannot be part of a domain gives `undefined`. `*` is a label
+ * only at the start of a longer name.
+ */
+function splitDomain(
+    text: string,
+): { labels: string[]; rootDot: string } | undefined {
+    const mapped = mapDomainInput(text);
+    const rootDot = mapped.endsWith(".") ? "." : "";
+    const labels = mapped.slice(0, mapped.length - rootDot.length).split(".");
+    const isValid = labels.every(
+        (label, index) =>
+            isDomainLabel(label) ||
+            (label === "*" && index === 0 && labels.length > 1),
+    );
+
+    return isValid ? { labels, rootDot } : undefined;
+}
+
+/**
+ * Maps a domain with NFKC and per-character lower case, and `。` to a dot.
  *
  * Text that is too long to become a domain maps to an empty string.
  */
@@ -81,11 +100,23 @@ function mapDomainInput(text: string): string {
         character.toLowerCase(),
     )
         .join("")
-        .normalize("NFKC");
+        .normalize("NFKC")
+        .replaceAll("\u3002", ".");
 }
 
 /** Whether one mapped label can be part of a domain. */
 function isDomainLabel(label: string): boolean {
+    // DNS service names such as `_dmarc` start with one underscore.
+    if (label.startsWith("_")) {
+        const name = label.slice(1);
+        return (
+            label.length <= maxAsciiLabelLength &&
+            isBasicAscii(name) &&
+            !name.startsWith("_") &&
+            isDomainLabel(name)
+        );
+    }
+
     if (
         Array.from(label).length > maxAsciiLabelLength ||
         label.startsWith("-") ||
@@ -119,7 +150,6 @@ function isDomainCharacter(character: string): boolean {
     }
 
     if (code <= 126) return false;
-    if (character === "\u3002") return false;
     if (isControlOrSpace(character)) return false;
 
     return true;

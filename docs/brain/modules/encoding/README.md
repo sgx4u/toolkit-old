@@ -2,13 +2,13 @@
 id: encoding
 type: module
 code: [packages/encoding/]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 <div align="center">
 <h1 align="center">⚙️ Encoding ⚙️</h1>
 
-<h3 align="center">Encodes and decodes Base64, URL-safe Base64, hex and Punycode, with full Unicode support.</h3>
+<h3 align="center">Encodes and decodes Base64, URL-safe Base64, Base32, hex and Punycode, for text and bytes.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
@@ -18,7 +18,7 @@ updated: 2026-12-22
 <br />
 
 > [!NOTE]
-> **8 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/encoding`](../../../project/encoding/README.md).
+> **13 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/encoding`](../../../project/encoding/README.md).
 
 <br />
 
@@ -36,13 +36,13 @@ updated: 2026-12-22
 
 <h2 id="goal">🎯 Goal</h2>
 
-1. `encodeBase64`, `encodeBase64Url` and `encodeHex` write any text as UTF-8 bytes in that alphabet, and their `decode` partners read it back.
-2. A decoder gives `undefined` for text that is not in its form.
-3. `toPunycode` and `fromPunycode` convert a domain or a label between Unicode and [Punycode](../../../glossary.md#encoding-words).
+1. `encodeBase64`, `encodeBase64Url`, `encodeBase32` and `encodeHex` write bytes, or any text as UTF-8 bytes, in that alphabet.
+2. `decodeBase64`, `decodeBase64Url` and `decodeHex` read text back; `decodeBase64ToBytes`, `decodeBase64UrlToBytes`, `decodeBase32ToBytes` and `decodeHexToBytes` read bytes. A decoder gives `undefined` for text that is not in its form.
+3. `toPunycode` and `fromPunycode` convert a domain or a label between Unicode and [Punycode](../../../glossary.md#encoding-words), DNS names with `_`, a leading `*.` or a final dot included.
 4. Nothing throws and nothing mutates its input.
 5. One entry point, `@sgx4u/encoding-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
 
-**Out of scope:** files and byte arrays; encryption and hashing; percent-encoding, which `encodeURIComponent` does; checking that a text is Base64 or hex, which is the [`validate`](../validate/README.md) package's; HTML references, which are the [`html`](../html/README.md) package's.
+**Out of scope:** reading and writing files; streams; Base62 and Base58; encryption and hashing; percent-encoding, which `encodeURIComponent` does; checking that a text is Base64 or hex, which is the [`validate`](../validate/README.md) package's; HTML references, which are the [`html`](../html/README.md) package's.
 **Done when:** the package passes `pnpm check` and its docs match the code.
 
 <br />

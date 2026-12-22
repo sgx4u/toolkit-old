@@ -1,19 +1,21 @@
-import { encodeBase64Bytes, encodeUtf8 } from "../utils/encoding.util.js";
+import { encodeBase64Bytes, toBytes } from "../utils/encoding.util.js";
 
 /**
- * Encodes text as standard Base64.
+ * Encodes text or bytes as standard Base64.
  *
- * The text is encoded as UTF-8 first. The result uses `+` and `/` and
- * includes `=` padding. Nothing throws and no input is mutated.
+ * Text is encoded as UTF-8 first; bytes are written as they are. The result
+ * uses `+` and `/` and includes `=` padding, on one line. Nothing throws
+ * and no input is mutated.
  *
  * @example
  * encodeBase64("hi") // "aGk="
- * encodeBase64("a") // "YQ=="
+ * encodeBase64(new Uint8Array([137, 80])) // "iVA="
  * encodeBase64("") // ""
- * @see {@link decodeBase64} Reverses this encoding.
+ * @see {@link decodeBase64} Reads Base64 as text.
+ * @see {@link decodeBase64ToBytes} Reads Base64 as bytes.
  * @see {@link encodeBase64Url} Encodes with the URL-safe alphabet.
  * @see {@link encodeHex} Encodes as hexadecimal.
  */
-export function encodeBase64(text: string): string {
-    return encodeBase64Bytes({ bytes: encodeUtf8(text), urlSafe: false });
+export function encodeBase64(value: string | Uint8Array): string {
+    return encodeBase64Bytes({ bytes: toBytes(value), urlSafe: false });
 }

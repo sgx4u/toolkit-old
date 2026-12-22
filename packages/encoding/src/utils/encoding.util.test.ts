@@ -1,15 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
     decodeBase64Bytes,
-    decodeHexText,
+    decodeHexBytes,
     decodeUtf8,
     encodeBase64Bytes,
-    encodeHexText,
     encodeUtf8,
+    removeAsciiWhitespace,
+    toBytes,
 } from "./encoding.util.js";
 
 describe("encoding", () => {
-    it("round-trips Base64 bytes and hex text", () => {
+    it("reads and writes bytes", () => {
         expect(
             encodeBase64Bytes({
                 bytes: new Uint8Array([104, 105]),
@@ -19,12 +20,14 @@ describe("encoding", () => {
         expect(decodeBase64Bytes({ text: "aGk=", urlSafe: false })).toEqual(
             new Uint8Array([104, 105]),
         );
-        expect(encodeHexText("A")).toBe("41");
-        expect(decodeHexText("41")).toBe("A");
+        expect(decodeHexBytes("41")).toEqual(new Uint8Array([65]));
+        expect(removeAsciiWhitespace(" a\t\n\f\rb ")).toBe("ab");
+        expect(removeAsciiWhitespace("a\u00a0b")).toBe("a\u00a0b");
+        expect(toBytes("A")).toEqual(new Uint8Array([65]));
         expect(decodeUtf8(encodeUtf8("A"))).toBe("A");
         expect(decodeUtf8(new Uint8Array([0xff]))).toBeUndefined();
-        expect(decodeHexText("4")).toBeUndefined();
-        expect(decodeHexText("zz")).toBeUndefined();
+        expect(decodeHexBytes("4")).toBeUndefined();
+        expect(decodeHexBytes("zz")).toBeUndefined();
         expect(decodeBase64Bytes({ text: "aGk", urlSafe: true })).toEqual(
             new Uint8Array([104, 105]),
         );

@@ -12,9 +12,14 @@ import * as encodingPackage from "./index.js";
 
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
+    decodeBase32ToBytes: "Hello",
     decodeBase64: "Hello",
+    decodeBase64ToBytes: "Hello",
     decodeBase64Url: "Hello",
+    decodeBase64UrlToBytes: "Hello",
     decodeHex: "Hello",
+    decodeHexToBytes: "Hello",
+    encodeBase32: "Hello",
     encodeBase64: "Hello",
     encodeBase64Url: "Hello",
     encodeHex: "Hello",

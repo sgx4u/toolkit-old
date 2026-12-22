@@ -17,4 +17,8 @@ describe("encodeBase64Url", () => {
         expect(encodeBase64Url("e\u0301")).toBe("ZcyB");
         expect(encodeBase64Url("\uD800")).toBe("77-9");
     });
+
+    it("writes bytes as they are", () => {
+        expect(encodeBase64Url(new Uint8Array([251, 255]))).toBe("-_8");
+    });
 });

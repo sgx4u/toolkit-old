@@ -13,6 +13,13 @@ describe("fromPunycode", () => {
         expect(fromPunycode("example.com")).toBe("example.com");
     });
 
+    it("reads the names DNS and certificates use", () => {
+        expect(fromPunycode("_dmarc.example.com")).toBe("_dmarc.example.com");
+        expect(fromPunycode("*.xn--bcher-kva.de")).toBe("*.bücher.de");
+        expect(fromPunycode("xn--bcher-kva.de.")).toBe("bücher.de.");
+        expect(fromPunycode("xn--bcher-kva。de")).toBe("bücher.de");
+    });
+
     it("returns undefined for text that is not a domain or label", () => {
         expect(fromPunycode("")).toBeUndefined();
         expect(fromPunycode("👨‍👩‍👧")).toBeUndefined();
