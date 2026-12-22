@@ -14,7 +14,7 @@ import type {
  * reaches the caller of the returned predicate. When the list is written
  * in the call and holds only type guards, the result is a type guard that
  * proves all their types. One plain predicate, or one generic guard whose
- * type is open, such as `isDefined`, makes the result a plain predicate: a
+ * type is still open, such as a stored `isDefined`, makes the result a plain predicate: a
  * guard that is `false` for a reason its type does not name would tell
  * TypeScript a wrong type. Write each guard itself, not a choice between two
  * such as `flag ? isText : isNumber`, which TypeScript reads as one guard for
@@ -28,6 +28,8 @@ import type {
  * isSmallPositive(5) // true
  * isSmallPositive(20) // false
  * allPass([])("anything") // true
+ * const isText = (value: unknown): value is string => typeof value === "string";
+ * const isEmpty = (value: unknown): value is "" => value === "";
  * ["a", 1, ""].filter(allPass([isText, isEmpty])) // [""], typed ""[]
  * @see {@link anyPass} Is `true` when at least one predicate is `true`.
  * @see {@link nonePass} Is `true` when every predicate is `false`.
@@ -36,7 +38,10 @@ import type {
 export function allPass<
     Value,
     const Proved extends readonly [Value, ...Value[]],
->(predicates: TypeGuardListType<Value, Proved>): AllGuardsType<Value, Proved>;
+>(
+    predicates: TypeGuardListType<Value, Proved> &
+        readonly PredicateType<Value>[],
+): AllGuardsType<Value, Proved>;
 export function allPass<Value>(
     predicates: readonly PredicateType<Value>[],
 ): PredicateType<Value>;

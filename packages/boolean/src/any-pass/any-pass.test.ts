@@ -214,4 +214,23 @@ describe("anyPass", () => {
         expectTypeOf(isListed).toEqualTypeOf<(value: unknown) => boolean>();
         expect(["a", 1].filter(isListed)).toEqual(["a"]);
     });
+
+    it("narrows when the guards take a specific type and the result is stored", () => {
+        type CircleType = { kind: "circle"; radius: number };
+        type SquareType = { kind: "square"; side: number };
+        type ShapeType = CircleType | SquareType | { kind: "line" };
+        const isCircle = (shape: ShapeType): shape is CircleType =>
+            shape.kind === "circle";
+        const isSquare = (shape: ShapeType): shape is SquareType =>
+            shape.kind === "square";
+        const shapes: ShapeType[] = [
+            { kind: "circle", radius: 1 },
+            { kind: "line" },
+        ];
+        const hasArea = anyPass([isCircle, isSquare]);
+        const found = shapes.filter(hasArea);
+
+        expectTypeOf(found).toEqualTypeOf<(CircleType | SquareType)[]>();
+        expect(found).toEqual([{ kind: "circle", radius: 1 }]);
+    });
 });

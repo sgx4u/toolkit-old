@@ -83,7 +83,7 @@ const isSmallEven = allPass([
 - **Words.** `parseBoolean` reads `true`, `t`, `yes`, `y`, `on`, `1`, `enable` and `enabled` as `true`, and `false`, `f`, `no`, `n`, `off`, `0`, `disable` and `disabled` as `false`, after trimming spaces and ignoring letter case. The numbers `1` and `0` count too. `truthyWords` and `falsyWords` add your own words, and a word on both sides is `true`.
 - **Locales.** A `locale` such as `"fr"` or `"hi-IN"` adds the yes and no words of its language. `listBooleanLocales()` names the languages, and `getBooleanWords(locale)` lists the words. An unknown language adds nothing, and English still works.
 - **Lists of booleans.** An empty list gives `0` for `countTrue`, `true` for `areEqual`, and `false` for `exactlyOne` and `isMajorityTrue`.
-- **Predicates.** `allPass`, `anyPass`, `nonePass` and `exactlyOnePass` return one predicate. It runs your predicates in order, stops as soon as the answer is known, and reads the list each time it is called. A list of type guards alone, written in the call of `allPass` or `anyPass`, gives a type guard; a generic guard in it makes the result a plain predicate.
+- **Predicates.** `allPass`, `anyPass`, `nonePass` and `exactlyOnePass` return one predicate. It runs your predicates in order, stops as soon as the answer is known, and reads the list each time it is called. A list of type guards alone, written in the call of `allPass` or `anyPass`, gives a type guard; a stored generic guard in it makes the result a plain predicate.
 
 <br />
 
