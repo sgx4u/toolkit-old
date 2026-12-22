@@ -5,7 +5,7 @@
 
 <p align="center">
     <img src="https://img.shields.io/badge/START_HERE-2563eb?style=for-the-badge&labelColor=353535" alt="Start here" />
-    <img src="https://img.shields.io/badge/5_PACKAGE_MANUALS-16a34a?style=for-the-badge&labelColor=353535" alt="5 package manuals" />
+    <img src="https://img.shields.io/badge/6_PACKAGE_MANUALS-16a34a?style=for-the-badge&labelColor=353535" alt="6 package manuals" />
 </p>
 </div>
 
@@ -39,6 +39,7 @@ Read these first if you will change or release anything; they cover what no sing
 - [`@sgx4u/chunk-toolkit`](./chunk/README.md) — Splits text and Markdown into chunks that fit a token limit, and cuts a text or a Markdown document down to one.
 - [`@sgx4u/contrast-toolkit`](./contrast/README.md) — Reads CSS colors, measures the WCAG 2.2 contrast of two colors, checks it against the AA and AAA thresholds, finds the nearest color that passes, and chooses the most readable of several colors.
 - [`@sgx4u/date-time-toolkit`](./date-time/README.md) — Dates, durations, intervals, time zones, business time, holidays, cron, recurrence rules and English date phrases, built on Date and Intl.
+- [`@sgx4u/string-toolkit`](./string/README.md) — Grapheme-safe text helpers: case, slicing, search, comparison, escaping, encoding, English word forms, emoji and language, built on Intl.
 
 <br />
 
