@@ -32,4 +32,45 @@ describe("globToRegExp", () => {
         expect(() => huge.test("aaa")).not.toThrow();
         expect(huge.test("aaa")).toBe(false);
     });
+
+    it("compiles unclosed classes and braces without throwing", () => {
+        const started = performance.now();
+        const unclosedClass = globToRegExp("[".repeat(100_000));
+        expect(() => unclosedClass.test("[")).not.toThrow();
+        expect(unclosedClass.test("[")).toBe(false);
+
+        const unclosedBrace = globToRegExp("{".repeat(100_000));
+        expect(() => unclosedBrace.test("{")).not.toThrow();
+        expect(unclosedBrace.test("{".repeat(100_000))).toBe(false);
+
+        expect(() => globToRegExp("[!".repeat(50_000)).test("x")).not.toThrow();
+        expect(() => globToRegExp("[^".repeat(50_000)).test("x")).not.toThrow();
+        expect(() => globToRegExp("{,".repeat(50_000)).test("x")).not.toThrow();
+        expect(() => globToRegExp("[]".repeat(50_000)).test("x")).not.toThrow();
+        expect(() =>
+            globToRegExp("\\".repeat(100_000)).test("x"),
+        ).not.toThrow();
+        expect(() => globToRegExp("*".repeat(100_000)).test("x")).not.toThrow();
+        expect(performance.now() - started).toBeLessThan(1000);
+    });
+
+    it("returns a never-matching expression when braces nest deeper than 64", () => {
+        expect(globToRegExp(nestedBracePattern(64)).test("b")).toBe(true);
+        const tooDeep = globToRegExp(nestedBracePattern(65));
+        expect(tooDeep.test("b")).toBe(false);
+        expect(tooDeep.test("a")).toBe(false);
+        const started = performance.now();
+        expect(globToRegExp("{a,b}".repeat(8_000)).test("a")).toBe(false);
+        expect(performance.now() - started).toBeLessThan(2000);
+    });
 });
+
+/** A `{a,b}` group nested `depth` times, such as `{a,{a,b}}` at depth 2. */
+function nestedBracePattern(depth: number): string {
+    let pattern = "{a,b}";
+    for (let level = 1; level < depth; level += 1) {
+        pattern = `{a,${pattern}}`;
+    }
+
+    return pattern;
+}

@@ -21,6 +21,7 @@ import type { MatchesGlobArgumentsType } from "./matches-glob.type.js";
  * `.` itself, as picomatch does. The empty path matches `**` and does
  * not match `*`, `?`, `{,a}` or `a` followed by slash and two stars. A
  * pattern that expands past 256 brace alternatives matches nothing. A
+ * pattern whose `{a,b}` braces nest deeper than 64 matches nothing. A
  * `pattern` list matches when any glob matches. The pattern is
  * simulated as an automaton, so a long path stays linear in the pattern
  * length times the path length. Nothing throws and no input is mutated.

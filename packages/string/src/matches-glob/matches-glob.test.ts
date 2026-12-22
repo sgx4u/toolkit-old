@@ -367,7 +367,75 @@ describe("matchesGlob", () => {
         });
         expect(performance.now() - started).toBeLessThan(1000);
     });
+
+    it("parses unclosed classes and braces in linear time", () => {
+        const unclosedClass = "[".repeat(100_000);
+        const unclosedBrace = "{".repeat(100_000);
+        const started = performance.now();
+        expect(matchesGlob({ path: "x", pattern: unclosedClass })).toBe(false);
+        expect(
+            matchesGlob({
+                path: unclosedClass,
+                pattern: unclosedClass,
+            }),
+        ).toBe(true);
+        expect(matchesGlob({ path: "x", pattern: unclosedBrace })).toBe(false);
+        expect(
+            matchesGlob({
+                path: unclosedBrace,
+                pattern: unclosedBrace,
+            }),
+        ).toBe(true);
+        expect(matchesGlob({ path: "x", pattern: "[!".repeat(50_000) })).toBe(
+            false,
+        );
+        expect(matchesGlob({ path: "x", pattern: "[^".repeat(50_000) })).toBe(
+            false,
+        );
+        expect(matchesGlob({ path: "x", pattern: "{,".repeat(50_000) })).toBe(
+            false,
+        );
+        expect(matchesGlob({ path: "{,", pattern: "{," })).toBe(true);
+        expect(matchesGlob({ path: "[]", pattern: "[]" })).toBe(true);
+        expect(
+            matchesGlob({
+                path: "\\".repeat(50_000),
+                pattern: "\\".repeat(100_000),
+            }),
+        ).toBe(true);
+        expect(matchesGlob({ path: "x", pattern: "*".repeat(100_000) })).toBe(
+            true,
+        );
+        expect(performance.now() - started).toBeLessThan(2000);
+    });
+
+    it("matches nothing when braces nest deeper than 64", () => {
+        expect(
+            matchesGlob({ path: "b", pattern: nestedBracePattern(64) }),
+        ).toBe(true);
+        expect(
+            matchesGlob({ path: "b", pattern: nestedBracePattern(65) }),
+        ).toBe(false);
+        const started = performance.now();
+        expect(
+            matchesGlob({
+                path: "x",
+                pattern: "{a,b}".repeat(8_000),
+            }),
+        ).toBe(false);
+        expect(performance.now() - started).toBeLessThan(2000);
+    });
 });
+
+/** A `{a,b}` group nested `depth` times, such as `{a,{a,b}}` at depth 2. */
+function nestedBracePattern(depth: number): string {
+    let pattern = "{a,b}";
+    for (let level = 1; level < depth; level += 1) {
+        pattern = `{a,${pattern}}`;
+    }
+
+    return pattern;
+}
 
 /** A glob and a path that reuse the same literal pieces. */
 function randomGlobCase(seed: number): { pattern: string; path: string } {

@@ -15,6 +15,9 @@ const maximumGlobRegExpSourceLength = 30_000;
 /** Most brace alternatives a pattern may expand into. */
 const maximumBraceAlternatives = 256;
 
+/** Deepest `{a,b}` nesting a pattern may use. */
+const maximumBraceNesting = 64;
+
 type GlobNodeType =
     | { kind: "empty" }
     | { kind: "emptyAlt" }
@@ -32,6 +35,25 @@ type GlobNodeType =
       }
     | { kind: "concat"; parts: readonly GlobNodeType[] }
     | { kind: "alternate"; options: readonly GlobNodeType[] };
+
+type GlobScanType = {
+    classEnd: Int32Array;
+    braceClose: Int32Array;
+    braceHasComma: Uint8Array;
+    maximumBraceNesting: number;
+};
+
+type GlobParseResultType = {
+    node: GlobNodeType;
+    next: number;
+    closed: boolean;
+};
+
+type GlobWalkCacheType = {
+    noClassCloseFrom: number;
+    noBraceCloseFrom: number;
+    braceCloseByStart: Map<number, number>;
+};
 
 type GlobInstructionType =
     | { op: "literal"; value: string; next: number }
@@ -92,65 +114,165 @@ export function compileGlobRegExp(
 /**
  * Parses a glob into a tree. Braces expand first, so `**` is a globstar
  * only when it is a whole segment of an expanded alternative. Unclosed
- * `[` or `{` is a literal. Past the alternative cap the parse gives
- * `undefined`.
+ * `[` or `{` is a literal. Past the alternative cap or the brace
+ * nesting cap the parse gives `undefined`.
  */
 function parseGlob(pattern: string): GlobNodeType | undefined {
+    const scan = scanGlob(pattern);
+    if (scan.maximumBraceNesting > maximumBraceNesting) return undefined;
     const expanded = expandBraceAlternatives(pattern);
     if (expanded === undefined) return undefined;
     if (expanded.length === 1) {
         return parseExpandedAlternative(expanded[0] as string, pattern);
     }
 
-    return {
-        kind: "alternate",
-        options: expanded.map((alternative) =>
-            parseExpandedAlternative(alternative, pattern),
-        ),
-    };
+    const options: GlobNodeType[] = [];
+    for (const alternative of expanded) {
+        const node = parseExpandedAlternative(alternative, pattern);
+        if (node === undefined) return undefined;
+        options.push(node);
+    }
+
+    return { kind: "alternate", options };
 }
 
 /** Parses one expanded alternative. An empty brace option is `emptyAlt`. */
 function parseExpandedAlternative(
     alternative: string,
     pattern: string,
-): GlobNodeType {
+): GlobNodeType | undefined {
     if (alternative.length === 0 && pattern.length > 0) {
         return { kind: "emptyAlt" };
     }
 
-    return parseAlternate(alternative, 0, false).node;
+    const parsed = parseAlternate(
+        alternative,
+        0,
+        false,
+        scanGlob(alternative),
+        0,
+    );
+    if (parsed === undefined) return undefined;
+
+    return parsed.node;
 }
 
 /**
- * Expands `{a,b}` into separate alternatives. `undefined` means the
- * pattern would pass the alternative cap.
+ * Records class ends, matching braces and `{a,b}` nesting in one linear
+ * scan so later parse steps never rescan the rest of the pattern.
  */
-function expandBraceAlternatives(pattern: string): string[] | undefined {
-    const group = findExpandableBrace(pattern);
-    if (group === undefined) return [pattern];
+function scanGlob(pattern: string): GlobScanType {
+    const length = pattern.length;
+    const classEnd = new Int32Array(length);
+    const braceClose = new Int32Array(length);
+    const braceHasComma = new Uint8Array(length);
+    classEnd.fill(-1);
+    braceClose.fill(-1);
 
-    const alternatives: string[] = [];
-    for (const option of group.options) {
-        const expanded = expandBraceAlternatives(
-            `${pattern.slice(0, group.start)}${option}${pattern.slice(group.end)}`,
-        );
-        if (expanded === undefined) return undefined;
-        for (const item of expanded) {
-            if (alternatives.length >= maximumBraceAlternatives) {
-                return undefined;
-            }
-            alternatives.push(item);
+    const escaped = escapedFlags(pattern);
+    const nextClose = new Int32Array(length + 1);
+    nextClose[length] = -1;
+    let nextBracket = -1;
+    for (let index = length - 1; index >= 0; index -= 1) {
+        if (pattern.charAt(index) === "]" && escaped[index] === 0) {
+            nextBracket = index;
+        }
+        nextClose[index] = nextBracket;
+    }
+
+    for (let index = 0; index < length; index += 1) {
+        if (pattern.charAt(index) === "[") {
+            classEnd[index] = readClassEnd(pattern, index, nextClose);
         }
     }
 
-    return alternatives;
+    const openBraces: number[] = [];
+    let index = 0;
+    while (index < length) {
+        const character = pattern.charAt(index);
+        if (character === "\\") {
+            index += index + 1 < length ? 2 : 1;
+            continue;
+        }
+        if (character === "[") {
+            const end = classEnd[index] as number;
+            index = end >= 0 ? end : index + 1;
+            continue;
+        }
+        if (character === "{") {
+            openBraces.push(index);
+            index += 1;
+            continue;
+        }
+        if (character === "}") {
+            const start = openBraces.pop();
+            if (start !== undefined) braceClose[start] = index;
+            index += 1;
+            continue;
+        }
+        if (character === "," && openBraces.length > 0) {
+            braceHasComma[openBraces[openBraces.length - 1] as number] = 1;
+        }
+        index += 1;
+    }
+
+    return {
+        classEnd,
+        braceClose,
+        braceHasComma,
+        maximumBraceNesting: measureBraceNesting(
+            pattern,
+            classEnd,
+            braceClose,
+            braceHasComma,
+        ),
+    };
 }
 
-/** First `{a,b}` group that can expand, skipping classes and escapes. */
-function findExpandableBrace(
+/** Marks each character that a preceding backslash escapes. */
+function escapedFlags(pattern: string): Uint8Array {
+    const escaped = new Uint8Array(pattern.length);
+    let index = 0;
+    while (index < pattern.length) {
+        if (pattern.charAt(index) === "\\" && index + 1 < pattern.length) {
+            escaped[index + 1] = 1;
+            index += 2;
+            continue;
+        }
+        index += 1;
+    }
+
+    return escaped;
+}
+
+/** Index after a closed class at `start`, or `-1` when it is unclosed. */
+function readClassEnd(
     pattern: string,
-): { start: number; end: number; options: string[] } | undefined {
+    start: number,
+    nextClose: Int32Array,
+): number {
+    let index = start + 1;
+    if (pattern.charAt(index) === "!" || pattern.charAt(index) === "^") {
+        index += 1;
+    }
+    if (pattern.charAt(index) === "]") index += 1;
+    if (index >= pattern.length) return -1;
+    const closer = nextClose[index] as number;
+    if (closer < 0) return -1;
+
+    return closer + 1;
+}
+
+/** Deepest nesting of closed `{a,b}` groups. Unclosed `{` is a literal. */
+function measureBraceNesting(
+    pattern: string,
+    classEnd: Int32Array,
+    braceClose: Int32Array,
+    braceHasComma: Uint8Array,
+): number {
+    const expandable: boolean[] = [];
+    let depth = 0;
+    let maximum = 0;
     let index = 0;
     while (index < pattern.length) {
         const character = pattern.charAt(index);
@@ -159,12 +281,87 @@ function findExpandableBrace(
             continue;
         }
         if (character === "[") {
-            const classEnd = skipCharacterClass(pattern, index);
+            const end = classEnd[index] as number;
+            index = end >= 0 ? end : index + 1;
+            continue;
+        }
+        if (character === "{") {
+            const nested =
+                (braceClose[index] as number) >= 0 &&
+                braceHasComma[index] === 1;
+            expandable.push(nested);
+            if (nested) {
+                depth += 1;
+                if (depth > maximum) maximum = depth;
+            }
+            index += 1;
+            continue;
+        }
+        if (character === "}") {
+            if (expandable.pop() === true) depth -= 1;
+            index += 1;
+            continue;
+        }
+        index += 1;
+    }
+
+    return maximum;
+}
+
+/**
+ * Expands `{a,b}` into separate alternatives. `undefined` means the
+ * pattern would pass the alternative cap.
+ */
+function expandBraceAlternatives(pattern: string): string[] | undefined {
+    const finished: string[] = [];
+    const pending: string[] = [pattern];
+    while (pending.length > 0) {
+        const current = pending.pop() as string;
+        const group = findExpandableBrace(current);
+        if (group === undefined) {
+            finished.push(current);
+            continue;
+        }
+        if (
+            finished.length + pending.length + group.options.length >
+            maximumBraceAlternatives
+        ) {
+            return undefined;
+        }
+        for (
+            let optionIndex = group.options.length - 1;
+            optionIndex >= 0;
+            optionIndex -= 1
+        ) {
+            const option = group.options[optionIndex] as string;
+            pending.push(
+                `${current.slice(0, group.start)}${option}${current.slice(group.end)}`,
+            );
+        }
+    }
+
+    return finished;
+}
+
+/** First `{a,b}` group that can expand, skipping classes and escapes. */
+function findExpandableBrace(
+    pattern: string,
+): { start: number; end: number; options: string[] } | undefined {
+    const cache = createWalkCache();
+    let index = 0;
+    while (index < pattern.length) {
+        const character = pattern.charAt(index);
+        if (character === "\\") {
+            index += index + 1 < pattern.length ? 2 : 1;
+            continue;
+        }
+        if (character === "[") {
+            const classEnd = skipCharacterClass(pattern, index, cache);
             index = classEnd ?? index + 1;
             continue;
         }
         if (character === "{") {
-            const group = readBraceGroup(pattern, index);
+            const group = readBraceGroup(pattern, index, cache);
             if (group !== undefined && group.options.length > 1) {
                 return group;
             }
@@ -177,23 +374,36 @@ function findExpandableBrace(
     return undefined;
 }
 
+/** Empty walk cache for one brace-expansion pass. */
+function createWalkCache(): GlobWalkCacheType {
+    return {
+        noClassCloseFrom: -1,
+        noBraceCloseFrom: -1,
+        braceCloseByStart: new Map(),
+    };
+}
+
 /** Reads `{a,b}` at `start` when it is closed and holds a comma. */
 function readBraceGroup(
     pattern: string,
     start: number,
+    cache: GlobWalkCacheType,
 ): { start: number; end: number; options: string[] } | undefined {
+    const close = findBraceClose(pattern, start, cache);
+    if (close < 0) return undefined;
+
     const options: string[] = [];
     let optionStart = start + 1;
     let depth = 0;
     let index = start + 1;
-    while (index < pattern.length) {
+    while (index < close) {
         const character = pattern.charAt(index);
         if (character === "\\") {
-            index += index + 1 < pattern.length ? 2 : 1;
+            index += index + 1 < close ? 2 : 1;
             continue;
         }
         if (character === "[") {
-            const classEnd = skipCharacterClass(pattern, index);
+            const classEnd = skipCharacterClass(pattern, index, cache);
             index = classEnd ?? index + 1;
             continue;
         }
@@ -203,11 +413,6 @@ function readBraceGroup(
             continue;
         }
         if (character === "}") {
-            if (depth === 0) {
-                options.push(pattern.slice(optionStart, index));
-                if (options.length < 2) return undefined;
-                return { start, end: index + 1, options };
-            }
             depth -= 1;
             index += 1;
             continue;
@@ -219,14 +424,68 @@ function readBraceGroup(
         index += 1;
     }
 
-    return undefined;
+    options.push(pattern.slice(optionStart, close));
+    if (options.length < 2) return undefined;
+
+    return { start, end: close + 1, options };
+}
+
+/** Matching `}` for `{` at `start`, recording nested closes on the way. */
+function findBraceClose(
+    pattern: string,
+    start: number,
+    cache: GlobWalkCacheType,
+): number {
+    const cached = cache.braceCloseByStart.get(start);
+    if (cached !== undefined) return cached;
+    if (cache.noBraceCloseFrom >= 0 && start >= cache.noBraceCloseFrom) {
+        return -1;
+    }
+
+    const openBraces = [start];
+    let index = start + 1;
+    while (index < pattern.length) {
+        const character = pattern.charAt(index);
+        if (character === "\\") {
+            index += index + 1 < pattern.length ? 2 : 1;
+            continue;
+        }
+        if (character === "[") {
+            const classEnd = skipCharacterClass(pattern, index, cache);
+            index = classEnd ?? index + 1;
+            continue;
+        }
+        if (character === "{") {
+            openBraces.push(index);
+            index += 1;
+            continue;
+        }
+        if (character === "}") {
+            const open = openBraces.pop();
+            if (open !== undefined) cache.braceCloseByStart.set(open, index);
+            if (openBraces.length === 0) return index;
+            index += 1;
+            continue;
+        }
+        index += 1;
+    }
+
+    cache.noBraceCloseFrom = start;
+    cache.braceCloseByStart.set(start, -1);
+
+    return -1;
 }
 
 /** Index after a closed `[...]`, or `undefined` when the class is unclosed. */
 function skipCharacterClass(
     pattern: string,
     start: number,
+    cache: GlobWalkCacheType,
 ): number | undefined {
+    if (cache.noClassCloseFrom >= 0 && start >= cache.noClassCloseFrom) {
+        return undefined;
+    }
+
     let index = start + 1;
     if (pattern.charAt(index) === "!" || pattern.charAt(index) === "^") {
         index += 1;
@@ -240,6 +499,7 @@ function skipCharacterClass(
         index += 1;
     }
     if (index >= pattern.length || pattern.charAt(index) !== "]") {
+        cache.noClassCloseFrom = start;
         return undefined;
     }
 
@@ -251,11 +511,14 @@ function parseAlternate(
     pattern: string,
     start: number,
     inBrace: boolean,
-): { node: GlobNodeType; next: number; closed: boolean } {
+    scan: GlobScanType,
+    braceDepth: number,
+): GlobParseResultType | undefined {
     const options: GlobNodeType[] = [];
     let index = start;
     while (index <= pattern.length) {
-        const part = parseConcat(pattern, index, inBrace);
+        const part = parseConcat(pattern, index, inBrace, scan, braceDepth);
+        if (part === undefined) return undefined;
         options.push(part.node);
         index = part.next;
         if (index < pattern.length && pattern.charAt(index) === ",") {
@@ -283,14 +546,17 @@ function parseConcat(
     pattern: string,
     start: number,
     inBrace: boolean,
-): { node: GlobNodeType; next: number } {
+    scan: GlobScanType,
+    braceDepth: number,
+): { node: GlobNodeType; next: number } | undefined {
     const parts: GlobNodeType[] = [];
     let index = start;
     while (index < pattern.length) {
         const character = pattern.charAt(index);
         if (character === "," && inBrace) break;
         if (character === "}" && inBrace) break;
-        const piece = parsePiece(pattern, index);
+        const piece = parsePiece(pattern, index, scan, braceDepth);
+        if (piece === undefined) return undefined;
         parts.push(piece.node);
         index = piece.next;
     }
@@ -312,7 +578,9 @@ function parseConcat(
 function parsePiece(
     pattern: string,
     index: number,
-): { node: GlobNodeType; next: number } {
+    scan: GlobScanType,
+    braceDepth: number,
+): { node: GlobNodeType; next: number } | undefined {
     const character = pattern.charAt(index);
     if (character === "\\") {
         if (index + 1 >= pattern.length) {
@@ -338,11 +606,11 @@ function parsePiece(
     }
 
     if (character === "[") {
-        return parseCharacterClass(pattern, index);
+        return parseCharacterClass(pattern, index, scan);
     }
 
     if (character === "{") {
-        return parseBrace(pattern, index);
+        return parseBrace(pattern, index, scan, braceDepth);
     }
 
     return { node: { kind: "literal", value: character }, next: index + 1 };
@@ -390,7 +658,13 @@ function isWholeSegmentStar(
 function parseCharacterClass(
     pattern: string,
     start: number,
+    scan: GlobScanType,
 ): { node: GlobNodeType; next: number } {
+    const end = scan.classEnd[start] as number;
+    if (end < 0) {
+        return { node: { kind: "literal", value: "[" }, next: start + 1 };
+    }
+
     let index = start + 1;
     let negated = false;
     if (pattern.charAt(index) === "!" || pattern.charAt(index) === "^") {
@@ -404,12 +678,13 @@ function parseCharacterClass(
         index += 1;
     }
 
-    while (index < pattern.length && pattern.charAt(index) !== "]") {
+    const closer = end - 1;
+    while (index < closer) {
         const first = readClassCharacter(pattern, index);
         index = first.next;
         if (
             pattern.charAt(index) === "-" &&
-            index + 1 < pattern.length &&
+            index + 1 < closer &&
             pattern.charAt(index + 1) !== "]"
         ) {
             const last = readClassCharacter(pattern, index + 1);
@@ -420,13 +695,9 @@ function parseCharacterClass(
         }
     }
 
-    if (index >= pattern.length || pattern.charAt(index) !== "]") {
-        return { node: { kind: "literal", value: "[" }, next: start + 1 };
-    }
-
     return {
         node: { kind: "characterClass", negated, ranges },
-        next: index + 1,
+        next: end,
     };
 }
 
@@ -446,30 +717,28 @@ function readClassCharacter(
 function parseBrace(
     pattern: string,
     start: number,
-): { node: GlobNodeType; next: number } {
-    const parsed = parseAlternate(pattern, start + 1, true);
-    if (!parsed.closed || !braceHasComma(pattern, start, parsed.next - 1)) {
+    scan: GlobScanType,
+    braceDepth: number,
+): { node: GlobNodeType; next: number } | undefined {
+    const close = scan.braceClose[start] as number;
+    if (close < 0 || scan.braceHasComma[start] === 0) {
+        return { node: { kind: "literal", value: "{" }, next: start + 1 };
+    }
+    if (braceDepth >= maximumBraceNesting) return undefined;
+
+    const parsed = parseAlternate(
+        pattern,
+        start + 1,
+        true,
+        scan,
+        braceDepth + 1,
+    );
+    if (parsed === undefined) return undefined;
+    if (!parsed.closed) {
         return { node: { kind: "literal", value: "{" }, next: start + 1 };
     }
 
     return { node: parsed.node, next: parsed.next };
-}
-
-/** Whether the brace body holds a comma at this nesting. */
-function braceHasComma(pattern: string, start: number, end: number): boolean {
-    let depth = 0;
-    for (let index = start + 1; index < end; index += 1) {
-        const character = pattern.charAt(index);
-        if (character === "\\") {
-            index += 1;
-            continue;
-        }
-        if (character === "{") depth += 1;
-        if (character === "}") depth -= 1;
-        if (character === "," && depth === 0) return true;
-    }
-
-    return false;
 }
 
 /** Compiles a tree into Thompson instructions. */

@@ -11,12 +11,13 @@ import type { GlobToRegExpArgumentsType } from "./glob-to-reg-exp.type.js";
  * after brace expansion may be empty. Three or more stars are one `*`.
  * A whole-segment `*` needs at least one character. `a/**` does not
  * match `a`. The empty path matches `**`. When the compiled source is
- * longer than 30,000 characters, or the pattern expands past 256 brace
- * alternatives, the result is a regular expression that matches
- * nothing, because a longer source can throw on `.test`. A regular
- * expression built from a pattern a stranger wrote can be slow, because
- * `*` and `{a,b}` become backtracking pieces; use {@link matchesGlob}
- * for untrusted patterns. Nothing throws and no input is mutated.
+ * longer than 30,000 characters, the pattern expands past 256 brace
+ * alternatives, or `{a,b}` braces nest deeper than 64, the result is a
+ * regular expression that matches nothing, because a longer source can
+ * throw on `.test`. A regular expression built from a pattern a
+ * stranger wrote can be slow, because `*` and `{a,b}` become
+ * backtracking pieces; use {@link matchesGlob} for untrusted patterns.
+ * Nothing throws and no input is mutated.
  *
  * @example
  * globToRegExp("*.ts").test("index.ts") // true

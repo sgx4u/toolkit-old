@@ -4,6 +4,7 @@ Every function `@sgx4u/string-toolkit` exports. `pnpm functions` writes this fil
 
 | Function                                                                                                      | What it does                                                                                   |
 | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| [`applySmartQuotes`](./src/apply-smart-quotes/apply-smart-quotes.ts)                                          | Turns ASCII quotes, dashes and dots into typographic punctuation, as SmartyPants does.         |
 | [`applyUnifiedDiff`](./src/apply-unified-diff/apply-unified-diff.ts)                                          | Applies the hunks of one file to `text`.                                                       |
 | [`atString`](./src/at-string/at-string.ts)                                                                    | Returns one unit of `text` at `index`.                                                         |
 | [`capitalize`](./src/capitalize/capitalize.ts)                                                                | Upper-cases the first grapheme of the text.                                                    |
@@ -42,6 +43,7 @@ Every function `@sgx4u/string-toolkit` exports. `pnpm functions` writes this fil
 | [`extractHashtags`](./src/extract-hashtags/extract-hashtags.ts)                                               | Finds hashtags in the text.                                                                    |
 | [`extractHeadings`](./src/extract-headings/extract-headings.ts)                                               | Returns the headings of a Markdown document, for a table of contents.                          |
 | [`extractKeywords`](./src/extract-keywords/extract-keywords.ts)                                               | Counts keywords in the text, most frequent first.                                              |
+| [`extractMarkdownLinks`](./src/extract-markdown-links/extract-markdown-links.ts)                              | Returns the links and images of a Markdown document, in document order.                        |
 | [`extractMentions`](./src/extract-mentions/extract-mentions.ts)                                               | Finds `@` mentions in the text.                                                                |
 | [`extractNumbers`](./src/extract-numbers/extract-numbers.ts)                                                  | Finds numbers written in the text.                                                             |
 | [`extractUrls`](./src/extract-urls/extract-urls.ts)                                                           | Finds URLs in the text.                                                                        |
@@ -53,6 +55,7 @@ Every function `@sgx4u/string-toolkit` exports. `pnpm functions` writes this fil
 | [`formatCsv`](./src/format-csv/format-csv.ts)                                                                 | Writes CSV by RFC 4180, matching `parseCsv`.                                                   |
 | [`formatDotenv`](./src/format-dotenv/format-dotenv.ts)                                                        | Writes a record as `.env` text, one `KEY=value` line each.                                     |
 | [`formatIban`](./src/format-iban/format-iban.ts)                                                              | Groups the letters and digits in the text into fours.                                          |
+| [`formatLogfmt`](./src/format-logfmt/format-logfmt.ts)                                                        | Writes a record as one logfmt line.                                                            |
 | [`formatMarkdownTable`](./src/format-markdown-table/format-markdown-table.ts)                                 | Writes rows as a GitHub-flavoured Markdown table.                                              |
 | [`formatSprintf`](./src/format-sprintf/format-sprintf.ts)                                                     | Formats a template with a small `sprintf` subset.                                              |
 | [`formatTextTable`](./src/format-text-table/format-text-table.ts)                                             | Lines up rows as a text table for a terminal.                                                  |
@@ -120,13 +123,19 @@ Every function `@sgx4u/string-toolkit` exports. `pnpm functions` writes this fil
 | [`maskPhoneNumber`](./src/mask-phone-number/mask-phone-number.ts)                                             | Masks the digits of a phone number and keeps separators in place.                              |
 | [`maskString`](./src/mask-string/mask-string.ts)                                                              | Replaces the middle of `text` with a mask character.                                           |
 | [`matchesGlob`](./src/matches-glob/matches-glob.ts)                                                           | Reports whether `path` matches a glob `pattern`.                                               |
+| [`negotiateLanguage`](./src/negotiate-language/negotiate-language.ts)                                         | Picks the best supported language for an `Accept-Language` header.                             |
 | [`normalizeLineEndings`](./src/normalize-line-endings/normalize-line-endings.ts)                              | Rewrites every line ending to one chosen sequence.                                             |
 | [`normalizePunctuation`](./src/normalize-punctuation/normalize-punctuation.ts)                                | Turns typographic punctuation into plain ASCII punctuation.                                    |
 | [`pad`](./src/pad/pad.ts)                                                                                     | Pads `text` out to `maximumLength` units.                                                      |
 | [`padEnd`](./src/pad-end/pad-end.ts)                                                                          | Pads `text` on the right until it reaches `maximumLength` units.                               |
 | [`padStart`](./src/pad-start/pad-start.ts)                                                                    | Pads `text` on the left until it reaches `maximumLength` units.                                |
+| [`parseAcceptLanguage`](./src/parse-accept-language/parse-accept-language.ts)                                 | Reads an `Accept-Language` header as language ranges, highest quality first.                   |
+| [`parseConventionalCommit`](./src/parse-conventional-commit/parse-conventional-commit.ts)                     | Reads a Conventional Commits 1.0.0 message.                                                    |
 | [`parseCsv`](./src/parse-csv/parse-csv.ts)                                                                    | Reads CSV by RFC 4180.                                                                         |
 | [`parseDotenv`](./src/parse-dotenv/parse-dotenv.ts)                                                           | Reads a `.env` file the way the `dotenv` package parses it.                                    |
+| [`parseLinkHeader`](./src/parse-link-header/parse-link-header.ts)                                             | Reads an HTTP `Link` header (RFC 8288) as a list of links, in order.                           |
+| [`parseLocaleNumber`](./src/parse-locale-number/parse-locale-number.ts)                                       | Reads a number written for `locale`.                                                           |
+| [`parseLogfmt`](./src/parse-logfmt/parse-logfmt.ts)                                                           | Reads one logfmt line as a record of keys to values.                                           |
 | [`parseSearchQuery`](./src/parse-search-query/parse-search-query.ts)                                          | Reads what people type in a search box, in order.                                              |
 | [`parseUnifiedDiff`](./src/parse-unified-diff/parse-unified-diff.ts)                                          | Reads the files of a unified diff, including `git diff` output.                                |
 | [`pluralize`](./src/pluralize/pluralize.ts)                                                                   | Returns the English singular or plural of a noun.                                              |

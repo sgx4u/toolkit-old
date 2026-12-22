@@ -53,12 +53,15 @@
 
 - **Code point** — one Unicode scalar value. A letter with a combining mark is two code points. See [string](./brain/modules/string/README.md).
 - **Code unit** — one UTF-16 unit, the unit of built-in `length`. A character outside the Basic Multilingual Plane is two code units.
+- **Conventional commit** — a commit message whose first line is `type(scope)!: description`, with an optional body and footers, as Conventional Commits 1.0.0 defines it. `parseConventionalCommit` reads this form.
 - **Display width** — the monospaced columns a text occupies. An East Asian wide character or an emoji grapheme is 2; a combining mark is 0.
 - **Fenced code block** — a Markdown block opened and closed by a run of at least three backticks or tildes. `extractCodeBlocks` reads these blocks.
 - **Front matter** — the YAML or TOML block at the top of a Markdown file, opened and closed by `---` or `+++`. `splitFrontMatter` separates it from the body, and `extractHeadings` skips the YAML form.
 - **Heading anchor** — the GitHub slug of a Markdown heading: lower case, punctuation and images removed, spaces turned to `-`, with `-1`, `-2` and so on when the same slug repeats. `extractHeadings` returns these anchors.
 - **Fuzzy match** — a candidate whose characters contain a query in order, ranked for a command palette. `findFuzzyMatches` returns these matches.
 - **Grapheme** — what a reader sees as one character, so a family emoji, a flag, a letter with a combining mark and `\r\n` are each one. A function that counts or cuts characters counts graphemes by default.
+- **Link header** — an HTTP `Link` header of `<url>` values and parameters such as `rel`, as RFC 8288 defines it. `parseLinkHeader` reads this header.
+- **Logfmt** — one line of `key=value` fields, with quoted values and bare keys. `parseLogfmt` reads a line and `formatLogfmt` writes one.
 - **Strong character** — a character whose Unicode Bidi_Class is L, R or AL. `getTextDirection` uses the first strong character, or the majority of them.
 - **Text diff** — the equal, inserted and deleted parts that turn one text into another. Joining the equal and deleted parts gives the first text; joining the equal and inserted parts gives the second.
 - **Glob** — a path pattern with `*`, `?`, `**`, character classes and `{a,b}` alternatives. `matchesGlob` tests a path against a glob.

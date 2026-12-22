@@ -12,6 +12,7 @@ import * as stringPackage from "./index.js";
 
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
+    applySmartQuotes: "Hello",
     applyUnifiedDiff: {
         text: "hello\n",
         patch: "--- first\n+++ second\n@@ -1 +1 @@\n-hello\n+hallo\n",
@@ -53,6 +54,7 @@ const ordinaryArguments: Record<string, unknown> = {
     extractHashtags: "Hello",
     extractHeadings: "Hello",
     extractKeywords: "Hello",
+    extractMarkdownLinks: "Hello",
     extractMentions: "Hello",
     extractNumbers: "Hello",
     extractUrls: "Hello",
@@ -64,6 +66,7 @@ const ordinaryArguments: Record<string, unknown> = {
     formatCsv: { rows: [["Hello"]] },
     formatDotenv: { Hello: "world" },
     formatIban: "Hello",
+    formatLogfmt: { Hello: "world" },
     formatMarkdownTable: { rows: [["Hello"]] },
     formatSprintf: { template: "%s", values: ["hi"] },
     formatTextTable: { rows: [["Hello"]] },
@@ -132,10 +135,16 @@ const ordinaryArguments: Record<string, unknown> = {
     maskString: "Hello",
     matchesGlob: { path: "src/a.ts", pattern: "src/*.ts" },
     normalizeLineEndings: "Hello",
+    negotiateLanguage: { header: "en", supported: ["en"] },
     normalizePunctuation: "Hello",
+    parseAcceptLanguage: "en",
     pad: { text: "hi", maximumLength: 4 },
+    parseConventionalCommit: "feat: Hello",
     parseCsv: "Hello",
     parseDotenv: "Hello=world",
+    parseLinkHeader: '<https://example.com>; rel="next"',
+    parseLocaleNumber: { text: "1.5", locale: "en" },
+    parseLogfmt: "Hello=world",
     parseSearchQuery: "Hello",
     parseUnifiedDiff: "Hello",
     padEnd: { text: "hi", maximumLength: 4 },

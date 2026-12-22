@@ -35,6 +35,7 @@ import type { ParseDotenvArgumentsType } from "./parse-dotenv.type.js";
  * parseDotenv("A=1\nB=$A") // { A: "1", B: "$A" }
  * parseDotenv({ text: "A=1\nB=$A", expand: true }) // { A: "1", B: "1" }
  * @see {@link formatDotenv} Writes a record this function can read back.
+ * @see {@link parseLogfmt} Reads one logfmt line of `key=value` fields.
  */
 export function parseDotenv(
     input: string | ParseDotenvArgumentsType,

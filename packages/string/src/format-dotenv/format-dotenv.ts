@@ -36,6 +36,7 @@ import {
  * formatDotenv({ NOTE: "a # b" }) // "NOTE='a # b'\n"
  * formatDotenv({}) // ""
  * @see {@link parseDotenv} Reads the text this function writes.
+ * @see {@link formatLogfmt} Writes a record as one logfmt line.
  */
 export function formatDotenv(values: Readonly<Record<string, string>>): string {
     const lines: {

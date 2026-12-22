@@ -1,3 +1,4 @@
+export { applySmartQuotes } from "./apply-smart-quotes/apply-smart-quotes.js";
 export { applyUnifiedDiff } from "./apply-unified-diff/apply-unified-diff.js";
 export type {
     ApplyUnifiedDiffArgumentsType,
@@ -71,6 +72,8 @@ export type {
     ExtractKeywordsArgumentsType,
     KeywordCountType,
 } from "./extract-keywords/extract-keywords.type.js";
+export { extractMarkdownLinks } from "./extract-markdown-links/extract-markdown-links.js";
+export type { MarkdownLinkType } from "./extract-markdown-links/extract-markdown-links.type.js";
 export { extractMentions } from "./extract-mentions/extract-mentions.js";
 export { extractNumbers } from "./extract-numbers/extract-numbers.js";
 export { extractUrls } from "./extract-urls/extract-urls.js";
@@ -96,6 +99,11 @@ export type {
 } from "./format-csv/format-csv.type.js";
 export { formatDotenv } from "./format-dotenv/format-dotenv.js";
 export { formatIban } from "./format-iban/format-iban.js";
+export { formatLogfmt } from "./format-logfmt/format-logfmt.js";
+export type {
+    FormatLogfmtRecordType,
+    LogfmtValueType,
+} from "./format-logfmt/format-logfmt.type.js";
 export { formatMarkdownTable } from "./format-markdown-table/format-markdown-table.js";
 export type { FormatMarkdownTableArgumentsType } from "./format-markdown-table/format-markdown-table.type.js";
 export { formatSprintf } from "./format-sprintf/format-sprintf.js";
@@ -219,6 +227,8 @@ export { maskString } from "./mask-string/mask-string.js";
 export type { MaskStringArgumentsType } from "./mask-string/mask-string.type.js";
 export { matchesGlob } from "./matches-glob/matches-glob.js";
 export type { MatchesGlobArgumentsType } from "./matches-glob/matches-glob.type.js";
+export { negotiateLanguage } from "./negotiate-language/negotiate-language.js";
+export type { NegotiateLanguageArgumentsType } from "./negotiate-language/negotiate-language.type.js";
 export { normalizeLineEndings } from "./normalize-line-endings/normalize-line-endings.js";
 export type {
     LineEndingType,
@@ -231,10 +241,22 @@ export { padEnd } from "./pad-end/pad-end.js";
 export type { PadEndArgumentsType } from "./pad-end/pad-end.type.js";
 export { padStart } from "./pad-start/pad-start.js";
 export type { PadStartArgumentsType } from "./pad-start/pad-start.type.js";
+export { parseAcceptLanguage } from "./parse-accept-language/parse-accept-language.js";
+export type { AcceptLanguageEntryType } from "./parse-accept-language/parse-accept-language.type.js";
+export { parseConventionalCommit } from "./parse-conventional-commit/parse-conventional-commit.js";
+export type {
+    ConventionalCommitFooterType,
+    ConventionalCommitType,
+} from "./parse-conventional-commit/parse-conventional-commit.type.js";
 export { parseCsv } from "./parse-csv/parse-csv.js";
 export { parseDotenv } from "./parse-dotenv/parse-dotenv.js";
 export type { ParseDotenvArgumentsType } from "./parse-dotenv/parse-dotenv.type.js";
 export type { ParseCsvArgumentsType } from "./parse-csv/parse-csv.type.js";
+export { parseLinkHeader } from "./parse-link-header/parse-link-header.js";
+export type { LinkHeaderEntryType } from "./parse-link-header/parse-link-header.type.js";
+export { parseLocaleNumber } from "./parse-locale-number/parse-locale-number.js";
+export type { ParseLocaleNumberArgumentsType } from "./parse-locale-number/parse-locale-number.type.js";
+export { parseLogfmt } from "./parse-logfmt/parse-logfmt.js";
 export { parseSearchQuery } from "./parse-search-query/parse-search-query.js";
 export { parseUnifiedDiff } from "./parse-unified-diff/parse-unified-diff.js";
 export type {

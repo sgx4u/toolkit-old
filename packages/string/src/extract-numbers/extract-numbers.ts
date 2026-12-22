@@ -23,6 +23,7 @@ const numberExpression =
  * extractNumbers("abc123") // []
  * @see {@link extractEmails} Finds email addresses.
  * @see {@link extractHashtags} Finds hashtags.
+ * @see {@link parseLocaleNumber} Reads a number written for a locale.
  */
 export function extractNumbers(text: string): number[] {
     const numbers: number[] = [];

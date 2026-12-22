@@ -12,6 +12,7 @@ import { plainPunctuationMap } from "../data/plain-punctuation.data.js";
  * @example
  * normalizePunctuation("“Hello” — she said…") // '"Hello" - she said...'
  * normalizePunctuation("it’s") // "it's"
+ * @see {@link applySmartQuotes} Turns ASCII quotes, dashes and dots into typographic punctuation.
  * @see {@link collapseWhitespace} Collapses whitespace runs to one ASCII space.
  * @see {@link removeDiacritics} Removes Latin diacritics and leaves punctuation.
  */
