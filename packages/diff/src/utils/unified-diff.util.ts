@@ -4,36 +4,48 @@ import type {
     UnifiedDiffLineType,
 } from "../parse-unified-diff/parse-unified-diff.type.js";
 
+/** One file of a diff, with the first of its hunks that is not fully read. */
+export type ReadDiffFileType = {
+    file: UnifiedDiffFileType;
+    /**
+     * Index of the first hunk that cannot be read or that leaves changed lines
+     * behind. `undefined` when the file is read completely.
+     */
+    brokenHunkIndex: number | undefined;
+};
+
 /**
- * Reads every file of a unified diff. Text that is not a diff gives `[]`.
+ * Reads every file of a unified diff. A diff that starts with a `@@` line is
+ * one file without paths. Text that is not a diff gives `[]`.
  */
-export function readUnifiedDiff(text: string): UnifiedDiffFileType[] {
+export function readUnifiedDiff(text: string): ReadDiffFileType[] {
     const lines = splitDiffLines(text);
-    const files: UnifiedDiffFileType[] = [];
-    let current: UnifiedDiffFileType | undefined;
+    const isOnlyHunks = lines.find((line) => line !== "")?.startsWith("@@");
+    const files: ReadDiffFileType[] = [];
+    let current: ReadDiffFileType | undefined;
     let index = 0;
     while (index < lines.length) {
         const line = lines[index] as string;
         if (line.startsWith("diff --git ")) {
             if (current !== undefined) files.push(current);
             current = emptyFile();
-            readGitHeader(current, line.slice("diff --git ".length));
+            readGitHeader(current.file, line.slice("diff --git ".length));
             index += 1;
             continue;
         }
 
         if (line.startsWith("--- ")) {
-            if (current === undefined || current.hunks.length > 0) {
+            if (current === undefined || current.file.hunks.length > 0) {
                 if (current !== undefined) files.push(current);
                 current = emptyFile();
             }
-            current.oldPath = readDiffPath(line.slice(4), "a/");
+            current.file.oldPath = readDiffPath(line.slice(4), "a/");
             index += 1;
             if (
                 index < lines.length &&
                 (lines[index] as string).startsWith("+++ ")
             ) {
-                current.newPath = readDiffPath(
+                current.file.newPath = readDiffPath(
                     (lines[index] as string).slice(4),
                     "b/",
                 );
@@ -43,30 +55,47 @@ export function readUnifiedDiff(text: string): UnifiedDiffFileType[] {
         }
 
         if (current === undefined) {
-            index += 1;
-            continue;
+            if (isOnlyHunks === true && line.startsWith("@@")) {
+                current = emptyFile();
+            } else {
+                index += 1;
+                continue;
+            }
         }
 
-        if (readGitMeta(current, line)) {
+        if (readGitMeta(current.file, line)) {
             index += 1;
             continue;
         }
 
         if (line.startsWith("@@")) {
             const hunk = readHunk(lines, index);
-            if (hunk === undefined) break;
-            current.hunks.push(hunk.hunk);
+            if (hunk === undefined) {
+                current.brokenHunkIndex ??= current.file.hunks.length;
+                break;
+            }
+            if (!hunk.isComplete) {
+                current.brokenHunkIndex ??= current.file.hunks.length;
+            }
+            current.file.hunks.push(hunk.hunk);
             index = hunk.next;
             continue;
         }
 
+        // A changed line outside a hunk is a part of the patch nothing reads.
+        if (isChangedLine(lines, index) && current.file.isBinary !== true) {
+            current.brokenHunkIndex ??= Math.max(
+                0,
+                current.file.hunks.length - 1,
+            );
+        }
         index += 1;
     }
 
     if (current !== undefined) files.push(current);
 
     return files.filter(
-        (file) =>
+        ({ file }) =>
             file.hunks.length > 0 ||
             file.isBinary === true ||
             file.renameFrom !== undefined ||
@@ -103,8 +132,11 @@ function diffUsesCrlf(text: string): boolean {
 }
 
 /** A file with no paths and no hunks. */
-function emptyFile(): UnifiedDiffFileType {
-    return { oldPath: undefined, newPath: undefined, hunks: [] };
+function emptyFile(): ReadDiffFileType {
+    return {
+        file: { oldPath: undefined, newPath: undefined, hunks: [] },
+        brokenHunkIndex: undefined,
+    };
 }
 
 /** Reads `a/old b/new` from a `diff --git` line. */
@@ -301,11 +333,16 @@ function readGitMeta(file: UnifiedDiffFileType, line: string): boolean {
     return false;
 }
 
-/** Reads one hunk starting at `start`. */
+/**
+ * Reads one hunk starting at `start`, or `undefined` when its header cannot
+ * be read. A hunk with more lines than its header states is read to its end.
+ */
 function readHunk(
     lines: readonly string[],
     start: number,
-): { hunk: UnifiedDiffHunkType; next: number } | undefined {
+):
+    | { hunk: UnifiedDiffHunkType; next: number; isComplete: boolean }
+    | undefined {
     const header = lines[start] as string;
     const match = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(.*)$/u.exec(
         header,
@@ -326,19 +363,25 @@ function readHunk(
     let newSeen = 0;
     while (index < lines.length) {
         const line = lines[index] as string;
-        if (line.startsWith("@@") || line.startsWith("diff --git ")) break;
-        // A removed line that starts with `-- ` reads `--- `; it is a file
-        // header only once the hunk needs no more old lines.
-        if (line.startsWith("--- ") && oldSeen >= hunk.oldLines) break;
         if (line === "\\ No newline at end of file") {
             const last = hunk.lines[hunk.lines.length - 1];
             if (last !== undefined) last.noNewlineAtEndOfFile = true;
             index += 1;
             continue;
         }
+        if (!isHunkLine(line)) break;
+        // A removed line that starts with `-- ` reads `--- `, so it is a file
+        // header only once the hunk needs no more old lines.
+        if (oldSeen >= hunk.oldLines && isFileHeader(lines, index)) break;
+        if (
+            oldSeen >= hunk.oldLines &&
+            newSeen >= hunk.newLines &&
+            isMailSignature(lines, index)
+        ) {
+            break;
+        }
 
         const marker = line.charAt(0);
-        if (marker !== " " && marker !== "+" && marker !== "-") break;
         const entry: UnifiedDiffLineType = {
             type:
                 marker === " " ? "context" : marker === "+" ? "add" : "remove",
@@ -348,17 +391,60 @@ function readHunk(
         if (entry.type !== "add") oldSeen += 1;
         if (entry.type !== "remove") newSeen += 1;
         index += 1;
-        if (oldSeen >= hunk.oldLines && newSeen >= hunk.newLines) {
-            if (
-                index < lines.length &&
-                lines[index] === "\\ No newline at end of file"
-            ) {
-                entry.noNewlineAtEndOfFile = true;
-                index += 1;
-            }
-            break;
-        }
     }
 
-    return { hunk, next: index };
+    const oldMissing = hunk.oldLines - oldSeen;
+    const newMissing = hunk.newLines - newSeen;
+    // Fewer lines than stated is a wrong header only when both sides miss the
+    // same number. One short side means the patch lost a changed line.
+    const isComplete =
+        (oldMissing <= 0 && newMissing <= 0) ||
+        (oldMissing === newMissing &&
+            hunk.lines.some((line) => line.type !== "context") &&
+            isSectionEnd(lines, index));
+
+    return { hunk, next: index, isComplete };
+}
+
+/** Whether `line` starts with the marker of a context, added or removed line. */
+function isHunkLine(line: string): boolean {
+    return line.startsWith(" ") || line.startsWith("+") || line.startsWith("-");
+}
+
+/** Whether a `---` and `+++` pair that names a file starts at `index`. */
+function isFileHeader(lines: readonly string[], index: number): boolean {
+    return (
+        (lines[index] as string).startsWith("--- ") &&
+        lines[index + 1]?.startsWith("+++ ") === true &&
+        !isHunkLine(lines[index + 2] ?? "")
+    );
+}
+
+/** Whether the `-- ` that `git format-patch` writes last is at `index`. */
+function isMailSignature(lines: readonly string[], index: number): boolean {
+    return lines[index] === "-- " && !isHunkLine(lines[index + 1] ?? "");
+}
+
+/** Whether only empty lines come before the next header or the end. */
+function isSectionEnd(lines: readonly string[], start: number): boolean {
+    let index = start;
+    while (lines[index] === "") index += 1;
+    const line = lines[index];
+
+    return (
+        line === undefined ||
+        line.startsWith("@@") ||
+        line.startsWith("diff --git ") ||
+        isFileHeader(lines, index)
+    );
+}
+
+/** Whether the line at `index` looks like an added or removed line. */
+function isChangedLine(lines: readonly string[], index: number): boolean {
+    const line = lines[index] as string;
+
+    return (
+        (line.startsWith("+") || line.startsWith("-")) &&
+        !isMailSignature(lines, index)
+    );
 }

@@ -13,9 +13,13 @@ import type { UnifiedDiffFileType } from "./parse-unified-diff.type.js";
  * Diff lines split on `\n`. A `\r` stays in `text`, unless every `\n` in
  * the diff is part of `\r\n`, in which case that `\r` is the diff's own
  * line end. A `\ No newline at end of file` marker stays on the line it
- * follows. An omitted hunk count is `1`. Text that is not a diff returns
- * `[]`. A broken hunk is cut off where it stops making sense. Nothing
- * throws and no input is mutated.
+ * follows. An omitted hunk count is `1`. A diff that starts with a `@@` line,
+ * such as the `patch` of a file in GitHub's API, is one file whose paths are
+ * `undefined`. Text that is not a diff returns `[]`. A hunk with more lines
+ * than its header states is read to its end, and `oldLines` and `newLines`
+ * stay as written. A broken hunk is cut off where it stops making sense, and
+ * reading stops at a hunk header it cannot read. Nothing throws and no input
+ * is mutated.
  *
  * @returns The files in the order they appear.
  * @example
@@ -26,5 +30,5 @@ import type { UnifiedDiffFileType } from "./parse-unified-diff.type.js";
  * @see {@link applyUnifiedDiff} Applies one file of a unified diff.
  */
 export function parseUnifiedDiff(text: string): UnifiedDiffFileType[] {
-    return readUnifiedDiff(text);
+    return readUnifiedDiff(text).map(({ file }) => file);
 }

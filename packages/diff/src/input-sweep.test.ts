@@ -18,7 +18,12 @@ const ordinaryArguments: Record<string, unknown> = {
     },
     diffText: { first: "hello", second: "hallo" },
     formatUnifiedDiff: { first: "hello", second: "hallo" },
+    getDiffRows: { first: "hello", second: "hallo", contextLines: 1 },
     parseUnifiedDiff: "Hello",
+    revertUnifiedDiff: {
+        text: "hallo\n",
+        patch: "@@ -1 +1 @@\n-hello\n+hallo\n",
+    },
 };
 
 const awkwardTexts = [

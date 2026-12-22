@@ -118,3 +118,14 @@ describe("parseUnifiedDiff", () => {
         ]);
     });
 });
+
+describe("parseUnifiedDiff with a patch of hunks only", () => {
+    it("reads one file without paths", () => {
+        const files = parseUnifiedDiff("@@ -1 +1 @@\n-a\n+b\n");
+        expect(files).toHaveLength(1);
+        expect(files[0]?.oldPath).toBeUndefined();
+        expect(files[0]?.hunks[0]?.lines).toHaveLength(2);
+        expect(parseUnifiedDiff("note\n@@ -1 +1 @@\n-a\n+b\n")).toEqual([]);
+        expect(parseUnifiedDiff("@@ @@\n")).toEqual([]);
+    });
+});

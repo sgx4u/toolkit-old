@@ -1,7 +1,7 @@
 <div align="center">
 <h1 align="center">⚙️ @sgx4u/diff-toolkit ⚙️</h1>
 
-<h3 align="center">Compares two texts by line, word or character, and writes, reads and applies unified diffs.</h3>
+<h3 align="center">Compares two texts by line, word or character, lists the rows of a diff view, and writes, reads, applies and reverts unified diffs.</h3>
 
 <p align="center">
     <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/diff-toolkit` is 4 functions for the difference between two texts: list the parts that changed, write them as the unified diff that `git diff` prints, read such a diff, and apply it to a text. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
+`@sgx4u/diff-toolkit` is 6 functions for the difference between two texts: list the parts that changed or the rows of a diff view, write the change as the unified diff that `git diff` prints, read such a diff, and apply it to a text or take it back. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -67,24 +67,26 @@ applyUnifiedDiff({ text: "one\ntwo\n", patch });
 
 <h2 id="conventions">📏 Conventions</h2>
 
-- **Nothing is mutated, and nothing throws.** No function changes its input, and every list or object it returns is a separate one. A patch that does not fit gives `{ applied: false, hunkIndex }`.
+- **Nothing is mutated, and nothing throws.** No function changes its input, and every list or object it returns is a separate one. A patch that does not fit, or that cannot be read completely, gives `{ applied: false, hunkIndex }`.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.
 - **Joining gives the texts back.** The equal and deleted parts of `diffText` join to the first text, and the equal and inserted parts join to the second.
 - **Three units.** `diffText` compares words by default. Pass `unit: "line"` or `unit: "grapheme"` for lines or for what a reader sees as one character.
 - **Long edits are bounded.** The edit is the shortest one up to 3,000 inserted and deleted tokens. Above that, everything between the shared start and the shared end is one delete and one insert.
-- **Unified diffs follow git.** A line ends at `\n` only, so a `\r` is part of its line, and a missing last line break is kept.
+- **Unified diffs follow git.** A line ends at `\n` only, so a `\r` is part of its line, and a missing last line break is kept. A text whose line ends are all `\r\n` also takes a patch written without `\r`.
+- **Views ignore line breaks.** `getDiffRows` compares lines without their `\n` or `\r\n`.
 
 <br />
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/diff-toolkit/v1/packages/diff/FUNCTIONS.md) lists all 4 in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/diff-toolkit/v1/packages/diff/FUNCTIONS.md) lists all 6 in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="compare">Compare</h3>
 
-List what changed between two texts.
+List what changed between two texts, as runs or as the rows of a view.
 
 - [`diffText`](https://github.com/sgx4u/toolkit/blob/release/diff-toolkit/v1/packages/diff/src/diff-text/diff-text.ts) — Compares two texts and returns the parts in order.
+- [`getDiffRows`](https://github.com/sgx4u/toolkit/blob/release/diff-toolkit/v1/packages/diff/src/get-diff-rows/get-diff-rows.ts) — Compares two texts by line and returns the rows of a side by side or inline diff view, with the changed words of each replaced line marked.
 
 <h3 id="unified-diffs">Unified diffs</h3>
 
@@ -93,6 +95,7 @@ Write, read and apply the format of `git diff`.
 - [`formatUnifiedDiff`](https://github.com/sgx4u/toolkit/blob/release/diff-toolkit/v1/packages/diff/src/format-unified-diff/format-unified-diff.ts) — Writes the unified diff of `first` and `second`, the format of `git diff` and `diff -u`.
 - [`parseUnifiedDiff`](https://github.com/sgx4u/toolkit/blob/release/diff-toolkit/v1/packages/diff/src/parse-unified-diff/parse-unified-diff.ts) — Reads the files of a unified diff, including `git diff` output.
 - [`applyUnifiedDiff`](https://github.com/sgx4u/toolkit/blob/release/diff-toolkit/v1/packages/diff/src/apply-unified-diff/apply-unified-diff.ts) — Applies the hunks of one file to `text`.
+- [`revertUnifiedDiff`](https://github.com/sgx4u/toolkit/blob/release/diff-toolkit/v1/packages/diff/src/revert-unified-diff/revert-unified-diff.ts) — Takes the hunks of one file back out of `text`, which gives the text as it was before the patch.
 
 <br />
 

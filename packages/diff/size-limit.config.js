@@ -11,17 +11,31 @@ const sizeLimitConfig = [
         name: "formatUnifiedDiff",
         path: "dist/index.js",
         import: "{ formatUnifiedDiff }",
-        limit: "1.12 kB",
+        limit: "1.15 kB",
         brotli: true,
     },
     {
         name: "applyUnifiedDiff",
         path: "dist/index.js",
         import: "{ applyUnifiedDiff }",
-        limit: "2.21 kB",
+        limit: "2.76 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "3.26 kB", brotli: true },
+    {
+        name: "revertUnifiedDiff",
+        path: "dist/index.js",
+        import: "{ revertUnifiedDiff }",
+        limit: "2.76 kB",
+        brotli: true,
+    },
+    {
+        name: "getDiffRows",
+        path: "dist/index.js",
+        import: "{ getDiffRows }",
+        limit: "1.71 kB",
+        brotli: true,
+    },
+    { name: "root", path: "dist/index.js", limit: "4.58 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

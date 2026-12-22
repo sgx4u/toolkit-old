@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formatUnifiedDiff } from "../format-unified-diff/format-unified-diff.js";
+import { parseUnifiedDiff } from "../parse-unified-diff/parse-unified-diff.js";
 import { applyUnifiedDiff } from "./apply-unified-diff.js";
 
 describe("applyUnifiedDiff", () => {
@@ -132,3 +133,66 @@ function randomLines(seed: number): string {
 
     return body;
 }
+
+describe("applyUnifiedDiff with a patch that is not clean", () => {
+    const text = "a\nb\nc\nd\n";
+    const apply = (patch: string): unknown => applyUnifiedDiff({ text, patch });
+    const changed = { applied: true, text: "a\nB\nC\nd\n" };
+    const body = " a\n-b\n+B\n-c\n+C\n d\n";
+
+    it("reads a hunk with more lines than its header states", () => {
+        expect(apply(`@@ -1,2 +1,2 @@\n${body}`)).toEqual(changed);
+        expect(
+            apply(`--- a/x\n+++ b/x\n@@ -1,2 +1,2 @@\n${body}-- \n2.43.0\n\n`),
+        ).toEqual(changed);
+        expect(
+            applyUnifiedDiff({
+                text,
+                patch: parseUnifiedDiff(`@@ -1,2 +1,2 @@\n${body}`)[0]!,
+            }),
+        ).toEqual(changed);
+    });
+
+    it("reads a hunk whose two sides miss the same number of lines", () => {
+        expect(apply(`@@ -1,9 +1,9 @@\n${body}\n\n`)).toEqual(changed);
+        expect(apply("@@ -1,5 +1,5 @@\n-a\n+A\n@@ -4 +4 @@\n-d\n+D\n")).toEqual(
+            { applied: true, text: "A\nb\nc\nD\n" },
+        );
+    });
+
+    it.each([
+        ["one short side", "@@ -1,4 +1,4 @@\n a\n-b\n", 0],
+        ["no changed line", "@@ -1,4 +1,4 @@\n", 0],
+        ["a line without a marker", "@@ -1,3 +1,3 @@\n a\n-b\n+B\nc\n", 0],
+        ["changes after a blank line", "@@ -1 +1 @@\n-a\n+A\n\n-c\n+C\n", 0],
+        ["changes after prose", "@@ -1 +1 @@\n-a\n+A\nnote\n+C\n", 0],
+        ["an unreadable header", "--- a\n+++ b\n@@ @@\n-a\n+A\n", 0],
+        ["a mangled header", "--- a\n+++ b\n@ -1 +1 @@\n-a\n+A\n", 0],
+        ["a second unreadable header", "@@ -1 +1 @@\n-a\n+A\n@@ .. @@\n", 1],
+        ["a binary change", "diff --git a/i b/i\nBinary files differ\n", 0],
+    ])("fails on %s", (_name, patch, hunkIndex) => {
+        expect(apply(patch)).toEqual({ applied: false, hunkIndex });
+    });
+
+    it("fails on a file object with a short hunk", () => {
+        const file = parseUnifiedDiff("@@ -1,3 +1,3 @@\n-a\n+A\n")[0]!;
+        expect(applyUnifiedDiff({ text, patch: file })).toEqual({
+            applied: false,
+            hunkIndex: 0,
+        });
+    });
+
+    it("takes LF and CRLF patches on a CRLF text", () => {
+        const crlf = "a\r\nb\r\n";
+        const patch = "--- x\n+++ x\n@@ -1,2 +1,3 @@\n a\n-b\n+B\n+c\n";
+        for (const form of [patch, patch.replaceAll("\n", "\r\n")]) {
+            expect(applyUnifiedDiff({ text: crlf, patch: form })).toEqual({
+                applied: true,
+                text: "a\r\nB\r\nc\r\n",
+            });
+        }
+        expect(
+            applyUnifiedDiff({ text: crlf, patch: "@@ -1 +1 @@\n-z\n+y\n" }),
+        ).toEqual({ applied: false, hunkIndex: 0 });
+    });
+});

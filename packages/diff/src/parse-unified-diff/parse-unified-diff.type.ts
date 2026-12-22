@@ -31,12 +31,12 @@ export type UnifiedDiffHunkType = {
 export type UnifiedDiffFileType = {
     /**
      * Old path with `a/` removed. `undefined` when the old side is
-     * `/dev/null`.
+     * `/dev/null` or the diff names no file.
      */
     oldPath: string | undefined;
     /**
      * New path with `b/` removed. `undefined` when the new side is
-     * `/dev/null`.
+     * `/dev/null` or the diff names no file.
      */
     newPath: string | undefined;
     /** Mode from `old mode` or a `deleted file mode` line. */

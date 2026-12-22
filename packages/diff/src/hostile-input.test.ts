@@ -50,7 +50,8 @@ function argumentFor(name: string, text: string): unknown {
     if (name === "formatUnifiedDiff") {
         return { first: text, second: `${text}b` };
     }
-    if (name === "applyUnifiedDiff") {
+    if (name === "getDiffRows") return { first: text, second: `${text}b` };
+    if (name === "applyUnifiedDiff" || name === "revertUnifiedDiff") {
         return {
             text,
             patch: "--- first\n+++ second\n@@ -1 +1 @@\n-a\n+b\n",
