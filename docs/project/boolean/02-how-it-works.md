@@ -157,7 +157,7 @@ const isSmallEven = allPass([
 
 With an empty list, `allPass` and `nonePass` give a predicate that is always `true`, and `anyPass` and `exactlyOnePass` one that is always `false`. The list is read each time the returned predicate is called.
 
-When the list is written in the call of `allPass` or `anyPass` and holds only type guards, the result is one too, so `filter` returns a list of the narrower type. One plain predicate, or one stored generic guard such as `isDefined`, makes the result a plain predicate, because a type guard that also checks something else would tell TypeScript a wrong type when it is `false`. Write each guard itself, not a choice between two such as `flag ? isText : isNumber`, which TypeScript reads as one guard for both types.
+When the list is written in the call of `allPass` or `anyPass` and holds only type guards, the result is one too, so `filter` returns a list of the narrower type. One plain predicate, or one generic guard that proves no known type on its own, such as `(value: T | null): value is T`, makes the result a plain predicate, because a type guard that also checks something else would tell TypeScript a wrong type when it is `false`. Write each guard itself, not a choice between two such as `flag ? isText : isNumber`, which TypeScript reads as one guard for both types.
 
 <br />
 

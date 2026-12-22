@@ -11,7 +11,7 @@ const sizeLimitConfig = [
         name: "parseBoolean",
         path: "dist/index.js",
         import: "{ parseBoolean }",
-        limit: "0.95 kB",
+        limit: "0.94 kB",
         brotli: true,
     },
     {

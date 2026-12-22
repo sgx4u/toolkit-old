@@ -233,4 +233,19 @@ describe("anyPass", () => {
         expectTypeOf(found).toEqualTypeOf<(CircleType | SquareType)[]>();
         expect(found).toEqual([{ kind: "circle", radius: 1 }]);
     });
+
+    it("reads a choice between two guards as one guard for both types", () => {
+        const isText = (value: unknown): value is string =>
+            typeof value === "string";
+        const isNumber = (value: unknown): value is number =>
+            typeof value === "number";
+        const wantsText = [1, 2].length > 1;
+        const check = anyPass([wantsText ? isText : isNumber]);
+
+        expectTypeOf(check).toEqualTypeOf<
+            (value: unknown) => value is string | number
+        >();
+        expect(check("a")).toBe(true);
+        expect(check(1)).toBe(false);
+    });
 });

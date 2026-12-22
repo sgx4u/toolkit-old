@@ -170,4 +170,10 @@ describe("parseBoolean", () => {
     ])("reads the second word %s of %s", (value, locale, expected) => {
         expect(parseBoolean({ value, locale })).toBe(expected);
     });
+
+    it("takes null as no locale", () => {
+        const locale = new URLSearchParams("debug=yes").get("lang");
+
+        expect(parseBoolean({ value: "yes", locale })).toBe(true);
+    });
 });

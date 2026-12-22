@@ -41,7 +41,7 @@ Callers read a boolean from the text people and programs write, write one back a
 1. `parseBoolean` reads a boolean, the numbers `1` and `0`, and a yes or no word after trimming and lower-casing. Any other value gives `fallback`, which is `undefined` when it is not passed.
 2. The words are the English ones (`true`, `t`, `yes`, `y`, `on`, `1`, `enable`, `enabled` and their opposites), the yes and no words of the `locale`'s language, and the caller's `truthyWords` and `falsyWords`. The truthy side is checked first.
 3. `formatBoolean` writes a boolean in one of seven styles and three capitalizations. A `locale` changes only the `yes-no` style.
-4. `countTrue`, `exactlyOne`, `areEqual` and `isMajorityTrue` take a list of booleans and return the plain answer. `allPass`, `anyPass`, `nonePass` and `exactlyOnePass` take a list of predicates and return one predicate. `allPass` and `anyPass` of a list of type guards, written in the call, are type guards, unless one of the guards is generic.
+4. `countTrue`, `exactlyOne`, `areEqual` and `isMajorityTrue` take a list of booleans and return the plain answer. `allPass`, `anyPass`, `nonePass` and `exactlyOnePass` take a list of predicates and return one predicate. `allPass` and `anyPass` of a list of type guards, written in the call, are type guards, unless one of them is generic and proves no known type on its own.
 5. No function mutates an input, and no function throws an error of its own.
 6. A function that needs one value takes it bare. `parseBoolean` and `formatBoolean` take the bare value or one flat object with options.
 7. One entry point, `@sgx4u/boolean-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
