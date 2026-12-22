@@ -17,6 +17,39 @@ describe("hasEmoji", () => {
         expect(hasEmoji("hello")).toBe(false);
     });
 
+    it("finds emoji typed without U+FE0F", () => {
+        for (const text of ["❤", "☀", "✈", "⚠", "☝🏽", "👁‍🗨", "🏳‍⚧", "⏱", "🅰"]) {
+            expect(hasEmoji(`a ${text} b`), text).toBe(true);
+        }
+    });
+
+    it("leaves characters that are ordinary text", () => {
+        const texts = [
+            "©",
+            "®",
+            "™",
+            "‼",
+            "⁉",
+            "ℹ",
+            "→",
+            "↔",
+            "⬅",
+            "➡",
+            "⌨",
+            "▶",
+        ];
+        texts.push("♠", "♣", "♥", "♦", "♀", "♂", "✔", "✖", "✓", "❤\uFE0E", "①");
+        for (const text of texts) {
+            expect(hasEmoji(text), text).toBe(false);
+        }
+    });
+
+    it("knows the latest emoji when the runtime does", () => {
+        for (const emoji of ["\u{1FADD}", "\u{1F6D9}"]) {
+            expect(hasEmoji(emoji)).toBe(/\p{Emoji}/u.test(emoji));
+        }
+    });
+
     it("finishes a long input quickly", () => {
         const started = Date.now();
         expect(hasEmoji(`${"a".repeat(100_000)}😀`)).toBe(true);
