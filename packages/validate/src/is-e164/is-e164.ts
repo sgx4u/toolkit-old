@@ -18,8 +18,6 @@ let schema: ZodMiniE164 | undefined;
  * isE164("14155552671") // false
  * isE164("+1 415 555 2671") // false
  * isE164("+01234567") // false
- * @see {@link isPhoneNumber} Checks a number against a country numbering plan.
- * @see {@link formatPhoneNumber} Writes an accepted number in E.164 form.
  */
 export function isE164(text: string): boolean {
     schema ??= e164();

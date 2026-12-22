@@ -17,9 +17,9 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/validate-toolkit` is 98 functions that answer questions about a text: is it an email address, a URL, a UUID, an IBAN, a card number, a postal code, a telephone number, a tax number, and so on. Most checks return `true` or `false`. A few functions answer more than yes or no: `getCreditCardBrand` names a card brand, `getParcelCarrier` names a parcel carrier, `getPasswordStrength` estimates how guessable a password is, `formatPhoneNumber` writes a telephone number, `getEmailSuggestion` corrects a mistyped mail provider, `normalizeEmail` writes one form for all spellings of a mailbox, and `listPasswordIssues` lists the rules a password fails. No function throws. Every function is a named export of one entry point, so a bundler keeps only the ones you import.
+`@sgx4u/validate-toolkit` is 86 functions that answer questions about a text: is it an email address, a URL, a UUID, an IBAN, a card number, a postal code, a tax number, and so on. Most checks return `true` or `false`. A few functions answer more than yes or no: `getCreditCardBrand` names a card brand and `getParcelCarrier` names a parcel carrier. No function throws. Every function is a named export of one entry point, so a bundler keeps only the ones you import.
 
-Where [Zod](https://zod.dev) has the format, the check gives the answer Zod gives, so it agrees with a Zod schema in the same application. The other checks are written here. Zod is the only dependency.
+Where [Zod](https://zod.dev) has the format, the check gives the answer Zod gives, so it agrees with a Zod schema in the same application. The other checks are written here. Zod is the only dependency. Telephone numbers are in [`@sgx4u/phone-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/phone#readme), what an email address tells you is in [`@sgx4u/email-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/email#readme), and passwords are in [`@sgx4u/password-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/password#readme).
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -63,11 +63,11 @@ isIban("GB82 WEST 1234 5698 7654 32");
 
 How it behaves:
 
-- **Nothing throws.** A check returns `true` or `false`. Text that is not in the format gives `false`, and so does empty text in most checks. The list functions return a separate array on each call. `getCreditCardBrand` returns a brand or `undefined`. `getParcelCarrier` returns a carrier or `undefined`. `getPasswordStrength` returns a score, a guess estimate and reason codes. `formatPhoneNumber`, `getEmailSuggestion` and `normalizeEmail` return text or `undefined`. `listPasswordIssues` returns the rules that fail, or `[]`.
+- **Nothing throws.** A check returns `true` or `false`. Text that is not in the format gives `false`, and so does empty text in most checks. The list functions return a separate array on each call. `getCreditCardBrand` returns a brand or `undefined`. `getParcelCarrier` returns a carrier or `undefined`.
 - **The types are the contract.** A function does not check a typed argument's type at run time. One place a function looks at the kind of a value is the bare form of a call, where the text is passed without an arguments object. The other is an option that chooses a Zod schema (`version` of `isUuid`, `delimiter` of `isMacAddress`, `algorithm` and `encoding` of `isHash`): a value that names no schema gives `false`, because building a schema Zod does not have would throw.
 - **Zod's rules where Zod has the format.** These checks return what the matching Zod schema returns: `isEmail`, `isUrl`, `isUuid`, `isUlid`, `isCuid`, `isCuid2`, `isNanoId`, `isKsuid`, `isXid`, `isEmoji`, `isIp`, `isIpRange`, `isMacAddress`, `isBase64`, `isJwt`, `isE164`, `isHash`, `isHexadecimal`, `isIsoDate`, `isIsoTime`, `isIsoDateTime` and `isIsoDuration`. Each one's JSDoc names the schema and states its rules. The other checks follow the rules in their own JSDoc.
 - **Shape, not existence.** A check reads the text only. It does not look up a domain, call a bank or verify a signature.
-- **Large tables only where they are used.** `isPhoneNumber` brings about 28 kB (compressed) of number plans, `formatPhoneNumber` also brings the format rules, `isCommonPassword` and `getPasswordStrength` about 35 kB of passwords, `isDisposableEmail` about 60 kB of throwaway domains, `isTaxId` about 11 kB and `isNationalId` about 10 kB of rules. A bundler leaves them out unless you import those functions.
+- **Large tables only where they are used.** `isTaxId` brings about 11 kB (compressed) and `isNationalId` about 10 kB of rules. A bundler leaves them out unless you import those functions.
 - **Options on each call.** Every option is passed on each call. Nothing is stored between calls, and there are no factories.
 - **Argument shape.** A function whose only required argument is the text takes the bare string or one flat object. With two or more required values it takes one flat object. A function with no option at all takes only the bare string.
 - **Nothing is mutated.** No function changes its input.
@@ -89,7 +89,7 @@ isIp({ text: "127.0.0.1", version: 6 });
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/FUNCTIONS.md) lists all 98 functions in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/FUNCTIONS.md) lists all 86 functions in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="text-and-characters">Text and characters</h3>
 
@@ -114,11 +114,6 @@ Ask which characters a text is made of.
 Check addresses and names used on a network.
 
 - [`isEmail`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-email/is-email.ts) — Reports whether text is an email address, by the rules of Zod's `email`.
-- [`getEmailSuggestion`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/get-email-suggestion/get-email-suggestion.ts) — Suggests the address someone meant when its mail provider is mistyped.
-- [`normalizeEmail`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/normalize-email/normalize-email.ts) — Writes one form of an email address for all spellings of its mailbox.
-- [`isDisposableEmail`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-disposable-email/is-disposable-email.ts) — Reports whether the domain of an email address is a throwaway mail service.
-- [`isRoleEmail`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-role-email/is-role-email.ts) — Reports whether an email address names a role or a shared mailbox.
-- [`isFreeEmailProvider`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-free-email-provider/is-free-email-provider.ts) — Reports whether an email address uses a free consumer mailbox provider.
 - [`isUrl`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-url/is-url.ts) — Reports whether text is a URL, by the rules of Zod's `url`.
 - [`isSafeRedirectUrl`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-safe-redirect-url/is-safe-redirect-url.ts) — Reports whether a redirect target stays on your own site.
 - [`isMailtoUri`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-mailto-uri/is-mailto-uri.ts) — Reports whether text is a `mailto:` URL with an address-shaped path.
@@ -192,22 +187,15 @@ Check numbers that carry a check digit or a country format.
 - [`isLicensePlate`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-license-plate/is-license-plate.ts) — Reports whether text matches the license-plate shape for `country`.
 - [`listLicensePlateCountries`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/list-license-plate-countries/list-license-plate-countries.ts) — Lists the countries `isLicensePlate` knows.
 
-<h3 id="phone-place-color-and-password">Phone, place, color and password</h3>
+<h3 id="place-color-and-language">Place, color and language</h3>
 
-Check a telephone number, a coordinate pair, a CSS color and a password policy.
+Check the E.164 shape, a coordinate pair, a CSS color and a language tag.
 
 - [`isE164`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-e164/is-e164.ts) — Reports whether text is an E.164 telephone number, by the rules of Zod's `e164`.
-- [`isPhoneNumber`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-phone-number/is-phone-number.ts) — Reports whether text is a telephone number in a country's numbering plan.
-- [`formatPhoneNumber`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/format-phone-number/format-phone-number.ts) — Writes a telephone number in E.164, international or national form.
-- [`listPhoneNumberCountries`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/list-phone-number-countries/list-phone-number-countries.ts) — Lists the countries `isPhoneNumber` knows.
 - [`isLatLong`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-lat-long/is-lat-long.ts) — Reports whether the text is a `latitude, longitude` pair.
 - [`isHexColor`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-hex-color/is-hex-color.ts) — Reports whether the text is a hexadecimal color.
 - [`isRgbColor`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-rgb-color/is-rgb-color.ts) — Reports whether the text is a CSS Color Level 4 `rgb()` or `rgba()` color.
 - [`isHslColor`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-hsl-color/is-hsl-color.ts) — Reports whether the text is a CSS Color Level 4 `hsl()` or `hsla()` color.
-- [`isStrongPassword`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-strong-password/is-strong-password.ts) — Reports whether the text meets a password policy.
-- [`listPasswordIssues`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/list-password-issues/list-password-issues.ts) — Lists the password-policy rules the text fails.
-- [`isCommonPassword`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-common-password/is-common-password.ts) — Reports whether text is one of the most common passwords.
-- [`getPasswordStrength`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/get-password-strength/get-password-strength.ts) — Estimates how many guesses a password takes.
 - [`isLanguageTag`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-language-tag/is-language-tag.ts) — Reports whether text is a well-formed BCP 47 language tag.
 
 <h3 id="dates-and-times">Dates and times</h3>

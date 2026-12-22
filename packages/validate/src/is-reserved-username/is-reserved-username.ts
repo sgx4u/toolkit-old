@@ -16,7 +16,6 @@ let names: Set<string> | undefined;
  * isReservedUsername("Admin") // true
  * isReservedUsername("jane") // false
  * isReservedUsername("") // false
- * @see {@link isRoleEmail} Checks a role or shared mailbox local part.
  */
 export function isReservedUsername(text: string): boolean {
     return readNames().has(toAsciiLowerCase(text));

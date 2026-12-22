@@ -16,7 +16,6 @@ import type { IsAlphanumericArgumentsType } from "./is-alphanumeric.type.js";
  * isAlphanumeric({ text: "abc123", locale: "ascii" }) // true
  * isAlphanumeric({ text: "١٢٣", locale: "ar" }) // true
  * @see {@link isAlpha} Allows letters only.
- * @see {@link isStrongPassword} Checks a password policy.
  */
 export function isAlphanumeric(
     input: string | IsAlphanumericArgumentsType,

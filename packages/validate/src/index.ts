@@ -1,19 +1,7 @@
-export { formatPhoneNumber } from "./format-phone-number/format-phone-number.js";
-export type {
-    FormatPhoneNumberArgumentsType,
-    PhoneNumberFormatType,
-} from "./format-phone-number/format-phone-number.type.js";
 export { getCreditCardBrand } from "./get-credit-card-brand/get-credit-card-brand.js";
 export type { CreditCardBrandType } from "./get-credit-card-brand/get-credit-card-brand.type.js";
-export { getEmailSuggestion } from "./get-email-suggestion/get-email-suggestion.js";
 export { getParcelCarrier } from "./get-parcel-carrier/get-parcel-carrier.js";
 export type { ParcelCarrierType } from "./get-parcel-carrier/get-parcel-carrier.type.js";
-export { getPasswordStrength } from "./get-password-strength/get-password-strength.js";
-export type {
-    GetPasswordStrengthArgumentsType,
-    GetPasswordStrengthResultType,
-    PasswordStrengthReasonType,
-} from "./get-password-strength/get-password-strength.type.js";
 export { isAbaRoutingNumber } from "./is-aba-routing-number/is-aba-routing-number.js";
 export { isAlpha } from "./is-alpha/is-alpha.js";
 export type { IsAlphaArgumentsType } from "./is-alpha/is-alpha.type.js";
@@ -31,7 +19,6 @@ export type { IsCardExpiryArgumentsType } from "./is-card-expiry/is-card-expiry.
 export { isCardSecurityCode } from "./is-card-security-code/is-card-security-code.js";
 export type { IsCardSecurityCodeArgumentsType } from "./is-card-security-code/is-card-security-code.type.js";
 export { isBitcoinAddress } from "./is-bitcoin-address/is-bitcoin-address.js";
-export { isCommonPassword } from "./is-common-password/is-common-password.js";
 export { isCountryCode } from "./is-country-code/is-country-code.js";
 export type {
     CountryCodeFormatType,
@@ -43,7 +30,6 @@ export { isCuid2 } from "./is-cuid2/is-cuid2.js";
 export { isCurrencyCode } from "./is-currency-code/is-currency-code.js";
 export { isCusip } from "./is-cusip/is-cusip.js";
 export { isDataUri } from "./is-data-uri/is-data-uri.js";
-export { isDisposableEmail } from "./is-disposable-email/is-disposable-email.js";
 export { isE164 } from "./is-e164/is-e164.js";
 export { isEan } from "./is-ean/is-ean.js";
 export { isEmail } from "./is-email/is-email.js";
@@ -56,7 +42,6 @@ export type {
 } from "./is-file-name/is-file-name.type.js";
 export { isFqdn } from "./is-fqdn/is-fqdn.js";
 export type { IsFqdnArgumentsType } from "./is-fqdn/is-fqdn.type.js";
-export { isFreeEmailProvider } from "./is-free-email-provider/is-free-email-provider.js";
 export { isGtin } from "./is-gtin/is-gtin.js";
 export type {
     GtinLengthType,
@@ -112,15 +97,12 @@ export { isNumericString } from "./is-numeric-string/is-numeric-string.js";
 export type { IsNumericStringArgumentsType } from "./is-numeric-string/is-numeric-string.type.js";
 export { isPassportNumber } from "./is-passport-number/is-passport-number.js";
 export type { IsPassportNumberArgumentsType } from "./is-passport-number/is-passport-number.type.js";
-export { isPhoneNumber } from "./is-phone-number/is-phone-number.js";
-export type { IsPhoneNumberArgumentsType } from "./is-phone-number/is-phone-number.type.js";
 export { isPort } from "./is-port/is-port.js";
 export { isPostalCode } from "./is-postal-code/is-postal-code.js";
 export type { IsPostalCodeArgumentsType } from "./is-postal-code/is-postal-code.type.js";
 export { isPublicIp } from "./is-public-ip/is-public-ip.js";
 export { isReservedUsername } from "./is-reserved-username/is-reserved-username.js";
 export { isRgbColor } from "./is-rgb-color/is-rgb-color.js";
-export { isRoleEmail } from "./is-role-email/is-role-email.js";
 export { isSafeRedirectUrl } from "./is-safe-redirect-url/is-safe-redirect-url.js";
 export type { IsSafeRedirectUrlArgumentsType } from "./is-safe-redirect-url/is-safe-redirect-url.type.js";
 export { isSafeRelativePath } from "./is-safe-relative-path/is-safe-relative-path.js";
@@ -128,8 +110,6 @@ export { isSedol } from "./is-sedol/is-sedol.js";
 export { isSemVer } from "./is-sem-ver/is-sem-ver.js";
 export type { IsSemVerArgumentsType } from "./is-sem-ver/is-sem-ver.type.js";
 export { isSlug } from "./is-slug/is-slug.js";
-export { isStrongPassword } from "./is-strong-password/is-strong-password.js";
-export type { IsStrongPasswordArgumentsType } from "./is-strong-password/is-strong-password.type.js";
 export { isTaxId } from "./is-tax-id/is-tax-id.js";
 export type { IsTaxIdArgumentsType } from "./is-tax-id/is-tax-id.type.js";
 export { isTopLevelDomain } from "./is-top-level-domain/is-top-level-domain.js";
@@ -149,15 +129,8 @@ export { isVin } from "./is-vin/is-vin.js";
 export { isXid } from "./is-xid/is-xid.js";
 export { listBankCodeCountries } from "./list-bank-code-countries/list-bank-code-countries.js";
 export { listLicensePlateCountries } from "./list-license-plate-countries/list-license-plate-countries.js";
-export { listPasswordIssues } from "./list-password-issues/list-password-issues.js";
-export type {
-    ListPasswordIssuesArgumentsType,
-    PasswordIssueType,
-} from "./list-password-issues/list-password-issues.type.js";
 export { listNationalIdCountries } from "./list-national-id-countries/list-national-id-countries.js";
 export { listPassportNumberCountries } from "./list-passport-number-countries/list-passport-number-countries.js";
-export { listPhoneNumberCountries } from "./list-phone-number-countries/list-phone-number-countries.js";
 export { listPostalCodeCountries } from "./list-postal-code-countries/list-postal-code-countries.js";
 export { listTaxIdCountries } from "./list-tax-id-countries/list-tax-id-countries.js";
 export { listVatCountries } from "./list-vat-countries/list-vat-countries.js";
-export { normalizeEmail } from "./normalize-email/normalize-email.js";
