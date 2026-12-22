@@ -16,18 +16,42 @@
 
 <br />
 
+<h2 id="array-words">📦 Array words</h2>
+
+- **Cosine similarity** — the cosine of the angle between two vectors, from `-1` (opposite) through `0` (orthogonal) to `1` (the same direction). See [array](./brain/modules/array/README.md).
+- **Geometric mean** — the `n`th root of the product of `n` numbers, equal to the exponential of the mean of their logarithms. See [array](./brain/modules/array/README.md).
+- **Harmonic mean** — the count of numbers divided by the sum of their reciprocals. See [array](./brain/modules/array/README.md).
+- **Jaccard similarity** — the size of the intersection of two sets divided by the size of their union, from `0` (nothing shared) to `1` (the same set). See [array](./brain/modules/array/README.md).
+- **Join** — pairing items of two arrays that share a key, as a SQL join does. See [array](./brain/modules/array/README.md).
+- **Largest-remainder method** — splitting an integer total in proportion to weights by giving each part the floor of its exact share, then one leftover unit each to the largest fractional remainders. Also called the Hamilton method. See [array](./brain/modules/array/README.md).
+- **Order key** — a string that sorts by code unit between two neighbouring keys, so a row can move without rewriting the other keys. See [array](./brain/modules/array/README.md).
+- **Outlier** — an item whose value sits outside Tukey fences, or whose sample z-score is above a threshold. See [array](./brain/modules/array/README.md).
+- **Reciprocal rank fusion** — combining ranked lists by scoring each item as the sum of `weight / (constant + rank)` over the lists that hold it.
+- **Spearman correlation** — the Pearson correlation of the ranks of two values, with tied values given their average rank. See [array](./brain/modules/array/README.md).
+- **Topological order** — an order of items in which each item comes after the items it depends on, except inside a cycle.
+- **Upsert** — replacing an item that shares a key, or appending the item when no key matches.
+
+<br />
+
 <h2 id="chunk-words">✂️ Chunk words</h2>
 
+- **Batch** — a group of items that fit a token limit, and optionally an item-count limit, for one model request. See [chunk](./brain/modules/chunk/README.md).
 - **Chunk** — one piece of a text that fits a token limit, with its `start` and `end` offsets in the input. See [chunk](./brain/modules/chunk/README.md).
+- **Cue** — one timed subtitle in SRT or WebVTT, with a start time, an end time and the spoken text.
+- **Embedding** — a vector of numbers that stands for a text, from any model. See [chunk](./brain/modules/chunk/README.md).
 - **Heading path** — the titles of the headings a chunk of Markdown starts under, outermost first.
+- **Maximal marginal relevance** — picking items that are close to a query and unlike the items already picked. See [chunk](./brain/modules/chunk/README.md).
 - **Overlap** — the end of one chunk repeated at the start of the next, at most `overlapTokens` tokens.
 - **Token** — the unit a language model counts text in. The caller's `countTokens` says how many a text holds.
+- **Token budget** — a `maxTokens` limit that a chosen set of passages, a chat history or a JSON text must stay within.
 
 <br />
 
 <h2 id="contrast-words">🎨 Contrast words</h2>
 
 - **Background** — the color behind the foreground. It must be fully opaque to have a contrast ratio.
+- **CIEDE2000** — the CIE color-difference formula ΔE00. A value near 1 is a just-noticeable difference under controlled viewing.
+- **Color blindness** — a color vision deficiency: protanopia, deuteranopia, tritanopia or achromatopsia.
 - **Contrast ratio** — the WCAG 2.2 number from 1 to 21 that says how far apart two colors are in luminance. See [contrast](./brain/modules/contrast/README.md).
 - **Foreground** — the color drawn on top, such as the text. One that is partly see-through is first blended over the background.
 - **Level** — a WCAG 2.2 conformance level: `AA` is the minimum contrast and `AAA` the enhanced one.
@@ -42,10 +66,54 @@
 - **Business day** — a calendar day whose ISO weekday is a working day and that is not a holiday. The default working week is Monday through Friday. See [date-time](./brain/modules/date-time/README.md).
 - **Disambiguation** — how a skipped or repeated wall time becomes an instant: `"compatible"`, `"earlier"`, `"later"` or `"reject"`.
 - **Half-open interval** — a range of instants `[start, end)`: the start is included and the end is not. An interval whose start equals its end is empty.
+- **Lane** — a row of a calendar day view. Overlapping intervals never share a lane.
+- **iCalendar** — the RFC 5545 text format of a `.ics` file that calendar apps import, with events, time zones and recurrence rules.
 - **Instant** — a point on the timeline, stored as a `Date` or as a number of milliseconds.
 - **Observed date** — the substitute day when a holiday falls on a weekend or another closed day.
 - **Recurrence rule** — an RFC 5545 rule that names a start and how often an event repeats, with optional extra and excluded dates.
 - **Wall time** — the clock reading in a time zone, such as 09:00 in `Asia/Kolkata`, which may be skipped or repeated at a clock change.
+
+<br />
+
+<h2 id="string-words">🔤 String words</h2>
+
+- **Code point** — one Unicode scalar value. A letter with a combining mark is two code points. See [string](./brain/modules/string/README.md).
+- **Code unit** — one UTF-16 unit, the unit of built-in `length`. A character outside the Basic Multilingual Plane is two code units.
+- **Conventional commit** — a commit message whose first line is `type(scope)!: description`, with an optional body and footers, as Conventional Commits 1.0.0 defines it. `parseConventionalCommit` reads this form.
+- **Display width** — the monospaced columns a text occupies. An East Asian wide character or an emoji grapheme is 2; a combining mark is 0.
+- **Fenced code block** — a Markdown block opened and closed by a run of at least three backticks or tildes. `extractCodeBlocks` reads these blocks.
+- **Front matter** — the YAML or TOML block at the top of a Markdown file, opened and closed by `---` or `+++`. `splitFrontMatter` separates it from the body, and `extractHeadings` skips the YAML form.
+- **Heading anchor** — the GitHub slug of a Markdown heading: lower case, punctuation and images removed, spaces turned to `-`, with `-1`, `-2` and so on when the same slug repeats. `extractHeadings` returns these anchors.
+- **Fuzzy match** — a candidate whose characters contain a query in order, ranked for a command palette. `findFuzzyMatches` returns these matches.
+- **Grapheme** — what a reader sees as one character, so a family emoji, a flag, a letter with a combining mark and `\r\n` are each one. A function that counts or cuts characters counts graphemes by default.
+- **Link header** — an HTTP `Link` header of `<url>` values and parameters such as `rel`, as RFC 8288 defines it. `parseLinkHeader` reads this header.
+- **Logfmt** — one line of `key=value` fields, with quoted values and bare keys. `parseLogfmt` reads a line and `formatLogfmt` writes one.
+- **Strong character** — a character whose Unicode Bidi_Class is L, R or AL. `getTextDirection` uses the first strong character, or the majority of them.
+- **Text diff** — the equal, inserted and deleted parts that turn one text into another. Joining the equal and deleted parts gives the first text; joining the equal and inserted parts gives the second.
+- **Glob** — a path pattern with `*`, `?`, `**`, character classes and `{a,b}` alternatives. `matchesGlob` tests a path against a glob.
+- **Unified diff** — the `diff -u` text that turns one file into another, with `---` and `+++` names and `@@` hunks. `formatUnifiedDiff` writes this text.
+
+<br />
+
+<h2 id="validate-words">✅ Validate words</h2>
+
+- **Format check** — a function that takes text and answers `true` or `false`: is this text in the format? It reads the text only. See [validate](./brain/modules/validate/README.md).
+- **Mailbox form** — one form for all spellings of an email address that reach the same mailbox, such as `janedoe@gmail.com` for `Jane.Doe+news@gmail.com`.
+- **Safe redirect** — a redirect target that keeps a browser on the same site, or on a site that is allowed.
+- **Zod-backed check** — a format check whose answer is the one the matching Zod schema gives, with no rule added or removed.
+- **Card brand** — the payment network `getCreditCardBrand` names from the issuer prefix, such as `visa` or `mastercard`.
+- **Parcel carrier** — the carrier `getParcelCarrier` names from a tracking number: `ups`, `fedex`, `usps` or `dhl`.
+- **Tracking number** — a parcel identifier whose format and check digit `isTrackingNumber` accepts for UPS, FedEx, USPS or DHL.
+- **Password strength** — the guessability estimate `getPasswordStrength` returns: a score from 0 to 4, a guess count and reason codes. A high score is not a promise that the password is safe.
+- **Public IP address** — an IPv4 or IPv6 address that `isPublicIp` accepts as globally reachable. A hostname is resolved first, and the connection is made to the checked address.
+- **Disposable email** — an address whose domain is a throwaway mail service, including a subdomain of a listed domain.
+- **Role email** — an address whose local part names a role or a shared mailbox rather than a person, such as `admin` or `noreply`.
+- **Bank code** — the national clearing identifier of a bank or branch, such as a UK sort code, an Australian BSB or an Indian IFSC. A valid shape does not say that the code is issued.
+- **Card expiry** — the month and year through which a payment card stays valid, as `isCardExpiry` reads it.
+- **Safe relative path** — a relative path that `isSafeRelativePath` accepts: it cannot leave the folder it is joined to, on Windows or POSIX, from the text alone.
+- **CUSIP** — a 9-character identifier of a North American security, checked by `isCusip`.
+- **SEDOL** — a 7-character identifier of a security on the London Stock Exchange, checked by `isSedol`.
+- **LEI** — a 20-character Legal Entity Identifier under ISO 17442, checked by `isLei`.
 
 <br />
 

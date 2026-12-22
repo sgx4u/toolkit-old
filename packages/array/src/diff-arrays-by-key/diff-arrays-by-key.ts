@@ -32,6 +32,8 @@ import { resolveIteratee } from "../utils/iteratee.util.js";
  * // added: [{ id: 3, name: "c" }], removed: [{ id: 2, name: "b" }],
  * // updated: [{ previous: { id: 1, name: "a" }, next: { id: 1, name: "z" } }]
  * @see {@link diffArraySequence} Compares by position and returns a patch.
+ * @see {@link joinByKey} Pairs items of two arrays that share a key.
+ * @see {@link upsertByKey} Merges the second array into the first by key.
  */
 export function diffArraysByKey<Item>({
     first,

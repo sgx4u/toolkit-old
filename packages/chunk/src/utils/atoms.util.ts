@@ -143,16 +143,20 @@ export function findFittingStart({
     text,
     locale,
     fits,
+    wholeWords = false,
 }: {
     text: string;
     locale: string;
     /** Tells whether the start of the text up to `end` may be kept. */
     fits: (end: number) => boolean;
+    /** Never cuts between characters, even when nothing is kept then. */
+    wholeWords?: boolean;
 }): number {
     let range: RangeType = { start: 0, end: text.length };
     let keptEnd = 0;
     for (const [level, splitter] of splitters.entries()) {
-        if (level === splitters.length - 1 && keptEnd > 0) break;
+        const isCharacterLevel = level === splitters.length - 1;
+        if (isCharacterLevel && (wholeWords || keptEnd > 0)) break;
         let firstTooLong: RangeType | undefined;
         for (const piece of splitter(text, range, locale)) {
             if (!fits(piece.end)) {
@@ -166,6 +170,51 @@ export function findFittingStart({
     }
 
     return keptEnd;
+}
+
+/**
+ * Finds where the longest end of a text that passes `fits` starts, cutting at
+ * the largest natural boundary: whole paragraphs from the end first, then
+ * whole lines of the last paragraph that does not pass, then its whole
+ * sentences and words. A word is cut between characters only when it is the
+ * last word and does not pass whole, so a kept end never starts inside a
+ * word that could have been left out.
+ *
+ * @returns The index the kept end starts at, as `String#slice` counts it. `text.length` when not even the last character passes.
+ */
+export function findFittingEnd({
+    text,
+    locale,
+    fits,
+    wholeWords = false,
+}: {
+    text: string;
+    locale: string;
+    /** Tells whether the end of the text from `start` on may be kept. */
+    fits: (start: number) => boolean;
+    /** Never cuts between characters, even when nothing is kept then. */
+    wholeWords?: boolean;
+}): number {
+    let range: RangeType = { start: 0, end: text.length };
+    let keptStart = text.length;
+    for (const [level, splitter] of splitters.entries()) {
+        const isCharacterLevel = level === splitters.length - 1;
+        if (isCharacterLevel && (wholeWords || keptStart < text.length)) break;
+        let firstTooLong: RangeType | undefined;
+        const pieces = splitter(text, range, locale);
+        for (let index = pieces.length - 1; index >= 0; index -= 1) {
+            const piece = pieces[index]!;
+            if (!fits(piece.start)) {
+                firstTooLong = piece;
+                break;
+            }
+            keptStart = piece.start;
+        }
+        if (firstTooLong === undefined) break;
+        range = firstTooLong;
+    }
+
+    return keptStart;
 }
 
 /**

@@ -49,6 +49,7 @@ const unitOrder = ["day", "hour", "minute", "second"] as const;
  * @see {@link getRelativeTimeParts} Returns a signed relative-time value and unit.
  * @see {@link getMillisecondsUntilNextUnit} Returns the milliseconds until the next unit.
  * @see {@link millisecondsToDuration} Splits a millisecond count into duration fields.
+ * @see {@link getEstimatedCompletion} Estimates when a job finishes from its average rate.
  */
 export function getCountdownParts(
     input: DateInputType | GetCountdownPartsArgumentsType,

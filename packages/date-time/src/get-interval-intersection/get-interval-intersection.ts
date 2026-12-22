@@ -36,6 +36,7 @@ import type { GetIntervalIntersectionArgumentsType } from "./get-interval-inters
  * @see {@link getIntervalGaps} Returns the uncovered time between intervals.
  * @see {@link isValidInterval} Reports whether a value is a half-open interval.
  * @see {@link subtractIntervals} Returns the parts of the source interval that `removed` does not cover.
+ * @see {@link findIntervalConflicts} Lists every pair of overlapping intervals.
  */
 export function getIntervalIntersection(
     getIntervalIntersectionArguments: GetIntervalIntersectionArgumentsType,

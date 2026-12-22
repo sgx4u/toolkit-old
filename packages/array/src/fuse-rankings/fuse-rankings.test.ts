@@ -1,0 +1,101 @@
+import { describe, expect, it } from "vitest";
+import { fuseRankings } from "./fuse-rankings.js";
+
+describe("fuseRankings", () => {
+    it("ranks an item that appears high in several lists first", () => {
+        const result = fuseRankings({
+            rankings: [
+                [{ id: "a" }, { id: "b" }],
+                [{ id: "b" }, { id: "c" }],
+            ],
+            by: "id",
+        });
+
+        expect(result.map((entry) => entry.item.id)).toEqual(["b", "a", "c"]);
+        expect(result[0]?.score).toBeCloseTo(1 / 62 + 1 / 61);
+        expect(result[1]?.score).toBeCloseTo(1 / 61);
+        expect(result[2]?.score).toBeCloseTo(1 / 62);
+    });
+
+    it("counts a repeat inside one list once at its first rank", () => {
+        const result = fuseRankings({
+            rankings: [[{ id: "a" }, { id: "a" }, { id: "b" }]],
+            by: "id",
+        });
+
+        expect(result.map((entry) => entry.item.id)).toEqual(["a", "b"]);
+        expect(result[0]?.score).toBeCloseTo(1 / 61);
+        expect(result[1]?.score).toBeCloseTo(1 / 63);
+    });
+
+    it("applies a weight per list", () => {
+        const result = fuseRankings({
+            rankings: [[{ id: "a" }], [{ id: "b" }]],
+            by: "id",
+            weights: [1, 3],
+        });
+
+        expect(result.map((entry) => entry.item.id)).toEqual(["b", "a"]);
+        expect(result[0]?.score).toBeCloseTo(3 / 61);
+    });
+
+    it("adds the constant to the rank", () => {
+        expect(
+            fuseRankings({
+                rankings: [["a", "b"]],
+                by: (item) => item,
+                constant: 0,
+            }),
+        ).toEqual([
+            { item: "a", score: 1 },
+            { item: "b", score: 0.5 },
+        ]);
+    });
+
+    it.each([-1, -2, Number.NaN, Infinity])(
+        "throws for a constant of %s",
+        (constant) => {
+            expect(() =>
+                fuseRankings({
+                    rankings: [["a", "b"]],
+                    by: (item) => item,
+                    constant,
+                }),
+            ).toThrow(
+                new RangeError(
+                    `fuseRankings: constant must be a finite number of at least 0, received ${constant}`,
+                ),
+            );
+        },
+    );
+
+    it("keeps first-seen order when scores tie", () => {
+        const result = fuseRankings({
+            rankings: [[{ id: "a" }], [{ id: "b" }]],
+            by: "id",
+        });
+
+        expect(result.map((entry) => entry.item.id)).toEqual(["a", "b"]);
+    });
+
+    it("returns an empty array when there is nothing to fuse", () => {
+        expect(fuseRankings({ rankings: [], by: "id" })).toEqual([]);
+        expect(fuseRankings({ rankings: [[]], by: "id" })).toEqual([]);
+    });
+
+    it("does not mutate the inputs", () => {
+        const rankings = [[{ id: "a" }, { id: "b" }]];
+        const copy = structuredClone(rankings);
+        fuseRankings({ rankings, by: "id" });
+
+        expect(rankings).toEqual(copy);
+    });
+
+    it("weighs a ranking without a weight as 1", () => {
+        const rankings = [[{ id: "a" }], [{ id: "b" }]];
+
+        expect(fuseRankings({ rankings, by: "id", weights: [3] })).toEqual(
+            fuseRankings({ rankings, by: "id", weights: [3, 1] }),
+        );
+    });
+});

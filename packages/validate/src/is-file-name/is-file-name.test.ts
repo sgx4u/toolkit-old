@@ -1,0 +1,67 @@
+import { describe, expect, it } from "vitest";
+import { isFileName } from "./is-file-name.js";
+
+describe("isFileName", () => {
+    it("accepts a plain name on every platform", () => {
+        expect(isFileName("report.txt")).toBe(true);
+        expect(isFileName(".gitignore")).toBe(true);
+        expect(isFileName({ text: "report.txt", platform: "linux" })).toBe(
+            true,
+        );
+    });
+
+    it("rejects empty names, dots, slashes and NUL", () => {
+        expect(isFileName("")).toBe(false);
+        expect(isFileName(".")).toBe(false);
+        expect(isFileName("..")).toBe(false);
+        expect(isFileName("a/b")).toBe(false);
+        expect(isFileName("a\u0000b")).toBe(false);
+    });
+
+    it("applies Windows, macOS and Linux rules", () => {
+        expect(isFileName("CON")).toBe(false);
+        expect(isFileName("con.txt")).toBe(false);
+        expect(isFileName("COM1")).toBe(false);
+        expect(isFileName("COM\u00b9")).toBe(false);
+        expect(isFileName("file.")).toBe(false);
+        expect(isFileName("file ")).toBe(false);
+        expect(isFileName("a:b")).toBe(false);
+        expect(isFileName({ text: "a:b", platform: "linux" })).toBe(true);
+        expect(isFileName({ text: "a:b", platform: "macos" })).toBe(false);
+        expect(isFileName({ text: "a:b", platform: "windows" })).toBe(false);
+        expect(isFileName({ text: "file.", platform: "linux" })).toBe(true);
+        expect(isFileName("a\\b")).toBe(false);
+        expect(isFileName({ text: "a\\b", platform: "linux" })).toBe(true);
+    });
+
+    it("enforces the platform length limits", () => {
+        expect(isFileName("a".repeat(255))).toBe(true);
+        expect(isFileName("a".repeat(256))).toBe(false);
+        expect(
+            isFileName({ text: "\u00e9".repeat(128), platform: "linux" }),
+        ).toBe(false);
+        expect(
+            isFileName({ text: "\u00e9".repeat(127), platform: "linux" }),
+        ).toBe(true);
+        expect(
+            isFileName({ text: "\u00e9".repeat(128), platform: "windows" }),
+        ).toBe(true);
+        expect(isFileName({ text: "a".repeat(256), platform: "macos" })).toBe(
+            false,
+        );
+        expect(isFileName({ text: "a*b", platform: "windows" })).toBe(false);
+        expect(isFileName({ text: "a\u0001b", platform: "windows" })).toBe(
+            false,
+        );
+        expect(isFileName("CONIN$")).toBe(false);
+    });
+
+    it("rejects an unknown platform", () => {
+        expect(
+            isFileName({
+                text: "report.txt",
+                platform: "amiga" as "linux",
+            }),
+        ).toBe(false);
+    });
+});

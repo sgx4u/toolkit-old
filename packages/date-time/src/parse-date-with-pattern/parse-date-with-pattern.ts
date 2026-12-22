@@ -53,6 +53,7 @@ import type { ParseDateWithPatternArgumentsType } from "./parse-date-with-patter
  * @see {@link formatDate} Writes text with the same tokens.
  * @see {@link matchesDatePattern} Reports whether text fits a pattern.
  * @see {@link parseLocaleDate} Parses a locale's numeric date.
+ * @see {@link detectDatePattern} Finds the patterns that read a list of texts.
  */
 export function parseDateWithPattern(
     parseDateWithPatternArguments: ParseDateWithPatternArgumentsType,

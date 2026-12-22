@@ -35,7 +35,14 @@ import type { ChunkTextArgumentsType } from "./chunk-text.type.js";
  * // [{ text: "One two three.", start: 0, end: 14, tokenCount: 3 }, { text: "Four five six.", start: 15, end: 29, tokenCount: 3 }]
  * @see {@link chunkMarkdown} Splits Markdown at its headings and keeps code blocks whole.
  * @see {@link truncateTextToTokens} Keeps the start of a text instead of splitting it.
+ * @see {@link chunkCode} Splits source code at blank lines and indentation.
+ * @see {@link chunkHtml} Splits HTML between block elements.
+ * @see {@link chunkJson} Splits a JSON value into valid JSON chunks.
+ * @see {@link chunkTable} Splits tabular data and repeats the header.
+ * @see {@link chunkTranscript} Splits SRT or WebVTT text on cue boundaries.
+ * @see {@link mergeChunks} Joins chunks of one document that overlap or touch.
  * @see {@link estimateTokenCount} Estimates the tokens of a text, which is the default `countTokens`.
+ * @see {@link countTokens} Counts the exact tokens of OpenAI's `o200k_base` encoding.
  */
 export function chunkText(input: string | ChunkTextArgumentsType): ChunkType[] {
     const { text, ...options } =

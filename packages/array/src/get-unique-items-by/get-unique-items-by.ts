@@ -12,6 +12,7 @@ import { resolveIteratee } from "../utils/iteratee.util.js";
  * @example
  * getUniqueItemsBy({ array: [{ id: 1 }, { id: 2 }, { id: 1 }], by: "id" }) // [{ id: 1 }, { id: 2 }]
  * @see {@link getUniqueItems} Compares the items themselves and accepts a custom `equals`.
+ * @see {@link upsertByKey} Replaces or appends items of another array by key.
  */
 export function getUniqueItemsBy<Item>({
     array,

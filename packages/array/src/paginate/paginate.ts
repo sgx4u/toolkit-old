@@ -21,6 +21,7 @@ import { assertPositiveInteger } from "../utils/number.util.js";
  * paginate({ array: ["a", "b", "c", "d", "e"], page: 2, pageSize: 2 }).items // ["c", "d"]
  * paginate({ array: ["a", "b", "c", "d", "e"], page: 2, pageSize: 2 }).pageCount // 3
  * @see {@link getPageItems} Returns only the items of the page.
+ * @see {@link getPaginationRange} Returns the page numbers and gaps a pager shows.
  */
 export function paginate<Item>({
     array,

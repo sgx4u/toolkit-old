@@ -1,0 +1,364 @@
+import type {
+    UnifiedDiffFileType,
+    UnifiedDiffHunkType,
+    UnifiedDiffLineType,
+} from "../parse-unified-diff/parse-unified-diff.type.js";
+
+/**
+ * Reads every file of a unified diff. Text that is not a diff gives `[]`.
+ */
+export function readUnifiedDiff(text: string): UnifiedDiffFileType[] {
+    const lines = splitDiffLines(text);
+    const files: UnifiedDiffFileType[] = [];
+    let current: UnifiedDiffFileType | undefined;
+    let index = 0;
+    while (index < lines.length) {
+        const line = lines[index] as string;
+        if (line.startsWith("diff --git ")) {
+            if (current !== undefined) files.push(current);
+            current = emptyFile();
+            readGitHeader(current, line.slice("diff --git ".length));
+            index += 1;
+            continue;
+        }
+
+        if (line.startsWith("--- ")) {
+            if (current === undefined || current.hunks.length > 0) {
+                if (current !== undefined) files.push(current);
+                current = emptyFile();
+            }
+            current.oldPath = readDiffPath(line.slice(4), "a/");
+            index += 1;
+            if (
+                index < lines.length &&
+                (lines[index] as string).startsWith("+++ ")
+            ) {
+                current.newPath = readDiffPath(
+                    (lines[index] as string).slice(4),
+                    "b/",
+                );
+                index += 1;
+            }
+            continue;
+        }
+
+        if (current === undefined) {
+            index += 1;
+            continue;
+        }
+
+        if (readGitMeta(current, line)) {
+            index += 1;
+            continue;
+        }
+
+        if (line.startsWith("@@")) {
+            const hunk = readHunk(lines, index);
+            if (hunk === undefined) break;
+            current.hunks.push(hunk.hunk);
+            index = hunk.next;
+            continue;
+        }
+
+        index += 1;
+    }
+
+    if (current !== undefined) files.push(current);
+
+    return files.filter(
+        (file) =>
+            file.hunks.length > 0 ||
+            file.isBinary === true ||
+            file.renameFrom !== undefined ||
+            file.oldPath !== undefined ||
+            file.newPath !== undefined,
+    );
+}
+
+/**
+ * Splits diff text on `\n`, dropping a final empty line. A `\r` stays in
+ * the line unless every `\n` in the diff is part of a `\r\n` line end, in
+ * which case that `\r` is the diff's own line end and is stripped.
+ */
+function splitDiffLines(text: string): string[] {
+    const lines = text.split("\n");
+    if (lines.length > 0 && lines[lines.length - 1] === "") lines.pop();
+    if (!diffUsesCrlf(text)) return lines;
+
+    return lines.map((line) =>
+        line.endsWith("\r") ? line.slice(0, -1) : line,
+    );
+}
+
+/** Whether every `\n` in `text` is the second half of a `\r\n` line end. */
+function diffUsesCrlf(text: string): boolean {
+    let sawNewline = false;
+    for (let index = 0; index < text.length; index += 1) {
+        if (text.charAt(index) !== "\n") continue;
+        sawNewline = true;
+        if (index === 0 || text.charAt(index - 1) !== "\r") return false;
+    }
+
+    return sawNewline;
+}
+
+/** A file with no paths and no hunks. */
+function emptyFile(): UnifiedDiffFileType {
+    return { oldPath: undefined, newPath: undefined, hunks: [] };
+}
+
+/** Reads `a/old b/new` from a `diff --git` line. */
+function readGitHeader(file: UnifiedDiffFileType, rest: string): void {
+    const paths = splitGitPaths(rest);
+    if (paths === undefined) return;
+    file.oldPath = stripPrefix(unquoteGitPath(paths[0]), "a/");
+    file.newPath = stripPrefix(unquoteGitPath(paths[1]), "b/");
+}
+
+/** Splits the two paths of a `diff --git` line. */
+function splitGitPaths(rest: string): [string, string] | undefined {
+    if (rest.startsWith('"')) {
+        const first = readQuoted(rest, 0);
+        if (first === undefined) return undefined;
+        const secondStart = rest.indexOf('"', first.next);
+        if (secondStart < 0) return undefined;
+        const second = readQuoted(rest, secondStart);
+        if (second === undefined) return undefined;
+        return [first.value, second.value];
+    }
+
+    const split = splitGitHeaderPaths(rest);
+    if (split !== undefined) return split;
+    const space = rest.indexOf(" b/");
+    if (space < 0) return undefined;
+
+    return [rest.slice(0, space), rest.slice(space + 1)];
+}
+
+/**
+ * Splits `a/<path> b/<path>`, where either side may be `/dev/null`, at the
+ * last space that can start the second path. Plain string search keeps
+ * it linear where a backtracking pattern is quadratic.
+ */
+function splitGitHeaderPaths(rest: string): [string, string] | undefined {
+    const devNull = "/dev/null";
+    if (rest.startsWith(`${devNull} `)) {
+        const second = rest.slice(devNull.length + 1);
+        if (second.startsWith("b/") || second === devNull) {
+            return [devNull, second];
+        }
+
+        return undefined;
+    }
+    if (!rest.startsWith("a/")) return undefined;
+
+    const nullSpace = rest.endsWith(` ${devNull}`)
+        ? rest.length - devNull.length - 1
+        : -1;
+    const space = Math.max(rest.lastIndexOf(" b/"), nullSpace);
+    if (space < 2) return undefined;
+
+    return [rest.slice(0, space), rest.slice(space + 1)];
+}
+
+/** Reads a C-quoted git path starting at `start`. */
+function readQuoted(
+    text: string,
+    start: number,
+): { value: string; next: number } | undefined {
+    if (text.charAt(start) !== '"') return undefined;
+    let index = start + 1;
+    let value = '"';
+    while (index < text.length) {
+        const character = text.charAt(index);
+        value += character;
+        index += 1;
+        if (character === "\\" && index < text.length) {
+            value += text.charAt(index);
+            index += 1;
+            continue;
+        }
+        if (character === '"') return { value, next: index };
+    }
+
+    return undefined;
+}
+
+/** Unquotes a git path when it is wrapped in quotes. */
+function unquoteGitPath(path: string): string {
+    if (!(path.startsWith('"') && path.endsWith('"'))) return path;
+    let result = "";
+    const body = path.slice(1, -1);
+    const bytes: number[] = [];
+    for (let index = 0; index < body.length; index += 1) {
+        const character = body.charAt(index);
+        if (character !== "\\") {
+            result += decodeGitPathBytes(bytes);
+            result += character;
+            continue;
+        }
+        const next = body.charAt(index + 1);
+        if (next >= "0" && next <= "7") {
+            let octal = next;
+            let consumed = 1;
+            while (
+                consumed < 3 &&
+                body.charAt(index + 1 + consumed) >= "0" &&
+                body.charAt(index + 1 + consumed) <= "7"
+            ) {
+                octal += body.charAt(index + 1 + consumed);
+                consumed += 1;
+            }
+            bytes.push(Number.parseInt(octal, 8) & 0xff);
+            index += consumed;
+            continue;
+        }
+        result += decodeGitPathBytes(bytes);
+        if (next === "n") result += "\n";
+        else if (next === "t") result += "\t";
+        else if (next === "r") result += "\r";
+        else if (next === "\\" || next === '"') result += next;
+        else result += next;
+        index += 1;
+    }
+    result += decodeGitPathBytes(bytes);
+
+    return result;
+}
+
+/** Decodes collected git path bytes as UTF-8 and clears `bytes`. */
+function decodeGitPathBytes(bytes: number[]): string {
+    if (bytes.length === 0) return "";
+    const decoded = new TextDecoder("utf-8", { fatal: false }).decode(
+        Uint8Array.from(bytes),
+    );
+    bytes.length = 0;
+
+    return decoded;
+}
+
+/** Reads a `---` or `+++` path. */
+function readDiffPath(raw: string, prefix: string): string | undefined {
+    const tab = raw.indexOf("\t");
+    const trimmed = (tab < 0 ? raw : raw.slice(0, tab)).trimEnd();
+    const path = unquoteGitPath(trimmed);
+    if (path === "/dev/null") return undefined;
+
+    return stripPrefix(path, prefix);
+}
+
+/** Removes `a/` or `b/` when present. */
+function stripPrefix(path: string, prefix: string): string {
+    return path.startsWith(prefix) ? path.slice(prefix.length) : path;
+}
+
+/** Reads a git metadata line. Returns whether the line was consumed. */
+function readGitMeta(file: UnifiedDiffFileType, line: string): boolean {
+    if (line.startsWith("new file mode ")) {
+        file.isNewFile = true;
+        file.newMode = line.slice("new file mode ".length);
+        return true;
+    }
+    if (line.startsWith("deleted file mode ")) {
+        file.isDeletedFile = true;
+        file.oldMode = line.slice("deleted file mode ".length);
+        return true;
+    }
+    if (line.startsWith("old mode ")) {
+        file.oldMode = line.slice("old mode ".length);
+        return true;
+    }
+    if (line.startsWith("new mode ")) {
+        file.newMode = line.slice("new mode ".length);
+        return true;
+    }
+    if (line.startsWith("rename from ")) {
+        file.renameFrom = unquoteGitPath(line.slice("rename from ".length));
+        return true;
+    }
+    if (line.startsWith("rename to ")) {
+        file.renameTo = unquoteGitPath(line.slice("rename to ".length));
+        return true;
+    }
+    if (
+        line.startsWith("Binary files ") ||
+        line === "GIT binary patch" ||
+        line.startsWith("GIT binary patch")
+    ) {
+        file.isBinary = true;
+        return true;
+    }
+    if (
+        line.startsWith("index ") ||
+        line.startsWith("similarity index ") ||
+        line.startsWith("dissimilarity index ") ||
+        line.startsWith("copy from ") ||
+        line.startsWith("copy to ")
+    ) {
+        return true;
+    }
+
+    return false;
+}
+
+/** Reads one hunk starting at `start`. */
+function readHunk(
+    lines: readonly string[],
+    start: number,
+): { hunk: UnifiedDiffHunkType; next: number } | undefined {
+    const header = lines[start] as string;
+    const match = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(.*)$/u.exec(
+        header,
+    );
+    if (match === null) return undefined;
+
+    const hunk: UnifiedDiffHunkType = {
+        oldStart: Number(match[1]),
+        oldLines: match[2] === undefined ? 1 : Number(match[2]),
+        newStart: Number(match[3]),
+        newLines: match[4] === undefined ? 1 : Number(match[4]),
+        heading: (match[5] ?? "").replace(/^ /u, ""),
+        lines: [],
+    };
+
+    let index = start + 1;
+    let oldSeen = 0;
+    let newSeen = 0;
+    while (index < lines.length) {
+        const line = lines[index] as string;
+        if (line.startsWith("@@") || line.startsWith("diff --git ")) break;
+        // A removed line that starts with `-- ` reads `--- `; it is a file
+        // header only once the hunk needs no more old lines.
+        if (line.startsWith("--- ") && oldSeen >= hunk.oldLines) break;
+        if (line === "\\ No newline at end of file") {
+            const last = hunk.lines[hunk.lines.length - 1];
+            if (last !== undefined) last.noNewlineAtEndOfFile = true;
+            index += 1;
+            continue;
+        }
+
+        const marker = line.charAt(0);
+        if (marker !== " " && marker !== "+" && marker !== "-") break;
+        const entry: UnifiedDiffLineType = {
+            type:
+                marker === " " ? "context" : marker === "+" ? "add" : "remove",
+            text: line.slice(1),
+        };
+        hunk.lines.push(entry);
+        if (entry.type !== "add") oldSeen += 1;
+        if (entry.type !== "remove") newSeen += 1;
+        index += 1;
+        if (oldSeen >= hunk.oldLines && newSeen >= hunk.newLines) {
+            if (
+                index < lines.length &&
+                lines[index] === "\\ No newline at end of file"
+            ) {
+                entry.noNewlineAtEndOfFile = true;
+                index += 1;
+            }
+            break;
+        }
+    }
+
+    return { hunk, next: index };
+}

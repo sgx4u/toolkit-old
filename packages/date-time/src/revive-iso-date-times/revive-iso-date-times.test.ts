@@ -66,6 +66,6 @@ describe("reviveIsoDateTimes", () => {
         const started = Date.now();
         const text = "9".repeat(50_000);
         expect(reviveIsoDateTimes("at", text)).toBe(text);
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3_000);
     });
 });

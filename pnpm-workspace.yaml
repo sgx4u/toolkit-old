@@ -17,25 +17,26 @@ catalog:
     "@commitlint/config-conventional": ^21.3.0
     "@eslint/js": ^10.0.1
     "@size-limit/preset-small-lib": ^14.3.0
-    "@turbo/gen": ^2.11.14
+    "@turbo/gen": ^2.11.17
     "@types/node": ^26.6.12
     "@vitest/coverage-v8": ^5.1.2
     eslint: ^10.17.0
     eslint-config-prettier: ^10.2.0
-    eslint-plugin-turbo: ^2.11.14
+    eslint-plugin-turbo: ^2.11.17
     globals: ^17.15.0
-    lefthook: ^2.3.2
+    lefthook: ^2.3.3
     lint-staged: ^17.7.0
-    pkg-pr-new: ^0.0.95
-    prettier: 3.10.2
+    pkg-pr-new: ^0.0.96
+    prettier: 3.10.3
     publint: ^0.3.25
     sherif: ^1.13.0
     size-limit: ^14.3.0
-    tsdown: ^0.23.10
-    turbo: ^2.11.14
+    tsdown: ^0.23.11
+    turbo: ^2.11.17
     typescript: ~6.0.3
-    typescript-eslint: ^8.75.0
+    typescript-eslint: ^8.76.0
     vitest: ^5.1.2
+    zod: ^4.6.7
 
 # pnpm 11 reads only auth and registry settings from .npmrc. These used to
 # live there, so install ignored them. engineStrict rejects a Node version

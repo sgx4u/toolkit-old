@@ -8,16 +8,23 @@ const sizeLimitConfig = [
         brotli: true,
     },
     {
+        name: "countTokens",
+        path: "dist/index.js",
+        import: "{ countTokens }",
+        limit: "983.43 kB",
+        brotli: true,
+    },
+    {
         name: "chunkText",
         path: "dist/index.js",
         import: "{ chunkText }",
-        limit: "1.31 kB",
+        limit: "1.28 kB",
         brotli: true,
     },
     {
         name: "root",
         path: "dist/index.js",
-        limit: "3.22 kB",
+        limit: "994.47 kB",
         brotli: true,
     },
 ];

@@ -77,7 +77,7 @@ toDate("2024-02-29T00:00:00+0530")?.toISOString();
 
 <h2 id="time-zones">🌐 Time zones</h2>
 
-An omitted `timeZone` is the system time zone, read on each call. A zone is an IANA name, `"UTC"` or a fixed offset such as `+05:30`. A zone the runtime cannot use gives `undefined`. A locale the engine rejects gives `undefined` too. `convertToTimeZone` reads a time as an instant, a date-only string or wall-clock fields and returns the wall-clock fields in the zone you name.
+An omitted `timeZone` is the system time zone, read on each call. A zone is an IANA name, `"UTC"` or a fixed offset such as `+05:30`. A zone the runtime cannot use gives `undefined`. A locale the engine rejects gives `undefined` too. `convertToTimeZone` reads a time as an instant, a date-only string or wall-clock fields and returns the wall-clock fields in the zone you name. `listTimeZones` lists the IANA zone names, `getTimeZonesOfCountry` lists the zones of one country, and `getCountryOfTimeZone` returns the country of a zone name.
 
 ```ts
 import { formatDate, formatIsoDate, toDate } from "@sgx4u/date-time-toolkit";
@@ -260,10 +260,11 @@ A call that could run very long gives `undefined` above its bound, so a mistake 
 - `getNextCronRuns` and `getPreviousCronRuns` take `count` from 1 through 1000. They search 400 years and return the runs they find there, which can be fewer than `count`.
 - `listRecurrenceOccurrences` takes `limit` from 1 through 10,000,000 (default 1000). A `bySetPosition` rule that reads more than a million steps gives `undefined`.
 - `getNextRecurrenceOccurrence` and `getPreviousRecurrenceOccurrence` search 400 years, times the interval for a daily or longer rule.
-- `listDatesInInterval`, `listBusinessDaysInInterval`, `splitInterval`, `divideInterval` and `findAvailableSlots` stop at 100,000 results. Slots also stop after 100,000 steps.
+- `listDatesInInterval`, `listBusinessDaysInInterval`, `splitInterval`, `divideInterval`, `findAvailableSlots`, `findIntervalConflicts` and `bucketDatesByUnit` stop at 100,000 results. Slots also stop after 100,000 steps.
 - `addBusinessHours` and `differenceInBusinessHours` stop after 25,000 working days.
 - `getTimeZoneTransitions` refuses an interval longer than 50 years.
 - `getNextOpeningTime` and `getNextClosingTime` search 400 days.
+- `findCommonWorkingHours` refuses a window longer than 366 days and stops at 100,000 stretches.
 - `getNextTimeZoneTransition` and `getPreviousTimeZoneTransition` search two years.
 
 <br />

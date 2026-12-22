@@ -14,6 +14,7 @@ import { readNumbers } from "../utils/numbers.util.js";
  * getRunningTotals({ array: [{ n: 1 }, { n: 4 }], by: "n" }) // [1, 5]
  * getRunningTotals([]) // []
  * @see {@link getSum} Gives only the final total.
+ * @see {@link scanItems} Returns every accumulated value of a reduction.
  */
 export function getRunningTotals(array: readonly number[]): number[];
 export function getRunningTotals<Item>(

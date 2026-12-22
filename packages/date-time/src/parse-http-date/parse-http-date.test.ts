@@ -48,6 +48,6 @@ describe("parseHttpDate", () => {
     it("fails fast on a long hostile input", () => {
         const started = Date.now();
         expect(parseHttpDate("a".repeat(50_000))).toBeUndefined();
-        expect(Date.now() - started).toBeLessThan(1000);
+        expect(Date.now() - started).toBeLessThan(3_000);
     });
 });

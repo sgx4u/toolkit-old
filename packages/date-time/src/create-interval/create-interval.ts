@@ -26,6 +26,7 @@ import type { CreateIntervalArgumentsType } from "./create-interval.type.js";
  * @see {@link isValidInterval} Reports whether a value is a usable interval.
  * @see {@link isWithinInterval} Tests an instant against `[start, end)`.
  * @see {@link parseNaturalDateRange} Parses an English date range.
+ * @see {@link bucketDatesByUnit} Groups dates into buckets that can cover an interval.
  */
 export function createInterval(
     createIntervalArguments: CreateIntervalArgumentsType,

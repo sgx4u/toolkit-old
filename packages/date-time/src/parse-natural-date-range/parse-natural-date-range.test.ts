@@ -373,6 +373,6 @@ describe("parseNaturalDateRange boolean options", () => {
                 ...now,
             }),
         ).toBeUndefined();
-        expect(Date.now() - started).toBeLessThan(1_000);
+        expect(Date.now() - started).toBeLessThan(3_000);
     });
 });

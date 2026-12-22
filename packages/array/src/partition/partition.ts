@@ -14,6 +14,7 @@ import type { PartitionArgumentsType } from "./partition.type.js";
  * partition({ array: [1, 2, 3, 4], predicate: (item) => item % 2 === 0 }) // [[2, 4], [1, 3]]
  * @see {@link partitionBy} Sorts into one array per predicate, plus a remainder.
  * @see {@link splitWhen} Splits once at the first match instead of sorting every item.
+ * @see {@link distributeItems} Deals items into groups by weight.
  */
 export function partition<Item>({
     array,

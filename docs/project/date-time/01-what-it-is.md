@@ -13,22 +13,22 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-`@sgx4u/date-time-toolkit` is a set of 165 functions for the date work that `Date` and `Intl` leave you to write yourself: move a date by a month without landing on 31 February, ask whether two [half-open intervals](../../glossary.md#date-time-words) overlap, count [business days](../../glossary.md#date-time-words), list holidays, find the next cron run, expand a [recurrence rule](../../glossary.md#date-time-words), or read `tomorrow` from English text. It never changes the date you give it, it never throws, and it has no dependencies.
+`@sgx4u/date-time-toolkit` is a set of 211 functions for the date work that `Date` and `Intl` leave you to write yourself: move a date by a month without landing on 31 February, ask whether two [half-open intervals](../../glossary.md#date-time-words) overlap, count [business days](../../glossary.md#date-time-words), list holidays, find the next cron run, expand a [recurrence rule](../../glossary.md#date-time-words), write or read an [iCalendar](../../glossary.md#date-time-words) file, open an add-to-calendar link, or read `tomorrow` from English text. It never changes the date you give it, it never throws, and it has no dependencies.
 
 <br />
 
 <h2 id="what-you-can-do">🧩 What you can do with it</h2>
 
 - Build a date, move it, and measure the distance between two dates
-- Compare dates and search a list
-- Add, round and write durations
+- Compare dates, search a list, count a streak of active days, group dates into calendar buckets, and name the group a list puts a date under
+- Add, round and write durations, and estimate when a job finishes
 - Read and write a time of day
-- Build, split and merge intervals, and ask whether one contains another
-- Format a date for a locale, ISO, HTTP or email
-- Parse ISO text, a pattern, a locale date or a header
+- Build, split and merge intervals, ask whether one contains another, list overlapping pairs, place events on calendar lanes, find a billing period, measure how much of it has passed, and find who is on duty in a rotation
+- Format a date for a locale, ISO, HTTP or email, write opening hours, write an iCalendar file, and make an add-to-calendar link
+- Parse ISO text, a pattern, a locale date, a header or an iCalendar file, and detect the pattern of a column of dates
 - Read offsets, clock changes and [wall time](../../glossary.md#date-time-words), and show a time in another zone
 - Ask about weeks, ISO weeks, quarters, fiscal years and calendar grids
-- Count business time and ask when a weekly schedule is open
+- Count business time, ask when a weekly schedule is open, and find hours when every participant is at work
 - List holidays and find the [observed date](../../glossary.md#date-time-words)
 - Parse cron and list the next or previous runs
 - Expand a recurrence rule
@@ -51,7 +51,7 @@ Each area has its own list in the [Functions section of the package README](../.
 
 <h2 id="where-it-stands">📍 Where it stands</h2>
 
-The package is version 1.0.0 and is not on npm.
+It is on npm as [`@sgx4u/date-time-toolkit`](https://www.npmjs.com/package/@sgx4u/date-time-toolkit). What each version changed is in the package's [changelog](../../../packages/date-time/CHANGELOG.md).
 
 <br />
 

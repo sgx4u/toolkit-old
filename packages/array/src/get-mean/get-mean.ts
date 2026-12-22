@@ -15,6 +15,10 @@ import { readNumbers } from "../utils/numbers.util.js";
  * getMean([]) // undefined
  * @see {@link getMedian} Returns the middle number, not the average.
  * @see {@link getSum} Returns the total without dividing.
+ * @see {@link getWeightedMean} Averages with a weight per item.
+ * @see {@link getGeometricMean} Returns the geometric mean.
+ * @see {@link getHarmonicMean} Returns the harmonic mean.
+ * @see {@link findOutliers} Uses the mean for the z-score test.
  */
 export function getMean(array: readonly number[]): number | undefined;
 export function getMean<Item>(

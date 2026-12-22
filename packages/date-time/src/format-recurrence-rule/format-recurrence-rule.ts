@@ -46,6 +46,8 @@ import {
  * }) // "DTSTART;TZID=America/New_York:20241103T013000\nRRULE:FREQ=DAILY"
  * @see {@link parseRecurrenceRule} Reads this text back into a rule.
  * @see {@link describeRecurrenceRule} Writes the rule in English.
+ * @see {@link formatIcsCalendar} Writes events as iCalendar text.
+ * @see {@link createCalendarLink} Returns an "add to calendar" URL for one event.
  */
 export function formatRecurrenceRule(
     rule: RecurrenceRuleType,

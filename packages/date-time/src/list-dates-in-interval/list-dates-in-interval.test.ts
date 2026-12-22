@@ -329,6 +329,18 @@ describe("listDatesInInterval", () => {
         expect(dates).toHaveLength(2_000);
     });
 
+    it("starts at the later pass of a repeated hour", () => {
+        expect(
+            iso(
+                listDatesInInterval({
+                    start: "2024-11-03T06:30:00.000Z",
+                    end: "2024-11-05T06:30:00.000Z",
+                    timeZone: "America/New_York",
+                }),
+            ),
+        ).toEqual(["2024-11-03T06:30:00.000Z", "2024-11-04T06:30:00.000Z"]);
+    });
+
     it("lists a date for a skipped day once, not twice", () => {
         expect(
             iso(

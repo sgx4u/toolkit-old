@@ -74,6 +74,9 @@ const unsupportedCharacterPattern = /[^ -~\t\n\r\f]/;
  * @see {@link meetsWcagContrast} Checks two colors against a WCAG level.
  * @see {@link getWcagContrastLevel} Names the WCAG level two colors reach.
  * @see {@link getNearestPassingColor} Finds a close color that passes a WCAG level.
+ * @see {@link simulateColorBlindness} Gives a color as a color vision deficiency sees it.
+ * @see {@link getColorDifference} Gives the CIEDE2000 difference of two colors.
+ * @see {@link formatColor} Writes a color as CSS text.
  */
 export function parseColor(value: string): Required<RgbColorType> | undefined {
     if (unsupportedCharacterPattern.test(value)) return undefined;
