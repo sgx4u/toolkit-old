@@ -104,4 +104,12 @@ describe("extractHtmlMetadata", () => {
             }),
         ).toEqual({ icon: "i.png" });
     });
+
+    it("passes over a very long base of the page", () => {
+        const html = `<base href="https://b.com/${"a".repeat(2000)}/"><meta property="og:image" content="c.png">`;
+
+        expect(
+            extractHtmlMetadata({ html, baseUrl: "https://a.com/p" }),
+        ).toEqual({ image: "https://a.com/c.png" });
+    });
 });

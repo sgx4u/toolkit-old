@@ -15,9 +15,10 @@ import type { LinkifyTextArgumentsType } from "./linkify-text.type.js";
  * with a `mailto:` link, both from `@sgx4u/string-toolkit`. Sentence
  * punctuation and unmatched brackets stay outside the link, and a web address
  * also ends at `。，！？；：、` inside the text. No other scheme is linked, and neither is `www.example.com` without one, `localhost`, an IP
- * address or an address with a password. An international domain is linked
- * as written, so a look-alike name stays a look-alike. Nothing throws and no
- * input is mutated.
+ * address or an address with a password. A web address with an international
+ * domain is linked as written, so a look-alike name stays a look-alike. An
+ * email address with an international domain stays as text. Nothing throws and
+ * no input is mutated.
  *
  * @example
  * linkifyText("See https://a.com/?x=1&y=2.") // 'See <a href="https://a.com/?x=1&amp;y=2">https://a.com/?x=1&amp;y=2</a>.'
@@ -87,11 +88,21 @@ function linkEmails(text: string, attributes: string): string {
         const at = email.indexOf("@");
         const address = `mailto:${encodeURIComponent(email.slice(0, at))}${email.slice(at)}`;
         output += escapeHtml(text.slice(end, start));
-        output += writeLink({ address, text: email, attributes });
         end = start + email.length;
+        output += isCutShort(text.slice(end))
+            ? escapeHtml(email)
+            : writeLink({ address, text: email, attributes });
     }
 
     return output + escapeHtml(text.slice(end));
+}
+
+/**
+ * Whether the domain of an email address goes on in `rest`, as `ün.de` does
+ * after `ada@web.gr`. Other scripts may follow at once, as in Korean text.
+ */
+function isCutShort(rest: string): boolean {
+    return /^(?:[.-]+\p{L}|[\p{Script=Latin}\p{M}])/u.test(rest);
 }
 
 /** One link. */

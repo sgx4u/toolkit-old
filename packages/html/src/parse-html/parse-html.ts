@@ -3,6 +3,7 @@ import {
     voidElements,
 } from "../constants/html-elements.constant.js";
 import { unescapeHtmlEntities } from "../unescape-html-entities/unescape-html-entities.js";
+import { unescapeHtmlEntityText } from "../utils/html-entities.util.js";
 import type { HtmlElementNodeType, HtmlNodeType } from "./parse-html.type.js";
 
 /** The deepest an element can sit. Deeper elements are added without content. */
@@ -98,12 +99,15 @@ function readNext(source: string, index: number, tree: TreeType): number {
     return readTag({ source, nameStart, isEndTag, tree });
 }
 
-/** Whether a tag, comment or declaration starts at `index`. */
+/**
+ * Whether a tag, comment or declaration starts at `index`. A `</` that ends the
+ * document is text, as in a browser.
+ */
 function startsMarkup(source: string, index: number): boolean {
-    return (
-        source.charAt(index) === "<" &&
-        /[a-z!/?]/i.test(source.charAt(index + 1))
-    );
+    const markup = /<(?:[a-z!?]|\/[\s\S])/iy;
+    markup.lastIndex = index;
+
+    return markup.test(source);
 }
 
 /** Adds the text up to the next markup. */
@@ -278,7 +282,11 @@ function readAttributes(
 
 /** Decodes a value. As a browser does, `&copy=1` in an address stays. */
 function decodeAttribute(value: string): string {
-    return unescapeHtmlEntities(value.replaceAll(/&(?=[a-z0-9]+=)/gi, "&amp;"));
+    return unescapeHtmlEntityText({
+        text: value,
+        level: "html5",
+        isAttribute: true,
+    });
 }
 
 /** Ends the open element of this name, with everything inside it. */

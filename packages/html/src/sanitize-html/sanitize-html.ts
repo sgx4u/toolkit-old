@@ -50,7 +50,7 @@ const urlAttributes: ReadonlySet<string> = new Set(
 /** What is kept, as lookup sets. */
 type PolicyType = {
     tags: ReadonlySet<string>;
-    attributes: Readonly<Record<string, readonly string[]>>;
+    attributes: ReadonlyMap<string, readonly string[]>;
     schemes: ReadonlySet<string>;
 };
 
@@ -101,7 +101,7 @@ export function sanitizeHtml(
                 .map((tag) => tag.toLowerCase())
                 .filter((tag) => !forbiddenTags.has(tag)),
         ),
-        attributes: allowedAttributes,
+        attributes: readAllowedAttributes(allowedAttributes),
         schemes: new Set(allowedSchemes.map((scheme) => scheme.toLowerCase())),
     };
 
@@ -110,6 +110,20 @@ export function sanitizeHtml(
     const first = writeNodes(parseHtml(html), policy);
 
     return writeNodes(parseHtml(first), policy);
+}
+
+/** The listed attributes by element name, all in lowercase. */
+function readAllowedAttributes(
+    allowedAttributes: Readonly<Record<string, readonly string[]>>,
+): Map<string, string[]> {
+    const attributes = new Map<string, string[]>();
+    for (const [element, names] of Object.entries(allowedAttributes)) {
+        const key = element.toLowerCase();
+        const listed = names.map((name) => name.toLowerCase());
+        attributes.set(key, [...(attributes.get(key) ?? []), ...listed]);
+    }
+
+    return attributes;
 }
 
 /** Writes the allowed part of the tree. */
@@ -150,8 +164,8 @@ function writeAttributes(
     policy: PolicyType,
 ): string {
     const allowed = new Set([
-        ...listAllowed(policy, "*"),
-        ...listAllowed(policy, element.name),
+        ...(policy.attributes.get("*") ?? []),
+        ...(policy.attributes.get(element.name) ?? []),
     ]);
     const kept = new Map(
         Object.entries(element.attributes).filter(
@@ -168,13 +182,6 @@ function writeAttributes(
     return [...kept]
         .map(([name, value]) => ` ${name}="${escapeHtml(value)}"`)
         .join("");
-}
-
-/** The attribute names listed for an element, in lowercase. */
-function listAllowed(policy: PolicyType, name: string): string[] {
-    return Object.hasOwn(policy.attributes, name)
-        ? policy.attributes[name]!.map((attribute) => attribute.toLowerCase())
-        : [];
 }
 
 /** Whether a listed attribute may be written with this value. */

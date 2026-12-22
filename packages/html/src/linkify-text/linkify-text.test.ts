@@ -36,6 +36,18 @@ describe("linkifyText", () => {
         ["www.example.com and ftp://a.com", "www.example.com and ftp://a.com"],
         ["https://bücher.example/ü", link("https://bücher.example/ü")],
         ["ada@bücher.example", "ada@bücher.example"],
+        ["ada@web.gr\u00fcn.de", "ada@web.gr\u00fcn.de"],
+        ["ada@web.gru\u0308n.de", "ada@web.gru\u0308n.de"],
+        ["bo@shop.co.uk\u00e9", "bo@shop.co.uk\u00e9"],
+        ["ada@shop.web.\u00fcber.de", "ada@shop.web.\u00fcber.de"],
+        [
+            "ada@x.co\u00e9,ada@x.co",
+            `ada@x.co\u00e9,${link("mailto:ada@x.co", "ada@x.co")}`,
+        ],
+        [
+            "ada@example.com\uc73c\ub85c",
+            `${link("mailto:ada@example.com", "ada@example.com")}\uc73c\ub85c`,
+        ],
         ["mail ada@x.com!", `mail ${link("mailto:ada@x.com", "ada@x.com")}!`],
         [
             "a?bcc=b%40c@x.com",

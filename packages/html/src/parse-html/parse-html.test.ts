@@ -62,6 +62,7 @@ describe("parseHtml", () => {
         ["<a>x<a>y</a></a>", "a('x') a('y')"],
         ["<b><i>a</b>c", "b(i('a')) 'c'"],
         ["a</p></x>b", "'ab'"],
+        ["a </", "'a </'"],
         ["a<!--c-->b<!-->d", "'a' !c 'b' ! 'd'"],
         ["<!DOCTYPE html><?xml?>a</>b</ c>", "!?xml? 'ab' ! c"],
         ["<!-- open", "! open"],
@@ -113,5 +114,19 @@ describe("parseHtml", () => {
 
         expect(depth).toBe(501);
         expect(nodes.at(-1)).toEqual({ type: "text", text: "y" });
+    });
+
+    it.each([
+        ["/s?x=1&region", "/s?x=1&region"],
+        ["/s?a&copy2", "/s?a&copy2"],
+        ["AT&ampersand", "AT&ampersand"],
+        ["&regions;", "&regions;"],
+        ["&copy=1", "&copy=1"],
+        ["&reg_id", "\u00ae_id"],
+        ["a&amp;b&copy", "a&b\u00a9"],
+    ])("reads %j in an attribute as a browser does", (value, expected) => {
+        expect(parseHtml(`<a href="${value}"></a>`)).toMatchObject([
+            { attributes: { href: expected } },
+        ]);
     });
 });

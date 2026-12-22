@@ -249,4 +249,15 @@ describe("sanitizeHtml", () => {
             sanitizeHtml({ html: "<p>a <b>b</b></p>", allowedTags: ["b"] }),
         ).toBe("a <b>b</b>");
     });
+
+    it("matches the element keys of the attributes in any case", () => {
+        const html = '<a href="/x" title="t">x</a>';
+
+        expect(
+            sanitizeHtml({
+                html,
+                allowedAttributes: { A: ["HREF"], a: ["title"] },
+            }),
+        ).toBe(html);
+    });
 });

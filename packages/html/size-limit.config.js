@@ -11,14 +11,14 @@ const sizeLimitConfig = [
         name: "unescapeHtmlEntities",
         path: "dist/index.js",
         import: "{ unescapeHtmlEntities }",
-        limit: "12 kB",
+        limit: "12.07 kB",
         brotli: true,
     },
     {
         name: "sanitizeHtml",
         path: "dist/index.js",
         import: "{ sanitizeHtml }",
-        limit: "14.22 kB",
+        limit: "14.3 kB",
         brotli: true,
     },
     {
@@ -39,24 +39,24 @@ const sizeLimitConfig = [
         name: "linkifyText",
         path: "dist/index.js",
         import: "{ linkifyText }",
-        limit: "3.03 kB",
+        limit: "3.08 kB",
         brotli: true,
     },
     {
         name: "truncateHtml",
         path: "dist/index.js",
         import: "{ truncateHtml }",
-        limit: "14.47 kB",
+        limit: "14.52 kB",
         brotli: true,
     },
     {
         name: "extractHtmlMetadata",
         path: "dist/index.js",
         import: "{ extractHtmlMetadata }",
-        limit: "14.14 kB",
+        limit: "14.21 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "19.2 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "19.3 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

@@ -9,6 +9,9 @@ import type {
     HtmlMetadataType,
 } from "./extract-html-metadata.type.js";
 
+/** The longest `<base href>` that is used. */
+const maximumBaseLength = 2000;
+
 /**
  * Reads the title, description, picture and other page details of HTML, as a
  * link preview needs them.
@@ -19,7 +22,8 @@ import type {
  * to one space. A page with none of these gives `{}`.
  *
  * With `baseUrl`, `image`, `icon` and `canonicalUrl` are resolved against it,
- * and against the `<base href>` of the page when there is one. An address with
+ * and against the `<base href>` of the page when there is one of at most 2,000
+ * characters. An address with
  * a scheme other than `http` or `https`, such as `javascript:` or `data:`, is
  * passed over, and with a base so is one that cannot be read, such as
  * `http://[bad`. Without a base, a relative address stays as written.
@@ -142,12 +146,16 @@ function readTag({
     return [];
 }
 
-/** The address relative ones are read against. */
+/**
+ * The address relative ones are read against. A very long `<base href>` is
+ * passed over, as it is read again for every address.
+ */
 function resolveBase(
     href: string | undefined,
     baseUrl: string | undefined,
 ): string | undefined {
     if (baseUrl === undefined || href === undefined) return baseUrl;
+    if (href.length > maximumBaseLength) return baseUrl;
 
     return resolveAddress(href, baseUrl) ?? baseUrl;
 }

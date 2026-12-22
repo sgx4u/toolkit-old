@@ -56,17 +56,22 @@ export function escapeHtmlEntityText({
 }
 
 /**
- * Decodes character references in `text` at `level`.
+ * Decodes character references in `text` at `level`. In an attribute value, a
+ * name without a semicolon stays as written before a letter, a digit or `=`,
+ * as in a browser.
  *
  * @example
  * unescapeHtmlEntityText({ text: "&amp;", level: "html5" }) // "&"
+ * unescapeHtmlEntityText({ text: "&region", level: "html5", isAttribute: true }) // "&region"
  */
 export function unescapeHtmlEntityText({
     text,
     level,
+    isAttribute = false,
 }: {
     text: string;
     level: HtmlEntityLevelType;
+    isAttribute?: boolean;
 }): string {
     let decoded = "";
     for (let index = 0; index < text.length;) {
@@ -76,7 +81,12 @@ export function unescapeHtmlEntityText({
             continue;
         }
 
-        const reference = readReference({ text, start: index, level });
+        const reference = readReference({
+            text,
+            start: index,
+            level,
+            isAttribute,
+        });
         if (reference === undefined) {
             decoded += "&";
             index += 1;
@@ -122,10 +132,12 @@ function readReference({
     text,
     start,
     level,
+    isAttribute,
 }: {
     text: string;
     start: number;
     level: HtmlEntityLevelType;
+    isAttribute: boolean;
 }): DecodedReferenceType | undefined {
     const numeric = readNumericReference(text, start + 1);
     if (numeric !== undefined) {
@@ -135,7 +147,7 @@ function readReference({
         };
     }
 
-    return readNamedReference({ text, start, level });
+    return readNamedReference({ text, start, level, isAttribute });
 }
 
 /** Builds a character-to-name map from `names`. */
@@ -206,10 +218,12 @@ function readNamedReference({
     text,
     start,
     level,
+    isAttribute,
 }: {
     text: string;
     start: number;
     level: HtmlEntityLevelType;
+    isAttribute: boolean;
 }): DecodedReferenceType | undefined {
     const raw = readName(text, start + 1);
     if (raw === undefined) return undefined;
@@ -227,10 +241,12 @@ function readNamedReference({
     const optional = longestOptionalReference({ raw, level });
     if (optional === undefined) return undefined;
 
-    return {
-        replacement: optional.replacement,
-        nextIndex: start + 1 + optional.name.length,
-    };
+    const nextIndex = start + 1 + optional.name.length;
+    if (isAttribute && /[a-z0-9=]/i.test(text.charAt(nextIndex))) {
+        return undefined;
+    }
+
+    return { replacement: optional.replacement, nextIndex };
 }
 
 /** Reads a leading entity name, or `undefined` when none starts here. */
