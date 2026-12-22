@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/date-time-toolkit` is 205 functions for dates, durations, intervals, time zones, business time, holidays, cron, recurrence rules and English date phrases, built on `Date` and `Intl`. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
+`@sgx4u/date-time-toolkit` is 209 functions for dates, durations, intervals, time zones, business time, holidays, cron, recurrence rules and English date phrases, built on `Date` and `Intl`. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -149,7 +149,7 @@ createDate({
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/FUNCTIONS.md) lists all 205 functions and the holiday rule lists in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/FUNCTIONS.md) lists all 209 functions and the holiday rule lists in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="dates-and-arithmetic">Dates and arithmetic</h3>
 
@@ -184,12 +184,13 @@ Build a date, move it, and measure the distance between two dates.
 
 <h3 id="comparing-and-searching">Comparing and searching</h3>
 
-Order dates, find the nearest one, and ask whether a date falls in a window.
+Order dates, find the nearest one, ask whether a date falls in a window, count a streak of active days, and name the group a list puts a date under.
 
 - [`compareDates`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/compare-dates/compare-dates.ts) — Compares two instants.
 - [`findClosestDate`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/find-closest-date/find-closest-date.ts) — Returns the candidate nearest to a target.
 - [`findClosestDateIndex`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/find-closest-date-index/find-closest-date-index.ts) — Returns the index of the candidate nearest to a target.
 - [`getEarliestDate`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-earliest-date/get-earliest-date.ts) — Returns the earliest date in a list.
+- [`getDateStreak`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-date-streak/get-date-streak.ts) — Returns the current and longest streaks of a list of activity dates.
 - [`getLatestDate`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-latest-date/get-latest-date.ts) — Returns the latest date in a list.
 - [`sortDates`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/sort-dates/sort-dates.ts) — Returns a new array of dates in time order.
 - [`removeDuplicateDates`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/remove-duplicate-dates/remove-duplicate-dates.ts) — Returns the first date of each unit, in input order.
@@ -197,6 +198,7 @@ Order dates, find the nearest one, and ask whether a date falls in a window.
 - [`isSameUnit`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/is-same-unit/is-same-unit.ts) — Reports whether two dates fall in the same unit in a time zone.
 - [`isToday`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/is-today/is-today.ts) — Reports whether a date falls on today's calendar day in a time zone.
 - [`isTomorrow`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/is-tomorrow/is-tomorrow.ts) — Reports whether a date falls on the calendar day after today.
+- [`getRelativeDateGroup`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-relative-date-group/get-relative-date-group.ts) — Returns the group a list of chats or emails puts a date under.
 - [`isYesterday`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/is-yesterday/is-yesterday.ts) — Reports whether a date falls on the calendar day before today.
 - [`isWithinLast`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/is-within-last/is-within-last.ts) — Reports whether a date is between now minus a duration and now.
 - [`isWithinNext`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/is-within-next/is-within-next.ts) — Reports whether a date is between now and now plus a duration.
@@ -235,7 +237,7 @@ Read, write and compare a clock time with no date.
 
 <h3 id="intervals">Intervals</h3>
 
-Build, split, merge and search half-open ranges of instants, place them on calendar lanes, and find a billing period.
+Build, split, merge and search half-open ranges of instants, place them on calendar lanes, find a billing period, measure how much of it has passed, and find who is on duty in a rotation.
 
 - [`createInterval`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/create-interval/create-interval.ts) — Builds a half-open interval from two dates.
 - [`isValidInterval`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/is-valid-interval/is-valid-interval.ts) — Reports whether a value is a half-open interval.
@@ -254,6 +256,8 @@ Build, split, merge and search half-open ranges of instants, place them on calen
 - [`assignIntervalLanes`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/assign-interval-lanes/assign-interval-lanes.ts) — Places overlapping intervals on lanes for a calendar day view.
 - [`getPeakOverlap`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-peak-overlap/get-peak-overlap.ts) — Returns the most intervals active at one instant, and every stretch at that count.
 - [`getBillingPeriod`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-billing-period/get-billing-period.ts) — Returns the half-open billing period that contains `date`.
+- [`getProrationFactor`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-proration-factor/get-proration-factor.ts) — Returns how much of a billing period has passed at `date`, from 0 to 1.
+- [`getRotationMember`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-rotation-member/get-rotation-member.ts) — Returns who is on duty at `date` in a rotation.
 
 <h3 id="formatting">Formatting</h3>
 

@@ -34,6 +34,8 @@ import type {
  * @see {@link addDuration} Adds a duration, counting months from one date.
  * @see {@link splitInterval} Splits an interval into consecutive pieces of `step`.
  * @see {@link isWithinInterval} Tests an instant against a window.
+ * @see {@link getProrationFactor} Measures how much of a period has passed.
+ * @see {@link getRotationMember} Finds who is on duty in a rotation of the same periods.
  */
 export function getBillingPeriod(
     getBillingPeriodArguments: GetBillingPeriodArgumentsType,

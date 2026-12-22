@@ -150,6 +150,12 @@ const ordinaryArguments: Record<string, unknown> = {
     getCountryOfTimeZone: "Asia/Kolkata",
     getDateOfIsoWeek: { year: 2026, week: 1, timeZone: "UTC" },
     getDateParts: { date, timeZone: "UTC" },
+    getDateStreak: {
+        dates: [date],
+        date,
+        timeZone: "UTC",
+        restDays: [6, 7],
+    },
     getDayOfYear: { date, timeZone: "UTC" },
     getDaysInMonth: { year: 2026, month: 2 },
     getEarliestDate: { dates: [date], timeZone: "UTC" },
@@ -247,8 +253,22 @@ const ordinaryArguments: Record<string, unknown> = {
     getPreviousRecurrenceOccurrence: { rule, now: later },
     getPreviousTimeZoneTransition: { date, timeZone: "America/New_York" },
     getPreviousWeekday: { date, weekday: 1, timeZone: "UTC" },
+    getProrationFactor: {
+        period: { start: date, end: later },
+        date,
+        by: "time",
+        timeZone: "UTC",
+    },
     getQuarter: { date, timeZone: "UTC" },
+    getRelativeDateGroup: { date, now: date, timeZone: "UTC" },
     getRelativeTimeParts: { date, now: date, timeZone: "UTC" },
+    getRotationMember: {
+        members: ["Ada", "Grace"],
+        start: date,
+        every: { days: 1 },
+        date: later,
+        timeZone: "UTC",
+    },
     getSeason: { date, timeZone: "UTC" },
     getSouthAfricaHolidayRules: undefined,
     getSpainHolidayRules: undefined,
@@ -477,7 +497,9 @@ const optionalFields = new Set([
     "workingDays",
     "alwaysShowHours",
     "at",
+    "by",
     "countTouchingAsOverlap",
+    "restDays",
 ]);
 
 const functionNames = Object.entries(dateTimePackage)

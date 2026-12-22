@@ -190,6 +190,12 @@ export { getDateOfIsoWeek } from "./get-date-of-iso-week/get-date-of-iso-week.js
 export type { GetDateOfIsoWeekArgumentsType } from "./get-date-of-iso-week/get-date-of-iso-week.type.js";
 export { getDateParts } from "./get-date-parts/get-date-parts.js";
 export type { GetDatePartsArgumentsType } from "./get-date-parts/get-date-parts.type.js";
+export { getDateStreak } from "./get-date-streak/get-date-streak.js";
+export type {
+    DateStreakRunType,
+    DateStreakType,
+    GetDateStreakArgumentsType,
+} from "./get-date-streak/get-date-streak.type.js";
 export { getDayOfYear } from "./get-day-of-year/get-day-of-year.js";
 export type { GetDayOfYearArgumentsType } from "./get-day-of-year/get-day-of-year.type.js";
 export { getDaysInMonth } from "./get-days-in-month/get-days-in-month.js";
@@ -282,10 +288,25 @@ export { getPreviousTimeZoneTransition } from "./get-previous-time-zone-transiti
 export type { GetPreviousTimeZoneTransitionArgumentsType } from "./get-previous-time-zone-transition/get-previous-time-zone-transition.type.js";
 export { getPreviousWeekday } from "./get-previous-weekday/get-previous-weekday.js";
 export type { GetPreviousWeekdayArgumentsType } from "./get-previous-weekday/get-previous-weekday.type.js";
+export { getProrationFactor } from "./get-proration-factor/get-proration-factor.js";
+export type {
+    ProrationByType,
+    GetProrationFactorArgumentsType,
+} from "./get-proration-factor/get-proration-factor.type.js";
 export { getQuarter } from "./get-quarter/get-quarter.js";
 export type { GetQuarterArgumentsType } from "./get-quarter/get-quarter.type.js";
+export { getRelativeDateGroup } from "./get-relative-date-group/get-relative-date-group.js";
+export type {
+    RelativeDateGroupType,
+    GetRelativeDateGroupArgumentsType,
+} from "./get-relative-date-group/get-relative-date-group.type.js";
 export { getRelativeTimeParts } from "./get-relative-time-parts/get-relative-time-parts.js";
 export type { GetRelativeTimePartsArgumentsType } from "./get-relative-time-parts/get-relative-time-parts.type.js";
+export { getRotationMember } from "./get-rotation-member/get-rotation-member.js";
+export type {
+    RotationMemberType,
+    GetRotationMemberArgumentsType,
+} from "./get-rotation-member/get-rotation-member.type.js";
 export { getSeason } from "./get-season/get-season.js";
 export type { GetSeasonArgumentsType } from "./get-season/get-season.type.js";
 export { getSouthAfricaHolidayRules } from "./get-south-africa-holiday-rules/get-south-africa-holiday-rules.js";

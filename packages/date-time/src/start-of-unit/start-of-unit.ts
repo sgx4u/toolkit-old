@@ -30,6 +30,7 @@ import type { StartOfUnitArgumentsType } from "./start-of-unit.type.js";
  * @see {@link roundToUnit} Rounds a date to a unit increment.
  * @see {@link differenceInCalendarUnit} Counts calendar boundaries crossed between two dates.
  * @see {@link removeDuplicateDates} Returns the first date of each unit, in input order.
+ * @see {@link getDateStreak} Returns the start of each streak day.
  */
 export function startOfUnit(
     startOfUnitArguments: StartOfUnitArgumentsType,
