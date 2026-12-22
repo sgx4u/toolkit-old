@@ -43,7 +43,7 @@ describe("toTool", () => {
                     ? { parameters: sent, strict: false }
                     : { input_schema: sent, strict: false },
             );
-            expect(result.warnings.map((one) => one.keyword)).toEqual(["type"]);
+            expect(result.warnings).toEqual([]);
         },
     );
 

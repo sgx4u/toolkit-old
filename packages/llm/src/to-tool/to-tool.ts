@@ -57,10 +57,21 @@ export function toTool<Provider extends ToolSchemaProviderType>({
         });
     }
     if (converted === undefined) return { tool: undefined, warnings };
+    // A root given `"object"` below has no root left to warn about.
+    const isTypeGiven =
+        provider !== "gemini" &&
+        !["type", "$ref", "anyOf"].some((key) => key in converted);
 
     const tool = buildTool(provider, name, description, converted, strict);
 
-    return { tool: tool as ToolDefinitionByProviderType[Provider], warnings };
+    return {
+        tool: tool as ToolDefinitionByProviderType[Provider],
+        warnings: isTypeGiven
+            ? warnings.filter(
+                  ({ path, keyword }) => path !== "" || keyword !== "type",
+              )
+            : warnings,
+    };
 }
 
 /** Places the name, description and schema where the provider reads them. */

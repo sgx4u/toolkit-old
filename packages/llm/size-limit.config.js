@@ -4,7 +4,7 @@ const sizeLimitConfig = [
         name: "toTool",
         path: "dist/index.js",
         import: "{ toTool }",
-        limit: "5.03 kB",
+        limit: "5.08 kB",
         brotli: true,
     },
     {
@@ -42,7 +42,7 @@ const sizeLimitConfig = [
         limit: "1.38 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "8.97 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "9.02 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;
