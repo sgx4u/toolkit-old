@@ -48,7 +48,7 @@ parts
 
 <h2 id="patches">🩹 A patch that does not fit</h2>
 
-`applyUnifiedDiff` tries each hunk at its stated line and then nearby. When the text has changed too much, it tells you which hunk failed and changes nothing. It does the same when a hunk cannot be read completely, so a patch is never applied in part. A patch of hunks only, as GitHub's API returns it, is fine, and a CRLF text keeps its line ends. `revertUnifiedDiff` takes the same arguments and gives the text from before the patch.
+`applyUnifiedDiff` tries each hunk at its stated line, moved by as much as the hunk before it was, and then nearby. When the text has changed too much, it tells you which hunk failed and changes nothing. It does the same when a hunk cannot be read completely, so a patch is never applied in part. A patch of hunks only, as GitHub's API returns it, is fine, and a CRLF text keeps its line ends. `revertUnifiedDiff` takes the same arguments and gives the text from before the patch.
 
 ```ts
 import { applyUnifiedDiff } from "@sgx4u/diff-toolkit";

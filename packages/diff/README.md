@@ -19,7 +19,7 @@
 
 `@sgx4u/diff-toolkit` is 6 functions for the difference between two texts: list the parts that changed or the rows of a diff view, write the change as the unified diff that `git diff` prints, read such a diff, and apply it to a text or take it back. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
 
-Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
+Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of its argument type in a `.type.ts` file; `revertUnifiedDiff` takes the arguments of `applyUnifiedDiff`.
 
 Versions follow [semantic versioning](https://semver.org): a breaking change needs a new major version.
 

@@ -4,54 +4,58 @@ import type {
     UnifiedDiffLineType,
 } from "../parse-unified-diff/parse-unified-diff.type.js";
 
-/** One file of a diff, with the first of its hunks that is not fully read. */
-export type ReadDiffFileType = {
-    file: UnifiedDiffFileType;
-    /**
-     * Index of the first hunk that cannot be read or that leaves changed lines
-     * behind. `undefined` when the file is read completely.
-     */
-    brokenHunkIndex: number | undefined;
-};
-
 /**
  * Reads every file of a unified diff. A diff that starts with a `@@` line is
  * one file without paths. Text that is not a diff gives `[]`.
  */
-export function readUnifiedDiff(text: string): ReadDiffFileType[] {
+export function readUnifiedDiff(text: string): UnifiedDiffFileType[] {
     const lines = splitDiffLines(text);
     const isOnlyHunks = lines.find((line) => line !== "")?.startsWith("@@");
-    const files: ReadDiffFileType[] = [];
-    let current: ReadDiffFileType | undefined;
+    // `git format-patch` writes the commit message before the first of these.
+    const lastGitHeader = lines
+        .map((line) => line.startsWith("diff --git "))
+        .lastIndexOf(true);
+    const files: UnifiedDiffFileType[] = [];
+    let current: UnifiedDiffFileType | undefined;
     let index = 0;
     while (index < lines.length) {
         const line = lines[index] as string;
         if (line.startsWith("diff --git ")) {
             if (current !== undefined) files.push(current);
             current = emptyFile();
-            readGitHeader(current.file, line.slice("diff --git ".length));
+            readGitHeader(current, line.slice("diff --git ".length));
             index += 1;
             continue;
         }
 
-        if (line.startsWith("--- ")) {
-            if (current === undefined || current.file.hunks.length > 0) {
+        // A lone `--- ` line with a git diff still to come is message text.
+        if (
+            line.startsWith("--- ") &&
+            (index >= lastGitHeader || lines[index + 1]?.startsWith("+++ "))
+        ) {
+            if (current === undefined || current.hunks.length > 0) {
                 if (current !== undefined) files.push(current);
                 current = emptyFile();
             }
-            current.file.oldPath = readDiffPath(line.slice(4), "a/");
+            current.oldPath = readDiffPath(line.slice(4), "a/");
             index += 1;
             if (
                 index < lines.length &&
                 (lines[index] as string).startsWith("+++ ")
             ) {
-                current.file.newPath = readDiffPath(
+                current.newPath = readDiffPath(
                     (lines[index] as string).slice(4),
                     "b/",
                 );
                 index += 1;
             }
             continue;
+        }
+
+        // The signature ends one mail; what follows is not part of the file.
+        if (current !== undefined && isMailSignature(lines, index)) {
+            files.push(current);
+            current = undefined;
         }
 
         if (current === undefined) {
@@ -63,7 +67,7 @@ export function readUnifiedDiff(text: string): ReadDiffFileType[] {
             }
         }
 
-        if (readGitMeta(current.file, line)) {
+        if (readGitMeta(current, line)) {
             index += 1;
             continue;
         }
@@ -71,23 +75,20 @@ export function readUnifiedDiff(text: string): ReadDiffFileType[] {
         if (line.startsWith("@@")) {
             const hunk = readHunk(lines, index);
             if (hunk === undefined) {
-                current.brokenHunkIndex ??= current.file.hunks.length;
+                current.brokenHunkIndex ??= current.hunks.length;
                 break;
             }
             if (!hunk.isComplete) {
-                current.brokenHunkIndex ??= current.file.hunks.length;
+                current.brokenHunkIndex ??= current.hunks.length;
             }
-            current.file.hunks.push(hunk.hunk);
+            current.hunks.push(hunk.hunk);
             index = hunk.next;
             continue;
         }
 
         // A changed line outside a hunk is a part of the patch nothing reads.
-        if (isChangedLine(lines, index) && current.file.isBinary !== true) {
-            current.brokenHunkIndex ??= Math.max(
-                0,
-                current.file.hunks.length - 1,
-            );
+        if (isChangedLine(lines, index) && current.isBinary !== true) {
+            current.brokenHunkIndex ??= Math.max(0, current.hunks.length - 1);
         }
         index += 1;
     }
@@ -95,7 +96,7 @@ export function readUnifiedDiff(text: string): ReadDiffFileType[] {
     if (current !== undefined) files.push(current);
 
     return files.filter(
-        ({ file }) =>
+        (file) =>
             file.hunks.length > 0 ||
             file.isBinary === true ||
             file.renameFrom !== undefined ||
@@ -132,11 +133,8 @@ function diffUsesCrlf(text: string): boolean {
 }
 
 /** A file with no paths and no hunks. */
-function emptyFile(): ReadDiffFileType {
-    return {
-        file: { oldPath: undefined, newPath: undefined, hunks: [] },
-        brokenHunkIndex: undefined,
-    };
+function emptyFile(): UnifiedDiffFileType {
+    return { oldPath: undefined, newPath: undefined, hunks: [] };
 }
 
 /** Reads `a/old b/new` from a `diff --git` line. */
@@ -149,14 +147,15 @@ function readGitHeader(file: UnifiedDiffFileType, rest: string): void {
 
 /** Splits the two paths of a `diff --git` line. */
 function splitGitPaths(rest: string): [string, string] | undefined {
+    // Git quotes each path on its own, so either side may be the quoted one.
     if (rest.startsWith('"')) {
         const first = readQuoted(rest, 0);
         if (first === undefined) return undefined;
-        const secondStart = rest.indexOf('"', first.next);
-        if (secondStart < 0) return undefined;
-        const second = readQuoted(rest, secondStart);
-        if (second === undefined) return undefined;
-        return [first.value, second.value];
+        return [first.value, rest.slice(first.next + 1)];
+    }
+    const quote = rest.indexOf(' "');
+    if (quote >= 0 && rest.endsWith('"')) {
+        return [rest.slice(0, quote), rest.slice(quote + 1)];
     }
 
     const split = splitGitHeaderPaths(rest);
@@ -288,11 +287,13 @@ function stripPrefix(path: string, prefix: string): string {
 function readGitMeta(file: UnifiedDiffFileType, line: string): boolean {
     if (line.startsWith("new file mode ")) {
         file.isNewFile = true;
+        file.oldPath = undefined;
         file.newMode = line.slice("new file mode ".length);
         return true;
     }
     if (line.startsWith("deleted file mode ")) {
         file.isDeletedFile = true;
+        file.newPath = undefined;
         file.oldMode = line.slice("deleted file mode ".length);
         return true;
     }
@@ -369,7 +370,10 @@ function readHunk(
             index += 1;
             continue;
         }
-        if (!isHunkLine(line)) break;
+        // A blank context line often loses its leading space.
+        const isBlankContext =
+            line === "" && oldSeen < hunk.oldLines && newSeen < hunk.newLines;
+        if (!isBlankContext && !isHunkLine(line)) break;
         // A removed line that starts with `-- ` reads `--- `, so it is a file
         // header only once the hunk needs no more old lines.
         if (oldSeen >= hunk.oldLines && isFileHeader(lines, index)) break;
@@ -381,7 +385,7 @@ function readHunk(
             break;
         }
 
-        const marker = line.charAt(0);
+        const marker = isBlankContext ? " " : line.charAt(0);
         const entry: UnifiedDiffLineType = {
             type:
                 marker === " " ? "context" : marker === "+" ? "add" : "remove",
@@ -396,7 +400,8 @@ function readHunk(
     const oldMissing = hunk.oldLines - oldSeen;
     const newMissing = hunk.newLines - newSeen;
     // Fewer lines than stated is a wrong header only when both sides miss the
-    // same number. One short side means the patch lost a changed line.
+    // same number and more of the diff follows. One short side means the patch
+    // lost a changed line, and a short last hunk may be cut off.
     const isComplete =
         (oldMissing <= 0 && newMissing <= 0) ||
         (oldMissing === newMissing &&
@@ -425,14 +430,15 @@ function isMailSignature(lines: readonly string[], index: number): boolean {
     return lines[index] === "-- " && !isHunkLine(lines[index + 1] ?? "");
 }
 
-/** Whether only empty lines come before the next header or the end. */
+/** Whether only empty lines come before the next hunk or file header. */
 function isSectionEnd(lines: readonly string[], start: number): boolean {
     let index = start;
     while (lines[index] === "") index += 1;
     const line = lines[index];
 
+    if (line === undefined) return false;
+
     return (
-        line === undefined ||
         line.startsWith("@@") ||
         line.startsWith("diff --git ") ||
         isFileHeader(lines, index)

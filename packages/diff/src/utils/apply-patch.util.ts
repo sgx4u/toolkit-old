@@ -9,12 +9,6 @@ import type {
     UnifiedDiffHunkType,
 } from "../parse-unified-diff/parse-unified-diff.type.js";
 
-/** One line of the text being patched, with whether a `\n` followed it. */
-type ApplyLineType = {
-    text: string;
-    newline: boolean;
-};
-
 /** Applies the patch to `text`, or takes it back when `isReversed` is `true`. */
 export function applyPatch({
     text,
@@ -31,6 +25,14 @@ export function applyPatch({
     if (typeof read === "number") return { applied: false, hunkIndex: read };
 
     const hunks = isReversed ? read.hunks.map(reverseHunk) : read.hunks;
+    // With no old file, a `@@ -0,0` hunk creates the file, so it needs no text.
+    const oldPath = isReversed ? read.newPath : read.oldPath;
+    if (text !== "" && oldPath === undefined) {
+        const hunkIndex = hunks.findIndex(
+            (hunk) => hunk.oldStart === 0 && hunk.oldLines === 0,
+        );
+        if (hunkIndex >= 0) return { applied: false, hunkIndex };
+    }
     if (!takesCrlfEndings(text, hunks)) {
         return applyHunks(text, hunks, maxOffset);
     }
@@ -50,12 +52,16 @@ function readPatchFile(
     if (typeof patch === "string") {
         const [first, ...others] = readUnifiedDiff(patch);
         if (first === undefined || others.length > 0) return 0;
-        if (first.brokenHunkIndex !== undefined) return first.brokenHunkIndex;
-        file = first.file;
+        file = first;
     } else {
-        const shortIndex = patch.hunks.findIndex(isShortHunk);
-        if (shortIndex >= 0) return shortIndex;
         file = patch;
+    }
+    if (file.brokenHunkIndex !== undefined) return file.brokenHunkIndex;
+    // The reader accepts a header that overstates both sides; an object made
+    // or changed by the caller has no such context, so it must be complete.
+    if (typeof patch !== "string") {
+        const shortIndex = file.hunks.findIndex(isShortHunk);
+        if (shortIndex >= 0) return shortIndex;
     }
     // A binary change has no lines to apply.
     if (file.isBinary === true && file.hunks.length === 0) return 0;
@@ -125,201 +131,156 @@ function applyHunks(
     hunks: readonly UnifiedDiffHunkType[],
     maxOffset: number | undefined,
 ): ApplyUnifiedDiffResultType {
-    const source = splitApplyLines(text);
-    const limit =
-        maxOffset === undefined ? source.lines.length : toCount(maxOffset);
-    let lines = source.lines;
+    const limit = toCount(maxOffset ?? Number.MAX_SAFE_INTEGER);
+    let lines = splitApplyLines(text);
     let lastAppliedEnd = 0;
+    // Lines added so far, and how far the hunk before was from its line.
     let delta = 0;
+    let offset = 0;
     let reachedEnd = false;
     for (let hunkIndex = 0; hunkIndex < hunks.length; hunkIndex += 1) {
         const hunk = hunks[hunkIndex] as UnifiedDiffHunkType;
+        const stated =
+            (hunk.oldLines === 0
+                ? hunk.oldStart
+                : Math.max(0, hunk.oldStart - 1)) + delta;
         const applied = applyHunk(
             lines,
             hunk,
+            stated + offset,
             limit,
             lastAppliedEnd,
-            delta,
-            source.hadFinalNewline,
         );
         if (applied === undefined) return { applied: false, hunkIndex };
+        offset = applied.start - stated;
         reachedEnd = applied.reachedEnd;
         delta += applied.lines.length - lines.length;
         lines = applied.lines;
         lastAppliedEnd = applied.end;
     }
+    if (lines.length === 0) return { applied: true, text: "" };
+    const lastHunk = reachedEnd ? hunks[hunks.length - 1] : undefined;
+    const isEnded = endsWithNewline(text, lastHunk);
 
-    return {
-        applied: true,
-        text: joinApplyLines(lines, source.hadFinalNewline, hunks, reachedEnd),
-    };
+    return { applied: true, text: lines.join("\n") + (isEnded ? "\n" : "") };
 }
 
-/** Lines of `text` split on `\n`, keeping `\r` and whether `\n` followed. */
-function splitApplyLines(text: string): {
-    lines: ApplyLineType[];
-    hadFinalNewline: boolean;
-} {
-    if (text.length === 0) return { lines: [], hadFinalNewline: false };
-    const hadFinalNewline = text.endsWith("\n");
-    const parts = text.split("\n");
-    if (hadFinalNewline) parts.pop();
-    const lines = parts.map((part, index) => ({
-        text: part,
-        newline: hadFinalNewline || index < parts.length - 1,
-    }));
+/** Lines of `text` split on `\n`, keeping `\r`. */
+function splitApplyLines(text: string): string[] {
+    const lines = text.split("\n");
+    if (text === "" || text.endsWith("\n")) lines.pop();
 
-    return { lines, hadFinalNewline };
+    return lines;
 }
 
 /** Applies one hunk, or `undefined` when it does not fit. */
 function applyHunk(
-    lines: readonly ApplyLineType[],
+    lines: readonly string[],
     hunk: UnifiedDiffHunkType,
+    expected: number,
     maxOffset: number,
     minimumStart: number,
-    delta: number,
-    hadFinalNewline: boolean,
-): { lines: ApplyLineType[]; end: number; reachedEnd: boolean } | undefined {
+):
+    | { lines: string[]; start: number; end: number; reachedEnd: boolean }
+    | undefined {
     const oldLines = hunk.lines
         .filter((line) => line.type !== "add")
         .map((line) => line.text);
-    const stated =
-        (hunk.oldLines === 0 ? hunk.oldStart : Math.max(0, hunk.oldStart - 1)) +
-        delta;
-    const found = findHunk(lines, oldLines, stated, maxOffset, minimumStart);
+    const found = findHunk(lines, oldLines, expected, maxOffset, minimumStart);
     if (found === undefined) return undefined;
 
-    const nextLines = [
-        ...lines.slice(0, found),
-        ...buildNewLines(lines, hunk, found, oldLines.length, hadFinalNewline),
-        ...lines.slice(found + oldLines.length),
-    ];
+    const newLines = buildNewLines(lines, hunk, found);
 
     return {
-        lines: nextLines,
-        end: found + hunk.lines.filter((line) => line.type !== "remove").length,
+        lines: [
+            ...lines.slice(0, found),
+            ...newLines,
+            ...lines.slice(found + oldLines.length),
+        ],
+        start: found,
+        end: found + newLines.length,
         reachedEnd: found + oldLines.length === lines.length,
     };
 }
 
-/** The new-side lines of a hunk, with endings taken from neighbours. */
+/** The new-side lines of a hunk, with context lines taken from the text. */
 function buildNewLines(
-    lines: readonly ApplyLineType[],
+    lines: readonly string[],
     hunk: UnifiedDiffHunkType,
     found: number,
-    oldCount: number,
-    hadFinalNewline: boolean,
-): ApplyLineType[] {
-    const result: ApplyLineType[] = [];
+): string[] {
+    const result: string[] = [];
     let oldIndex = found;
     for (const line of hunk.lines) {
-        if (line.type === "remove") {
-            oldIndex += 1;
+        if (line.type === "add") {
+            result.push(line.text);
             continue;
         }
-        if (line.type === "context") {
-            result.push(lines[oldIndex] as ApplyLineType);
-            oldIndex += 1;
-            continue;
-        }
-        result.push({
-            text: line.text,
-            newline:
-                line.noNewlineAtEndOfFile === true
-                    ? false
-                    : addedLineHasNewline(
-                          lines,
-                          found,
-                          oldCount,
-                          result,
-                          hadFinalNewline,
-                      ),
-        });
+        if (line.type === "context") result.push(lines[oldIndex] as string);
+        oldIndex += 1;
     }
 
     return result;
 }
 
-/** Whether an added line takes `\n` from a neighbour. */
-function addedLineHasNewline(
-    lines: readonly ApplyLineType[],
-    found: number,
-    oldCount: number,
-    written: readonly ApplyLineType[],
-    hadFinalNewline: boolean,
-): boolean {
-    const previous =
-        written[written.length - 1] ??
-        (found > 0 ? lines[found - 1] : undefined);
-    if (previous !== undefined) return previous.newline;
-    const next = lines[found + oldCount];
-    if (next !== undefined) return next.newline;
-
-    return hadFinalNewline || lines.length === 0;
-}
-
-/** Nearest start where `oldLines` match, searching outward from `stated`. */
+/**
+ * Nearest start where `oldLines` match, searching outward from `expected`.
+ * Only starts inside the text are tried, however large the other numbers are.
+ */
 function findHunk(
-    lines: readonly ApplyLineType[],
+    lines: readonly string[],
     oldLines: readonly string[],
-    stated: number,
+    expected: number,
     maxOffset: number,
     minimumStart: number,
 ): number | undefined {
-    const lastStart = Math.max(0, lines.length - oldLines.length);
-    const tryAt = (start: number): boolean =>
-        start >= minimumStart &&
-        start >= 0 &&
-        start <= lastStart &&
-        matchesAt(lines, oldLines, start);
-
-    if (tryAt(stated)) return stated;
-    for (let offset = 1; offset <= maxOffset; offset += 1) {
-        if (tryAt(stated - offset)) return stated - offset;
-        if (tryAt(stated + offset)) return stated + offset;
+    const lastStart = lines.length - oldLines.length;
+    let below = Math.min(expected, lastStart);
+    let above = Math.max(expected + 1, minimumStart);
+    for (;;) {
+        const isBelowOpen =
+            below >= minimumStart && expected - below <= maxOffset;
+        const isAboveOpen = above <= lastStart && above - expected <= maxOffset;
+        if (!isBelowOpen && !isAboveOpen) return undefined;
+        const isBelowNext =
+            isBelowOpen &&
+            (!isAboveOpen || expected - below <= above - expected);
+        const start = isBelowNext ? below-- : above++;
+        if (matchesAt(lines, oldLines, start)) return start;
     }
-
-    return undefined;
 }
 
 /** Whether `oldLines` match `lines` at `start`. */
 function matchesAt(
-    lines: readonly ApplyLineType[],
+    lines: readonly string[],
     oldLines: readonly string[],
     start: number,
 ): boolean {
     for (let index = 0; index < oldLines.length; index += 1) {
-        if (lines[start + index]?.text !== oldLines[index]) return false;
+        if (lines[start + index] !== oldLines[index]) return false;
     }
 
     return true;
 }
 
-/** Joins lines with each line's own newline and the patch's final-newline rule. */
-function joinApplyLines(
-    lines: readonly ApplyLineType[],
-    hadFinalNewline: boolean,
-    hunks: readonly UnifiedDiffHunkType[],
-    reachedEnd: boolean,
-): string {
-    if (lines.length === 0) return "";
-    let finalNewline = hadFinalNewline;
-    const lastHunk = hunks[hunks.length - 1];
-    if (reachedEnd && lastHunk !== undefined) {
-        const newSide = lastHunk.lines.filter((line) => line.type !== "remove");
-        const lastNew = newSide[newSide.length - 1];
-        if (lastNew?.noNewlineAtEndOfFile === true) finalNewline = false;
-        else if (lastNew !== undefined) finalNewline = true;
-        else finalNewline = true;
-    }
+/**
+ * Whether the result ends with `\n`. `lastHunk` is the hunk that reached the
+ * end of `text`, if one did: its `\ No newline at end of file` markers say
+ * how the end changes. Otherwise the end stays as it was, and an empty text
+ * gets a `\n`.
+ */
+function endsWithNewline(
+    text: string,
+    lastHunk: UnifiedDiffHunkType | undefined,
+): boolean {
+    const backwards = [...(lastHunk?.lines ?? [])].reverse();
+    const newLast = backwards.find((line) => line.type !== "remove");
+    if (newLast?.noNewlineAtEndOfFile === true) return false;
+    const oldLast = backwards.find((line) => line.type !== "add");
 
-    let result = "";
-    for (let index = 0; index < lines.length; index += 1) {
-        const line = lines[index] as ApplyLineType;
-        result += line.text;
-        if (index < lines.length - 1 || finalNewline) result += "\n";
-    }
-
-    return result;
+    return (
+        oldLast?.noNewlineAtEndOfFile === true ||
+        text === "" ||
+        text.endsWith("\n")
+    );
 }

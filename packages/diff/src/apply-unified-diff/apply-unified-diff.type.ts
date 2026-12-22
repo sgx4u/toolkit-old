@@ -9,7 +9,8 @@ export type ApplyUnifiedDiffArgumentsType = {
      */
     patch: string | UnifiedDiffFileType;
     /**
-     * How far from the stated line a hunk may search for its context.
+     * How far a hunk may search for its context from where it is expected:
+     * its stated line, moved by as much as the hunk before it was.
      * The default searches the whole text.
      */
     maxOffset?: number;

@@ -53,6 +53,12 @@ export type UnifiedDiffFileType = {
     renameTo?: string;
     /** `true` when the diff marks the file as binary. */
     isBinary?: boolean;
+    /**
+     * Set when the file is not read completely: the index of the first hunk
+     * that cannot be read or that leaves changed lines behind. Such a file
+     * cannot be applied.
+     */
+    brokenHunkIndex?: number;
     /** Hunks of this file, in order. */
     hunks: UnifiedDiffHunkType[];
 };

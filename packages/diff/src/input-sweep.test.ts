@@ -15,14 +15,16 @@ const ordinaryArguments: Record<string, unknown> = {
     applyUnifiedDiff: {
         text: "hello\n",
         patch: "--- first\n+++ second\n@@ -1 +1 @@\n-hello\n+hallo\n",
+        maxOffset: 1,
     },
-    diffText: { first: "hello", second: "hallo" },
-    formatUnifiedDiff: { first: "hello", second: "hallo" },
+    diffText: { first: "hello", second: "hallo", unit: "word" },
+    formatUnifiedDiff: { first: "hello", second: "hallo", contextLines: 1 },
     getDiffRows: { first: "hello", second: "hallo", contextLines: 1 },
     parseUnifiedDiff: "Hello",
     revertUnifiedDiff: {
         text: "hallo\n",
         patch: "@@ -1 +1 @@\n-hello\n+hallo\n",
+        maxOffset: 1,
     },
 };
 
@@ -111,6 +113,7 @@ function listArguments(name: string, ordinary: unknown): unknown[] {
 /** Awkward forms of one value, chosen from the field name and the value's kind. */
 function listAwkwardValues(value: unknown, field: string): unknown[] {
     if (field === "locale") return [awkwardLocale, "", "en_US"];
+    if (field === "unit") return ["word", "line", "grapheme"];
     if (typeof value === "string") return awkwardTexts;
     if (typeof value === "number") return awkwardNumbers;
     if (Array.isArray(value)) return [[], [""], ["\uD800"]];

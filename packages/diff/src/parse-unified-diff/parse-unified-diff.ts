@@ -17,9 +17,13 @@ import type { UnifiedDiffFileType } from "./parse-unified-diff.type.js";
  * such as the `patch` of a file in GitHub's API, is one file whose paths are
  * `undefined`. Text that is not a diff returns `[]`. A hunk with more lines
  * than its header states is read to its end, and `oldLines` and `newLines`
- * stay as written. A broken hunk is cut off where it stops making sense, and
- * reading stops at a hunk header it cannot read. Nothing throws and no input
- * is mutated.
+ * stay as written. A blank line inside a hunk that still needs lines on both
+ * sides is a blank context line. A broken hunk is cut off where it stops
+ * making sense, and reading stops at a hunk header it cannot read. Such a
+ * file has `brokenHunkIndex`. A `--- ` line with no `+++ ` line after it is
+ * not a file when a `diff --git` line follows, as in the message of
+ * `git format-patch`. An added file has no `oldPath` and a deleted file has
+ * no `newPath`. Nothing throws and no input is mutated.
  *
  * @returns The files in the order they appear.
  * @example
@@ -30,5 +34,5 @@ import type { UnifiedDiffFileType } from "./parse-unified-diff.type.js";
  * @see {@link applyUnifiedDiff} Applies one file of a unified diff.
  */
 export function parseUnifiedDiff(text: string): UnifiedDiffFileType[] {
-    return readUnifiedDiff(text).map(({ file }) => file);
+    return readUnifiedDiff(text);
 }

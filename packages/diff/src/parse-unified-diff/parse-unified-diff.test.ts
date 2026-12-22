@@ -129,3 +129,32 @@ describe("parseUnifiedDiff with a patch of hunks only", () => {
         expect(parseUnifiedDiff("@@ @@\n")).toEqual([]);
     });
 });
+
+describe("parseUnifiedDiff paths of git diff", () => {
+    const parse = (header: string, ...rest: string[]): unknown =>
+        parseUnifiedDiff([`diff --git ${header}`, ...rest, ""].join("\n"))[0];
+
+    it("has no path on the missing side of an added or deleted file", () => {
+        expect(
+            parse(
+                "a/i.bin b/i.bin",
+                "new file mode 100644",
+                "Binary files /dev/null and b/i.bin differ",
+            ),
+        ).toMatchObject({ oldPath: undefined, newPath: "i.bin" });
+        expect(parse("a/e b/e", "deleted file mode 100644")).toMatchObject({
+            oldPath: "e",
+            newPath: undefined,
+        });
+    });
+
+    it.each([
+        ['"a/caf\\303\\251.txt" b/cafe.txt', "café.txt", "cafe.txt"],
+        ['a/cafe.txt "b/caf\\303\\251.txt"', "cafe.txt", "café.txt"],
+    ])("reads one quoted path: %s", (header, oldPath, newPath) => {
+        expect(parse(header, "rename from x", "rename to y")).toMatchObject({
+            oldPath,
+            newPath,
+        });
+    });
+});
