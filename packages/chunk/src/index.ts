@@ -2,6 +2,12 @@
 
 export { batchByTokens } from "./batch-by-tokens/batch-by-tokens.js";
 export type { BatchByTokensArgumentsType } from "./batch-by-tokens/batch-by-tokens.type.js";
+export { chunkBySimilarity } from "./chunk-by-similarity/chunk-by-similarity.js";
+export type {
+    ChunkBySimilarityArgumentsType,
+    SimilarityChunkType,
+    SimilaritySegmentType,
+} from "./chunk-by-similarity/chunk-by-similarity.type.js";
 export { chunkCode } from "./chunk-code/chunk-code.js";
 export type { ChunkCodeArgumentsType } from "./chunk-code/chunk-code.type.js";
 export { chunkHtml } from "./chunk-html/chunk-html.js";
@@ -42,6 +48,11 @@ export type {
     MergeChunksArgumentsType,
     MergedChunkType,
 } from "./merge-chunks/merge-chunks.type.js";
+export { selectDiverseChunks } from "./select-diverse-chunks/select-diverse-chunks.js";
+export type {
+    EmbeddedItemType,
+    SelectDiverseChunksArgumentsType,
+} from "./select-diverse-chunks/select-diverse-chunks.type.js";
 export { selectWithinTokenBudget } from "./select-within-token-budget/select-within-token-budget.js";
 export type { SelectWithinTokenBudgetArgumentsType } from "./select-within-token-budget/select-within-token-budget.type.js";
 export { truncateJsonToTokens } from "./truncate-json-to-tokens/truncate-json-to-tokens.js";

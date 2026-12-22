@@ -22,6 +22,7 @@ import type { SelectWithinTokenBudgetArgumentsType } from "./select-within-token
  *     toText: (item) => item,
  * })
  * // ["alpha", "b"]
+ * @see {@link selectDiverseChunks} Picks items that match a query and differ from each other.
  * @see {@link truncateMessagesToTokens} Fits a chat history to a token limit.
  * @see {@link chunkText} Splits a text into chunks instead of picking items.
  * @see {@link batchByTokens} Groups items into batches that fit a token limit.

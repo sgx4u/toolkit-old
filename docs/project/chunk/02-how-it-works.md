@@ -27,12 +27,14 @@
 - [Splitting a table](#table)
 - [Splitting a transcript](#transcript)
 - [Splitting a chat history](#chunk-messages)
+- [Splitting by similarity](#similarity)
 - [Joining chunks](#merge)
 - [Cutting a document down](#truncation)
 - [Cutting a text down](#text-truncation)
 - [Fitting a chat history](#messages)
 - [Shortening JSON](#json-truncation)
 - [Picking passages](#budget)
+- [Picking diverse passages](#diverse)
 - [Grouping items into batches](#batches)
 - [What you can import](#import)
 
@@ -61,7 +63,7 @@ chunkText({ text: "One two.", maxTokens: 0 });
 // RangeError: chunkText: maxTokens must be a positive integer, received 0
 ```
 
-The same error tells you when `maxTokens` is too small to hold a single character, the marker of a truncated text or document, the header or one row of a table, the system messages or the last message of a chat history, a message of `chunkMessages` with the messages kept with it, an item of `batchByTokens` whose own count is above `maxTokens`, or the smallest form of a JSON value. `maxItems` of `batchByTokens`, when passed, must be a positive integer. A `locale` the engine does not accept throws the engine's own `RangeError` when a text has to be cut into sentences, words or characters; a text that fits whole is not cut.
+The same error tells you when `maxTokens` is too small to hold a single character, the marker of a truncated text or document, the header or one row of a table, the system messages or the last message of a chat history, a message of `chunkMessages` with the messages kept with it, an item of `batchByTokens` whose own count is above `maxTokens`, a segment of `chunkBySimilarity` whose own count is above `maxTokens`, or the smallest form of a JSON value. `maxItems` of `batchByTokens`, when passed, must be a positive integer. `threshold` of `chunkBySimilarity` is from -1 to 1, `percentile` is from 0 to 100, `limit` of `selectDiverseChunks` is a non-negative integer, `relevanceWeight` is from 0 to 1, and embeddings of one call have the same length. A `locale` the engine does not accept throws the engine's own `RangeError` when a text has to be cut into sentences, words or characters; a text that fits whole is not cut.
 
 <br />
 
@@ -69,7 +71,7 @@ The same error tells you when `maxTokens` is too small to hold a single characte
 
 - `estimateTokenCount` and `countTokens` take the bare text.
 - `chunkText`, `chunkMarkdown`, `chunkCode` and `chunkHtml` take the bare text, or one flat object when you set an option: `chunkText(text)` and `chunkText({ text, maxTokens: 400 })`.
-- `batchByTokens`, `chunkJson`, `chunkMessages`, `chunkTable`, `chunkTranscript`, `mergeChunks`, `selectWithinTokenBudget`, `truncateJsonToTokens`, `truncateMarkdownToTokens`, `truncateMessagesToTokens` and `truncateTextToTokens` take one flat object. `chunkJson` always takes `{ value }`, because a JSON object could not be told apart from the arguments.
+- `batchByTokens`, `chunkBySimilarity`, `chunkJson`, `chunkMessages`, `chunkTable`, `chunkTranscript`, `mergeChunks`, `selectDiverseChunks`, `selectWithinTokenBudget`, `truncateJsonToTokens`, `truncateMarkdownToTokens`, `truncateMessagesToTokens` and `truncateTextToTokens` take one flat object. `chunkJson` always takes `{ value }`, because a JSON object could not be told apart from the arguments.
 
 <br />
 
@@ -188,6 +190,12 @@ One character or one tag that does not fit with the open elements around it thro
 
 <br />
 
+<h2 id="similarity">🧭 Splitting by similarity</h2>
+
+`chunkBySimilarity` takes sentences or paragraphs you have already split and embedded. It needs no model of its own. It compares each pair of neighbours by cosine similarity and starts a new chunk at a breakpoint. Pass `threshold` to cut where similarity is below that value, or leave it out to cut where the distance is above the `percentile` of every neighbour distance, 95 by default. Pass `maxTokens` to also cut a chunk that would pass the limit, as late as possible. A segment that does not fit alone throws `RangeError`. Each chunk has the joined text, the segments, their start and end index, and `tokenCount` when tokens are counted.
+
+<br />
+
 <h2 id="merge">🧩 Joining chunks</h2>
 
 After retrieval, `mergeChunks` joins chunks of one document that overlap or touch, so a prompt repeats nothing. Chunks may come in any order. Pass the document as `text` to also join chunks with only whitespace between them, and to keep that whitespace. Each result lists the positions of the input chunks that went into it. Pass chunks from `chunkText` or `chunkCode`, or from `chunkMarkdown` when the chunk text is the document slice.
@@ -251,6 +259,12 @@ With the default `keep: "start"`, the result is the kept part, a blank line, the
 <h2 id="budget">🧺 Picking passages</h2>
 
 `selectWithinTokenBudget` walks ranked items best first and keeps those that fit. An item that does not fit is skipped, and a later smaller item can still be kept. Pass `separator` when the chosen texts will be joined with that text.
+
+<br />
+
+<h2 id="diverse">🎯 Picking diverse passages</h2>
+
+`selectDiverseChunks` picks up to `limit` items by [maximal marginal relevance](../../glossary.md): each pick is the remaining item that is close to the query and unlike the items already picked. `relevanceWeight` 1 is relevance only. A tie keeps the earliest item. The result is in pick order, which is the order to put the items in a prompt before `selectWithinTokenBudget`. Pass `getEmbedding` when an item does not carry an `embedding` field.
 
 <br />
 

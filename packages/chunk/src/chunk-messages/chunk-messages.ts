@@ -35,6 +35,7 @@ import type {
  * chunkMessages({ messages, maxTokens: 5, countTokens, separator: " " }).map((chunk) => chunk.messages.map((message) => message.content))
  * // [["One two three", "Four five"], ["Six seven eight"]]
  * @see {@link truncateMessagesToTokens} Fits a chat history to one token limit.
+ * @see {@link chunkBySimilarity} Splits embedded segments where neighbours diverge.
  * @see {@link chunkText} Splits a plain text into chunks.
  * @see {@link batchByTokens} Groups items into batches that fit a token limit.
  * @see {@link estimateTokenCount} The token counter used when `countTokens` is not passed.

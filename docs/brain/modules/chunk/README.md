@@ -8,7 +8,7 @@ updated: 2026-12-21
 <div align="center">
 <h1 align="center">⚙️ Chunk ⚙️</h1>
 
-<h3 align="center">Splits text, Markdown, code, HTML, JSON, tables, transcripts and chats into chunks that fit a token limit, joins retrieved chunks, groups items into batches, and cuts a text, a Markdown document, a chat history or a JSON value down to one.</h3>
+<h3 align="center">Splits text, Markdown, code, HTML, JSON, tables, transcripts, chats and embedded segments into chunks, joins retrieved chunks, groups items into batches, picks diverse passages, and cuts a text, a Markdown document, a chat history or a JSON value down to one.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
@@ -18,7 +18,7 @@ updated: 2026-12-21
 <br />
 
 > [!NOTE]
-> **17 functions, published on npm.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/chunk`](../../../project/chunk/README.md).
+> **19 functions, published on npm.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/chunk`](../../../project/chunk/README.md).
 
 <br />
 
@@ -36,7 +36,7 @@ updated: 2026-12-21
 
 <h2 id="goal">🎯 Goal</h2>
 
-Callers fit text into the token limit of a language model: they split plain text, Markdown, source code, HTML, JSON, a table, a subtitle transcript or a chat history into chunks, join retrieved chunks of one document, group items into batches, keep the start, the end or both ends of a text, keep the start of a Markdown document, fit a chat history, shorten JSON, or pick ranked passages, and trust that no result is above the limit they passed.
+Callers fit text into the token limit of a language model: they split plain text, Markdown, source code, HTML, JSON, a table, a subtitle transcript or a chat history into chunks, split embedded sentences or paragraphs where neighbouring embeddings diverge, join retrieved chunks of one document, group items into batches, keep the start, the end or both ends of a text, keep the start of a Markdown document, fit a chat history, shorten JSON, pick ranked passages, or pick passages that match a query and differ from each other, and trust that no result is above the limit they passed.
 
 1. `chunkText`, `chunkMarkdown`, `chunkCode`, `chunkHtml` and `chunkJson` return chunks in order, each with at most `maxTokens` tokens by the caller's `countTokens`. Every part of the input that is not whitespace is in at least one chunk.
 2. A chunk ends at the largest natural boundary that fits: a blank line, a line break, the end of a sentence, a word, then a single character.
@@ -60,6 +60,8 @@ Callers fit text into the token limit of a language model: they split plain text
 20. `batchByTokens` groups items into batches that keep the input order and hold every item once. An item goes into the current batch when the batch's token total and item count stay within `maxTokens` and `maxItems`; otherwise a new batch starts. The tokens of a batch are the sum of its items' counts. An item whose own count is above `maxTokens` throws `RangeError`.
 21. No function mutates an input. A size a function cannot use throws `RangeError` as `<functionName>: <argument> must be <requirement>, received <value>`.
 22. One entry point, `@sgx4u/chunk-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
+23. `chunkBySimilarity` splits embedded sentences or paragraphs at a similarity breakpoint: every neighbour pair below `threshold`, or every pair whose distance is above the `percentile` of neighbour distances. With `maxTokens`, a chunk that would pass the limit is cut between segments, as late as possible. A segment over the limit alone throws `RangeError`. Embeddings of different lengths throw `RangeError`.
+24. `selectDiverseChunks` picks up to `limit` items by maximal marginal relevance, earliest item on a tie, and returns them in pick order. `limit` that is not a non-negative integer, `relevanceWeight` outside 0–1, or embeddings of different lengths throw `RangeError`.
 
 **Out of scope:** structure nested inside a list item or a quote ([D-002](#d-002)); partial fences and tables in a truncated document ([D-003](#d-003)); size presets and a configuration factory ([D-004](#d-004)).
 **Done when:** the package passes `pnpm check` and its docs match the code.
@@ -76,6 +78,7 @@ packages/chunk/src/utils/atoms.util.ts            listAtoms splits a span into p
 packages/chunk/src/utils/markdown-blocks.util.ts  parseMarkdownBlocks reads the top-level blocks
 packages/chunk/src/data/o200k-base.data.ts        the mergeable tokens of o200k_base, imported only by countTokens
 packages/chunk/src/utils/chunk-options.util.ts    the defaults and the two size checks
+packages/chunk/src/utils/cosine-similarity.util.ts  cosineSimilarity of two vectors of the same length
 packages/chunk/src/utils/range.util.ts            trimRange narrows a span to its text; createFits checks a span against a token limit
 packages/chunk/src/input-sweep.test.ts   the input sweep: every export called with awkward in-type values
 packages/chunk/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary

@@ -39,6 +39,15 @@ const ordinaryArguments: Record<string, unknown> = {
         toText: (item: string) => item,
         maxItems: 2,
     },
+    chunkBySimilarity: {
+        segments: [
+            { text: "One two three.", embedding: [1, 0] },
+            { text: "Four five six.", embedding: [0.9, 0.1] },
+        ],
+        threshold: 0.5,
+        maxTokens: 12,
+        separator: " ",
+    },
     chunkCode: {
         code: "function a() {\n    return 1;\n}\n\nfunction b() {\n    return 2;\n}",
         maxTokens: 12,
@@ -91,6 +100,15 @@ const ordinaryArguments: Record<string, unknown> = {
             { text: "Four five six.", start: 15, end: 29 },
         ],
         text: "One two three. Four five six.",
+    },
+    selectDiverseChunks: {
+        items: [
+            { text: "alpha", embedding: [1, 0] },
+            { text: "beta", embedding: [0, 1] },
+        ],
+        queryEmbedding: [1, 0],
+        limit: 2,
+        relevanceWeight: 0.5,
     },
     selectWithinTokenBudget: {
         items: ["alpha", "beta", "gamma"],
