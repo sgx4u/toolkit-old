@@ -1,5 +1,5 @@
 import { runUntilAbort } from "../utils/abort.util.js";
-import { toMaximum } from "../utils/count.util.js";
+import { assertCount } from "../utils/count.util.js";
 import { timeoutError } from "../utils/error.util.js";
 import { wait } from "../utils/wait.util.js";
 import { withTimeout } from "../with-timeout/with-timeout.js";
@@ -14,7 +14,7 @@ import type { PollArgumentsType } from "./poll.type.js";
  * when the result may never come. An error of `run` ends the polling; wrap the
  * work in {@link retry} when a failed attempt should not.
  *
- * @throws As a rejection, a `TimeoutError` `DOMException` when `timeout` or `maximumAttempts` runs out, the reason of `signal`, or the error of `run`.
+ * @throws As a rejection, a `TimeoutError` `DOMException` when `timeout` or `maximumAttempts` runs out, the reason of `signal`, the error of `run`, or a `RangeError` when `maximumAttempts` is not a positive integer or `Infinity`.
  * @example
  * await poll({
  *     run: async () => ({ status: "done" }),
@@ -32,15 +32,20 @@ export async function poll<Value>({
     maximumAttempts = Number.POSITIVE_INFINITY,
     signal,
 }: PollArgumentsType<Value>): Promise<Value> {
-    const attempts = toMaximum(maximumAttempts);
+    assertCount({
+        functionName: "poll",
+        name: "maximumAttempts",
+        value: maximumAttempts,
+    });
+
     const start = async (runSignal: AbortSignal): Promise<Value> => {
         for (let attempt = 1; ; attempt += 1) {
             runSignal.throwIfAborted();
             const value = await run({ attempt, signal: runSignal });
             if (shouldStop(value)) return value;
-            if (attempt >= attempts) {
+            if (attempt >= maximumAttempts) {
                 throw timeoutError(
-                    `The result did not come within ${attempts} attempts.`,
+                    `The result did not come within ${maximumAttempts} attempts.`,
                 );
             }
 

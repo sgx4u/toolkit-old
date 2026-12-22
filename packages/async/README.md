@@ -91,7 +91,7 @@ for await (const length of pages) console.log(length);
 
 - **A promise rejects when the work fails.** A call rejects with the error of the work, unchanged, or with the reason of the abort. A call that runs out of time rejects with a `TimeoutError`, and one that a newer call, `cancel` or `clear` ended rejects with an `AbortError`; `isTimeoutError` and `isAbortError` tell them apart. A loop over an async iterable throws the same errors.
 - **Stop with a signal.** Pass an `AbortSignal` to stop a wait, and use the signal `run` receives to stop the work itself.
-- **Bad numbers are clamped.** A negative or `NaN` time or count becomes the nearest usable value, and `maximumAttempts` of `retry` is at most 1000.
+- **A count that makes no sense is an error.** A `concurrency`, `limit`, `size` or other count that is not a positive integer or `Infinity`, and an `interval` of a limit that is not above 0, give a `RangeError`: the limit would silently be another one, or none. A negative or `NaN` wait is `0`.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.
 - **Argument shape.** A function that takes one value takes it directly, such as `resolveObject(values)`. One that takes several takes one flat object.
 

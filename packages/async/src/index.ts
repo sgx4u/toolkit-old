@@ -71,8 +71,10 @@ export type { SleepArgumentsType } from "./sleep/sleep.type.js";
 export { timeoutAsyncIterable } from "./timeout-async-iterable/timeout-async-iterable.js";
 export type { TimeoutAsyncIterableArgumentsType } from "./timeout-async-iterable/timeout-async-iterable.type.js";
 export { toAsyncIterable } from "./to-async-iterable/to-async-iterable.js";
-export type { AsyncItemsType } from "./to-async-iterable/to-async-iterable.type.js";
 export { withTimeout } from "./with-timeout/with-timeout.js";
 export type { WithTimeoutArgumentsType } from "./with-timeout/with-timeout.type.js";
 export { yieldToEventLoop } from "./yield-to-event-loop/yield-to-event-loop.js";
-export type { AsyncSourceType } from "./types/async-source.type.js";
+export type {
+    AsyncItemsType,
+    AsyncSourceType,
+} from "./types/async-source.type.js";

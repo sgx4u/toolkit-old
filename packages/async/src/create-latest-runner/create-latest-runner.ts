@@ -30,14 +30,13 @@ export function createLatestRunner<Input, Value>({
     Value
 > {
     let controller = new AbortController();
-    const cancel = (): void => {
-        controller.abort(abortError("A newer call replaced this one."));
-    };
 
     return {
-        cancel,
+        cancel: () => {
+            controller.abort(abortError("The call was cancelled."));
+        },
         run: (input) => {
-            cancel();
+            controller.abort(abortError("A newer call replaced this one."));
             controller = new AbortController();
 
             const { signal } = controller;

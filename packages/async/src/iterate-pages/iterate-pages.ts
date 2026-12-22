@@ -1,5 +1,5 @@
 import { runUntilAbort } from "../utils/abort.util.js";
-import { toMaximum } from "../utils/count.util.js";
+import { assertCount } from "../utils/count.util.js";
 import type { IteratePagesArgumentsType } from "./iterate-pages.type.js";
 
 /**
@@ -10,7 +10,7 @@ import type { IteratePagesArgumentsType } from "./iterate-pages.type.js";
  * asks for it, so leaving the loop early loads no more. A cursor that is the
  * same as the one before fails instead of loading the same page forever.
  *
- * @throws As a rejection of the loop, the error of `getPage`, the reason of `signal`, or a `RangeError` when `getNextCursor` gives the cursor of the page just loaded.
+ * @throws As a rejection of the loop, the error of `getPage`, the reason of `signal`, or a `RangeError` when `getNextCursor` gives the cursor of the page just loaded, or when `maximumPages` is not a positive integer or `Infinity`.
  * @example
  * const names = ["Ada", "Bo", "Cy"];
  * const pages = iteratePages({
@@ -32,7 +32,12 @@ export async function* iteratePages<Page, Cursor = string>({
     void,
     undefined
 > {
-    const pageLimit = toMaximum(maximumPages);
+    assertCount({
+        functionName: "iteratePages",
+        name: "maximumPages",
+        value: maximumPages,
+    });
+
     let cursor = initialCursor;
     for (let count = 1; ; count += 1) {
         const request = { cursor, signal };
@@ -41,7 +46,7 @@ export async function* iteratePages<Page, Cursor = string>({
 
         const next = getNextCursor(page);
         if (next === undefined || next === null || next === "") return;
-        if (count >= pageLimit) return;
+        if (count >= maximumPages) return;
         if (next === cursor) {
             throw new RangeError(
                 `iteratePages: getNextCursor must return a new cursor, received ${String(next)} again`,

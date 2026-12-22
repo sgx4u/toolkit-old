@@ -1,12 +1,48 @@
-import type { AsyncSourceType } from "../types/async-source.type.js";
+import type { AsyncItemsType } from "../types/async-source.type.js";
 
-/** Starts reading a source, async or not. */
+/** What reads a source item by item, async or not. */
+export type SourceIteratorType<Item> = AsyncIterator<Item> | Iterator<Item>;
+
+/**
+ * Starts reading a source: a stream, an async iterable or an iterable.
+ *
+ * A stream is read through its reader, because in some browsers it is not
+ * iterable, and because its own iterator cannot be stopped during a read.
+ */
 export function openIterator<Item>(
-    source: AsyncSourceType<Item>,
-): AsyncIterator<Item> | Iterator<Item> {
-    return Symbol.asyncIterator in source
-        ? source[Symbol.asyncIterator]()
-        : source[Symbol.iterator]();
+    source: AsyncItemsType<Item>,
+): SourceIteratorType<Item> {
+    // `Object` lets `in` look at a string, which is an iterable too.
+    if ("getReader" in Object(source)) {
+        return openStream(source as ReadableStream<Item>);
+    }
+    if (Symbol.asyncIterator in Object(source)) {
+        return (source as AsyncIterable<Item>)[Symbol.asyncIterator]();
+    }
+
+    return (source as Iterable<Item>)[Symbol.iterator]();
+}
+
+/** Reads a stream so that closing cancels it at once, also during a read. */
+function openStream<Item>(stream: ReadableStream<Item>): AsyncIterator<Item> {
+    const reader = stream.getReader();
+
+    return {
+        async next() {
+            const step = await reader.read();
+
+            return step.done
+                ? { done: true, value: undefined }
+                : { done: false, value: step.value };
+        },
+        async return() {
+            // Cancelling a stream that failed rejects with the error already thrown.
+            await reader.cancel().catch(() => undefined);
+            reader.releaseLock();
+
+            return { done: true, value: undefined };
+        },
+    };
 }
 
 /**
@@ -19,10 +55,10 @@ export async function closeIterator<Item>({
     iterator,
     isReading,
 }: {
-    iterator: AsyncIterator<Item> | Iterator<Item>;
+    iterator: SourceIteratorType<Item>;
     isReading: boolean;
 }): Promise<void> {
-    const closed = Promise.resolve(iterator.return?.());
+    const closed = (async () => iterator.return?.())();
     if (isReading) closed.catch(() => undefined);
     else await closed;
 }

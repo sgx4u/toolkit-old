@@ -1,5 +1,6 @@
 import { getBackoffDelay } from "../get-backoff-delay/get-backoff-delay.js";
 import { runUntilAbort } from "../utils/abort.util.js";
+import { assertCount } from "../utils/count.util.js";
 import { toDelay } from "../utils/delay.util.js";
 import { wait } from "../utils/wait.util.js";
 import type { RetryArgumentsType } from "./retry.type.js";
@@ -16,7 +17,7 @@ const attemptLimit = 1000;
  * also while `run` is working, and no further attempt starts.
  *
  * @returns A promise of the first value `run` resolves to.
- * @throws As a rejection, the last error of `run`, the reason of `signal`, or what a callback of yours throws.
+ * @throws As a rejection, the last error of `run`, the reason of `signal`, what a callback of yours throws, or a `RangeError` when `maximumAttempts` is not a positive integer or `Infinity`.
  * @example
  * await retry({ run: async ({ attempt }) => attempt }) // 1
  * await retry({
@@ -39,7 +40,13 @@ export async function retry<Value>({
     signal,
     ...backoff
 }: RetryArgumentsType<Value>): Promise<Value> {
-    const attempts = Math.min(Math.trunc(maximumAttempts) || 1, attemptLimit);
+    assertCount({
+        functionName: "retry",
+        name: "maximumAttempts",
+        value: maximumAttempts,
+    });
+
+    const attempts = Math.min(maximumAttempts, attemptLimit);
 
     for (let attempt = 1; ; attempt += 1) {
         signal?.throwIfAborted();
@@ -48,8 +55,13 @@ export async function retry<Value>({
         } catch (error) {
             signal?.throwIfAborted();
             if (attempt >= attempts) throw error;
-            if (shouldRetry && !(await shouldRetry(error, attempt))) {
-                throw error;
+            if (shouldRetry !== undefined) {
+                const isWorthIt = await runUntilAbort(
+                    async () => shouldRetry(error, attempt),
+                    signal,
+                );
+                signal?.throwIfAborted();
+                if (!isWorthIt) throw error;
             }
 
             const delay = toDelay(

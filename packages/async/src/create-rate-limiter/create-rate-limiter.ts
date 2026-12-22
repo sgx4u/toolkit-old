@@ -1,5 +1,4 @@
-import { toMaximum } from "../utils/count.util.js";
-import { toDelay } from "../utils/delay.util.js";
+import { assertCount, assertInterval } from "../utils/count.util.js";
 import type {
     CreateRateLimiterArgumentsType,
     RateLimiterType,
@@ -16,9 +15,9 @@ type UsageType = { time: number; cost: number }[];
  * `interval` milliseconds, so there is no moment at which twice the limit gets
  * through. A refused request costs nothing. Idle keys are forgotten without a
  * timer. It counts inside one process only, so behind several servers each has
- * its own count. A `limit` or `maximumKeys` below 1, or `NaN`, is `1`, and a
- * negative or `NaN` cost is `0`.
+ * its own count. A negative or `NaN` cost is `0`.
  *
+ * @throws {@link RangeError} When `limit` or `maximumKeys` is not a positive integer or `Infinity`, or when `interval` is not above 0.
  * @example
  * const signIns = createRateLimiter({ limit: 5, interval: 60_000 });
  * signIns.consume({ key: "203.0.113.7" }) // { isAllowed: true, remaining: 4, retryAfter: 0 }
@@ -29,9 +28,19 @@ export function createRateLimiter({
     interval,
     maximumKeys = 100_000,
 }: CreateRateLimiterArgumentsType): RateLimiterType {
-    const maximumUse = toMaximum(limit);
-    const window = toDelay(interval);
-    const generationSize = Math.ceil(toMaximum(maximumKeys) / 2);
+    assertCount({
+        functionName: "createRateLimiter",
+        name: "limit",
+        value: limit,
+    });
+    assertCount({
+        functionName: "createRateLimiter",
+        name: "maximumKeys",
+        value: maximumKeys,
+    });
+    assertInterval({ functionName: "createRateLimiter", value: interval });
+
+    const generationSize = Math.max(1, Math.floor(maximumKeys / 2));
     // Two generations: a key moves to the current one when it is used, and the
     // older one is dropped as a whole. That needs no timer and no search.
     let current = new Map<string, UsageType>();
@@ -40,7 +49,7 @@ export function createRateLimiter({
 
     /** Drops the older keys when they are out of the window or too many. */
     function forgetOldKeys(now: number): void {
-        if (now - startedAt < window && current.size < generationSize) return;
+        if (now - startedAt < interval && current.size < generationSize) return;
 
         older = current;
         current = new Map();
@@ -52,19 +61,22 @@ export function createRateLimiter({
             const now = performance.now();
             const amount = cost > 0 ? cost : 0;
             const usage = (current.get(key) ?? older.get(key) ?? []).filter(
-                ({ time }) => time > now - window,
+                ({ time }) => time > now - interval,
             );
             const used = usage.reduce((sum, entry) => sum + entry.cost, 0);
-            const remaining = maximumUse - used;
+            const remaining = limit - used;
             if (amount > remaining) {
                 return {
                     isAllowed: false,
                     remaining,
-                    retryAfter: getRetryAfter({
-                        usage,
-                        missing: amount - remaining,
-                        now: now - window,
-                    }),
+                    retryAfter:
+                        amount > limit
+                            ? Number.POSITIVE_INFINITY
+                            : getRetryAfter({
+                                  usage,
+                                  missing: amount - remaining,
+                                  windowStart: now - interval,
+                              }),
                 };
             }
 
@@ -87,21 +99,24 @@ export function createRateLimiter({
     };
 }
 
-/** Milliseconds until uses worth `missing` have left the window, whose start is `now`. */
+/** Milliseconds until uses worth `missing` have left the window. */
 function getRetryAfter({
     usage,
     missing,
-    now,
+    windowStart,
 }: {
     usage: UsageType;
     missing: number;
-    now: number;
+    windowStart: number;
 }): number {
     let freed = 0;
+    let last = windowStart;
     for (const { time, cost } of usage) {
         freed += cost;
-        if (freed >= missing) return Math.ceil(time - now);
+        last = time;
+        if (freed >= missing) break;
     }
 
-    return Number.POSITIVE_INFINITY;
+    // Rounding can leave `freed` just below `missing` after the last use.
+    return Math.ceil(last - windowStart);
 }

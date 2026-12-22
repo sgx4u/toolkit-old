@@ -50,4 +50,14 @@ describe("createLatestRunner", () => {
 
         await expect(runner.run(undefined)).rejects.toThrow("bad");
     });
+
+    it("says whether a newer call or cancel ended a call", async () => {
+        const runner = createLatestRunner({ run: () => sleep(20) });
+        const first = runner.run(undefined);
+        const second = runner.run(undefined);
+        runner.cancel();
+
+        await expect(first).rejects.toThrow("A newer call replaced this one.");
+        await expect(second).rejects.toThrow("The call was cancelled.");
+    });
 });

@@ -4,7 +4,7 @@ export type CreateRateLimiterArgumentsType = {
     /** The length in milliseconds of the window `limit` counts in. */
     interval: number;
     /**
-     * The most keys to remember. Past it, the keys used longest ago, up to half
+     * About how many keys to remember. Past it, the keys used longest ago, up to half
      * of them, are forgotten and start again from zero.
      *
      * @defaultValue 100_000

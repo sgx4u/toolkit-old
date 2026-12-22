@@ -1,4 +1,4 @@
-import { toMaximum } from "../utils/count.util.js";
+import { assertCount } from "../utils/count.util.js";
 import { toDelay } from "../utils/delay.util.js";
 import type {
     BatcherType,
@@ -26,6 +26,7 @@ type BatchType<Key, Value> = {
  * result. Nothing is kept after a batch, so a later call loads the key again.
  * When `loadMany` fails, every call of that batch rejects with its error.
  *
+ * @throws {@link RangeError} When `maximumSize` is not a positive integer or `Infinity`.
  * @throws As a rejection of a call, the error of `loadMany`, the `Error` in the place of its key, or a `RangeError` when `loadMany` resolves with another number of results than it got keys.
  * @example
  * const loadUser = createBatcher({
@@ -39,7 +40,12 @@ export function createBatcher<Key, Value>({
     wait = 0,
     maximumSize = Number.POSITIVE_INFINITY,
 }: CreateBatcherArgumentsType<Key, Value>): BatcherType<Key, Value> {
-    const size = toMaximum(maximumSize);
+    assertCount({
+        functionName: "createBatcher",
+        name: "maximumSize",
+        value: maximumSize,
+    });
+
     let current: BatchType<Key, Value> | undefined;
 
     /** Stops collecting and loads the keys of the current batch. */
@@ -58,7 +64,7 @@ export function createBatcher<Key, Value>({
         const { calls } = current;
         const call = calls.get(key) ?? createDeferred<Value>();
         calls.set(key, call);
-        if (calls.size >= size) flush();
+        if (calls.size >= maximumSize) flush();
 
         return call.promise;
     };

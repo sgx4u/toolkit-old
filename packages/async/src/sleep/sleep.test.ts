@@ -37,4 +37,19 @@ describe("sleep", () => {
 
         await expect(slept).resolves.toBeUndefined();
     });
+
+    it("waits longer than one timer can", async () => {
+        vi.useFakeTimers();
+        const day = 86_400_000;
+        let isDone = false;
+        void sleep(40 * day).then(() => {
+            isDone = true;
+        });
+
+        await vi.advanceTimersByTimeAsync(39 * day);
+        expect(isDone).toBe(false);
+        await vi.advanceTimersByTimeAsync(day);
+        expect(isDone).toBe(true);
+        vi.useRealTimers();
+    });
 });

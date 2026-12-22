@@ -1,4 +1,4 @@
-import { toMaximum } from "../utils/count.util.js";
+import { assertCount } from "../utils/count.util.js";
 import type {
     CreateSemaphoreArgumentsType,
     SemaphoreType,
@@ -9,9 +9,9 @@ import type {
  *
  * Use it for a shared resource with a few places, such as five database
  * connections used from different parts of an app. Callers get a permit in the
- * order they asked. It works inside one process only. A `permits` below 1, or
- * `NaN`, is `1`.
+ * order they asked. It works inside one process only.
  *
+ * @throws {@link RangeError} When `permits` is not a positive integer or `Infinity`.
  * @example
  * const connections = createSemaphore({ permits: 5 });
  * await connections.runExclusive({ run: async () => "row" }) // "row"
@@ -21,9 +21,15 @@ import type {
 export function createSemaphore({
     permits,
 }: CreateSemaphoreArgumentsType): SemaphoreType {
-    let available = toMaximum(permits);
-    // A set keeps the order and drops an aborted caller in constant time.
-    const waiting = new Set<() => void>();
+    assertCount({
+        functionName: "createSemaphore",
+        name: "permits",
+        value: permits,
+    });
+
+    let available = permits;
+    // A map keeps the order and drops an aborted caller in constant time.
+    const waiting = new Map<() => void, AbortSignal | undefined>();
 
     /** Builds the function that gives one permit back, once. */
     function createRelease(): () => void {
@@ -34,8 +40,11 @@ export function createSemaphore({
 
             isReleased = true;
             available += 1;
-            for (const next of waiting) {
+            for (const [next, signal] of waiting) {
                 waiting.delete(next);
+                // Its own listener, still to be called, rejects an aborted caller.
+                if (signal?.aborted) continue;
+
                 next();
                 return;
             }
@@ -63,7 +72,7 @@ export function createSemaphore({
                 return;
             }
 
-            waiting.add(take);
+            waiting.set(take, signal);
             signal?.addEventListener("abort", leave, { once: true });
         });
 

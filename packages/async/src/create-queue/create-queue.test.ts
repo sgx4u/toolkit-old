@@ -111,4 +111,28 @@ describe("createQueue", () => {
         await expect(aborted).rejects.toBe("left");
         await expect(idle).resolves.toBeUndefined();
     });
+
+    it.each([0, -1, 1.5, Number.NaN])(
+        "throws for concurrency %s",
+        (concurrency) => {
+            expect(() => createQueue({ concurrency })).toThrow(
+                new RangeError(
+                    `createQueue: concurrency must be a positive integer or Infinity, received ${concurrency}`,
+                ),
+            );
+        },
+    );
+
+    it("leaves no listener on a signal after clear", async () => {
+        const queue = createQueue();
+        const controller = new AbortController();
+        const remove = vi.spyOn(controller.signal, "removeEventListener");
+        queue.pause();
+        const task = queue.add({ run: () => 1, signal: controller.signal });
+
+        queue.clear();
+
+        await expect(task).rejects.toMatchObject({ name: "AbortError" });
+        expect(remove).toHaveBeenCalledTimes(1);
+    });
 });

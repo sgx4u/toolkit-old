@@ -1,4 +1,4 @@
-import { toMaximum } from "../utils/count.util.js";
+import { assertCount } from "../utils/count.util.js";
 import { abortError } from "../utils/error.util.js";
 import type {
     CreateQueueArgumentsType,
@@ -7,8 +7,10 @@ import type {
 
 type WaitingTaskType = {
     priority: number;
+    signal: AbortSignal | undefined;
     start: () => void;
-    reject: (reason: unknown) => void;
+    /** Rejects the task and stops listening to its signal. */
+    drop: (reason: unknown) => void;
 };
 
 /**
@@ -16,9 +18,9 @@ type WaitingTaskType = {
  * waited for.
  *
  * Tasks run one at a time unless `concurrency` says more. A task that fails
- * rejects its own promise and the queue goes on. A `concurrency` below 1, or
- * `NaN`, is `1`.
+ * rejects its own promise and the queue goes on.
  *
+ * @throws {@link RangeError} When `concurrency` is not a positive integer or `Infinity`.
  * @example
  * const uploads = createQueue({ concurrency: 2 });
  * void uploads.add({ run: async () => "photo" });
@@ -29,7 +31,12 @@ type WaitingTaskType = {
 export function createQueue({
     concurrency = 1,
 }: CreateQueueArgumentsType = {}): QueueType {
-    const maximumActive = toMaximum(concurrency);
+    assertCount({
+        functionName: "createQueue",
+        name: "concurrency",
+        value: concurrency,
+    });
+
     const waiting: WaitingTaskType[] = [];
     let idleListeners: (() => void)[] = [];
     let active = 0;
@@ -37,9 +44,13 @@ export function createQueue({
 
     /** Starts waiting tasks while there is room, and reports an idle queue. */
     function pump(): void {
-        while (!isPaused && active < maximumActive && waiting.length > 0) {
+        while (!isPaused && active < concurrency && waiting.length > 0) {
+            const task = waiting.shift();
+            // Its own listener, still to be called, rejects an aborted task.
+            if (task === undefined || task.signal?.aborted) continue;
+
             active += 1;
-            waiting.shift()?.start();
+            task.start();
         }
         if (active > 0 || waiting.length > 0) return;
 
@@ -58,9 +69,13 @@ export function createQueue({
 
                 const task: WaitingTaskType = {
                     priority,
-                    reject,
+                    signal,
+                    drop: (reason) => {
+                        signal?.removeEventListener("abort", leave);
+                        reject(reason);
+                    },
                     start: () => {
-                        signal?.removeEventListener("abort", drop);
+                        signal?.removeEventListener("abort", leave);
                         // `run` is called in a later microtask, so it cannot reenter.
                         resolve(
                             Promise.resolve()
@@ -72,13 +87,13 @@ export function createQueue({
                         );
                     },
                 };
-                const drop = (): void => {
+                const leave = (): void => {
                     const place = waiting.indexOf(task);
                     if (place !== -1) waiting.splice(place, 1);
-                    reject(signal?.reason);
+                    task.drop(signal?.reason);
                     pump();
                 };
-                signal?.addEventListener("abort", drop, { once: true });
+                signal?.addEventListener("abort", leave, { once: true });
                 waiting.splice(findPlace({ waiting, priority }), 0, task);
                 pump();
             }),
@@ -91,7 +106,7 @@ export function createQueue({
         },
         clear: () => {
             for (const task of waiting.splice(0)) {
-                task.reject(abortError("The queue was cleared."));
+                task.drop(abortError("The queue was cleared."));
             }
             pump();
         },

@@ -62,6 +62,44 @@ const hostileArguments: Record<string, unknown> = {
     yieldToEventLoop: undefined,
 };
 
+/** Uses what a `create` function returned, 5000 times. */
+const uses: Record<string, (created: never) => unknown> = {
+    createBatcher: (load: (key: number) => Promise<unknown>) =>
+        Promise.allSettled(manyIndexes.map((key) => load(key))),
+    createKeyedMutex: (
+        mutex: ReturnType<typeof asyncPackage.createKeyedMutex>,
+    ) =>
+        Promise.all(
+            manyIndexes.map((index) =>
+                mutex.runExclusive({ key: String(index), run: () => 1 }),
+            ),
+        ),
+    createLatestRunner: (runner: {
+        run: (input: number) => Promise<unknown>;
+    }) => Promise.allSettled(manyIndexes.map((input) => runner.run(input))),
+    createLimiter: (limiter: (task: object) => unknown) =>
+        Promise.all(manyIndexes.map(() => limiter({ run: async () => 1 }))),
+    createMutex: (mutex: ReturnType<typeof asyncPackage.createMutex>) =>
+        Promise.all(
+            manyIndexes.map(() => mutex.runExclusive({ run: () => 1 })),
+        ),
+    createQueue: (queue: ReturnType<typeof asyncPackage.createQueue>) =>
+        Promise.all(manyIndexes.map(() => queue.add({ run: () => 1 }))),
+    createRateLimiter: (
+        limiter: ReturnType<typeof asyncPackage.createRateLimiter>,
+    ) => {
+        for (const _index of manyIndexes) limiter.consume({ key: "a" });
+    },
+    createSemaphore: (
+        semaphore: ReturnType<typeof asyncPackage.createSemaphore>,
+    ) =>
+        Promise.all(
+            manyIndexes.map(() => semaphore.runExclusive({ run: () => 1 })),
+        ),
+};
+
+const manyIndexes = Array.from({ length: 5000 }, (_, index) => index);
+
 const functionNames = Object.entries(asyncPackage)
     .filter(([, value]) => typeof value === "function")
     .map(([name]) => name)
@@ -79,6 +117,7 @@ describe("hostile input", () => {
 
         try {
             const result = await call(hostileArguments[name]);
+            if (name in uses) await uses[name]!(result as never);
             if (Symbol.asyncIterator in Object(result)) {
                 for await (const item of result as AsyncIterable<unknown>) {
                     expect(item).toBeDefined();

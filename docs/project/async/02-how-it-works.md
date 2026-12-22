@@ -28,7 +28,7 @@
 
 <h2 id="contract">🧊 Failures reject</h2>
 
-A call rejects with the error your work threw, unchanged, or with the reason of your `AbortSignal`. Running out of time is a `TimeoutError`. A call that something else replaced or cleared is an `AbortError`. `isTimeoutError` and `isAbortError` tell them from a real failure. A bad number is clamped.
+A call rejects with the error your work threw, unchanged, or with the reason of your `AbortSignal`. Running out of time is a `TimeoutError`. A call that something else replaced or cleared is an `AbortError`. `isTimeoutError` and `isAbortError` tell them from a real failure. A count or an interval that makes no sense, such as a `concurrency` of 0, is a `RangeError`, and a negative wait is no wait.
 
 <br />
 

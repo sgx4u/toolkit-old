@@ -132,4 +132,65 @@ describe("mapAsyncIterable", () => {
             break;
         }
     });
+
+    it.each([0, -1, 1.5, Number.NaN])(
+        "throws for concurrency %s",
+        async (concurrency) => {
+            await expect(
+                collect(
+                    mapAsyncIterable({
+                        source: [1],
+                        mapper: (item) => item,
+                        concurrency,
+                    }),
+                ),
+            ).rejects.toThrow(
+                new RangeError(
+                    `mapAsyncIterable: concurrency must be a positive integer or Infinity, received ${concurrency}`,
+                ),
+            );
+        },
+    );
+
+    it("maps and reads nothing more after the loop has ended", async () => {
+        let reads = 0;
+        const source: AsyncIterable<number> = {
+            [Symbol.asyncIterator]: () => ({
+                next: async () => {
+                    reads += 1;
+                    const value = reads;
+                    await sleep(5);
+                    return { done: false, value };
+                },
+            }),
+        };
+        const mapped: number[] = [];
+        for await (const _item of mapAsyncIterable({
+            source,
+            mapper: (item) => {
+                mapped.push(item);
+                return item;
+            },
+            concurrency: 3,
+        })) {
+            break;
+        }
+        const readsAtEnd = reads;
+        const mappedAtEnd = [...mapped];
+        await sleep(40);
+
+        expect(mapped).toEqual(mappedAtEnd);
+        expect(reads).toBe(readsAtEnd);
+    });
+
+    it("reads the characters of a string", async () => {
+        await expect(
+            collect(
+                mapAsyncIterable({
+                    source: "abc",
+                    mapper: (letter) => letter.toUpperCase(),
+                }),
+            ),
+        ).resolves.toEqual(["A", "B", "C"]);
+    });
 });

@@ -102,4 +102,50 @@ describe("createRateLimiter", () => {
 
         expect(performance.now() - started).toBeLessThan(2000);
     });
+
+    it.each([
+        [
+            { limit: 0, interval: 5 },
+            "limit must be a positive integer or Infinity, received 0",
+        ],
+        [
+            { limit: 1, interval: 0 },
+            "interval must be a number above 0, received 0",
+        ],
+        [
+            { limit: 1, interval: Number.NaN },
+            "interval must be a number above 0, received NaN",
+        ],
+        [
+            { limit: 1, interval: 5, maximumKeys: 0 },
+            "maximumKeys must be a positive integer or Infinity, received 0",
+        ],
+    ])("throws for %o", (options, message) => {
+        expect(() => createRateLimiter(options)).toThrow(
+            new RangeError(`createRateLimiter: ${message}`),
+        );
+    });
+
+    it("counts in a window longer than a timer takes", () => {
+        const day = 86_400_000;
+        const limiter = createRateLimiter({ limit: 1, interval: 30 * day });
+        limiter.consume({ key: "a" });
+
+        const { isAllowed, retryAfter } = limiter.consume({ key: "a" });
+
+        expect(isAllowed).toBe(false);
+        expect(retryAfter).toBeGreaterThan(29 * day);
+    });
+
+    it("says when a request within the limit fits, for every fraction", () => {
+        for (let percent = 1; percent < 100; percent += 1) {
+            const limiter = createRateLimiter({ limit: 1, interval: 60_000 });
+            limiter.consume({ key: "a", cost: percent / 100 });
+
+            const { retryAfter } = limiter.consume({ key: "a", cost: 1 });
+
+            expect(retryAfter).toBeGreaterThan(50_000);
+            expect(retryAfter).toBeLessThanOrEqual(60_000);
+        }
+    });
 });

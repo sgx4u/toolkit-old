@@ -90,10 +90,29 @@ describe("createSemaphore", () => {
         expect(semaphore.isLocked()).toBe(false);
     });
 
-    it.each([0, -1, Number.NaN])("reads %s permits as 1", async (permits) => {
-        const semaphore = createSemaphore({ permits });
-        await semaphore.acquire();
+    it.each([0, -1, 1.5, Number.NaN])("throws for permits %s", (permits) => {
+        expect(() => createSemaphore({ permits })).toThrow(
+            new RangeError(
+                `createSemaphore: permits must be a positive integer or Infinity, received ${permits}`,
+            ),
+        );
+    });
 
-        expect(semaphore.isLocked()).toBe(true);
+    it("gives no permit to a caller whose signal has aborted", async () => {
+        const semaphore = createSemaphore({ permits: 1 });
+        const controller = new AbortController();
+        const release = await semaphore.acquire();
+        controller.signal.addEventListener("abort", release);
+        const run = vi.fn();
+        const waiting = semaphore.runExclusive({
+            run,
+            signal: controller.signal,
+        });
+
+        controller.abort("stopped");
+
+        await expect(waiting).rejects.toBe("stopped");
+        expect(run).not.toHaveBeenCalled();
+        expect(semaphore.isLocked()).toBe(false);
     });
 });

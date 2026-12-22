@@ -1,4 +1,4 @@
-import { toMaximum } from "../utils/count.util.js";
+import { assertCount } from "../utils/count.util.js";
 import { closeIterator, openIterator } from "../utils/iterator.util.js";
 import { wait } from "../utils/wait.util.js";
 import type { ChunkAsyncIterableArgumentsType } from "./chunk-async-iterable.type.js";
@@ -10,9 +10,9 @@ import type { ChunkAsyncIterableArgumentsType } from "./chunk-async-iterable.typ
  * smaller. With `maximumWait` a quiet source does not hold items back: a group
  * that is not full is given out when its first item has waited that long. When
  * the source fails, the items read so far come first, then the error. Leaving
- * the loop early closes the source. A `size` below 1, or `NaN`, is `1`.
+ * the loop early closes the source.
  *
- * @throws As a rejection of the loop, the error of `source`.
+ * @throws As a rejection of the loop, the error of `source`, or a `RangeError` when `size` is not a positive integer or `Infinity`.
  * @example
  * for await (const rows of chunkAsyncIterable({ source: [1, 2, 3], size: 2 })) {
  *     console.log(rows); // [1, 2], then [3]
@@ -28,7 +28,12 @@ export async function* chunkAsyncIterable<Item>({
     void,
     undefined
 > {
-    const maximumSize = toMaximum(size);
+    assertCount({
+        functionName: "chunkAsyncIterable",
+        name: "size",
+        value: size,
+    });
+
     const iterator = openIterator(source);
     let read: Promise<IteratorResult<Item>> | undefined;
     let isFinished = false;
@@ -40,7 +45,7 @@ export async function* chunkAsyncIterable<Item>({
             let timeUp: Promise<"time up"> | undefined;
             let failure: { error: unknown } | undefined;
 
-            while (group.length < maximumSize) {
+            while (group.length < size) {
                 read ??= readStep(iterator);
                 let step: IteratorResult<Item> | "time up";
                 try {

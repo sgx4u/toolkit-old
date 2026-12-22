@@ -82,4 +82,33 @@ describe("toAsyncIterable", () => {
 
         expect(isClosed).toBe(true);
     });
+
+    it("reads a string and an iterable of promises", async () => {
+        await expect(collect(toAsyncIterable("abc"))).resolves.toEqual([
+            "a",
+            "b",
+            "c",
+        ]);
+        await expect(
+            collect(toAsyncIterable([Promise.resolve(1), 2])),
+        ).resolves.toEqual([1, 2]);
+    });
+
+    it("gives nothing after it has ended or was closed", async () => {
+        const read = toAsyncIterable([1]);
+        await collect(read);
+        const closed = toAsyncIterable([1, 2]);
+        await closed.next();
+        await closed.return?.();
+        await closed.return?.();
+
+        await expect(read.next()).resolves.toEqual({
+            done: true,
+            value: undefined,
+        });
+        await expect(closed.next()).resolves.toEqual({
+            done: true,
+            value: undefined,
+        });
+    });
 });

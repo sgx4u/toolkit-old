@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { mergeAsyncIterables } from "./merge-async-iterables.js";
 import { sleep } from "../sleep/sleep.js";
 
@@ -93,5 +93,52 @@ describe("mergeAsyncIterables", () => {
         for await (const item of mergeAsyncIterables([])) items.push(item);
 
         expect(items).toEqual([]);
+    });
+
+    it("adds nothing to a quiet source while another one is busy", async () => {
+        const then = vi.fn();
+        const quiet: AsyncIterable<number> = {
+            [Symbol.asyncIterator]: () => ({
+                next: () => {
+                    const read = new Promise<never>(() => undefined);
+                    const add = read.then.bind(read);
+                    read.then = ((...handlers: Parameters<typeof add>) => {
+                        then();
+                        return add(...handlers);
+                    }) as typeof read.then;
+
+                    return read;
+                },
+            }),
+        };
+        let count = 0;
+        for await (const _item of mergeAsyncIterables([
+            quiet,
+            Array.from({ length: 1000 }, (_, index) => index),
+        ])) {
+            count += 1;
+            if (count === 1000) break;
+        }
+
+        expect(then.mock.calls.length).toBeLessThan(5);
+    });
+
+    it("cancels a stream that is being read when another source fails", async () => {
+        const cancel = vi.fn();
+        async function* fail(): AsyncGenerator<number> {
+            yield 1;
+            await sleep(1);
+            throw new Error("down");
+        }
+
+        await expect(async () => {
+            for await (const _item of mergeAsyncIterables([
+                new ReadableStream<number>({ cancel }),
+                fail(),
+            ])) {
+                // Only the end matters here.
+            }
+        }).rejects.toThrow("down");
+        expect(cancel).toHaveBeenCalledTimes(1);
     });
 });

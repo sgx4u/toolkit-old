@@ -1,10 +1,14 @@
-import type { AsyncSourceType } from "../types/async-source.type.js";
-import { closeIterator, openIterator } from "../utils/iterator.util.js";
+import type { AsyncItemsType } from "../types/async-source.type.js";
+import {
+    closeIterator,
+    openIterator,
+    type SourceIteratorType,
+} from "../utils/iterator.util.js";
 
-type ReadType<Item> = {
-    iterator: AsyncIterator<Item> | Iterator<Item>;
-    step: IteratorResult<Item>;
-};
+/** An item a source gave, or the error it failed with. */
+type ReadType<Item> =
+    | { iterator: SourceIteratorType<Item>; step: IteratorResult<Item> }
+    | { iterator: SourceIteratorType<Item>; error: unknown };
 
 /**
  * Reads several streams at once and gives their items as they arrive.
@@ -23,44 +27,54 @@ type ReadType<Item> = {
  * @see {@link mapAsyncIterable} Works on several items of one source at once.
  */
 export async function* mergeAsyncIterables<Item>(
-    sources: readonly AsyncSourceType<Item>[],
+    sources: readonly AsyncItemsType<Item>[],
 ): AsyncGenerator<Item, void, undefined> {
-    const reads = new Map<
-        AsyncIterator<Item> | Iterator<Item>,
-        Promise<ReadType<Item>>
-    >();
-    const read = (iterator: AsyncIterator<Item> | Iterator<Item>): void => {
-        const next = (async () => ({
-            iterator,
-            step: await iterator.next(),
-        }))();
-        // The race below reports a failure when it is the first to settle.
-        next.catch(() => {
-            failed.add(iterator);
-        });
-        // Setting the key again moves it last, so every source gets its turn.
-        reads.delete(iterator);
-        reads.set(iterator, next);
-    };
-    const failed = new Set<AsyncIterator<Item> | Iterator<Item>>();
+    const open = new Set<SourceIteratorType<Item>>();
+    const ready: ReadType<Item>[] = [];
+    let wake = (): void => undefined;
+
+    /**
+     * Reads one item and puts it in line. A race between all sources would
+     * add a handler to a quiet one for every item of the others.
+     */
+    async function read(iterator: SourceIteratorType<Item>): Promise<void> {
+        try {
+            ready.push({ iterator, step: await iterator.next() });
+        } catch (error) {
+            open.delete(iterator);
+            ready.push({ iterator, error });
+        }
+        wake();
+    }
 
     try {
-        for (const source of sources) read(openIterator(source));
-        while (reads.size > 0) {
-            const { iterator, step } = await Promise.race(reads.values());
-            if (step.done === true) {
-                reads.delete(iterator);
+        for (const source of sources) {
+            const iterator = openIterator(source);
+            open.add(iterator);
+            void read(iterator);
+        }
+
+        while (open.size > 0 || ready.length > 0) {
+            const result = ready.shift();
+            if (result === undefined) {
+                await new Promise<void>((resolve) => {
+                    wake = resolve;
+                });
                 continue;
             }
 
-            read(iterator);
-            yield step.value;
+            if ("error" in result) throw result.error;
+            if (result.step.done === true) {
+                open.delete(result.iterator);
+                continue;
+            }
+
+            void read(result.iterator);
+            yield result.step.value;
         }
     } finally {
-        for (const iterator of reads.keys()) {
-            if (!failed.has(iterator)) {
-                await closeIterator({ iterator, isReading: true });
-            }
+        for (const iterator of open) {
+            await closeIterator({ iterator, isReading: true });
         }
     }
 }

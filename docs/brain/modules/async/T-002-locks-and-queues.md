@@ -15,7 +15,7 @@ updated: 2026-12-23
 <div align="center">
 <h1 align="center">✅ Add locks, a queue and a batcher ✅</h1>
 
-<h3 align="center">`@sgx4u/async-toolkit` exports 6 more names: concurrency.</h3>
+<h3 align="center">`@sgx4u/async-toolkit` locks, queues and batches work.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/T--002-0d9488?style=for-the-badge&labelColor=353535" alt="T-002" />

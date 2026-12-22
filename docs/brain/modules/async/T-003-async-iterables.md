@@ -15,7 +15,7 @@ updated: 2026-12-23
 <div align="center">
 <h1 align="center">✅ Add async iterable helpers ✅</h1>
 
-<h3 align="center">`@sgx4u/async-toolkit` exports 8 more names: async iterables.</h3>
+<h3 align="center">`@sgx4u/async-toolkit` reads async iterables.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/T--003-0d9488?style=for-the-badge&labelColor=353535" alt="T-003" />

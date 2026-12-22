@@ -4,7 +4,8 @@ import * as asyncPackage from "./index.js";
 /**
  * The input sweep: every export is called with one ordinary argument and
  * with the awkward numbers its types allow. The work given to it succeeds,
- * so a call may only return or resolve. Every argument is frozen, so a
+ * so a call may only return, resolve, or say with a `RangeError` of the
+ * package which count it cannot use. Every argument is frozen, so a
  * mutation fails too. A stream is read to its end, and what a `create`
  * function returns is used once.
  *
@@ -140,12 +141,19 @@ describe("input sweep", () => {
                 name,
                 ordinaryArguments[name],
             )) {
-                const result = await call(argument);
-                if (name in uses) await uses[name]!(result as never);
-                if (isAsyncIterable(result)) {
-                    for await (const item of result) {
-                        expect(item).toBeDefined();
+                try {
+                    const result = await call(argument);
+                    if (name in uses) await uses[name]!(result as never);
+                    if (isAsyncIterable(result)) {
+                        for await (const item of result) {
+                            expect(item).toBeDefined();
+                        }
                     }
+                } catch (error) {
+                    expect(error).toBeInstanceOf(RangeError);
+                    expect((error as Error).message).toMatch(
+                        new RegExp(`^${name}: \\w+ must be `),
+                    );
                 }
             }
         },

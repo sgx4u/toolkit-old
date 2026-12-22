@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { timeoutAsyncIterable } from "./timeout-async-iterable.js";
 import { sleep } from "../sleep/sleep.js";
+import { toAsyncIterable } from "../to-async-iterable/to-async-iterable.js";
 
 /** Yields numbers, each after its own wait, and records the close. */
 async function* wait(
@@ -93,5 +94,25 @@ describe("timeoutAsyncIterable", () => {
                 idleTimeout: 1000,
             }).next(),
         ).rejects.toThrow("broken");
+    });
+
+    it.each([
+        ["a stream", (stream: ReadableStream<number>) => stream],
+        ["toAsyncIterable", toAsyncIterable<number>],
+    ])("cancels %s that stalls", async (_name, prepare) => {
+        const cancel = vi.fn();
+        const stalled = new ReadableStream<number>({ cancel });
+
+        await expect(async () => {
+            for await (const _item of timeoutAsyncIterable({
+                source: prepare(stalled),
+                idleTimeout: 5,
+            })) {
+                // Nothing comes.
+            }
+        }).rejects.toMatchObject({ name: "TimeoutError" });
+        await sleep(1);
+        expect(cancel).toHaveBeenCalledTimes(1);
+        expect(stalled.locked).toBe(false);
     });
 });

@@ -95,9 +95,13 @@ describe("chunkAsyncIterable", () => {
         expect(isClosed).toBe(true);
     });
 
-    it.each([0, -1, Number.NaN])("reads a size of %s as 1", async (size) => {
+    it.each([0, -1, 1.5, Number.NaN])("throws for size %s", async (size) => {
         await expect(
             collect(chunkAsyncIterable({ source: [1, 2], size })),
-        ).resolves.toEqual([[1], [2]]);
+        ).rejects.toThrow(
+            new RangeError(
+                `chunkAsyncIterable: size must be a positive integer or Infinity, received ${size}`,
+            ),
+        );
     });
 });
