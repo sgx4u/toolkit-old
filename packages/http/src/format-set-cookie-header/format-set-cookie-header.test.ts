@@ -51,6 +51,16 @@ describe("formatSetCookieHeader", () => {
         ).toBeUndefined();
     });
 
+    it("keeps the name and encoded value within 4096 bytes", () => {
+        const write = (value: string) =>
+            formatSetCookieHeader({ name: "id", value });
+
+        expect(write("a".repeat(4094))).toBeDefined();
+        expect(write("a".repeat(4095))).toBeUndefined();
+        // A space takes three bytes when encoded.
+        expect(write(" ".repeat(1365))).toBeUndefined();
+    });
+
     it("writes a __Host- cookie", () => {
         expect(
             formatSetCookieHeader({

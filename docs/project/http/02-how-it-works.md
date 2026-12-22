@@ -65,7 +65,7 @@ negotiateLanguage({ header: "*, fr;q=0", supported: ["fr", "de"] });
 
 <h2 id="cookies">🍪 Cookies</h2>
 
-Values are percent-encoded when written and decoded when read. Read the cookies a server sets from `response.headers.getSetCookie()`, one value at a time.
+Values are percent-encoded when written and decoded when read. A cookie whose name and encoded value are over 4096 bytes together is not written, because browsers drop it. Read the cookies a server sets from `response.headers.getSetCookie()`, one value at a time.
 
 ```ts
 import { parseSetCookieHeader } from "@sgx4u/http-toolkit";

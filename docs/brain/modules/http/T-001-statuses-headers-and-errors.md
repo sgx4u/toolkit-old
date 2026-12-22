@@ -15,7 +15,7 @@ updated: 2026-12-23
 <div align="center">
 <h1 align="center">✅ Add statuses, methods, headers and errors ✅</h1>
 
-<h3 align="center">`@sgx4u/http-toolkit` exports 20 more names: status codes, methods and headers, errors.</h3>
+<h3 align="center">`@sgx4u/http-toolkit` exports 9 more names: status codes, methods and headers, errors.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/T--001-0d9488?style=for-the-badge&labelColor=353535" alt="T-001" />

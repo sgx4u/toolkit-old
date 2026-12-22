@@ -125,4 +125,13 @@ describe("negotiateLanguage", () => {
             }),
         ).toBeUndefined();
     });
+
+    it.each([null, undefined])(
+        "gives undefined for a header of %o",
+        (header) => {
+            expect(
+                negotiateLanguage({ header, supported: ["en"] }),
+            ).toBeUndefined();
+        },
+    );
 });

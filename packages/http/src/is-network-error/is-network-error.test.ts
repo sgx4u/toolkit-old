@@ -59,4 +59,11 @@ describe("isNetworkError", () => {
 
         expect(isNetworkError(error)).toBe(true);
     });
+
+    it("gives false for a bad certificate that Deno names", () => {
+        const message =
+            "error sending request for url (https://expired.example/): client error (Connect): invalid peer certificate: Expired";
+
+        expect(isNetworkError(new TypeError(message))).toBe(false);
+    });
 });

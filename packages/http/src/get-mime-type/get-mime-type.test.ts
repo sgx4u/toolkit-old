@@ -17,6 +17,11 @@ describe("getMimeType", () => {
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         ],
         ["app.mjs", "text/javascript"],
+        ["App.dmg", "application/x-apple-diskimage"],
+        ["installer.pkg", "application/octet-stream"],
+        ["setup.exe", "application/x-msdownload"],
+        ["setup.msi", "application/octet-stream"],
+        ["server.cer", "application/pkix-cert"],
     ])("reads %s", (name, expected) => {
         expect(getMimeType(name)).toBe(expected);
     });

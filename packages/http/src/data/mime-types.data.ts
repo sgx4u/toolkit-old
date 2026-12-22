@@ -1,6 +1,7 @@
 /**
  * The media types in common use, each with its extensions, the usual one
- * first. The names follow the IANA registry where it has one.
+ * first. A type has the name that servers and browsers commonly use; other
+ * registered or common names of it are in {@link mimeTypeAliases}.
  */
 export const mimeTypeExtensions: ReadonlyMap<string, readonly string[]> =
     new Map(
@@ -33,11 +34,11 @@ export const mimeTypeExtensions: ReadonlyMap<string, readonly string[]> =
             ["application/x-sh", "sh"],
             ["application/x-httpd-php", "php"],
             ["application/java-archive", "jar war ear"],
-            ["application/octet-stream", "bin exe dll so dmg img msp msm"],
+            ["application/octet-stream", "bin so pkg deb img msi msp msm"],
             ["application/vnd.android.package-archive", "apk"],
-            ["application/x-msdownload", "msi"],
+            ["application/x-msdownload", "exe dll"],
             ["application/x-iso9660-image", "iso"],
-            ["application/x-apple-diskimage", "pkg"],
+            ["application/x-apple-diskimage", "dmg"],
             ["image/png", "png"],
             ["image/apng", "apng"],
             ["image/jpeg", "jpg jpeg jpe jfif"],
@@ -131,7 +132,8 @@ export const mimeTypeExtensions: ReadonlyMap<string, readonly string[]> =
             ["application/x-bzip2", "bz2"],
             ["application/x-xz", "xz"],
             ["application/zstd", "zst"],
-            ["application/x-x509-ca-cert", "crt cer der"],
+            ["application/x-x509-ca-cert", "crt der"],
+            ["application/pkix-cert", "cer"],
             ["application/x-pem-file", "pem"],
             ["application/pkcs12", "p12 pfx"],
             ["application/pgp-signature", "asc sig"],
@@ -178,5 +180,17 @@ export const mimeTypeAliases: ReadonlyMap<string, string> = new Map(
         "audio/x-mpegurl": "application/vnd.apple.mpegurl",
         "application/x-mpegurl": "application/vnd.apple.mpegurl",
         "text/x-vcard": "text/vcard",
+        "audio/x-aac": "audio/aac",
+        "audio/x-aiff": "audio/aiff",
+        "video/x-m4v": "video/mp4",
+        "video/matroska": "video/x-matroska",
+        "text/rtf": "application/rtf",
+        "application/x-pkcs12": "application/pkcs12",
+        "application/pem-certificate-chain": "application/x-pem-file",
+        "application/vnd.efi.iso": "application/x-iso9660-image",
+        "application/vnd.adobe.flash.movie": "application/x-shockwave-flash",
+        "application/x-msdos-program": "application/x-msdownload",
+        "application/vnd.microsoft.portable-executable":
+            "application/x-msdownload",
     }),
 );

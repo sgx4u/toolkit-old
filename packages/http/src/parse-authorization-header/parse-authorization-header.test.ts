@@ -27,6 +27,10 @@ describe("parseAuthorizationHeader", () => {
         });
     });
 
+    it("reads a bearer token with |", () => {
+        expect(parseAuthorizationHeader("Bearer 1|abc")?.token).toBe("1|abc");
+    });
+
     it.each([
         "",
         "Bearer",

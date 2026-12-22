@@ -15,7 +15,7 @@ updated: 2026-12-23
 <div align="center">
 <h1 align="center">✅ Add caching, ranges, authorization and proxies ✅</h1>
 
-<h3 align="center">`@sgx4u/http-toolkit` exports 12 more names: caching and ranges, authorization, links and proxies.</h3>
+<h3 align="center">`@sgx4u/http-toolkit` exports 11 more names: caching and ranges, authorization, links, proxies, CORS and browsers.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/T--004-0d9488?style=for-the-badge&labelColor=353535" alt="T-004" />

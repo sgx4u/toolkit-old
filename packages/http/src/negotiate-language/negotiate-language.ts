@@ -18,7 +18,7 @@ import type { NegotiateLanguageArgumentsType } from "./negotiate-language.type.j
  * `en-US`, while `en-US;q=0` excludes `en-US` and leaves `en`. A later range
  * with a higher quality does not lift that exclusion. `*` picks the first
  * supported tag not excluded. The result is the tag as written in
- * `supported`. No match returns `undefined`.
+ * `supported`. No match, or no header, returns `undefined`.
  *
  * Prefix expansion follows `negotiator`. Ranges are tried in quality order,
  * so `en-GB, fr` with supported `en` and `fr` picks `en`, while `negotiator`
@@ -38,7 +38,7 @@ export function negotiateLanguage({
 }: NegotiateLanguageArgumentsType): string | undefined {
     if (supported.length === 0) return undefined;
 
-    const ranges = readAcceptLanguage(header, true);
+    const ranges = readAcceptLanguage(header ?? "", true);
     const excluded = ranges.filter((range) => range.quality === 0);
     const readLocale = createLocaleReader();
     let sibling: { language: string; tag: string } | undefined;

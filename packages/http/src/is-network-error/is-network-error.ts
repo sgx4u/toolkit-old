@@ -48,9 +48,10 @@ const networkMessages = [
  * It knows the errors of Node, Deno, Bun, Chrome, Firefox, Safari, Cloudflare
  * Workers and React Native: a name that does not resolve, a refused or broken
  * connection, and being offline. An abort, a timeout of
- * `AbortSignal.timeout`, a bad URL, a bad certificate and an HTTP error
- * status give `false`. A browser gives the same error for a CORS refusal as
- * for a lost connection, so that gives `true` there. Any error with a network
+ * `AbortSignal.timeout`, a bad URL and an HTTP error status give `false`, and
+ * so does a bad certificate in Node, Bun and Deno, which name the reason. A
+ * browser gives the same error for a bad certificate or a CORS refusal as for
+ * a lost connection, so those give `true` there. Any error with a network
  * code, such as `ECONNRESET` of Node's other network calls, is one too.
  * Nothing throws.
  *
@@ -73,6 +74,9 @@ export function isNetworkError(error: unknown): boolean {
             ? message === "fetch failed"
             : hasNetworkCode(cause);
     }
+
+    // Deno names a bad certificate in the message of a failed request.
+    if (message.includes("invalid peer certificate")) return false;
 
     return networkMessages.some((pattern) => pattern.test(message));
 }

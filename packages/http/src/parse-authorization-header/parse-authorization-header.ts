@@ -31,8 +31,9 @@ export function parseAuthorizationHeader(
     const rest = space === -1 ? "" : text.slice(space).trim();
     if (!isToken(scheme)) return undefined;
 
-    // A token68 (RFC 9110) may end with `=`, unlike a parameter.
-    const isSingle = /^[A-Za-z0-9._~+/-]+=*$/.test(rest);
+    // A token68 (RFC 9110) may end with `=`, unlike a parameter. `|` is not
+    // part of it, but some frameworks issue such tokens.
+    const isSingle = /^[A-Za-z0-9._~+/|-]+=*$/.test(rest);
     const needsToken = scheme === "basic" || scheme === "bearer";
     if (needsToken && !isSingle) return undefined;
 

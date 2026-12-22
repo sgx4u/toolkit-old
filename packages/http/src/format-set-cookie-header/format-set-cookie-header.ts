@@ -2,6 +2,9 @@ import { formatHttpDate } from "@sgx4u/date-time-toolkit";
 import { isToken } from "../utils/header-text.util.js";
 import type { FormatSetCookieHeaderArgumentsType } from "./format-set-cookie-header.type.js";
 
+/** The longest name and value together that browsers keep. */
+const maxPairBytes = 4096;
+
 const sameSiteTexts = { strict: "Strict", lax: "Lax", none: "None" };
 
 /**
@@ -13,7 +16,8 @@ const sameSiteTexts = { strict: "Strict", lax: "Lax", none: "None" };
  * with `;`, a line break or other characters they cannot hold; a `maxAge` that
  * is not a whole number; a bad date; `sameSite: "none"`, `isPartitioned` or a
  * `__Secure-` name without `isSecure`; and a `__Host-` name without
- * `isSecure` and `path: "/"`, or with a `domain`. To delete a cookie, write it
+ * `isSecure` and `path: "/"`, or with a `domain`; and a name and encoded value
+ * of more than 4096 bytes together. To delete a cookie, write it
  * with `maxAge: 0` and the same `path` and `domain`.
  *
  * @example
@@ -31,8 +35,14 @@ export function formatSetCookieHeader(
     const date = expires === undefined ? undefined : formatHttpDate(expires);
     if (expires !== undefined && date === undefined) return undefined;
 
+    const encoded = encodeURIComponent(
+        value.replace(/\p{Surrogate}/gu, "\uFFFD"),
+    );
+    // Both are ASCII, so a character is a byte.
+    if (name.length + encoded.length > maxPairBytes) return undefined;
+
     return [
-        `${name}=${encodeURIComponent(value.replace(/\p{Surrogate}/gu, "\uFFFD"))}`,
+        `${name}=${encoded}`,
         maxAge === undefined ? "" : `Max-Age=${maxAge}`,
         date === undefined ? "" : `Expires=${date}`,
         domain === undefined ? "" : `Domain=${domain}`,
