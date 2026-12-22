@@ -1,0 +1,94 @@
+import { describe, expect, it } from "vitest";
+import { parseGitUrl } from "./parse-git-url.js";
+
+describe("parseGitUrl", () => {
+    it("reads the scp form", () => {
+        expect(parseGitUrl("git@github.com:sgx4u/toolkit.git")).toStrictEqual({
+            protocol: "ssh",
+            host: "github.com",
+            port: undefined,
+            user: "git",
+            owner: "sgx4u",
+            name: "toolkit",
+            path: "sgx4u/toolkit",
+        });
+    });
+
+    it.each([
+        ["https://github.com/a/b", "https"],
+        ["http://github.com/a/b.git", "http"],
+        ["ssh://git@github.com/a/b.git", "ssh"],
+        ["git://github.com/a/b.git", "git"],
+        ["git+https://github.com/a/b.git#v1.0.0", "https"],
+        ["git+http://github.com/a/b?x=1", "http"],
+        ["git+ssh://git@github.com/a/b.git/", "ssh"],
+        ["  HTTPS://GitHub.com/a/b  ", "https"],
+        ["github.com:a/b", "ssh"],
+    ])("reads %j", (url, protocol) => {
+        expect(parseGitUrl(url)).toMatchObject({
+            protocol,
+            host: "github.com",
+            owner: "a",
+            name: "b",
+            path: "a/b",
+        });
+    });
+
+    it("keeps nested groups in the owner", () => {
+        expect(
+            parseGitUrl("https://gitlab.com/group/subgroup/app.git"),
+        ).toMatchObject({ owner: "group/subgroup", name: "app" });
+    });
+
+    it("reads a port, and never returns a password", () => {
+        expect(parseGitUrl("ssh://git@Example.com:2222/a/b")).toMatchObject({
+            host: "example.com",
+            port: 2222,
+        });
+        const parsed = parseGitUrl("https://ci:secret@example.com:443/a/b");
+        expect(parsed).toMatchObject({ user: "ci", port: undefined });
+        expect(JSON.stringify(parsed)).not.toContain("secret");
+    });
+
+    it("reads a repository with no owner", () => {
+        expect(parseGitUrl("git@host.example:tools.git")).toMatchObject({
+            owner: undefined,
+            name: "tools",
+            path: "tools",
+        });
+    });
+
+    it("reads an IPv6 host and an ssh alias with a user", () => {
+        expect(parseGitUrl("git@[::1]:a/b")?.host).toBe("[::1]");
+        expect(parseGitUrl("git@work:a/b")?.host).toBe("work");
+    });
+
+    it("drops a .git folder at the end", () => {
+        expect(parseGitUrl("git@host.example:a/b/.git")?.path).toBe("a/b");
+        expect(parseGitUrl("git@host.example:.git")).toBeUndefined();
+    });
+
+    it.each([
+        "",
+        "toolkit",
+        "sgx4u/toolkit",
+        "../toolkit",
+        "./a:b",
+        "/srv/repositories/a.git",
+        "C:\\code\\toolkit",
+        "C:/code/toolkit",
+        "file:///srv/a.git",
+        "ftp://example.com/a/b",
+        "github:sgx4u/toolkit",
+        "workspace:*",
+        "npm:@scope/name@1",
+        "name.example:secret@example.com/a",
+        "git@github.com:",
+        "https://github.com/",
+        "https://github.com/.git",
+        "ssh:///a/b",
+        "http://[bad",
+    ])("gives undefined for %j", (url) => {
+        expect(parseGitUrl(url)).toBeUndefined();
+    });
+});

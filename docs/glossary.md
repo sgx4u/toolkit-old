@@ -129,6 +129,7 @@
 <h2 id="git-words">🌿 Git words</h2>
 
 - **Conventional commit** — a commit message whose first line is `type(scope)!: description`, with an optional body and footers, as Conventional Commits 1.0.0 defines it. `parseConventionalCommit` reads this form. See [git](./brain/modules/git/README.md).
+- **Remote URL** — the address git fetches a repository from, such as `https://host/owner/name.git` or the scp form `user@host:owner/name.git`. `parseGitUrl` reads it. See [git](./brain/modules/git/README.md).
 
 <br />
 
