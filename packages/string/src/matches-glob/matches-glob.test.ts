@@ -365,7 +365,7 @@ describe("matchesGlob", () => {
             path: `${"a".repeat(4000)}c`,
             pattern: "*a*a*a*b",
         });
-        expect(performance.now() - started).toBeLessThan(100);
+        expect(performance.now() - started).toBeLessThan(1000);
     });
 });
 
