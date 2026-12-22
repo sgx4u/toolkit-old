@@ -149,6 +149,63 @@ describe("parseEmailAddresses", () => {
     });
 
     it.each([
+        ['"Jane Doe"\u00a0<jane@x.com>', "Jane Doe"],
+        ['"Acme; Inc"\u00a0<jane@x.com>', "Acme; Inc"],
+        ['"Jane Doe"\n\u00a0<jane@x.com>', "Jane Doe"],
+        ['"Jane\n\u00a0Doe" <jane@x.com>', "Jane Doe"],
+        ["Doe,\n\u00a0Jane <jane@x.com>", "Doe, Jane"],
+    ])("treats a no-break space as a space in %j", (text, name) => {
+        expect(parseEmailAddresses(text)).toEqual({
+            addresses: [{ name, address: "jane@x.com" }],
+            invalid: [],
+        });
+    });
+
+    it("keeps later comments after an unclosed `(`", () => {
+        expect(
+            parseEmailAddresses(
+                "Bob (sales <bob@y.org>, jane@x.com (Jane Doe)",
+            ),
+        ).toEqual({
+            addresses: [{ name: "Bob (sales", address: "bob@y.org" }, jane],
+            invalid: [],
+        });
+    });
+
+    it("does not let a comment cross a line that is not indented", () => {
+        const result = parseEmailAddresses(
+            "a@x.co (on leave\nbob@y.org\r\nal@z.co, back soon)",
+        );
+
+        expect(result.addresses).toEqual([bob, { address: "al@z.co" }]);
+        expect(result.invalid).toEqual(["a@x.co (on leave", "back soon)"]);
+    });
+
+    it("reads a comment that goes on in an indented line", () => {
+        expect(
+            parseEmailAddresses("jane@x.com (Jane\r\n Doe)").addresses,
+        ).toEqual([jane]);
+    });
+
+    it("ends a group without `;` at the next `Label:` line", () => {
+        expect(
+            parseEmailAddresses(
+                "Team A: a@x.co\nTeam B: b@x.co,\r\n  Team C: c@x.co",
+            ),
+        ).toEqual({
+            addresses: [
+                { address: "a@x.co", group: "Team A" },
+                { address: "b@x.co", group: "Team B" },
+                { address: "c@x.co", group: "Team C" },
+            ],
+            invalid: [],
+        });
+        expect(
+            parseEmailAddresses("Team: a@x.co, Other: b@x.co").invalid,
+        ).toEqual(["Other: b@x.co"]);
+    });
+
+    it.each([
         "a@x.com <b@x.com>",
         "a@x.com Bob <b@x.com>",
         'a@x.com "Bob" <b@x.com>',
@@ -159,57 +216,110 @@ describe("parseEmailAddresses", () => {
         });
     });
 
-    it("keeps every typed address when one mark is missing or extra", () => {
-        let seed = 1;
-        const random = (limit: number): number => {
-            seed = (seed * 48_271) % 2_147_483_647;
+    const forms = [
+        (address: string) => address,
+        (address: string) => `<${address}>`,
+        (address: string) => `Jane Doe <${address}>`,
+        (address: string) => `"Doe, Jane" <${address}>`,
+        (address: string) => `"Jane Doe" <${address}>`,
+        (address: string) => `${address} (Jane Doe)`,
+    ];
+    let seed = 1;
 
-            return seed % limit;
+    /** A repeatable whole number from 0 to `limit - 1`. */
+    function random(limit: number): number {
+        seed = (seed * 48_271) % 2_147_483_647;
+
+        return seed % limit;
+    }
+
+    /** Two to five addresses, and the text of each in one of the forms. */
+    function makeEntries(): { addresses: string[]; entries: string[] } {
+        const addresses = Array.from(
+            { length: 2 + random(4) },
+            (_, index) => `p${index}@x.co`,
+        );
+
+        return {
+            addresses,
+            entries: addresses.map((address) =>
+                forms[random(forms.length)]!(address),
+            ),
         };
-        const forms = [
-            (address: string) => address,
-            (address: string) => `<${address}>`,
-            (address: string) => `Jane Doe <${address}>`,
-            (address: string) => `"Doe, Jane" <${address}>`,
-            (address: string) => `"Jane Doe" <${address}>`,
-            (address: string) => `${address} (Jane Doe)`,
-        ];
-        const marks = ['"', ",", "<", ">", "(", ")", "[", "]"];
+    }
+
+    /** `text` with a mark put at a place that is not inside an address. */
+    function addMark(text: string, marks: string[]): string {
+        const places = [...Array(text.length + 1).keys()].filter(
+            (place) =>
+                !/[\w@.]/.test(text[place - 1] ?? "") ||
+                !/[\w@.]/.test(text[place] ?? ""),
+        );
+        const place = places[random(places.length)]!;
+
+        return (
+            text.slice(0, place) +
+            marks[random(marks.length)]! +
+            text.slice(place)
+        );
+    }
+
+    /** The addresses that are in neither list of the result for `text`. */
+    function findLost(text: string, addresses: string[]): string[] {
+        const result = parseEmailAddresses(text);
+
+        return addresses.filter(
+            (address) =>
+                !result.addresses.some((found) => found.address === address) &&
+                !result.invalid.some((entry) => entry.includes(address)),
+        );
+    }
+
+    /** `text` with some of its spaces as no-break spaces. */
+    function addNoBreakSpaces(text: string): string {
+        return text.replace(/ /g, () => (random(2) === 0 ? "\u00a0" : " "));
+    }
+
+    it("keeps every typed address when one mark is missing or extra", () => {
+        const marks = ['"', ",", "<", ">", "(", ")", "[", "]", "\u00a0"];
 
         for (let round = 0; round < 20_000; round += 1) {
-            const addresses = Array.from(
-                { length: 2 + random(4) },
-                (_, index) => `p${index}@x.co`,
-            );
-            const list = addresses
-                .map((address) => forms[random(forms.length)]!(address))
-                .join([", ", "; ", "\n", ","][random(4)]!);
-            // Positions that are not inside an address.
-            const places = [...Array(list.length + 1).keys()].filter(
-                (place) =>
-                    !/[\w@.]/.test(list[place - 1] ?? "") ||
-                    !/[\w@.]/.test(list[place] ?? ""),
+            const { addresses, entries } = makeEntries();
+            const list = addNoBreakSpaces(
+                entries.join([", ", "; ", "\n", ","][random(4)]!),
             );
             const removable = [...list.matchAll(/["<>(),]/g)];
             const removed = removable[random(removable.length)];
-            const place = places[random(places.length)]!;
             const text =
                 random(2) === 0 && removed !== undefined
                     ? list.slice(0, removed.index) +
                       list.slice(removed.index + 1)
-                    : list.slice(0, place) +
-                      marks[random(marks.length)]! +
-                      list.slice(place);
-            const result = parseEmailAddresses(text);
-            const missing = addresses.filter(
-                (address) =>
-                    !result.addresses.some(
-                        (found) => found.address === address,
-                    ) &&
-                    !result.invalid.some((entry) => entry.includes(address)),
-            );
+                    : addMark(list, marks);
 
-            expect({ text, missing }).toEqual({ text, missing: [] });
+            expect({ text, lost: findLost(text, addresses) }).toEqual({
+                text,
+                lost: [],
+            });
+        }
+    });
+
+    it("keeps every typed address when lines hold stray brackets", () => {
+        const marks = ["(", ")", "<", ">", "[", "]"];
+
+        for (let round = 0; round < 20_000; round += 1) {
+            const { addresses, entries } = makeEntries();
+            const text = entries
+                .map((entry) =>
+                    random(3) === 0
+                        ? entry
+                        : addMark(addNoBreakSpaces(entry), marks),
+                )
+                .join(["\n", ",\r\n", ";\n"][random(3)]!);
+
+            expect({ text, lost: findLost(text, addresses) }).toEqual({
+                text,
+                lost: [],
+            });
         }
     });
 

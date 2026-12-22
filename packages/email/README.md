@@ -87,7 +87,7 @@ isRoleEmail("admin@example.com");
 <h2 id="conventions">📏 Conventions</h2>
 
 - **Nothing is mutated, and nothing throws.** No function changes its input, and every list or object it makes is a separate one.
-- **Text that is not an address.** It gives `false` from a check and `undefined` from a function that returns text, and `parseEmailAddresses` lists it in `invalid`. Check the format itself with `isEmail` of `@sgx4u/validate-toolkit`.
+- **Text that is not an address.** It gives `false` from a check, `undefined` from `normalizeEmail`, `getEmailSuggestion` and `formatEmailAddress`, and `parseEmailAddresses` lists it in `invalid`. Check the format itself with `isEmail` of `@sgx4u/validate-toolkit`.
 - **Keep the address as typed.** `normalizeEmail` is for comparing two addresses. Send mail to the one the person typed.
 - **A suggestion is a question.** Show it as "Did you mean …?" and let the person decide.
 - **Tables age.** The lists of domains and providers are those of the release. A domain that appears later is not on them.

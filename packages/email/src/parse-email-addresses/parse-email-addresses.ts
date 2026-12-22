@@ -42,13 +42,20 @@ type EntryType = {
  * or for the `From`, `To` and `Cc` values of a received message. Addresses
  * are split at `,`, `;` and line breaks. A quoted name can hold any of them.
  * A header group such as `Team: a@x.com, b@x.com;` puts its name in `group`.
+ * Without its `;`, a group ends at a line that starts with another `Label:`.
  * A leading `To:`, `Cc:` or `mailto:` is skipped.
+ *
+ * A line break does not split when the line above holds only a name, with no
+ * `@` and no `<address>`, and the next line is indented, as in a folded mail
+ * header. So `Jane Doe` with `jane@x.com` indented below it is one refused
+ * entry. A line that starts with `<` also joins the name above it.
  *
  * A name is the text before `<address>`, or the comment in
  * `address (Name)`. A name that only repeats the address is left out. A
- * quote that does not close right before `<`, a separator, `(`, a line break
+ * quote that does not close right before `<`, `,`, `;`, `:`, `(`, a line break
  * or the end is plain text, so a missing quote cannot hide the entries after
- * it.
+ * it. A `(` without its `)` is plain text too, and a comment goes on to
+ * another line only when that line is indented.
  *
  * An unquoted `Doe, Jane <jane@x.com>`, as some mail programs write it, is
  * one entry. So a bare entry before a comma and an unquoted
@@ -74,15 +81,17 @@ export function parseEmailAddresses(text: string): ParsedEmailAddressesType {
     let surnameText = "";
     let group: string | undefined;
     let isQuoteOpen = false;
-    let isCommentOpen = false;
+    const comments = findComments(text);
     // Quotes before this index are inside a pair that was refused.
     let plainQuotesUntil = 0;
 
+    /** Lists a held surname as refused, as no name followed it. */
     function flushSurname(): void {
         if (surname !== undefined) result.invalid.push(surnameText);
         surname = undefined;
     }
 
+    /** Takes the entry that ends before `end`, then starts the next one. */
     function finishEntry(end: number, separator: string): void {
         let typed = text.slice(entry.start, end).trim();
         const isEmpty = entry.angle === undefined && !entry.words.trim();
@@ -135,10 +144,9 @@ export function parseEmailAddresses(text: string): ParsedEmailAddressesType {
                 index = end;
                 continue;
             }
-        } else if (character === "(" && !isCommentOpen) {
-            const end = findCommentEnd(text, index);
-            isCommentOpen = end === -1;
-            if (end !== -1) {
+        } else if (character === "(") {
+            const end = comments.get(index);
+            if (end !== undefined) {
                 entry.comment = text.slice(index + 1, end);
                 addWords(entry, " ");
                 index = end;
@@ -163,8 +171,7 @@ export function parseEmailAddresses(text: string): ParsedEmailAddressesType {
             else {
                 finishEntry(index, "\n");
                 // Only an indented line continues `Doe,` of the line above.
-                const next = text[index + 1];
-                if (next !== " " && next !== "\t") flushSurname();
+                if (!isSpace(text[index + 1])) flushSurname();
             }
             continue;
         } else if (
@@ -178,8 +185,10 @@ export function parseEmailAddresses(text: string): ParsedEmailAddressesType {
             const label = entry.words.trim();
             const isPrefix = prefixes.has(label.toLowerCase());
             // Brackets show a link such as `[mailto:…]`, not a group name.
-            const isGroup =
-                group === undefined && label !== "" && !label.includes("[");
+            // A label that starts a line ends a group that has no `;`.
+            const isFree =
+                group === undefined || "\r\n".includes(text[entry.start - 1]!);
+            const isGroup = isFree && label !== "" && !label.includes("[");
             if (isPrefix || isGroup) {
                 if (!isPrefix) {
                     flushSurname();
@@ -272,27 +281,52 @@ function findQuoteEnd(text: string, start: number): number {
  * line break is inside the pair, and what follows can end a name.
  */
 function isClosingQuote(text: string, start: number, end: number): boolean {
-    if (/\n(?![ \t])|\r(?![\n \t])/.test(text.slice(start, end))) return false;
+    const quoted = text.slice(start, end);
+    if (/\n(?![^\S\r\n])|\r(?!\n|[^\S\r\n])/.test(quoted)) return false;
 
-    let next = end + 1;
-    while (text[next] === " " || text[next] === "\t") next += 1;
+    const next = skipSpaces(text, end + 1);
 
     return next >= text.length || "<,;:(\r\n".includes(text[next]!);
 }
 
-/** The index of the `)` that closes the comment at `start`, or -1. */
-function findCommentEnd(text: string, start: number): number {
-    let depth = 0;
-    for (let index = start; index < text.length; index += 1) {
-        if (text[index] === "\\") index += 1;
-        else if (text[index] === "(") depth += 1;
-        else if (text[index] === ")") {
-            depth -= 1;
-            if (depth === 0) return index;
+/** The index of the first character from `start` that is not a space in a line. */
+function skipSpaces(text: string, start: number): number {
+    let index = start;
+    while (isSpace(text[index])) index += 1;
+
+    return index;
+}
+
+/** Whether a character is white space other than a line break, such as a no-break space. */
+function isSpace(character: string | undefined): boolean {
+    return character !== undefined && /[^\S\r\n]/.test(character);
+}
+
+/**
+ * The index of the closing `)` for the index of each `(` that opens a comment.
+ * A comment goes on to another line only when that line is indented.
+ */
+function findComments(text: string): Map<number, number> {
+    const comments = new Map<number, number>();
+    const open: number[] = [];
+
+    for (let index = 0; index < text.length; index += 1) {
+        const character = text[index]!;
+
+        if (character === "\\" && "()\\".includes(text[index + 1] ?? " ")) {
+            index += 1;
+        } else if (character === "(") {
+            open.push(index);
+        } else if (character === ")") {
+            const start = open.pop();
+            if (start !== undefined) comments.set(start, index);
+        } else if (character === "\n" || character === "\r") {
+            const isPair = character === "\r" && text[index + 1] === "\n";
+            if (!isPair && !isSpace(text[index + 1])) open.length = 0;
         }
     }
 
-    return -1;
+    return comments;
 }
 
 /** The index of the `>` that closes the `<` at `start`, or -1 when another `<` comes first. */
@@ -307,8 +341,7 @@ function findAngleEnd(text: string, start: number): number {
 
 /** Whether the line break at `index` is inside one entry and does not end it. */
 function isFolded(text: string, index: number, entry: EntryType): boolean {
-    let next = index + 1;
-    while (text[next] === " " || text[next] === "\t") next += 1;
+    const next = skipSpaces(text, index + 1);
     if (text[next] === "<") return entry.angle === undefined && !entry.hasAt;
 
     return (

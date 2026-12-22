@@ -70,7 +70,8 @@ const phoneSignatures = [
  * A line that may be the sender's own words is kept, so some quoted text or a
  * signature can stay. An "On … wrote:" line needs a date with its year, and a
  * time, an address or a comma after the year. A header block has no blank
- * line in it. When no line below an "On … wrote:" line starts with `>`,
+ * line in it, and `Sent:` and `Subject:` must be in the six lines below
+ * `From:`, so a block with many wrapped recipients is kept. When no line below an "On … wrote:" line starts with `>`,
  * everything below it is dropped.
  *
  * @returns The reply with `\n` line breaks. The text as given when nothing is removed, or when nothing would be left.

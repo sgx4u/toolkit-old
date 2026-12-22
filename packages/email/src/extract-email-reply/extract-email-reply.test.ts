@@ -160,6 +160,39 @@ describe("extractEmailReply", () => {
         expect(extractEmailReply(`Yes.\n\n--\nJane\n\n${quoted}`)).toBe("Yes.");
     });
 
+    it("finds `Sent:` and `Subject:` within six lines of `From:`", () => {
+        /** A reply above a header block with that many wrapped recipients. */
+        const block = (recipients: number): string =>
+            `${reply}\n\nFrom: Sam\nTo: a\n${"b\n".repeat(recipients - 1)}Sent: Friday\nSubject: Friday\n\nFriday?`;
+
+        expect(extractEmailReply(block(4))).toBe(reply);
+        expect(extractEmailReply(block(5))).toBe(block(5));
+    });
+
+    it('reads an "On … wrote:" line of at most 300 characters', () => {
+        /** A reply above an "On … wrote:" line of that length. */
+        const mail = (length: number): string => {
+            /** The line with that sender name. */
+            const line = (name: string): string =>
+                `On 1 May 2026, ${name} wrote:`;
+            const name = "x".repeat(length - line("").length);
+
+            return `${reply}\n\n${line(name)}\n> Friday?`;
+        };
+
+        expect(extractEmailReply(mail(300))).toBe(reply);
+        expect(extractEmailReply(mail(301))).toContain("wrote:");
+    });
+
+    it("takes at most ten lines below a `--` as a signature", () => {
+        /** A reply above a `--` with that many lines below it. */
+        const mail = (lines: number): string =>
+            `${reply}\n\n--\n${"row\n".repeat(lines)}`;
+
+        expect(extractEmailReply(mail(10))).toBe(reply);
+        expect(extractEmailReply(mail(11))).toBe(mail(11));
+    });
+
     it.each([
         "",
         "Just a plain message.\r\nWith two lines.\r\n",

@@ -5,13 +5,16 @@ import { isEmail } from "@sgx4u/validate-toolkit";
 const blankRuns = /[\s\p{Cc}]+/gu;
 /** Characters a display name may only hold inside quotes. */
 const specialCharacters = /[()<>[\]:;@\\,."]/;
+/** An encoded word such as `=?utf-8?q?...?=`, which unquoted would be decoded. */
+const encodedWord = /=\?[^?]*\?[bq]\?[^?]*\?=/i;
 
 /**
  * Writes a name and an email address as one mailbox of a mail header.
  *
  * Use it for the `from`, `to` or `reply_to` text of a mail service when the
  * name comes from a user or a company. The name is put in quotes, with `"`
- * and `\` escaped, only when it holds a character that needs them. Line
+ * and `\` escaped, only when it holds a character that needs them or an
+ * encoded word such as `=?utf-8?q?...?=`, so it is not decoded. Line
  * breaks and other control characters become a space, so the name cannot add
  * a header. A name in other scripts stays as it is typed. Without a name, or
  * with a blank one, the result is the address alone.
@@ -33,7 +36,9 @@ export function formatEmailAddress({
     const shownName = name.replace(blankRuns, " ").trim();
     if (shownName === "") return address;
 
-    const phrase = specialCharacters.test(shownName)
+    const isQuoted =
+        specialCharacters.test(shownName) || encodedWord.test(shownName);
+    const phrase = isQuoted
         ? `"${shownName.replace(/["\\]/g, "\\$&")}"`
         : shownName;
 
