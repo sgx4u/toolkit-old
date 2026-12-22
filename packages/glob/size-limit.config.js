@@ -11,17 +11,17 @@ const sizeLimitConfig = [
         name: "globToRegExp",
         path: "dist/index.js",
         import: "{ globToRegExp }",
-        limit: "3.36 kB",
+        limit: "3.42 kB",
         brotli: true,
     },
     {
         name: "matchesGlob",
         path: "dist/index.js",
         import: "{ matchesGlob }",
-        limit: "3.27 kB",
+        limit: "3.26 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "4.5 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "4.55 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

@@ -17,7 +17,7 @@ import type { GlobToRegExpArgumentsType } from "./glob-to-reg-exp.type.js";
  * `+(a|aa)`; more than two open-ended pieces that can try each other in
  * one segment or across `**`; and optional or overlapping groups that
  * allow more than 256 combinations. Common patterns such as `*-*-*.log`,
- * `**\/*.test.*` or `*.@(ts|tsx)` are within it, and {@link matchesGlob}
+ * `src/*.test.*` or `*.@(ts|tsx)` are within it, and {@link matchesGlob}
  * has no such limit.
  *
  * @example

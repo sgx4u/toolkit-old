@@ -1,4 +1,5 @@
 import { matchGlob } from "../utils/match-glob.util.js";
+import { countExclusionMarks } from "../utils/parse-glob.util.js";
 import type { MatchesGlobArgumentsType } from "./matches-glob.type.js";
 
 /**
@@ -62,8 +63,7 @@ export function matchesGlob({
 }: MatchesGlobArgumentsType): boolean {
     const options = { dot, ignoreCase };
     const globs = typeof pattern === "string" ? [pattern] : pattern;
-    let isIncluded =
-        globs.length > 0 && globs.every((glob) => isExclusion(glob));
+    let isIncluded = globs.length > 0 && globs.every(isExclusion);
     for (const glob of globs) {
         const { isNegated, isMatch } = matchGlob(path, glob, options);
         if (isMatch === undefined) {
@@ -78,10 +78,5 @@ export function matchesGlob({
 
 /** Whether a pattern starts with an odd number of `!` that exclude. */
 function isExclusion(glob: string): boolean {
-    let count = 0;
-    while (glob.charAt(count) === "!" && glob.charAt(count + 1) !== "(") {
-        count += 1;
-    }
-
-    return count % 2 === 1;
+    return countExclusionMarks(glob) % 2 === 1;
 }

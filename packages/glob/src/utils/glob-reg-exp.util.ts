@@ -24,6 +24,8 @@ type WriterType = {
     options: GlobOptionsType;
     captures: number;
     written: number;
+    /** Only `!(…)` reads what follows a group. */
+    hasNegation: boolean;
 };
 
 /**
@@ -43,7 +45,12 @@ export function compileGlobRegExp(
         return /(?!)/;
     }
 
-    const writer: WriterType = { options, captures: 0, written: 0 };
+    const writer: WriterType = {
+        options,
+        captures: 0,
+        written: 0,
+        hasNegation: glob.includes("!("),
+    };
     const sources = alternatives.map((nodes) =>
         writeSequence(writer, nodes, [], "always"),
     );
@@ -232,7 +239,7 @@ function writeSequence(
                 ? writeGroup(
                       writer,
                       node,
-                      [...nodes.slice(index + 1), ...after],
+                      readFollowing(writer, nodes, index, after),
                       segmentStart,
                   )
                 : writeNode(writer, node, segmentStart);
@@ -241,6 +248,21 @@ function writeSequence(
     }
 
     return source;
+}
+
+/** What follows the node at `index`, copied only when `!(…)` needs it. */
+function readFollowing(
+    writer: WriterType,
+    nodes: GlobNodeType[],
+    index: number,
+    after: GlobNodeType[],
+): GlobNodeType[] {
+    if (!writer.hasNegation) return after;
+
+    writer.written += nodes.length - index + after.length;
+    if (writer.written > maximumWrittenPieces) return [];
+
+    return [...nodes.slice(index + 1), ...after];
 }
 
 /** Writes a star or globstar with its fixed text as a group that never retries. */

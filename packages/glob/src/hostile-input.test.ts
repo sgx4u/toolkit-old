@@ -22,6 +22,8 @@ const hostileTexts = [
     "[[:".repeat(Math.floor(hostileLength / 3)),
     "{1..9}".repeat(Math.floor(hostileLength / 6)),
     "{1..1}".repeat(Math.floor(hostileLength / 6)),
+    "@(a)".repeat(hostileLength / 4),
+    `!(b)${"@(a)".repeat(7_000)}`,
     "./".repeat(hostileLength / 2),
     "!".repeat(hostileLength),
 ];

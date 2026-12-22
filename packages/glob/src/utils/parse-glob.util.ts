@@ -74,11 +74,7 @@ type ParseStateType = {
  * alternative.
  */
 export function parseGlob(glob: string): ParsedGlobType {
-    let start = 0;
-    // `!(` opens an extended group, so it is not an exclusion.
-    while (glob.charAt(start) === "!" && glob.charAt(start + 1) !== "(") {
-        start += 1;
-    }
+    const start = countExclusionMarks(glob);
     const isNegated = start % 2 === 1;
     const expanded = expandBraces(glob.slice(start));
     if (expanded === undefined) {
@@ -100,6 +96,16 @@ export function parseGlob(glob: string): ParsedGlobType {
     matchesEmpty ||= expanded.length === 1 && alternatives[0]?.length === 0;
 
     return { isNegated, matchesEmpty, alternatives };
+}
+
+/** Counts the leading `!` marks that exclude. `!(` opens an extended group. */
+export function countExclusionMarks(glob: string): number {
+    let count = 0;
+    while (glob.charAt(count) === "!" && glob.charAt(count + 1) !== "(") {
+        count += 1;
+    }
+
+    return count;
 }
 
 /** Removes the `./` steps in front of a path or a pattern. */
