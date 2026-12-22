@@ -153,4 +153,20 @@ describe("createRange", () => {
             "createRange: step must be a non-zero number, received 0",
         );
     });
+
+    it.each([false, true])(
+        "leaves out an end no step lands on for large whole numbers, inclusive %s",
+        (inclusive) => {
+            const start = 1_735_689_600_000_000;
+
+            expect(
+                createRange({
+                    start,
+                    end: start + 1001,
+                    step: 1000,
+                    inclusive,
+                }),
+            ).toEqual([start, start + 1000]);
+        },
+    );
 });

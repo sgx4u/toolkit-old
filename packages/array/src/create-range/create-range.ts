@@ -49,16 +49,18 @@ export function createRange(
         );
     }
 
-    const { scale, scaledStart, scaledEnd, scaledStep } = scaleToWholeNumbers({
-        start,
-        end,
-        step,
-    });
+    const { isExact, scale, scaledStart, scaledEnd, scaledStep } =
+        scaleToWholeNumbers({ start, end, step });
+    const quotient = (scaledEnd - scaledStart) / scaledStep;
     const steps = roundNearInteger({
-        steps: (scaledEnd - scaledStart) / scaledStep,
+        steps: quotient,
+        // Exact whole numbers leave only the rounding of the step itself.
         tolerance:
-            (4 * Number.EPSILON * Math.max(Math.abs(start), Math.abs(end))) /
-            Math.abs(step),
+            4 *
+            Number.EPSILON *
+            (isExact
+                ? Math.abs(quotient)
+                : Math.max(Math.abs(start), Math.abs(end)) / Math.abs(step)),
     });
     if (steps < 0) return [];
 
@@ -82,6 +84,7 @@ function scaleToWholeNumbers({
     end,
     step,
 }: Required<Omit<CreateRangeArgumentsType, "inclusive">>): {
+    isExact: boolean;
     scale: number;
     scaledStart: number;
     scaledEnd: number;
@@ -93,8 +96,14 @@ function scaleToWholeNumbers({
     ) as [number, number, number];
 
     return [scaledStart, scaledEnd, scaledStep].every(Number.isSafeInteger)
-        ? { scale, scaledStart, scaledEnd, scaledStep }
-        : { scale: 1, scaledStart: start, scaledEnd: end, scaledStep: step };
+        ? { isExact: true, scale, scaledStart, scaledEnd, scaledStep }
+        : {
+              isExact: false,
+              scale: 1,
+              scaledStart: start,
+              scaledEnd: end,
+              scaledStep: step,
+          };
 }
 
 /**

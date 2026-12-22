@@ -8,10 +8,10 @@ import { readArrayArguments } from "../utils/arguments.util.js";
  * Items are compared with `<` and `>`, so numbers, bigints, strings and dates
  * compare by value. With `by`, the items are compared by the number `by` reads,
  * and the result is still the items. When several items tie, the first one is
- * kept for `min` and for `max`. A one-item array gives that item as both. A
- * bare array is the same as `{ array }`. The input is not mutated.
+ * kept for `min` and for `max`. A one-item array gives that item as both. An
+ * item whose value is `null` or `undefined` is skipped. A bare array is the same as `{ array }`. The input is not mutated.
  *
- * @returns `{ min, max }`, or `undefined` for an empty array.
+ * @returns `{ min, max }`, or `undefined` when no item has a value, as in an empty array.
  * @decision Items compare with `<` and `>`, so the result for data that holds `NaN` is not specified.
  * @example
  * getExtent([3, 1, 2]) // { min: 1, max: 3 }
@@ -31,29 +31,31 @@ export function getExtent<Item>(
 ): ExtentType<Item> | undefined {
     const { array, by } =
         readArrayArguments<GetExtentArgumentsType<Item>>(input);
-    if (array.length === 0) return undefined;
 
     const read =
         by === undefined
             ? (item: Item): number => item as unknown as number
             : resolveIteratee(by);
-    let min = array[0] as Item;
-    let max = min;
-    let minValue = read(min, 0, array);
-    let maxValue = minValue;
-    for (let index = 1; index < array.length; index += 1) {
+    let extent: ExtentType<Item> | undefined;
+    let minValue = 0;
+    let maxValue = 0;
+    for (let index = 0; index < array.length; index += 1) {
         const item = array[index] as Item;
-        const value = read(item, index, array);
-        if (value < minValue) {
-            min = item;
-            minValue = value;
-        }
+        const value = read(item, index, array) as number | null | undefined;
+        if (value === null || value === undefined) continue;
 
-        if (value > maxValue) {
-            max = item;
+        if (extent === undefined) {
+            extent = { min: item, max: item };
+            minValue = value;
+            maxValue = value;
+        } else if (value < minValue) {
+            extent.min = item;
+            minValue = value;
+        } else if (value > maxValue) {
+            extent.max = item;
             maxValue = value;
         }
     }
 
-    return { min, max };
+    return extent;
 }

@@ -76,7 +76,7 @@ createRange({ end: 2_000_000 });
 // RangeError: createRange: the call would create more than 1000000 items
 ```
 
-A result that grows only with an array you already hold, such as the groups of `chunk`, `createWindows` or `getWindowAggregates`, is not limited. `joinByKey` is limited the same way as `getCartesianProduct`: more than 1,000,000 pairs throws before any pair is built. So is `pivotRows`, for more than 1,000,000 cells, because rows times columns grows much faster than your list.
+A result that grows only with an array you already hold, such as the groups of `chunk`, `createWindows` or `getWindowAggregates`, is not limited. A result that combines items with each other grows much faster than your list, so it is limited too: the combinations of `getPairs`, `getPowerSet`, `getCartesianProduct` and `joinByKey`, and the cells of `pivotRows`.
 
 <br />
 

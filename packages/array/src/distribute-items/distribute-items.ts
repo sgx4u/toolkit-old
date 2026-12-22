@@ -1,6 +1,6 @@
 import type { DistributeItemsArgumentsType } from "./distribute-items.type.js";
 import { resolveIteratee } from "../utils/iteratee.util.js";
-import { assertPositiveInteger } from "../utils/number.util.js";
+import { assertPositiveInteger, numberError } from "../utils/number.util.js";
 import { assertResultCount } from "../utils/result-limit.util.js";
 
 type GroupHeadType = {
@@ -21,7 +21,7 @@ type GroupHeadType = {
  * of which can be empty. An empty input gives that many empty arrays. The
  * input is not mutated, and each group is a new array.
  *
- * @throws {@link RangeError} When `groupCount` is not a positive integer, or when the call would create more than 1,000,000 groups.
+ * @throws {@link RangeError} When `groupCount` is not a positive integer, when the weight of an item is negative, `NaN` or missing, or when the call would create more than 1,000,000 groups.
  * @example
  * distributeItems({ array: [1, 2, 3, 4, 5], groupCount: 2 }) // [[1, 3, 5], [2, 4]]
  * distributeItems({ array: [{ n: 5 }, { n: 1 }, { n: 1 }], groupCount: 2, weight: "n" }) // [[{ n: 5 }], [{ n: 1 }, { n: 1 }]]
@@ -54,6 +54,17 @@ export function distributeItems<Item>({
         const item = array[index] as Item;
         const itemWeight =
             readWeight === undefined ? 1 : readWeight(item, index, array);
+        if (!(itemWeight >= 0)) {
+            throw numberError(
+                {
+                    functionName: "distributeItems",
+                    name: `weight of item ${index}`,
+                    value: itemWeight,
+                },
+                "a number of 0 or more",
+            );
+        }
+
         const lightest = heap[0] as GroupHeadType;
         (groups[lightest.index] as Item[]).push(item);
         lightest.total += itemWeight;
