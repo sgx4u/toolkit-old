@@ -5,7 +5,8 @@ import type { UnifiedDiffFileType } from "./parse-unified-diff.type.js";
  * Reads the files of a unified diff, including `git diff` output.
  *
  * Each file has `oldPath` and `newPath` (`/dev/null` is no file, `a/` and
- * `b/` are removed, and a quoted git path is unquoted), git headers when
+ * `b/` are removed, and a quoted git path is unquoted; git diffs written with
+ * `diff.noprefix` or `diff.mnemonicPrefix` are read too), git headers when
  * they are present, and hunks `{ oldStart, oldLines, newStart, newLines,
  * heading, lines }`. Octal escapes in a quoted path are bytes, decoded as
  * UTF-8; invalid UTF-8 becomes the replacement character. Each line is
@@ -20,9 +21,10 @@ import type { UnifiedDiffFileType } from "./parse-unified-diff.type.js";
  * stay as written. A blank line inside a hunk that still needs lines on both
  * sides is a blank context line. A broken hunk is cut off where it stops
  * making sense, and reading stops at a hunk header it cannot read. Such a
- * file has `brokenHunkIndex`. A `--- ` line with no `+++ ` line after it is
- * not a file when a `diff --git` line follows, as in the message of
- * `git format-patch`. An added file has no `oldPath` and a deleted file has
+ * file has `brokenHunkIndex`. A `--- ` line names a file only when a `+++ `
+ * line follows it, so a context diff gives no file. In a diff with no
+ * `diff --git` line, each `Binary files a and b differ` line is a binary file
+ * of its own. An added file has no `oldPath` and a deleted file has
  * no `newPath`. Nothing throws and no input is mutated.
  *
  * @returns The files in the order they appear.

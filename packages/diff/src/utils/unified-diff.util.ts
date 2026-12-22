@@ -4,6 +4,14 @@ import type {
     UnifiedDiffLineType,
 } from "../parse-unified-diff/parse-unified-diff.type.js";
 
+/** What the old and the new path of a file start with. */
+type PathPrefixesType = readonly [old: string, new: string];
+
+const standardPrefixes: PathPrefixesType = ["a/", "b/"];
+
+/** What git writes for `a/` and `b/` with `diff.mnemonicPrefix`. */
+const mnemonicPrefixes = ["c/", "i/", "o/", "w/"];
+
 /**
  * Reads every file of a unified diff. A diff that starts with a `@@` line is
  * one file without paths. Text that is not a diff gives `[]`.
@@ -11,44 +19,42 @@ import type {
 export function readUnifiedDiff(text: string): UnifiedDiffFileType[] {
     const lines = splitDiffLines(text);
     const isOnlyHunks = lines.find((line) => line !== "")?.startsWith("@@");
-    // `git format-patch` writes the commit message before the first of these.
-    const lastGitHeader = lines
-        .map((line) => line.startsWith("diff --git "))
-        .lastIndexOf(true);
+    const isGitDiff = lines.some((line) => line.startsWith("diff --git "));
     const files: UnifiedDiffFileType[] = [];
     let current: UnifiedDiffFileType | undefined;
+    let prefixes = standardPrefixes;
     let index = 0;
     while (index < lines.length) {
         const line = lines[index] as string;
         if (line.startsWith("diff --git ")) {
             if (current !== undefined) files.push(current);
             current = emptyFile();
-            readGitHeader(current, line.slice("diff --git ".length));
+            prefixes = readGitHeader(current, line.slice("diff --git ".length));
             index += 1;
             continue;
         }
 
-        // A lone `--- ` line with a git diff still to come is message text.
-        if (
-            line.startsWith("--- ") &&
-            (index >= lastGitHeader || lines[index + 1]?.startsWith("+++ "))
-        ) {
+        // A `--- ` line with no `+++ ` line after it names no file.
+        const nextLine = lines[index + 1];
+        if (line.startsWith("--- ") && nextLine?.startsWith("+++ ") === true) {
             if (current === undefined || current.hunks.length > 0) {
                 if (current !== undefined) files.push(current);
                 current = emptyFile();
+                prefixes = standardPrefixes;
             }
-            current.oldPath = readDiffPath(line.slice(4), "a/");
+            current.oldPath = readDiffPath(line.slice(4), prefixes[0]);
+            current.newPath = readDiffPath(nextLine.slice(4), prefixes[1]);
+            index += 2;
+            continue;
+        }
+
+        // Inside a git diff this line belongs to the `diff --git` above it.
+        const binaryFile = isGitDiff ? undefined : readBinaryFile(line);
+        if (binaryFile !== undefined) {
+            if (current !== undefined) files.push(current);
+            files.push(binaryFile);
+            current = undefined;
             index += 1;
-            if (
-                index < lines.length &&
-                (lines[index] as string).startsWith("+++ ")
-            ) {
-                current.newPath = readDiffPath(
-                    (lines[index] as string).slice(4),
-                    "b/",
-                );
-                index += 1;
-            }
             continue;
         }
 
@@ -68,6 +74,7 @@ export function readUnifiedDiff(text: string): UnifiedDiffFileType[] {
         }
 
         if (readGitMeta(current, line)) {
+            prefixes = keepRealPaths(current, prefixes);
             index += 1;
             continue;
         }
@@ -137,12 +144,20 @@ function emptyFile(): UnifiedDiffFileType {
     return { oldPath: undefined, newPath: undefined, hunks: [] };
 }
 
-/** Reads `a/old b/new` from a `diff --git` line. */
-function readGitHeader(file: UnifiedDiffFileType, rest: string): void {
+/** Reads `a/old b/new` from a `diff --git` line and gives the prefixes. */
+function readGitHeader(
+    file: UnifiedDiffFileType,
+    rest: string,
+): PathPrefixesType {
     const paths = splitGitPaths(rest);
-    if (paths === undefined) return;
-    file.oldPath = stripPrefix(unquoteGitPath(paths[0]), "a/");
-    file.newPath = stripPrefix(unquoteGitPath(paths[1]), "b/");
+    if (paths === undefined) return standardPrefixes;
+    const oldPath = unquoteGitPath(paths[0]);
+    const newPath = unquoteGitPath(paths[1]);
+    const prefixes = findPathPrefixes(oldPath, newPath);
+    file.oldPath = stripPrefix(oldPath, prefixes[0]);
+    file.newPath = stripPrefix(newPath, prefixes[1]);
+
+    return prefixes;
 }
 
 /** Splits the two paths of a `diff --git` line. */
@@ -158,12 +173,24 @@ function splitGitPaths(rest: string): [string, string] | undefined {
         return [rest.slice(0, quote), rest.slice(quote + 1)];
     }
 
-    const split = splitGitHeaderPaths(rest);
+    const split =
+        splitRepeatedPath(rest) ??
+        splitGitHeaderPaths(rest) ??
+        splitMnemonicPaths(rest);
     if (split !== undefined) return split;
     const space = rest.indexOf(" b/");
     if (space < 0) return undefined;
 
     return [rest.slice(0, space), rest.slice(space + 1)];
+}
+
+/** Splits one path written twice, as with `diff.noprefix`. */
+function splitRepeatedPath(rest: string): [string, string] | undefined {
+    const middle = (rest.length - 1) / 2;
+    if (rest.charAt(middle) !== " ") return undefined;
+    const path = rest.slice(0, middle);
+
+    return path === rest.slice(middle + 1) ? [path, path] : undefined;
 }
 
 /**
@@ -187,6 +214,20 @@ function splitGitHeaderPaths(rest: string): [string, string] | undefined {
         ? rest.length - devNull.length - 1
         : -1;
     const space = Math.max(rest.lastIndexOf(" b/"), nullSpace);
+    if (space < 2) return undefined;
+
+    return [rest.slice(0, space), rest.slice(space + 1)];
+}
+
+/** Splits two paths that start with prefixes of `diff.mnemonicPrefix`. */
+function splitMnemonicPaths(rest: string): [string, string] | undefined {
+    const first = rest.slice(0, 2);
+    if (!mnemonicPrefixes.includes(first)) return undefined;
+    const space = Math.max(
+        ...mnemonicPrefixes
+            .filter((prefix) => prefix !== first)
+            .map((prefix) => rest.lastIndexOf(` ${prefix}`)),
+    );
     if (space < 2) return undefined;
 
     return [rest.slice(0, space), rest.slice(space + 1)];
@@ -268,6 +309,62 @@ function decodeGitPathBytes(bytes: number[]): string {
     return decoded;
 }
 
+/**
+ * What the two paths of a `diff --git` line start with: nothing when both are
+ * the same, a pair of `diff.mnemonicPrefix`, or else `a/` and `b/`.
+ */
+function findPathPrefixes(oldPath: string, newPath: string): PathPrefixesType {
+    if (oldPath === newPath) return ["", ""];
+    const first = oldPath.slice(0, 2);
+    const second = newPath.slice(0, 2);
+    const isMnemonicPair =
+        first !== second &&
+        mnemonicPrefixes.includes(first) &&
+        mnemonicPrefixes.includes(second);
+
+    return isMnemonicPair ? [first, second] : standardPrefixes;
+}
+
+/**
+ * Undoes the removal of a prefix when a rename or copy line shows that it is
+ * a folder of the path, and gives the prefixes that are left.
+ */
+function keepRealPaths(
+    file: UnifiedDiffFileType,
+    [oldPrefix, newPrefix]: PathPrefixesType,
+): PathPrefixesType {
+    const from = file.renameFrom ?? file.copyFrom;
+    const to = file.renameTo ?? file.copyTo;
+    if (oldPrefix !== "" && from === `${oldPrefix}${file.oldPath ?? ""}`) {
+        file.oldPath = from;
+        oldPrefix = "";
+    }
+    if (newPrefix !== "" && to === `${newPrefix}${file.newPath ?? ""}`) {
+        file.newPath = to;
+        newPrefix = "";
+    }
+
+    return [oldPrefix, newPrefix];
+}
+
+/** The file of a `Binary files <old> and <new> differ` line of `diff`. */
+function readBinaryFile(line: string): UnifiedDiffFileType | undefined {
+    const start = "Binary files ";
+    const end = " differ";
+    if (!line.startsWith(start) || !line.endsWith(end)) return undefined;
+    const names = line.slice(start.length, -end.length).split(" and ");
+    if (names.length < 2) return undefined;
+    // A name may hold ` and `, and then both paths hold it as often.
+    const middle = Math.floor(names.length / 2);
+
+    return {
+        oldPath: readDiffPath(names.slice(0, middle).join(" and "), "a/"),
+        newPath: readDiffPath(names.slice(middle).join(" and "), "b/"),
+        hunks: [],
+        isBinary: true,
+    };
+}
+
 /** Reads a `---` or `+++` path. */
 function readDiffPath(raw: string, prefix: string): string | undefined {
     const tab = raw.indexOf("\t");
@@ -278,7 +375,7 @@ function readDiffPath(raw: string, prefix: string): string | undefined {
     return stripPrefix(path, prefix);
 }
 
-/** Removes `a/` or `b/` when present. */
+/** Removes `prefix` when present. */
 function stripPrefix(path: string, prefix: string): string {
     return path.startsWith(prefix) ? path.slice(prefix.length) : path;
 }
@@ -321,12 +418,18 @@ function readGitMeta(file: UnifiedDiffFileType, line: string): boolean {
         file.isBinary = true;
         return true;
     }
+    if (line.startsWith("copy from ")) {
+        file.copyFrom = unquoteGitPath(line.slice("copy from ".length));
+        return true;
+    }
+    if (line.startsWith("copy to ")) {
+        file.copyTo = unquoteGitPath(line.slice("copy to ".length));
+        return true;
+    }
     if (
         line.startsWith("index ") ||
         line.startsWith("similarity index ") ||
-        line.startsWith("dissimilarity index ") ||
-        line.startsWith("copy from ") ||
-        line.startsWith("copy to ")
+        line.startsWith("dissimilarity index ")
     ) {
         return true;
     }

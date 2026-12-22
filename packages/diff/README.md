@@ -67,12 +67,12 @@ applyUnifiedDiff({ text: "one\ntwo\n", patch });
 
 <h2 id="conventions">📏 Conventions</h2>
 
-- **Nothing is mutated, and nothing throws.** No function changes its input, and every list or object it returns is a separate one. A patch that does not fit, or that cannot be read completely, gives `{ applied: false, hunkIndex }`.
+- **Nothing is mutated, and nothing throws.** No function changes its input, and every list or object it returns is a separate one. A patch that does not fit, that cannot be read completely, or that has no hunk and states no file change gives `{ applied: false, hunkIndex }`.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.
 - **Joining gives the texts back.** The equal and deleted parts of `diffText` join to the first text, and the equal and inserted parts join to the second.
-- **Three units.** `diffText` compares words by default. Pass `unit: "line"` or `unit: "grapheme"` for lines or for what a reader sees as one character.
+- **Three units.** `diffText` compares words by default, as `Intl.Segmenter` splits them, so `obj.name` is one word. Pass `unit: "line"` or `unit: "grapheme"` for lines or for what a reader sees as one character.
 - **Long edits are bounded.** The edit is the shortest one up to 3,000 inserted and deleted tokens. Above that, everything between the shared start and the shared end is one delete and one insert.
-- **Unified diffs follow git.** A line ends at `\n` only, so a `\r` is part of its line, and a missing last line break is kept. A text whose line ends are all `\r\n` also takes a patch written without `\r`.
+- **Unified diffs follow git.** A line ends at `\n` only, so a `\r` is part of its line, and a missing last line break is kept. A text whose line ends are all `\r\n` also takes a patch written without `\r`, when a context or removed line of the patch has a line break.
 - **Views ignore line breaks.** `getDiffRows` compares lines without their `\n` or `\r\n`.
 
 <br />

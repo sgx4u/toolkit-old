@@ -12,8 +12,11 @@ import type {
  * `"delete"`. Joining every equal and delete text gives `first` exactly.
  * Joining every equal and insert text gives `second` exactly. Neighbouring
  * parts of one type are merged, and a delete is written before an insert.
- * A space or a punctuation mark is a token of its own when words are
- * compared, and a line keeps its break when lines are. The edit is the
+ * Words are split by the word rules of `Intl.Segmenter`: a run of spaces is
+ * one token and a punctuation mark is mostly one of its own, but a dot or an
+ * apostrophe between letters or between digits stays in the word, so
+ * `obj.name` and `3.14` are one word each. A line keeps its break when lines
+ * are compared. The edit is the
  * shortest one up to 3,000 inserted and deleted tokens. Above that, everything
  * between the shared start and the shared end is one delete and one insert.
  * Two empty texts return `[]`. Nothing throws and no input is mutated.
@@ -57,8 +60,8 @@ function splitLinesKeepingBreaks(text: string): string[] {
 
 /**
  * Splits `text` into words or graphemes with the English rules of
- * `Intl.Segmenter`, so the result does not depend on the machine. Spaces and
- * punctuation are kept as tokens of their own.
+ * `Intl.Segmenter`, so the result does not depend on the machine. Every
+ * character is in one segment.
  */
 function splitSegments(
     text: string,

@@ -63,10 +63,28 @@ function readPatchFile(
         const shortIndex = file.hunks.findIndex(isShortHunk);
         if (shortIndex >= 0) return shortIndex;
     }
-    // A binary change has no lines to apply.
-    if (file.isBinary === true && file.hunks.length === 0) return 0;
+    // With no hunk there must be a change git states without lines. A binary
+    // change has no lines to apply.
+    if (
+        file.hunks.length === 0 &&
+        (file.isBinary === true || !isChangeWithoutLines(file))
+    ) {
+        return 0;
+    }
 
     return file;
+}
+
+/** Whether git states a change of the file itself, which needs no hunk. */
+function isChangeWithoutLines(file: UnifiedDiffFileType): boolean {
+    return [
+        file.oldMode,
+        file.newMode,
+        file.renameFrom,
+        file.copyFrom,
+        file.isNewFile,
+        file.isDeletedFile,
+    ].some((value) => value !== undefined);
 }
 
 /** Whether a hunk object has fewer lines than one of its counts states. */
@@ -125,44 +143,52 @@ function takesCrlfEndings(
     );
 }
 
-/** Applies the hunks in order, or gives the index of the first that fails. */
+/**
+ * Applies the hunks in order, or gives the index of the first that fails. The
+ * result is built once, so the time grows with the text and not with the
+ * text times the hunks.
+ */
 function applyHunks(
     text: string,
     hunks: readonly UnifiedDiffHunkType[],
     maxOffset: number | undefined,
 ): ApplyUnifiedDiffResultType {
     const limit = toCount(maxOffset ?? Number.MAX_SAFE_INTEGER);
-    let lines = splitApplyLines(text);
-    let lastAppliedEnd = 0;
-    // Lines added so far, and how far the hunk before was from its line.
-    let delta = 0;
+    const lines = splitApplyLines(text);
+    const result: string[] = [];
+    // The lines of the text before this index are in the result or replaced.
+    let done = 0;
+    // How far the hunk before was from its stated line.
     let offset = 0;
     let reachedEnd = false;
     for (let hunkIndex = 0; hunkIndex < hunks.length; hunkIndex += 1) {
         const hunk = hunks[hunkIndex] as UnifiedDiffHunkType;
         const stated =
-            (hunk.oldLines === 0
+            hunk.oldLines === 0
                 ? hunk.oldStart
-                : Math.max(0, hunk.oldStart - 1)) + delta;
-        const applied = applyHunk(
-            lines,
-            hunk,
-            stated + offset,
-            limit,
-            lastAppliedEnd,
-        );
-        if (applied === undefined) return { applied: false, hunkIndex };
-        offset = applied.start - stated;
-        reachedEnd = applied.reachedEnd;
-        delta += applied.lines.length - lines.length;
-        lines = applied.lines;
-        lastAppliedEnd = applied.end;
+                : Math.max(0, hunk.oldStart - 1);
+        const oldLines = hunk.lines
+            .filter((line) => line.type !== "add")
+            .map((line) => line.text);
+        // With no line to match, a place far past the end would be a guess.
+        const isPastEnd =
+            oldLines.length === 0 && stated - lines.length > Math.abs(offset);
+        const found = isPastEnd
+            ? undefined
+            : findHunk(lines, oldLines, stated + offset, limit, done);
+        if (found === undefined) return { applied: false, hunkIndex };
+        offset = found - stated;
+        for (; done < found; done += 1) result.push(lines[done] as string);
+        addNewLines(result, lines, hunk, found);
+        done = found + oldLines.length;
+        reachedEnd = done === lines.length;
     }
-    if (lines.length === 0) return { applied: true, text: "" };
+    for (; done < lines.length; done += 1) result.push(lines[done] as string);
+    if (result.length === 0) return { applied: true, text: "" };
     const lastHunk = reachedEnd ? hunks[hunks.length - 1] : undefined;
     const isEnded = endsWithNewline(text, lastHunk);
 
-    return { applied: true, text: lines.join("\n") + (isEnded ? "\n" : "") };
+    return { applied: true, text: result.join("\n") + (isEnded ? "\n" : "") };
 }
 
 /** Lines of `text` split on `\n`, keeping `\r`. */
@@ -173,43 +199,16 @@ function splitApplyLines(text: string): string[] {
     return lines;
 }
 
-/** Applies one hunk, or `undefined` when it does not fit. */
-function applyHunk(
-    lines: readonly string[],
-    hunk: UnifiedDiffHunkType,
-    expected: number,
-    maxOffset: number,
-    minimumStart: number,
-):
-    | { lines: string[]; start: number; end: number; reachedEnd: boolean }
-    | undefined {
-    const oldLines = hunk.lines
-        .filter((line) => line.type !== "add")
-        .map((line) => line.text);
-    const found = findHunk(lines, oldLines, expected, maxOffset, minimumStart);
-    if (found === undefined) return undefined;
-
-    const newLines = buildNewLines(lines, hunk, found);
-
-    return {
-        lines: [
-            ...lines.slice(0, found),
-            ...newLines,
-            ...lines.slice(found + oldLines.length),
-        ],
-        start: found,
-        end: found + newLines.length,
-        reachedEnd: found + oldLines.length === lines.length,
-    };
-}
-
-/** The new-side lines of a hunk, with context lines taken from the text. */
-function buildNewLines(
+/**
+ * Adds the new-side lines of a hunk to `result`, with context lines taken
+ * from the text.
+ */
+function addNewLines(
+    result: string[],
     lines: readonly string[],
     hunk: UnifiedDiffHunkType,
     found: number,
-): string[] {
-    const result: string[] = [];
+): void {
     let oldIndex = found;
     for (const line of hunk.lines) {
         if (line.type === "add") {
@@ -219,8 +218,6 @@ function buildNewLines(
         if (line.type === "context") result.push(lines[oldIndex] as string);
         oldIndex += 1;
     }
-
-    return result;
 }
 
 /**

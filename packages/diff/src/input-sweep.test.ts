@@ -48,7 +48,6 @@ const awkwardNumbers = [
     Number.POSITIVE_INFINITY,
     Number.MAX_SAFE_INTEGER,
 ];
-const awkwardLocale = "en_US";
 
 const bareStringFunctions = new Set(["parseUnifiedDiff"]);
 
@@ -95,7 +94,6 @@ function listArguments(name: string, ordinary: unknown): unknown[] {
                 variants.push({ ...ordinary, [field]: awkward });
             }
         }
-        variants.push({ ...ordinary, locale: awkwardLocale });
     }
     if (typeof ordinary === "string" || bareStringFunctions.has(name)) {
         variants.push(...awkwardTexts);
@@ -112,7 +110,6 @@ function listArguments(name: string, ordinary: unknown): unknown[] {
 
 /** Awkward forms of one value, chosen from the field name and the value's kind. */
 function listAwkwardValues(value: unknown, field: string): unknown[] {
-    if (field === "locale") return [awkwardLocale, "", "en_US"];
     if (field === "unit") return ["word", "line", "grapheme"];
     if (typeof value === "string") return awkwardTexts;
     if (typeof value === "number") return awkwardNumbers;

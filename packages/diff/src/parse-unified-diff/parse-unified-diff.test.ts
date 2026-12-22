@@ -7,7 +7,7 @@ describe("parseUnifiedDiff", () => {
         // A `\r` the line keeps makes a backtracking pattern retry from
         // every ` b/` or tab, which took seconds before.
         const header = `diff --git a/ ${"b/ ".repeat(50_000)}\r`;
-        const path = `--- a/x${"\t".repeat(100_000)}\r`;
+        const path = `--- a/x${"\t".repeat(100_000)}\r\n+++ b/x\n`;
         const started = performance.now();
         expect(parseUnifiedDiff(header)).toHaveLength(1);
         expect(parseUnifiedDiff(path)[0]?.oldPath).toBe("x");
@@ -156,5 +156,64 @@ describe("parseUnifiedDiff paths of git diff", () => {
             oldPath,
             newPath,
         });
+    });
+});
+
+describe("parseUnifiedDiff with binary files of diff -ru", () => {
+    const text =
+        "diff -ru old/a new/a\n--- old/a\n+++ new/a\n@@ -1 +1 @@\n-a\n+b\n";
+    const binary = "Binary files old/x and y.bin and new/x and y.bin differ\n";
+
+    it.each([
+        ["before", binary + text, 0],
+        ["after", text + binary, 1],
+        ["between", text + binary + text, 1],
+    ])("lists one %s the text files", (_name, patch, position) => {
+        const files = parseUnifiedDiff(patch);
+        expect(files[position]).toEqual({
+            oldPath: "old/x and y.bin",
+            newPath: "new/x and y.bin",
+            hunks: [],
+            isBinary: true,
+        });
+        expect(files.filter((file) => file.isBinary === true)).toHaveLength(1);
+    });
+});
+
+describe("parseUnifiedDiff paths with other git prefixes", () => {
+    const modes = "old mode 100644\nnew mode 100755\n";
+
+    it.each([
+        ["a/x a/x", "a/x", "a/x"],
+        ["c/y c/y", "c/y", "c/y"],
+        ["e e", "e", "e"],
+        ["my file my file", "my file", "my file"],
+        ["c/a/x i/a/x", "a/x", "a/x"],
+        ["i/w/x w/w/x", "w/x", "w/x"],
+        ["w/x o/x", "x", "x"],
+    ])("reads `%s`", (header, oldPath, newPath) => {
+        const [file] = parseUnifiedDiff(`diff --git ${header}\n${modes}`);
+        expect(file).toMatchObject({ oldPath, newPath });
+    });
+
+    it("strips them on the --- and +++ lines of the same file", () => {
+        const [file] = parseUnifiedDiff(
+            "diff --git c/x w/x\n--- c/x\n+++ w/x\n@@ -1 +1 @@\n-a\n+b\n",
+        );
+        expect(file).toMatchObject({ oldPath: "x", newPath: "x" });
+    });
+
+    it("keeps real folders of a diff that git did not write", () => {
+        const [file] = parseUnifiedDiff(
+            "--- c/x\n+++ w/x\n@@ -1 +1 @@\n-a\n+b\n",
+        );
+        expect(file).toMatchObject({ oldPath: "c/x", newPath: "w/x" });
+    });
+
+    it("keeps real folders of a rename without prefixes", () => {
+        const [file] = parseUnifiedDiff(
+            "diff --git c/x w/y\nrename from c/x\nrename to w/y\n--- c/x\n+++ w/y\n@@ -1 +1 @@\n-a\n+b\n",
+        );
+        expect(file).toMatchObject({ oldPath: "c/x", newPath: "w/y" });
     });
 });
