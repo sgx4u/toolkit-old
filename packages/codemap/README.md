@@ -410,7 +410,7 @@ Lists everything that depends on the named files or declarations, directly (`1`)
 - A file counts with everything it declares, and is followed through its importers and re-exporters.
 - A NestJS class is also followed through constructor injection and module lists.
 
-The list can hold more than a change breaks, because an import names a file and not what is used from it. It can also miss a use: see [functions passed as values](#values), and calls the type checker cannot resolve.
+The list can hold more than a change breaks, because an import names a file and not what is used from it. It can also miss a use: a type, `const` or class named only inside its own file, such as a `const` read by the function beside it, is not listed, and neither are [functions passed as values](#values) or calls the type checker cannot resolve.
 
 <br />
 
