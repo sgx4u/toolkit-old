@@ -77,6 +77,11 @@
 - **Disposable email** — an address whose domain is a throwaway mail service, including a subdomain of a listed domain.
 - **Role email** — an address whose local part names a role or a shared mailbox rather than a person, such as `admin` or `noreply`.
 - **Bank code** — the national clearing identifier of a bank or branch, such as a UK sort code, an Australian BSB or an Indian IFSC. A valid shape does not say that the code is issued.
+- **Card expiry** — the month and year through which a payment card stays valid, as `isCardExpiry` reads it.
+- **Safe relative path** — a relative path that `isSafeRelativePath` accepts: it cannot leave the folder it is joined to, on Windows or POSIX, from the text alone.
+- **CUSIP** — a 9-character identifier of a North American security, checked by `isCusip`.
+- **SEDOL** — a 7-character identifier of a security on the London Stock Exchange, checked by `isSedol`.
+- **LEI** — a 20-character Legal Entity Identifier under ISO 17442, checked by `isLei`.
 
 <br />
 

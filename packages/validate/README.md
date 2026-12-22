@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/validate-toolkit` is 91 functions that answer questions about a text: is it an email address, a URL, a UUID, an IBAN, a card number, a postal code, a telephone number, a tax number, and so on. Most checks return `true` or `false`. A few functions answer more than yes or no: `getCreditCardBrand` names a card brand, `getPasswordStrength` estimates how guessable a password is, `formatPhoneNumber` writes a telephone number, `getEmailSuggestion` corrects a mistyped mail provider, `normalizeEmail` writes one form for all spellings of a mailbox, and `listPasswordIssues` lists the rules a password fails. No function throws. Every function is a named export of one entry point, so a bundler keeps only the ones you import.
+`@sgx4u/validate-toolkit` is 96 functions that answer questions about a text: is it an email address, a URL, a UUID, an IBAN, a card number, a postal code, a telephone number, a tax number, and so on. Most checks return `true` or `false`. A few functions answer more than yes or no: `getCreditCardBrand` names a card brand, `getPasswordStrength` estimates how guessable a password is, `formatPhoneNumber` writes a telephone number, `getEmailSuggestion` corrects a mistyped mail provider, `normalizeEmail` writes one form for all spellings of a mailbox, and `listPasswordIssues` lists the rules a password fails. No function throws. Every function is a named export of one entry point, so a bundler keeps only the ones you import.
 
 Where [Zod](https://zod.dev) has the format, the check gives the answer Zod gives, so it agrees with a Zod schema in the same application. The other checks are written here. Zod is the only dependency.
 
@@ -89,7 +89,7 @@ isIp({ text: "127.0.0.1", version: 6 });
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/FUNCTIONS.md) lists all 91 functions in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/FUNCTIONS.md) lists all 96 functions in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="text-and-characters">Text and characters</h3>
 
@@ -104,6 +104,7 @@ Ask which characters a text is made of.
 - [`isBase64`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-base64/is-base64.ts) — Reports whether text is Base64, by the rules of Zod's `base64` and `base64url`.
 - [`isSlug`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-slug/is-slug.ts) — Reports whether the text is a slug.
 - [`isFileName`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-file-name/is-file-name.ts) — Reports whether text can be one file name.
+- [`isSafeRelativePath`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-safe-relative-path/is-safe-relative-path.ts) — Reports whether text is a relative path that cannot leave the folder it is joined to.
 - [`isReservedUsername`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-reserved-username/is-reserved-username.ts) — Reports whether a username or subdomain should be kept from sign-up.
 - [`isJson`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-json/is-json.ts) — Reports whether text is JSON.
 - [`isEmoji`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-emoji/is-emoji.ts) — Reports whether text is emoji, by the rules of Zod's `emoji`.
@@ -155,6 +156,7 @@ Check numbers that carry a check digit or a country format.
 - [`isCreditCard`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-credit-card/is-credit-card.ts) — Reports whether text is a payment-card number.
 - [`getCreditCardBrand`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/get-credit-card-brand/get-credit-card-brand.ts) — Names the brand of a payment-card number, including while it is typed.
 - [`isCardSecurityCode`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-card-security-code/is-card-security-code.ts) — Reports whether text is a card security code.
+- [`isCardExpiry`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-card-expiry/is-card-expiry.ts) — Reports whether text is a card expiry date that has not passed.
 - [`isLuhn`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-luhn/is-luhn.ts) — Reports whether text passes the Luhn check.
 - [`isIban`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-iban/is-iban.ts) — Reports whether text is an IBAN.
 - [`isBic`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-bic/is-bic.ts) — Reports whether text is a BIC, also called a SWIFT code.
@@ -171,6 +173,9 @@ Check numbers that carry a check digit or a country format.
 - [`isCountryCode`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-country-code/is-country-code.ts) — Reports whether text is an ISO 3166-1 country code.
 - [`isImei`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-imei/is-imei.ts) — Reports whether text is an IMEI.
 - [`isIsin`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-isin/is-isin.ts) — Reports whether text is an ISIN.
+- [`isCusip`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-cusip/is-cusip.ts) — Reports whether text is a CUSIP.
+- [`isSedol`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-sedol/is-sedol.ts) — Reports whether text is a SEDOL.
+- [`isLei`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-lei/is-lei.ts) — Reports whether text is a Legal Entity Identifier.
 - [`isAbaRoutingNumber`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-aba-routing-number/is-aba-routing-number.ts) — Reports whether text is an ABA routing number.
 - [`isBankCode`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-bank-code/is-bank-code.ts) — Reports whether text is a national bank code for `country`.
 - [`listBankCodeCountries`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/list-bank-code-countries/list-bank-code-countries.ts) — Lists the countries `isBankCode` knows.

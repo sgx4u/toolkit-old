@@ -18,6 +18,7 @@ import type { IsCardSecurityCodeArgumentsType } from "./is-card-security-code.ty
  * isCardSecurityCode("12a") // false
  * @see {@link getCreditCardBrand} Names the brand this check can take.
  * @see {@link isCreditCard} Checks the card number, not the security code.
+ * @see {@link isCardExpiry} Checks a card expiry date.
  */
 export function isCardSecurityCode(
     input: string | IsCardSecurityCodeArgumentsType,

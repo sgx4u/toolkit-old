@@ -72,6 +72,7 @@ const reservedDeviceNames: ReadonlySet<string> = new Set([
  * isFileName({ text: "a:b", platform: "linux" }) // true
  * isFileName({ text: "a:b", platform: "macos" }) // false
  * @see {@link isSlug} Checks a slug, which is a different kind of name.
+ * @see {@link isSafeRelativePath} Checks a relative path of file names.
  */
 export function isFileName(input: string | IsFileNameArgumentsType): boolean {
     const { text, platform } =

@@ -26,6 +26,7 @@ import {
  * @see {@link isLuhn} Checks the Luhn digit without the issuer length rules.
  * @see {@link getCreditCardBrand} Names the brand from the issuer prefix.
  * @see {@link isCardSecurityCode} Checks a card security code.
+ * @see {@link isCardExpiry} Checks a card expiry date.
  */
 export function isCreditCard(text: string): boolean {
     const digits = digitsIgnoringSpaceAndHyphen(text);

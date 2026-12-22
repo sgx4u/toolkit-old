@@ -17,6 +17,7 @@ Every function `@sgx4u/validate-toolkit` exports. `pnpm functions` writes this f
 | [`isBase64`](./src/is-base64/is-base64.ts)                                                              | Reports whether text is Base64, by the rules of Zod's `base64` and `base64url`.           |
 | [`isBic`](./src/is-bic/is-bic.ts)                                                                       | Reports whether text is a BIC, also called a SWIFT code.                                  |
 | [`isBitcoinAddress`](./src/is-bitcoin-address/is-bitcoin-address.ts)                                    | Reports whether text is a Bitcoin mainnet address.                                        |
+| [`isCardExpiry`](./src/is-card-expiry/is-card-expiry.ts)                                                | Reports whether text is a card expiry date that has not passed.                           |
 | [`isCardSecurityCode`](./src/is-card-security-code/is-card-security-code.ts)                            | Reports whether text is a card security code.                                             |
 | [`isCommonPassword`](./src/is-common-password/is-common-password.ts)                                    | Reports whether text is one of the most common passwords.                                 |
 | [`isCountryCode`](./src/is-country-code/is-country-code.ts)                                             | Reports whether text is an ISO 3166-1 country code.                                       |
@@ -24,6 +25,7 @@ Every function `@sgx4u/validate-toolkit` exports. `pnpm functions` writes this f
 | [`isCuid`](./src/is-cuid/is-cuid.ts)                                                                    | Reports whether text is a CUID, by the rules of Zod's `cuid`.                             |
 | [`isCuid2`](./src/is-cuid2/is-cuid2.ts)                                                                 | Reports whether text is a CUID2, by the rules of Zod's `cuid2`.                           |
 | [`isCurrencyCode`](./src/is-currency-code/is-currency-code.ts)                                          | Reports whether text is an ISO 4217 currency code.                                        |
+| [`isCusip`](./src/is-cusip/is-cusip.ts)                                                                 | Reports whether text is a CUSIP.                                                          |
 | [`isDataUri`](./src/is-data-uri/is-data-uri.ts)                                                         | Reports whether the text is a `data:` URL.                                                |
 | [`isDisposableEmail`](./src/is-disposable-email/is-disposable-email.ts)                                 | Reports whether the domain of an email address is a throwaway mail service.               |
 | [`isE164`](./src/is-e164/is-e164.ts)                                                                    | Reports whether text is an E.164 telephone number, by the rules of Zod's `e164`.          |
@@ -56,6 +58,7 @@ Every function `@sgx4u/validate-toolkit` exports. `pnpm functions` writes this f
 | [`isKsuid`](./src/is-ksuid/is-ksuid.ts)                                                                 | Reports whether text is a KSUID, by the rules of Zod's `ksuid`.                           |
 | [`isLanguageTag`](./src/is-language-tag/is-language-tag.ts)                                             | Reports whether text is a well-formed BCP 47 language tag.                                |
 | [`isLatLong`](./src/is-lat-long/is-lat-long.ts)                                                         | Reports whether the text is a `latitude, longitude` pair.                                 |
+| [`isLei`](./src/is-lei/is-lei.ts)                                                                       | Reports whether text is a Legal Entity Identifier.                                        |
 | [`isLicensePlate`](./src/is-license-plate/is-license-plate.ts)                                          | Reports whether text matches the license-plate shape for `country`.                       |
 | [`isLuhn`](./src/is-luhn/is-luhn.ts)                                                                    | Reports whether text passes the Luhn check.                                               |
 | [`isMacAddress`](./src/is-mac-address/is-mac-address.ts)                                                | Reports whether text is a 48-bit MAC address, by the rules of Zod's `mac`.                |
@@ -74,6 +77,8 @@ Every function `@sgx4u/validate-toolkit` exports. `pnpm functions` writes this f
 | [`isRgbColor`](./src/is-rgb-color/is-rgb-color.ts)                                                      | Reports whether the text is a CSS Color Level 4 `rgb()` or `rgba()` color.                |
 | [`isRoleEmail`](./src/is-role-email/is-role-email.ts)                                                   | Reports whether an email address names a role or a shared mailbox.                        |
 | [`isSafeRedirectUrl`](./src/is-safe-redirect-url/is-safe-redirect-url.ts)                               | Reports whether a redirect target stays on your own site.                                 |
+| [`isSafeRelativePath`](./src/is-safe-relative-path/is-safe-relative-path.ts)                            | Reports whether text is a relative path that cannot leave the folder it is joined to.     |
+| [`isSedol`](./src/is-sedol/is-sedol.ts)                                                                 | Reports whether text is a SEDOL.                                                          |
 | [`isSemVer`](./src/is-sem-ver/is-sem-ver.ts)                                                            | Reports whether the text is a Semantic Versioning 2.0.0 version.                          |
 | [`isSlug`](./src/is-slug/is-slug.ts)                                                                    | Reports whether the text is a slug.                                                       |
 | [`isStrongPassword`](./src/is-strong-password/is-strong-password.ts)                                    | Reports whether the text meets a password policy.                                         |

@@ -115,6 +115,7 @@ const ibanLengthByCountry: Readonly<Record<string, number>> = {
  * @see {@link isBic} Checks a bank identifier code.
  * @see {@link isAbaRoutingNumber} Checks an ABA routing number.
  * @see {@link isBankCode} Checks a national bank code.
+ * @see {@link isLei} Uses the same MOD 97-10 check.
  */
 export function isIban(text: string): boolean {
     const compact = toAsciiUpperCase(stripSpaces(text));

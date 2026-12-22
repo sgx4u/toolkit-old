@@ -17,6 +17,9 @@ import { passesLuhn } from "../utils/checksum.util.js";
  * isIsin("US0378331004") // false
  * @see {@link isIsbn} Checks an ISBN.
  * @see {@link isEan} Checks an EAN.
+ * @see {@link isCusip} Checks a CUSIP.
+ * @see {@link isSedol} Checks a SEDOL.
+ * @see {@link isLei} Checks a Legal Entity Identifier.
  */
 export function isIsin(text: string): boolean {
     const compact = toAsciiUpperCase(stripSpaces(text));
