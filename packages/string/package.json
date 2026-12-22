@@ -5,13 +5,9 @@
     "keywords": [
         "string",
         "string-toolkit",
-        "text",
-        "case",
-        "slugify",
-        "truncate",
-        "grapheme",
-        "unicode",
-        "typescript"
+        "helpers",
+        "typescript",
+        "utility"
     ],
     "license": "MIT",
     "author": "Subhajit Ghosh",
