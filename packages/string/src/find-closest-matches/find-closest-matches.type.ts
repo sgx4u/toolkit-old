@@ -1,0 +1,32 @@
+import type { SimilarityAlgorithmType } from "../types/similarity.type.js";
+
+/**
+ * Results are best first. An earlier candidate wins a tie.
+ */
+export type FindClosestMatchesArgumentsType = {
+    /** The text to compare with each candidate. */
+    text: string;
+    /** Candidates in the order they should break ties. */
+    candidates: readonly string[];
+    /**
+     * The score used to rank candidates.
+     *
+     * @defaultValue `"jaro-winkler"`
+     */
+    algorithm?: SimilarityAlgorithmType;
+    /**
+     * Scores strictly below this number are skipped.
+     *
+     * @defaultValue 0
+     */
+    minimumScore?: number;
+    /**
+     * How many matches to return.
+     *
+     * `0` returns an empty array. A negative number, `NaN` or a fraction
+     * is clamped the way a count is.
+     *
+     * @defaultValue 5
+     */
+    limit?: number;
+};
