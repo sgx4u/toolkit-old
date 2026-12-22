@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import { allPass } from "./all-pass.js";
 
 describe("allPass", () => {
@@ -112,5 +112,140 @@ describe("allPass", () => {
         ]);
 
         expect([-1, 0, 3, 9, 10, 50].filter(isSmallPositive)).toEqual([3, 9]);
+    });
+
+    it("is a type guard for all types when every predicate is a type guard", () => {
+        const hasName = (value: object): value is { name: string } =>
+            "name" in value;
+        const hasAge = (value: object): value is { age: number } =>
+            "age" in value;
+        const people: object[] = [{ name: "Ada", age: 36 }, { name: "Bo" }];
+
+        const found: { name: string; age: number }[] = people.filter(
+            allPass([hasName, hasAge]),
+        );
+
+        expect(found).toEqual([{ name: "Ada", age: 36 }]);
+    });
+
+    it("stays a plain predicate for a list whose length is not known", () => {
+        const isText = (value: unknown): value is string =>
+            typeof value === "string";
+        const more: (typeof isText)[] = [];
+
+        expectTypeOf(allPass([isText, ...more])).toEqualTypeOf<
+            (value: unknown) => boolean
+        >();
+    });
+
+    it("stays a plain predicate when one predicate is not a type guard", () => {
+        const isText = (value: unknown): value is string =>
+            typeof value === "string";
+        const isShortText = allPass([
+            isText,
+            (value: unknown) => String(value).length < 3,
+        ]);
+
+        expectTypeOf(isShortText).toEqualTypeOf<(value: unknown) => boolean>();
+        expect(["ab", "abc", 1].filter(isShortText)).toEqual(["ab"]);
+    });
+
+    it("types a predicate without annotations from where it is used", () => {
+        const isSmallPositive: (value: number) => boolean = allPass([
+            (value) => value > 0,
+            (value) => value < 10,
+        ]);
+
+        expect(isSmallPositive(5)).toBe(true);
+    });
+
+    it("types the value for guards that take any value or are generic", () => {
+        type UserType = { name: string };
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the case to test
+        const isUser = (value: any): value is UserType =>
+            typeof value?.name === "string";
+        const isText = (value: unknown): value is string =>
+            typeof value === "string";
+        const isDefined = <Value>(
+            value: Value | null | undefined,
+        ): value is Value => value !== null && value !== undefined;
+        const items: (UserType | string | number | null)[] = [
+            { name: "Ada" },
+            "a",
+            1,
+            null,
+        ];
+
+        const users = items.filter(allPass([isUser]));
+        const check = allPass([isDefined]);
+        const checkText = allPass([isText, isDefined]);
+
+        expectTypeOf(users).toEqualTypeOf<UserType[]>();
+        expectTypeOf(check).toEqualTypeOf<(value: unknown) => boolean>();
+        expectTypeOf(checkText).toEqualTypeOf<(value: unknown) => boolean>();
+        expect(users).toEqual([{ name: "Ada" }]);
+    });
+
+    it("checks a predicate without annotations next to a type guard", () => {
+        const isText = (value: unknown): value is string =>
+            typeof value === "string";
+        const isListed = allPass([
+            isText,
+            (value) => {
+                expectTypeOf(value).toBeUnknown();
+
+                return String(value).length === 1;
+            },
+        ]);
+
+        expectTypeOf(isListed).toEqualTypeOf<(value: unknown) => boolean>();
+        expect(isListed("a")).toBe(true);
+    });
+
+    it("stays a plain predicate with a guard that extracts from its input", () => {
+        const isText = <Value>(value: Value): value is Extract<Value, string> =>
+            typeof value === "string";
+        const isListed = allPass([isText]);
+
+        expectTypeOf(isListed).toEqualTypeOf<(value: unknown) => boolean>();
+        expect(["a", 1].filter(isListed)).toEqual(["a"]);
+    });
+
+    it("narrows when the guards take a specific type and the result is stored", () => {
+        type CircleType = { kind: "circle"; radius: number };
+        type SquareType = { kind: "square"; side: number };
+        type ShapeType = CircleType | SquareType | { kind: "line" };
+        const isCircle = (shape: ShapeType): shape is CircleType =>
+            shape.kind === "circle";
+        const isSquare = (shape: ShapeType): shape is SquareType =>
+            shape.kind === "square";
+        const shapes: ShapeType[] = [
+            { kind: "circle", radius: 1 },
+            { kind: "line" },
+        ];
+        const isRound = allPass([
+            isCircle,
+            (shape: ShapeType): shape is CircleType =>
+                shape.kind === "circle" && !isSquare(shape),
+        ]);
+        const found = shapes.filter(isRound);
+
+        expectTypeOf(found).toEqualTypeOf<CircleType[]>();
+        expect(found).toEqual([{ kind: "circle", radius: 1 }]);
+    });
+
+    it("reads a choice between two guards as one guard for both types", () => {
+        const isText = (value: unknown): value is string =>
+            typeof value === "string";
+        const isNumber = (value: unknown): value is number =>
+            typeof value === "number";
+        const wantsText = [1, 2].length > 1;
+        const check = allPass([wantsText ? isText : isNumber]);
+
+        expectTypeOf(check).toEqualTypeOf<
+            (value: unknown) => value is string | number
+        >();
+        expect(check("a")).toBe(true);
+        expect(check(1)).toBe(false);
     });
 });
