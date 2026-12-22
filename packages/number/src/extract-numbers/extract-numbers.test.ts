@@ -42,6 +42,22 @@ describe("extractNumbers", () => {
         expect(extractNumbers("1,23")).toEqual([1, 23]);
     });
 
+    it("reads scale words, and short suffixes of money only", () => {
+        expect(extractNumbers("$1.5M, ₹2 Cr, $-3k and € 4B")).toEqual([
+            1_500_000, 20_000_000, -3000, 4e9,
+        ]);
+        expect(extractNumbers("1.2 million, ₹5 lakh, 2 lakh crore")).toEqual([
+            1_200_000, 500_000, 2e12,
+        ]);
+        expect(extractNumbers("5M, 500B, 4K, 3 Billion")).toEqual([
+            5, 500, 4, 3e9,
+        ]);
+        expect(extractNumbers("$5 min, $5Mb, $2 m, 5 millionth")).toEqual([
+            5, 5, 2, 5,
+        ]);
+        expect(extractNumbers(`${"9".repeat(308)} million`)).toEqual([]);
+    });
+
     it("finishes a long input quickly", () => {
         const text = `${"n ".repeat(20_000)}12`;
         const started = Date.now();

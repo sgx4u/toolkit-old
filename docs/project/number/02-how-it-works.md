@@ -16,6 +16,7 @@
 - [Your input is never changed](#contract)
 - [Decimals as you wrote them](#decimals)
 - [The same text, two numbers](#locale)
+- [Short numbers, sums and ranges](#text)
 - [Sharing without losing a cent](#sharing)
 - [What you can import](#import)
 
@@ -55,6 +56,45 @@ parseLocaleNumber({ text: "1,234", locale: "en" });
 
 parseLocaleNumber({ text: "1,234", locale: "de" });
 // 1.234
+```
+
+Digit groups are checked, so `parseLocaleNumber({ text: "1,50", locale: "en" })` is `undefined` and not 150.
+
+<br />
+
+<h2 id="text">✍️ Short numbers, sums and ranges</h2>
+
+Text that cannot be read gives `undefined`. `evaluateExpression` reads arithmetic only, so text from a person or a model is never run as code.
+
+```ts
+import {
+    evaluateExpression,
+    getNiceTicks,
+    mergeRanges,
+    parseCompactNumber,
+    parseNumberRanges,
+} from "@sgx4u/number-toolkit";
+
+parseCompactNumber("2.5 lakh");
+// 250000
+
+evaluateExpression({ expression: "price * 1.18", variables: { price: 1200 } });
+// 1416
+
+parseNumberRanges("1-3, 4");
+// [{ start: 1, end: 3 }, { start: 4, end: 4 }]
+
+mergeRanges({
+    ranges: [
+        { start: 1, end: 3 },
+        { start: 4, end: 4 },
+    ],
+    maximumGap: 1,
+});
+// [{ start: 1, end: 4 }]
+
+getNiceTicks({ start: 3, end: 97 });
+// [0, 20, 40, 60, 80, 100]
 ```
 
 <br />

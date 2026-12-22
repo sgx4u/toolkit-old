@@ -1,7 +1,7 @@
 <div align="center">
 <h1 align="center">⚙️ @sgx4u/number-toolkit ⚙️</h1>
 
-<h3 align="center">Decimal arithmetic, rounding, interpolation and percentages, numbers read from text, Roman numerals, and a total split by weights.</h3>
+<h3 align="center">Decimal arithmetic, rounding and interpolation, numbers and arithmetic read from text, ranges, axis ticks, Roman numerals, and a total split by weights.</h3>
 
 <p align="center">
     <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/number-toolkit` is 47 functions for numbers: arithmetic and rounding that follow the decimals you wrote, percentages, ranges and interpolation, integer math, numbers, money and byte sizes read from text, Roman numerals, and a total split by weights with no unit lost. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
+`@sgx4u/number-toolkit` is 52 functions for numbers: arithmetic and rounding that follow the decimals you wrote, percentages, ranges, axis ticks and interpolation, integer math, numbers, money, byte sizes and arithmetic read from text, Roman numerals, and a total split by weights with no unit lost. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -80,7 +80,9 @@ allocateByWeights({ total: 100, weights: [1, 1, 1] });
 - **Few things throw.** `allocateByWeights` throws a `RangeError` for a total that is not a safe integer, and for weights that are negative or cannot share the total. Nothing else throws.
 - **No answer is `undefined`.** A number that is not finite, a division by zero, reversed bounds or text that cannot be read gives `undefined`. A test such as `isPrime` gives `false`.
 - **Decimals as written.** The precise, rounding and percentage functions work on the decimal text of each number, so `0.1 + 0.2` is `0.3`. They still take and return ordinary numbers.
-- **A locale decides the signs.** `parseLocaleNumber`, `parsePercent` and `parseCurrency` take digits and separators from `Intl`, and `"en"` is the default where the locale is optional. `extractNumbers` has no locale: the comma groups digits and the dot is the decimal sign.
+- **A locale decides the signs.** `parseLocaleNumber`, `parsePercent` and `parseCurrency` take digits and separators from `Intl`, and `"en"` is the default where the locale is optional. `parseCompactNumber` reads the locale's short suffixes and the English ones. `extractNumbers` has no locale: the comma groups digits and the dot is the decimal sign.
+- **Digit groups are checked.** Where a locale reads groups, the last has three digits and those before it three, or two as in India, so `1,50` in `en` is `undefined` and not 150.
+- **Text is never run.** `evaluateExpression` reads arithmetic only.
 - **Argument shape.** A function with one required value takes it bare, or in one flat object with its options.
 - **Sharing is in whole units.** `allocateByWeights` works on integers. Pass cents, not euros.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.
@@ -89,7 +91,7 @@ allocateByWeights({ total: 100, weights: [1, 1, 1] });
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/number-toolkit/v1/packages/number/FUNCTIONS.md) lists all 47 in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/number-toolkit/v1/packages/number/FUNCTIONS.md) lists all 52 in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="arithmetic">Arithmetic and rounding</h3>
 
@@ -115,11 +117,13 @@ Take, add and compare percentages.
 
 <h3 id="ranges">Ranges and interpolation</h3>
 
-Keep a number in a range, move it between ranges and blend.
+Keep a number in a range, move it between ranges, join ranges, mark an axis and blend.
 
 - [`clamp`](https://github.com/sgx4u/toolkit/blob/release/number-toolkit/v1/packages/number/src/clamp/clamp.ts) — Keeps a number between two bounds.
 - [`wrapNumber`](https://github.com/sgx4u/toolkit/blob/release/number-toolkit/v1/packages/number/src/wrap-number/wrap-number.ts) — Wraps a number around a range, as an angle wraps around 360.
 - [`isInRange`](https://github.com/sgx4u/toolkit/blob/release/number-toolkit/v1/packages/number/src/is-in-range/is-in-range.ts) — Tells whether a number lies between two bounds.
+- [`mergeRanges`](https://github.com/sgx4u/toolkit/blob/release/number-toolkit/v1/packages/number/src/merge-ranges/merge-ranges.ts) — Sorts ranges of numbers and joins those that overlap or touch.
+- [`getNiceTicks`](https://github.com/sgx4u/toolkit/blob/release/number-toolkit/v1/packages/number/src/get-nice-ticks/get-nice-ticks.ts) — Returns round, evenly spaced values that cover a range, for an axis.
 - [`remapRange`](https://github.com/sgx4u/toolkit/blob/release/number-toolkit/v1/packages/number/src/remap-range/remap-range.ts) — Moves a number from one range to the same place in another.
 - [`interpolateLinear`](https://github.com/sgx4u/toolkit/blob/release/number-toolkit/v1/packages/number/src/interpolate-linear/interpolate-linear.ts) — Returns the value a given part of the way from `start` to `end`.
 - [`interpolateInverse`](https://github.com/sgx4u/toolkit/blob/release/number-toolkit/v1/packages/number/src/interpolate-inverse/interpolate-inverse.ts) — Returns where a value sits between `start` and `end`, as an amount.
@@ -148,13 +152,16 @@ Parity, primes, divisors, powers of two, bases and units.
 
 <h3 id="read">Read and write</h3>
 
-Get numbers out of text, and the signs a locale writes them with.
+Get numbers, ranges and sums out of text, and the signs a locale writes numbers with.
 
 - [`parseNumber`](https://github.com/sgx4u/toolkit/blob/release/number-toolkit/v1/packages/number/src/parse-number/parse-number.ts) — Reads a plain decimal number from text.
 - [`parseLocaleNumber`](https://github.com/sgx4u/toolkit/blob/release/number-toolkit/v1/packages/number/src/parse-locale-number/parse-locale-number.ts) — Reads a number written for `locale`.
 - [`parsePercent`](https://github.com/sgx4u/toolkit/blob/release/number-toolkit/v1/packages/number/src/parse-percent/parse-percent.ts) — Reads a percentage as a ratio.
 - [`parseCurrency`](https://github.com/sgx4u/toolkit/blob/release/number-toolkit/v1/packages/number/src/parse-currency/parse-currency.ts) — Reads an amount of money.
 - [`parseBytes`](https://github.com/sgx4u/toolkit/blob/release/number-toolkit/v1/packages/number/src/parse-bytes/parse-bytes.ts) — Reads a byte size as a number of bytes.
+- [`parseCompactNumber`](https://github.com/sgx4u/toolkit/blob/release/number-toolkit/v1/packages/number/src/parse-compact-number/parse-compact-number.ts) — Reads a short number such as `1.2K` or `2.5 lakh`.
+- [`parseNumberRanges`](https://github.com/sgx4u/toolkit/blob/release/number-toolkit/v1/packages/number/src/parse-number-ranges/parse-number-ranges.ts) — Reads a list such as `1-3, 5, 8-10` as ranges of whole numbers.
+- [`evaluateExpression`](https://github.com/sgx4u/toolkit/blob/release/number-toolkit/v1/packages/number/src/evaluate-expression/evaluate-expression.ts) — Works out arithmetic written as text, without running it as code.
 - [`formatBytes`](https://github.com/sgx4u/toolkit/blob/release/number-toolkit/v1/packages/number/src/format-bytes/format-bytes.ts) — Writes a number of bytes with the unit that fits it.
 - [`extractNumbers`](https://github.com/sgx4u/toolkit/blob/release/number-toolkit/v1/packages/number/src/extract-numbers/extract-numbers.ts) — Finds numbers written in the text.
 - [`getCurrencySymbol`](https://github.com/sgx4u/toolkit/blob/release/number-toolkit/v1/packages/number/src/get-currency-symbol/get-currency-symbol.ts) — Returns the symbol a locale writes for a currency.

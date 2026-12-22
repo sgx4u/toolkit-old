@@ -1,3 +1,13 @@
+import { englishCompactSuffixes } from "../constants/compact-suffixes.constant.js";
+import { multiplyDecimals } from "../utils/decimal.util.js";
+
+/** A word such as `million` after a number, with at most one space. */
+const scaleWord =
+    /\s?(thousand|lakhs?|lacs?|million|crores?|billion|trillion)(?![\p{L}\p{N}\p{M}_])/iuy;
+
+/** A short suffix that only an amount of money takes. */
+const moneySuffix = /([KkMBT]|\s?Cr)(?![\p{L}\p{N}\p{M}_])/uy;
+
 /**
  * A word with the digits that end it, which is skipped, or one number. The
  * number has thousands in groups of three, or the Indian groups of two
@@ -15,23 +25,71 @@ const numberExpression =
  * word and are not read. A hyphen after a letter or a digit is a separator,
  * so `2026-12-21` is three numbers. The comma is never a decimal sign:
  * `1.234,56` is read as `1.234` and `56`. An input with no number returns
- * `[]`. Nothing throws and no input is mutated.
+ * `[]`. The words `thousand`, `lakh`, `million`, `crore`, `billion` and
+ * `trillion` after a number are part of it. So are `K`, `k`, `M`, `B`, `T` and
+ * `Cr` after an amount that a currency sign stands before, as in `$1.5M`;
+ * elsewhere they are units, so `5M` is 5. Nothing throws and no input is mutated.
  *
  * @example
  * extractNumbers("paid 1,234.5 and -2e3") // [1234.5, -2000]
  * extractNumbers("₹5,00,000 for 12kg") // [500000, 12]
+ * extractNumbers("$1.5M from 2 million users") // [1500000, 2000000]
  * extractNumbers("abc123") // []
  * @see {@link parseLocaleNumber} Reads a number written for a locale.
  */
 export function extractNumbers(text: string): number[] {
     const numbers: number[] = [];
-    for (const { groups } of text.matchAll(numberExpression)) {
+    for (const { groups, index } of text.matchAll(numberExpression)) {
         const written = groups?.["number"];
         if (written === undefined) continue;
 
         const value = Number(written.replaceAll(",", "").replace("−", "-"));
-        if (Number.isFinite(value)) numbers.push(value);
+        const scaled = applySuffix(value, text, index, written.length);
+        if (scaled !== undefined) numbers.push(scaled);
     }
 
     return numbers;
+}
+
+/**
+ * `value`, written at `start`, times the suffixes after it, or `undefined` when
+ * that is not a finite number.
+ */
+function applySuffix(
+    value: number,
+    text: string,
+    start: number,
+    length: number,
+): number | undefined {
+    if (!Number.isFinite(value)) return undefined;
+
+    const isMoney = /\p{Sc}\s?$/u.test(
+        text.slice(Math.max(0, start - 2), start),
+    );
+    let end = start + length;
+    let scaled: number | undefined = value;
+    let suffix =
+        (isMoney ? matchAt(moneySuffix, text, end) : undefined) ??
+        matchAt(scaleWord, text, end);
+    while (suffix !== undefined && scaled !== undefined) {
+        const multiplier = englishCompactSuffixes.get(
+            suffix.trim().toLowerCase(),
+        )!;
+        scaled = multiplyDecimals(scaled, multiplier);
+        end += suffix.length;
+        suffix = matchAt(scaleWord, text, end);
+    }
+
+    return scaled;
+}
+
+/** The text that the sticky `pattern` reads at `index`. */
+function matchAt(
+    pattern: RegExp,
+    text: string,
+    index: number,
+): string | undefined {
+    pattern.lastIndex = index;
+
+    return pattern.exec(text)?.[0];
 }

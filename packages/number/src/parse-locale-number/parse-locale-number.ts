@@ -12,7 +12,10 @@ import {
  * come from `Intl.NumberFormat(locale).formatToParts`, so `de` reads
  * `1.234,56`, `fr` reads its narrow no-break space groups, and `ar-EG`
  * reads Arabic-Indic digits. A plain space is also accepted when the
- * group separator is space-like. Groups may be left out. A leading `+`,
+ * group separator is space-like, and either apostrophe when it is one. Groups
+ * may be left out. When they are written, the last has three digits and those
+ * before it have three, or two as in `12,34,567`, so a decimal comma such as
+ * `1,50` is refused and not read as 150. A leading `+`,
  * `-` or the locale minus sign is read. Bidi marks that
  * `Intl.NumberFormat(locale).formatToParts` writes as `literal` parts,
  * such as U+200E and U+061C, may appear and are skipped, so every
@@ -27,6 +30,7 @@ import {
  * parseLocaleNumber({ text: "1,234.5", locale: "en" }) // 1234.5
  * parseLocaleNumber({ text: "1.234,56", locale: "de" }) // 1234.56
  * parseLocaleNumber({ text: "12a", locale: "en" }) // undefined
+ * parseLocaleNumber({ text: "1,50", locale: "en" }) // undefined
  * @see {@link extractNumbers} Finds numbers written with English separators.
  */
 export function parseLocaleNumber({
@@ -64,12 +68,14 @@ function readLocalizedNumber(
     let seenDecimal = false;
     let seenDigit = false;
     let afterGroup = false;
+    const groupEnds: number[] = [];
     while (index < text.length) {
         index = skipBidiMarks(text, index);
         if (index >= text.length) break;
         if (!seenDecimal && isGroupSeparator(text, index, rules)) {
             if (integer === "" || afterGroup) return undefined;
             afterGroup = true;
+            groupEnds.push(integer.length);
             index += groupLength(text, index, rules);
             continue;
         }
@@ -90,12 +96,32 @@ function readLocalizedNumber(
 
     if (!seenDigit || afterGroup) return undefined;
     if (seenDecimal && fraction.length === 0) return undefined;
+    if (!isGroupedWell(integer, groupEnds)) return undefined;
     const written = `${sign < 0 ? "-" : ""}${integer === "" ? "0" : integer}${
         seenDecimal ? `.${fraction}` : ""
     }`;
     const value = Number(written);
 
     return Number.isFinite(value) ? value : undefined;
+}
+
+/**
+ * Whether the groups of `integer`, which end at `groupEnds`, have the sizes a
+ * locale writes.
+ */
+function isGroupedWell(integer: string, groupEnds: number[]): boolean {
+    const first = groupEnds[0];
+    if (first === undefined) return true;
+
+    const sizes = groupEnds.map(
+        (end, index) => (groupEnds[index + 1] ?? integer.length) - end,
+    );
+    if (sizes.pop() !== 3 || integer.startsWith("0")) return false;
+
+    return (
+        (first <= 3 && sizes.every((size) => size === 3)) ||
+        (first <= 2 && sizes.every((size) => size === 2))
+    );
 }
 
 /** Index after any bidi marks at `start`. */
@@ -127,6 +153,10 @@ function isGroupSeparator(
     rules: NumberRulesType,
 ): boolean {
     if (startsWithAt(text, index, rules.group)) return true;
+    // Swiss text uses the straight and the curly apostrophe alike.
+    if (rules.group === "'" || rules.group === "’") {
+        return text.charAt(index) === "'" || text.charAt(index) === "’";
+    }
     if (!isSpaceLike(rules.group)) return false;
 
     return text.charAt(index) === " ";

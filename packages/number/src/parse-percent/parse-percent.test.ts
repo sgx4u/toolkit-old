@@ -23,7 +23,7 @@ describe("parsePercent", () => {
         expect(parsePercent({ text, locale })).toBe(ratio);
     });
 
-    it.each(["", "%", "abc", "2%5", "25%%"])("refuses %j", (text) => {
+    it.each(["", "%", "abc", "2%5", "25%%", "12,5%"])("refuses %j", (text) => {
         expect(parsePercent(text)).toBeUndefined();
     });
 });

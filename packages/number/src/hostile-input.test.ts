@@ -17,19 +17,26 @@ const hostileTexts = [
     "![ ".repeat(Math.floor(hostileLength / 3)),
     "[a](".repeat(25_000),
     "[](".repeat(Math.floor(hostileLength / 3)),
+    "1".repeat(hostileLength),
+    "1,".repeat(hostileLength / 2),
+    "$1 lakh ".repeat(hostileLength / 8),
+    `1${" ".repeat(hostileLength)}a`,
 ];
 
 /** The exports that read caller text; the others take only numbers. */
 const textFunctions = [
+    "evaluateExpression",
     "extractNumbers",
     "fromBase",
     "fromRomanNumeral",
     "getCurrencySymbol",
     "getLocaleNumberSymbols",
     "parseBytes",
+    "parseCompactNumber",
     "parseCurrency",
     "parseLocaleNumber",
     "parseNumber",
+    "parseNumberRanges",
     "parsePercent",
 ];
 
