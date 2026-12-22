@@ -127,6 +127,14 @@ test("a @see must name an export of the entry", () => {
     );
 });
 
+test("a generator function with a JSDoc block has no finding", () => {
+    const source = validFiles[`${functionFolder}.ts`].replace(
+        "export function",
+        "export async function*",
+    );
+    assert.deepEqual(check({ [`${functionFolder}.ts`]: source }), []);
+});
+
 test("a guide file beside the function is a jsdoc finding", () => {
     assert.deepEqual(
         check({ [`${functionFolder}.md`]: "# parseJson\n" }).map(

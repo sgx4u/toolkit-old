@@ -269,7 +269,7 @@ function checkFunctionDoc(name, source, exportNames) {
 export function readFunctionDoc(source, name) {
     if (!existsSync(source)) return undefined;
     const match = new RegExp(
-        String.raw`/\*\*((?:(?!\*/)[\s\S])*)\*/\s*export\s+(?:async\s+)?function\s+${name}\b`,
+        String.raw`/\*\*((?:(?!\*/)[\s\S])*)\*/\s*export\s+(?:async\s+)?function(?:\s*\*)?\s+${name}\b`,
     ).exec(readFileSync(source, "utf8"));
     if (match === null) return undefined;
 
