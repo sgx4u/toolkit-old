@@ -1,4 +1,4 @@
-import { decodeHexText } from "../utils/encoding.util.js";
+import { decodeHexBytes, decodeUtf8 } from "../utils/encoding.util.js";
 
 /**
  * Decodes hexadecimal text to text.
@@ -12,8 +12,12 @@ import { decodeHexText } from "../utils/encoding.util.js";
  * decodeHex("41") // "A"
  * decodeHex("zz") // undefined
  * @see {@link encodeHex} Writes lowercase hexadecimal.
+ * @see {@link decodeHexToBytes} Reads bytes that are not text.
  * @see {@link decodeBase64} Decodes Base64.
  */
 export function decodeHex(text: string): string | undefined {
-    return decodeHexText(text);
+    const bytes = decodeHexBytes(text);
+    if (bytes === undefined) return undefined;
+
+    return decodeUtf8(bytes);
 }

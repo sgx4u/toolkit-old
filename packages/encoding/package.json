@@ -1,11 +1,15 @@
 {
     "name": "@sgx4u/encoding-toolkit",
     "version": "1.0.0",
-    "description": "Encodes and decodes Base64, URL-safe Base64, hex and Punycode, with full Unicode support.",
+    "description": "Encodes and decodes Base64, URL-safe Base64, Base32, hex and Punycode, for text and bytes.",
     "keywords": [
+        "base32",
+        "base64",
         "encoding",
         "encoding-toolkit",
         "helpers",
+        "hex",
+        "punycode",
         "typescript",
         "utility"
     ],
