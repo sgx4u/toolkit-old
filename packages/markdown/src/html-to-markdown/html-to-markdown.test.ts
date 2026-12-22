@@ -91,12 +91,7 @@ describe("htmlToMarkdown", () => {
 
         expect(
             htmlToMarkdown({ html, baseUrl: "https://example.com/a/" }),
-        ).toBe(
-            "[d](https://example.com/a/docs)[bad](http://%5B)".replace(
-                "%5B",
-                "[",
-            ),
-        );
+        ).toBe("[d](https://example.com/a/docs)[bad](http://[)");
     });
 
     it("keeps addresses when baseUrl is not an address", () => {

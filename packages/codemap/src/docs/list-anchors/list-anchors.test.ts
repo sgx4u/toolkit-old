@@ -33,6 +33,12 @@ describe("listAnchors", () => {
         ]).toEqual(["shown"]);
     });
 
+    it("leaves HTML tags out of the anchor", () => {
+        expect([...listAnchors("# A <b>bold</b> &lt;i&gt; word")]).toEqual([
+            "a-bold-i-word",
+        ]);
+    });
+
     it("decodes HTML entities before it makes the anchor", () => {
         expect([
             ...listAnchors(

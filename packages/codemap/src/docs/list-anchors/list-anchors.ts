@@ -46,10 +46,9 @@ function toSlug(heading: string): string {
         .replace(/^ {0,3}#{1,6}[ \t]+/u, "")
         .replace(/[ \t]+#*[ \t]*$/u, "")
         .replaceAll(/!?\[([^\]]*)\]\([^)]*\)/gu, "$1")
-        .replaceAll(/<[^<>]*>/gu, "")
         .replaceAll(
-            /&(?:amp|lt|gt|quot|#39);/gu,
-            (entity) => ENTITIES[entity] as string,
+            /<[^<>]*>|&(?:amp|lt|gt|quot|#39);/gu,
+            (tagOrEntity) => ENTITIES[tagOrEntity] ?? "",
         )
         .toLowerCase()
         .replaceAll(/[^\p{L}\p{M}\p{N}\p{Pc}\- ]/gu, "")
