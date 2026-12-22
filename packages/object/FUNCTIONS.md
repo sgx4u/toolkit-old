@@ -31,7 +31,9 @@ Every function `@sgx4u/object-toolkit` exports. `pnpm functions` writes this fil
 | [`mapEntries`](./src/map-entries/map-entries.ts)                                 | Builds an object from the key and value the mapper returns for each entry.                       |
 | [`mapKeys`](./src/map-keys/map-keys.ts)                                          | Copies an object with each key replaced by what the mapper returns.                              |
 | [`mapValues`](./src/map-values/map-values.ts)                                    | Copies an object with each value replaced by what the mapper returns.                            |
+| [`mapValuesDeep`](./src/map-values-deep/map-values-deep.ts)                      | Copies an object or array with every nested value passed through a function.                     |
 | [`maskValues`](./src/mask-values/mask-values.ts)                                 | Returns a copy of an object with the values at chosen keys or paths hidden, for logging.         |
+| [`matchesCondition`](./src/matches-condition/matches-condition.ts)               | Says whether an object meets a condition written as plain data, such as a saved rule or filter.  |
 | [`mergeDeep`](./src/merge-deep/merge-deep.ts)                                    | Merges objects into one, following nested plain objects.                                         |
 | [`omit`](./src/omit/omit.ts)                                                     | Copies an object without the listed keys.                                                        |
 | [`omitBy`](./src/omit-by/omit-by.ts)                                             | Copies an object without the entries that the predicate accepts.                                 |

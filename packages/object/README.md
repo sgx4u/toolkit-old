@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/object-toolkit` is 48 functions for plain objects: choose and reshape keys, read and write nested data by path, and compare, copy, diff and clean values. Every function is a named export of one entry point, so a bundler keeps only the ones you import. It has no dependencies.
+`@sgx4u/object-toolkit` is 50 functions for plain objects: choose and reshape keys, read and write nested data by path, and compare, copy, diff and clean values. Every function is a named export of one entry point, so a bundler keeps only the ones you import. It has no dependencies.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -71,7 +71,7 @@ diffObjects({ first: { a: 1 }, second: { a: 2 } });
 <h2 id="conventions">📏 Conventions</h2>
 
 - **Nothing is mutated, and nothing throws.** No function changes its input; `freezeDeep` is the one that acts on the value you pass, by freezing it. An error your own callback throws reaches you.
-- **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.
+- **The types are the contract.** A function takes what its types say and does not check a typed argument at run time. The condition of `matchesCondition` is data, so it is checked, and one that is not valid gives `undefined`.
 - **One path form.** A path is text, such as `"a.b[0].c"`, or a list of segments, such as `["a", "b", 0, "c"]`. `a.b.0` reads an array item too, but creates an object where nothing is there yet. Use the list for a key that holds `.`, `[` or `]`.
 - **No prototype writes.** A path, a merge, `unflattenObject` and `zipObject` skip a `__proto__` key and write own properties only.
 - **Limits.** Nested data is followed to 500 levels, and a path write creates no array index above 100000.
@@ -81,7 +81,7 @@ diffObjects({ first: { a: 1 }, second: { a: 2 } });
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/object-toolkit/v1/packages/object/FUNCTIONS.md) lists all 48 in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/object-toolkit/v1/packages/object/FUNCTIONS.md) lists all 50 in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="keys">Keys</h3>
 
@@ -96,6 +96,7 @@ Choose, rename, convert and merge the keys of an object.
 - [`convertKeys`](https://github.com/sgx4u/toolkit/blob/release/object-toolkit/v1/packages/object/src/convert-keys/convert-keys.ts) — Copies an object with every key passed through a function, for example to change its case.
 - [`mapKeys`](https://github.com/sgx4u/toolkit/blob/release/object-toolkit/v1/packages/object/src/map-keys/map-keys.ts) — Copies an object with each key replaced by what the mapper returns.
 - [`mapValues`](https://github.com/sgx4u/toolkit/blob/release/object-toolkit/v1/packages/object/src/map-values/map-values.ts) — Copies an object with each value replaced by what the mapper returns.
+- [`mapValuesDeep`](https://github.com/sgx4u/toolkit/blob/release/object-toolkit/v1/packages/object/src/map-values-deep/map-values-deep.ts) — Copies an object or array with every nested value passed through a function.
 - [`mapEntries`](https://github.com/sgx4u/toolkit/blob/release/object-toolkit/v1/packages/object/src/map-entries/map-entries.ts) — Builds an object from the key and value the mapper returns for each entry.
 - [`invert`](https://github.com/sgx4u/toolkit/blob/release/object-toolkit/v1/packages/object/src/invert/invert.ts) — Swaps the keys and values of an object.
 - [`invertBy`](https://github.com/sgx4u/toolkit/blob/release/object-toolkit/v1/packages/object/src/invert-by/invert-by.ts) — Lists the keys of an object under the value each one holds.
@@ -136,6 +137,7 @@ Compare, copy, freeze, diff and clean values.
 - [`isEqual`](https://github.com/sgx4u/toolkit/blob/release/object-toolkit/v1/packages/object/src/is-equal/is-equal.ts) — Says whether two values hold the same data.
 - [`isShallowEqual`](https://github.com/sgx4u/toolkit/blob/release/object-toolkit/v1/packages/object/src/is-shallow-equal/is-shallow-equal.ts) — Says whether two values are the same one level deep.
 - [`isMatch`](https://github.com/sgx4u/toolkit/blob/release/object-toolkit/v1/packages/object/src/is-match/is-match.ts) — Says whether an object contains everything another one has.
+- [`matchesCondition`](https://github.com/sgx4u/toolkit/blob/release/object-toolkit/v1/packages/object/src/matches-condition/matches-condition.ts) — Says whether an object meets a condition written as plain data, such as a saved rule or filter.
 - [`isPlainObject`](https://github.com/sgx4u/toolkit/blob/release/object-toolkit/v1/packages/object/src/is-plain-object/is-plain-object.ts) — Says whether a value is a plain object: one written as `{}`, or made with `Object.create(null)`.
 - [`isEmptyObject`](https://github.com/sgx4u/toolkit/blob/release/object-toolkit/v1/packages/object/src/is-empty-object/is-empty-object.ts) — Says whether a value is a plain object without any keys.
 - [`cloneDeep`](https://github.com/sgx4u/toolkit/blob/release/object-toolkit/v1/packages/object/src/clone-deep/clone-deep.ts) — Copies a value and everything nested in it.

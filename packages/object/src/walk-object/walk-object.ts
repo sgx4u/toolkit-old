@@ -14,6 +14,7 @@ import type { WalkObjectArgumentsType } from "./walk-object.type.js";
  * // paths is ["a", "a.0"]
  *
  * @see {@link findPath}
+ * @see {@link mapValuesDeep}
  */
 export function walkObject({ object, visit }: WalkObjectArgumentsType): void {
     walkValues(object, (value, path) => {

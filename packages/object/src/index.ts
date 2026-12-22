@@ -41,10 +41,18 @@ export { mapEntries } from "./map-entries/map-entries.js";
 export type { MapEntriesArgumentsType } from "./map-entries/map-entries.type.js";
 export { mapKeys } from "./map-keys/map-keys.js";
 export type { MapKeysArgumentsType } from "./map-keys/map-keys.type.js";
+export { mapValuesDeep } from "./map-values-deep/map-values-deep.js";
+export type { MapValuesDeepArgumentsType } from "./map-values-deep/map-values-deep.type.js";
 export { mapValues } from "./map-values/map-values.js";
 export type { MapValuesArgumentsType } from "./map-values/map-values.type.js";
 export { maskValues } from "./mask-values/mask-values.js";
 export type { MaskValuesArgumentsType } from "./mask-values/mask-values.type.js";
+export { matchesCondition } from "./matches-condition/matches-condition.js";
+export type {
+    ConditionOperatorsType,
+    ConditionType,
+    MatchesConditionArgumentsType,
+} from "./matches-condition/matches-condition.type.js";
 export { mergeDeep } from "./merge-deep/merge-deep.js";
 export type {
     ArrayMergeType,

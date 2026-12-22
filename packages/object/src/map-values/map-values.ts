@@ -11,6 +11,7 @@ import type { MapValuesArgumentsType } from "./map-values.type.js";
  *
  * @see {@link mapKeys}
  * @see {@link mapEntries}
+ * @see {@link mapValuesDeep}
  */
 export function mapValues<Source extends object, Result>({
     object,

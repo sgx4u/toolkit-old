@@ -15,6 +15,7 @@ import type { IsMatchArgumentsType } from "./is-match.type.js";
  * // true
  *
  * @see {@link isEqual}
+ * @see {@link matchesCondition}
  */
 export function isMatch({ object, source }: IsMatchArgumentsType): boolean {
     return matches(object, source, 0);

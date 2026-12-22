@@ -12,6 +12,8 @@ import type { RemoveEmptyValuesArgumentsType } from "./remove-empty-values.type.
  * @example
  * removeEmptyValues({ object: { a: "", b: 0, c: { d: null } }, deep: true });
  * // { b: 0 }
+ *
+ * @see {@link omitBy}
  */
 export function removeEmptyValues<Source extends object>({
     object,

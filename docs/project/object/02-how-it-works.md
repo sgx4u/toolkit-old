@@ -16,6 +16,8 @@
 - [Your input is never changed, and nothing throws](#contract)
 - [Paths](#paths)
 - [Comparing and copying](#compare)
+- [Every level](#levels)
+- [Conditions](#conditions)
 - [Untrusted data](#safety)
 - [What you can import](#import)
 
@@ -58,6 +60,47 @@ diffObjects({ first: { a: 1, b: 2 }, second: { a: 3 } });
 //     { path: ["b"], kind: "removed", before: 2 },
 // ]
 ```
+
+<br />
+
+<h2 id="levels">🪆 Every level</h2>
+
+`mapValuesDeep` passes every value that is not a plain object or array through your function. `omitBy` with `deep: true` drops entries at any depth, and never removes an array item.
+
+```ts
+import { mapValuesDeep, omitBy } from "@sgx4u/object-toolkit";
+
+mapValuesDeep({
+    object: { name: " Ann ", tags: [" a "] },
+    mapper: (value) => (typeof value === "string" ? value.trim() : value),
+});
+// { name: "Ann", tags: ["a"] }
+
+omitBy({
+    object: { id: 1, note: undefined, items: [{ note: undefined }] },
+    predicate: (value) => value === undefined,
+    deep: true,
+});
+// { id: 1, items: [{}] }
+```
+
+<br />
+
+<h2 id="conditions">🔎 Conditions</h2>
+
+`matchesCondition` checks an object against a condition you can save as JSON, such as who sees a feature. Keys are paths, and the operators start with `$`.
+
+```ts
+import { matchesCondition } from "@sgx4u/object-toolkit";
+
+matchesCondition({
+    object: { plan: "pro", user: { age: 30 } },
+    condition: { plan: { $in: ["pro", "team"] }, "user.age": { $gte: 18 } },
+});
+// true
+```
+
+A condition with a mistake, such as an unknown operator, gives `undefined` and not `false`. No code in a condition is run, and there is no regular expression operator. A `Date` is compared only with another `Date`, so a date saved as text does not match a `Date` object.
 
 <br />
 

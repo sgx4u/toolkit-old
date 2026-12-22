@@ -18,7 +18,7 @@ updated: 2026-12-23
 <br />
 
 > [!NOTE]
-> **48 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/object`](../../../project/object/README.md).
+> **50 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/object`](../../../project/object/README.md).
 
 <br />
 
@@ -38,12 +38,12 @@ updated: 2026-12-23
 
 Callers reshape plain objects, work with nested data by path, and compare and copy values without writing the recursion themselves.
 
-1. The key functions choose, rename, convert, sort, invert and merge the keys of an object, and fill defaults.
+1. The key functions choose, rename, convert, sort, invert and merge the keys of an object, map its values at one level or every level, and fill defaults.
 2. The path functions read, write, remove, search, flatten and mask nested data. One path form is used everywhere: text such as `a.b[0].c`, or a list of segments.
-3. `isEqual`, `isShallowEqual` and `isMatch` compare; `cloneDeep` and `freezeDeep` copy and freeze.
+3. `isEqual`, `isShallowEqual` and `isMatch` compare, `matchesCondition` checks an object against a condition written as plain data, which runs no code and takes no regular expression; `cloneDeep` and `freezeDeep` copy and freeze.
 4. `diffObjects` lists the changes between two values as `{ path, kind, before?, after? }`, which can be saved as JSON, applied and reverted.
 5. `sanitizeObject` removes the keys of parsed, untrusted data that can reach a prototype.
-6. Nothing throws and nothing mutates its input, apart from `freezeDeep` freezing it.
+6. Nothing throws and nothing mutates its input, apart from `freezeDeep` freezing it. A condition that is not valid gives `undefined`.
 7. One entry point, `@sgx4u/object-toolkit`, with tree-shakeable named exports and no dependencies.
 
 **Out of scope:** JSON text, JSON Patch, merge patch, JSON Pointer and hashing, which are the `json` package's; case conversion of names, which is the [`string`](../string/README.md) package's; schema validation.
