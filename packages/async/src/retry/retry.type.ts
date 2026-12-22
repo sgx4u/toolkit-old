@@ -26,8 +26,8 @@ export type RetryArgumentsType<Value> = Omit<
     /** One attempt. */
     run: (context: RetryContextType) => Promise<Value>;
     /**
-     * How many times `run` is called at most, the first call included. At
-     * least 1 and at most 1000.
+     * How many times `run` is called at most, the first call included. More
+     * than 1000 counts as 1000.
      *
      * @defaultValue 3
      */

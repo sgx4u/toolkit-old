@@ -1,5 +1,6 @@
 import { runUntilAbort } from "../utils/abort.util.js";
 import { toDelay } from "../utils/delay.util.js";
+import { timeoutError } from "../utils/error.util.js";
 import type { WithTimeoutArgumentsType } from "./with-timeout.type.js";
 
 /**
@@ -17,6 +18,8 @@ import type { WithTimeoutArgumentsType } from "./with-timeout.type.js";
  * await withTimeout({ run: async () => "done", timeout: 1000 }) // "done"
  * await withTimeout({ run: () => new Promise(() => {}), timeout: 10 })
  * // rejects with a "TimeoutError" DOMException
+ * @see {@link isTimeoutError} Reports whether an error is a timeout.
+ * @see {@link timeoutAsyncIterable} Limits the wait for each item of a stream.
  * @see {@link retry} Tries again after a failure.
  */
 export async function withTimeout<Value>({
@@ -32,9 +35,7 @@ export async function withTimeout<Value>({
     combined.throwIfAborted();
 
     const timer = setTimeout(() => {
-        controller.abort(
-            new DOMException("The operation timed out.", "TimeoutError"),
-        );
+        controller.abort(timeoutError("The operation timed out."));
     }, toDelay(timeout));
     try {
         return await runUntilAbort(() => run(combined), combined);

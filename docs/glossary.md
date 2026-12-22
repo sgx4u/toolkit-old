@@ -36,9 +36,12 @@
 
 <h2 id="async-words">⏱️ Async words</h2>
 
+- **Abort signal** — the platform's `AbortSignal`: a call that gets one stops when it aborts. See [async](./brain/modules/async/README.md).
 - **Backoff** — waiting longer after each failed attempt. See [async](./brain/modules/async/README.md).
 - **Jitter** — a random spread of a wait, so that many callers do not all try again at once.
 - **Limiter** — a queue that caps how many tasks run at once, or how many start in an interval.
+- **Mutex** — a lock that one piece of work can hold at a time; a **semaphore** has room for several. See [async](./brain/modules/async/README.md).
+- **Polling** — asking again and again until the answer is the one you wait for. See [async](./brain/modules/async/README.md).
 
 <br />
 
