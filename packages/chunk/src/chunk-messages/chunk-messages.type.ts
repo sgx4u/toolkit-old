@@ -1,0 +1,73 @@
+import type { CountTokensType } from "../types/chunk.type.js";
+
+/** One chunk of a chat history. */
+export type MessageChunkType<MessageType extends object> = {
+    /** The messages of the chunk, the same objects in the same order. */
+    messages: MessageType[];
+    /** The index of the first message of the chunk in the input. */
+    start: number;
+    /** The index after the last message of the chunk. */
+    end: number;
+    /** The token count of the chunk. Never more than `maxTokens`. */
+    tokenCount: number;
+};
+
+/** The arguments of `chunkMessages`. */
+export type ChunkMessagesArgumentsType<MessageType extends object> = {
+    /** The chat history, oldest first. */
+    messages: readonly MessageType[];
+    /**
+     * The most tokens one chunk may hold. A positive integer.
+     */
+    maxTokens: number;
+    /**
+     * Counts the tokens of a text. Pass the tokenizer of your model for exact
+     * sizes.
+     *
+     * @defaultValue estimateTokenCount
+     */
+    countTokens?: CountTokensType;
+    /**
+     * How many messages the next chunk repeats from the end of the chunk
+     * before it. A non-negative integer. Fewer are repeated when they would
+     * not fit, or when repeating them would separate a tool result from the
+     * call it answers.
+     *
+     * @defaultValue 0
+     */
+    overlapMessages?: number;
+    /**
+     * Turns one message into the text that is counted. The default reads
+     * `content` when it is a string, and otherwise writes the message with
+     * `JSON.stringify`.
+     *
+     * @defaultValue The string `content`, or `JSON.stringify(message)`
+     */
+    toText?: (message: MessageType) => string;
+    /**
+     * Tokens added for each message of a chunk, on top of the counted text. A
+     * non-negative integer. Use it for the role and the separators a chat
+     * API counts around every message.
+     *
+     * @defaultValue 0
+     */
+    overheadTokens?: number;
+    /**
+     * The text written between the texts of two messages before they are
+     * counted together.
+     *
+     * @defaultValue "\\n"
+     */
+    separator?: string;
+    /**
+     * Tells whether a chunk may start at this message. Return `false` for a
+     * tool result, so the chunk starts at the call it answers.
+     *
+     * @defaultValue A message whose `role` is not `"tool"`
+     */
+    canStartRun?: (
+        message: MessageType,
+        index: number,
+        messages: readonly MessageType[],
+    ) => boolean;
+};

@@ -36,7 +36,7 @@ Read these first if you will change or release anything; they cover what no sing
 
 - [`@sgx4u/array-toolkit`](./array/README.md) — Immutable array helpers for everyday data work.
 - [`@sgx4u/boolean-toolkit`](./boolean/README.md) — Reads a boolean from text, writes one as a word, and answers questions about lists of booleans and predicates.
-- [`@sgx4u/chunk-toolkit`](./chunk/README.md) — Splits text and Markdown into chunks that fit a token limit, and cuts a text or a Markdown document down to one.
+- [`@sgx4u/chunk-toolkit`](./chunk/README.md) — Splits text, Markdown, code, HTML and JSON into chunks that fit a token limit, and cuts a text or a Markdown document down to one.
 - [`@sgx4u/contrast-toolkit`](./contrast/README.md) — Reads CSS colors, measures WCAG 2.2 contrast, checks contrast thresholds, simulates color blindness, and compares a palette.
 - [`@sgx4u/date-time-toolkit`](./date-time/README.md) — Dates, durations, intervals, time zones, business time, holidays, cron, recurrence rules and English date phrases, built on Date and Intl.
 - [`@sgx4u/string-toolkit`](./string/README.md) — Grapheme-safe text helpers: case, slicing, search, comparison, escaping, encoding, English word forms, emoji and language, built on Intl.

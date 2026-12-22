@@ -1,0 +1,62 @@
+import type { CountTokensType } from "../types/chunk.type.js";
+
+/** The arguments of `truncateMessagesToTokens`. */
+export type TruncateMessagesToTokensArgumentsType<MessageType extends object> =
+    {
+        /** The chat history, oldest first. */
+        messages: readonly MessageType[];
+        /**
+         * The most tokens the kept history may hold. A positive integer.
+         */
+        maxTokens: number;
+        /**
+         * Counts the tokens of a text. Pass the tokenizer of your model for
+         * exact sizes.
+         *
+         * @defaultValue estimateTokenCount
+         */
+        countTokens?: CountTokensType;
+        /**
+         * Turns one message into the text that is counted. The default reads
+         * `content` when it is a string, and otherwise writes the message with
+         * `JSON.stringify`.
+         *
+         * @defaultValue The string `content`, or `JSON.stringify(message)`
+         */
+        toText?: (message: MessageType) => string;
+        /**
+         * Tokens added for each kept message, on top of the counted text. A
+         * non-negative integer. Use it for the role and the separators a chat
+         * API counts around every message.
+         *
+         * @defaultValue 0
+         */
+        overheadTokens?: number;
+        /**
+         * The text written between the texts of two kept messages before they
+         * are counted together.
+         *
+         * @defaultValue "\\n"
+         */
+        separator?: string;
+        /**
+         * Tells whether a message is a leading system message. Only a run of
+         * such messages at the start of the history is kept as system
+         * messages.
+         *
+         * @defaultValue A message whose `role` is `"system"` or `"developer"`
+         */
+        isSystem?: (message: MessageType, index: number) => boolean;
+        /**
+         * Tells whether the kept run of newest messages may start at this
+         * message. Return `false` for a tool result, so the run starts at the
+         * call it answers, or at an earlier message that may start a run.
+         *
+         * @defaultValue Every message may start the run
+         */
+        canStartRun?: (
+            message: MessageType,
+            index: number,
+            messages: readonly MessageType[],
+        ) => boolean;
+    };
