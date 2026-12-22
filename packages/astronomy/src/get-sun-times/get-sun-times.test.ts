@@ -133,6 +133,34 @@ describe("getSunTimes", () => {
     });
 });
 
+describe("getSunTimes far from the equator", () => {
+    // Sunrise and sunset of the US Naval Observatory, in UTC.
+    it.each([
+        [64.15, -21.94, "2026-06-21", "06-21T02:55", "06-22T00:04"],
+        [64.15, -21.94, "2026-12-21", "12-21T11:22", "12-21T15:29"],
+        [-60, 0, "2026-06-21", "06-21T09:06", "06-21T14:58"],
+        [-60, 0, "2026-12-21", "12-21T02:32", "12-21T21:24"],
+    ])(
+        "matches the published times at %s, %s on %s",
+        (latitude, longitude, date, sunrise, sunset) => {
+            const times = getSunTimes({
+                date: `${date}T12:00:00Z`,
+                location: { latitude, longitude },
+                timeZone: "UTC",
+            });
+            const minutesFrom = (
+                actual: Date | undefined,
+                expected: string,
+            ): number =>
+                Math.abs(Number(actual) - Date.parse(`2026-${expected}Z`)) /
+                60_000;
+
+            expect(minutesFrom(times?.sunrise, sunrise)).toBeLessThan(1);
+            expect(minutesFrom(times?.sunset, sunset)).toBeLessThan(1);
+        },
+    );
+});
+
 describe("getSunTimes in zones far from their longitude", () => {
     const localDay = (date: Date | undefined, timeZone: string): string =>
         new Intl.DateTimeFormat("en-CA", { timeZone }).format(date);

@@ -80,6 +80,24 @@ describe("getSunPosition", () => {
         expect(position?.azimuth).toBeCloseTo(179.2, 0);
     });
 
+    // Airless altitude and azimuth of JPL Horizons at 51.5° north, 0° east.
+    it.each([
+        ["1900-06-21T12:00Z", 61.948, 179.308],
+        ["1900-12-21T10:00Z", 10.69, 152.607],
+        ["2100-03-20T09:00Z", 25.134, 126.297],
+        ["2100-12-21T14:00Z", 10.424, 208.268],
+    ])("matches the published position at %s", (date, altitude, azimuth) => {
+        const position = getSunPosition({
+            date,
+            location: { latitude: 51.5, longitude: 0 },
+        });
+
+        expect(Math.abs((position?.altitude ?? 0) - altitude)).toBeLessThan(
+            0.1,
+        );
+        expect(Math.abs((position?.azimuth ?? 0) - azimuth)).toBeLessThan(0.1);
+    });
+
     it("returns undefined for a date or location it cannot use", () => {
         const location = { latitude: 0, longitude: 0 };
         const date = "2026-06-21T12:00:00Z";

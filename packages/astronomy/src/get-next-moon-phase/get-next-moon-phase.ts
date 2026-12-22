@@ -21,8 +21,10 @@ const phaseAngles: Record<PrincipalMoonPhaseType, number> = {
  * Returns the next new moon, first quarter, full moon or last quarter after an
  * instant.
  *
- * The phase is always later than `date`, so passing the result back gives the
- * one after it, which is how to list the phases of a month or a year. Between
+ * The phase is always more than a second after `date`: one closer than that
+ * counts as the phase at `date` and is skipped. So passing the `date` of a
+ * result back gives the one after it, which is how to list the phases of a
+ * month or a year. Between
  * the years 1900 and 2100 the instant is within about ten minutes of the
  * published one. Format it in the time zone of the reader, because the same
  * full moon falls on different days in different places. A date that is not a
@@ -50,11 +52,11 @@ export function getNextMoonPhase({
             name,
             date: findPhase({ start, angle: phaseAngles[name] }),
         }))
+        // A phase past the end of `Date` is an Invalid Date, which cannot be sorted.
+        .filter((found) => !Number.isNaN(found.date.getTime()))
         .sort((left, right) => left.date.getTime() - right.date.getTime());
 
-    return next === undefined || Number.isNaN(next.date.getTime())
-        ? undefined
-        : next;
+    return next;
 }
 
 /** The first instant after `start` at which the moon is `angle` degrees ahead of the sun. */

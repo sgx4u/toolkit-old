@@ -7,7 +7,10 @@ export type GetSunTimesArgumentsType = {
      * A date-only string is midnight in `timeZone`.
      */
     date: DateInputType;
-    /** The place on Earth, with `latitude` and `longitude` in degrees. North and east are positive. */
+    /**
+     * The place on Earth in degrees: `latitude` from -90 to 90 and `longitude`
+     * from -180 to 180. North and east are positive.
+     */
     location: SunLocationType;
     /**
      * The time zone of that civil day. The events returned are those of the

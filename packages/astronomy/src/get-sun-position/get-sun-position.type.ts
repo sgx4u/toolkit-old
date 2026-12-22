@@ -7,7 +7,10 @@ export type GetSunPositionArgumentsType = {
      * string is midnight in the system time zone.
      */
     date: DateInputType;
-    /** The place on Earth, with `latitude` and `longitude` in degrees. North and east are positive. */
+    /**
+     * The place on Earth in degrees: `latitude` from -90 to 90 and `longitude`
+     * from -180 to 180. North and east are positive.
+     */
     location: SunLocationType;
 };
 

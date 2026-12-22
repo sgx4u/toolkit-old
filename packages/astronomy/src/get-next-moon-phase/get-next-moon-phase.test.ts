@@ -101,6 +101,22 @@ describe("getNextMoonPhase", () => {
         expect(getMoonPhase(next!.date)?.fraction).toBeCloseTo(0.25, 6);
     });
 
+    it("skips a phase less than a second ahead", () => {
+        const search = (date: number | string): number =>
+            Number(getNextMoonPhase({ date, phase: "full-moon" })?.date);
+        const full = search("2026-01-01T00:00:00Z");
+
+        expect(Math.abs(search(full - 1500) - full)).toBeLessThan(100);
+        expect(search(full - 500)).toBeGreaterThan(full + 29 * day);
+    });
+
+    it("finds the last phase inside the range of Date", () => {
+        const next = getNextMoonPhase({ date: 8.64e15 - 10 * day });
+
+        expect(next?.name).toBe("first-quarter");
+        expect(Number(next?.date)).toBeLessThanOrEqual(8.64e15);
+    });
+
     it("returns undefined for a date it cannot use", () => {
         expect(getNextMoonPhase({ date: "nope" })).toBeUndefined();
         expect(getNextMoonPhase({ date: 8.64e15 })).toBeUndefined();

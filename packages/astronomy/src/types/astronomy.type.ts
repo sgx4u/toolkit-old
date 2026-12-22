@@ -2,9 +2,9 @@
  * A place on Earth. Latitude and longitude are degrees. North and east are positive.
  */
 export type SunLocationType = {
-    /** Degrees north of the equator. Negative is south. */
+    /** Degrees north of the equator, from -90 to 90. Negative is south. */
     latitude: number;
-    /** Degrees east of Greenwich. Negative is west. */
+    /** Degrees east of Greenwich, from -180 to 180. Negative is west. */
     longitude: number;
 };
 

@@ -63,7 +63,7 @@ getSunTimes({
 
 <h2 id="moon">🌕 The moon</h2>
 
-`getMoonPhase` says how far the moon is through its cycle, how much of the disc is lit, and the name of the phase. `getNextMoonPhase` finds the instant of the next one. Pass the result back to get the one after it.
+`getMoonPhase` says how far the moon is through its cycle, how much of the disc is lit, and the name of the phase. `getNextMoonPhase` finds the instant of the next one. Pass `result.date` back as `date` to get the one after it.
 
 ```ts
 import { getNextMoonPhase } from "@sgx4u/astronomy-toolkit";
