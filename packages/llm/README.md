@@ -1,0 +1,132 @@
+<div align="center">
+<h1 align="center">⚙️ @sgx4u/llm-toolkit ⚙️</h1>
+
+<h3 align="center">Turns a JSON Schema into the tool definition OpenAI, Anthropic, Gemini or MCP accepts, lists what was lost, and reads a Gemini retry delay.</h3>
+
+<p align="center">
+    <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
+    <a href="https://github.com/sgx4u/toolkit/blob/develop/LICENSE"><img src="https://img.shields.io/github/license/sgx4u/toolkit?style=for-the-badge&labelColor=353535&color=4f46e5" alt="License: MIT" /></a>
+    <a href="https://github.com/sgx4u/toolkit/blob/release/llm-toolkit/v1/packages/llm/package.json"><img src="https://img.shields.io/badge/node-%3E%3D22.12-339933?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=353535" alt="Node &gt;=22.12" /></a>
+    <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+</p>
+
+<p align="center">Part of <a href="https://github.com/sgx4u/toolkit#readme">@sgx4u/toolkit</a>.</p>
+</div>
+
+<br />
+
+<h2 id="about">💫 About</h2>
+
+`@sgx4u/llm-toolkit` is 3 functions for calling language models: convert a JSON Schema, or a Standard JSON Schema such as a Zod schema, to what OpenAI, Anthropic, Gemini or MCP accepts; build the tool definition around it; and read the retry delay from a Gemini error. Every function is a named export of one entry point, so a bundler keeps only the ones you import. It has no dependency.
+
+Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
+
+Versions follow [semantic versioning](https://semver.org): a breaking change needs a new major version.
+
+<br />
+
+<h2 id="installation">📥 Installation</h2>
+
+```sh
+pnpm add @sgx4u/llm-toolkit       # pnpm
+npm install @sgx4u/llm-toolkit    # npm
+yarn add @sgx4u/llm-toolkit       # yarn
+```
+
+Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`require`).
+
+<br />
+
+<h2 id="usage">💡 Usage</h2>
+
+```ts
+import { getGeminiRetryDelay, toTool, toToolSchema } from "@sgx4u/llm-toolkit";
+
+toToolSchema({ schema: { type: "string", minLength: 2 }, provider: "gemini" })
+    .schema;
+// { type: "string", description: "Minimum length: 2." }
+
+toTool({
+    name: "get_weather",
+    description: "Weather for a city.",
+    schema: {
+        type: "object",
+        properties: { city: { type: "string" } },
+        required: ["city"],
+    },
+    provider: "anthropic",
+}).tool;
+// {
+//     name: "get_weather",
+//     description: "Weather for a city.",
+//     input_schema: {
+//         type: "object",
+//         properties: { city: { type: "string" } },
+//         required: ["city"],
+//         additionalProperties: false,
+//     },
+//     strict: true,
+// }
+
+getGeminiRetryDelay({
+    error: {
+        details: [
+            {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                retryDelay: "14s",
+            },
+        ],
+    },
+});
+// 14000
+```
+
+<br />
+
+<h2 id="conventions">📏 Conventions</h2>
+
+- **Nothing is mutated, and nothing throws.** No function changes its input. A schema that cannot be read gives `undefined` with a warning.
+- **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.
+- **Every change is listed.** Each warning names the path, the keyword and what happened. A removed rule is also written into `description`, so the model still reads it.
+- **Provider rules are dated.** They were read from each provider's documentation on 2026-12-14. A provider may change them.
+- **A warning is not a rejection.** A root that is not an object, a limit passed or a tool name the provider refuses is reported, and the result is still returned.
+- **Argument shape.** `toToolSchema` and `toTool` take one flat object. `getGeminiRetryDelay` takes the error body itself.
+
+<br />
+
+<h2 id="functions">📘 Functions</h2>
+
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/llm-toolkit/v1/packages/llm/FUNCTIONS.md) lists all 3 in one table; `pnpm functions` writes it and these lines.
+
+<h3 id="tools">Tools</h3>
+
+Describe a tool to a model.
+
+- [`toToolSchema`](https://github.com/sgx4u/toolkit/blob/release/llm-toolkit/v1/packages/llm/src/to-tool-schema/to-tool-schema.ts) — Converts a JSON Schema into one the provider accepts, and lists what changed.
+- [`toTool`](https://github.com/sgx4u/toolkit/blob/release/llm-toolkit/v1/packages/llm/src/to-tool/to-tool.ts) — Builds the tool definition a provider takes around a converted schema.
+
+<h3 id="errors">Errors</h3>
+
+Read what a provider says when it refuses a call.
+
+- [`getGeminiRetryDelay`](https://github.com/sgx4u/toolkit/blob/release/llm-toolkit/v1/packages/llm/src/get-gemini-retry-delay/get-gemini-retry-delay.ts) — Reads how long a Gemini error body asks to wait, in milliseconds.
+
+<br />
+
+<h2 id="runtime-support">🌐 Runtime support</h2>
+
+Runtime: `universal`. Universal code uses web standards and runs in browsers, workers, and Node. Node code may use Node built-ins.
+
+<br />
+
+<h2 id="contributing">🤝 Contributing</h2>
+
+Repository rules are in [CONTRIBUTING.md](https://github.com/sgx4u/toolkit/blob/develop/CONTRIBUTING.md).
+
+Owner: `@sgx4u`
+
+<br />
+
+<h2 id="license">📄 License</h2>
+
+[MIT](https://github.com/sgx4u/toolkit/blob/develop/LICENSE) © 2026 Subhajit Ghosh
