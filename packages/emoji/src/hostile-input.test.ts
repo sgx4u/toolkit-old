@@ -19,6 +19,13 @@ const hostileTexts = [
     "[](".repeat(Math.floor(hostileLength / 3)),
 ];
 
+/** The argument of an export that does not take the text itself. */
+const argumentBuilders: Record<string, (text: string) => unknown> = {
+    listEmojis: () => ({}),
+    searchEmojis: (text) => ({ query: text }),
+    setEmojiSkinTone: (text) => ({ emoji: text, tone: "dark" }),
+};
+
 const functionNames = Object.entries(emojiPackage)
     .filter(([, value]) => typeof value === "function")
     .map(([name]) => name)
@@ -36,8 +43,9 @@ describe("hostile input", () => {
             )[name]!;
 
             for (const text of hostileTexts) {
+                const argument = argumentBuilders[name]?.(text) ?? text;
                 const started = performance.now();
-                expect(() => call(text)).not.toThrow();
+                expect(() => call(argument)).not.toThrow();
                 expect(performance.now() - started).toBeLessThan(timeLimitMs);
             }
         },
