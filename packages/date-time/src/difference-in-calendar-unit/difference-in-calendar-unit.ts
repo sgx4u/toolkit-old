@@ -28,6 +28,9 @@ const calendarUnitNames = ["year", "quarter", "month", "week", "day"] as const;
  * @see {@link differenceInUnit} Counts whole units that fit between the instants.
  * @see {@link endOfUnit} Returns the last millisecond of a unit.
  * @see {@link startOfUnit} Returns the first millisecond of a unit.
+ * @see {@link getProrationFactor} Uses this day count for a `"day"` proration.
+ * @see {@link getRelativeDateGroup} Groups a date by this day count from now.
+ * @see {@link getDateStreak} Counts consecutive active calendar days.
  */
 export function differenceInCalendarUnit(
     differenceInCalendarUnitArguments: DifferenceInCalendarUnitArgumentsType,

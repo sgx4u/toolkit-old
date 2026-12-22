@@ -17,6 +17,7 @@ import { readItem } from "../utils/sort.util.js";
  * @example
  * sortNatural(["item10", "item2", "item1"]) // ["item1", "item2", "item10"]
  * sortNatural({ array: [{ id: "a10" }, { id: "a2" }], by: "id" }) // [{ id: "a2" }, { id: "a10" }]
+ * @see {@link getRanks} Ranks items with the same compare options and `numeric: true` when wanted.
  * @see {@link sortBy} Sorts by several keys and gives each key its own options.
  */
 export function sortNatural<Item>(array: readonly Item[]): Item[];

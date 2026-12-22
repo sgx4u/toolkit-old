@@ -96,7 +96,9 @@ In the order the next-task rule searches them. A module's own tasks come before 
 3. [`chunk`](./modules/chunk/README.md) — the `@sgx4u/chunk-toolkit` package. Its manual is [`../project/chunk/README.md`](../project/chunk/README.md).
 4. [`contrast`](./modules/contrast/README.md) — the `@sgx4u/contrast-toolkit` package. Its manual is [`../project/contrast/README.md`](../project/contrast/README.md).
 5. [`date-time`](./modules/date-time/README.md) — the `@sgx4u/date-time-toolkit` package. Its manual is [`../project/date-time/README.md`](../project/date-time/README.md).
-6. [`verification`](./modules/verification/README.md) — what "verified" means for a package, and the scripts that check it.
+6. [`string`](./modules/string/README.md) — the `@sgx4u/string-toolkit` package. Its manual is [`../project/string/README.md`](../project/string/README.md).
+7. [`validate`](./modules/validate/README.md) — the `@sgx4u/validate-toolkit` package. Its manual is [`../project/validate/README.md`](../project/validate/README.md).
+8. [`verification`](./modules/verification/README.md) — what "verified" means for a package, and the scripts that check it.
 
 A new package joins this list when its module is added.
 

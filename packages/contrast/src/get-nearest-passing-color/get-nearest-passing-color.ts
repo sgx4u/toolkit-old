@@ -4,35 +4,14 @@ import {
     readVisiblePair,
 } from "../utils/contrast-ratio.util.js";
 import {
-    oklabToLinearSrgb,
-    oklabToSrgb,
-    srgbToOklab,
-} from "../utils/oklab.util.js";
+    formatHex,
+    readOklch,
+    roundColor,
+    searchLightness,
+    type LightnessCandidateType,
+} from "../utils/oklch-search.util.js";
 import { wcagThreshold } from "../utils/wcag-threshold.util.js";
 import type { GetNearestPassingColorArgumentsType } from "./get-nearest-passing-color.type.js";
-
-/** Chroma below this is rounding noise, so the color is a neutral gray. */
-const neutralChromaLimit = 1e-6;
-
-/** The slack that lets a color on the edge of sRGB count as inside it. */
-const gamutTolerance = 1e-6;
-
-/** Bisections of the lightness move and of the chroma; enough to settle an 8-bit color. */
-const bisectionStepCount = 24;
-
-/** A color as OKLCH, with the hue as a unit direction on the green-red and blue-yellow plane. */
-type OklchType = {
-    lightness: number;
-    chroma: number;
-    directionA: number;
-    directionB: number;
-};
-
-/** A passing color, and how far its lightness is from the foreground's. */
-type CandidateType = {
-    color: RgbColorType;
-    lightnessChange: number;
-};
 
 /**
  * Returns the color nearest to a foreground whose contrast on a background
@@ -63,6 +42,7 @@ type CandidateType = {
  * @see {@link meetsWcagContrast} Checks a pair against a WCAG level.
  * @see {@link getWcagContrastLevel} Names the highest WCAG level a pair meets.
  * @see {@link getMostReadableColor} Chooses among colors you give it instead of changing one.
+ * @see {@link createContrastScale} Builds a ramp of shades at given contrast ratios.
  */
 export function getNearestPassingColor({
     foreground,
@@ -87,130 +67,14 @@ export function getNearestPassingColor({
     return formatHex(chooseNearer(towardBlack, towardWhite)?.color);
 }
 
-/** Rounds each channel to a whole number from 0 to 255. */
-function roundColor(color: RgbColorType): RgbColorType {
-    return {
-        red: Math.round(color.red),
-        green: Math.round(color.green),
-        blue: Math.round(color.blue),
-    };
-}
-
-/** Writes 8-bit channels as a lowercase `#rrggbb`, or gives `undefined` for no color. */
-function formatHex(color: RgbColorType | undefined): string | undefined {
-    if (!color) return undefined;
-
-    return `#${[color.red, color.green, color.blue]
-        .map((channel) => channel.toString(16).padStart(2, "0"))
-        .join("")}`;
-}
-
-/** Reads the OKLCH lightness and chroma of a color and the direction of its hue; a neutral gray gets no chroma. */
-function readOklch(color: RgbColorType): OklchType {
-    const { lightness, a, b } = srgbToOklab(color);
-    const chroma = Math.hypot(a, b);
-    if (chroma < neutralChromaLimit) {
-        return { lightness, chroma: 0, directionA: 0, directionB: 0 };
-    }
-
-    return {
-        lightness,
-        chroma,
-        directionA: a / chroma,
-        directionB: b / chroma,
-    };
-}
-
-/**
- * Finds the passing color nearest to the origin on the way to a lightness end,
- * or `undefined` when that end does not pass.
- */
-function searchLightness(
-    origin: OklchType,
-    endLightness: number,
-    passes: (color: RgbColorType) => boolean,
-): CandidateType | undefined {
-    const colorAt = (fraction: number): RgbColorType =>
-        toDisplayColor({
-            ...origin,
-            lightness:
-                origin.lightness + fraction * (endLightness - origin.lightness),
-        });
-
-    // A lower fraction is nearer the origin; the end is the last place to pass.
-    let passingFraction = 1;
-    let passingColor = colorAt(1);
-    if (!passes(passingColor)) return undefined;
-
-    let failingFraction = 0;
-    for (let step = 0; step < bisectionStepCount; step += 1) {
-        const fraction = (failingFraction + passingFraction) / 2;
-        const color = colorAt(fraction);
-        if (passes(color)) {
-            passingFraction = fraction;
-            passingColor = color;
-        } else {
-            failingFraction = fraction;
-        }
-    }
-
-    // Measured on the color that is returned: two 8-bit colors can be in the
-    // other order than the two points of the search they were rounded from.
-    return {
-        color: passingColor,
-        lightnessChange: Math.abs(
-            srgbToOklab(passingColor).lightness - origin.lightness,
-        ),
-    };
-}
-
 /** Picks the candidate with the smaller lightness change; the lighter one on a tie. */
 function chooseNearer(
-    towardBlack: CandidateType | undefined,
-    towardWhite: CandidateType | undefined,
-): CandidateType | undefined {
+    towardBlack: LightnessCandidateType | undefined,
+    towardWhite: LightnessCandidateType | undefined,
+): LightnessCandidateType | undefined {
     if (!towardBlack || !towardWhite) return towardBlack ?? towardWhite;
 
     return towardBlack.lightnessChange < towardWhite.lightnessChange
         ? towardBlack
         : towardWhite;
-}
-
-/** Turns an OKLCH color into 8-bit sRGB channels, lowering the chroma only as far as the color needs to be inside sRGB. */
-function toDisplayColor(color: OklchType): RgbColorType {
-    const chroma = chromaInsideGamut(color);
-
-    return roundColor(
-        oklabToSrgb({
-            lightness: color.lightness,
-            a: chroma * color.directionA,
-            b: chroma * color.directionB,
-        }),
-    );
-}
-
-/** Returns the chroma of a color, or the largest smaller chroma, at the same lightness and hue, that is inside sRGB. */
-function chromaInsideGamut(color: OklchType): number {
-    if (isInsideGamut(color, color.chroma)) return color.chroma;
-
-    let inside = 0;
-    let outside = color.chroma;
-    for (let step = 0; step < bisectionStepCount; step += 1) {
-        const middle = (inside + outside) / 2;
-        if (isInsideGamut(color, middle)) inside = middle;
-        else outside = middle;
-    }
-
-    return inside;
-}
-
-/** Tells whether a color with the given chroma is inside sRGB, within a small tolerance. */
-function isInsideGamut(color: OklchType, chroma: number): boolean {
-    return oklabToLinearSrgb({
-        lightness: color.lightness,
-        a: chroma * color.directionA,
-        b: chroma * color.directionB,
-    }).every(
-        (light) => light >= -gamutTolerance && light <= 1 + gamutTolerance,
-    );
 }

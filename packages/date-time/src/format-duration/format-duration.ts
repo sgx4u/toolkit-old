@@ -50,6 +50,7 @@ const singularUnit: Readonly<Record<DurationFieldNameType, string>> = {
  * @see {@link formatIsoDuration} Writes an ISO 8601 duration.
  * @see {@link differenceAsDuration} Breaks the distance from `earlier` to `later` into a duration.
  * @see {@link parseDurationText} Parses English duration text.
+ * @see {@link getEstimatedCompletion} Estimates remaining time that this function can write.
  */
 export function formatDuration(
     input: DurationType | FormatDurationArgumentsType,

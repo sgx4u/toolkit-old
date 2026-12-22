@@ -27,6 +27,7 @@ import type { AddDurationArgumentsType } from "./add-duration.type.js";
  * @see {@link parseIsoDuration} Parses an ISO 8601 duration such as `P1Y2M3DT4H5M6.5S`.
  * @see {@link setDateParts} Returns a date with some wall-clock fields replaced.
  * @see {@link splitInterval} Splits an interval into consecutive pieces of `step`.
+ * @see {@link getBillingPeriod} Returns the billing period that contains a date.
  */
 export function addDuration(
     addDurationArguments: AddDurationArgumentsType,

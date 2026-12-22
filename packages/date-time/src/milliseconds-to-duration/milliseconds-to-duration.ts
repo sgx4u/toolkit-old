@@ -54,6 +54,7 @@ const clockUnits = order.slice(2);
  * @see {@link getIntervalDuration} Measures an interval as a duration.
  * @see {@link durationToMilliseconds} Returns the exact length of a duration in milliseconds.
  * @see {@link getCountdownParts} Splits the time remaining until a target into countdown fields.
+ * @see {@link getEstimatedCompletion} Estimates remaining milliseconds until a job finishes.
  */
 export function millisecondsToDuration(
     input: number | MillisecondsToDurationArgumentsType,

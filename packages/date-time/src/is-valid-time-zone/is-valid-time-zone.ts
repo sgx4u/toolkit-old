@@ -15,6 +15,9 @@ import { isAcceptedTimeZone } from "../utils/time-zone.util.js";
  * isValidTimeZone(330); // false
  * @see {@link getUtcOffset} Returns the offset of a zone at an instant.
  * @see {@link isValidDate} Reports whether `value` is a real date.
+ * @see {@link listTimeZones} Lists every zone name in the IANA tables.
+ * @see {@link getTimeZonesOfCountry} Lists the zones of one country.
+ * @see {@link getCountryOfTimeZone} Returns the country of a zone name.
  */
 export function isValidTimeZone(timeZone: unknown): boolean {
     return isAcceptedTimeZone(timeZone);

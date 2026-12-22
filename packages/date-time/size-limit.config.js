@@ -18,7 +18,7 @@ const sizeLimitConfig = [
         name: "formatDate",
         path: "dist/index.js",
         import: "{ formatDate }",
-        limit: "4.69 kB",
+        limit: "4.68 kB",
         brotli: true,
     },
     {
@@ -31,7 +31,7 @@ const sizeLimitConfig = [
     {
         name: "root",
         path: "dist/index.js",
-        limit: "42.25 kB",
+        limit: "59.24 kB",
         brotli: true,
     },
 ];

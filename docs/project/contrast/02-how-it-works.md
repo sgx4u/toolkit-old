@@ -15,15 +15,22 @@
 
 - [Your input is never changed, and nothing throws](#immutable)
 - [How a color string is read](#parsing)
+- [How a color is written](#formatting)
 - [Colors outside sRGB](#gamut)
 - [What a color object is](#color-object)
 - [Relative luminance](#luminance)
 - [The contrast ratio](#ratio)
+- [A contrast grid](#grid)
+- [Text on a gradient](#gradient)
+- [Color blindness](#blindness)
+- [Color difference](#difference)
+- [Confusable palette colors](#confusable)
 - [A see-through foreground](#see-through)
 - [A see-through background has no answer](#no-answer)
 - [Thresholds](#thresholds)
 - [Checking a pair](#checking)
 - [Finding a passing color](#nearest)
+- [A contrast scale](#scale)
 - [Choosing the most readable color](#most-readable)
 - [Rounding](#rounding)
 - [What you can import](#import)
@@ -71,6 +78,22 @@ The rules it follows:
 - **Not read.** `hwb()`, `lab()`, `lch()`, `color()`, `currentcolor`, system colors and the keyword `none` give `undefined`, and so does any string that is not a color.
 
 `transparent` is black with an alpha of 0.
+
+<br />
+
+<h2 id="formatting">✍️ How a color is written</h2>
+
+`formatColor` writes a color as CSS text. The channels are first rounded to 8-bit, so `parseColor` of the result reads back the same 8-bit red, green and blue. Hex is lowercase `#rrggbb`, or `#rrggbbaa` when the alpha is below 1. `rgb()`, `hsl()` and `oklch()` use the modern space-separated syntax, and add ` / alpha` only when the alpha is below 1. An `hsl()` hue, saturation and lightness keep 1 decimal; an `oklch()` lightness, chroma and hue keep 5. Trailing zeros are dropped. A gray has hue 0 in `hsl()` and `oklch()`.
+
+```ts
+import { formatColor } from "@sgx4u/contrast-toolkit";
+
+formatColor({ color: "red", format: "hex" }); // "#ff0000"
+formatColor({ color: "rgb(0 0 255 / 50%)", format: "hex" }); // "#0000ff80"
+formatColor({ color: "#336699", format: "rgb" }); // "rgb(51 102 153)"
+formatColor({ color: "white", format: "hsl" }); // "hsl(0 0% 100%)"
+formatColor({ color: "black", format: "oklch" }); // "oklch(0 0 0)"
+```
 
 <br />
 
@@ -131,6 +154,89 @@ getContrastRatio({ foreground: "#767676", background: "white" }); // 4.542224959
 
 <br />
 
+<h2 id="grid">📋 A contrast grid</h2>
+
+`getContrastGrid` compares every foreground with every background and returns a flat list. Each row holds the two colors as you passed them, the WCAG 2.2 ratio, and the strongest level that ratio meets for `usage`. Rows follow the backgrounds in the order you gave them, and for each background the foregrounds in the order you gave them. A color on itself is included, so one palette passed as both lists fills a square table.
+
+```ts
+import { getContrastGrid } from "@sgx4u/contrast-toolkit";
+
+getContrastGrid({
+    foregrounds: ["#767676", "#595959"],
+    backgrounds: ["#ffffff"],
+});
+// [
+//   { foreground: "#767676", background: "#ffffff", ratio: 4.542224959605253, level: "AA" },
+//   { foreground: "#595959", background: "#ffffff", ratio: 7.004..., level: "AAA" },
+// ]
+```
+
+Each color is read once. An empty list on either side gives an empty result. One string that is not a color, or one background that is not fully opaque, gives `undefined` for the whole call.
+
+<br />
+
+<h2 id="gradient">📉 Text on a gradient</h2>
+
+`getGradientContrast` finds the lowest WCAG 2.2 contrast of a text color over a gradient. The stops are read in order. Between two neighbouring stops the color moves in a straight line in sRGB, which is the CSS default. Stop positions are not needed: the lowest contrast is the same wherever the stops sit, as long as each segment is drawn.
+
+The lowest contrast is not always at a stop. If the text luminance is crossed inside a segment, the contrast there is 1, and that is the lowest. A see-through text is blended over the gradient color at each point. A see-through stop, a missing stop, or a string that is not a color gives `undefined`.
+
+```ts
+import { getGradientContrast } from "@sgx4u/contrast-toolkit";
+
+getGradientContrast({ foreground: "black", stops: ["white"] });
+// { ratio: 21, stop: 0, fraction: 0 }
+getGradientContrast({
+    foreground: "#777777",
+    stops: ["#000000", "#ffffff"],
+});
+// { ratio: 1, stop: 0, fraction: 0.466... }
+```
+
+<br />
+
+<h2 id="blindness">👁️ Color blindness</h2>
+
+`simulateColorBlindness` returns a color object as a vision type sees it. `"protanopia"`, `"deuteranopia"` and `"tritanopia"` use the Machado, Oliveira and Fernandes 2009 matrices in linear RGB. `"achromatopsia"` moves the color toward the gray of the same WCAG relative luminance. Severity runs from 0 (the color as given) to 1 (the full deficiency). A severity between two published Machado steps uses the linear blend of those two matrices. Alpha is kept. Channels are not rounded.
+
+```ts
+import { simulateColorBlindness } from "@sgx4u/contrast-toolkit";
+
+simulateColorBlindness({ color: "#ff0000", vision: "protanopia" });
+// { red: 108.78..., green: 95.02..., blue: 0, alpha: 1 }
+```
+
+<br />
+
+<h2 id="difference">📐 Color difference</h2>
+
+`getColorDifference` returns the CIEDE2000 difference of two colors. The colors are read as sRGB, converted to CIE L*a*b* under D65, and compared with kL = kC = kH = 1. The result is 0 for a color on itself. Alpha plays no part. A string that is not a color gives `undefined`.
+
+```ts
+import { getColorDifference } from "@sgx4u/contrast-toolkit";
+
+getColorDifference({ first: "black", second: "black" }); // 0
+getColorDifference({ first: "red", second: "blue" }); // 52.88...
+```
+
+<br />
+
+<h2 id="confusable">🎨 Confusable palette colors</h2>
+
+`findConfusableColors` lists the pairs of a palette whose CIEDE2000 difference is under a threshold, for normal vision and for each simulated color blindness. The default threshold is 10: a difference of about 1 is just noticeable under controlled viewing, and a difference under 10 is still easy to confuse when the colors are not placed side by side. Each row names the two colors as they were passed, their indexes, the vision type and the difference. An option picks the vision types. Every pair is compared, so a palette of n colors costs n(n − 1)/2 comparisons per vision type.
+
+```ts
+import { findConfusableColors } from "@sgx4u/contrast-toolkit";
+
+findConfusableColors({
+    colors: ["#ff0000", "#fe0000", "#0000ff"],
+    visions: ["normal"],
+});
+// [{ first: "#ff0000", second: "#fe0000", firstIndex: 0, secondIndex: 1, vision: "normal", difference: 0.207... }]
+```
+
+<br />
+
 <h2 id="see-through">🪟 A see-through foreground</h2>
 
 A foreground with an alpha below 1 lets the background show through. The package first blends it over the background, one channel at a time, and measures the color you would actually see:
@@ -150,7 +256,17 @@ getContrastRatio({ foreground: "rgb(0 0 0 / 50%)", background: "white" });
 
 <h2 id="no-answer">❔ A see-through background has no answer</h2>
 
-If the background has an alpha below 1, what shows through it is unknown: it could be a white page or a black one. So there is no contrast ratio, and every function returns `undefined`. This is not the same as a failing pair. Put a fully opaque color under it first, or use the color you know shows there.
+If the background has an alpha below 1, what shows through it is unknown: it could be a white page or a black one. So there is no contrast ratio, and every function returns `undefined`. This is not the same as a failing pair. Use the color you know shows there. When you know the solid color below it, `blendColors` gives you that color:
+
+```ts
+import { blendColors, getContrastRatio } from "@sgx4u/contrast-toolkit";
+
+const card = blendColors({ foreground: "#ffffff1a", background: "#111827" });
+if (card) getContrastRatio({ foreground: "#9ca3af", background: card });
+// 5.24...
+```
+
+For several layers, start at the bottom and pass each result as the next background.
 
 <br />
 
@@ -239,6 +355,25 @@ The last pair has no answer because neither black nor white reaches 7 on a mid g
 
 <br />
 
+<h2 id="scale">📶 A contrast scale</h2>
+
+`createContrastScale` builds shades of a color for a list of WCAG 2.2 contrast ratios, such as 1.5, 3, 4.5 and 7 against a page color. Each shade is a lowercase `#rrggbb`. The hue of the color is kept. OKLCH lightness changes, and chroma is lowered only as far as needed to stay inside sRGB, as in `getNearestPassingColor`.
+
+Every shade moves away from the background in one direction: darker when black has at least as much contrast on the background as white does, otherwise lighter. The path is read at 4,096 even steps of lightness and every shade is kept, because contrast can dip where a saturated color meets the edge of sRGB. The shade is the one of that walk whose contrast is at least the ratio and closest to it. A ratio below 1 or above 21, or a ratio that direction cannot reach, gives `undefined` at that place. An unusable color or background, or a background that is not fully opaque, gives `undefined` for the whole call.
+
+```ts
+import { createContrastScale } from "@sgx4u/contrast-toolkit";
+
+createContrastScale({
+    color: "#336699",
+    background: "white",
+    ratios: [3, 4.5, 7],
+});
+// ["#6499cf", "#477aae", "#285b8e"]
+```
+
+<br />
+
 <h2 id="most-readable">🖍️ Choosing the most readable color</h2>
 
 `getMostReadableColor` is for text on a background that you only know at run time, such as a badge, a tag or an avatar. You give it the background, and it gives back the color with the highest contrast on it. Without `candidates` it chooses between `"#000000"` and `"#ffffff"`, so the answer is black or white text:
@@ -267,7 +402,7 @@ It differs from `getNearestPassingColor`. That one changes a color until it pass
 
 <h2 id="rounding">🔢 Rounding</h2>
 
-Nothing is rounded: not the channels, not the luminance, not the contrast ratio. A ratio of 4.499 fails a threshold of 4.5. The only rounding is the `#rrggbb` result of `getNearestPassingColor`, described above.
+Nothing is rounded: not the channels, not the luminance, not the contrast ratio, not the CIEDE2000 difference. A ratio of 4.499 fails a threshold of 4.5. `getNearestPassingColor` and `createContrastScale` round to the 8-bit channels of their `#rrggbb` results. `formatColor` rounds to 8-bit channels so the text reads back as the same color.
 
 <br />
 

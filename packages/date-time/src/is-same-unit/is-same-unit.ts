@@ -25,6 +25,7 @@ import type { IsSameUnitArgumentsType } from "./is-same-unit.type.js";
  * @see {@link getMillisecondsUntilNextUnit} Returns the delay until the next unit boundary.
  * @see {@link removeDuplicateDates} Returns the first date of each unit, in input order.
  * @see {@link startOfUnit} Returns the first millisecond of the unit that contains a date.
+ * @see {@link bucketDatesByUnit} Groups dates into consecutive buckets of a unit.
  */
 export function isSameUnit(
     isSameUnitArguments: IsSameUnitArgumentsType,

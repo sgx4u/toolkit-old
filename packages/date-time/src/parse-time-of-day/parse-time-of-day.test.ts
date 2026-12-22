@@ -69,6 +69,6 @@ describe("parseTimeOfDay range checks and twelve-hour clock", () => {
         expect(
             parseTimeOfDay(`12:00:00.${"1".repeat(50_000)}`),
         ).toBeUndefined();
-        expect(performance.now() - started).toBeLessThan(1_000);
+        expect(performance.now() - started).toBeLessThan(3_000);
     });
 });

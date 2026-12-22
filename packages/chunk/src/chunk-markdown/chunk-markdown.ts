@@ -85,7 +85,11 @@ type WrapperType = {
  * chunkMarkdown({ markdown: "```js\na\nb\nc\n```", maxTokens: 4, overlapTokens: 0, countTokens: (text) => text.split(/\s+/).length })
  * // [{ text: "```js\na\nb\n```", start: 6, end: 9, tokenCount: 4, headingPath: [] }, { text: "```js\nc\n```", start: 10, end: 11, tokenCount: 3, headingPath: [] }]
  * @see {@link chunkText} Splits plain text, which has no blocks.
+ * @see {@link chunkCode} Splits source code at blank lines and indentation.
+ * @see {@link chunkHtml} Splits HTML between block elements.
  * @see {@link truncateMarkdownToTokens} Keeps only the start of a Markdown document, cut to a token limit.
+ * @see {@link chunkTable} Splits tabular data and repeats the header on every chunk.
+ * @see {@link mergeChunks} Joins chunks of one document that overlap or touch.
  */
 export function chunkMarkdown(
     input: string | ChunkMarkdownArgumentsType,

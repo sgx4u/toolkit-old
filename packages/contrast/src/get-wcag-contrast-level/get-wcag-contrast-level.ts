@@ -1,6 +1,6 @@
 import type { WcagContrastRatingType } from "../types/wcag-contrast.type.js";
 import { readContrastRatio } from "../utils/contrast-ratio.util.js";
-import { wcagThreshold } from "../utils/wcag-threshold.util.js";
+import { wcagRating } from "../utils/wcag-threshold.util.js";
 import type { GetWcagContrastLevelArgumentsType } from "./get-wcag-contrast-level.type.js";
 
 /**
@@ -25,6 +25,7 @@ import type { GetWcagContrastLevelArgumentsType } from "./get-wcag-contrast-leve
  * // "fail"
  * @see {@link meetsWcagContrast} Tells whether a pair meets one level.
  * @see {@link getContrastRatio} Gives the ratio itself.
+ * @see {@link getContrastGrid} Lists the contrast and WCAG level of every pair in two lists.
  */
 export function getWcagContrastLevel({
     foreground,
@@ -32,8 +33,6 @@ export function getWcagContrastLevel({
     usage,
 }: GetWcagContrastLevelArgumentsType): WcagContrastRatingType | undefined {
     const ratio = readContrastRatio({ foreground, background });
-    if (ratio === undefined) return undefined;
-    if (ratio >= wcagThreshold("AAA", usage)) return "AAA";
 
-    return ratio >= wcagThreshold("AA", usage) ? "AA" : "fail";
+    return ratio === undefined ? undefined : wcagRating(ratio, usage);
 }
