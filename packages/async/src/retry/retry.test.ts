@@ -36,8 +36,6 @@ describe("retry", () => {
         [undefined, 3],
         [5, 5],
         [1, 1],
-        [0, 1],
-        [Number.NaN, 1],
         [Number.POSITIVE_INFINITY, 1000],
     ])(
         "with maximumAttempts %s calls run %d times and keeps its error",
@@ -52,6 +50,39 @@ describe("retry", () => {
 
             await expect(result).rejects.toBe(error);
             expect(run).toHaveBeenCalledTimes(calls);
+        },
+    );
+
+    it.each([0, -1, 1.5, Number.NaN])(
+        "throws for maximumAttempts %s",
+        async (maximumAttempts) => {
+            await expect(
+                retry({ run: async () => 1, maximumAttempts }),
+            ).rejects.toThrow(
+                new RangeError(
+                    `retry: maximumAttempts must be a positive integer or Infinity, received ${maximumAttempts}`,
+                ),
+            );
+        },
+    );
+
+    it.each([
+        ["pending", () => new Promise<boolean>(() => undefined)],
+        ["false", async () => false],
+    ])(
+        "rejects with the reason when the signal aborts while shouldRetry is %s",
+        async (_name, answer) => {
+            const controller = new AbortController();
+            const result = retry({
+                run: failUntil(9),
+                shouldRetry: () => {
+                    controller.abort("stopped");
+                    return answer();
+                },
+                signal: controller.signal,
+            });
+
+            await expect(result).rejects.toBe("stopped");
         },
     );
 

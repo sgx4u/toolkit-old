@@ -36,7 +36,7 @@ Read these first if you will change or release anything; they cover what no sing
 
 - [`@sgx4u/array-toolkit`](./array/README.md) — Immutable array helpers for grouping, sorting, sets, diffing, sampling and async work, with types that say what a call takes and returns.
 - [`@sgx4u/astronomy-toolkit`](./astronomy/README.md) — Sunrise, sunset, solar noon and civil twilight for a place and a day, and the phase of the Moon.
-- [`@sgx4u/async-toolkit`](./async/README.md) — Retries async work with backoff, limits how much runs at once and how often, and sets a time limit.
+- [`@sgx4u/async-toolkit`](./async/README.md) — Retries, waits, time limits, locks, queues and rate limits for async work, and helpers for async iterables.
 - [`@sgx4u/boolean-toolkit`](./boolean/README.md) — Reads a boolean from text, writes one as a word, and answers questions about lists of booleans and predicates.
 - [`@sgx4u/chunk-toolkit`](./chunk/README.md) — Splits text, Markdown, code, HTML, JSON, tables and transcripts into chunks that fit a token limit, and cuts text, Markdown, JSON or a chat history down to one.
 - [`@sgx4u/codemap-toolkit`](./codemap/README.md) — Turns a TypeScript repository into a drill-down code map, checks its agent-written notes and its docs in CI, and draws it as one HTML file.

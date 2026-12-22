@@ -19,7 +19,7 @@
 
 <h2 id="what-you-can-do">🧩 What you can do with it</h2>
 
-- Read a boolean from a setting, a form field or a command-line flag, in 36 languages, English among them
+- Read a boolean from a setting, a form field or a command-line flag, in 43 languages, English among them
 - Add your own yes and no words, and choose what an unknown value becomes
 - Write a boolean as a word in seven styles, in lower case, sentence case or upper case
 - List the words and the languages the package knows

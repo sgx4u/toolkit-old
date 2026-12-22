@@ -17,5 +17,5 @@ export type GetMostReadableColorArgumentsType<
      *
      * @defaultValue ["#000000", "#ffffff"]
      */
-    candidates?: readonly Candidate[];
+    candidates?: readonly Candidate[] | undefined;
 };
