@@ -13,6 +13,7 @@ import type {
     LoadConfigOptionsType,
     ResolvedPackageType,
 } from "./load-config.type.js";
+import { removeBom } from "../../utils/remove-bom.util.js";
 
 type ParsedConfigType = ConfigFileOutputType;
 
@@ -61,7 +62,7 @@ async function readConfigText(configPath: string): Promise<string> {
 
 function parseConfigJson(text: string, configPath: string): unknown {
     try {
-        return JSON.parse(text) as unknown;
+        return JSON.parse(removeBom(text)) as unknown;
     } catch (error) {
         throw new CodemapConfigError(
             `Config ${configPath} is not valid JSON: ${(error as Error).message}`,

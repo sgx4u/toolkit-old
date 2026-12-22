@@ -269,6 +269,10 @@ describe("call edges", () => {
                 ),
             ).toEqual({
                 edges: [
+                    call(
+                        "src/subject.ts#Outer",
+                        "src/shapes.ts#WithConstructor.constructor",
+                    ),
                     call("src/subject.ts#Outer.make", "src/shapes.ts#Plain"),
                 ],
                 unresolvedCalls: undefined,
@@ -413,5 +417,103 @@ describe("component tags", () => {
                 ].join("\n"),
             ),
         ).toEqual({ edges: [], unresolvedCalls: 2 });
+    });
+
+    describe("uses that are not written as calls", () => {
+        const members = [
+            "export class Counter {",
+            "    get total(): number { return 1; }",
+            "    set total(value: number) {}",
+            "    static get zero(): number { return 0; }",
+            "}",
+            "export function sql(parts: TemplateStringsArray): string { return parts[0] ?? ''; }",
+            "export const logged = <T>(target: T): T => target;",
+            "export class Base {}",
+            "export class Built { constructor() {} }",
+        ].join("\n");
+
+        function uses(text: string): EdgeFactType[] {
+            const files = createInMemorySourceFiles({
+                "/repo/src/members.ts": members,
+                "/repo/src/subject.ts": text,
+            });
+            return extractFileFacts({
+                root: "/repo",
+                entry: {
+                    path: "src/subject.ts",
+                    sourceFile: files.at(-1) as (typeof files)[number],
+                },
+            }).edges.filter((edge) => edge.rel === "calls");
+        }
+
+        it.each([
+            ["a setter", "c.total = 2;", "Counter.total"],
+            ["a getter", "return c.total;", "Counter.total"],
+            ["a static getter", "return Counter.zero;", "Counter.zero"],
+            ["a tagged template", "return sql`select 1`;", "sql"],
+        ])("follows %s", (_, statement, member) => {
+            expect(
+                uses(
+                    [
+                        'import { Counter, sql } from "./members";',
+                        "export function run(c: Counter): unknown {",
+                        `    ${statement}`,
+                        "}",
+                    ].join("\n"),
+                ),
+            ).toEqual([call("src/subject.ts#run", `src/members.ts#${member}`)]);
+        });
+
+        it("follows a decorator written without parentheses", () => {
+            expect(
+                uses(
+                    [
+                        'import { logged } from "./members";',
+                        'import * as members from "./members";',
+                        "@logged export class Model {}",
+                        "export class Other { @members.logged run(): void {} }",
+                    ].join("\n"),
+                ),
+            ).toEqual([
+                call("src/subject.ts#Model", "src/members.ts#logged"),
+                call("src/subject.ts#Other.run", "src/members.ts#logged"),
+            ]);
+        });
+
+        it("makes a class without a constructor call its base class's", () => {
+            expect(
+                uses(
+                    [
+                        'import { Base, Built } from "./members";',
+                        "export class Sub extends Base {}",
+                        "export class Ready extends Built {}",
+                        "export class Failed extends Error {}",
+                        "export function make(): unknown {",
+                        "    class Local extends Base {}",
+                        "    return Local;",
+                        "}",
+                    ].join("\n"),
+                ),
+            ).toEqual([
+                call(
+                    "src/subject.ts#Ready",
+                    "src/members.ts#Built.constructor",
+                ),
+                call("src/subject.ts#Sub", "src/members.ts#Base"),
+                call("src/subject.ts#make", "src/members.ts#Base"),
+            ]);
+        });
+
+        it("adds nothing for a property that is no accessor", () => {
+            expect(
+                uses(
+                    [
+                        "export function run(value: any, o: { get a(): number }) {",
+                        "    return [value.total, o.a, [1].length];",
+                        "}",
+                    ].join("\n"),
+                ),
+            ).toEqual([]);
+        });
     });
 });

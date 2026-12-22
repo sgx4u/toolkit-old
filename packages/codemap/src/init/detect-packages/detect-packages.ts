@@ -5,6 +5,7 @@ import { CodemapConfigError } from "../../config/codemap-config-error/codemap-co
 import { compareCodeUnits } from "../../utils/compare-code-units.util.js";
 import { matchWorkspaceGlob } from "../match-workspace-glob/match-workspace-glob.js";
 import type { DetectedPackagesType } from "./detect-packages.type.js";
+import { removeBom } from "../../utils/remove-bom.util.js";
 
 type CandidateType = { path: string; name: string; hasTsconfig: boolean };
 
@@ -133,7 +134,7 @@ async function readRecord(
         return undefined;
     }
     try {
-        return toRecord(parseText(text));
+        return toRecord(parseText(removeBom(text)));
     } catch (error) {
         throw new CodemapConfigError(
             `${filePath} cannot be read: ${(error as Error).message}`,

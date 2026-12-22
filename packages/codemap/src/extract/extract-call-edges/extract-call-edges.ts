@@ -3,10 +3,13 @@ import type {
     CallExpression,
     ClassDeclaration,
     ClassExpression,
+    Decorator,
     JsxOpeningElement,
     JsxSelfClosingElement,
     NewExpression,
+    PropertyAccessExpression,
     SourceFile,
+    TaggedTemplateExpression,
 } from "ts-morph";
 import { buildNodeId } from "../build-node-id/build-node-id.js";
 import { isMappedDeclaration } from "../is-mapped-declaration/is-mapped-declaration.js";
@@ -15,6 +18,20 @@ import { toMappedFilePath } from "../to-mapped-file-path/to-mapped-file-path.js"
 
 /** A JSX tag that names a component. */
 type ComponentTagType = JsxOpeningElement | JsxSelfClosingElement;
+
+/** A call written as one: `f()`, `new C()` or a tagged template. */
+type CallType = CallExpression | NewExpression | TaggedTemplateExpression;
+
+/** A class with a base class and no constructor of its own. */
+type SubclassType = ClassDeclaration | ClassExpression;
+
+/** A piece of code that uses a declaration. */
+type UseType =
+    | CallType
+    | ComponentTagType
+    | Decorator
+    | PropertyAccessExpression
+    | SubclassType;
 
 /** What a call resolves to. */
 type CallTargetType =
@@ -27,7 +44,10 @@ type CallTargetType =
  * Reads a file's `calls` edges: each call whose target the type checker
  * resolves to a declaration on the map, from the declaration that makes the
  * call (the file, for a top-level call) to the one it calls. A component used
- * as a JSX tag is called by the declaration that renders it.
+ * as a JSX tag is called by the declaration that renders it. A tagged template
+ * and a decorator written without parentheses are calls too, reading or writing
+ * a property calls its getter or setter, and a class without a constructor
+ * calls its base class's.
  */
 export function extractCallEdges(options: {
     root: string;
@@ -50,14 +70,15 @@ export function extractCallEdges(options: {
 
         const caller = findCaller(use, callers);
         const options = { root, callerNode: caller?.node, sourcePaths };
-        const target = isCallOrNew(use)
-            ? resolveCallTarget({ ...options, call: use })
-            : resolveTagTarget({ ...options, tag: use });
+        const target = resolveUseTarget({ ...options, use });
 
         if (target.kind === "unresolved") {
-            unresolvedCalls += 1;
+            // Only a call that is written counts, not a base class left implicit.
+            unresolvedCalls += isSubclass(use) ? 0 : 1;
         } else if (target.kind === "node") {
-            const from = caller?.id ?? filePath;
+            // The base constructor is run by the class, not by what holds it.
+            const own = isSubclass(use) ? callers.get(use) : undefined;
+            const from = own ?? caller?.id ?? filePath;
             if (target.id !== from) {
                 edges.push({
                     from,
@@ -72,14 +93,25 @@ export function extractCallEdges(options: {
     return { edges, unresolvedCalls };
 }
 
-function isCallOrNew(node: Node): node is CallExpression | NewExpression {
-    return Node.isCallExpression(node) || Node.isNewExpression(node);
+function isUse(node: Node): node is UseType {
+    return (
+        Node.isCallExpression(node) ||
+        Node.isNewExpression(node) ||
+        Node.isTaggedTemplateExpression(node) ||
+        Node.isPropertyAccessExpression(node) ||
+        // With parentheses, the call inside the decorator is the use.
+        (Node.isDecorator(node) && !node.isDecoratorFactory()) ||
+        isComponentTag(node) ||
+        isSubclass(node)
+    );
 }
 
-function isUse(
-    node: Node,
-): node is CallExpression | NewExpression | ComponentTagType {
-    return isCallOrNew(node) || isComponentTag(node);
+function isSubclass(node: Node): node is SubclassType {
+    return (
+        (Node.isClassDeclaration(node) || Node.isClassExpression(node)) &&
+        node.getExtends() !== undefined &&
+        node.getConstructors().length === 0
+    );
 }
 
 /** Whether a node opens a JSX tag that is not an HTML or SVG element. */
@@ -110,20 +142,51 @@ function findCaller(
     return undefined;
 }
 
+function resolveUseTarget(options: {
+    root: string;
+    use: UseType;
+    callerNode: Node | undefined;
+    sourcePaths: ReadonlySet<string> | undefined;
+}): CallTargetType {
+    const { use, ...rest } = options;
+    if (
+        Node.isCallExpression(use) ||
+        Node.isNewExpression(use) ||
+        Node.isTaggedTemplateExpression(use)
+    ) {
+        return resolveCallTarget({ ...rest, call: use });
+    }
+    if (Node.isPropertyAccessExpression(use)) {
+        return resolveAccessorTarget({ ...rest, access: use });
+    }
+    if (Node.isDecorator(use)) {
+        return resolveNameTarget({ ...rest, name: use.getExpression() });
+    }
+    if (isSubclass(use)) {
+        return resolveConstructorTarget({
+            ...rest,
+            constructed: use.getExtends()?.getExpression(),
+        });
+    }
+    return resolveNameTarget({ ...rest, name: use.getTagNameNode() });
+}
+
 function resolveCallTarget(options: {
     root: string;
-    call: CallExpression | NewExpression;
+    call: CallType;
     callerNode: Node | undefined;
     sourcePaths: ReadonlySet<string> | undefined;
 }): CallTargetType {
     const { root, call, callerNode, sourcePaths } = options;
-    if (
-        Node.isNewExpression(call) ||
-        call.getExpression().getKind() === SyntaxKind.SuperKeyword
-    ) {
+    const isSuper =
+        Node.isCallExpression(call) &&
+        call.getExpression().getKind() === SyntaxKind.SuperKeyword;
+    if (Node.isNewExpression(call) || isSuper) {
         return resolveConstructorTarget({
             root,
-            call,
+            constructed: Node.isNewExpression(call)
+                ? call.getExpression()
+                : findEnclosingClass(call)?.getExtends()?.getExpression(),
             callerNode,
             sourcePaths,
         });
@@ -145,15 +208,15 @@ function resolveCallTarget(options: {
     });
 }
 
-/** Resolves `<Card />` to what `Card` is declared as. */
-function resolveTagTarget(options: {
+/** Resolves the name in `<Card />` or `@logged` to what it is declared as. */
+function resolveNameTarget(options: {
     root: string;
-    tag: ComponentTagType;
+    name: Node;
     callerNode: Node | undefined;
     sourcePaths: ReadonlySet<string> | undefined;
 }): CallTargetType {
-    const { tag, ...rest } = options;
-    const declaration = findValueDeclaration(tag.getTagNameNode());
+    const { name, ...rest } = options;
+    const declaration = findValueDeclaration(name);
     return declaration === undefined
         ? { kind: "unresolved" }
         : resolveDeclarationTarget({ ...rest, declaration });
@@ -199,6 +262,32 @@ function findValueDeclaration(
         : undefined;
 }
 
+/**
+ * Resolves a property access to the getter or setter it runs. Any other
+ * property, a method that is called included, is not a use here.
+ */
+function resolveAccessorTarget(options: {
+    root: string;
+    access: PropertyAccessExpression;
+    callerNode: Node | undefined;
+    sourcePaths: ReadonlySet<string> | undefined;
+}): CallTargetType {
+    const { access, ...rest } = options;
+    const declaration = access
+        .getNameNode()
+        .getSymbol()
+        ?.getDeclarations()
+        .find(
+            (candidate) =>
+                Node.isGetAccessorDeclaration(candidate) ||
+                Node.isSetAccessorDeclaration(candidate),
+        );
+    // An accessor of an object literal has no node, and is no call to count.
+    return declaration === undefined || !isMappedDeclaration(declaration)
+        ? { kind: "off-map" }
+        : resolveDeclarationTarget({ ...rest, declaration });
+}
+
 function resolveDeclarationTarget(options: {
     root: string;
     declaration: Node;
@@ -234,17 +323,14 @@ function resolveDeclarationTarget(options: {
     return { kind: "unresolved" };
 }
 
-/** Resolves `new X()` or `super()` to the class it constructs. */
+/** Resolves the class that `new`, `super()` or `extends` constructs. */
 function resolveConstructorTarget(options: {
     root: string;
-    call: CallExpression | NewExpression;
+    constructed: Node | undefined;
     callerNode: Node | undefined;
     sourcePaths: ReadonlySet<string> | undefined;
 }): CallTargetType {
-    const { root, call, callerNode, sourcePaths } = options;
-    const constructed = Node.isNewExpression(call)
-        ? call.getExpression()
-        : findEnclosingClass(call)?.getExtends()?.getExpression();
+    const { root, constructed, callerNode, sourcePaths } = options;
     const declarations =
         constructed?.getType().getSymbol()?.getDeclarations() ?? [];
     const first = declarations[0];

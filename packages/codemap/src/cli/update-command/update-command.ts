@@ -28,7 +28,9 @@ export async function runUpdateCommand(
 
     const config = await loadConfig({ configPath });
     const factsDirectory = config.out.facts;
-    const allFacts = extractProjectFacts(config);
+    const allFacts = extractProjectFacts(config, (message) => {
+        stderr.write(`codemap update: warning: ${message}\n`);
+    });
 
     const written = new Set(
         allFacts.map(({ file }) => toFactsFilePath({ factsDirectory, file })),

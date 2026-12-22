@@ -50,7 +50,7 @@ pnpm exec codemap show "src/price.ts#withTax"    # one node, what it uses, what 
 pnpm exec codemap impact "src/price.ts#withTax"  # everything that depends on it
 ```
 
-Both follow calls, JSX tags and imports. A function passed on as a value, as in `items.map(format)`, is not followed.
+Both follow calls, JSX tags, getters and setters, decorators and imports, from one package to another too, built or not. A function passed on as a value, as in `items.map(format)`, is not followed.
 
 <br />
 

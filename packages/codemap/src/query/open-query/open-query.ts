@@ -35,7 +35,11 @@ export async function openQuery(
     }
 
     const config = await loadConfig({ configPath });
-    const facts = extractProjectFacts(config);
+    const facts = extractProjectFacts(config, (message) => {
+        stderr.write(
+            `codemap ${commandName}: warning: ${escapeControls(message)}\n`,
+        );
+    });
     const graph = buildUsageGraph(facts);
     const ids = new Set(graph.nodes.keys());
 
@@ -43,11 +47,8 @@ export async function openQuery(
     for (const name of names) {
         const found = findNodeId({ name, ids, root: config.root, cwd });
         if (found.id === undefined) {
-            const closest =
-                found.closest.length === 0
-                    ? "The map holds no code."
-                    : `The closest ids: ${found.closest.join(", ")}`;
-            return fail(`unknown name "${name}". ${closest}`);
+            const closest = found.closest.join(", ");
+            return fail(`unknown name "${name}". The closest ids: ${closest}`);
         }
         targets.add(found.id);
     }

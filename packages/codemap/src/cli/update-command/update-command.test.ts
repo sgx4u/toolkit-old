@@ -460,3 +460,51 @@ describe("codemap update", () => {
         expect(stdout.text).toBe("");
     });
 });
+
+describe("codemap update across packages", () => {
+    it("removes nothing when include matches no source file", async () => {
+        const root = await createTemporaryDirectory();
+        await writeFiles(root, {
+            "tsconfig.json": "{}",
+            "docs/graph/codemap.config.json": configText(),
+            "src/a.ts": "export const a = 1;\n",
+        });
+        expect((await runUpdate(root)).exitCode).toBe(0);
+        await rm(path.join(root, "src"), { recursive: true });
+
+        const result = await runUpdate(root);
+
+        expect(result.exitCode).toBe(2);
+        expect(result.stderr).toContain(
+            "include: matches no source file in any package",
+        );
+        expect(
+            await readFile(
+                path.join(root, "docs/graph/facts/src/a.ts.json"),
+                "utf8",
+            ),
+        ).toContain("src/a.ts#a");
+    });
+
+    it.each(["update", "build", "check", "show", "impact"])(
+        "%s warns of an import of a configured package that is not mapped",
+        async (command) => {
+            const root = await createTemporaryDirectory();
+            await writeFiles(root, {
+                "package.json": '{ "name": "solo" }',
+                "tsconfig.json": "{}",
+                "docs/graph/codemap.config.json": configText(),
+                "src/a.ts": 'import "solo/gone";\nexport const a = 1;\n',
+            });
+
+            const argv = ["show", "impact"].includes(command)
+                ? [command, "src/a.ts"]
+                : [command];
+            const result = await runUpdate(root, argv);
+
+            expect(result.stderr).toContain(
+                `codemap ${command}: warning: the import "solo/gone" does not reach a mapped file`,
+            );
+        },
+    );
+});

@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { removeBom } from "../../utils/remove-bom.util.js";
 
 /**
  * Reads the web address of the repository from the `repository` field of the
@@ -11,7 +12,9 @@ export async function readRepositoryUrl(
     const packagePath = path.join(docsDirectory, "..", "package.json");
     let repository: unknown;
     try {
-        const content = JSON.parse(await readFile(packagePath, "utf8")) as {
+        const content = JSON.parse(
+            removeBom(await readFile(packagePath, "utf8")),
+        ) as {
             repository?: unknown;
         } | null;
         repository = content?.repository;

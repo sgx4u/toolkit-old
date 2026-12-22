@@ -42,11 +42,12 @@ const KIND_ORDER: readonly FindingKindType[] = [
 export async function checkMap(options: {
     config: CodemapConfigType;
     strict: boolean;
+    warn?: ((message: string) => void) | undefined;
 }): Promise<CheckFindingType[]> {
-    const { config, strict } = options;
+    const { config, strict, warn } = options;
     const { cycles } = config;
 
-    const facts = extractProjectFacts(config);
+    const facts = extractProjectFacts(config, warn);
     const drift = await findDrift({ factsDirectory: config.out.facts, facts });
 
     const notesTexts = await readNotesTexts(config.out.notes);

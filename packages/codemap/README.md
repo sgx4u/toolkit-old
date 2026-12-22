@@ -227,7 +227,7 @@ process.exitCode = await runCli({
 pnpm exec codemap init --write-scripts
 ```
 
-Finds the packages, writes `codemap.config.json`, and prints [the two scripts](#scripts).
+Finds the packages, writes `codemap.config.json`, and prints [the two scripts](#scripts). The config includes the `.ts` and `.tsx` files of each package's `src/` and `app/` folders, and of a `lib/` or `components/` folder at a package's root when one of them holds TypeScript.
 
 - **`--write-scripts`** also puts the scripts in the root `package.json`. Every other key and script keeps its place. `init` reads and checks `package.json` before it writes anything, so a missing file, invalid JSON, or a `scripts` that is not an object exits `2` and changes nothing. A `codemap` or `codemap:ci` script with other text is not replaced: `init` names it, exits `2` and changes nothing, unless you give `--force`.
 - **`--docs <folder>`** is for docs in another folder than `docs`. It cannot be combined with the global `--config`; `init` exits `2` if both are given.
@@ -258,13 +258,15 @@ Comments, blank lines, indentation, a formatter's trailing comma and CRLF or LF 
 
 Each declaration's id is `<path>#<Name>`, and a class member's is `<path>#<Class>.<member>`. An id is unique in its file: a name declared as both a type and a value (an `interface` and a `class` or `const`) is one node, the value's, and two `interface` declarations of one name are one node. A static member whose name an instance member of the same class also has gets `<path>#<Class>.static.<member>`; no other member has a `static` segment. A file under any `node_modules` folder is never listed, and a package folder whose name has glob characters, such as `pkg (old)`, is listed as normal. A `const`'s `type` has every literal type widened, `as const` ones included, and no comment ever reaches a fact or a hash.
 
-It also lists the file's edges: each import and re-export of another mapped file (`typeOnly` when only types cross), and each call to a mapped declaration, resolved by the type checker. An `import("./file.js")` whose path is written as one string is an import too, marked `dynamic` when the file has no static import of it that stays at run time, so `lazy(() => import("./card.js"))` is listed. A component used as a JSX tag, such as `<Card />`, is a call of that component. A call it cannot resolve, such as one on an `any` value or through an interface, is counted in `unresolvedCalls` rather than guessed. Calls into packages are left out.
+It also lists the file's edges: each import and re-export of another mapped file (`typeOnly` when only types cross), and each call to a mapped declaration, resolved by the type checker. An `import("./file.js")` whose path is written as one string is an import too, marked `dynamic` when the file has no static import of it that stays at run time, so `lazy(() => import("./card.js"))` is listed. A component used as a JSX tag, such as `<Card />`, is a call of that component, and so are a tagged template and a decorator written without parentheses. Reading or writing a property that is a getter or setter calls it, and a class without a constructor calls its base class's. A call it cannot resolve, such as one on an `any` value or through an interface, is counted in `unresolvedCalls` rather than guessed. Calls into packages are left out.
 
 <a id="values"></a>A function passed as a value is not a call: `items.map(format)`, `onClick={save}` and `{ run: format }` add no edge, so `show`, `impact` and the map do not list the code that passes it on. The import between the two files is still listed.
 
 NestJS code is recognised by decorators imported from `@nestjs/common`. Modules, controllers, providers, routes and DTOs get their own kinds (`nest-module`, `nest-controller`, `nest-provider`, `nest-route`, `nest-dto`). A route lists its HTTP method and full path, such as `GET /bookmarks/:id`. A Nest class lists the classes its constructor injects, and a module lists its imports, controllers, providers and exports by id. Anything that cannot be read, such as a provider written as an object, is kept as text and flagged, never guessed.
 
 React and Next.js code gets its own kinds too. A PascalCase function in a `.tsx` file that returns JSX, including one wrapped in `memo` or `forwardRef`, is a `react-component` that lists its props, only those the repository's own sources declare: a prop that comes from a package or TypeScript's lib, such as `ComponentProps<"button">`, is left out. A function named `use` plus a capital letter is a `hook`. Under a package's `app/` or `src/app/` folder, the default export of a `page` or `layout` file is a `next-page` or `next-layout` with its route, such as `/bookmarks/[id]` (route groups like `(marketing)` leave no segment). Each HTTP method a `route` file exports is a `next-route-handler` with its method and path. A file that begins with `"use client"` or `"use server"` is marked `client` or `server`.
+
+**Between packages.** An import of one configured package from another, by the `name` in its `package.json`, is read from the source: its main entry and its subpath `exports`. So the facts are the same whether or not the packages are built. A built target such as `dist/index.js` is mapped back through the `outDir` and `rootDir` of that package's tsconfig, or by the usual names (`src/index.ts`); a tsconfig's own `paths` win. When such an import reaches no file on the map, every command that reads the code prints a `warning:` that names it.
 
 A file whose bytes would not change is left alone, so a second run writes nothing. A facts file whose source file is gone is removed; facts are generated, so this is safe.
 
@@ -274,7 +276,7 @@ Then it brings the notes in `out.notes` up to date. Notes are YAML that agents w
 - **stale**: a hash under the note's `reviewed` differs from the facts (`facts changed`, `body changed`, or `file changed` for a file note). A note without `reviewed` is never stale.
 - **orphan**: the note's source file is gone (`source file deleted`), or its declaration or folder is (`node removed`). `update` keeps the note; deleting it is up to the agent.
 
-The lists do not change the exit code. The command takes no arguments besides `--config` and exits `2` when the config, a package's tsconfig or a notes file is bad.
+The lists do not change the exit code. The command takes no arguments besides `--config` and exits `2` when the config, a package's tsconfig or a notes file is bad, or when `include` matches no source file in any package; it then removes nothing.
 
 <br />
 
@@ -405,13 +407,13 @@ pnpm exec codemap impact "src/price.ts#withTax"
 
 Lists everything that depends on the named files or declarations, directly (`1`) and through others (`2` and up), so you know what a change can break. It takes one or more names, written as for [`show`](#show), and `--json` prints `targets` and `dependents`.
 
-- A function or method is followed through its calls, component tags included.
+- A function or method is followed through its calls, component tags, tagged templates and decorators included, and a getter or setter through the code that reads or writes it.
 - A type, a `const` or a class, a NestJS one included, is also used by naming it, so every file that imports its file is listed, and the importers of those files.
 - What calls a class's constructor also depends on what the class itself uses, such as in a field initializer.
 - A file counts with everything it declares, and is followed through its importers and re-exporters.
 - A NestJS class is also followed through constructor injection and module lists.
 
-The list can hold more than a change breaks, because an import names a file and not what is used from it. It can also miss a use: a type, `const` or class named only inside its own file, such as a `const` read by the function beside it, is not listed, and neither are [functions passed as values](#values) or calls the type checker cannot resolve.
+The list can hold more than a change breaks, because an import names a file and not what is used from it. It can also miss a use: a type, `const` or class named only inside its own file, such as a `const` read by the function beside it, is not listed, and neither are [functions passed as values](#values), calls the type checker cannot resolve, or a getter read by destructuring or by `["name"]`.
 
 <br />
 
@@ -494,7 +496,7 @@ A repository describes what to map in one `codemap.config.json`, by default in `
 | `root`      | yes      | The repository root, relative to this file.                                                                                                                                                                                                   |
 | `tsconfig`  | yes      | Each package's tsconfig, relative to the package folder.                                                                                                                                                                                      |
 | `packages`  | yes      | At least one `{ id, name, path }`. `id` starts with `pkg:` and is unique; `path` is the package folder relative to `root` and must stay inside it (`.` for a single-package repository).                                                      |
-| `include`   | yes      | At least one source glob, relative to each package folder.                                                                                                                                                                                    |
+| `include`   | yes      | At least one source glob, relative to each package folder. Together they must match a source file.                                                                                                                                            |
 | `exclude`   | yes      | Globs to leave out, relative to each package folder. May be empty.                                                                                                                                                                            |
 | `out`       | yes      | `facts`, `notes` and `view` output folders, relative to this file.                                                                                                                                                                            |
 | `require`   | no       | `summary`: node kinds that must have a note. `exported` stands for every exported declaration and `internal-function` for every function that is not. Default `["exported", "nest-route", "react-component", "next-page", "file", "folder"]`. |

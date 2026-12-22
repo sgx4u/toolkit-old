@@ -170,6 +170,40 @@ describe("addNoteStubs", () => {
         );
     });
 
+    it.each(["~", "null", "Null", "NULL"])(
+        "reads nodes: %s as empty, and replaces it with the stubs",
+        (empty) => {
+            expect(
+                stubs(
+                    `schema: 1\nnodes: ${empty} # later\n`,
+                    ["src/a.ts#A"],
+                    false,
+                ),
+            ).toBe(
+                [
+                    "schema: 1",
+                    "nodes: # later",
+                    ...nodeStub("src/a.ts#A"),
+                    "",
+                ].join("\n"),
+            );
+            expect(
+                stubs(`schema: 1\nnodes: ${empty}\n`, [], false),
+            ).toBeUndefined();
+        },
+    );
+
+    it("leaves an empty or flow mapping alone when no stub goes into it", () => {
+        expect(stubs("schema: 1\nnodes: {}\n", [], false)).toBeUndefined();
+        expect(
+            stubs(
+                'schema: 1\nnodes: { "src/a.ts#A": { summary: A. } }\n',
+                ["src/a.ts#A"],
+                false,
+            ),
+        ).toBeUndefined();
+    });
+
     it("quotes an id with characters YAML would read otherwise", () => {
         expect(
             stubs(

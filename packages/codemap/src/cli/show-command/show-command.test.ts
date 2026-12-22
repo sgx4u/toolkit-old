@@ -137,11 +137,14 @@ describe("codemap show", () => {
         expect(result.stderr).toContain(`codemap show: ${message}`);
     });
 
-    it("says so when the map holds no code", async () => {
+    it("exits 2 when include matches no source file", async () => {
         const project = await createCliProject({ "src/readme.md": "" });
 
         const result = await runCommand(project, ["show", "x"]);
 
-        expect(result.stderr).toContain("The map holds no code.");
+        expect(result.exitCode).toBe(2);
+        expect(result.stderr).toContain(
+            "include: matches no source file in any package",
+        );
     });
 });
