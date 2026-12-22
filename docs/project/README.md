@@ -42,7 +42,7 @@ Read these first if you will change or release anything; they cover what no sing
 - [`@sgx4u/codemap-toolkit`](./codemap/README.md) — Turns a TypeScript repository into a drill-down code map, checks its agent-written notes and its docs in CI, and draws it as one HTML file.
 - [`@sgx4u/color-toolkit`](./color/README.md) — Reads and writes CSS colors, blends them, measures their CIEDE2000 difference, and simulates color blindness.
 - [`@sgx4u/contrast-toolkit`](./contrast/README.md) — Measures the WCAG 2.2 contrast of two colors, checks it against the AA and AAA thresholds, finds a color that passes, and rates whole palettes.
-- [`@sgx4u/data-format-toolkit`](./data-format/README.md) — Reads and writes CSV, .env and logfmt text.
+- [`@sgx4u/data-format-toolkit`](./data-format/README.md) — Reads and writes CSV, .env, logfmt and subtitle text.
 - [`@sgx4u/date-time-toolkit`](./date-time/README.md) — Dates, durations, intervals, time zones, business time, holidays, cron, recurrence rules and English date phrases, built on Date and Intl.
 - [`@sgx4u/diff-toolkit`](./diff/README.md) — Compares two texts by line, word or character, and writes, reads and applies unified diffs.
 - [`@sgx4u/email-toolkit`](./email/README.md) — Reads and writes email addresses and replies, suggests fixes for typos, and spots disposable, free and role addresses.
