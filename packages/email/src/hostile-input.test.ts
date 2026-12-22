@@ -26,6 +26,10 @@ const hostileTexts = [
     "From: a\n".repeat(12_500),
     `Op 1 ${"schreef ".repeat(12_500)}`,
     `${"-".repeat(hostileLength)}x`,
+    `[${":".repeat(hostileLength)}`,
+    "a:".repeat(hostileLength / 2),
+    `x${"\n ".repeat(hostileLength / 2)}`,
+    `${" ".repeat(hostileLength / 2)}\n>q\n${"\n".repeat(hostileLength / 2)}`,
 ];
 
 const functionNames = Object.entries(emailPackage)

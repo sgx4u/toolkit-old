@@ -15,12 +15,15 @@ const longestAttribution = 300;
 const separator =
     /^-{2,}\s*(?:Original Message|Forwarded message|Ursprüngliche Nachricht|Message d['’]origine|Mensaje original|Messaggio originale|Mensagem original|Oorspronkelijk bericht)\s*-{2,}$/i;
 
+/** The line Apple Mail puts above the header block of a forwarded message. */
+const forwardIntro = /^Begin forwarded message:$/i;
+
 /** The labels of a quoted header block, such as `From:` or `*Sent:*`. */
 const fromLabel = /^\*?(?:From|Von|De|Da|Van)\s?:/;
 const sentLabel =
     /^\*?(?:Sent|Date|Gesendet|Datum|Envoyé|Enviado(?: el| em)?|Enviada em|Fecha|Inviato|Data|Verzonden)\s?:/;
 const subjectLabel =
-    /^\*?(?:To|An|À|Para|A|Aan|Subject|Betreff|Objet|Asunto|Oggetto|Assunto|Onderwerp)\s?:/;
+    /^\*?(?:Subject|Betreff|Objet|Asunto|Oggetto|Assunto|Onderwerp)\s?:/;
 
 /** The line a phone adds below a message. */
 const phoneSignatures = [
@@ -40,13 +43,14 @@ const phoneSignatures = [
  *   English, German, French, Spanish, Italian, Portuguese and Dutch
  * - everything from a quoted `From:` / `Sent:` / `Subject:` header block, an
  *   "Original Message" line or a forwarded message line
+ * - everything from a "Begin forwarded message:" line above a header block
  * - everything from a `-- ` signature line
  * - lines such as "Sent from my iPhone"
  *
  * The rules read the usual forms of common mail programs, so some quoted text
  * or a signature without `-- ` can stay. An "On … wrote:" line needs a date
- * or another number. When no unquoted line follows it with `>`, everything
- * below it is dropped.
+ * or another number. When no line below it starts with `>`, everything below
+ * it is dropped.
  *
  * @returns The reply with `\n` line breaks. The text as given when nothing is removed, or when nothing would be left.
  * @example
@@ -57,10 +61,13 @@ const phoneSignatures = [
 export function extractEmailReply(text: string): string {
     const lines = text.split(/\r\n|\r|\n/);
     const trimmed = lines.map((line) => line.trim());
-    const hasMarks = trimmed.some((line) => line.startsWith(">"));
+    const lastMarkIndex = trimmed
+        .map((line) => line.startsWith(">"))
+        .lastIndexOf(true);
     const kept: string[] = [];
     let isRemoved = false;
     let isGap = false;
+    let isLastKeptBlank = false;
 
     for (let index = 0; index < lines.length; index += 1) {
         const line = trimmed[index]!;
@@ -69,7 +76,7 @@ export function extractEmailReply(text: string): string {
         if (
             line === "--" ||
             isQuoteStart(trimmed, index) ||
-            (attributionLines > 0 && !hasMarks)
+            (attributionLines > 0 && lastMarkIndex < index)
         ) {
             isRemoved = true;
             break;
@@ -87,10 +94,11 @@ export function extractEmailReply(text: string): string {
         }
 
         // A removed block leaves one blank line, not one on each side.
-        if (isGap && line === "" && kept.at(-1)?.trim() === "") continue;
+        if (isGap && line === "" && isLastKeptBlank) continue;
 
         if (line !== "") isGap = false;
         kept.push(lines[index]!);
+        isLastKeptBlank = line === "";
     }
 
     const reply = trimBlankLines(kept);
@@ -115,8 +123,8 @@ function isQuoteStart(lines: string[], index: number): boolean {
     const line = lines[index]!;
     if (line.length <= longestAttribution && separator.test(line)) return true;
 
-    // The underscore line above a header block is part of the block.
-    if (/^_{10,}$/.test(line)) {
+    // A line that introduces a header block is part of the block.
+    if (/^_{10,}$/.test(line) || forwardIntro.test(line)) {
         let next = index + 1;
         while (lines[next] === "") next += 1;
 
@@ -135,7 +143,7 @@ function isAttribution(line: string): boolean {
     );
 }
 
-/** Whether a date and a recipient or subject label follow the `From:` line at `index`. */
+/** Whether a date and a subject label follow the `From:` line at `index`. */
 function hasHeaders(lines: string[], index: number): boolean {
     const block = lines.slice(index + 1, index + 7);
 

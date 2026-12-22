@@ -21,6 +21,10 @@ type EntryType = {
     /** The text outside angle brackets and comments, with quotes removed. */
     words: string;
     comment: string;
+    /** Whether `words` holds something other than space. */
+    hasWords: boolean;
+    /** Whether a `:` was already read, so later ones are plain text. */
+    hasColon: boolean;
     angle: string | undefined;
     hasQuote: boolean;
     /** Whether an `@` stands outside quotes, brackets and comments. */
@@ -41,11 +45,12 @@ type EntryType = {
  * A name is the text before `<address>`, or the comment in
  * `address (Name)`. A name that only repeats the address is left out. An
  * unquoted `Doe, Jane <jane@x.com>`, as some mail programs write it, is one
- * entry. Encoded words such as `=?utf-8?q?...?=` are not decoded.
+ * entry. So any bare entry before a comma and `Name <address>` is read as a
+ * surname: `alice, Bob <bob@x.com>` is one address named `alice, Bob`. A line
+ * break ends the surname, unless the next line is indented. Encoded words such as `=?utf-8?q?...?=` are not decoded.
  *
- * Every entry without an address that `isEmail` accepts is listed in
- * `invalid`, so nothing the person typed is lost without notice. Blank
- * entries are skipped.
+ * Every other entry without an address that `isEmail` accepts is listed in
+ * `invalid`, so the person can be told about it. Blank entries are skipped.
  *
  * @returns The accepted addresses and the refused entries. Repeated addresses are all kept.
  * @example
@@ -140,13 +145,21 @@ export function parseEmailAddresses(text: string): ParsedEmailAddressesType {
             // The `\n` of a `\r\n` decides for the pair.
             if (character === "\r" && text[index + 1] === "\n") continue;
             if (isFolded(text, index, entry)) addWords(entry, " ");
-            else finishEntry(index, "\n");
+            else {
+                finishEntry(index, "\n");
+                // Only an indented line continues `Doe,` of the line above.
+                const next = text[index + 1];
+                if (next !== " " && next !== "\t") flushSurname();
+            }
             continue;
         } else if (
             character === ":" &&
+            !entry.hasColon &&
             !entry.hasAt &&
             entry.angle === undefined
         ) {
+            // Only the first `:` can end a label, which keeps the scan linear.
+            entry.hasColon = true;
             const label = entry.words.trim();
             const isPrefix = prefixes.has(label.toLowerCase());
             // Brackets show a link such as `[mailto:…]`, not a group name.
@@ -178,6 +191,8 @@ function startEntry(start: number): EntryType {
         start,
         words: "",
         comment: "",
+        hasWords: false,
+        hasColon: false,
         angle: undefined,
         hasQuote: false,
         hasAt: false,
@@ -207,8 +222,10 @@ function readEntry(
 
 /** Adds text outside angle brackets to the entry. */
 function addWords(entry: EntryType, words: string): void {
+    const hasText = words.trim() !== "";
     entry.words += words;
-    entry.hasRest ||= entry.angle !== undefined && words.trim() !== "";
+    entry.hasWords ||= hasText;
+    entry.hasRest ||= entry.angle !== undefined && hasText;
 }
 
 /** The index of the quote that closes the one at `start`, or -1. */
@@ -250,11 +267,11 @@ function findAngleEnd(text: string, start: number): number {
 function isFolded(text: string, index: number, entry: EntryType): boolean {
     let next = index + 1;
     while (text[next] === " " || text[next] === "\t") next += 1;
-    if (text[next] === "<") return entry.angle === undefined;
+    if (text[next] === "<") return entry.angle === undefined && !entry.hasAt;
 
     return (
         next > index + 1 &&
-        entry.words.trim() !== "" &&
+        entry.hasWords &&
         !entry.hasAt &&
         entry.angle === undefined
     );

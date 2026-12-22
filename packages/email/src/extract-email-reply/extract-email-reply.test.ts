@@ -63,6 +63,10 @@ describe("extractEmailReply", () => {
             "a forwarded message",
             "---------- Forwarded message ---------\nFrom: Sam\nFriday?",
         ],
+        [
+            "an Apple Mail forwarded message",
+            "Begin forwarded message:\n\nFrom: Sam\nSubject: Friday\nDate: 1 May 2026\nTo: Jane\n\nFriday?",
+        ],
         ["a signature", "-- \nJane Doe\nAcme Inc."],
         ["a signature without its space", "--\nJane Doe"],
         ["an iPhone line", "Sent from my iPhone"],
@@ -101,6 +105,13 @@ describe("extractEmailReply", () => {
         );
     });
 
+    it("looks for quote marks only below the attribution line", () => {
+        const mail =
+            "> Q?\nYes.\n\nOn 1 May 2026, Sam wrote:\n\nOld text without marks.";
+
+        expect(extractEmailReply(mail)).toBe("Yes.");
+    });
+
     it("reads a whole Gmail reply from a phone", () => {
         const mail =
             "Yes please.\r\n\r\nSent from my iPhone\r\n\r\n> On 1 May 2026, at 10:00, Sam wrote:\r\n> \r\n> Friday?\r\n";
@@ -115,6 +126,8 @@ describe("extractEmailReply", () => {
         "On 3 points I agree with what you wrote.",
         "From: now on we meet on Fridays.\nSee you.",
         "Totals\n__________\n42",
+        "Please book:\nFrom: Berlin\nDate: 5 May\nTo: Paris\n\nThanks",
+        "Begin forwarded message:\nthat is what the button says.",
         "Sent from my phone line to yours, the file is attached.\nBye",
         "> only a quote",
         "-- \nonly a signature",

@@ -30,7 +30,7 @@ No function changes a value you pass in, and none throws. A function takes what 
 
 <h2 id="lists">📇 Lists of recipients</h2>
 
-A list is split at commas, semicolons and line breaks, and a quoted name can hold any of them. What is not an address is returned in `invalid`, so you can show it to the person. Writing an address quotes the name only when it has to, and turns line breaks into spaces.
+A list is split at commas, semicolons and line breaks, and a quoted name can hold any of them. What is not an address is returned in `invalid`, so you can show it to the person. One case is read differently: an unquoted `Doe, Jane <jane@x.com>` is one entry, so a bare entry before a comma and `Name <address>` becomes part of the name. Writing an address quotes the name only when it has to, and turns line breaks into spaces.
 
 ```ts
 import { formatEmailAddress, parseEmailAddresses } from "@sgx4u/email-toolkit";

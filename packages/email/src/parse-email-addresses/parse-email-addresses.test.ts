@@ -90,6 +90,30 @@ describe("parseEmailAddresses", () => {
         });
     });
 
+    it("does not join an address to the line that starts with `<`", () => {
+        expect(parseEmailAddresses("bob@y.org\n<jane@x.com>")).toEqual({
+            addresses: [bob, { address: "jane@x.com" }],
+            invalid: [],
+        });
+    });
+
+    it("reads a surname only when the next line is indented", () => {
+        const named = { name: "Bob", address: "bob@y.org" };
+
+        expect(parseEmailAddresses("alice,\nBob <bob@y.org>")).toEqual({
+            addresses: [named],
+            invalid: ["alice"],
+        });
+        expect(parseEmailAddresses("alice,\r\n\r\n Bob <bob@y.org>")).toEqual({
+            addresses: [named],
+            invalid: ["alice"],
+        });
+        expect(parseEmailAddresses("Doe,\r\n Jane <jane@x.com>")).toEqual({
+            addresses: [{ name: "Doe, Jane", address: "jane@x.com" }],
+            invalid: [],
+        });
+    });
+
     it.each(["", "   ", ",;\n", "(just a note)"])(
         "gives nothing for %j",
         (text) => {

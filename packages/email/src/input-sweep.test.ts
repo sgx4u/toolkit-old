@@ -68,20 +68,6 @@ describe("input sweep", () => {
                 name,
                 ordinaryArguments[name],
             )) {
-                if (
-                    argument === undefined &&
-                    (name === "listPostalCodeCountries" ||
-                        name === "listVatCountries" ||
-                        name === "listPhoneNumberCountries" ||
-                        name === "listTaxIdCountries" ||
-                        name === "listNationalIdCountries" ||
-                        name === "listPassportNumberCountries" ||
-                        name === "listLicensePlateCountries" ||
-                        name === "listBankCodeCountries")
-                ) {
-                    call();
-                    continue;
-                }
                 call(argument);
             }
         },
