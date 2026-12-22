@@ -16,6 +16,10 @@
 - [Your input is never changed, and nothing throws](#contract)
 - [Three forms](#forms)
 - [Why the country matters](#country)
+- [Pasted numbers](#pasted)
+- [Country and line type](#line-type)
+- [While a person types](#typing)
+- [Numbers inside a text](#finding)
 - [What you can import](#import)
 
 <br />
@@ -56,6 +60,53 @@ isPhoneNumber("2015550123");
 
 isPhoneNumber({ text: "2015550123", country: "US" });
 // true
+```
+
+<br />
+
+<h2 id="pasted">📋 Pasted numbers</h2>
+
+Web pages, documents and contact apps put characters into a number that look like a space or a hyphen and are not one. All functions read them: no-break spaces, typographic dashes, invisible direction marks, a full-width `+`, and digits of other scripts, such as Arabic-Indic. A tab is read as a space. A line break is not.
+
+<br />
+
+<h2 id="line-type">☎️ Country and line type</h2>
+
+The numbering plan says which country a number is in and what its digits were set aside for. Use it to refuse a landline before you send a text message, or a paid line before you call back.
+
+```ts
+import { parsePhoneNumber } from "@sgx4u/phone-toolkit";
+
+parsePhoneNumber("+44 7400 123456");
+// { country: "GB", callingCode: "44", nationalNumber: "7400123456", type: "mobile" }
+```
+
+Some countries, such as the United States and Canada, give mobiles and landlines the same numbers. Their type is `"fixedLineOrMobile"`.
+
+<br />
+
+<h2 id="typing">⌨️ While a person types</h2>
+
+Call `formatPartialPhoneNumber` with everything typed so far. It only groups the digits; it never adds or removes one, and it does not say whether the number is valid.
+
+```ts
+import { formatPartialPhoneNumber } from "@sgx4u/phone-toolkit";
+
+formatPartialPhoneNumber({ text: "020794", country: "GB" });
+// "020 794"
+```
+
+<br />
+
+<h2 id="finding">🔎 Numbers inside a text</h2>
+
+`findPhoneNumbers` gives each number with its place in the text, so you can turn it into a link. National numbers are found only for the countries you name. An order number can have the same shape as a phone number, so a match without `+` is likely rather than certain.
+
+```ts
+import { findPhoneNumbers } from "@sgx4u/phone-toolkit";
+
+findPhoneNumbers({ text: "Call +44 20 7946 0958." });
+// [{ text: "+44 20 7946 0958", e164: "+442079460958", start: 5, end: 21 }]
 ```
 
 <br />

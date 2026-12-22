@@ -1,11 +1,14 @@
-import { parsePhoneNumber } from "../utils/phone-number.util.js";
+import { readPhoneNumber } from "../utils/phone-number.util.js";
 import type { IsPhoneNumberArgumentsType } from "./is-phone-number.type.js";
 
 /**
  * Reports whether text is a telephone number in a country's numbering plan.
  *
- * The call takes the text itself or one arguments object. Spaces, dots,
- * slashes, hyphens and parentheses are ignored. With `country`, a national
+ * The call takes the text itself or one arguments object. Spaces, tabs, dots,
+ * slashes, hyphens, dashes, parentheses and invisible direction marks are
+ * ignored, so a number pasted from a document is read. Full-width characters
+ * and the digits of other scripts, such as Arabic-Indic, count as their plain
+ * forms. A line break is not ignored. With `country`, a national
  * number is accepted with or without the trunk prefix, and so is an
  * international number written with `+` or that country's international
  * dialling prefix. A valid number of another region that shares the calling
@@ -22,6 +25,8 @@ import type { IsPhoneNumberArgumentsType } from "./is-phone-number.type.js";
  * isPhoneNumber({ text: "123", country: "US" }) // false
  * @see {@link listPhoneNumberCountries} Lists the countries this check knows.
  * @see {@link formatPhoneNumber} Writes an accepted number in a chosen format.
+ * @see {@link parsePhoneNumber} Also gives the country and the line type.
+ * @see {@link findPhoneNumbers} Finds the numbers inside longer text.
  */
 export function isPhoneNumber(
     input: string | IsPhoneNumberArgumentsType,
@@ -29,5 +34,5 @@ export function isPhoneNumber(
     const { text, country }: IsPhoneNumberArgumentsType =
         typeof input === "string" ? { text: input } : input;
 
-    return parsePhoneNumber(text, country) !== undefined;
+    return readPhoneNumber(text, country) !== undefined;
 }

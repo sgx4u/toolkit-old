@@ -17,6 +17,12 @@ const hostileTexts = [
     "![ ".repeat(Math.floor(hostileLength / 3)),
     "[a](".repeat(25_000),
     "[](".repeat(Math.floor(hostileLength / 3)),
+    "1".repeat(hostileLength),
+    "1 ".repeat(hostileLength / 2),
+    "+1-".repeat(Math.floor(hostileLength / 3)),
+    " ".repeat(hostileLength),
+    "(".repeat(hostileLength / 2) + "1".repeat(hostileLength / 2),
+    "1:00 2/3 ".repeat(Math.floor(hostileLength / 9)),
 ];
 
 const functionNames = Object.entries(phonePackage)
@@ -46,7 +52,11 @@ describe("hostile input", () => {
 
 /** Builds a typed argument that carries `text` for `name`. */
 function argumentFor(name: string, text: string): unknown {
-    if (name === "isPhoneNumber") return { text, country: "US" };
+    if (name === "findPhoneNumbers") return { text, countries: ["US"] };
+    if (name === "formatPartialPhoneNumber") return { text, country: "US" };
+    if (name === "isPhoneNumber" || name === "parsePhoneNumber") {
+        return { text, country: "US" };
+    }
     if (name === "formatPhoneNumber") {
         return { text, country: "US", format: "e164" };
     }

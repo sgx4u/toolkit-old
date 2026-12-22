@@ -12,6 +12,9 @@ import * as phonePackage from "./index.js";
 
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
+    findPhoneNumbers: { text: "Call +1 201 555 0123", countries: ["US"] },
+    formatPartialPhoneNumber: { text: "201555", country: "US" },
+    parsePhoneNumber: { text: "2015550123", country: "US" },
     formatPhoneNumber: {
         text: "2015550123",
         country: "US",
@@ -43,7 +46,7 @@ const awkwardNumbers = [
 ];
 const awkwardLocale = "en_US";
 
-const bareStringFunctions = new Set(["isPhoneNumber"]);
+const bareStringFunctions = new Set(["isPhoneNumber", "parsePhoneNumber"]);
 
 const functionNames = Object.entries(phonePackage)
     .filter(([, value]) => typeof value === "function")
