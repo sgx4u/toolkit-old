@@ -1,6 +1,7 @@
 import { getBackoffDelay } from "../get-backoff-delay/get-backoff-delay.js";
 import { runUntilAbort } from "../utils/abort.util.js";
 import { toDelay } from "../utils/delay.util.js";
+import { wait } from "../utils/wait.util.js";
 import type { RetryArgumentsType } from "./retry.type.js";
 
 const attemptLimit = 1000;
@@ -26,6 +27,7 @@ const attemptLimit = 1000;
  *     baseDelay: 10,
  * }) // "done"
  * @see {@link getBackoffDelay} The delay between attempts.
+ * @see {@link poll} Asks again until a result is ready.
  * @see {@link withTimeout} Puts a time limit on one attempt.
  */
 export async function retry<Value>({
@@ -55,28 +57,7 @@ export async function retry<Value>({
                     getBackoffDelay({ ...backoff, attempt }),
             );
             onRetry?.({ error, attempt, delay });
-            await wait(delay, signal);
+            if (delay > 0) await wait(delay, signal);
         }
-    }
-}
-
-/** Waits `delay` milliseconds, or rejects when `signal` aborts. */
-async function wait(
-    delay: number,
-    signal: AbortSignal | undefined,
-): Promise<void> {
-    if (delay === 0) return;
-
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    try {
-        await runUntilAbort(
-            () =>
-                new Promise<void>((resolve) => {
-                    timer = setTimeout(resolve, delay);
-                }),
-            signal,
-        );
-    } finally {
-        clearTimeout(timer);
     }
 }

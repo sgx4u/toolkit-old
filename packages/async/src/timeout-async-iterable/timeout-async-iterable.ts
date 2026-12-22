@@ -1,0 +1,57 @@
+import { closeIterator, openIterator } from "../utils/iterator.util.js";
+import { withTimeout } from "../with-timeout/with-timeout.js";
+import type { TimeoutAsyncIterableArgumentsType } from "./timeout-async-iterable.type.js";
+
+/**
+ * Passes on the items of a stream, and fails when the next one takes too long.
+ *
+ * Use it for a model answer or an upload that can stall halfway: a time limit
+ * on the whole call would cut off a long stream that is healthy. Only the wait
+ * for the source counts, so slow work in your own loop does not. On a timeout
+ * or an abort the source is told to close, without waiting for it.
+ *
+ * @throws As a rejection of the loop, a `TimeoutError` `DOMException`, the reason of `signal`, or the error of `source`.
+ * @example
+ * for await (const item of timeoutAsyncIterable({ source: [1, 2], idleTimeout: 1000 })) {
+ *     console.log(item); // 1, then 2
+ * }
+ * @see {@link withTimeout} Limits one call as a whole.
+ */
+export async function* timeoutAsyncIterable<Item>({
+    source,
+    idleTimeout,
+    signal,
+}: TimeoutAsyncIterableArgumentsType<Item>): AsyncGenerator<
+    Item,
+    void,
+    undefined
+> {
+    const iterator = openIterator(source);
+    let isReading = false;
+    let isFinished = false;
+    try {
+        while (true) {
+            isReading = true;
+            const step = await withTimeout({
+                run: async () => {
+                    try {
+                        return await iterator.next();
+                    } catch (error) {
+                        isFinished = true;
+                        throw error;
+                    }
+                },
+                timeout: idleTimeout,
+                ...(signal !== undefined && { signal }),
+            });
+            isReading = false;
+            if (step.done === true) {
+                isFinished = true;
+                return;
+            }
+            yield step.value;
+        }
+    } finally {
+        if (!isFinished) await closeIterator({ iterator, isReading });
+    }
+}

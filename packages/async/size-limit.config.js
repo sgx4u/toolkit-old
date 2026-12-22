@@ -14,7 +14,28 @@ const sizeLimitConfig = [
         limit: "0.39 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "0.95 kB", brotli: true },
+    {
+        name: "createQueue",
+        path: "dist/index.js",
+        import: "{ createQueue }",
+        limit: "0.52 kB",
+        brotli: true,
+    },
+    {
+        name: "mapAsyncIterable",
+        path: "dist/index.js",
+        import: "{ mapAsyncIterable }",
+        limit: "0.35 kB",
+        brotli: true,
+    },
+    {
+        name: "createBatcher",
+        path: "dist/index.js",
+        import: "{ createBatcher }",
+        limit: "0.42 kB",
+        brotli: true,
+    },
+    { name: "root", path: "dist/index.js", limit: "3.5 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

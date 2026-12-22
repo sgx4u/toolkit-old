@@ -1,3 +1,4 @@
+import { toMaximum } from "../utils/count.util.js";
 import { toDelay } from "../utils/delay.util.js";
 import type {
     CreateLimiterArgumentsType,
@@ -22,7 +23,8 @@ import type {
  * const limiter = createLimiter({ concurrency: 2 });
  * await Promise.all([1, 2, 3].map((id) => limiter({ run: async () => id })))
  * // [1, 2, 3]
- * @see {@link retry} Tries again after a failure.
+ * @see {@link createQueue} Has priorities, and can be paused, cleared and waited for.
+ * @see {@link createRateLimiter} Answers at once whether a key is within a limit, and queues nothing.
  */
 export function createLimiter({
     concurrency = Number.POSITIVE_INFINITY,
@@ -88,9 +90,4 @@ export function createLimiter({
             pump();
         });
     };
-}
-
-/** A count of at least 1; `Infinity` stays, and `NaN` is 1. */
-function toMaximum(value: number): number {
-    return Math.max(1, Math.trunc(value) || 1);
 }
