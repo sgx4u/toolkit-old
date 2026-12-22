@@ -39,6 +39,9 @@ const awkwardDates = [
     "2024-02-30",
     8.64e15,
     -8.64e15,
+    // Microseconds passed for milliseconds: a real date, far away.
+    1.7e15,
+    -6e14,
     8.64e15 + 1,
 ];
 

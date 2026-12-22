@@ -57,7 +57,7 @@ getSunTimes({
 //     sunrise: Date 2024-06-21T09:25:08.422Z,
 //     sunset: Date 2024-06-22T00:30:46.966Z,
 //     civilDawn: Date 2024-06-21T08:51:43.092Z,
-//     civilDusk: Date 2024-06-22T01:04:12.078Z,
+//     civilDusk: Date 2024-06-22T01:04:12.079Z,
 // }
 
 getSunPosition({
@@ -70,7 +70,7 @@ getMoonPhase("2000-01-13T18:14:00.000Z");
 // { fraction: 0.222, illumination: 0.413, name: "first-quarter" } (rounded)
 
 getNextMoonPhase({ date: "2026-08-13T00:00:00Z" });
-// { name: "first-quarter", date: Date 2026-08-20T02:48:46.123Z }
+// { name: "first-quarter", date: Date 2026-08-20T02:48:46.124Z }
 ```
 
 <br />
@@ -81,7 +81,7 @@ getNextMoonPhase({ date: "2026-08-13T00:00:00Z" });
 - **Results are instants.** A sun time is a `Date`. Format it in the time zone of the place.
 - **The day is local.** `date` with `timeZone` names a day at the place, and the times are those of that day.
 - **Good for people, not for science.** Sunrise is within about a minute between 65° south and 65° north. A moon phase is within about ten minutes between 1900 and 2100.
-- **No answer is `undefined`.** A date that is not real, a coordinate out of range or an unknown time zone gives `undefined`. In polar day or night `sunrise` and `sunset` are absent, and the altitude of the sun at solar noon tells which it is.
+- **Without an answer you get `undefined`.** A date that is not real, a coordinate out of range or an unknown time zone gives `undefined`. In polar day or night `sunrise` and `sunset` are absent, and the altitude of the sun at solar noon tells which it is.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.
 
 <br />

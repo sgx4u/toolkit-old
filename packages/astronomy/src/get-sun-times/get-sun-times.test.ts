@@ -233,4 +233,14 @@ describe("getSunTimes when solar noon is about twelve hours from local noon", ()
         expect(getSunTimes(input)?.sunrise).toBeDefined();
         expect(location).toEqual({ latitude: 0, longitude: 0 });
     });
+
+    it("returns for a date thousands of years away", () => {
+        const times = getSunTimes({
+            date: 1.7e15,
+            location: { latitude: 40, longitude: 0 },
+            timeZone: "UTC",
+        });
+
+        expect(Number(times?.sunset)).toBeGreaterThan(Number(times?.sunrise));
+    });
 });

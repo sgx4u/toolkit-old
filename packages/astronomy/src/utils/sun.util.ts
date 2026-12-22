@@ -122,7 +122,8 @@ export function findCrossing({
         readSunPosition({ timestamp, location }).altitude >= altitude;
     if (!isAbove(high) || isAbove(low)) return undefined;
 
-    while (Math.abs(high - low) > 0.1) {
+    // 29 halvings of half a day leave less than a tenth of a millisecond.
+    for (let step = 0; step < 29; step += 1) {
         const middle = (high + low) / 2;
         if (isAbove(middle)) high = middle;
         else low = middle;

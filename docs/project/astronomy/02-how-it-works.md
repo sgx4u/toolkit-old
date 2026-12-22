@@ -72,7 +72,7 @@ const full = getNextMoonPhase({
     date: "2026-01-01T00:00:00Z",
     phase: "full-moon",
 });
-full?.date; // Date 2026-01-03T10:04:30.866Z
+full?.date; // Date 2026-01-03T10:04:30.867Z
 ```
 
 Format the instant in the time zone of the reader: the same full moon falls on different days in Tokyo and in New York.

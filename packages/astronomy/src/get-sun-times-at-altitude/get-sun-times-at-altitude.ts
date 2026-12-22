@@ -12,7 +12,8 @@ import { findCrossing, findSolarNoonOfDay } from "../utils/sun.util.js";
  * astronomical twilight, 6 is a common end of the golden hour and -4 of the
  * blue hour, and a positive number is when the sun clears a hill. The altitude
  * is the geometric one, so sunrise is -0.833. The day is the same one
- * `getSunTimes` uses, and so is the accuracy. Both fields are absent when the
+ * `getSunTimes` uses, and so is the accuracy, except on a day when the sun only
+ * just reaches the altitude: the time can then be minutes off. Both fields are absent when the
  * sun stays above or below the altitude all day, as in a northern summer night
  * that never gets fully dark. What `getSunTimes` cannot use gives `undefined`
  * here too, and so does an altitude that is not a finite number from -90 to

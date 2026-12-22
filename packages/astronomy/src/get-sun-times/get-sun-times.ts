@@ -18,7 +18,8 @@ const civilTwilightAltitude = -6;
  * instant of each event. `sunrise` and `sunset` are absent during polar day or
  * polar night; the altitude `getSunPosition` gives at `solarNoon` tells which
  * of the two it is. For latitudes between -65 and 65 the result is within about
- * one minute of the refraction-corrected sunrise. At the equator on the
+ * one minute of the refraction-corrected sunrise; twilight on a day the sun
+ * only just gets that low can be minutes off. At the equator on the
  * March equinox that instant is near 06:04 UTC, because of the equation of
  * time and the 0.833° sunrise zenith, not 06:00. The further `date` is from
  * the year 2000 the less exact the times are, and near the ends of the
