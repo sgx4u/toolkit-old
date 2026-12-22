@@ -81,6 +81,9 @@ catalogs:
     vitest:
       specifier: ^5.1.2
       version: 5.1.2
+    zod:
+      specifier: ^4.6.7
+      version: 4.6.7
 
 importers:
 
@@ -404,6 +407,94 @@ importers:
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/date-time:
+    devDependencies:
+      '@arethetypeswrong/cli':
+        specifier: 'catalog:'
+        version: 0.18.6
+      '@sgx4u/eslint-config':
+        specifier: workspace:*
+        version: link:../../config/eslint-config
+      '@sgx4u/tsconfig':
+        specifier: workspace:*
+        version: link:../../config/tsconfig
+      '@sgx4u/tsdown-config':
+        specifier: workspace:*
+        version: link:../../config/tsdown-config
+      '@sgx4u/vitest-config':
+        specifier: workspace:*
+        version: link:../../config/vitest-config
+      '@size-limit/preset-small-lib':
+        specifier: 'catalog:'
+        version: 14.3.0(size-limit@14.3.0)
+      '@vitest/coverage-v8':
+        specifier: 'catalog:'
+        version: 5.1.2(vitest@5.1.2)
+      eslint:
+        specifier: 'catalog:'
+        version: 10.17.0(jiti@2.7.0)(supports-color@7.2.0)
+      publint:
+        specifier: 'catalog:'
+        version: 0.3.25
+      size-limit:
+        specifier: 'catalog:'
+        version: 14.3.0
+      tsdown:
+        specifier: 'catalog:'
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(publint@0.3.25)(typescript@6.0.3)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+
+  packages/string:
+    devDependencies:
+      '@arethetypeswrong/cli':
+        specifier: 'catalog:'
+        version: 0.18.6
+      '@sgx4u/eslint-config':
+        specifier: workspace:*
+        version: link:../../config/eslint-config
+      '@sgx4u/tsconfig':
+        specifier: workspace:*
+        version: link:../../config/tsconfig
+      '@sgx4u/tsdown-config':
+        specifier: workspace:*
+        version: link:../../config/tsdown-config
+      '@sgx4u/vitest-config':
+        specifier: workspace:*
+        version: link:../../config/vitest-config
+      '@size-limit/preset-small-lib':
+        specifier: 'catalog:'
+        version: 14.3.0(size-limit@14.3.0)
+      '@vitest/coverage-v8':
+        specifier: 'catalog:'
+        version: 5.1.2(vitest@5.1.2)
+      eslint:
+        specifier: 'catalog:'
+        version: 10.17.0(jiti@2.7.0)(supports-color@7.2.0)
+      publint:
+        specifier: 'catalog:'
+        version: 0.3.25
+      size-limit:
+        specifier: 'catalog:'
+        version: 14.3.0
+      tsdown:
+        specifier: 'catalog:'
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(publint@0.3.25)(typescript@6.0.3)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+
+  packages/validate:
+    dependencies:
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
     devDependencies:
       '@arethetypeswrong/cli':
         specifier: 'catalog:'
@@ -2727,6 +2818,9 @@ packages:
       '@yuku-toolchain/wasm':
         optional: true
 
+  zod@4.6.7:
+    resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
+
 snapshots:
 
   '@andrewbranch/untar.js@1.0.4': {}
@@ -4763,3 +4857,5 @@ snapshots:
       '@yuku-toolchain/linux-x64': 0.30.1
       '@yuku-toolchain/win32-arm64': 0.30.1
       '@yuku-toolchain/win32-x64': 0.30.1
+
+  zod@4.6.7: {}

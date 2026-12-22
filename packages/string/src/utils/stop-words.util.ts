@@ -1,0 +1,101 @@
+import { stopWordLists } from "../data/stop-words.data.js";
+import type { LocaleType } from "../types/locale.type.js";
+import { readLocale } from "./locale.util.js";
+import { getSegmenter } from "./segmenter.util.js";
+
+let stopWordSets: Map<string, Set<string>> | undefined;
+
+const localeAliases: Readonly<Record<string, string>> = {
+    nb: "no",
+    nn: "no",
+    in: "id",
+    iw: "he",
+};
+
+/**
+ * The words of `text` that are not stop words of `locale`, in order.
+ *
+ * Words are split as `countWords` splits them. In French and Italian a stop
+ * word joined with an apostrophe is dropped from the word it stands before.
+ * A language without a list keeps every word.
+ *
+ * @example
+ * listContentWords("don't feed the cats", undefined) // ["feed", "cats"]
+ * listContentWords("l'eau est froide", "fr") // ["eau", "froide"]
+ */
+export function listContentWords(
+    text: string,
+    locale: LocaleType | undefined,
+): string[] {
+    const stops = readStopWordSet(locale);
+    const words: string[] = [];
+    const segmenter = getSegmenter("word", readLocale(locale));
+    for (const { segment, isWordLike } of segmenter.segment(text)) {
+        if (isWordLike !== true) continue;
+        const word =
+            stops?.elides === true
+                ? dropElision(segment, stops.words)
+                : segment;
+        if (stops?.words.has(toListForm(word)) !== true) words.push(word);
+    }
+
+    return words;
+}
+
+/** The stop words of one language. */
+type StopWordsType = {
+    /** Whether the language joins a stop word to the next word with `'`. */
+    elides: boolean;
+    /** The words, in lower case. */
+    words: Set<string>;
+};
+
+/**
+ * The stop words for `locale`, or `undefined` when the language has no
+ * list. An omitted or malformed locale uses English.
+ */
+function readStopWordSet(
+    locale: LocaleType | undefined,
+): StopWordsType | undefined {
+    const tags = readLocale(locale);
+    const tag = tags?.[0] ?? "en";
+    const language =
+        localeAliases[tag.split("-")[0] ?? ""] ?? tag.split("-")[0];
+    if (language === undefined) return undefined;
+
+    const words = getStopWordSets().get(language);
+    if (words === undefined) return undefined;
+
+    return { elides: language === "fr" || language === "it", words };
+}
+
+/** Drops a stop word that an apostrophe joins to `word`, as in `l'eau`. */
+function dropElision(word: string, stops: Set<string>): string {
+    const form = toListForm(word);
+    const end = form.indexOf("'");
+    if (end === -1 || stops.has(form)) return word;
+
+    return stops.has(form.slice(0, end)) ? word.slice(end + 1) : word;
+}
+
+/** The form a word has in the lists: lower case, with a straight `'`. */
+function toListForm(word: string): string {
+    return word.toLowerCase().replaceAll("’", "'");
+}
+
+/** Builds the stop-word maps on first use. */
+function getStopWordSets(): Map<string, Set<string>> {
+    if (stopWordSets !== undefined) return stopWordSets;
+
+    const sets = new Map<string, Set<string>>();
+    for (const [language, list] of Object.entries(stopWordLists)) {
+        const words = new Set<string>();
+        for (const word of list.split(" ")) {
+            if (word.length > 0) words.add(word.toLowerCase());
+        }
+        sets.set(language, words);
+    }
+    stopWordSets = sets;
+
+    return sets;
+}
