@@ -16,8 +16,6 @@ export type {
     IntervalLaneType,
     AssignIntervalLanesArgumentsType,
 } from "./assign-interval-lanes/assign-interval-lanes.type.js";
-export { australiaHolidays } from "./australia-holidays/australia-holidays.js";
-export { brazilHolidays } from "./brazil-holidays/brazil-holidays.js";
 export { bucketDatesByUnit } from "./bucket-dates-by-unit/bucket-dates-by-unit.js";
 export type {
     DateBucketType,
@@ -25,7 +23,6 @@ export type {
     BucketDatesByUnitArgumentsType,
     BucketDatesByUnitItemArgumentsType,
 } from "./bucket-dates-by-unit/bucket-dates-by-unit.type.js";
-export { canadaHolidays } from "./canada-holidays/canada-holidays.js";
 export { changeTimeZoneKeepingWallTime } from "./change-time-zone-keeping-wall-time/change-time-zone-keeping-wall-time.js";
 export type { ChangeTimeZoneKeepingWallTimeArgumentsType } from "./change-time-zone-keeping-wall-time/change-time-zone-keeping-wall-time.type.js";
 export { clampDate } from "./clamp-date/clamp-date.js";
@@ -166,11 +163,9 @@ export type {
     FormatUtcOffsetOptionsType,
     FormatUtcOffsetArgumentsType,
 } from "./format-utc-offset/format-utc-offset.type.js";
-export { franceHolidays } from "./france-holidays/france-holidays.js";
 export { fromExcelSerialDate } from "./from-excel-serial-date/from-excel-serial-date.js";
 export type { FromExcelSerialDateArgumentsType } from "./from-excel-serial-date/from-excel-serial-date.type.js";
 export { fromJulianDate } from "./from-julian-date/from-julian-date.js";
-export { germanyHolidays } from "./germany-holidays/germany-holidays.js";
 export { getAge } from "./get-age/get-age.js";
 export type {
     LeapDayBirthdayType,
@@ -179,14 +174,11 @@ export type {
 } from "./get-age/get-age.type.js";
 export { getAgeAsDuration } from "./get-age-as-duration/get-age-as-duration.js";
 export type { GetAgeAsDurationArgumentsType } from "./get-age-as-duration/get-age-as-duration.type.js";
-export { getAustraliaHolidayRules } from "./get-australia-holiday-rules/get-australia-holiday-rules.js";
 export { getBillingPeriod } from "./get-billing-period/get-billing-period.js";
 export type {
     BillingPeriodType,
     GetBillingPeriodArgumentsType,
 } from "./get-billing-period/get-billing-period.type.js";
-export { getBrazilHolidayRules } from "./get-brazil-holiday-rules/get-brazil-holiday-rules.js";
-export { getCanadaHolidayRules } from "./get-canada-holiday-rules/get-canada-holiday-rules.js";
 export { getCountdownParts } from "./get-countdown-parts/get-countdown-parts.js";
 export type {
     CountdownOptionsType,
@@ -225,32 +217,25 @@ export { getFiscalYear } from "./get-fiscal-year/get-fiscal-year.js";
 export type { GetFiscalYearArgumentsType } from "./get-fiscal-year/get-fiscal-year.type.js";
 export { getFiscalYearInterval } from "./get-fiscal-year-interval/get-fiscal-year-interval.js";
 export type { GetFiscalYearIntervalArgumentsType } from "./get-fiscal-year-interval/get-fiscal-year-interval.type.js";
-export { getFranceHolidayRules } from "./get-france-holiday-rules/get-france-holiday-rules.js";
-export { getGermanyHolidayRules } from "./get-germany-holiday-rules/get-germany-holiday-rules.js";
 export { getHoliday } from "./get-holiday/get-holiday.js";
 export type { GetHolidayArgumentsType } from "./get-holiday/get-holiday.type.js";
 export { getHolidaysInYear } from "./get-holidays-in-year/get-holidays-in-year.js";
 export type { GetHolidaysInYearArgumentsType } from "./get-holidays-in-year/get-holidays-in-year.type.js";
-export { getIndiaHolidayRules } from "./get-india-holiday-rules/get-india-holiday-rules.js";
 export { getIntervalDuration } from "./get-interval-duration/get-interval-duration.js";
 export type { GetIntervalDurationArgumentsType } from "./get-interval-duration/get-interval-duration.type.js";
 export { getIntervalGaps } from "./get-interval-gaps/get-interval-gaps.js";
 export type { GetIntervalGapsArgumentsType } from "./get-interval-gaps/get-interval-gaps.type.js";
 export { getIntervalIntersection } from "./get-interval-intersection/get-interval-intersection.js";
 export type { GetIntervalIntersectionArgumentsType } from "./get-interval-intersection/get-interval-intersection.type.js";
-export { getIrelandHolidayRules } from "./get-ireland-holiday-rules/get-ireland-holiday-rules.js";
 export { getIsoWeek } from "./get-iso-week/get-iso-week.js";
 export type { GetIsoWeekArgumentsType } from "./get-iso-week/get-iso-week.type.js";
 export { getIsoWeekYear } from "./get-iso-week-year/get-iso-week-year.js";
 export type { GetIsoWeekYearArgumentsType } from "./get-iso-week-year/get-iso-week-year.type.js";
 export { getIsoWeeksInYear } from "./get-iso-weeks-in-year/get-iso-weeks-in-year.js";
-export { getItalyHolidayRules } from "./get-italy-holiday-rules/get-italy-holiday-rules.js";
-export { getJapanHolidayRules } from "./get-japan-holiday-rules/get-japan-holiday-rules.js";
 export { getLatestDate } from "./get-latest-date/get-latest-date.js";
 export type { GetLatestDateArgumentsType } from "./get-latest-date/get-latest-date.type.js";
 export { getLocaleDatePattern } from "./get-locale-date-pattern/get-locale-date-pattern.js";
 export type { GetLocaleDatePatternArgumentsType } from "./get-locale-date-pattern/get-locale-date-pattern.type.js";
-export { getMexicoHolidayRules } from "./get-mexico-holiday-rules/get-mexico-holiday-rules.js";
 export { getMillisecondsUntilNextUnit } from "./get-milliseconds-until-next-unit/get-milliseconds-until-next-unit.js";
 export type { GetMillisecondsUntilNextUnitArgumentsType } from "./get-milliseconds-until-next-unit/get-milliseconds-until-next-unit.type.js";
 export { getMonthNames } from "./get-month-names/get-month-names.js";
@@ -258,9 +243,6 @@ export type {
     MonthNameOptionsType,
     GetMonthNamesArgumentsType,
 } from "./get-month-names/get-month-names.type.js";
-export { getMoonPhase } from "./get-moon-phase/get-moon-phase.js";
-export { getNetherlandsHolidayRules } from "./get-netherlands-holiday-rules/get-netherlands-holiday-rules.js";
-export { getNewZealandHolidayRules } from "./get-new-zealand-holiday-rules/get-new-zealand-holiday-rules.js";
 export { getNextAnniversary } from "./get-next-anniversary/get-next-anniversary.js";
 export type { GetNextAnniversaryArgumentsType } from "./get-next-anniversary/get-next-anniversary.type.js";
 export { getNextBusinessDay } from "./get-next-business-day/get-next-business-day.js";
@@ -321,13 +303,6 @@ export type {
 } from "./get-rotation-member/get-rotation-member.type.js";
 export { getSeason } from "./get-season/get-season.js";
 export type { GetSeasonArgumentsType } from "./get-season/get-season.type.js";
-export { getSouthAfricaHolidayRules } from "./get-south-africa-holiday-rules/get-south-africa-holiday-rules.js";
-export { getSpainHolidayRules } from "./get-spain-holiday-rules/get-spain-holiday-rules.js";
-export { getSunTimes } from "./get-sun-times/get-sun-times.js";
-export type {
-    SunLocationType,
-    GetSunTimesArgumentsType,
-} from "./get-sun-times/get-sun-times.type.js";
 export { getTimeOfDay } from "./get-time-of-day/get-time-of-day.js";
 export type { GetTimeOfDayArgumentsType } from "./get-time-of-day/get-time-of-day.type.js";
 export { getTimeZoneDifference } from "./get-time-zone-difference/get-time-zone-difference.js";
@@ -335,8 +310,6 @@ export type { GetTimeZoneDifferenceArgumentsType } from "./get-time-zone-differe
 export { getTimeZoneTransitions } from "./get-time-zone-transitions/get-time-zone-transitions.js";
 export type { GetTimeZoneTransitionsArgumentsType } from "./get-time-zone-transitions/get-time-zone-transitions.type.js";
 export { getTimeZonesOfCountry } from "./get-time-zones-of-country/get-time-zones-of-country.js";
-export { getUnitedKingdomHolidayRules } from "./get-united-kingdom-holiday-rules/get-united-kingdom-holiday-rules.js";
-export { getUnitedStatesHolidayRules } from "./get-united-states-holiday-rules/get-united-states-holiday-rules.js";
 export { getUtcOffset } from "./get-utc-offset/get-utc-offset.js";
 export type { GetUtcOffsetArgumentsType } from "./get-utc-offset/get-utc-offset.type.js";
 export { getWallTimeStatus } from "./get-wall-time-status/get-wall-time-status.js";
@@ -352,8 +325,6 @@ export type {
     WeekdayNameOptionsType,
     GetWeekdayNamesArgumentsType,
 } from "./get-weekday-names/get-weekday-names.type.js";
-export { indiaHolidays } from "./india-holidays/india-holidays.js";
-export { irelandHolidays } from "./ireland-holidays/ireland-holidays.js";
 export { isBetween } from "./is-between/is-between.js";
 export type { IsBetweenArgumentsType } from "./is-between/is-between.type.js";
 export { isBusinessDay } from "./is-business-day/is-business-day.js";
@@ -396,8 +367,6 @@ export { isWithinNext } from "./is-within-next/is-within-next.js";
 export type { IsWithinNextArgumentsType } from "./is-within-next/is-within-next.type.js";
 export { isYesterday } from "./is-yesterday/is-yesterday.js";
 export type { IsYesterdayArgumentsType } from "./is-yesterday/is-yesterday.type.js";
-export { italyHolidays } from "./italy-holidays/italy-holidays.js";
-export { japanHolidays } from "./japan-holidays/japan-holidays.js";
 export { listBusinessDaysInInterval } from "./list-business-days-in-interval/list-business-days-in-interval.js";
 export type { ListBusinessDaysInIntervalArgumentsType } from "./list-business-days-in-interval/list-business-days-in-interval.type.js";
 export { listDatesInInterval } from "./list-dates-in-interval/list-dates-in-interval.js";
@@ -412,15 +381,12 @@ export { matchesDatePattern } from "./matches-date-pattern/matches-date-pattern.
 export type { MatchesDatePatternArgumentsType } from "./matches-date-pattern/matches-date-pattern.type.js";
 export { mergeIntervals } from "./merge-intervals/merge-intervals.js";
 export type { MergeIntervalsArgumentsType } from "./merge-intervals/merge-intervals.type.js";
-export { mexicoHolidays } from "./mexico-holidays/mexico-holidays.js";
 export { millisecondsToDuration } from "./milliseconds-to-duration/milliseconds-to-duration.js";
 export type {
     MillisecondsToDurationOptionsType,
     MillisecondsToDurationArgumentsType,
 } from "./milliseconds-to-duration/milliseconds-to-duration.type.js";
 export { negateDuration } from "./negate-duration/negate-duration.js";
-export { netherlandsHolidays } from "./netherlands-holidays/netherlands-holidays.js";
-export { newZealandHolidays } from "./new-zealand-holidays/new-zealand-holidays.js";
 export { normalizeDuration } from "./normalize-duration/normalize-duration.js";
 export type {
     NormalizeDurationOptionsType,
@@ -460,8 +426,6 @@ export { setDateParts } from "./set-date-parts/set-date-parts.js";
 export type { SetDatePartsArgumentsType } from "./set-date-parts/set-date-parts.type.js";
 export { sortDates } from "./sort-dates/sort-dates.js";
 export type { SortDatesArgumentsType } from "./sort-dates/sort-dates.type.js";
-export { southAfricaHolidays } from "./south-africa-holidays/south-africa-holidays.js";
-export { spainHolidays } from "./spain-holidays/spain-holidays.js";
 export { splitInterval } from "./split-interval/split-interval.js";
 export type { SplitIntervalArgumentsType } from "./split-interval/split-interval.type.js";
 export { startOfUnit } from "./start-of-unit/start-of-unit.js";
@@ -481,14 +445,7 @@ export type {
     ToExcelSerialDateArgumentsType,
 } from "./to-excel-serial-date/to-excel-serial-date.type.js";
 export { toJulianDate } from "./to-julian-date/to-julian-date.js";
-export { unitedKingdomHolidays } from "./united-kingdom-holidays/united-kingdom-holidays.js";
-export { unitedStatesHolidays } from "./united-states-holidays/united-states-holidays.js";
-export type {
-    SunTimesType,
-    MoonPhaseNameType,
-    SeasonType,
-    MoonPhaseType,
-} from "./types/astronomy.type.js";
+export type { SeasonType } from "./types/season.type.js";
 export type { BusinessCalendarType } from "./types/business.type.js";
 export type {
     MonthCalendarDayType,

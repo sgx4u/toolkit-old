@@ -15,41 +15,13 @@ import {
     addGregorianDays,
     daysInGregorianMonth,
     gregorianDayNumber,
-    isDateRangeYear,
     isRealGregorianDay,
     isoWeekdayNumber,
     utcEpochMilliseconds,
 } from "./gregorian.util.js";
-import { formatCalendarText } from "./iso.util.js";
 import { readDateParts } from "./time-zone.util.js";
 
 const defaultWeekend: readonly WeekdayType[] = [6, 7];
-
-/**
- * Holiday rules expanded to `{ date, name }`.
- *
- * `date` is the observed calendar day, as `YYYY-MM-DD`.
- *
- * @returns The list, or `undefined` when `year` is not an integer in the `Date` range.
- */
-export function configuredHolidaysInYear({
-    year,
-    rules,
-}: {
-    year: number;
-    rules: readonly HolidayRuleType[];
-}): ConfiguredHolidayType[] | undefined {
-    if (!isDateRangeYear(year)) return undefined;
-
-    return holidaysInYear({ year, rules }).map((holiday) => ({
-        date: formatCalendarText({
-            year: holiday.observedDate.year,
-            month: holiday.observedDate.month,
-            day: holiday.observedDate.day,
-        }),
-        name: holiday.name,
-    }));
-}
 
 /**
  * Holidays produced by a list of rules in one year, sorted by observed date.
