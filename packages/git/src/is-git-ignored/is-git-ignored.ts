@@ -54,6 +54,11 @@ const posixClasses: Record<string, RegExp> = {
  * and `\` escapes the next character. A rule with an unclosed `[` matches
  * nothing.
  *
+ * A rule is not turned into a regular expression, so a rule with many
+ * stars cannot make a call backtrack for a long time. Where git's answer
+ * differs from its documentation, such as for `**` inside a part of a
+ * path, the documentation is followed.
+ *
  * `?` and `[...]` match one character, where git counts UTF-8 bytes. The
  * answer covers this one set of rules: it does not read other ignore
  * files, and it does not know which files git already tracks. An empty
@@ -98,7 +103,13 @@ export function isGitIgnored({
 function readRules(rules: string | readonly string[]): RuleType[] {
     const text = typeof rules === "string" ? rules : rules.join("\n");
     const cached = parsedRules.get(text);
-    if (cached !== undefined) return cached;
+    if (cached !== undefined) {
+        // Moved to the end, so the text used longest ago is dropped first.
+        parsedRules.delete(text);
+        parsedRules.set(text, cached);
+
+        return cached;
+    }
 
     const parsed: RuleType[] = [];
     for (const line of text.replace(/^\uFEFF/u, "").split("\n")) {
@@ -308,14 +319,12 @@ function matchesCharacter(
     ignoreCase: boolean,
 ): boolean {
     if (token.kind === "any") return true;
-    const forms = ignoreCase
-        ? [character, character.toLowerCase(), character.toUpperCase()]
-        : [character];
-    if (token.kind === "literal") {
-        return ignoreCase
-            ? token.value.toLowerCase() === character.toLowerCase()
-            : token.value === character;
-    }
+    // Like git, only the letters A to Z have two cases.
+    const forms =
+        ignoreCase && /^[A-Za-z]$/u.test(character)
+            ? [character.toLowerCase(), character.toUpperCase()]
+            : [character];
+    if (token.kind === "literal") return forms.includes(token.value);
     if (token.kind !== "class") return false;
     const isListed = token.items.some((item) =>
         forms.some((form) =>

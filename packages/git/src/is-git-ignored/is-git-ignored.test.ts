@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { isGitIgnored } from "./is-git-ignored.js";
 
 // Each row agrees with `git check-ignore` 2.51.
@@ -66,6 +66,29 @@ describe("isGitIgnored", () => {
             expect(isGitIgnored({ path, rules })).toBe(false);
             expect(isGitIgnored({ path, rules, ignoreCase: true })).toBe(true);
         }
+    });
+
+    it("folds only the letters A to Z when the case is ignored", () => {
+        const ignores = (path: string, rules: string) =>
+            isGitIgnored({ path, rules, ignoreCase: true });
+
+        expect(ignores("README", "readme")).toBe(true);
+        expect(ignores("É", "é")).toBe(false);
+        expect(ignores("É", "[é]")).toBe(false);
+        expect(ignores("\u212A", "k")).toBe(false);
+    });
+
+    it("keeps the parsed rules of a text that is used again", () => {
+        const test = (rules: string) => isGitIgnored({ path: "a", rules });
+        for (let index = 0; index < 32; index += 1) test(`kept${index}`);
+        test("kept0");
+        test("one more");
+        const split = vi.spyOn(String.prototype, "split");
+        test("kept0");
+
+        // Splitting at line ends is how a text is parsed.
+        expect(split).not.toHaveBeenCalledWith("\n");
+        split.mockRestore();
     });
 
     it("counts a character outside ASCII as one", () => {

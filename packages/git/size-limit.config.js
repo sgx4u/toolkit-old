@@ -11,7 +11,7 @@ const sizeLimitConfig = [
         name: "isGitIgnored",
         path: "dist/index.js",
         import: "{ isGitIgnored }",
-        limit: "1.44 kB",
+        limit: "1.45 kB",
         brotli: true,
     },
     {
@@ -25,10 +25,10 @@ const sizeLimitConfig = [
         name: "parseGitUrl",
         path: "dist/index.js",
         import: "{ parseGitUrl }",
-        limit: "0.49 kB",
+        limit: "0.62 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "2.65 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "2.76 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

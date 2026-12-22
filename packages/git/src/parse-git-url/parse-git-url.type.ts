@@ -5,7 +5,10 @@ export type GitUrlType = {
      * `git+https` is `https`.
      */
     protocol: "https" | "http" | "ssh" | "git";
-    /** The host in lower case. An IPv6 address keeps its `[` and `]`. */
+    /**
+     * The host in lower case. A name with letters outside ASCII is in its
+     * `xn--` form. An IPv6 address keeps its `[` and `]`.
+     */
     host: string;
     /**
      * The port written in the URL, or `undefined`. The default port of

@@ -50,6 +50,24 @@ describe("parseGitUrl", () => {
         expect(JSON.stringify(parsed)).not.toContain("secret");
     });
 
+    it.each([
+        "git+https://github.com:443/a/b",
+        "git+http://github.com:80/a/b",
+        "http://github.com:80/a/b",
+    ])("leaves out the default port of %j", (url) => {
+        expect(parseGitUrl(url)?.port).toBeUndefined();
+    });
+
+    it.each([
+        "https://bücher.de/a/b",
+        "ssh://git@bücher.de/a/b",
+        "git://BÜCHER.de/a/b",
+        "git+https://bücher.de/a/b",
+        "git@Bücher.de:a/b",
+    ])("gives the xn-- form of the host of %j", (url) => {
+        expect(parseGitUrl(url)?.host).toBe("xn--bcher-kva.de");
+    });
+
     it("reads a repository with no owner", () => {
         expect(parseGitUrl("git@host.example:tools.git")).toMatchObject({
             owner: undefined,
@@ -87,6 +105,16 @@ describe("parseGitUrl", () => {
         "https://github.com/",
         "https://github.com/.git",
         "ssh:///a/b",
+        "https:///a/b",
+        "http:///a/b",
+        "https://\\a/b",
+        "ssh://a%20b/c/d",
+        "git@host.example:a/..",
+        "git@host.example:../b",
+        "git@host.example:a/./b",
+        "https://host.example/a/...git",
+        "https://host.example/a/..git",
+        "ssh://host.example/a\\..\\b",
         "http://[bad",
     ])("gives undefined for %j", (url) => {
         expect(parseGitUrl(url)).toBeUndefined();

@@ -11,6 +11,12 @@ const protocols = new Map<string, GitUrlType["protocol"]>([
     ["git+ssh:", "ssh"],
 ]);
 
+/** The port that each protocol leaves out, as `new URL` writes it. */
+const defaultPorts: Partial<Record<GitUrlType["protocol"], string>> = {
+    https: "443",
+    http: "80",
+};
+
 /**
  * Reads the URL of a remote git repository into its host, owner and name.
  *
@@ -26,8 +32,10 @@ const protocols = new Map<string, GitUrlType["protocol"]>([
  * `C:\code` and a package.json value such as `github:owner/name` or
  * `workspace:*` are not read as a host. With no user name, text with an `@`
  * in the first part of its path is `undefined` too. A local path, a `file` URL, another
- * scheme and a URL with no host or no path give `undefined`. Nothing
- * throws.
+ * scheme and a URL with no host or no path give `undefined`. So does a path
+ * that keeps a `.` or `..` part, as in `git@host:a/..`, so `name` is safe
+ * to use as a folder name. A URL with a scheme has most such parts
+ * resolved first, as `new URL` does. Nothing throws.
  *
  * @returns The parts, or `undefined` when the text is not such a URL.
  * @example
@@ -44,6 +52,9 @@ export function parseGitUrl(url: string): GitUrlType | undefined {
 
 /** The parts of a URL that starts with a scheme. */
 function readSchemeUrl(text: string): GitUrlType | undefined {
+    // `new URL` skips extra slashes and would read the path as the host.
+    const afterScheme = text.charAt(text.indexOf("://") + 3);
+    if (afterScheme === "/" || afterScheme === "\\") return undefined;
     let url: URL;
     try {
         url = new URL(text);
@@ -56,7 +67,10 @@ function readSchemeUrl(text: string): GitUrlType | undefined {
     return buildGitUrl({
         protocol,
         host: url.hostname,
-        port: url.port === "" ? undefined : Number(url.port),
+        port:
+            url.port === "" || url.port === defaultPorts[protocol]
+                ? undefined
+                : Number(url.port),
         user: url.username === "" ? undefined : url.username,
         path: url.pathname,
     });
@@ -95,19 +109,37 @@ function buildGitUrl({
 }: Omit<GitUrlType, "owner" | "name">): GitUrlType | undefined {
     const parts = path.split("/").filter((part) => part !== "");
     const last = parts.pop();
-    if (host === "" || last === undefined) return undefined;
+    const hostName = readHost(host);
+    if (!hostName || last === undefined) return undefined;
     const name = last.endsWith(".git") ? last.slice(0, -4) : last;
     // `owner/repository/.git` names the folder before `.git`.
     const repository = name === "" ? parts.pop() : name;
     if (repository === undefined) return undefined;
+    const repositoryPath = [...parts, repository].join("/");
+    // A `\` separates folders on Windows, so it ends a part here too.
+    if (/(?:^|[/\\])\.{1,2}(?:[/\\]|$)/u.test(repositoryPath)) return undefined;
 
     return {
         protocol,
-        host: host.toLowerCase(),
+        host: hostName,
         port,
         user,
         owner: parts.length === 0 ? undefined : parts.join("/"),
         name: repository,
-        path: [...parts, repository].join("/"),
+        path: repositoryPath,
     };
+}
+
+/**
+ * The host in lower case, with a name outside ASCII in its `xn--` form, or
+ * `undefined` when it is not a host name.
+ */
+function readHost(host: string): string | undefined {
+    // `new URL` writes this form for `http`, and `%` codes for `ssh`.
+    if (!/[^ -~]|%/u.test(host)) return host.toLowerCase();
+    try {
+        return new URL(`http://${host}`).hostname;
+    } catch {
+        return undefined;
+    }
 }

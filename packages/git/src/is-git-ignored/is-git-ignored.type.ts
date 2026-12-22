@@ -9,8 +9,9 @@ export type IsGitIgnoredArgumentsType = {
     /** The text of a `.gitignore` file, or its lines. */
     rules: string | readonly string[];
     /**
-     * Whether letters match in either case, also inside `[...]`, as with
-     * `core.ignorecase` in git.
+     * Whether the letters `A` to `Z` match in either case, also inside
+     * `[...]`, as with `core.ignorecase` in git. Other letters, such as `é`,
+     * match only themselves.
      *
      * @defaultValue `false`
      */
