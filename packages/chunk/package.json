@@ -3,14 +3,11 @@
     "version": "1.0.1",
     "description": "Splits text and Markdown into chunks that fit a token limit, and cuts a text or a Markdown document down to one.",
     "keywords": [
-        "chunk",
+        "chunk-toolkit",
+        "helpers",
         "markdown",
-        "tokens",
-        "rag",
-        "llm",
-        "truncate",
-        "text-splitter",
-        "typescript"
+        "typescript",
+        "utility"
     ],
     "license": "MIT",
     "author": "Subhajit Ghosh",
