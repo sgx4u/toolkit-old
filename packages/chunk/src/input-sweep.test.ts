@@ -71,6 +71,11 @@ const ordinaryArguments: Record<string, unknown> = {
         maxTokens: 12,
         overlapTokens: 3,
     },
+    chunkSegments: {
+        segments: [{ text: "One two three." }, { text: "Four five six." }],
+        maxTokens: 12,
+        overlapTokens: 3,
+    },
     chunkTranscript: {
         transcript:
             "1\n00:00:00,000 --> 00:00:01,000\nHello there.\n\n2\n00:00:01,000 --> 00:00:02,000\nNext cue.",

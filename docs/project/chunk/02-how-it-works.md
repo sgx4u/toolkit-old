@@ -26,6 +26,7 @@
 - [Splitting JSON](#json)
 - [Splitting a table](#table)
 - [Splitting a transcript](#transcript)
+- [Splitting pages and other segments](#segments)
 - [Splitting a chat history](#chunk-messages)
 - [Splitting by similarity](#similarity)
 - [Joining chunks](#merge)
@@ -70,7 +71,7 @@ The same error tells you when `maxTokens` is too small to hold a single characte
 <h2 id="arguments">🧾 How you pass arguments</h2>
 
 - `chunkText`, `chunkMarkdown`, `chunkCode` and `chunkHtml` take the bare text, or one flat object when you set an option: `chunkText(text)` and `chunkText({ text, maxTokens: 400 })`.
-- `batchByTokens`, `chunkBySimilarity`, `chunkJson`, `chunkMessages`, `chunkTable`, `chunkTranscript`, `mergeChunks`, `selectDiverseChunks`, `selectWithinTokenBudget`, `truncateJsonToTokens`, `truncateMarkdownToTokens`, `truncateMessagesToTokens` and `truncateTextToTokens` take one flat object. `chunkJson` always takes `{ value }`, because a JSON object could not be told apart from the arguments.
+- `batchByTokens`, `chunkBySimilarity`, `chunkJson`, `chunkMessages`, `chunkSegments`, `chunkTable`, `chunkTranscript`, `mergeChunks`, `selectDiverseChunks`, `selectWithinTokenBudget`, `truncateJsonToTokens`, `truncateMarkdownToTokens`, `truncateMessagesToTokens` and `truncateTextToTokens` take one flat object. `chunkJson` always takes `{ value }`, because a JSON object could not be told apart from the arguments.
 
 <br />
 
@@ -180,6 +181,24 @@ One character or one tag that does not fit with the open elements around it thro
 <h2 id="transcript">🎬 Splitting a transcript</h2>
 
 `chunkTranscript` reads SRT or WebVTT and cuts on cue boundaries. Each chunk has `start` and `end` in milliseconds, the cue text with tags removed, and speakers from WebVTT `<v>` tags. Overlap repeats whole cues. A cue that does not fit alone is split as `chunkText` splits text, and a chunk that holds a part of a cue has that cue's times.
+
+<br />
+
+<h2 id="segments">📄 Splitting pages and other segments</h2>
+
+`chunkSegments` takes texts you already have as a list, such as the pages of a PDF or the turns of a meeting. Short ones share a chunk and a long one is cut. Each chunk has the index range of its segments, so an answer can name its page.
+
+```ts
+import { chunkSegments } from "@sgx4u/chunk-toolkit";
+
+const pages = [
+    { page: 7, text: "One two." },
+    { page: 8, text: "Three four." },
+];
+const [chunk] = chunkSegments({ segments: pages });
+pages.slice(chunk?.start, chunk?.end).map(({ page }) => page);
+// [7, 8]
+```
 
 <br />
 

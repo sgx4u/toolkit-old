@@ -39,6 +39,7 @@ import type {
  *     threshold: 0.5,
  * }).map((chunk) => chunk.text)
  * // ["Cats sit. Cats sleep.", "Rockets fly."]
+ * @see {@link chunkSegments} Splits segments by size alone, without embeddings.
  * @see {@link selectDiverseChunks} Picks items that match a query and differ from each other.
  * @see {@link chunkMessages} Splits a chat history between messages, with the same `start` and `end`.
  * @see {@link chunkText} Splits a plain text into chunks that fit a token limit.
