@@ -12,10 +12,21 @@ import * as indiaPackage from "./index.js";
 
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
+    calculateGst: {
+        amount: 100,
+        rate: 18,
+        supplierStateCode: "27",
+        placeOfSupplyStateCode: "29",
+    },
+    formatUpiLink: { payeeAddress: "shop@okaxis", payeeName: "Shop" },
+    getIfscBankName: "SBIN0001234",
     getPinCodeRegion: "110001",
+    getPinCodeStates: "110001",
+    parseCin: "L17110MH1973PLC019786",
     parseGstin: "27ABCPD1234F1ZC",
     parseIfsc: "SBIN0001234",
     parsePan: "ABCPD1234F",
+    parseUpiLink: "upi://pay?pa=shop@okaxis",
 };
 
 const awkwardTexts = [
@@ -30,6 +41,7 @@ const awkwardTexts = [
     "e\u0301",
     "\r\n",
 ];
+const awkwardNumbers = [0, -1, Number.NaN, Number.POSITIVE_INFINITY, 1e300];
 const functionNames = Object.entries(indiaPackage)
     .filter(([, value]) => typeof value === "function")
     .map(([name]) => name)
@@ -54,7 +66,24 @@ describe("input sweep", () => {
     });
 });
 
-/** Lists the ordinary argument and the awkward texts. */
+/**
+ * Lists the ordinary argument, then the awkward texts, or for an arguments
+ * object, one copy with each awkward value in each of its fields.
+ */
 function listArguments(ordinary: unknown): unknown[] {
-    return [ordinary, ...awkwardTexts];
+    if (typeof ordinary !== "object") return [ordinary, ...awkwardTexts];
+
+    return [
+        ordinary,
+        ...Object.entries(ordinary as Record<string, unknown>).flatMap(
+            ([key, value]) =>
+                (typeof value === "number" ? awkwardNumbers : awkwardTexts).map(
+                    (awkward) =>
+                        Object.freeze({
+                            ...(ordinary as object),
+                            [key]: awkward,
+                        }),
+                ),
+        ),
+    ];
 }

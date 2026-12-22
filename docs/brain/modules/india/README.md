@@ -8,7 +8,7 @@ updated: 2026-12-23
 <div align="center">
 <h1 align="center">⚙️ India ⚙️</h1>
 
-<h3 align="center">Reads the parts of a PAN, a GSTIN and an IFSC, and the region of an Indian PIN code.</h3>
+<h3 align="center">Reads Indian identifiers such as PAN, GSTIN, IFSC, CIN and PIN code, works out GST, and writes and reads UPI payment links.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
@@ -18,7 +18,7 @@ updated: 2026-12-23
 <br />
 
 > [!NOTE]
-> **4 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/india`](../../../project/india/README.md).
+> **10 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/india`](../../../project/india/README.md).
 
 <br />
 
@@ -36,16 +36,20 @@ updated: 2026-12-23
 
 <h2 id="goal">🎯 Goal</h2>
 
-Callers take an Indian identifier apart.
+Callers take an Indian identifier apart, work out GST and use UPI payment links.
 
 1. `parsePan` returns the PAN and the kind of its holder.
 2. `parseGstin` returns the state, PAN, entity number and check digit of a regular GSTIN, and verifies the check digit.
 3. `parseIfsc` returns the bank and branch codes.
-4. `getPinCodeRegion` returns the postal region and circle of a PIN code.
-5. Each returns `undefined` for text that is not valid. Nothing throws.
-6. One entry point, `@sgx4u/india-toolkit`, with tree-shakeable named exports and no dependency.
+4. `getPinCodeRegion` returns the postal region and circle of a PIN code, and `getPinCodeStates` the states that its first three digits are in.
+5. `parseCin` returns the parts of a company's CIN.
+6. `getIfscBankName` returns the bank name of an IFSC from a dated table.
+7. `calculateGst` splits an amount into its taxable value and central, state, union territory or integrated tax, in whole paise.
+8. `formatUpiLink` writes a `upi://pay` link and `parseUpiLink` reads one.
+9. A value that is not valid gives `undefined`, or an empty list from `getPinCodeStates`. Nothing throws.
+10. One entry point, `@sgx4u/india-toolkit`, with tree-shakeable named exports and no dependency.
 
-**Out of scope:** yes or no checks, which are the [`validate`](../validate/README.md) package's; phone numbers, which are the [`phone`](../phone/README.md) package's; masking, which is the [`redact`](../redact/README.md) package's; asking a registry whether a number exists.
+**Out of scope:** yes or no checks, which are the [`validate`](../validate/README.md) package's; phone numbers, which are the [`phone`](../phone/README.md) package's; masking, which is the [`redact`](../redact/README.md) package's; asking a registry whether a number exists; GST cess, rounding to whole rupees and the rules for finding the place of supply; signing or verifying a UPI link; the GSTINs of tax deductors, e-commerce collectors and other registrations without `Z` in place 14.
 **Done when:** the package passes `pnpm check` and its docs match the code.
 
 <br />
@@ -55,7 +59,8 @@ Callers take an Indian identifier apart.
 ```text
 packages/india/package.json      name @sgx4u/india-toolkit, one export ".", scripts
 packages/india/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
-packages/india/src/data/         the GST state codes, with their sources and the date checked
+packages/india/src/data/         GST state codes, CIN state letters, PIN prefix states and IFSC bank names, each with its sources and the date checked
+packages/india/src/utils/        readers of a PIN code and a UPI ID that two functions use
 packages/india/src/input-sweep.test.ts     the input sweep: every export called with awkward values
 packages/india/src/hostile-input.test.ts   every export finishes a 100,000 character input in time
 packages/india/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary

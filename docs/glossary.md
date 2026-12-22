@@ -167,7 +167,8 @@
 - **GSTIN** — the 15-character number of a business registered for GST. It holds a state code, a PAN, an entity number and a check character. See [india](./brain/modules/india/README.md).
 - **IFSC** — the 11-character code of a bank branch: four letters for the bank, a zero and six characters for the branch.
 - **PAN** — the 10-character tax number of a person or a firm. Its fourth letter says what kind of holder it is.
-- **Postal circle** — the India Post area that the first two digits of a PIN code name.
+- **Postal circle** — the India Post area that the first two digits of a PIN code name. It is not a state.
+- **CIN** — the 21-character Corporate Identification Number of a company in India. It holds the listing status, industry, state, year, kind of company and registration number.
 
 <br />
 

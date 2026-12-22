@@ -15,6 +15,9 @@
 
 - [Nothing throws](#contract)
 - [Reading an identifier](#reading)
+- [Working out GST](#gst)
+- [UPI payment links](#upi)
+- [Dated tables](#tables)
 - [What a result does not show](#limits)
 - [Checks, formats and masks](#elsewhere)
 - [What you can import](#import)
@@ -23,7 +26,7 @@
 
 <h2 id="contract">🧊 Nothing throws</h2>
 
-Each function takes a string. Text that is not valid gives `undefined`. Letter case and spaces around the text do not matter.
+A value that is not valid gives `undefined`, and `getPinCodeStates` gives an empty list. For PAN, GSTIN, CIN and IFSC, letter case and spaces around the text do not matter.
 
 <br />
 
@@ -38,6 +41,46 @@ parsePan("abcpd1234f");
 parseGstin("27ABCPD1234F1ZD");
 // undefined, because the check digit is wrong
 ```
+
+<br />
+
+<h2 id="gst">🧮 Working out GST</h2>
+
+The two state codes decide the taxes. The same code gives central and state tax, or union territory tax in a territory without a legislature. Different codes give integrated tax.
+
+```ts
+import { calculateGst } from "@sgx4u/india-toolkit";
+
+calculateGst({
+    amount: 100,
+    rate: 18,
+    supplierStateCode: "27",
+    placeOfSupplyStateCode: "27",
+    isInclusive: true,
+});
+// {
+//     taxableAmount: 84.74,
+//     centralTax: 7.63,
+//     stateTax: 7.63,
+//     unionTerritoryTax: 0,
+//     integratedTax: 0,
+//     total: 100,
+// }
+```
+
+The rate is in percent. Money is worked out in whole paise, so the parts add up to the total. For a supply to a Special Economic Zone or an export, set `isInterState`.
+
+<br />
+
+<h2 id="upi">💸 UPI payment links</h2>
+
+`formatUpiLink` writes spaces as `%20`, as NPCI's linking specification asks. `parseUpiLink` also reads `+` as a space. A link with another currency, a field given twice or a bad amount gives `undefined`.
+
+<br />
+
+<h2 id="tables">🗂️ Dated tables</h2>
+
+States of PIN codes and names of banks come from dated copies of public lists. A PIN code is looked up by its first three digits, so a prefix on a border gives two states. A postal circle is not a state.
 
 <br />
 
