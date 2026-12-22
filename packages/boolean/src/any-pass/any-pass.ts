@@ -1,8 +1,6 @@
 import type { PredicateType } from "../types/predicate.type.js";
 import type {
-    FixedListType,
-    GuardedType,
-    GuardInputType,
+    AnyGuardType,
     TypeGuardListType,
 } from "../types/type-guard.type.js";
 
@@ -16,7 +14,8 @@ import type {
  * predicate is called, and it is not changed. An error thrown by a predicate
  * reaches the caller of the returned predicate. When the list is written
  * in the call and holds only type guards, the result is a type guard too, and
- * proves one of their types.
+ * proves one of their types. A generic guard counts next to
+ * another one, not on its own.
  *
  * @example
  * const isOutOfRange = anyPass([
@@ -32,10 +31,8 @@ import type {
  * @see {@link exactlyOnePass} Is `true` when exactly one predicate is `true`.
  */
 export function anyPass<const Guards extends TypeGuardListType>(
-    predicates: FixedListType<Guards>,
-): (
-    value: GuardInputType<Guards>,
-) => value is GuardedType<Guards[number]> & GuardInputType<Guards>;
+    predicates: Guards,
+): AnyGuardType<Guards>;
 export function anyPass<Value>(
     predicates: readonly PredicateType<Value>[],
 ): PredicateType<Value>;

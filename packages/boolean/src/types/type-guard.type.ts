@@ -1,34 +1,59 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- only `any` matches a guard of every type: with `unknown` a guard that takes a narrower value does not fit. */
-
-/** A type guard for any type. */
-export type TypeGuardType = (value: any) => value is any;
+import type { PredicateType } from "./predicate.type.js";
 
 /** At least one guard: an empty list proves nothing about a value. */
 export type TypeGuardListType = readonly [TypeGuardType, ...TypeGuardType[]];
 
+/** A type guard for any type. */
+type TypeGuardType = (value: any) => value is any;
+
+/** A type guard that proves the types of all guards of a list. */
+export type AllGuardsType<Guards extends TypeGuardListType> = GuardOrPredicate<
+    Guards,
+    GuardedByAll<Guards>
+>;
+
+/** A type guard that proves the type of one of the guards of a list. */
+export type AnyGuardType<Guards extends TypeGuardListType> = GuardOrPredicate<
+    Guards,
+    Guarded<Guards[number]>
+>;
+
 /**
- * A list whose length TypeScript knows, else `never`. A list with a spread can
- * hold guards the type does not tell of, so its `false` proves nothing.
+ * A type guard for `Narrowed`, or a plain predicate when the guards prove
+ * nothing TypeScript can use: a list with a spread can hold guards its type
+ * does not tell of, and a generic guard on its own proves `unknown`.
  */
-export type FixedListType<List extends readonly unknown[]> =
-    number extends List["length"] ? never : List;
+type GuardOrPredicate<
+    Guards extends TypeGuardListType,
+    Narrowed,
+> = number extends Guards["length"]
+    ? PredicateType<GuardInput<Guards>>
+    : unknown extends Narrowed
+      ? PredicateType<GuardInput<Guards>>
+      : (value: GuardInput<Guards>) => value is GuardInput<Guards> & Narrowed;
 
 /** The type a guard proves. */
-export type GuardedType<Guard> = Guard extends (
-    value: any,
-) => value is infer Narrowed
+type Guarded<Guard> = Guard extends (value: any) => value is infer Narrowed
     ? Narrowed
     : never;
 
+/** The type all guards of a list prove together. */
+type GuardedByAll<Guards extends readonly unknown[]> = Guards extends readonly [
+    infer First,
+    ...infer Rest,
+]
+    ? GuardedByAll<Rest> & Guarded<First>
+    : unknown;
+
 /** The value every guard of a list takes. */
-export type GuardInputType<Guards extends TypeGuardListType> = {
-    [Index in keyof Guards]: (value: Parameters<Guards[Index]>[0]) => void;
+type GuardInput<Guards extends TypeGuardListType> = {
+    [Index in keyof Guards]: (
+        value: AnyToUnknown<Parameters<Guards[Index]>[0]>,
+    ) => void;
 }[number] extends (value: infer Value) => void
     ? Value
     : never;
 
-/** The type all guards of a list prove together. */
-export type GuardedByAllType<Guards extends readonly unknown[]> =
-    Guards extends readonly [infer First, ...infer Rest]
-        ? GuardedByAllType<Rest> & GuardedType<First>
-        : unknown;
+/** `unknown` for `any`, which would switch the checks of the value off. */
+type AnyToUnknown<Value> = 0 extends 1 & Value ? unknown : Value;

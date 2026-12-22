@@ -161,4 +161,32 @@ describe("anyPass", () => {
         expectTypeOf(isTextOrZero).toEqualTypeOf<(value: unknown) => boolean>();
         expect(["a", 0, 1].filter(isTextOrZero)).toEqual(["a", 0]);
     });
+
+    it("types the value for guards that take any value or are generic", () => {
+        type UserType = { name: string };
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the case to test
+        const isUser = (value: any): value is UserType =>
+            typeof value?.name === "string";
+        const isText = (value: unknown): value is string =>
+            typeof value === "string";
+        const isDefined = <Value>(
+            value: Value | null | undefined,
+        ): value is Value => value !== null && value !== undefined;
+        const items: (UserType | string | number | null)[] = [
+            { name: "Ada" },
+            "a",
+            1,
+            null,
+        ];
+
+        const users = items.filter(anyPass([isUser]));
+        const texts = items.filter(anyPass([isUser, isText]));
+        const check = anyPass([isDefined]);
+
+        expectTypeOf(users).toEqualTypeOf<UserType[]>();
+        expectTypeOf(texts).toEqualTypeOf<(UserType | string)[]>();
+        expectTypeOf(check).toEqualTypeOf<(value: unknown) => boolean>();
+        expect(users).toEqual([{ name: "Ada" }]);
+        expect(texts).toEqual([{ name: "Ada" }, "a"]);
+    });
 });

@@ -158,4 +158,32 @@ describe("allPass", () => {
 
         expect(isSmallPositive(5)).toBe(true);
     });
+
+    it("types the value for guards that take any value or are generic", () => {
+        type UserType = { name: string };
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the case to test
+        const isUser = (value: any): value is UserType =>
+            typeof value?.name === "string";
+        const isText = (value: unknown): value is string =>
+            typeof value === "string";
+        const isDefined = <Value>(
+            value: Value | null | undefined,
+        ): value is Value => value !== null && value !== undefined;
+        const items: (UserType | string | number | null)[] = [
+            { name: "Ada" },
+            "a",
+            1,
+            null,
+        ];
+
+        const users = items.filter(allPass([isUser]));
+        const texts = items.filter(allPass([isDefined, isText]));
+        const check = allPass([isDefined]);
+
+        expectTypeOf(users).toEqualTypeOf<UserType[]>();
+        expectTypeOf(texts).toEqualTypeOf<string[]>();
+        expectTypeOf(check).toEqualTypeOf<(value: unknown) => boolean>();
+        expect(users).toEqual([{ name: "Ada" }]);
+        expect(texts).toEqual(["a"]);
+    });
 });
