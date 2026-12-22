@@ -65,7 +65,14 @@ addBusinessDays({
 
 <h2 id="moving">🌙 Holidays that follow the moon</h2>
 
-Diwali and similar days have no simple formula, so they come from a table of years. In a year past the table, the day is left out and the others are still listed.
+Diwali and similar days have no simple formula, so they come from a table of years. India's tables cover 2025 to 2030, and `indiaHolidays` gives `undefined` for any other year, because a list without the festivals would look complete. `getIndiaHolidayRules` still gives the other holidays of such a year. In other countries a day past its table is left out and the rest are listed.
+
+```ts
+import { indiaHolidays } from "@sgx4u/holiday-toolkit";
+
+indiaHolidays(2031);
+// undefined
+```
 
 <br />
 

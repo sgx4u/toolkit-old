@@ -11,9 +11,17 @@ describe("indiaHolidays", () => {
             date: "2026-03-04",
             name: "Holi",
         });
-        expect(
-            indiaHolidays(2031)?.some((holiday) => holiday.name === "Holi"),
-        ).toBe(false);
+    });
+
+    it("lists all nine holidays in each year the tables cover", () => {
+        for (let year = 2025; year <= 2030; year++) {
+            expect(indiaHolidays(year)).toHaveLength(9);
+        }
+    });
+
+    it("returns undefined for a year the festival tables do not cover", () => {
+        expect(indiaHolidays(2024)).toBeUndefined();
+        expect(indiaHolidays(2031)).toBeUndefined();
     });
 
     it("returns undefined when the year is not an integer", () => {
