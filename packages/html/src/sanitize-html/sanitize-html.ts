@@ -1,0 +1,211 @@
+import { voidElements } from "../constants/html-elements.constant.js";
+import { escapeHtml } from "../escape-html/escape-html.js";
+import { parseHtml } from "../parse-html/parse-html.js";
+import type {
+    HtmlElementNodeType,
+    HtmlNodeType,
+} from "../parse-html/parse-html.type.js";
+import type { SanitizeHtmlArgumentsType } from "./sanitize-html.type.js";
+
+const defaultTags =
+    "a abbr b blockquote br caption cite code dd del dfn div dl dt em figcaption figure h1 h2 h3 h4 h5 h6 hr i img ins kbd li mark ol p pre q s samp small span strong sub sup table tbody td tfoot th thead time tr u ul".split(
+        " ",
+    );
+
+const defaultAttributes: Readonly<Record<string, readonly string[]>> = {
+    "*": ["title", "lang", "dir"],
+    a: ["href"],
+    img: ["src", "alt", "width", "height"],
+    ol: ["start"],
+    th: ["colspan", "rowspan", "scope"],
+    td: ["colspan", "rowspan", "scope"],
+    time: ["datetime"],
+    blockquote: ["cite"],
+    q: ["cite"],
+};
+
+/** Elements that are never kept, whatever the caller lists. */
+const forbiddenTags: ReadonlySet<string> = new Set(
+    "script style iframe frame frameset object embed applet svg math template noscript noembed noframes xmp plaintext base meta link".split(
+        " ",
+    ),
+);
+
+/** Elements whose content goes with them when they are not kept. */
+const droppedContentTags: ReadonlySet<string> = new Set([
+    ...forbiddenTags,
+    "title",
+    "textarea",
+    "select",
+]);
+
+/** Attributes whose value holds one address or a list of addresses. */
+const urlAttributes: ReadonlySet<string> = new Set(
+    "action archive background cite codebase data dynsrc formaction href imagesrcset longdesc lowsrc manifest ping poster src srcset usemap xlink:href".split(
+        " ",
+    ),
+);
+
+/** What is kept, as lookup sets. */
+type PolicyType = {
+    tags: ReadonlySet<string>;
+    attributes: Readonly<Record<string, readonly string[]>>;
+    schemes: ReadonlySet<string>;
+};
+
+/**
+ * Removes everything but an allowlist from untrusted HTML.
+ *
+ * The call takes the HTML or one arguments object. The output is written from
+ * a parsed tree, so it is well formed, every value is escaped and quoted, and
+ * sanitizing it again changes nothing. An element that is not listed is
+ * removed and its text stays; `script`, `style`, `iframe`, `object`, `embed`,
+ * `svg`, `math`, `template`, `noscript`, `title`, `textarea` and `select` go
+ * with their content. Comments are removed. Event attributes, `style` and
+ * `srcdoc` are never kept, nor are `javascript:` and `vbscript:` addresses,
+ * even when listed. An address with another scheme than the allowed ones
+ * drops its attribute. An element with `target` gets
+ * `rel="noopener noreferrer"`. Nothing throws and no input is mutated.
+ *
+ * By default the text, list, table, link and image elements stay, with
+ * `title`, `lang` and `dir`, `href` on links, `src`, `alt`, `width` and
+ * `height` on images, and `http`, `https`, `mailto` and relative addresses.
+ * `class`, `id` and forms are left out: an `id` or `name` from a stranger can
+ * shadow a property of the page, and a form can ask for a password. Limit the
+ * size of the input before the call.
+ *
+ * @example
+ * sanitizeHtml('<p onclick="x()">Hi<script>alert(1)</script></p>') // "<p>Hi</p>"
+ * sanitizeHtml('<a href="javascript:alert(1)" title="t">x</a>') // '<a title="t">x</a>'
+ * sanitizeHtml({ html: "<p>a <b>b</b></p>", allowedTags: ["b"] }) // "a <b>b</b>"
+ * @see {@link stripHtml} Returns the readable text.
+ * @see {@link escapeHtml} Shows HTML as text instead of rendering it.
+ */
+export function sanitizeHtml(
+    input: string | SanitizeHtmlArgumentsType,
+): string {
+    const {
+        html,
+        allowedTags = defaultTags,
+        allowedAttributes = defaultAttributes,
+        allowedSchemes = ["http", "https", "mailto"],
+    } = typeof input === "string" ? { html: input } : input;
+    const policy: PolicyType = {
+        tags: new Set(
+            allowedTags
+                .map((tag) => tag.toLowerCase())
+                .filter((tag) => !forbiddenTags.has(tag)),
+        ),
+        attributes: allowedAttributes,
+        schemes: new Set(allowedSchemes.map((scheme) => scheme.toLowerCase())),
+    };
+
+    // Removing an element can leave nesting that parses differently, such as
+    // a list item inside a list item. The second pass settles it.
+    const first = writeNodes(parseHtml(html), policy);
+
+    return writeNodes(parseHtml(first), policy);
+}
+
+/** Writes the allowed part of the tree. */
+function writeNodes(nodes: HtmlNodeType[], policy: PolicyType): string {
+    let output = "";
+    for (const node of nodes) {
+        if (node.type === "text") output += escapeHtml(node.text);
+        else if (node.type === "element") output += writeElement(node, policy);
+    }
+
+    return output;
+}
+
+/** Writes one element, only its content, or nothing. */
+function writeElement(
+    element: HtmlElementNodeType,
+    policy: PolicyType,
+): string {
+    const { name, children } = element;
+    if (!policy.tags.has(name)) {
+        return droppedContentTags.has(name) ? "" : writeNodes(children, policy);
+    }
+
+    const start = `<${name}${writeAttributes(element, policy)}>`;
+    if (voidElements.has(name)) return start;
+
+    const content = writeNodes(children, policy);
+    // The parser drops one line break after these, so one is added.
+    const isShifted =
+        (name === "pre" || name === "textarea") && content.startsWith("\n");
+
+    return `${start}${isShifted ? "\n" : ""}${content}</${name}>`;
+}
+
+/** Writes the allowed attributes, with a safe `rel` next to `target`. */
+function writeAttributes(
+    element: HtmlElementNodeType,
+    policy: PolicyType,
+): string {
+    const allowed = new Set([
+        ...listAllowed(policy, "*"),
+        ...listAllowed(policy, element.name),
+    ]);
+    const kept = new Map(
+        Object.entries(element.attributes).filter(
+            ([name, value]) =>
+                allowed.has(name) && isSafeAttribute(name, value, policy),
+        ),
+    );
+    if (kept.has("target")) {
+        const rel = (kept.get("rel") ?? "").split(/\s+/).filter(Boolean);
+        const tokens = new Set([...rel, "noopener", "noreferrer"]);
+        kept.set("rel", [...tokens].join(" "));
+    }
+
+    return [...kept]
+        .map(([name, value]) => ` ${name}="${escapeHtml(value)}"`)
+        .join("");
+}
+
+/** The attribute names listed for an element, in lowercase. */
+function listAllowed(policy: PolicyType, name: string): string[] {
+    return Object.hasOwn(policy.attributes, name)
+        ? policy.attributes[name]!.map((attribute) => attribute.toLowerCase())
+        : [];
+}
+
+/** Whether a listed attribute may be written with this value. */
+function isSafeAttribute(
+    name: string,
+    value: string,
+    policy: PolicyType,
+): boolean {
+    if (name.startsWith("on") || name === "style" || name === "srcdoc") {
+        return false;
+    }
+    if (!urlAttributes.has(name)) return true;
+
+    let urls = [value];
+    if (name === "srcset" || name === "imagesrcset") {
+        urls = value.split(/[\t\n\f\r ,]+/);
+    } else if (name === "ping" || name === "archive") {
+        urls = value.split(/[\t\n\f\r ]+/);
+    }
+
+    return urls.every((url) => isSafeUrl(url, policy.schemes));
+}
+
+/**
+ * Whether an address is relative or has an allowed scheme. It is read as a
+ * browser reads it: leading control characters and spaces are skipped, and
+ * tabs and line breaks are removed.
+ */
+function isSafeUrl(url: string, schemes: ReadonlySet<string>): boolean {
+    let start = 0;
+    while (start < url.length && url.charCodeAt(start) <= 0x20) start += 1;
+    const text = url.slice(start).replaceAll(/[\t\n\r]/g, "");
+    const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(text)?.[1]?.toLowerCase();
+    if (scheme === undefined) return true;
+
+    return (
+        scheme !== "javascript" && scheme !== "vbscript" && schemes.has(scheme)
+    );
+}

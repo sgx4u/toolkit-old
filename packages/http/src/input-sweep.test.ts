@@ -12,6 +12,9 @@ import * as httpPackage from "./index.js";
 
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
+    getRateLimitReset: { headers: { "retry-after": "1" }, now: 0 },
+    getRetryAfter: "120",
+    isRetryableStatus: 429,
     negotiateLanguage: { header: "en", supported: ["en"] },
     parseAcceptLanguage: "en",
     parseLinkHeader: '<https://example.com>; rel="next"',

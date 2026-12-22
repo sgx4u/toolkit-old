@@ -14,6 +14,7 @@
 <h2 id="table-of-contents">📑 Table of contents</h2>
 
 - [Your input is never changed](#contract)
+- [Decimals as you wrote them](#decimals)
 - [The same text, two numbers](#locale)
 - [Sharing without losing a cent](#sharing)
 - [What you can import](#import)
@@ -23,6 +24,22 @@
 <h2 id="contract">🧊 Your input is never changed</h2>
 
 No function changes a value you pass in. A function takes what its types say, and TypeScript tells you about a wrong call. If your data is not checked yet, such as parsed JSON, check it before the call. `allocateByWeights` throws a `RangeError` for a total that is not a safe integer, and for weights that are negative or cannot share the total. Nothing else throws.
+
+<br />
+
+<h2 id="decimals">🔢 Decimals as you wrote them</h2>
+
+A number is stored in binary, so `0.1 + 0.2` is not quite `0.3`. The precise, rounding and percentage functions start from the decimal text of each number instead.
+
+```ts
+import { addPrecise, roundNumber } from "@sgx4u/number-toolkit";
+
+addPrecise({ first: 0.1, second: 0.2 });
+// 0.3
+
+roundNumber({ value: 1.005, precision: 2 });
+// 1.01
+```
 
 <br />
 

@@ -1,7 +1,7 @@
 {
     "name": "@sgx4u/redact-toolkit",
     "version": "1.0.0",
-    "description": "Masks emails, phone numbers and card numbers, and removes API keys and tokens from text.",
+    "description": "Masks and redacts personal data and secrets in text, and puts redacted values back.",
     "keywords": [
         "redact",
         "redact-toolkit",
@@ -47,7 +47,9 @@
         "check:package": "publint && attw --pack . && node ../../scripts/check-size-budget.mjs"
     },
     "dependencies": {
-        "@sgx4u/string-toolkit": "workspace:^"
+        "@sgx4u/phone-toolkit": "workspace:^",
+        "@sgx4u/string-toolkit": "workspace:^",
+        "@sgx4u/validate-toolkit": "workspace:^"
     },
     "devDependencies": {
         "@arethetypeswrong/cli": "catalog:",

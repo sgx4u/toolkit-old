@@ -1,0 +1,117 @@
+import { describe, expect, it } from "vitest";
+import { redactText } from "./redact-text.js";
+
+// An empty piece inside the fake token, so that secret scanners do not read
+// it as a real key.
+const cut = "";
+const token = `gh${cut}p_abcdefghijklmnopqrstuvwxyz1234567890`;
+
+describe("redactText", () => {
+    it.each([
+        ["Mail jane@example.com.", "Mail [EMAIL_1]."],
+        ["'jane.doe+x@mail.example.co.uk'", "'[EMAIL_1]'"],
+        ["Card 4111 1111 1111 1111 12/26", "Card [CREDIT_CARD_1] 12/26"],
+        ["Card 4242424242424242", "Card [CREDIT_CARD_1]"],
+        ["Amex 3782 822463 10005", "Amex [CREDIT_CARD_1]"],
+        ["Host 10.0.0.1:8080.", "Host [IP_ADDRESS_1]:8080."],
+        ["Host 2001:db8::1: down", "Host [IP_ADDRESS_1]: down"],
+        ["Ring +91 98765 43210 2 times", "Ring [PHONE_NUMBER_1] 2 times"],
+        ["Ring +1 (202) 555-0147.", "Ring [PHONE_NUMBER_1]."],
+        ["Aadhaar 2341 2341 2346", "Aadhaar [AADHAAR_1]"],
+        ["Aadhaar 234123412346", "Aadhaar [AADHAAR_1]"],
+        ["PAN AAPPV8261K", "PAN [PAN_1]"],
+        ["Pay jane.doe@okaxis.", "Pay [UPI_ID_1]."],
+        [`key ${token}`, "key [SECRET_1]"],
+    ])("redacts %j", (text, expected) => {
+        expect(redactText(text).text).toBe(expected);
+    });
+
+    it.each([
+        "",
+        "No personal data here, 2026-12-23 at 10:30.",
+        "Order 4111 1111 1111 1112",
+        "version 1.2.3 and std::vector",
+        "Call 98765 43210",
+        "pan aappv8261k",
+        "Aadhaar 2341 2341 2345",
+        "user@host.x",
+    ])("leaves %j", (text) => {
+        expect(redactText(text)).toEqual({ text, vault: {}, findings: [] });
+    });
+
+    it("finds national numbers of the named countries", () => {
+        const options = { phoneCountries: ["US", "IN"] };
+        expect(
+            redactText({
+                text: "Call (202) 555-0147 or 98765 43210",
+                ...options,
+            }).text,
+        ).toBe("Call [PHONE_NUMBER_1] or [PHONE_NUMBER_2]");
+        expect(redactText({ text: "PIN 123456", ...options }).findings).toEqual(
+            [],
+        );
+    });
+
+    it("gives one value one placeholder and continues a vault", () => {
+        const first = redactText("a@b.co and c@d.co and a@b.co");
+        expect(first.text).toBe("[EMAIL_1] and [EMAIL_2] and [EMAIL_1]");
+        const vault = Object.freeze(first.vault);
+        const second = redactText({ text: "c@d.co, e@f.co", vault });
+        expect(second.text).toBe("[EMAIL_2], [EMAIL_3]");
+        expect(Object.keys(second.vault)).toHaveLength(3);
+        expect(Object.keys(vault)).toHaveLength(2);
+    });
+
+    it("skips a placeholder the text already holds", () => {
+        expect(redactText("[EMAIL_1] a@b.co").text).toBe("[EMAIL_1] [EMAIL_2]");
+    });
+
+    it("reports where each value was", () => {
+        expect(redactText("to a@b.co").findings).toEqual([
+            { kind: "email", start: 3, end: 9, replacement: "[EMAIL_1]" },
+        ]);
+    });
+
+    it("finds only the named kinds", () => {
+        const text = "a@b.co 10.0.0.1";
+        expect(redactText({ text, kinds: ["ipAddress"] }).text).toBe(
+            "a@b.co [IP_ADDRESS_1]",
+        );
+        expect(redactText({ text, kinds: [] }).text).toBe(text);
+    });
+
+    it("uses a replacement and keeps the vault empty", () => {
+        const result = redactText({
+            text: "a@b.co",
+            replacement: (kind, value) => `<${kind} ${value.length}>`,
+        });
+        expect(result.text).toBe("<email 6>");
+        expect(result.vault).toEqual({});
+    });
+
+    it("runs a caller's detector and skips a range outside the text", () => {
+        const result = redactText({
+            text: "id EMP-42",
+            detectors: [
+                {
+                    kind: "employeeId",
+                    find: () => [
+                        { start: 3, end: 9 },
+                        { start: 5, end: 99 },
+                        { start: Number.NaN, end: 2 },
+                    ],
+                },
+            ],
+        });
+        expect(result.text).toBe("id [EMPLOYEE_ID_1]");
+    });
+
+    it("keeps the earliest, then the longest, of overlapping values", () => {
+        const detectors = [
+            { kind: "short", find: () => [{ start: 0, end: 3 }] },
+        ];
+        expect(redactText({ text: "a@b.co", detectors }).text).toBe(
+            "[EMAIL_1]",
+        );
+    });
+});

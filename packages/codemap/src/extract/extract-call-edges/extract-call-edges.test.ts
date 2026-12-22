@@ -1,0 +1,336 @@
+import { describe, expect, it } from "vitest";
+import { createInMemorySourceFiles } from "../../../test/in-memory-source-files.js";
+import { extractFileFacts } from "../extract-file-facts/extract-file-facts.js";
+import type { EdgeFactType } from "../extract-file-facts/extract-file-facts.type.js";
+
+const library = {
+    "/repo/src/service.ts": [
+        "export class Service {",
+        "    find(id: string): string { return id; }",
+        "}",
+        "export const double = (value: number): number => value * 2;",
+        "export default (value: number): number => value + 1;",
+        "export interface Finder { find(id: string): string; }",
+        "export function overloaded(value: string): string;",
+        "export function overloaded(value: number): number;",
+        "export function overloaded(value: string | number) { return value; }",
+    ].join("\n"),
+    "/repo/src/shapes.ts": [
+        "export class WithConstructor { constructor(readonly size: number) {} }",
+        "export class Plain { size = 1; }",
+        "export class Child extends WithConstructor {}",
+        "export class PlainChild extends Plain {}",
+    ].join("\n"),
+    "/repo/src/barrel.ts": 'export * from "./service";\n',
+    "/repo/src/generated/client.ts":
+        "export function fetchAll(): number[] { return []; }\n",
+    "/repo/node_modules/dep/index.ts":
+        "export function fromDep(): number { return 1; }\n",
+};
+
+function callFacts(
+    text: string,
+    sourcePaths?: ReadonlySet<string>,
+): { edges: EdgeFactType[]; unresolvedCalls: number | undefined } {
+    const files = createInMemorySourceFiles({
+        ...library,
+        "/repo/src/subject.ts": text,
+    });
+    const sourceFile = files.at(-1);
+    if (sourceFile === undefined) {
+        throw new Error("The subject was created.");
+    }
+    const facts = extractFileFacts({
+        root: "/repo",
+        entry: { path: "src/subject.ts", sourceFile },
+        sourcePaths,
+    });
+    return {
+        edges: facts.edges.filter((edge) => edge.rel === "calls"),
+        unresolvedCalls: facts.unresolvedCalls,
+    };
+}
+
+function call(from: string, to: string): EdgeFactType {
+    return { from, to, rel: "calls", confidence: "static" };
+}
+
+describe("call edges", () => {
+    it("resolves a method call through an injected property's type", () => {
+        expect(
+            callFacts(
+                [
+                    'import { Service } from "./service";',
+                    "export class Controller {",
+                    "    constructor(private readonly service: Service) {}",
+                    "    show(id: string): string { return this.service.find(id); }",
+                    "}",
+                ].join("\n"),
+            ),
+        ).toEqual({
+            edges: [
+                call(
+                    "src/subject.ts#Controller.show",
+                    "src/service.ts#Service.find",
+                ),
+            ],
+            unresolvedCalls: undefined,
+        });
+    });
+
+    it("keys a call through a barrel, a const arrow, a default export and an overload by the definition", () => {
+        expect(
+            callFacts(
+                [
+                    'import { double, overloaded } from "./barrel";',
+                    'import increment from "./service";',
+                    "export function run(): number {",
+                    "    overloaded(1);",
+                    "    return increment(double(2));",
+                    "}",
+                ].join("\n"),
+            ).edges,
+        ).toEqual([
+            call("src/subject.ts#run", "src/service.ts#default"),
+            call("src/subject.ts#run", "src/service.ts#double"),
+            call("src/subject.ts#run", "src/service.ts#overloaded"),
+        ]);
+    });
+
+    it("gives a top-level call the file as caller, and a property initializer the class", () => {
+        expect(
+            callFacts(
+                [
+                    'import { double } from "./service";',
+                    "double(1);",
+                    "export class Holder { value = double(2); }",
+                ].join("\n"),
+            ).edges,
+        ).toEqual([
+            call("src/subject.ts", "src/service.ts#double"),
+            call("src/subject.ts#Holder", "src/service.ts#double"),
+        ]);
+    });
+
+    it("counts calls it cannot resolve: an any value, a missing package, an interface method, a callback", () => {
+        expect(
+            callFacts(
+                [
+                    'import type { Finder } from "./service";',
+                    'import { missing } from "not-installed";',
+                    "declare const loose: any;",
+                    "export function run(finder: Finder, done: () => void): void {",
+                    "    loose.anything();",
+                    "    missing();",
+                    '    finder.find("a");',
+                    "    done();",
+                    "}",
+                ].join("\n"),
+            ),
+        ).toEqual({ edges: [], unresolvedCalls: 4 });
+    });
+
+    it("counts a top-level unresolved call, and a call to an export = function, which has no id", () => {
+        const files = createInMemorySourceFiles({
+            "/repo/src/legacy.ts":
+                "export = function legacy(): number { return 1; };",
+            "/repo/src/subject.ts": [
+                'import legacy = require("./legacy");',
+                "declare const loose: any;",
+                "loose.top();",
+                "export function run(): number { return legacy(); }",
+            ].join("\n"),
+        });
+        const sourceFile = files.at(-1);
+        if (sourceFile === undefined) {
+            throw new Error("The subject was created.");
+        }
+        const facts = extractFileFacts({
+            root: "/repo",
+            entry: { path: "src/subject.ts", sourceFile },
+        });
+
+        expect(facts.edges.filter((edge) => edge.rel === "calls")).toEqual([]);
+        expect(facts.unresolvedCalls).toBe(2);
+    });
+
+    it("drops without counting a call into a package, TypeScript's lib or an excluded file", () => {
+        expect(
+            callFacts(
+                [
+                    'import { fromDep } from "../node_modules/dep/index";',
+                    'import { fetchAll } from "./generated/client";',
+                    "export function run(): string {",
+                    "    fromDep();",
+                    "    fetchAll();",
+                    '    return [1, 2].map(String).join(",");',
+                    "}",
+                ].join("\n"),
+                new Set(["src/subject.ts", "src/service.ts"]),
+            ),
+        ).toEqual({ edges: [], unresolvedCalls: undefined });
+    });
+
+    it("skips a local helper, an immediately invoked arrow, a call to itself and a dynamic import", () => {
+        expect(
+            callFacts(
+                [
+                    "export function countdown(value: number): number {",
+                    "    function step(current: number): number { return current - 1; }",
+                    "    const half = (current: number): number => current / 2;",
+                    "    if (value <= 0) { return 0; }",
+                    '    void import("./service");',
+                    "    const third = ((current: number): number => current / 3)(value);",
+                    "    return countdown(step(half(third)));",
+                    "}",
+                ].join("\n"),
+            ),
+        ).toEqual({ edges: [], unresolvedCalls: undefined });
+    });
+
+    describe("constructor calls", () => {
+        it("points new X() to the constructor when the class declares one, else to the class", () => {
+            expect(
+                callFacts(
+                    [
+                        'import { Plain, WithConstructor } from "./shapes";',
+                        "export function build(): number {",
+                        "    return new WithConstructor(1).size + new Plain().size;",
+                        "}",
+                    ].join("\n"),
+                ),
+            ).toEqual({
+                edges: [
+                    call("src/subject.ts#build", "src/shapes.ts#Plain"),
+                    call(
+                        "src/subject.ts#build",
+                        "src/shapes.ts#WithConstructor.constructor",
+                    ),
+                ],
+                unresolvedCalls: undefined,
+            });
+        });
+
+        it("points new Child() to the class when the constructor is only inherited", () => {
+            expect(
+                callFacts(
+                    [
+                        'import { Child, PlainChild } from "./shapes";',
+                        "export function build(): number {",
+                        "    return new Child(1).size + new PlainChild().size;",
+                        "}",
+                    ].join("\n"),
+                ),
+            ).toEqual({
+                edges: [
+                    call("src/subject.ts#build", "src/shapes.ts#Child"),
+                    call("src/subject.ts#build", "src/shapes.ts#PlainChild"),
+                ],
+                unresolvedCalls: undefined,
+            });
+        });
+
+        it("points super() to the parent constructor, else to the parent class", () => {
+            expect(
+                callFacts(
+                    [
+                        'import { Plain, WithConstructor } from "./shapes";',
+                        "export class A extends WithConstructor {",
+                        "    constructor() { super(1); }",
+                        "}",
+                        "export class B extends Plain {",
+                        "    constructor() { super(); }",
+                        "}",
+                    ].join("\n"),
+                ),
+            ).toEqual({
+                edges: [
+                    call(
+                        "src/subject.ts#A.constructor",
+                        "src/shapes.ts#WithConstructor.constructor",
+                    ),
+                    call("src/subject.ts#B.constructor", "src/shapes.ts#Plain"),
+                ],
+                unresolvedCalls: undefined,
+            });
+        });
+
+        it("points super() in a class expression to that expression's parent", () => {
+            expect(
+                callFacts(
+                    [
+                        'import { Plain, WithConstructor } from "./shapes";',
+                        "export class Outer extends WithConstructor {",
+                        "    make(): unknown {",
+                        "        return class extends Plain { constructor() { super(); } };",
+                        "    }",
+                        "}",
+                    ].join("\n"),
+                ),
+            ).toEqual({
+                edges: [
+                    call("src/subject.ts#Outer.make", "src/shapes.ts#Plain"),
+                ],
+                unresolvedCalls: undefined,
+            });
+        });
+
+        it("finds the class of a name that also declares an interface", () => {
+            expect(
+                callFacts(
+                    [
+                        "export interface Merged { extra?: number }",
+                        "export class Merged { size = 1; }",
+                        "export function build(): number {",
+                        "    return new Merged().size;",
+                        "}",
+                    ].join("\n"),
+                ),
+            ).toEqual({
+                edges: [call("src/subject.ts#build", "src/subject.ts#Merged")],
+                unresolvedCalls: undefined,
+            });
+        });
+
+        it("gives no edge and no count for a class off the map or from lib", () => {
+            expect(
+                callFacts(
+                    [
+                        'import { Plain } from "./shapes";',
+                        "export function build(): unknown {",
+                        "    return [new Map(), new Plain()];",
+                        "}",
+                    ].join("\n"),
+                    new Set(["src/subject.ts", "src/service.ts"]),
+                ),
+            ).toEqual({ edges: [], unresolvedCalls: undefined });
+        });
+
+        it("counts new on an any value as unresolved, and skips a self-construction", () => {
+            expect(
+                callFacts(
+                    [
+                        "declare const Loose: any;",
+                        "export class Node2 {",
+                        "    constructor() { void new Node2(); }",
+                        "    make(): unknown { return new Loose(); }",
+                        "}",
+                    ].join("\n"),
+                ),
+            ).toEqual({ edges: [], unresolvedCalls: 1 });
+        });
+
+        it("keeps a class declared inside the caller local", () => {
+            expect(
+                callFacts(
+                    [
+                        "export function run(): unknown {",
+                        "    class Inner {}",
+                        "    return new Inner();",
+                        "}",
+                    ].join("\n"),
+                ),
+            ).toEqual({ edges: [], unresolvedCalls: undefined });
+        });
+    });
+});

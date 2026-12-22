@@ -4,4 +4,4 @@
 
 ### Major Changes
 
-- First release: 17 functions that describe a list of numbers: sums, averages, spread, percentiles, a histogram, outliers, scaling, correlation and a regression line. The package ships ESM and CommonJS with types, has no dependencies and needs Node 22.12 or newer.
+- First release: 19 functions that describe a list of numbers: sums, averages, spread, percentiles, a histogram, outliers, scaling, correlation and a regression line. The package ships ESM and CommonJS with types, has no dependencies and needs Node 22.12 or newer.

@@ -1,0 +1,48 @@
+import { describe, expect, it } from "vitest";
+import { mergeDeep } from "./merge-deep.js";
+
+describe("mergeDeep", () => {
+    const first = Object.freeze({
+        a: Object.freeze({ b: 1 }),
+        list: Object.freeze([{ x: 1 }, { x: 2 }]),
+    });
+    const second = Object.freeze({
+        a: Object.freeze({ c: 2 }),
+        list: Object.freeze([{ y: 3 }]),
+    });
+
+    it.each([
+        ["replace", [{ y: 3 }]],
+        ["concat", [{ x: 1 }, { x: 2 }, { y: 3 }]],
+        ["mergeByIndex", [{ x: 1, y: 3 }, { x: 2 }]],
+    ] as const)("merges arrays with %s", (arrays, list) => {
+        expect(mergeDeep({ objects: [first, second], arrays })).toEqual({
+            a: { b: 1, c: 2 },
+            list,
+        });
+    });
+
+    it("keeps an earlier value over undefined", () => {
+        expect(mergeDeep({ objects: [{ a: 1 }, { a: undefined }] })).toEqual({
+            a: 1,
+        });
+        expect(mergeDeep({ objects: [] })).toEqual({});
+    });
+
+    it("cannot reach a prototype", () => {
+        const hostile = JSON.parse('{"__proto__":{"admin":true}}') as object;
+        const merged = mergeDeep({ objects: [hostile] });
+
+        expect(merged).toEqual({});
+        expect(({} as Record<string, unknown>)["admin"]).toBeUndefined();
+    });
+
+    it("copies nested data and keeps a cycle", () => {
+        const source: Record<string, unknown> = { nested: {} };
+        source["self"] = source;
+        const merged = mergeDeep({ objects: [source] });
+
+        expect(merged["nested"]).not.toBe(source["nested"]);
+        expect(merged["self"]).toBe(merged);
+    });
+});

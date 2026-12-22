@@ -2,7 +2,7 @@
 id: statistics
 type: module
 code: [packages/statistics/]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 <div align="center">
@@ -18,7 +18,7 @@ updated: 2026-12-22
 <br />
 
 > [!NOTE]
-> **17 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/statistics`](../../../project/statistics/README.md).
+> **19 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/statistics`](../../../project/statistics/README.md).
 
 <br />
 
@@ -37,7 +37,7 @@ updated: 2026-12-22
 <h2 id="goal">🎯 Goal</h2>
 
 1. Totals and averages: `getSum`, `getProduct`, `getRunningTotals`, `getMean`, `getWeightedMean`, `getGeometricMean`, `getHarmonicMean`, `getMedian` and `getMode`.
-2. Spread: `getVariance`, `getStandardDeviation`, `getPercentile`, `binItems` for a histogram, `findOutliers` and `normalizeValues`.
+2. Spread: `getVariance`, `getStandardDeviation`, `getPercentile`, `getQuartiles` with the interquartile range, `getZScore`, `binItems` for a histogram, `findOutliers` and `normalizeValues`.
 3. Two values per item: `getCorrelation`, by Pearson or [Spearman](../../../glossary.md#statistics-words), and `getLinearRegression`.
 4. A list with no answer gives `undefined`, or `[]` from a function that returns a list.
 5. Nothing mutates its input. A wrong argument that would give a wrong answer throws a `RangeError`, as the JSDoc of the function says.

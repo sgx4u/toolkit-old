@@ -1,0 +1,32 @@
+import { describe, expect, it } from "vitest";
+import { parsePartialJson } from "./parse-partial-json.js";
+
+describe("parsePartialJson", () => {
+    it.each([
+        ['{"name": "Ad', { name: "Ad" }, false],
+        ["[1, 2, 3", [1, 2], false],
+        ['{"a": 1}', { a: 1 }, true],
+        ['{"a": 1, "b', { a: 1 }, false],
+        ['{"a": {"b": [true, fal', { a: { b: [true] } }, false],
+        ['{"a": null', { a: null }, false],
+        ['"ab', "ab", false],
+        ["12", 12, true],
+        [" true ", true, true],
+    ])("parses %j", (text, value, complete) => {
+        expect(parsePartialJson(text)).toEqual({ value, complete });
+    });
+
+    it.each(["", "  ", "tru", "nope", '{"a" 1', "{} x", "}"])(
+        "gives undefined for %j",
+        (text) => {
+            expect(parsePartialJson(text)).toBeUndefined();
+        },
+    );
+
+    it("never throws on any cut of a value", () => {
+        const text = '{"a":[1.5e3,"\\u00e9",{"b":null}],"c":false}';
+        for (let end = 1; end <= text.length; end += 1) {
+            expect(parsePartialJson(text.slice(0, end))).toBeDefined();
+        }
+    });
+});

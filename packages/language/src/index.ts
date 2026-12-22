@@ -19,6 +19,7 @@ export type { ReadabilityScoreType } from "./get-readability-score/get-readabili
 export { getSoundex } from "./get-soundex/get-soundex.js";
 export { isPlural } from "./is-plural/is-plural.js";
 export { isSingular } from "./is-singular/is-singular.js";
+export { parseNumberWords } from "./parse-number-words/parse-number-words.js";
 export { pluralize } from "./pluralize/pluralize.js";
 export type { PluralizeArgumentsType } from "./pluralize/pluralize.type.js";
 export { removeStopWords } from "./remove-stop-words/remove-stop-words.js";
@@ -29,7 +30,12 @@ export type {
     SoundsAlikeAlgorithmType,
     SoundsAlikeArgumentsType,
 } from "./sounds-alike/sounds-alike.type.js";
+export { spellCurrency } from "./spell-currency/spell-currency.js";
+export type { SpellCurrencyArgumentsType } from "./spell-currency/spell-currency.type.js";
 export { spellNumber } from "./spell-number/spell-number.js";
-export type { SpellNumberArgumentsType } from "./spell-number/spell-number.type.js";
+export type {
+    NumberSystemType,
+    SpellNumberArgumentsType,
+} from "./spell-number/spell-number.type.js";
 export { stemWord } from "./stem-word/stem-word.js";
 export type { LocaleType } from "@sgx4u/string-toolkit";

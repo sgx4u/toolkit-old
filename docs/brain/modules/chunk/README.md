@@ -189,7 +189,7 @@ The repo-wide decisions that govern this package live in [verification](../verif
 
 <h3 id="d-005">⚖️ chunk/D-005 · The package holds one tokenizer vocabulary, `o200k_base`</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-21, accepted by the Owner: "Please update the functions as you listed."
+<img src="https://img.shields.io/badge/STATUS_-_SUPERSEDED-7c3aed?style=for-the-badge&labelColor=353535" alt="Status: superseded" /> decided 2026-12-21, accepted by the Owner: "Please update the functions as you listed." · superseded by [D-006](#d-006)
 
 **Source.** The Owner approved a list of additions that named `chunkCode`, `chunkHtml`, `chunkJson` and `countTokens`, after saying that "Even if we need a large data set that should not prevent us from adding an useful helper/utility function in the package."
 
@@ -207,6 +207,28 @@ The repo-wide decisions that govern this package live in [verification](../verif
 
 - The install is about 5 MB larger, for the ESM and the CommonJS build.
 - A model with another encoding still needs the caller's own `countTokens`.
+
+<h3 id="d-006">⚖️ chunk/D-006 · Tokens are counted by the token package, with one vocabulary</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-23, accepted by the Owner: "Update the decisions that are outdated" · supersedes [D-005](#d-005)
+
+**Source.** [D-003 of the toolkit](../../product.md#d-003) moved `countTokens` and `estimateTokenCount` to the [`token`](../token/README.md) package, and the Owner asked for the outdated decisions to be updated.
+
+**Context.** [D-005](#d-005) put the vocabulary in this package and rejected a tokenizer package as a dependency. Counting tokens is a subject of its own, so it is a package now, and this package depends on it.
+
+**Decision.** `@sgx4u/token-toolkit` holds one vocabulary, OpenAI's `o200k_base`, in its own data file. This package has no vocabulary: it depends on the token package for `estimateTokenCount`, which stays the default of every chunker.
+
+**Options.**
+
+- **A dependency on the token package** — chosen: a caller who only counts tokens does not install the chunkers.
+- **`countTokens` as the default** — rejected: every chunker would then carry the vocabulary.
+- **A copy of the estimate in this package** — rejected: the default count and the token package could disagree.
+
+**Consequences.**
+
+- A caller who wants exact counts installs the token package and passes its `countTokens`. A bundler keeps the vocabulary only for that caller.
+- A model with another encoding still needs the caller's own `countTokens`.
+- The token package is published before the next version of this one.
 
 <br />
 

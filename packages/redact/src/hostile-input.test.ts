@@ -17,7 +17,40 @@ const hostileTexts = [
     "![ ".repeat(Math.floor(hostileLength / 3)),
     "[a](".repeat(25_000),
     "[](".repeat(Math.floor(hostileLength / 3)),
+    "1".repeat(hostileLength),
+    "1 ".repeat(hostileLength / 2),
+    "+1 (".repeat(hostileLength / 4),
+    "a@".repeat(hostileLength / 2),
+    ":1.".repeat(Math.floor(hostileLength / 3)),
+    "-----BEGIN ".repeat(Math.floor(hostileLength / 11)),
 ];
+
+/** Each export that does not take the bare text, called with it. */
+const calls: Record<string, (text: string) => unknown> = {
+    createRedactionStream: (text) =>
+        drain(redactPackage.createRedactionStream().stream, text),
+    createRestorationStream: (text) =>
+        drain(redactPackage.createRestorationStream({ vault: {} }), text),
+    redactText: (text) =>
+        redactPackage.redactText({ text, phoneCountries: ["IN"] }),
+    restoreText: (text) => redactPackage.restoreText({ text, vault: {} }),
+};
+
+/** Writes the text through a stream in chunks and reads it to the end. */
+async function drain(
+    stream: TransformStream<string, string>,
+    text: string,
+): Promise<void> {
+    const source = new ReadableStream<string>({
+        start: (controller) => {
+            for (let index = 0; index < text.length; index += 1000) {
+                controller.enqueue(text.slice(index, index + 1000));
+            }
+            controller.close();
+        },
+    });
+    await source.pipeThrough(stream).pipeTo(new WritableStream());
+}
 
 const functionNames = Object.entries(redactPackage)
     .filter(([, value]) => typeof value === "function")
@@ -27,19 +60,22 @@ const functionNames = Object.entries(redactPackage)
 describe("hostile input", () => {
     it.each(functionNames)(
         "%s finishes a 100,000 character hostile input",
-        (name) => {
-            const call = (
-                redactPackage as unknown as Record<
-                    string,
-                    (...arguments_: unknown[]) => unknown
-                >
-            )[name]!;
+        async (name) => {
+            const call =
+                calls[name] ??
+                (
+                    redactPackage as unknown as Record<
+                        string,
+                        (text: string) => unknown
+                    >
+                )[name]!;
 
             for (const text of hostileTexts) {
                 const started = performance.now();
-                expect(() => call(text)).not.toThrow();
+                await call(text);
                 expect(performance.now() - started).toBeLessThan(timeLimitMs);
             }
         },
+        60_000,
     );
 });

@@ -17,7 +17,7 @@ import type { GetOrdinalArgumentsType } from "./get-ordinal.type.js";
  * getOrdinal({ count: 21 }) // "21st"
  * getOrdinal(Number.POSITIVE_INFINITY) // undefined
  * @see {@link formatCount} Formats a count and an English noun.
- * @see {@link spellNumber} Writes a whole number in English words.
+ * @see {@link spellNumber} Writes a number in English words.
  */
 export function getOrdinal(
     input: number | GetOrdinalArgumentsType,

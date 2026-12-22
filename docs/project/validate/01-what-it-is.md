@@ -13,7 +13,7 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-`@sgx4u/validate-toolkit` is a set of 86 functions that each answer one question about a text: is this an email address, a URL, a UUID, an IP address, an IBAN, a card number, a postal code, a tax number? Every [format check](../../glossary.md#validate-words) returns `true` or `false`. A few functions answer more than yes or no: `getCreditCardBrand` names a card brand and `getParcelCarrier` names a parcel carrier. The package never throws and never changes what you give it. Where [Zod](https://zod.dev) has the format, the check gives Zod's answer, so it agrees with the schemas in your application.
+`@sgx4u/validate-toolkit` is a set of 87 functions that each answer one question about a text: is this an email address, a URL, a UUID, an IP address, an IBAN, a card number, a postal code, a tax number? Every [format check](../../glossary.md#validate-words) returns `true` or `false`. A few functions answer more than yes or no: `getCreditCardBrand` names a card brand and `getParcelCarrier` names a parcel carrier. The package never throws and never changes what you give it. Where [Zod](https://zod.dev) has the format, the check gives Zod's answer, so it agrees with the schemas in your application.
 
 <br />
 
@@ -23,7 +23,7 @@
 - Check an email address, a URL, a `mailto:` or `data:` URL, a hostname, a top-level domain, an IP address, a CIDR range, whether an address sits in a range, whether an address is globally reachable, a port, a MAC address and a media type
 - Check that a redirect stays on your site
 - Check a UUID, ULID, CUID, CUID2, NanoID, KSUID, XID, MongoDB ObjectId, JSON Web Token, digest and semantic version
-- Check a card number, a Luhn number, an IBAN, a BIC, a VAT number, an ISBN, an ISSN, an EAN, a GTIN, a VIN, an ISIN, a CUSIP, a SEDOL, a LEI, an IMEI, an ABA routing number, a national bank code, a postal code, a tax number, a national identity number, a passport number, a license plate, a parcel tracking number, a country code and a currency code
+- Check a card number, a Luhn number, an IBAN, a BIC, a VAT number, an ISBN, an ISSN, an EAN, a GTIN, a VIN, an ISIN, a CUSIP, a SEDOL, a LEI, an IMEI, an ABA routing number, a national bank code, the shape of a UPI ID, a postal code, a tax number, a national identity number, a passport number, a license plate, a parcel tracking number, a country code and a currency code
 - Name the brand of a card number, also while it is typed, name the carrier of a parcel tracking number, check a card security code and check a card expiry date
 - Check an Ethereum address and a Bitcoin mainnet address
 - Check the E.164 shape of a telephone number, a latitude and longitude pair, a hex, `rgb()` or `hsl()` color, a language tag, and an ISO 8601 date or time

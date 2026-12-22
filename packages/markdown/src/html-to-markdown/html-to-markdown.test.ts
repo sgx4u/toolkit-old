@@ -1,0 +1,129 @@
+import { describe, expect, it } from "vitest";
+import { htmlToMarkdown } from "./html-to-markdown.js";
+
+describe("htmlToMarkdown", () => {
+    it.each([
+        ["", ""],
+        ["<h1>Hi</h1><p>A <b>bold</b> move.</p>", "# Hi\n\nA **bold** move."],
+        ["<h3>A <em>b</em><br>c</h3><h2> </h2>", "### A *b* c"],
+        ["<h2>Learn C #</h2>", "## Learn C \\#"],
+        ["<p> a \n <span> b </span> c </p>", "a b c"],
+        ["<p>a <b><strong>b </strong></b><del>c</del></p>", "a **b** ~~c~~"],
+        ["<p>a<b> </b>b<i></i></p>", "a b"],
+        [
+            "<p><b>a</b><strong>b</strong> <s>c</s><del>d</del></p>",
+            "**ab** ~~cd~~",
+        ],
+        ["<p><code>x = `1`</code> <kbd></kbd></p>", "`` x = `1` ``"],
+        ["a<br>b<br><br>c<br>", "a\\\nb\n\nc"],
+        ["<p>a</p><hr><p>b</p>", "a\n\n---\n\nb"],
+        ["<div><p>a</p>tail</div>", "a\n\ntail"],
+        ["<b><p>a</p><p>b</p></b>", "a\n\nb"],
+        ["<custom-x>a <u>b</u></custom-x>", "a b"],
+        [
+            '<pre><code class="language-ts">let a;\n  b\n</code></pre>',
+            "```ts\nlet a;\n  b\n```",
+        ],
+        ["<pre>```\nx<br>y</pre><pre> </pre>", "````\n```\nx\ny\n````"],
+        [
+            "<blockquote><p>a</p><p>b</p></blockquote><blockquote></blockquote>",
+            "> a\n>\n> b",
+        ],
+        ["<ul><li>One<ul><li>Two</li></ul></li></ul>", "- One\n  - Two"],
+        ["<ol start=9><li>a<li>b<p>c</p></ol>", "9. a\n10. b\n\n    c"],
+        ["<ol start=x><li>a</ol>", "1. a"],
+        ["<ul><li>a</li><ol><li>b</ol></ul>", "- a\n  1. b"],
+        ["<ul>loose<li></li></ul><ul></ul>", "- loose\n- "],
+        [
+            '<ul><li><input type="checkbox" checked> a<li><p><input type=checkbox> b</p></ul>',
+            "- [x] a\n- [ ] b",
+        ],
+        [
+            '<table><caption>T</caption><thead><tr><th align="right">a</th><th style="text-align: center">b</th></tr></thead><tbody><tr><td>x|y</td><td><p>1</p><br><p>2</p></td></tr><tr><td>z</td></tr></tbody></table>',
+            "T\n\n| a | b |\n| --: | :-: |\n| x\\|y | 1 2 |\n| z |",
+        ],
+        [
+            "<table><tr><td colspan=2>a<tr><td>b<td><table><tr><td>c</table></table>",
+            "| a |  |\n| --- | --- |\n| b | c |",
+        ],
+        ["<table><tr><td></table>", ""],
+        [
+            '<a href="/a" title="A &quot;b&quot;">this</a>',
+            '[this](/a "A \\"b\\"")',
+        ],
+        ["<p>Hi!<a href=/x>there</a></p>", "Hi\\![there](/x)"],
+        ["<p>a<a href=/x> b </a>c</p>", "a [b](/x) c"],
+        ['<a href="/x"><div>card</div></a>', "[card](/x)"],
+        ["<a href='/a b_(c)'>x</a>", "[x](/a%20b_(c))"],
+        ["<a href='/a)'>x</a>", "[x](/a%29)"],
+        ["<a href=/x></a><a name=y>z</a>", "z"],
+        ['<a href="javascript:alert(1)">x</a>', "x"],
+        ['<a href=" JAVA&#9;SCRIPT:alert(1)">x</a>', "x"],
+        ['<a href="vbscript:x">x</a><a href="data:text/html,y">y</a>', "xy"],
+        ['<img src="i.png" alt="Logo">', "![Logo](i.png)"],
+        ['<img src="data:image/png;base64,AA" alt="d"><img alt="n">', "dn"],
+        [
+            "<script>x</script><style>y</style><!--z--><svg>s</svg><title>t</title>ok",
+            "ok",
+        ],
+        [
+            "<p>snake_case, 2 * 3, (a) and # 1</p>",
+            "snake_case, 2 * 3, (a) and # 1",
+        ],
+        [
+            "<p>*a* _b_ [c] `d` ~~e~~</p>",
+            "\\*a\\* \\_b\\_ \\[c\\] \\`d\\` \\~\\~e\\~\\~",
+        ],
+        [
+            "<p>&lt;b&gt; &amp;amp; a &lt; b C:\\dir \\*</p>",
+            "\\<b> \\&amp; a < b C:\\dir \\\\\\*",
+        ],
+        [
+            "<p># not</p><p>- no</p><p>1. no</p><p>&gt; no</p><p>---</p>",
+            "\\# not\n\n\\- no\n\n1\\. no\n\n\\> no\n\n\\---",
+        ],
+    ])("converts %j", (html, expected) => {
+        expect(htmlToMarkdown(html)).toBe(expected);
+    });
+
+    it("resolves addresses against baseUrl", () => {
+        const html = '<a href="docs">d</a><a href="http://[">bad</a>';
+
+        expect(
+            htmlToMarkdown({ html, baseUrl: "https://example.com/a/" }),
+        ).toBe("[d](https://example.com/a/docs)[bad](http://[)");
+    });
+
+    it("keeps addresses when baseUrl is not an address", () => {
+        expect(
+            htmlToMarkdown({ html: "<a href=/x>x</a>", baseUrl: "nope" }),
+        ).toBe("[x](/x)");
+    });
+
+    it("leaves out images and listed elements, from frozen input", () => {
+        const input = Object.freeze({
+            html: "<nav>menu</nav><p>a<img src=i.png alt=b><FOOTER>f</FOOTER></p><ul><nav>n</nav><li>c</ul>",
+            includeImages: false,
+            ignoreTags: Object.freeze(["NAV", "footer"]),
+        });
+
+        expect(htmlToMarkdown(input)).toBe("a\n\n- c");
+    });
+
+    it("works with the documented calls", () => {
+        expect(
+            htmlToMarkdown({
+                html: '<a href="/docs">Docs</a>',
+                baseUrl: "https://example.com",
+            }),
+        ).toBe("[Docs](https://example.com/docs)");
+    });
+
+    it("stops indenting past 20 levels", () => {
+        const output = htmlToMarkdown(
+            `${"<ul><li>a".repeat(40)}${"<blockquote>".repeat(40)}b`,
+        );
+
+        expect(output.length).toBeLessThan(2000);
+    });
+});

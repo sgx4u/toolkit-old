@@ -35,6 +35,11 @@ export type {
     PercentileMethodType,
     GetPercentileArgumentsType,
 } from "./get-percentile/get-percentile.type.js";
+export { getQuartiles } from "./get-quartiles/get-quartiles.js";
+export type {
+    GetQuartilesArgumentsType,
+    QuartilesType,
+} from "./get-quartiles/get-quartiles.type.js";
 export { getProduct } from "./get-product/get-product.js";
 export type { GetProductArgumentsType } from "./get-product/get-product.type.js";
 export { getRunningTotals } from "./get-running-totals/get-running-totals.js";
@@ -52,3 +57,5 @@ export type {
     NormalizeMethodType,
     NormalizeValuesArgumentsType,
 } from "./normalize-values/normalize-values.type.js";
+export { getZScore } from "./get-z-score/get-z-score.js";
+export type { GetZScoreArgumentsType } from "./get-z-score/get-z-score.type.js";

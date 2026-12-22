@@ -40,11 +40,13 @@ const ordinaryArguments: Record<string, unknown> = {
     getMode: { array: ["a", "b", "a"] },
     getPercentile: { array: [1, 2, 3, 4], percentile: 50 },
     getProduct: { array: [2, 3] },
+    getQuartiles: { array: [1, 2, 3, 4] },
     getRunningTotals: { array: [1, 2, 3] },
     getStandardDeviation: { array: [1, 2, 3] },
     getSum: { array: [1, 2, 3] },
     getVariance: { array: [1, 2, 3] },
     getWeightedMean: { array: [1, 2, 3], weight: (item: number) => item },
+    getZScore: { array: [1, 2, 3], value: 2 },
     normalizeValues: { array: [1, 2, 3] },
 };
 

@@ -5,7 +5,7 @@
 
 <p align="center">
     <img src="https://img.shields.io/badge/START_HERE-2563eb?style=for-the-badge&labelColor=353535" alt="Start here" />
-    <img src="https://img.shields.io/badge/30_PACKAGE_MANUALS-16a34a?style=for-the-badge&labelColor=353535" alt="30 package manuals" />
+    <img src="https://img.shields.io/badge/38_PACKAGE_MANUALS-16a34a?style=for-the-badge&labelColor=353535" alt="38 package manuals" />
 </p>
 </div>
 
@@ -34,10 +34,12 @@ Read these first if you will change or release anything; they cover what no sing
 
 <h2 id="package-manuals">📦 Package manuals</h2>
 
-- [`@sgx4u/array-toolkit`](./array/README.md) — Immutable array helpers for everyday data work.
+- [`@sgx4u/array-toolkit`](./array/README.md) — Immutable array helpers for grouping, sorting, sets, diffing, sampling and async work, with types that say what a call takes and returns.
 - [`@sgx4u/astronomy-toolkit`](./astronomy/README.md) — Sunrise, sunset, solar noon and civil twilight for a place and a day, and the phase of the Moon.
+- [`@sgx4u/async-toolkit`](./async/README.md) — Retries async work with backoff, limits how much runs at once and how often, and sets a time limit.
 - [`@sgx4u/boolean-toolkit`](./boolean/README.md) — Reads a boolean from text, writes one as a word, and answers questions about lists of booleans and predicates.
 - [`@sgx4u/chunk-toolkit`](./chunk/README.md) — Splits text, Markdown, code, HTML, JSON, tables and transcripts into chunks that fit a token limit, and cuts text, Markdown, JSON or a chat history down to one.
+- [`@sgx4u/codemap-toolkit`](./codemap/README.md) — Turns a TypeScript repository into a drill-down code map, checks its agent-written notes and its docs in CI, and draws it as one HTML file.
 - [`@sgx4u/color-toolkit`](./color/README.md) — Reads and writes CSS colors, blends them, measures their CIEDE2000 difference, and simulates color blindness.
 - [`@sgx4u/contrast-toolkit`](./contrast/README.md) — Measures the WCAG 2.2 contrast of two colors, checks it against the AA and AAA thresholds, finds a color that passes, and rates whole palettes.
 - [`@sgx4u/data-format-toolkit`](./data-format/README.md) — Reads and writes CSV, .env and logfmt text.
@@ -49,20 +51,26 @@ Read these first if you will change or release anything; they cover what no sing
 - [`@sgx4u/git-toolkit`](./git/README.md) — Reads Conventional Commits messages into their type, scope, description and footers.
 - [`@sgx4u/glob-toolkit`](./glob/README.md) — Matches paths against glob patterns, and turns a glob into a regular expression.
 - [`@sgx4u/holiday-toolkit`](./holiday/README.md) — Public holidays of 16 countries by year, with the rules behind them.
-- [`@sgx4u/html-toolkit`](./html/README.md) — Escapes text for HTML, and reads and writes HTML character references by the HTML standard.
-- [`@sgx4u/http-toolkit`](./http/README.md) — Reads HTTP header values: Accept-Language, language negotiation and Link.
+- [`@sgx4u/html-toolkit`](./html/README.md) — Escapes and decodes HTML text, parses HTML into a tree, cleans untrusted HTML by an allowlist and takes its readable text.
+- [`@sgx4u/http-toolkit`](./http/README.md) — Reads HTTP headers and statuses: Accept-Language, Link, Retry-After and rate limits.
+- [`@sgx4u/india-toolkit`](./india/README.md) — Reads the parts of a PAN, a GSTIN and an IFSC, and the region of an Indian PIN code.
+- [`@sgx4u/json-toolkit`](./json/README.md) — Repairs and parses JSON from language models and streams, and patches, points into, canonicalizes and hashes JSON.
 - [`@sgx4u/language-toolkit`](./language/README.md) — English word forms, numbers in words, syllables, readability and phonetic codes, plus stop words, keywords and language detection.
-- [`@sgx4u/markdown-toolkit`](./markdown/README.md) — Reads headings, links, code blocks and front matter from Markdown, strips it to plain text, escapes text for it, and writes tables.
-- [`@sgx4u/number-toolkit`](./number/README.md) — Reads numbers from text in any locale, converts Roman numerals, and splits a total by weights.
+- [`@sgx4u/llm-toolkit`](./llm/README.md) — Turns a JSON Schema into the tool definition OpenAI, Anthropic, Gemini or MCP accepts, lists what was lost, and reads a Gemini retry delay.
+- [`@sgx4u/markdown-toolkit`](./markdown/README.md) — Reads headings, links, code blocks and front matter from Markdown, strips it to plain text, escapes text for it, writes tables, and converts HTML to Markdown.
+- [`@sgx4u/number-toolkit`](./number/README.md) — Decimal arithmetic, rounding, interpolation and percentages, numbers read from text, Roman numerals, and a total split by weights.
+- [`@sgx4u/object-toolkit`](./object/README.md) — Reads, writes, merges, compares and reshapes plain objects by key or by path, without changing them.
 - [`@sgx4u/password-toolkit`](./password/README.md) — Checks passwords against a policy and a list of common passwords, and scores how hard they are to guess.
 - [`@sgx4u/phone-toolkit`](./phone/README.md) — Checks and formats phone numbers of 245 countries and regions.
-- [`@sgx4u/redact-toolkit`](./redact/README.md) — Masks emails, phone numbers and card numbers, and removes API keys and tokens from text.
+- [`@sgx4u/random-toolkit`](./random/README.md) — Random integers, numbers and normal samples, from a seed, from the system's secure source or from Math.random.
+- [`@sgx4u/redact-toolkit`](./redact/README.md) — Masks and redacts personal data and secrets in text, and puts redacted values back.
 - [`@sgx4u/search-toolkit`](./search/README.md) — Searches lists of text: closest and fuzzy matches, BM25 ranking, search query parsing, rank fusion and cosine similarity.
 - [`@sgx4u/shell-toolkit`](./shell/README.md) — Splits a POSIX shell command into arguments, and quotes an argument for one.
 - [`@sgx4u/statistics-toolkit`](./statistics/README.md) — Statistics for lists of numbers: averages, spread, percentiles, histograms, outliers, correlation and regression.
 - [`@sgx4u/string-toolkit`](./string/README.md) — Grapheme-safe text helpers: case, slicing, search and replace, comparison, wrapping, slugs and quoting, built on Intl.
 - [`@sgx4u/token-toolkit`](./token/README.md) — Counts the tokens of OpenAI's o200k_base encoding, and estimates a token count from the text length.
 - [`@sgx4u/tree-toolkit`](./tree/README.md) — Builds, flattens, filters, maps and searches trees of plain objects.
+- [`@sgx4u/unicode-toolkit`](./unicode/README.md) — Finds, removes and reveals hidden characters, and spots look-alike and mixed-script text.
 - [`@sgx4u/validate-toolkit`](./validate/README.md) — Format checks for text: email, URL, UUID, IP address, IBAN, card number, postal code and more, with Zod's rules where Zod has the format.
 
 <br />

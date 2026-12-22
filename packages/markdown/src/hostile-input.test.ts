@@ -17,6 +17,16 @@ const hostileTexts = [
     "![ ".repeat(Math.floor(hostileLength / 3)),
     "[a](".repeat(25_000),
     "[](".repeat(Math.floor(hostileLength / 3)),
+    "<div>".repeat(hostileLength / 5),
+    `${"<ul><li>".repeat(300)}${"<li>a".repeat(15_000)}`,
+    `${"<blockquote>".repeat(300)}${"<p>a".repeat(20_000)}`,
+    `<table><tr>${"<td>".repeat(10_000)}${"<tr>".repeat(10_000)}`,
+    "<table><tr><td colspan=999999>a".repeat(2000),
+    `<p>${"<span>".repeat(490)}${"a<br> ".repeat(15_000)}`,
+    `<a href=/x>${"a ".repeat(hostileLength / 2)}</a>`,
+    "<b> a".repeat(20_000),
+    `<pre>${"`".repeat(hostileLength)}`,
+    "_*~`\\".repeat(hostileLength / 5),
 ];
 
 const functionNames = Object.entries(markdownPackage)

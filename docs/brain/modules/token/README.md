@@ -65,7 +65,7 @@ packages/token/README.md         what it is, install, usage, conventions and the
 - Names and types follow [verification/D-001](../verification/README.md#d-001) and [D-002](../verification/README.md#d-002): abbreviations are ordinary words, public shapes are `type`. Size limits are fitted under [verification/D-005](../verification/README.md#d-005).
 - The package is not published. Until its first release a change carries no changeset. Do not bump the version, publish, tag or edit `release.yml`.
 - Types are the contract: no run-time check of a typed argument, no function throws, and no function mutates its input.
-- [chunk/D-005](../chunk/README.md#d-005) decides that there is one vocabulary, `o200k_base`, in its own data file. It holds here.
+- [chunk/D-006](../chunk/README.md#d-006) decides that there is one vocabulary, `o200k_base`, in its own data file here, and that the estimate is the default of the chunkers.
 - The `chunk` package uses `estimateTokenCount` as its default counter. A change to the estimate changes its chunk sizes.
 - Every export has one ordinary argument in `src/input-sweep.test.ts`, which calls it with awkward values on frozen input and accepts only a return.
 - A choice about one function is a `@decision` line in that function's JSDoc ([Function documentation](../../../../CONTRIBUTING.md#function-documentation)), not a Rule here. A Rule and a `@decision` line are decided: only the Owner changes one.

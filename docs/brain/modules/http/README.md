@@ -2,13 +2,13 @@
 id: http
 type: module
 code: [packages/http/]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 <div align="center">
 <h1 align="center">⚙️ HTTP ⚙️</h1>
 
-<h3 align="center">Reads HTTP header values: Accept-Language, language negotiation and Link.</h3>
+<h3 align="center">Reads HTTP headers and statuses: Accept-Language, Link, Retry-After and rate limits.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
@@ -18,7 +18,7 @@ updated: 2026-12-22
 <br />
 
 > [!NOTE]
-> **3 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/http`](../../../project/http/README.md).
+> **6 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/http`](../../../project/http/README.md).
 
 <br />
 
@@ -39,10 +39,12 @@ updated: 2026-12-22
 1. `parseAcceptLanguage` reads an `Accept-Language` value as language ranges, best first.
 2. `negotiateLanguage` picks the best of the languages an application supports, and respects `q=0`.
 3. `parseLinkHeader` reads a [`Link` header](../../../glossary.md#http-words) by RFC 8288, as pagination links use it.
-4. Nothing throws and nothing mutates its input.
-5. One entry point, `@sgx4u/http-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
+4. `getRetryAfter` reads a `Retry-After` value as milliseconds, and `getRateLimitReset` returns the longest wait the rate-limit headers of a response ask for.
+5. `isRetryableStatus` answers for one fixed list: 408, 425, 429, 500, 502, 503, 504 and 529.
+6. Nothing throws and nothing mutates its input.
+7. One entry point, `@sgx4u/http-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
 
-**Out of scope:** sending requests; cookies; HTTP dates, which are the [`date-time`](../date-time/README.md) package's; checking a URL, which is the [`validate`](../validate/README.md) package's.
+**Out of scope:** sending requests, and retrying them, which is the [`async`](../async/README.md) package's; cookies; dates beyond the HTTP date of `Retry-After`, which are the [`date-time`](../date-time/README.md) package's; checking a URL, which is the [`validate`](../validate/README.md) package's.
 **Done when:** the package passes `pnpm check` and its docs match the code.
 
 <br />

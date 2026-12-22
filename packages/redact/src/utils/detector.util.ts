@@ -1,0 +1,179 @@
+import { isPhoneNumber } from "@sgx4u/phone-toolkit";
+import {
+    isCreditCard,
+    isEmail,
+    isIp,
+    isNationalId,
+    isTaxId,
+} from "@sgx4u/validate-toolkit";
+import type {
+    RedactionKindType,
+    RedactionRangeType,
+} from "../types/redaction.type.js";
+import { findSecrets } from "./secret.util.js";
+
+/** Returns the part of a shape match that is a real value, if any. */
+type ConfirmType = (value: string) => RedactionRangeType | undefined;
+
+// Every expression is linear: a run can only be entered at its start, or the
+// match has a fixed longest length.
+const emailShape = /(?<![\w'+.-])[\w'+.-]+@[A-Za-z0-9.-]+/g;
+const creditCardShape =
+    /(?<!\d)(?:\d{4}([ -])\d{4}\1\d{4}\1\d{4}|\d{4}([ -])\d{6}\2\d{4,5}|\d{13,19})(?!\d)/g;
+const aadhaarShape = /(?<![\w+])\d{4}([ -]?)\d{4}\1\d{4}(?!\w)/g;
+const panShape = /(?<![A-Za-z0-9])[A-Z]{5}\d{4}[A-Z](?![A-Za-z0-9])/g;
+const upiIdShape =
+    /(?<![\w.-])[\w.-]{2,}@[A-Za-z]{2,}(?![A-Za-z0-9]|[.-][A-Za-z0-9])/g;
+const ipv4Shape = /(?<![\w.])\d{1,3}(?:\.\d{1,3}){3}(?!\w|\.\d)/g;
+const ipv6Shape = /(?<![\w:.])[0-9A-Fa-f:.]{2,45}(?![\w:])/g;
+const internationalPhoneShape =
+    /(?<![\w+])\(?\+\d(?:[ ./()-]{0,2}\d){5,16}(?!\w)/g;
+const anyPhoneShape = /(?<![\w+])[(+]{0,2}\d(?:[ ./()-]{0,2}\d){5,16}(?!\w)/g;
+
+// A shorter run of digits without `+` is too often a date or an amount.
+const shortestNationalNumber = 8;
+// The most trailing groups of digits dropped to find the end of a number.
+const mostDroppedGroups = 3;
+
+/**
+ * The finder of each built-in kind. The order breaks a tie between two
+ * values with the same start and end.
+ */
+export const builtInFinders: Record<
+    RedactionKindType,
+    (text: string, phoneCountries: string[]) => RedactionRangeType[]
+> = {
+    secret: (text) => findSecrets(text),
+    email: (text) => findShapes(text, emailShape, confirmEmail),
+    creditCard: (text) =>
+        findShapes(text, creditCardShape, confirmWhole(isCreditCard)),
+    aadhaar: (text) =>
+        findShapes(
+            text,
+            aadhaarShape,
+            confirmWhole((value) =>
+                isNationalId({ text: value, country: "IN" }),
+            ),
+        ),
+    pan: (text) =>
+        findShapes(
+            text,
+            panShape,
+            confirmWhole((value) => isTaxId({ text: value, country: "IN" })),
+        ),
+    upiId: (text) =>
+        findShapes(
+            text,
+            upiIdShape,
+            confirmWhole(() => true),
+        ),
+    ipAddress: (text) => [
+        ...findShapes(
+            text,
+            ipv4Shape,
+            confirmWhole((value) => isIp({ text: value, version: 4 })),
+        ),
+        ...findShapes(text, ipv6Shape, confirmIpv6),
+    ],
+    phoneNumber: findPhoneNumbers,
+};
+
+/**
+ * Every confirmed match of `shape`. After a match that is not confirmed, the
+ * search goes on one character later, so a value inside it is still found.
+ */
+function findShapes(
+    text: string,
+    shape: RegExp,
+    confirm: ConfirmType,
+): RedactionRangeType[] {
+    const expression = new RegExp(shape);
+    const ranges: RedactionRangeType[] = [];
+    let match = expression.exec(text);
+    while (match !== null) {
+        const found = confirm(match[0]);
+        if (found === undefined) {
+            expression.lastIndex = match.index + 1;
+        } else {
+            ranges.push({
+                start: match.index + found.start,
+                end: match.index + found.end,
+            });
+            expression.lastIndex = match.index + found.end;
+        }
+        match = expression.exec(text);
+    }
+
+    return ranges;
+}
+
+/** Confirms a match only as a whole. */
+function confirmWhole(isValid: (value: string) => boolean): ConfirmType {
+    return (value) =>
+        isValid(value) ? { start: 0, end: value.length } : undefined;
+}
+
+/** Confirms an email address, without quotes or dots around it. */
+function confirmEmail(value: string): RedactionRangeType | undefined {
+    let start = 0;
+    while (value[start] === "." || value[start] === "'") start += 1;
+    let end = value.length;
+    while (value[end - 1] === "." || value[end - 1] === "-") end -= 1;
+
+    return isEmail(value.slice(start, end)) ? { start, end } : undefined;
+}
+
+/** Confirms an IPv6 address, without the dot or colon that ends a clause. */
+function confirmIpv6(value: string): RedactionRangeType | undefined {
+    let end = value.length;
+    while (value[end - 1] === ".") end -= 1;
+    if (value[end - 1] === ":" && value[end - 2] !== ":") end -= 1;
+    const address = value.slice(0, end);
+    // A bare `::` is more often punctuation than an address.
+    if (!/[0-9A-Fa-f]/.test(address)) return undefined;
+
+    return isIp({ text: address, version: 6 }) ? { start: 0, end } : undefined;
+}
+
+/** Phone numbers written with `+`, and national numbers of `countries`. */
+function findPhoneNumbers(
+    text: string,
+    countries: string[],
+): RedactionRangeType[] {
+    const shape =
+        countries.length === 0 ? internationalPhoneShape : anyPhoneShape;
+
+    return findShapes(text, shape, (value) =>
+        confirmPhoneNumber(value, countries),
+    );
+}
+
+/**
+ * Confirms the longest start of `value` that is a phone number, dropping one
+ * trailing group of digits at a time.
+ */
+function confirmPhoneNumber(
+    value: string,
+    countries: string[],
+): RedactionRangeType | undefined {
+    let end = value.length;
+    for (let drop = 0; end > 0 && drop <= mostDroppedGroups; drop += 1) {
+        const candidate = value.slice(0, end);
+        if (isKnownPhoneNumber(candidate, countries)) return { start: 0, end };
+        end -= 1;
+        while (end > 0 && /\d/.test(value[end] as string)) end -= 1;
+        while (end > 0 && !/\d/.test(value[end - 1] as string)) end -= 1;
+    }
+
+    return undefined;
+}
+
+/** Whether `text` is an international number or a number of `countries`. */
+function isKnownPhoneNumber(text: string, countries: string[]): boolean {
+    if (text.startsWith("+") || text.startsWith("(+")) {
+        return isPhoneNumber(text);
+    }
+    if (text.replace(/\D/g, "").length < shortestNationalNumber) return false;
+
+    return countries.some((country) => isPhoneNumber({ text, country }));
+}

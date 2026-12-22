@@ -2,13 +2,13 @@
 id: number
 type: module
 code: [packages/number/]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 <div align="center">
 <h1 align="center">⚙️ Number ⚙️</h1>
 
-<h3 align="center">Reads numbers from text in any locale, converts Roman numerals, and splits a total by weights.</h3>
+<h3 align="center">Decimal arithmetic, rounding, interpolation and percentages, numbers read from text, Roman numerals, and a total split by weights.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
@@ -18,7 +18,7 @@ updated: 2026-12-22
 <br />
 
 > [!NOTE]
-> **5 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/number`](../../../project/number/README.md).
+> **47 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/number`](../../../project/number/README.md).
 
 <br />
 
@@ -36,13 +36,15 @@ updated: 2026-12-22
 
 <h2 id="goal">🎯 Goal</h2>
 
-1. `parseLocaleNumber` reads what `Intl.NumberFormat` writes for a locale. `extractNumbers` lists the numbers in a text.
-2. `toRomanNumeral` and `fromRomanNumeral` convert the standard form, from 1 to 3999.
-3. `allocateByWeights` splits an integer by weights with the [largest-remainder](../../../glossary.md#number-words) method, so the parts add up to the total exactly.
-4. Nothing mutates its input. A wrong argument that would give a wrong answer throws a `RangeError`, as the JSDoc of the function says.
-5. One entry point, `@sgx4u/number-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
+1. Decimal arithmetic and rounding: `addPrecise`, `subtractPrecise`, `multiplyPrecise`, `dividePrecise`, `roundNumber`, `roundToIncrement` and the percentage functions work on the decimal text of each number.
+2. Ranges, interpolation and integer math: `clamp`, `wrapNumber`, `remapRange`, the `interpolate…` functions, `damp`, parity, primes, divisors, fractions, angles and `fromBase`.
+3. Text: `parseNumber` reads plain decimals, `parseLocaleNumber` reads what `Intl.NumberFormat` writes for a locale, `parsePercent`, `parseCurrency` and `parseBytes` read those, `formatBytes` writes a size, and `extractNumbers` lists the numbers in a text.
+4. `toRomanNumeral` and `fromRomanNumeral` convert the standard form, from 1 to 3999.
+5. `allocateByWeights` splits an integer by weights with the [largest-remainder](../../../glossary.md#number-words) method, so the parts add up to the total exactly.
+6. Nothing mutates its input. No answer is `undefined` or `false`; only `allocateByWeights` throws.
+7. One entry point, `@sgx4u/number-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
 
-**Out of scope:** formatting, which `Intl.NumberFormat` does; averages and other statistics, which are the [`statistics`](../statistics/README.md) package's; numbers in words, which are the [`language`](../language/README.md) package's; decimals of any precision.
+**Out of scope:** formatting numbers, currencies and percentages, which `Intl.NumberFormat` does (`formatBytes` is here because `Intl` does not pick the unit); averages and other statistics, which are the [`statistics`](../statistics/README.md) package's; random numbers, which are the [`random`](../random/README.md) package's; numbers in words, which are the [`language`](../language/README.md) package's; arbitrary-precision number types: the precise functions take and return ordinary numbers.
 **Done when:** the package passes `pnpm check` and its docs match the code.
 
 <br />
@@ -67,6 +69,7 @@ packages/number/README.md         what it is, install, usage, conventions and th
 - The package is not published. Until its first release a change carries no changeset. Do not bump the version, publish, tag or edit `release.yml`.
 - Types are the contract: no run-time check of a typed argument, and no function mutates its input. `allocateByWeights` throws a `RangeError` for a total that is not a safe integer, and for weights that are negative or cannot share the total. No other function throws.
 - `allocateByWeights` computes its shares from the exact IEEE values of the weights. Do not replace this with floating-point division.
+- Decimal work goes through `utils/decimal.util.ts`, and rounding modes through `utils/rounding.util.ts`. Locale signs are read in `utils/locale-number.util.ts`.
 - Every regular expression on caller text is linear, and `src/hostile-input.test.ts` times every export on 100,000 characters.
 - Every export has one ordinary argument in `src/input-sweep.test.ts`, which calls it with awkward values on frozen input and accepts only a return or the function's own `RangeError`.
 - A choice about one function is a `@decision` line in that function's JSDoc ([Function documentation](../../../../CONTRIBUTING.md#function-documentation)), not a Rule here. A Rule and a `@decision` line are decided: only the Owner changes one.

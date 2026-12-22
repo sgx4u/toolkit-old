@@ -17,6 +17,7 @@ const hostileTexts = [
     "![ ".repeat(Math.floor(hostileLength / 3)),
     "[a](".repeat(25_000),
     "[](".repeat(Math.floor(hostileLength / 3)),
+    "one thousand ".repeat(Math.floor(hostileLength / 13)),
 ];
 
 const functionNames = Object.entries(languagePackage)
@@ -51,6 +52,8 @@ function argumentFor(name: string, text: string): unknown {
         return { text, count: 2 };
     }
     if (name === "soundsAlike") return { first: text, second: text };
+
+    if (name === "spellCurrency") return { amount: 1, currency: text };
 
     return text;
 }

@@ -2,13 +2,13 @@
 id: redact
 type: module
 code: [packages/redact/]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 <div align="center">
 <h1 align="center">⚙️ Redact ⚙️</h1>
 
-<h3 align="center">Masks emails, phone numbers and card numbers, and removes API keys and tokens from text.</h3>
+<h3 align="center">Masks and redacts personal data and secrets in text, and puts redacted values back.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
@@ -18,7 +18,7 @@ updated: 2026-12-22
 <br />
 
 > [!NOTE]
-> **5 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/redact`](../../../project/redact/README.md).
+> **9 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/redact`](../../../project/redact/README.md).
 
 <br />
 
@@ -38,8 +38,10 @@ updated: 2026-12-22
 
 1. `maskString`, `maskEmail`, `maskCreditCard` and `maskPhoneNumber` hide a value and keep enough for a person to recognise it. How much stays visible is an option.
 2. `redactSecrets` replaces API keys, tokens and private keys that have a shape of their own, and leaves ordinary text as it is.
-3. Nothing throws and nothing mutates its input.
-4. One entry point, `@sgx4u/redact-toolkit`, with tree-shakeable named exports that take their options on each call, and one dependency, `@sgx4u/string-toolkit`, which splits text into the characters a reader sees.
+3. `redactText` replaces personal data and secrets with numbered placeholders and returns a vault, a plain record that `restoreText` reads. The same value gets the same placeholder.
+4. `createRedactionStream` and `createRestorationStream` do the same for text in chunks, holding back only a bounded tail.
+5. Nothing throws and nothing mutates its input.
+6. One entry point, `@sgx4u/redact-toolkit`, with tree-shakeable named exports that take their options on each call, and the dependencies `@sgx4u/string-toolkit`, which splits text into the characters a reader sees, and `@sgx4u/validate-toolkit` and `@sgx4u/phone-toolkit`, which confirm what a search finds.
 
 **Out of scope:** encryption and hashing; finding names and addresses in free text; checking a format, which is the [`validate`](../validate/README.md) package's.
 **Done when:** the package passes `pnpm check` and its docs match the code.
@@ -52,7 +54,8 @@ updated: 2026-12-22
 packages/redact/package.json      name @sgx4u/redact-toolkit, one export ".", scripts
 packages/redact/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
 packages/redact/src/data/         the shapes of the known secrets
-packages/redact/src/utils/        toCount and the masking the functions share
+packages/redact/src/types/        the types the redaction functions share
+packages/redact/src/utils/        toCount, masking, the secret and value finders and the placeholder writer
 packages/redact/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
 packages/redact/src/hostile-input.test.ts   every export finishes a 100,000 character input in time
 packages/redact/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary

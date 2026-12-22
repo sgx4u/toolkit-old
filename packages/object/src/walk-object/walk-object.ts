@@ -1,0 +1,23 @@
+import { walkValues } from "../utils/walk.util.js";
+import type { WalkObjectArgumentsType } from "./walk-object.type.js";
+
+/**
+ * Calls a function for every value inside an object, however deeply it is nested.
+ *
+ * Plain objects and arrays are entered, parents before their children, and the object itself is
+ * not visited. A value that contains itself is not entered twice, and nothing below 500 levels is
+ * visited.
+ *
+ * @example
+ * const paths: string[] = [];
+ * walkObject({ object: { a: [1] }, visit: (_value, path) => paths.push(path.join(".")) });
+ * // paths is ["a", "a.0"]
+ *
+ * @see {@link findPath}
+ */
+export function walkObject({ object, visit }: WalkObjectArgumentsType): void {
+    walkValues(object, (value, path) => {
+        visit(value, path);
+        return false;
+    });
+}

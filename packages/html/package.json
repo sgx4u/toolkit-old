@@ -1,7 +1,7 @@
 {
     "name": "@sgx4u/html-toolkit",
     "version": "1.0.0",
-    "description": "Escapes text for HTML, and reads and writes HTML character references by the HTML standard.",
+    "description": "Escapes and decodes HTML text, parses HTML into a tree, cleans untrusted HTML by an allowlist and takes its readable text.",
     "keywords": [
         "html",
         "html-toolkit",

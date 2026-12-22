@@ -17,6 +17,19 @@ const hostileTexts = [
     "![ ".repeat(Math.floor(hostileLength / 3)),
     "[a](".repeat(25_000),
     "[](".repeat(Math.floor(hostileLength / 3)),
+    "<".repeat(hostileLength),
+    "<div>".repeat(hostileLength / 5),
+    "<b></i>".repeat(Math.floor(hostileLength / 7)),
+    "<a ".repeat(Math.floor(hostileLength / 3)),
+    `<a ${"x ".repeat(hostileLength / 2)}>`,
+    `<a x="${"<".repeat(hostileLength)}`,
+    "<!--".repeat(hostileLength / 4),
+    "<!-->".repeat(hostileLength / 5),
+    "</".repeat(hostileLength / 2),
+    "<textarea></textarea>".repeat(5000),
+    "&a".repeat(hostileLength / 2),
+    `${"<ul><li>".repeat(300)}${"<li>a".repeat(15_000)}`,
+    `${"<p> <br> ".repeat(10_000)}`,
 ];
 
 const functionNames = Object.entries(htmlPackage)

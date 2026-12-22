@@ -1,0 +1,495 @@
+<div align="center">
+<h1 align="center">⚙️ @sgx4u/codemap-toolkit ⚙️</h1>
+
+<h3 align="center">Turns a TypeScript repository into a drill-down code map, checks its agent-written notes and its docs in CI, and draws it as one HTML file.</h3>
+
+<p align="center">
+    <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
+    <a href="https://github.com/sgx4u/toolkit/blob/develop/LICENSE"><img src="https://img.shields.io/github/license/sgx4u/toolkit?style=for-the-badge&labelColor=353535&color=4f46e5" alt="License: MIT" /></a>
+    <a href="https://github.com/sgx4u/toolkit/blob/release/codemap-toolkit/v1/packages/codemap/package.json"><img src="https://img.shields.io/badge/node-%3E%3D22.12-339933?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=353535" alt="Node &gt;=22.12" /></a>
+    <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+</p>
+
+<p align="center">Part of <a href="https://github.com/sgx4u/toolkit#readme">@sgx4u/toolkit</a>.</p>
+</div>
+
+<br />
+
+<h2 id="about">💫 About</h2>
+
+`@sgx4u/codemap-toolkit` reads a repository's TypeScript sources into facts, asks agents to write a short note for every node that needs one, fails CI when a note is missing, stale or orphaned, draws the result as one HTML file that opens from disk, and checks the `docs/` folder against the docs standard. The tool itself never calls a language model and never writes prose.
+
+![The map page: a file's functions and the files around it in the middle, and the summary, inputs, return type and rules of the selected function on the right](https://raw.githubusercontent.com/sgx4u/toolkit/release/codemap-toolkit/v1/packages/codemap/assets/viewer.png)
+
+Versions follow [semantic versioning](https://semver.org): a breaking change needs a new major version.
+
+<br />
+
+<h2 id="installation">📥 Installation</h2>
+
+```sh
+pnpm add -D @sgx4u/codemap-toolkit              # pnpm
+npm install --save-dev @sgx4u/codemap-toolkit   # npm
+yarn add --dev @sgx4u/codemap-toolkit           # yarn
+```
+
+In a pnpm workspace, install it in the root with `pnpm add -D -w @sgx4u/codemap-toolkit`. Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`require`).
+
+<br />
+
+<h2 id="getting-started">🚀 Getting started</h2>
+
+Run these in the root of your repository:
+
+```sh
+pnpm exec codemap init --write-scripts   # writes docs/graph/codemap.config.json and two scripts
+pnpm exec codemap update                 # writes the facts, and an empty note per node that needs one
+pnpm exec codemap build                  # writes docs/graph/view/graph.json and index.html
+```
+
+Then open `docs/graph/view/index.html` in a browser, straight from disk. The map is complete at once; what it lacks is the meaning. Every node with a hatched frame waits for a [note](#notes).
+
+`init` finds your packages in `pnpm-workspace.yaml`, else in the `workspaces` of `package.json`, else it takes the root as the only package. A package needs a `package.json` and a `tsconfig.json`; `init` names the ones it skips:
+
+```sh
+# codemap init: docs/graph/codemap.config.json written, 2 packages.
+#     pkg:api (packages/api)
+#     pkg:web (packages/web)
+#     skipped packages/styles: no tsconfig.json
+# Scripts codemap and codemap:ci written to package.json.
+```
+
+Read the [config](#config) it wrote and change what does not fit.
+
+<br />
+
+<h3 id="scripts">🔁 The two scripts</h3>
+
+Day to day you need two scripts, not the single commands. `init --write-scripts` puts them in your `package.json`; without that option `init` prints them for you to paste:
+
+| Script            | For                 | Steps, in order                                                       |
+| ----------------- | ------------------- | --------------------------------------------------------------------- |
+| `pnpm codemap`    | You and your agents | `update`, `ack --all-edited`, `tasks`, `build`, `check`, `docs-check` |
+| `pnpm codemap:ci` | CI, writes nothing  | `check --strict`, `docs-check`, `build --check`                       |
+
+Those are the scripts for a docs folder that has a `brain/` folder, which `tasks` and `docs-check` work on. `init` looks for `docs/brain/` (or `<folder>/brain/` with `--docs`). Without it, it writes the shorter chains `update`, `ack --all-edited`, `build`, `check` and `check --strict`, `build --check`, and says so in its output. If you add `brain/` later, run `init --force --write-scripts` again.
+
+- **`pnpm codemap`** updates the facts, the map and the generated blocks in the docs, and ends with the notes that are still missing or stale.
+- **`pnpm codemap:ci`** fails when anything is out of date.
+
+Each script stops at the first step that fails. They need a git repository, because `ack --all-edited` finds the notes you edited by comparing them with git.
+
+<br />
+
+<h3 id="ci">🚦 In CI</h3>
+
+Run `codemap:ci` on every pull request. It reads the code, the notes and the docs, writes nothing, and fails when someone changed the code and forgot the map:
+
+```yaml
+name: codemap
+on: pull_request
+permissions:
+    contents: read
+jobs:
+    codemap:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - uses: pnpm/action-setup@v6
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: pnpm
+            - run: pnpm install --frozen-lockfile
+            - run: pnpm codemap:ci
+```
+
+Commit all of `docs/graph/`, the page included: CI compares it byte for byte with what the code gives. Keep your formatter away from `docs/graph/facts` and `docs/graph/view`, because they are generated.
+
+<br />
+
+<h3 id="agents">🤖 The agent loop</h3>
+
+The notes stay true because whoever changes the code fixes them in the same pull request. Paste this into your `AGENTS.md`:
+
+```md
+## Code map
+
+`docs/graph/` holds a map of this code. Read the notes of a file in
+`docs/graph/notes/` before you open the file.
+
+After every code change:
+
+1. Run `pnpm codemap`. It ends with the notes that are missing or stale.
+2. Write or fix those notes, and only those. Each field is one sentence of
+   at most 140 characters in plain words, without code. Say what the code
+   means and which rules it keeps, not how it is written.
+3. If a stale note is still true, run `pnpm exec codemap ack "<id>"`.
+4. Run `pnpm codemap` again until it passes, then commit all of
+   `docs/graph/` with the code.
+
+Never edit `docs/graph/facts/` or `docs/graph/view/`, and never write a note
+for code you have not read.
+```
+
+<br />
+
+<h2 id="notes">📝 Notes</h2>
+
+Agents, or people, write the notes; the tool never does. `update` adds the empty entries, so you only fill them in. A source file `src/price.ts` has its notes in `docs/graph/notes/src/price.ts.yml`:
+
+```yaml
+schema: 1
+file:
+    summary: Works out what a customer pays.
+    reviewed: { file: 3f9a0c21d7b4 }
+nodes:
+    "src/price.ts#withTax":
+        summary: Adds the sales tax to a net price.
+        inputs:
+            price: The net price, in the currency of the order.
+        outputs: The price the customer pays.
+        rules:
+            - A price of zero stays zero.
+        reviewed: { body: 5a0e7c3d19f2, facts: 4c8b2f61a0d9 }
+```
+
+| Field      | Meaning                                                                                                |
+| ---------- | ------------------------------------------------------------------------------------------------------ |
+| `summary`  | What it is for. The only field that has to be filled.                                                  |
+| `inputs`   | One line for each parameter or prop that needs an explanation, by name.                                |
+| `outputs`  | What comes back.                                                                                       |
+| `rules`    | The business rules it keeps, one sentence each.                                                        |
+| `reviewed` | The hashes of the code the note was written for. [`codemap ack`](#ack) writes them, never you by hand. |
+
+The `file` entry has only `summary`, `rules` and `reviewed`. A folder has `notes/_folders/<folder>.yml` with a `summary` and `rules`. The project has `notes/_project.yml`, which can also describe `packages` and name the colour groups of the map:
+
+```yaml
+schema: 1
+summary: A small shop.
+rules: []
+packages:
+    - id: pkg:shop
+      summary: Prices, the cart and the checkout.
+layers:
+    - id: money
+      name: Money
+      nodes: ["dir:src/prices", "src/cart.ts"]
+```
+
+The writing rules, which `codemap check` enforces, are [under that command](#prose).
+
+<br />
+
+<h2 id="usage">💡 Usage</h2>
+
+The package ships a `codemap` command:
+
+```sh
+pnpm exec codemap --help      # usage and the registered commands
+pnpm exec codemap --version   # the package version
+pnpm exec codemap --config path/to/codemap.config.json <command>
+```
+
+| Command                             | What it does                                 | Options                                         |
+| ----------------------------------- | -------------------------------------------- | ----------------------------------------------- |
+| [`codemap init`](#init)             | Writes the config and prints the two scripts | `--write-scripts`, `--docs <folder>`, `--force` |
+| [`codemap update`](#update)         | Writes the facts and the empty notes         |                                                 |
+| [`codemap ack`](#ack)               | Marks notes as reviewed                      | `--all-edited`, or `<id> …`                     |
+| [`codemap build`](#build)           | Writes the map and its page                  | `--check`                                       |
+| [`codemap check`](#check)           | Checks the facts, the notes and the map      | `--strict`, `--format markdown`                 |
+| [`codemap tasks`](#tasks)           | Writes the task lists in the docs            | `--docs <folder>`                               |
+| [`codemap docs-check`](#docs-check) | Checks the docs folder                       | `--docs <folder>`                               |
+
+Every command exits `0` on success, `1` when it found problems in the project, and `2` when it was called wrongly, its config is bad, or a file could not be read or written; an unexpected error prints `codemap: <message>` and exits `2`, never a stack. Commands read [the config](#config) from `docs/graph/codemap.config.json`, or from the file `--config` names.
+
+The same command line is available as a function, for tests and for tools that embed it:
+
+```ts
+import { runCli } from "@sgx4u/codemap-toolkit";
+
+process.exitCode = await runCli({
+    argv: process.argv.slice(2),
+    stdout: process.stdout,
+    stderr: process.stderr,
+    cwd: process.cwd(),
+    env: process.env, // optional; only `check --format markdown` reads it
+});
+```
+
+<br />
+
+<h3 id="init">🌱 codemap init</h3>
+
+```sh
+pnpm exec codemap init --write-scripts
+```
+
+Finds the packages, writes `codemap.config.json`, and prints [the two scripts](#scripts).
+
+- **`--write-scripts`** also puts the scripts in the root `package.json`. Every other key and script keeps its place. `init` reads and checks `package.json` before it writes anything, so a missing file, invalid JSON, or a `scripts` that is not an object exits `2` and changes nothing. A `codemap` or `codemap:ci` script with other text is not replaced: `init` names it, exits `2` and changes nothing, unless you give `--force`.
+- **`--docs <folder>`** is for docs in another folder than `docs`. It cannot be combined with the global `--config`; `init` exits `2` if both are given.
+- **`--force`** replaces an existing config, and with `--write-scripts` an existing script of the same name. Without it, `init` never does.
+
+<br />
+
+<h3 id="update">🔄 codemap update</h3>
+
+```sh
+pnpm exec codemap update
+# codemap update: 12 facts files, 2 written, 10 kept, 1 removed.
+# codemap update: 15 notes files, 1 written, 14 kept.
+# missing (1):
+#     src/cart.ts#total (empty summary)
+# stale (1):
+#     src/price.ts#withTax (body changed)
+# orphan (0):
+```
+
+Reads every source file the config includes and writes one facts file per source file to `out.facts`, mirroring its path: `src/a.ts` becomes `facts/src/a.ts.json`. A facts file lists the file's declarations with their kind, line, exported flag, parameters, return type and generics, never code. It also holds three hashes, the first 12 hex characters of SHA-256:
+
+- **`fileHash`**: every token of the file.
+- **`factsHash`**: a declaration's signature, which is its facts and its code outside the body.
+- **`bodyHash`**: a declaration's body.
+
+Comments, blank lines, indentation, a formatter's trailing comma and CRLF or LF line endings change none of them. Renaming a local variable changes only `bodyHash`; changing a parameter type changes only `factsHash`.
+
+Each declaration's id is `<path>#<Name>`, and a class member's is `<path>#<Class>.<member>`. An id is unique in its file: a name declared as both a type and a value (an `interface` and a `class` or `const`) is one node, the value's, and two `interface` declarations of one name are one node. A static member whose name an instance member of the same class also has gets `<path>#<Class>.static.<member>`; no other member has a `static` segment. A file under any `node_modules` folder is never listed, and a package folder whose name has glob characters, such as `pkg (old)`, is listed as normal. A `const`'s `type` has every literal type widened, `as const` ones included, and no comment ever reaches a fact or a hash.
+
+It also lists the file's edges: each import and re-export of another mapped file (`typeOnly` when only types cross), and each call to a mapped declaration, resolved by the type checker. A call it cannot resolve, such as one on an `any` value or through an interface, is counted in `unresolvedCalls` rather than guessed. Calls into packages are left out.
+
+NestJS code is recognised by decorators imported from `@nestjs/common`. Modules, controllers, providers, routes and DTOs get their own kinds (`nest-module`, `nest-controller`, `nest-provider`, `nest-route`, `nest-dto`). A route lists its HTTP method and full path, such as `GET /bookmarks/:id`. A Nest class lists the classes its constructor injects, and a module lists its imports, controllers, providers and exports by id. Anything that cannot be read, such as a provider written as an object, is kept as text and flagged, never guessed.
+
+React and Next.js code gets its own kinds too. A PascalCase function in a `.tsx` file that returns JSX, including one wrapped in `memo` or `forwardRef`, is a `react-component` that lists its props, only those the repository's own sources declare: a prop that comes from a package or TypeScript's lib, such as `ComponentProps<"button">`, is left out. A function named `use` plus a capital letter is a `hook`. Under a package's `app/` or `src/app/` folder, the default export of a `page` or `layout` file is a `next-page` or `next-layout` with its route, such as `/bookmarks/[id]` (route groups like `(marketing)` leave no segment). Each HTTP method a `route` file exports is a `next-route-handler` with its method and path. A file that begins with `"use client"` or `"use server"` is marked `client` or `server`.
+
+A file whose bytes would not change is left alone, so a second run writes nothing. A facts file whose source file is gone is removed; facts are generated, so this is safe.
+
+Then it brings the notes in `out.notes` up to date. Notes are YAML that agents write, never the tool: `src/a.ts` has `notes/src/a.ts.yml`, with a `file:` note and a `nodes:` map keyed by node id, a folder has `notes/_folders/<folder>.yml`, and the project has `notes/_project.yml`. `update` adds an empty stub for every node whose kind `require.summary` lists (`exported` covers every exported declaration and `internal-function` every function that is not exported), for every folder when it lists `folder`, and for the project. A stub goes in at its place in id order. No line an agent wrote is changed, moved or removed, the result is already as Prettier would write it, and a second run writes nothing. A notes file with CRLF line endings gets its stubs with CRLF. A notes file may not be empty or use a YAML anchor, alias or merge key (`&a`, `*a`, `<<`): the command exits 2 and names the file. A plain `~` or `null` as a value reads as empty, a quoted `"null"` as text. It then prints three lists, each id with its reason:
+
+- **missing**: a note the config requires is absent (`no note`) or its summary is empty (`empty summary`).
+- **stale**: a hash under the note's `reviewed` differs from the facts (`facts changed`, `body changed`, or `file changed` for a file note). A note without `reviewed` is never stale.
+- **orphan**: the note's source file is gone (`source file deleted`), or its declaration or folder is (`node removed`). `update` keeps the note; deleting it is up to the agent.
+
+The lists do not change the exit code. The command takes no arguments besides `--config` and exits `2` when the config, a package's tsconfig or a notes file is bad.
+
+<br />
+
+<h3 id="ack">✅ codemap ack</h3>
+
+```sh
+pnpm exec codemap ack --all-edited
+# codemap ack: 2 acknowledged, 1 not stamped.
+#     src/price.ts (acknowledged)
+#     src/price.ts#withTax (acknowledged)
+#     src/cart.ts#total (empty summary, not stamped)
+pnpm exec codemap ack "src/search.ts#rankBy"
+# codemap ack: 1 acknowledged, 0 not stamped.
+#     src/search.ts#rankBy (acknowledged without edit)
+```
+
+Marks notes as reviewed against the current code, by setting the hashes under their `reviewed` key. From then on `update` and `check` call such a note stale when its code changes. Only `reviewed` is written; the rest of the file keeps every byte.
+
+- **`--all-edited`** stamps the notes whose `summary`, `inputs`, `outputs` or `rules` differ from git `HEAD`, and the new ones. Staged, unstaged and untracked changes all count. A stale note nobody edited stays stale.
+- **`<id> …`** stamps the named notes. Use it after reading a note that is still true although its code changed. A note that was not edited is printed as `acknowledged without edit`, so a reviewer can see it.
+
+A note with an empty summary is never stamped. Folder and project notes have no hashes, so there is nothing to stamp. The command exits `1` when a named note has an empty summary, and `2` for an unknown id, for `--all-edited` outside a git repository, or for a bad argument; on exit `2` nothing is written.
+
+<br />
+
+<h3 id="build">🗺️ codemap build</h3>
+
+```sh
+pnpm exec codemap build
+# codemap build: graph.json written, index.html written, 42 layers.
+```
+
+Joins the facts and the notes into the map and writes two files to `out.view`:
+
+- **`graph.json`** holds every layer with its nodes, edges and positions.
+- **`index.html`** draws the map. Open it from disk; it is one file with the styles, the script and the data inside, and its content security policy stops the browser from making any network request. A node whose note is missing or stale has a hatched frame, and a dashed node belongs to another layer.
+
+On the page, double-click a node, or select it and choose **Go inside**, to open what it holds: from the project to a folder, a file and a function. The breadcrumb and the browser's Back button go up again. The address holds the open layer, such as `index.html#dir:src/bookmarks`, so you can share a link to a place.
+
+Selecting a node shows its summary, inputs, return type, rules and the nodes around it on the right. The left side finds and filters:
+
+- **Search** looks in every node's name, path, summary and rules, in all layers. Every word has to match. Enter opens the best match.
+- **Needs attention** leaves only the nodes whose note is missing or stale, and the nodes beside them.
+- **Groups** lists the colours of the open layer. Clear a checkbox to hide that group.
+
+Longer answers open in a dialog: everything that uses a node with its summary, the full table of props or inputs, and why a note is stale with the commands to run next.
+
+`build` extracts the facts in memory, so it needs no `update` first, and it never edits a facts or notes file. A missing or stale note does not stop it; the map then shows that note as missing or stale, and `codemap check` reports it. A bad config does stop it, with exit `2`.
+
+A `+N more` layer is drawn like any other: a node outside it that shares a line with one of its nodes appears there as a dashed ghost, so what a folded node uses and what uses it is complete. Ghosts do not count towards `maxNodesPerLayer`. A limit below `3` is rejected, because a layer with its opener needs room for one node, the opener and the `+N more` node.
+
+When the committed `graph.json` has the same inputs and differs from the new map only in positions, which another machine may round differently, `build` writes nothing and says the view is up to date.
+
+Neither file holds source code, a timestamp or an absolute path, so the same code and notes give the same bytes. `graph.json` stores a hash of the config, the facts and the notes, which is how `check` notices an old view.
+
+`codemap build --check` is for CI. It writes nothing and exits `1` when the committed view is not the one `build` would write. Only where the nodes are placed is left out of the comparison, because another machine may round a position differently.
+
+<br />
+
+<h3 id="check">🚦 codemap check</h3>
+
+```sh
+pnpm exec codemap check
+# codemap check: 2 errors, 1 warning.
+#     error    drift    src/cart.ts (facts file differs)
+#     error    rename   src/price.ts#addTax (likely renamed from src/price.ts#withTax)
+#     warning  stale    src/search.ts#rankBy (body changed)
+```
+
+Checks the committed map against the code and writes nothing. It extracts the facts in memory, reads the notes, and reports each finding with a severity, a kind, an id and a reason:
+
+- **drift** (error): a facts file is missing, holds other bytes than `update` would write, or has no source file. Run `codemap update`.
+- **missing** and **orphan** (errors): as `update` lists them.
+- **stale**: a signature change (`facts changed`) follows `staleness.facts`, an error by default. A body change, or for a file note a file change, follows `staleness.body`, a warning by default.
+- **rename** (error): a missing note and an orphan whose `reviewed` hash matches the missing node's current hash, reported as one likely rename instead of two findings. Move the note to the new id. A hash shared by several nodes, such as an empty body, gives no hint.
+- **prose** (error): a note field breaks a writing rule below. The finding names the field, such as `src/cart.ts#total rules[1] (contains "=>")`.
+- **view** (error): `graph.json` is missing or was built from another config, other facts or other notes. Run `codemap build`.
+
+<a id="prose"></a>A note says what the code means, never how it is written. These rules hold for every `summary`, input description, `outputs` and `rules` item, and for the package summaries in the project note:
+
+- **One sentence.** A `.`, `!` or `?` before a space and a capital letter starts a second one. `e.g.`, `i.e.`, `vs.` and numbers such as `2.5` do not.
+- **At most 140 characters**, or the config's `prose.maxSentenceLength`.
+- **No code.** None of the texts in `prose.forbid`, by default a backtick, `=>`, `;`, `{`, `}` and `if (`. A `;` between two clauses, as in `Lists bookmarks; newest first`, is prose and passes. A list in the config replaces the default one.
+
+An empty field breaks no rule; an empty summary is **missing**.
+
+It exits `1` when an error remains and `0` otherwise, so warnings alone pass. `--strict` turns warnings into errors. `--format markdown` prints the findings as a table and, when the `GITHUB_STEP_SUMMARY` environment variable names a file, appends the table to it, so a GitHub Actions job shows it on its summary page:
+
+```yaml
+- name: Check the code map
+  run: pnpm exec codemap check --strict --format markdown
+```
+
+It exits `2` for an unknown argument, a bad config or tsconfig, or a notes file that is not a notes file.
+
+<br />
+
+<h3 id="tasks">📋 codemap tasks</h3>
+
+```sh
+pnpm exec codemap tasks
+# codemap tasks: 2 of 14 blocks updated.
+#     docs/brain/README.md
+#     docs/brain/modules/api/README.md
+```
+
+Writes the lists of tasks in a docs folder from the task files, so nobody keeps a board by hand. It only writes between the `BEGIN GENERATED` and `END GENERATED` markers, and it changes a page only when its block is out of date:
+
+- **Next up**, in `brain/README.md`: how many tasks have each status, and the tasks that can start now, which are `todo` with every `depends_on` task `done`. They are in the order of the **Modules** list, a module's own tasks before those of its sub-modules, and the first one is marked as next.
+- **The task table** of each module README: every task with its title, what it depends on and its status. A `done` task links its pull request; when `pr` is a number, the address comes from `repository` in the `package.json` beside the docs folder.
+
+The tables are padded the way Prettier pads them, so a formatting check stays green. `--docs <folder>` works on another folder than `docs`. The command exits `0` when every block is up to date. A block is written with the line ending of the page, `\n` or `\r\n`, so a page never ends up with both. When a page has no markers, a task cannot be read, or the docs layout has a problem that hides a task (a task file with a wrong name, a module folder without a README), it names the file, writes nothing and exits `1`; fix the layout first, as `docs-check` reports it. It exits `2` for a bad argument or a folder that holds no docs.
+
+<br />
+
+<h3 id="docs-check">📚 codemap docs-check</h3>
+
+```sh
+pnpm exec codemap docs-check
+# codemap docs-check: 2 findings.
+#     docs/brain/modules/api/T-002-sign-in.md: "status" must be todo, done or cancelled, not "in-progress"
+#     docs/brain/product.md:48: the number D-002 is used twice
+```
+
+Checks a docs folder that follows the module layout, with `brain/README.md`, `brain/product.md` and one folder per module under `brain/modules/`. It needs no code map and no config, and it never reads the source code, so it is fast in a repository that only holds docs. Each problem is printed as `path: message`, or `path:line: message`:
+
+- **File names.** A task is `T-<nnn>-<slug>.md`, every folder name is lowercase kebab-case, and every module has a `README.md`. A folder that starts with `_`, such as `_template`, is skipped.
+- **Frontmatter.** Every key of the page's kind is there with the right type, and no other key. A task's status is `todo`, `done` or `cancelled`, a date is `YYYY-MM-DD`, and a `done` task names its `pr`.
+- **Ids.** An `id` matches the file's place, such as `bookmarks/tags/T-002`, and no two files share one. The `branch` of an unfinished task is `null` or follows its id.
+- **Decisions and open questions.** Each decision heading has the id `d-<nnn>`, each open question starts with 🟠 or ✅ and its `Q-<nnn>`, and no number is used twice in a file.
+- **References.** Every `depends_on` names an existing task and never goes round in a circle, every `links` path exists under the docs folder with exactly that spelling, and every `graph` id is in the facts or notes.
+- **Badges.** A task's header badges show its number, module path and status, and a decision's status badge says what the line after it says. Colours are not checked.
+- **Superseded decisions.** A decision that supersedes another, or is superseded by one, names a decision that says the same back.
+- **Generated blocks.** Each block has its two markers once, and holds exactly what [`codemap tasks`](#tasks) would write. A block that is out of date is printed with the ids of the tasks whose rows differ and a diff. Text outside the markers is not looked at.
+- **Module lists.** Every top-level module is linked under **Modules** in `brain/README.md`, every sub-module under **Sub-modules** in its parent's README, and every listed module exists.
+- **The manual.** When there is a `project/` folder, its chapters and those of each folder in it are named `<nn>-<title>.md` and numbered from 01 without gaps, and the **Reading order** of the folder's README links them all in that order. `project/README.md` links every folder's README.
+- **Links.** In every Markdown page of the docs folder, each local link, image, `href` and `src` points to a file or folder that exists, spelled exactly, and each `#anchor` on a Markdown page is an `id` or a heading there. A link follows CommonMark: `[x]: address` is a definition only when nothing but a title follows the address, so a footnote is not one, and `\](` is not a link. A heading in an HTML comment makes no anchor, and a byte order mark is ignored. Links in code, web addresses and folders that start with `_` are skipped.
+
+Graph ids need a code map. Without facts they are not checked, and an id outside the packages the config maps is not checked either; a `Notice:` line says so, and the exit code stays the same.
+
+`--docs <folder>` checks another folder than `docs`, with the code map in that folder's own `graph/`. The command writes nothing. It exits `0` when the docs are fine, `1` when there are findings, and `2` for a bad argument or a folder that holds no docs.
+
+<br />
+
+<h2 id="config">⚙️ Config</h2>
+
+A repository describes what to map in one `codemap.config.json`, by default in `docs/graph/`. Point `$schema` at the published JSON Schema and editors check the file as you type:
+
+```json
+{
+    "$schema": "https://unpkg.com/@sgx4u/codemap-toolkit/schema/config.json",
+    "schema": 1,
+    "root": "../..",
+    "tsconfig": "tsconfig.json",
+    "packages": [{ "id": "pkg:shelf", "name": "shelf", "path": "." }],
+    "include": ["src/**/*.ts", "src/**/*.tsx"],
+    "exclude": [
+        "**/*.test.ts",
+        "**/*.spec.ts",
+        "**/*.stories.tsx",
+        "**/generated/**"
+    ],
+    "out": { "facts": "facts", "notes": "notes", "view": "view" }
+}
+```
+
+| Key         | Required | Meaning                                                                                                                                                                                                                                       |
+| ----------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `$schema`   | no       | Where editors find the JSON Schema.                                                                                                                                                                                                           |
+| `schema`    | yes      | The config format version. Always `1`.                                                                                                                                                                                                        |
+| `root`      | yes      | The repository root, relative to this file.                                                                                                                                                                                                   |
+| `tsconfig`  | yes      | Each package's tsconfig, relative to the package folder.                                                                                                                                                                                      |
+| `packages`  | yes      | At least one `{ id, name, path }`. `id` starts with `pkg:`; `path` is the package folder relative to `root` and must stay inside it (`.` for a single-package repository).                                                                    |
+| `include`   | yes      | At least one source glob, relative to each package folder.                                                                                                                                                                                    |
+| `exclude`   | yes      | Globs to leave out, relative to each package folder. May be empty.                                                                                                                                                                            |
+| `out`       | yes      | `facts`, `notes` and `view` output folders, relative to this file.                                                                                                                                                                            |
+| `require`   | no       | `summary`: node kinds that must have a note. `exported` stands for every exported declaration and `internal-function` for every function that is not. Default `["exported", "nest-route", "react-component", "next-page", "file", "folder"]`. |
+| `staleness` | no       | `facts` and `body`: `"error"` or `"warning"` for a note whose facts hash or body hash changed. Default `"error"` and `"warning"`.                                                                                                             |
+| `prose`     | no       | `maxSentenceLength` (default `140`) and `forbid`, text a note may not contain (default a backtick, `=>`, `;`, `{`, `}` and `if (`).                                                                                                           |
+| `layout`    | no       | `maxNodesPerLayer` for the drawn map: a whole number of at least `3`, the most nodes a layer holds besides its ghosts. A layer over it folds into a `+N more` layer. Default `300`.                                                           |
+
+A section with a default may be left out whole or in part. Unknown keys are rejected at every level, and a `\` in a path is read as `/`. A bad value stops the command with exit `2` and a message that names its key path, such as `packages[0].id: must start with "pkg:"`.
+
+<br />
+
+<h2 id="functions">📘 Functions</h2>
+
+Every function links to its source file, where its JSDoc holds the description, the arguments and the examples. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/codemap-toolkit/v1/packages/codemap/FUNCTIONS.md) lists both in one table; `pnpm functions` writes it and these lines.
+
+- [`runCli`](https://github.com/sgx4u/toolkit/blob/release/codemap-toolkit/v1/packages/codemap/src/cli/run-cli/run-cli.ts) — Runs the `codemap` command line with the given arguments and output streams, and resolves to the exit code.
+- [`loadConfig`](https://github.com/sgx4u/toolkit/blob/release/codemap-toolkit/v1/packages/codemap/src/config/load-config/load-config.ts) — Reads `codemap.config.json`, checks it, fills the defaults and resolves every path against the config file's folder.
+
+<br />
+
+<h2 id="runtime-support">🌐 Runtime support</h2>
+
+Runtime: `node`. Universal code uses web standards and runs in browsers, workers, and Node. Edge code may use web standards and the Workers `nodejs_compat` modules that have an implementation. Node code may use Node built-ins.
+
+<br />
+
+<h2 id="contributing">🤝 Contributing</h2>
+
+Repository rules are in [CONTRIBUTING.md](https://github.com/sgx4u/toolkit/blob/develop/CONTRIBUTING.md).
+
+`pnpm --filter @sgx4u/codemap-toolkit check:package` ends with a smoke test of the packed tarball: it installs the tarball in a temporary project outside the repository and runs the commands there.
+
+The page has unit tests in `pnpm test`, and one test in a real browser. It opens the page of the fixture project from disk, goes from the project to a function, searches, opens a dialog, and fails on any network request or console error:
+
+```sh
+pnpm --filter @sgx4u/codemap-toolkit exec playwright install chromium # once
+pnpm --filter @sgx4u/codemap-toolkit test:e2e
+```
+
+CI does not run that test, because it needs a browser. Run it after a change to the page.
+
+Owner: `@sgx4u`
+
+<br />
+
+<h2 id="license">📄 License</h2>
+
+[MIT](https://github.com/sgx4u/toolkit/blob/develop/LICENSE) © 2026 Subhajit Ghosh

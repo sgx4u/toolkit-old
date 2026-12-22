@@ -19,13 +19,28 @@ const hostileTexts = [
     "[](".repeat(Math.floor(hostileLength / 3)),
 ];
 
-const functionNames = Object.entries(numberPackage)
-    .filter(([, value]) => typeof value === "function")
-    .map(([name]) => name)
-    .sort();
+/** The exports that read caller text; the others take only numbers. */
+const textFunctions = [
+    "extractNumbers",
+    "fromBase",
+    "fromRomanNumeral",
+    "getCurrencySymbol",
+    "getLocaleNumberSymbols",
+    "parseBytes",
+    "parseCurrency",
+    "parseLocaleNumber",
+    "parseNumber",
+    "parsePercent",
+];
 
 describe("hostile input", () => {
-    it.each(functionNames)(
+    it("lists only exports", () => {
+        for (const name of textFunctions) {
+            expect(numberPackage).toHaveProperty(name);
+        }
+    });
+
+    it.each(textFunctions)(
         "%s finishes a 100,000 character hostile input",
         (name) => {
             const call = (
@@ -46,9 +61,8 @@ describe("hostile input", () => {
 
 /** Builds a typed argument that carries `text` for `name`. */
 function argumentFor(name: string, text: string): unknown {
-    if (name === "toRomanNumeral") return 1;
-    if (name === "allocateByWeights") return { total: 1, weights: [1] };
     if (name === "parseLocaleNumber") return { text, locale: "en" };
+    if (name === "fromBase") return { text, base: 36 };
 
     return text;
 }

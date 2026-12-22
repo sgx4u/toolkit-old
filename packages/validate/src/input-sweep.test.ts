@@ -86,6 +86,7 @@ const ordinaryArguments: Record<string, unknown> = {
     isTopLevelDomain: "Hello",
     isTrackingNumber: "Hello",
     isUlid: "Hello",
+    isUpiId: "Hello",
     isUrl: "Hello",
     isUuid: "Hello",
     isVat: "Hello",

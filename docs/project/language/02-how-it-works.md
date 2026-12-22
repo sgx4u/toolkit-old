@@ -15,6 +15,7 @@
 
 - [Your input is never changed, and nothing throws](#contract)
 - [English, unless it takes a locale](#english)
+- [Numbers in words](#numbers)
 - [The data comes with the function](#data)
 - [What is a guess](#guesses)
 - [What you can import](#import)
@@ -50,6 +51,29 @@ spellNumber(42);
 
 removeStopWords("the cat and the hat");
 // "cat hat"
+```
+
+<br />
+
+<h2 id="numbers">🔢 Numbers in words</h2>
+
+Large numbers follow millions unless you ask for `system: "indian"`, which groups by lakh and crore. `parseNumberWords` reads both, and gives `undefined` for text that is not one number.
+
+```ts
+import {
+    parseNumberWords,
+    spellCurrency,
+    spellNumber,
+} from "@sgx4u/language-toolkit";
+
+spellNumber({ count: 2500000, system: "indian" });
+// "twenty-five lakh"
+
+spellCurrency({ amount: -2.5, currency: "GBP" });
+// "minus two pounds and fifty pence"
+
+parseNumberWords("minus one point five");
+// -1.5
 ```
 
 <br />

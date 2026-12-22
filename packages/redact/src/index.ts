@@ -1,3 +1,10 @@
+export { createRedactionStream } from "./create-redaction-stream/create-redaction-stream.js";
+export type {
+    CreateRedactionStreamArgumentsType,
+    RedactionStreamType,
+} from "./create-redaction-stream/create-redaction-stream.type.js";
+export { createRestorationStream } from "./create-restoration-stream/create-restoration-stream.js";
+export type { CreateRestorationStreamArgumentsType } from "./create-restoration-stream/create-restoration-stream.type.js";
 export { maskCreditCard } from "./mask-credit-card/mask-credit-card.js";
 export type { MaskCreditCardArgumentsType } from "./mask-credit-card/mask-credit-card.type.js";
 export { maskEmail } from "./mask-email/mask-email.js";
@@ -12,3 +19,17 @@ export type {
     SecretKindType,
     SecretReplacementType,
 } from "./redact-secrets/redact-secrets.type.js";
+export { redactText } from "./redact-text/redact-text.js";
+export type {
+    RedactTextArgumentsType,
+    RedactTextResultType,
+} from "./redact-text/redact-text.type.js";
+export { restoreText } from "./restore-text/restore-text.js";
+export type { RestoreTextArgumentsType } from "./restore-text/restore-text.type.js";
+export type {
+    RedactionDetectorType,
+    RedactionFindingType,
+    RedactionKindType,
+    RedactionRangeType,
+    RedactionVaultType,
+} from "./types/redaction.type.js";

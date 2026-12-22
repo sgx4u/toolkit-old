@@ -1,0 +1,42 @@
+import { describe, expect, it } from "vitest";
+import { spellCurrency } from "./spell-currency.js";
+
+describe("spellCurrency", () => {
+    it.each([
+        [1, "USD", "one dollar"],
+        [1.01, "usd", "one dollar and one cent"],
+        [2.5, "USD", "two dollars and fifty cents"],
+        [0.5, "USD", "zero dollars and fifty cents"],
+        [0, "EUR", "zero euros"],
+        [-2, "EUR", "minus two euros"],
+        [-0.001, "USD", "zero dollars"],
+        [0.01, "GBP", "zero pounds and one penny"],
+        [1.999, "INR", "two rupees"],
+        [1234.6, "JPY", "one thousand two hundred thirty-five yen"],
+        [1.001, "KWD", "one KWD and one minor unit"],
+        [2.5, "XYZ", "two XYZ and fifty minor units"],
+        [3, "CHF", "three francs"],
+    ])("writes %d %s", (amount, currency, expected) => {
+        expect(spellCurrency({ amount, currency })).toBe(expected);
+    });
+
+    it("groups by lakh and crore", () => {
+        const input = Object.freeze({
+            amount: 10_000_000,
+            currency: "INR",
+            system: "indian" as const,
+        });
+        expect(spellCurrency(input)).toBe("one crore rupees");
+    });
+
+    it.each([
+        [Number.NaN, "USD"],
+        [Number.POSITIVE_INFINITY, "USD"],
+        [1e21, "USD"],
+        [1, ""],
+        [1, "US"],
+        [1, "US$"],
+    ])("gives undefined for %d %j", (amount, currency) => {
+        expect(spellCurrency({ amount, currency })).toBeUndefined();
+    });
+});

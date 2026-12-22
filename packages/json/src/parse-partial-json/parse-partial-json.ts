@@ -1,0 +1,33 @@
+import {
+    createReader,
+    finishReader,
+    readText,
+} from "../utils/json-reader.util.js";
+import type { PartialJsonType } from "./parse-partial-json.type.js";
+
+/**
+ * Parses JSON that may be cut off at any point.
+ *
+ * A cut-off string is kept. A cut-off key, a key with no value and a partial
+ * literal are left out, and so is a number at the very end of an open object or
+ * array, which may still grow. The ordinary mistakes {@link repairJson} repairs
+ * are accepted. Text that is empty or unreadable returns `undefined`. The text
+ * must start at the value; use {@link extractJson} first for a model reply.
+ *
+ * @example
+ * parsePartialJson('{"name": "Ad'); // { value: { name: "Ad" }, complete: false }
+ * parsePartialJson("[1, 2, 3"); // { value: [1, 2], complete: false }
+ * parsePartialJson('{"a": 1}'); // { value: { a: 1 }, complete: true }
+ */
+export function parsePartialJson(text: string): PartialJsonType | undefined {
+    const reader = createReader();
+    const end = readText(reader, text);
+    if (text.slice(end).trim() !== "") return undefined;
+
+    if (!reader.isDone) finishReader(reader, false);
+    if (reader.isFailed) return undefined;
+
+    return reader.hasRoot
+        ? { value: reader.root, complete: reader.isDone }
+        : undefined;
+}

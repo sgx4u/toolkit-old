@@ -1,0 +1,137 @@
+<div align="center">
+<h1 align="center">⚙️ @sgx4u/json-toolkit ⚙️</h1>
+
+<h3 align="center">Repairs and parses JSON from language models and streams, and patches, points into, canonicalizes and hashes JSON.</h3>
+
+<p align="center">
+    <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
+    <a href="https://github.com/sgx4u/toolkit/blob/develop/LICENSE"><img src="https://img.shields.io/github/license/sgx4u/toolkit?style=for-the-badge&labelColor=353535&color=4f46e5" alt="License: MIT" /></a>
+    <a href="https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/package.json"><img src="https://img.shields.io/badge/node-%3E%3D22.12-339933?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=353535" alt="Node &gt;=22.12" /></a>
+    <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+</p>
+
+<p align="center">Part of <a href="https://github.com/sgx4u/toolkit#readme">@sgx4u/toolkit</a>.</p>
+</div>
+
+<br />
+
+<h2 id="about">💫 About</h2>
+
+`@sgx4u/json-toolkit` is 19 functions for JSON: take it out of a model reply and repair it, read it while it streams, parse and write it without a throw, point into it, patch it, and give it one canonical form and hash. Every function is a named export of one entry point, so a bundler keeps only the ones you import. It has no runtime dependencies.
+
+Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
+
+Versions follow [semantic versioning](https://semver.org): a breaking change needs a new major version.
+
+<br />
+
+<h2 id="installation">📥 Installation</h2>
+
+```sh
+pnpm add @sgx4u/json-toolkit       # pnpm
+npm install @sgx4u/json-toolkit    # npm
+yarn add @sgx4u/json-toolkit       # yarn
+```
+
+Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`require`).
+
+<br />
+
+<h2 id="usage">💡 Usage</h2>
+
+```ts
+import {
+    applyJsonPatch,
+    createJsonStream,
+    parseLlmJson,
+    repairJson,
+} from "@sgx4u/json-toolkit";
+
+repairJson("{name: 'Ada', tags: ['x',],}");
+// '{"name":"Ada","tags":["x"]}'
+
+await parseLlmJson('Here: {"amount": 2}');
+// { success: true, value: { amount: 2 }, complete: true }
+
+const stream = createJsonStream();
+stream.push('Sure! {"name": "Ad');
+stream.read();
+// { value: { name: "Ad" }, complete: false }
+
+applyJsonPatch({
+    document: { a: 1 },
+    patch: [{ op: "add", path: "/b", value: 2 }],
+});
+// { a: 1, b: 2 }
+```
+
+<br />
+
+<h2 id="conventions">📏 Conventions</h2>
+
+- **Nothing is mutated, and nothing throws.** Text that cannot be read and a patch that cannot apply give `undefined`, and `parseLlmJson` resolves with a reason. The one exception is `parseNdjsonStream`, which passes on the error of a source that fails.
+- **The types are the contract.** A function takes what its types say and does not check a typed argument at run time. Use `isValidJsonPatch` for a patch from a model.
+- **`__proto__` is dropped.** A `__proto__` key in text, a patch or a path never changes a prototype.
+- **Depth.** The tolerant parser, the comparisons and `isJsonValue` stop at 500 levels.
+- **Ordinary mistakes only.** The repair covers single and smart quotes, unescaped quotes inside a text, unquoted keys, missing and trailing commas, comments, Python literals and missing closers. It does not guess a missing colon.
+- **Argument shape.** A function with one value takes it bare. `stringifyJson`, `hashJson` and every function with two values take one flat object.
+
+<br />
+
+<h2 id="functions">📘 Functions</h2>
+
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/FUNCTIONS.md) lists all 19 in one table; `pnpm functions` writes it and these lines.
+
+<h3 id="models-and-streams">Models and streams</h3>
+
+Read the JSON a language model or a stream sends.
+
+- [`extractJson`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/extract-json/extract-json.ts) — Returns the first JSON object or array in model text.
+- [`repairJson`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/repair-json/repair-json.ts) — Returns strict, compact JSON text for what a model wrote.
+- [`parseLlmJson`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/parse-llm-json/parse-llm-json.ts) — Takes the JSON out of a model reply, repairs it, parses it and checks it.
+- [`parsePartialJson`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/parse-partial-json/parse-partial-json.ts) — Parses JSON that may be cut off at any point.
+- [`createJsonStream`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/create-json-stream/create-json-stream.ts) — Returns a reader for a JSON object or array that a model streams.
+- [`parseNdjsonStream`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/parse-ndjson-stream/parse-ndjson-stream.ts) — Yields the value of each line of a stream of JSON Lines.
+
+<h3 id="read-and-write">Read, write and hash</h3>
+
+Parse, write, check and hash JSON.
+
+- [`parseJson`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/parse-json/parse-json.ts) — Parses JSON text, and returns `undefined` instead of throwing.
+- [`stringifyJson`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/stringify-json/stringify-json.ts) — Writes a value as JSON text, and returns `undefined` instead of throwing.
+- [`isJsonValue`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/is-json-value/is-json-value.ts) — Reports whether a value is JSON data, so writing and parsing it keeps it.
+- [`canonicalizeJson`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/canonicalize-json/canonicalize-json.ts) — Writes a value as canonical JSON (RFC 8785): sorted keys and no white space.
+- [`hashJson`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/hash-json/hash-json.ts) — Hashes the canonical JSON of a value, for a cache key or a change check.
+
+<h3 id="pointers-and-patches">Pointers and patches</h3>
+
+Point into JSON, and describe and apply changes to it.
+
+- [`parseJsonPointer`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/parse-json-pointer/parse-json-pointer.ts) — Splits an RFC 6901 JSON Pointer into its keys and indexes, as strings.
+- [`formatJsonPointer`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/format-json-pointer/format-json-pointer.ts) — Joins keys and indexes into an RFC 6901 JSON Pointer.
+- [`getJsonPointerValue`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/get-json-pointer-value/get-json-pointer-value.ts) — Returns the value a JSON Pointer names in a document.
+- [`applyJsonPatch`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/apply-json-patch/apply-json-patch.ts) — Applies an RFC 6902 JSON Patch and returns the edited document.
+- [`createJsonPatch`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/create-json-patch/create-json-patch.ts) — Returns an RFC 6902 JSON Patch that turns `before` into `after`.
+- [`isValidJsonPatch`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/is-valid-json-patch/is-valid-json-patch.ts) — Reports whether a value is a well-formed RFC 6902 JSON Patch, such as one a model wrote.
+- [`applyJsonMergePatch`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/apply-json-merge-patch/apply-json-merge-patch.ts) — Applies an RFC 7396 JSON Merge Patch and returns the edited document.
+- [`createJsonMergePatch`](https://github.com/sgx4u/toolkit/blob/release/json-toolkit/v1/packages/json/src/create-json-merge-patch/create-json-merge-patch.ts) — Returns an RFC 7396 JSON Merge Patch that turns `before` into `after`.
+
+<br />
+
+<h2 id="runtime-support">🌐 Runtime support</h2>
+
+Runtime: `universal`. Universal code uses web standards and runs in browsers, workers, and Node. Node code may use Node built-ins.
+
+<br />
+
+<h2 id="contributing">🤝 Contributing</h2>
+
+Repository rules are in [CONTRIBUTING.md](https://github.com/sgx4u/toolkit/blob/develop/CONTRIBUTING.md).
+
+Owner: `@sgx4u`
+
+<br />
+
+<h2 id="license">📄 License</h2>
+
+[MIT](https://github.com/sgx4u/toolkit/blob/develop/LICENSE) © 2026 Subhajit Ghosh

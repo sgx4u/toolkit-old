@@ -16,9 +16,11 @@ Every function `@sgx4u/language-toolkit` exports. `pnpm functions` writes this f
 | [`getSoundex`](./src/get-soundex/get-soundex.ts)                                 | Returns the American Soundex code of an English name.                         |
 | [`isPlural`](./src/is-plural/is-plural.ts)                                       | Reports whether an English noun is plural.                                    |
 | [`isSingular`](./src/is-singular/is-singular.ts)                                 | Reports whether an English noun is singular.                                  |
+| [`parseNumberWords`](./src/parse-number-words/parse-number-words.ts)             | Reads a number written in English words.                                      |
 | [`pluralize`](./src/pluralize/pluralize.ts)                                      | Returns the English singular or plural of a noun.                             |
 | [`removeStopWords`](./src/remove-stop-words/remove-stop-words.ts)                | Removes stop words from the text.                                             |
 | [`singularize`](./src/singularize/singularize.ts)                                | Returns the English singular of a noun.                                       |
 | [`soundsAlike`](./src/sounds-alike/sounds-alike.ts)                              | Reports whether two words share a phonetic code.                              |
-| [`spellNumber`](./src/spell-number/spell-number.ts)                              | Writes a whole number in English words.                                       |
+| [`spellCurrency`](./src/spell-currency/spell-currency.ts)                        | Writes an amount of money in English words.                                   |
+| [`spellNumber`](./src/spell-number/spell-number.ts)                              | Writes a number in English words.                                             |
 | [`stemWord`](./src/stem-word/stem-word.ts)                                       | Returns the English Porter2 (Snowball English) stem of a word.                |

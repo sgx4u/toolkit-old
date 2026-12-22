@@ -1,7 +1,7 @@
 <div align="center">
 <h1 align="center">⚙️ @sgx4u/redact-toolkit ⚙️</h1>
 
-<h3 align="center">Masks emails, phone numbers and card numbers, and removes API keys and tokens from text.</h3>
+<h3 align="center">Masks and redacts personal data and secrets in text, and puts redacted values back.</h3>
 
 <p align="center">
     <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/redact-toolkit` is 5 functions that hide private text: mask an email address, a phone number, a card number or any text, and remove API keys and tokens before a text is logged or sent. Every function is a named export of one entry point, so a bundler keeps only the ones you import. It depends only on [`@sgx4u/string-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/string#readme), which splits text into the characters a reader sees.
+`@sgx4u/redact-toolkit` is 9 functions that hide private text: mask an email address, a phone number, a card number or any text, take personal data and secrets out of a text with numbered placeholders and put them back, also in a stream, and remove API keys and tokens before a text is logged. Every function is a named export of one entry point, so a bundler keeps only the ones you import. It depends on [`@sgx4u/string-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/string#readme), which splits text into the characters a reader sees, on [`@sgx4u/validate-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/validate#readme), which confirms what was found, and on [`@sgx4u/phone-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/phone#readme), which confirms phone numbers.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -46,6 +46,8 @@ import {
     maskPhoneNumber,
     maskString,
     redactSecrets,
+    redactText,
+    restoreText,
 } from "@sgx4u/redact-toolkit";
 
 maskEmail("jane@example.com");
@@ -62,16 +64,25 @@ maskString({ text: "secret", unmaskedStartLength: 1 });
 
 redactSecrets("token ghp_abcdefghijklmnopqrstuvwxyz1234567890");
 // "token [REDACTED]"
+
+const { text, vault } = redactText("Mail jane@example.com from 10.0.0.1");
+// text: "Mail [EMAIL_1] from [IP_ADDRESS_1]"
+
+restoreText({ text, vault });
+// "Mail jane@example.com from 10.0.0.1"
 ```
 
 <br />
 
 <h2 id="conventions">📏 Conventions</h2>
 
-- **Nothing is mutated, and nothing throws.** No function changes its input, and every list or object it makes is a separate one.
+- **Nothing is mutated, and nothing throws.** No function changes its input, and every list or object it makes is a separate one. An error thrown by your own `find` or `replacement` is not caught.
 - **A mask keeps the shape.** Spaces, hyphens and brackets stay, so a reader still sees a card number or a phone number.
 - **Masking does not check.** A mask reshapes text. Check the format first with `@sgx4u/validate-toolkit` when it matters.
 - **Only secrets with a known shape.** `redactSecrets` finds a known prefix, a fixed length or a PEM block. A password in plain words is not found.
+- **Finding is not a guarantee.** `redactText` finds values with a known shape, not names or street addresses. A phone number without `+` is found only for the countries in `phoneCountries`, and any `name@word` without a dot after the `@` counts as a UPI ID.
+- **Streams hold back a little.** `createRedactionStream` keeps the last 256 characters until more text arrives, and up to 8,192 for a long token or a private key block. A longer value may pass.
+- **A vault holds the private values.** Store it as carefully as the original text.
 - **No answer is `undefined`.** `maskEmail` gives `undefined` for text without an address, and the two number masks for text without a digit. Do not print the original instead.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.
 
@@ -79,7 +90,7 @@ redactSecrets("token ghp_abcdefghijklmnopqrstuvwxyz1234567890");
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/redact-toolkit/v1/packages/redact/FUNCTIONS.md) lists all 5 in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/redact-toolkit/v1/packages/redact/FUNCTIONS.md) lists all 9 in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="mask">Mask</h3>
 
@@ -90,10 +101,14 @@ Hide the middle of a value and keep its shape.
 - [`maskCreditCard`](https://github.com/sgx4u/toolkit/blob/release/redact-toolkit/v1/packages/redact/src/mask-credit-card/mask-credit-card.ts) — Masks the digits of a card number and keeps separators in place.
 - [`maskPhoneNumber`](https://github.com/sgx4u/toolkit/blob/release/redact-toolkit/v1/packages/redact/src/mask-phone-number/mask-phone-number.ts) — Masks the digits of a phone number and keeps separators in place.
 
-<h3 id="secrets">Secrets</h3>
+<h3 id="secrets">Redact</h3>
 
-Take keys and tokens out of a longer text.
+Take personal data and secrets out of a longer text, and put them back.
 
+- [`redactText`](https://github.com/sgx4u/toolkit/blob/release/redact-toolkit/v1/packages/redact/src/redact-text/redact-text.ts) — Replaces personal data and secrets in text with placeholders that `restoreText` can turn back.
+- [`restoreText`](https://github.com/sgx4u/toolkit/blob/release/redact-toolkit/v1/packages/redact/src/restore-text/restore-text.ts) — Puts the original values back where their placeholders stand.
+- [`createRedactionStream`](https://github.com/sgx4u/toolkit/blob/release/redact-toolkit/v1/packages/redact/src/create-redaction-stream/create-redaction-stream.ts) — Creates a `TransformStream` that redacts text as it flows, also a value split across chunks.
+- [`createRestorationStream`](https://github.com/sgx4u/toolkit/blob/release/redact-toolkit/v1/packages/redact/src/create-restoration-stream/create-restoration-stream.ts) — Creates a `TransformStream` that puts values back in streamed text, such as a model's reply, also where a placeholder is split across chunks.
 - [`redactSecrets`](https://github.com/sgx4u/toolkit/blob/release/redact-toolkit/v1/packages/redact/src/redact-secrets/redact-secrets.ts) — Replaces API keys, tokens and private keys in text before it is logged or sent to a model.
 
 <br />

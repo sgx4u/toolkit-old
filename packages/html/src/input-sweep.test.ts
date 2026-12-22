@@ -14,6 +14,9 @@ import * as htmlPackage from "./index.js";
 const ordinaryArguments: Record<string, unknown> = {
     escapeHtml: "Hello",
     escapeHtmlEntities: "Hello",
+    parseHtml: "<p>Hello</p>",
+    sanitizeHtml: "<p>Hello</p>",
+    stripHtml: "<p>Hello</p>",
     unescapeHtml: "Hello",
     unescapeHtmlEntities: "Hello",
 };
@@ -42,6 +45,7 @@ const awkwardLocale = "en_US";
 
 const bareStringFunctions = new Set([
     "escapeHtmlEntities",
+    "sanitizeHtml",
     "unescapeHtmlEntities",
 ]);
 

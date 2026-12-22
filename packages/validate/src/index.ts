@@ -116,6 +116,7 @@ export { isTopLevelDomain } from "./is-top-level-domain/is-top-level-domain.js";
 export { isTrackingNumber } from "./is-tracking-number/is-tracking-number.js";
 export type { IsTrackingNumberArgumentsType } from "./is-tracking-number/is-tracking-number.type.js";
 export { isUlid } from "./is-ulid/is-ulid.js";
+export { isUpiId } from "./is-upi-id/is-upi-id.js";
 export { isUrl } from "./is-url/is-url.js";
 export type { IsUrlArgumentsType } from "./is-url/is-url.type.js";
 export { isUuid } from "./is-uuid/is-uuid.js";

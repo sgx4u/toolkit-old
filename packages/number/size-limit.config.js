@@ -1,17 +1,17 @@
 /** @type {import("size-limit").SizeLimitConfig} */
 const sizeLimitConfig = [
     {
-        name: "toRomanNumeral",
+        name: "roundNumber",
         path: "dist/index.js",
-        import: "{ toRomanNumeral }",
-        limit: "0.2 kB",
+        import: "{ roundNumber }",
+        limit: "0.39 kB",
         brotli: true,
     },
     {
         name: "parseLocaleNumber",
         path: "dist/index.js",
         import: "{ parseLocaleNumber }",
-        limit: "0.78 kB",
+        limit: "0.79 kB",
         brotli: true,
     },
     {
@@ -21,7 +21,7 @@ const sizeLimitConfig = [
         limit: "0.65 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "1.81 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "4.88 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;
