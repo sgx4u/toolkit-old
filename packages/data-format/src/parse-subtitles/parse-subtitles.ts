@@ -10,10 +10,10 @@ const timestampPattern =
  * comma or a dot, lines may end with CRLF or CR, and a leading BOM is ignored.
  * Cues are separated by blank lines. The `WEBVTT` header and `NOTE`, `STYLE`
  * and `REGION` blocks are skipped, and so is a block without times or text.
- * Formatting tags such as `<i>`, `<v Name>` and `{\an8}` are removed, and
- * `&amp;`, `&lt;`, `&gt;`, `&nbsp;`, `&lrm;` and `&rlm;` are decoded, so
- * speaker names and styles are not kept. Text that is not subtitles gives
- * `[]`. Nothing throws.
+ * Formatting tags such as `<i>`, `<v Name>` and `{\an8}` are removed, so
+ * speaker names and styles are not kept, and `<br>` becomes a line break.
+ * `&amp;`, `&lt;`, `&gt;`, `&quot;`, `&apos;`, `&#39;`, `&nbsp;`, `&lrm;` and
+ * `&rlm;` are decoded. Text that is not subtitles gives `[]`. Nothing throws.
  *
  * @returns The cues in the order of the text.
  * @example
@@ -77,6 +77,7 @@ function readTimestamp(parts: (string | undefined)[]): number {
 function readCueText(payload: string): string {
     // Only the tags the two formats have are removed, so "a < b" keeps its text.
     return payload
+        .replaceAll(/<br\s*\/?>/gi, "\n")
         .replaceAll(
             /<\/?(?:c|i|b|u|v|s|ruby|rt|lang|font)(?:[.\s][^<>]*)?>/gi,
             "",
@@ -85,6 +86,9 @@ function readCueText(payload: string): string {
         .replaceAll(/\{\\[^{}]*\}/g, "")
         .replaceAll("&lt;", "<")
         .replaceAll("&gt;", ">")
+        .replaceAll("&quot;", '"')
+        .replaceAll("&apos;", "'")
+        .replaceAll("&#39;", "'")
         .replaceAll("&nbsp;", " ")
         .replaceAll("&lrm;", "\u200E")
         .replaceAll("&rlm;", "\u200F")

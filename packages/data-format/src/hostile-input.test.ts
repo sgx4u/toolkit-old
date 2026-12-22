@@ -27,7 +27,7 @@ const functionNames = Object.entries(dataFormatPackage)
 describe("hostile input", () => {
     it.each(functionNames)(
         "%s finishes a 100,000 character hostile input",
-        (name) => {
+        async (name) => {
             const call = (
                 dataFormatPackage as unknown as Record<
                     string,
@@ -37,7 +37,13 @@ describe("hostile input", () => {
 
             for (const text of hostileTexts) {
                 const started = performance.now();
-                expect(() => call(argumentFor(name, text))).not.toThrow();
+                const result = call(argumentFor(name, text));
+                if (result instanceof TransformStream) {
+                    await drain(
+                        result,
+                        name === "createCsvParseStream" ? text : [text],
+                    );
+                }
                 expect(performance.now() - started).toBeLessThan(timeLimitMs);
             }
         },
@@ -69,6 +75,14 @@ it("streams 100,000 characters in small chunks in time", () => {
         });
 });
 
+it("finds the problems of a long cell full of quotes in time", () => {
+    const text = `"${'""'.repeat(200_000)}"`;
+    const started = performance.now();
+
+    expect(dataFormatPackage.findCsvProblems(text)).toEqual([]);
+    expect(performance.now() - started).toBeLessThan(timeLimitMs);
+});
+
 it("updates many keys of a long file in time", () => {
     const keys = Array.from({ length: 5000 }, (_, index) => `KEY_${index}`);
     const started = performance.now();
@@ -79,6 +93,19 @@ it("updates many keys of a long file in time", () => {
 
     expect(performance.now() - started).toBeLessThan(timeLimitMs);
 });
+
+/** Writes one chunk to a stream and reads all that comes out. */
+async function drain(stream: TransformStream, chunk: unknown): Promise<void> {
+    const reader = new ReadableStream({
+        start(controller) {
+            controller.enqueue(chunk);
+            controller.close();
+        },
+    })
+        .pipeThrough(stream)
+        .getReader();
+    while (!(await reader.read()).done);
+}
 
 /** Builds a typed argument that carries `text` for `name`. */
 function argumentFor(name: string, text: string): unknown {

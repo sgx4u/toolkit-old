@@ -62,6 +62,15 @@ describe("castCsvValues", () => {
         expect(cast("5", "text")).toBe("5");
     });
 
+    it("drops the zeros of a fraction unless the column is text", () => {
+        const records = [{ price: "5.00", version: "1.10" }];
+
+        expect(castCsvValues(records)).toEqual([{ price: 5, version: 1.1 }]);
+        expect(
+            castCsvValues({ records, columns: { version: "text" } }),
+        ).toEqual([{ price: 5, version: "1.10" }]);
+    });
+
     it("keeps __proto__ a key and leaves the input alone", () => {
         const records = [Object.freeze({ ["__proto__"]: "1", toString: "2" })];
         const result = castCsvValues(records)[0]!;

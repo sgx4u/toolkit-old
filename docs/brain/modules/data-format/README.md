@@ -45,7 +45,7 @@ Callers read a plain-text data format into values, change the values, and write 
 5. `parseLogfmt` reads one [logfmt](../../../glossary.md#data-format-words) line and `formatLogfmt` writes one.
 6. `parseSubtitles` reads the [cues](../../../glossary.md#data-format-words) of SRT and WebVTT text, and `formatSubtitles` writes either.
 7. Every value a reader gives is text, except a bare logfmt key, which is `true`, and the times of a cue.
-8. Nothing throws and nothing mutates its input. A value a format cannot hold is left out, as the writer's JSDoc says.
+8. Nothing throws and nothing mutates its input. A value a format cannot hold is left out, as the writer's JSDoc says. `updateDotenv` edits a file in place, so it returns `undefined` when it cannot write a change.
 9. One entry point, `@sgx4u/data-format-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
 
 **Out of scope:** formats with nested values, such as JSON, YAML and TOML, which have their own parsers; reading or writing files; styling and timing changes of subtitles; a schema check of the rows of an import.

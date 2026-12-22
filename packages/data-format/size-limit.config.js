@@ -46,7 +46,7 @@ const sizeLimitConfig = [
         name: "updateDotenv",
         path: "dist/index.js",
         import: "{ updateDotenv }",
-        limit: "1.79 kB",
+        limit: "1.73 kB",
         brotli: true,
     },
     {
@@ -56,7 +56,7 @@ const sizeLimitConfig = [
         limit: "0.56 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "6.33 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "6.29 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

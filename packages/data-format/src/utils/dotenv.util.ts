@@ -95,6 +95,7 @@ export function listDotenvEntries(source: string): DotenvEntryType[] {
     while (index < source.length) {
         index = skipSpace(source, index);
         if (index >= source.length) break;
+        const statementStart = index;
         if (source.charAt(index) === "#") {
             index = skipLine(source, index);
             continue;
@@ -110,7 +111,9 @@ export function listDotenvEntries(source: string): DotenvEntryType[] {
             index += 1;
         }
         if (index === keyStart) {
-            index = skipLine(source, index);
+            // From where the line began, so an `export` alone on it does not
+            // take the next line with it.
+            index = skipLine(source, statementStart);
             continue;
         }
         const key = source.slice(keyStart, index);
@@ -126,7 +129,7 @@ export function listDotenvEntries(source: string): DotenvEntryType[] {
         ) {
             index = afterKey + 2;
         } else {
-            index = skipLine(source, afterKey);
+            index = skipLine(source, statementStart);
             continue;
         }
 

@@ -91,7 +91,7 @@ for await (const row of rows) {
 - **Nothing is mutated, and nothing throws.** No function changes its input, and every list or object it returns is a separate one. Text that does not fit the format is read as far as it can be, as each function's JSDoc says.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.
 - **Values are text.** A reader gives strings and does not guess a number or a date: `"3000"` stays `"3000"`. The exceptions are a bare logfmt key, which is `true`, and the times of a subtitle cue, which are milliseconds. `castCsvValues` converts CSV cells when you ask.
-- **What is written reads back.** `parseCsv` reads what `formatCsv` writes, and the same holds for the `.env` and logfmt pairs. A `.env` value or a logfmt key that its format cannot hold is left out. Subtitle tags are removed when read.
+- **What is written reads back.** `parseCsv` reads what `formatCsv` writes, and the same holds for the `.env` and logfmt pairs. A `.env` value or a logfmt key that its format cannot hold is left out by the writer, and `updateDotenv`, which edits a file in place, returns `undefined` instead. Subtitle tags are removed when read.
 - **Spreadsheets run formulas.** Pass `guardFormulas: true` to `formatCsv` when the file will be opened in a spreadsheet and the text came from someone else.
 - **Argument shape.** A function whose only required argument is the text takes it bare or as one flat object with options.
 

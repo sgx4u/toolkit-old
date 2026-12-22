@@ -23,58 +23,37 @@ type ChangeType = { key: string; value: string | undefined };
  * that counts. A key the text does not have is added at the end. `undefined`
  * removes every line of the key, and leaves the comment lines above it.
  *
- * A key or a value that `formatDotenv` cannot write is not set, and so is a
- * change that would alter how another line is read; the old line stays.
- * Nothing throws and no input is mutated.
+ * Either every change is made or none: the result is `undefined` when a key or
+ * a value is one `formatDotenv` cannot write, or when a change would alter how
+ * another line is read. Nothing throws and no input is mutated.
  *
+ * @returns The changed text, or `undefined` when a change cannot be written.
  * @example
  * updateDotenv({ text: "# api\nexport PORT=3000 # local\n", values: { PORT: "80", HOST: "a.test" } })
  * // "# api\nexport PORT=80 # local\nHOST=a.test\n"
  * updateDotenv({ text: "A=1\nB=2\n", values: { A: undefined } }) // "B=2\n"
+ * updateDotenv({ text: "A=1\n", values: { "no key": "x" } }) // undefined
  * @see {@link parseDotenv} Reads the values.
  * @see {@link formatDotenv} Writes a record as a whole file.
  */
 export function updateDotenv({
     text,
     values,
-}: UpdateDotenvArgumentsType): string {
+}: UpdateDotenvArgumentsType): string | undefined {
     const current = readDotenv(text);
     const changes: ChangeType[] = Object.keys(values)
         .map((key) => ({ key, value: values[key] }))
-        .filter(({ key, value }) =>
-            value === undefined
-                ? current[key] !== undefined
-                : value !== current[key] &&
-                  isDotenvKey(key) &&
-                  canFormatDotenvValue(value),
-        );
+        .filter(({ key, value }) => value !== current[key]);
+    const canWrite = changes.every(
+        ({ key, value }) =>
+            value === undefined ||
+            (isDotenvKey(key) && canFormatDotenvValue(value)),
+    );
+    if (!canWrite) return undefined;
 
     const result = applyChanges(text, changes);
-    if (readsAs(result, current, changes)) return result;
 
-    // Some change would disturb another line, so it is found and left out.
-    return applyChanges(text, listSafeChanges(text, current, [], changes));
-}
-
-/**
- * `applied` and every change of `batch` that alters no other line. The batch
- * is halved until the faulty changes are alone, so a few of them in a long
- * list cost a few reads of the text.
- */
-function listSafeChanges(
-    text: string,
-    current: Readonly<Record<string, string>>,
-    applied: ChangeType[],
-    batch: readonly ChangeType[],
-): ChangeType[] {
-    const all = [...applied, ...batch];
-    if (readsAs(applyChanges(text, all), current, all)) return all;
-    if (batch.length <= 1) return applied;
-
-    const half = Math.ceil(batch.length / 2);
-    const first = listSafeChanges(text, current, applied, batch.slice(0, half));
-
-    return listSafeChanges(text, current, first, batch.slice(half));
+    return readsAs(result, current, changes) ? result : undefined;
 }
 
 /** The text with the changes written into its lines. */

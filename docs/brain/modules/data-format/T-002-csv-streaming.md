@@ -15,7 +15,7 @@ updated: 2026-12-23
 <div align="center">
 <h1 align="center">✅ Add CSV streaming ✅</h1>
 
-<h3 align="center">`@sgx4u/data-format-toolkit` exports 3 more names: streaming.</h3>
+<h3 align="center">`@sgx4u/data-format-toolkit` exports 2 more names: streaming.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/T--002-0d9488?style=for-the-badge&labelColor=353535" alt="T-002" />
@@ -35,7 +35,7 @@ Build the CSV streams, so that they do what the module's [Goal](./README.md#goal
 <h2 id="scope">📦 Scope</h2>
 
 - **In:**
-    - **Streaming:** `createCsvParseStream`, `createCsvFormatStream`, `iterateCsv`
+    - **Streaming:** `createCsvParseStream`, `createCsvFormatStream`
 - **Out:** data-format/T-001; other packages, publishing and a changeset. An export that is needed but not planned becomes a new task or an open question, not extra code.
 
 <br />

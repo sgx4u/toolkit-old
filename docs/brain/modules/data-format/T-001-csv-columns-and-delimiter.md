@@ -15,7 +15,7 @@ updated: 2026-12-23
 <div align="center">
 <h1 align="center">✅ Add CSV delimiter and column helpers ✅</h1>
 
-<h3 align="center">`@sgx4u/data-format-toolkit` exports 5 more names: parsing, row helpers.</h3>
+<h3 align="center">`@sgx4u/data-format-toolkit` exports 3 more names: delimiter guess, row helpers.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/T--001-0d9488?style=for-the-badge&labelColor=353535" alt="T-001" />
@@ -36,7 +36,7 @@ Build the parsing and row helpers for CSV, so that they do what the module's [Go
 
 - **In:**
     - **Parsing:** `detectDelimiter`
-    - **Row helpers:** `getCsvColumns`, `castCsvValues`, `checkCsvHeader`, `renameCsvColumns`
+    - **Row helpers:** `castCsvValues`, `matchCsvHeader`
 - **Out:** data-format/T-002; other packages, publishing and a changeset. An export that is needed but not planned becomes a new task or an open question, not extra code.
 
 <br />

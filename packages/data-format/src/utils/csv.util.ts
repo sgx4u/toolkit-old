@@ -70,6 +70,9 @@ export function createCsvReader({
     let rowLine = 1;
     let rowNumber = 1;
     let quoteLine = 1;
+    // Kept here because reading it back from `field` makes the engine copy the
+    // whole field.
+    let isAfterQuotedCarriageReturn = false;
 
     /** Ends the row with the current field and hands it over. */
     function finishRow(): void {
@@ -97,11 +100,15 @@ export function createCsvReader({
     /** Adds quoted text to the field and counts its line breaks. */
     function addQuoted(part: string): void {
         if (onProblem !== undefined) {
-            let previous = field.charCodeAt(field.length - 1);
             for (let index = 0; index < part.length; index += 1) {
                 const code = part.charCodeAt(index);
-                if (code === 13 || (code === 10 && previous !== 13)) line += 1;
-                previous = code;
+                if (
+                    code === 13 ||
+                    (code === 10 && !isAfterQuotedCarriageReturn)
+                ) {
+                    line += 1;
+                }
+                isAfterQuotedCarriageReturn = code === 13;
             }
         }
         field += part;
@@ -174,12 +181,14 @@ export function createCsvReader({
                 if (state === "start" && isQuote) {
                     state = "quoted";
                     quoteLine = line;
+                    isAfterQuotedCarriageReturn = false;
                     index += 1;
                     continue;
                 }
                 if (state === "quote") {
                     if (isQuote) {
                         field += '"';
+                        isAfterQuotedCarriageReturn = false;
                         state = "quoted";
                         index += 1;
                         continue;

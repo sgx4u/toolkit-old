@@ -83,6 +83,16 @@ castCsvValues(parseCsv({ text, delimiter, header: true }));
 // [{ id: "007", age: 36 }]
 ```
 
+A number loses the zeros at the end of its fraction, so `1.10` gives `1.1`. Read a column of versions or product codes as text:
+
+```ts
+castCsvValues({
+    records: [{ price: "5.00", version: "1.10" }],
+    columns: { version: "text" },
+});
+// [{ price: 5, version: "1.10" }]
+```
+
 For a file too large for memory, `createCsvParseStream` gives the same rows one at a time. A chunk may end anywhere, even inside a quoted field. Only the row being read is held, so a quote that is never closed holds the rest of the file.
 
 <br />
@@ -98,7 +108,9 @@ updateDotenv({ text: "# api\nPORT=3000\n", values: { PORT: "80" } });
 // "# api\nPORT=80\n"
 ```
 
-`parseSubtitles` removes tags such as `<i>`, so writing the cues back gives plain text.
+It makes every change or none. When it cannot write one, such as a key with a space, it returns `undefined`, so check the result before you save it.
+
+`parseSubtitles` removes tags such as `<i>`, turns `<br>` into a line break and decodes references such as `&#39;`, so writing the cues back gives plain text.
 
 <br />
 

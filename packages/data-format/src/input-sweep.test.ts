@@ -3,8 +3,9 @@ import * as dataFormatPackage from "./index.js";
 
 /**
  * The input sweep: every export is called with one ordinary argument and
- * with the awkward values its types allow. A call may only return. Any
- * throw fails, and every argument is frozen so a mutation fails too.
+ * with the awkward values its types allow. A call may only return, and a
+ * stream it returns is written to with the same awkward texts. Any throw
+ * fails, and every argument is frozen so a mutation fails too.
  *
  * A new export needs one entry in `ordinaryArguments`; the first test fails
  * until it has one.
@@ -75,7 +76,7 @@ describe("input sweep", () => {
 
     it.each(functionNames)(
         "%s returns for ordinary and awkward input",
-        (name) => {
+        async (name) => {
             const call = (
                 dataFormatPackage as unknown as Record<
                     string,
@@ -87,11 +88,41 @@ describe("input sweep", () => {
                 name,
                 ordinaryArguments[name],
             )) {
-                call(argument);
+                const result = call(argument);
+                if (result instanceof TransformStream) {
+                    await drain(result, listChunks(name));
+                }
             }
         },
     );
 });
+
+/** The chunks written to the stream that `name` creates, all frozen. */
+function listChunks(name: string): unknown[] {
+    if (name === "createCsvParseStream") {
+        return ['a,"b\r\n', ...awkwardTexts];
+    }
+
+    return ["a", ...awkwardTexts].flatMap((text) =>
+        [[text, null], { a: text }, { [text]: 1 }].map(freezeDeep),
+    );
+}
+
+/** Writes `chunks` to a stream and reads all that comes out. */
+async function drain(
+    stream: TransformStream,
+    chunks: readonly unknown[],
+): Promise<void> {
+    const reader = new ReadableStream({
+        start(controller) {
+            for (const chunk of chunks) controller.enqueue(chunk);
+            controller.close();
+        },
+    })
+        .pipeThrough(stream)
+        .getReader();
+    while (!(await reader.read()).done);
+}
 
 /** Lists the ordinary argument and its awkward forms, all deeply frozen. */
 function listArguments(name: string, ordinary: unknown): unknown[] {

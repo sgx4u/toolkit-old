@@ -61,34 +61,33 @@ describe("updateDotenv", () => {
         expect(
             updateDotenv({
                 text,
-                values: {
-                    A: "1",
-                    B: undefined,
-                    "no key": "x",
-                    C: "\"'`\n",
-                },
+                values: { A: "1", B: undefined, "no key": undefined },
             }),
         ).toBe(text);
+    });
+
+    it.each([
+        ["a key dotenv cannot read", { "no key": "x" }],
+        ["a value that cannot be quoted", { C: "\"'`\n" }],
+    ])("gives nothing for %s, also beside a good change", (_, values) => {
+        expect(
+            updateDotenv({ text: "A=1\n", values: { A: "2", ...values } }),
+        ).toBeUndefined();
     });
 
     it("does not let a value swallow a later line", () => {
         const text = "DIR=a\nB=1 # it's\n";
         const result = updateDotenv({ text, values: { DIR: " c:\\" } });
 
-        expect(parseDotenv(result)).toEqual({ DIR: " c:\\", B: "1" });
+        expect(parseDotenv(result!)).toEqual({ DIR: " c:\\", B: "1" });
     });
 
-    it("skips only the change that would disturb another line", () => {
+    it("gives nothing for a change that would disturb another line", () => {
         const text = "A='x\\'\nB=1\n";
-        const result = updateDotenv({
-            text,
-            values: { B: "a'", C: "2" },
-        });
 
-        expect(parseDotenv(result)).toEqual({
-            ...parseDotenv(text),
-            C: "2",
-        });
+        expect(
+            updateDotenv({ text, values: { B: "a'", C: "2" } }),
+        ).toBeUndefined();
     });
 
     it("writes an empty value that a later quote cannot fill", () => {
@@ -98,6 +97,6 @@ describe("updateDotenv", () => {
         });
 
         expect(result).toBe("A=''\n\"\nB=2 \"");
-        expect(parseDotenv(result).A).toBe("");
+        expect(parseDotenv(result!).A).toBe("");
     });
 });

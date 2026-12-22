@@ -62,6 +62,21 @@ describe("createCsvReader", () => {
     });
 });
 
+describe("createCsvReader line count", () => {
+    it("counts a line break after an escaped quote", () => {
+        const lines: number[] = [];
+        const reader = createCsvReader({
+            delimiter: ",",
+            onRow: (_, line) => lines.push(line),
+            onProblem: () => undefined,
+        });
+        for (const character of '"a\r""\nb"\nc') reader.write(character);
+        reader.end();
+
+        expect(lines).toEqual([1, 4]);
+    });
+});
+
 describe("readCsvDelimiter and createCsvRecord", () => {
     it("falls back to a comma and skips a blank line", () => {
         expect(readCsvDelimiter('"')).toBe(",");

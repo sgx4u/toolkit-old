@@ -27,6 +27,13 @@ describe("parseSubtitles", () => {
         ]);
     });
 
+    it("decodes quotes and reads <br> as a line break", () => {
+        const text =
+            "00:01.000 --> 00:02.000\nIt&#39;s &apos;a&apos;<br>&quot;b&quot;<BR />c<br/>&amp;#39;";
+
+        expect(parseSubtitles(text)[0]!.text).toBe("It's 'a'\n\"b\"\nc\n&#39;");
+    });
+
     it("gives nothing for other text", () => {
         expect(parseSubtitles("")).toEqual([]);
         expect(parseSubtitles("Hello\nworld")).toEqual([]);

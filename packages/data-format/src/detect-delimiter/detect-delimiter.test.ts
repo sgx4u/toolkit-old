@@ -18,6 +18,10 @@ describe("detectDelimiter", () => {
         expect(detectDelimiter(text)).toBe(delimiter);
     });
 
+    it("takes the one with more fields on a tie", () => {
+        expect(detectDelimiter("a,b;c;d\n1,2;3;4")).toBe(";");
+    });
+
     it("looks only at the first rows", () => {
         const text = `${"a;b\n".repeat(30)}${"1,2,3\n".repeat(5000)}`;
 
