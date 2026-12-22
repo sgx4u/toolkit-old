@@ -7,7 +7,7 @@ import type { IsMatchArgumentsType } from "./is-match.type.js";
  * Says whether an object contains everything another one has.
  *
  * Plain objects are matched key by key and may hold more keys. Arrays must have the same length,
- * with each item matching. Other values are compared as `isEqual` does. Data nested deeper than
+ * with each item matching; an empty slot in a pattern array asks for nothing. Other values are compared as `isEqual` does. Data nested deeper than
  * 500 levels gives `false`.
  *
  * @example

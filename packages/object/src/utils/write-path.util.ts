@@ -26,7 +26,11 @@ export function writePath({
     /** Writes the segment at `index` into `container`, and reports whether the path was written. */
     function writeSegment(container: object, index: number): boolean {
         const key = segments[index]!;
-        if (Array.isArray(container) && Number(key) > maxArrayIndex) {
+        // Writing `length` would resize the array, or throw for a value that is not a length.
+        if (
+            Array.isArray(container) &&
+            (key === "length" || Number(key) > maxArrayIndex)
+        ) {
             return false;
         }
 

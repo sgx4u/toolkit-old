@@ -5,7 +5,7 @@ import { isPlainObject } from "../is-plain-object/is-plain-object.js";
  * Says whether two values are the same one level deep.
  *
  * Two arrays or two plain objects are equal when they hold the same items or keys and each value
- * is the same by `Object.is`. Everything else is compared by `Object.is`.
+ * is the same by `Object.is`. Arrays must also have the same length. Everything else is compared by `Object.is`.
  *
  * @example
  * isShallowEqual({ first: { a: 1 }, second: { a: 1 } });
@@ -25,6 +25,11 @@ export function isShallowEqual({
 
     const areLists = Array.isArray(first) && Array.isArray(second);
     if (!areLists && !(isPlainObject(first) && isPlainObject(second))) {
+        return false;
+    }
+
+    // Empty slots are not keys, so the lengths are compared too.
+    if (areLists && (first as []).length !== (second as []).length) {
         return false;
     }
 

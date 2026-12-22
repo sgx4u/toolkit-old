@@ -10,8 +10,9 @@ import type {
  * Merges objects into one, following nested plain objects.
  *
  * An `undefined` value does not replace an earlier one. Plain objects and arrays in the result are
- * copies; every other value, such as a `Date` or a `Map`, is taken as it is. A `__proto__`
- * key is skipped. An empty list gives `{}`.
+ * copies; every other value, such as a `Date` or a `Map`, is taken as it is. An item of `objects`
+ * that is itself a class instance is read by its own properties, so its methods are not in the
+ * result. A `__proto__` key is skipped. An empty list gives `{}`.
  *
  * @example
  * mergeDeep({ objects: [{ a: { b: 1 }, list: [1] }, { a: { c: 2 }, list: [2] }] });
@@ -27,12 +28,19 @@ export function mergeDeep<Result = Record<string, unknown>>({
         (merged, object) =>
             mergeValue({
                 first: merged,
-                second: object,
+                second: readOwn(object),
                 arrays,
                 open: new Map(),
             }),
         {},
     ) as Result;
+}
+
+/** Returns an array or plain object as it is, and the own properties of any other object. */
+function readOwn(object: object): object {
+    return Array.isArray(object) || isPlainObject(object)
+        ? object
+        : { ...object };
 }
 
 /** Returns `second` merged over `first`, without changing either. */

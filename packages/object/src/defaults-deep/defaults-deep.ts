@@ -4,8 +4,9 @@ import { mergeDeep } from "../merge-deep/merge-deep.js";
 /**
  * Fills the missing and `undefined` values of an object from another one, at every level.
  *
- * Nested plain objects are filled key by key. An array in `object` is kept whole. A
- * `__proto__` key is skipped.
+ * Nested plain objects are filled key by key. An array in `object` is kept whole. A class instance
+ * passed as `object` or `defaults` is read by its own properties, so the result is a plain object
+ * without its methods. A `__proto__` key is skipped.
  *
  * @example
  * defaultsDeep({ object: { db: { host: "a" } }, defaults: { db: { host: "b", port: 5 } } });

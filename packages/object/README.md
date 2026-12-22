@@ -74,7 +74,7 @@ diffObjects({ first: { a: 1 }, second: { a: 2 } });
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time. The condition of `matchesCondition` is data, so it is checked, and one that is not valid gives `undefined`.
 - **One path form.** A path is text, such as `"a.b[0].c"`, or a list of segments, such as `["a", "b", 0, "c"]`. `a.b.0` reads an array item too, but creates an object where nothing is there yet. Use the list for a key that holds `.`, `[` or `]`.
 - **No prototype writes.** A path, a merge, `unflattenObject` and `zipObject` skip a `__proto__` key and write own properties only.
-- **Limits.** Nested data is followed to 500 levels, and a path write creates no array index above 100000.
+- **Limits.** Nested data is followed to 500 levels, and a path write goes through no array index above 100000, even for an item that exists.
 - **Argument shape.** A function with one value takes it bare. Every other function takes one flat object.
 
 <br />

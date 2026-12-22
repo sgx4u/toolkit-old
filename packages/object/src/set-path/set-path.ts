@@ -8,8 +8,8 @@ import type { SetPathArgumentsType } from "./set-path.type.js";
  * Only the objects and arrays along the path are copied. A missing step, or one that holds a
  * primitive, becomes an array before an index in brackets and an object otherwise. The input comes back
  * unchanged when the path is empty, goes into another kind of object such as a `Date` or a `Map`,
- * holds `__proto__`, is longer than 500 segments, or names an array
- * index above 100000.
+ * holds `__proto__`, is longer than 500 segments, writes the `length` of an array, or goes through
+ * an array index above 100000, even for an item that exists.
  *
  * @example
  * setPath({ object: { a: { b: 1 } }, path: "a.c[0]", value: 2 });

@@ -56,4 +56,17 @@ describe("isEqual", () => {
 
         expect(isEqual({ first: build(), second: build() })).toBe(false);
     });
+
+    it("reads an empty slot as undefined", () => {
+        const empty = new Array<number>(3);
+
+        expect(isEqual({ first: empty, second: [1, 2, 3] })).toBe(false);
+        expect(isEqual({ first: [1, 2, 3], second: empty })).toBe(false);
+        expect(
+            isEqual({
+                first: empty,
+                second: [undefined, undefined, undefined],
+            }),
+        ).toBe(true);
+    });
 });

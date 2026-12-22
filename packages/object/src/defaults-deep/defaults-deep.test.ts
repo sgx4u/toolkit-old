@@ -15,4 +15,14 @@ describe("defaultsDeep", () => {
             }),
         ).toEqual({ db: { host: "a", port: 5 }, list: [1] });
     });
+
+    it("fills a class instance passed as the object", () => {
+        class Settings {
+            port = 80;
+        }
+
+        expect(
+            defaultsDeep({ object: new Settings(), defaults: { host: "h" } }),
+        ).toStrictEqual({ host: "h", port: 80 });
+    });
 });

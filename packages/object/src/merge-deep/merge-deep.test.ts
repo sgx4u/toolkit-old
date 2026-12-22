@@ -45,4 +45,14 @@ describe("mergeDeep", () => {
         expect(merged["nested"]).not.toBe(source["nested"]);
         expect(merged["self"]).toBe(merged);
     });
+
+    it("reads the own properties of a class instance in the list", () => {
+        class Settings {
+            port = 80;
+        }
+
+        expect(
+            mergeDeep({ objects: [new Settings(), { a: 1 }] }),
+        ).toStrictEqual({ port: 80, a: 1 });
+    });
 });

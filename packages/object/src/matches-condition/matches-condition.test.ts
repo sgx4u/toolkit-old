@@ -129,4 +129,15 @@ describe("matchesCondition", () => {
 
         expect(check({ $and: [rule, rule] })).toBe(true);
     });
+
+    it("takes a condition written as const", () => {
+        const condition = {
+            $and: [{ plan: { $in: ["pro"], $nin: ["free"] } }],
+            $or: [{ plan: "pro" }],
+        } as const;
+
+        expect(matchesCondition({ object: { plan: "pro" }, condition })).toBe(
+            true,
+        );
+    });
 });

@@ -77,4 +77,18 @@ describe("omitBy with deep", () => {
             omitBy({ object, predicate: isUndefined, deep: true }),
         ).not.toThrow();
     });
+
+    it("takes a plain boolean and types nested keys as optional", () => {
+        const flag = Math.random() < 2;
+        const result = omitBy({
+            object: { a: { b: 1 }, list: [{ c: 2 }] },
+            predicate: (value) => value === 1,
+            deep: flag,
+        });
+        // @ts-expect-error a nested key can be missing
+        const count: number = result.a?.b;
+
+        expect(count).toBeUndefined();
+        expect(result.list?.[0]?.c).toBe(2);
+    });
 });

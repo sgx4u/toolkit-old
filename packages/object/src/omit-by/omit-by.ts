@@ -1,7 +1,12 @@
 import { maxDepth } from "../constants/limit.constant.js";
 import { isPlainObject } from "../is-plain-object/is-plain-object.js";
 import { defineKey } from "../utils/safe-key.util.js";
-import type { OmitByArgumentsType } from "./omit-by.type.js";
+import type {
+    OmitByArgumentsType,
+    OmitByDeepArgumentsType,
+    OmitByDeepResultType,
+    OmitByShallowArgumentsType,
+} from "./omit-by.type.js";
 
 /**
  * Copies an object without the entries that the predicate accepts.
@@ -27,13 +32,22 @@ import type { OmitByArgumentsType } from "./omit-by.type.js";
  * @see {@link omit}
  * @see {@link removeEmptyValues}
  */
+export function omitBy<Source extends object>(
+    options: OmitByShallowArgumentsType<Source>,
+): Partial<Source>;
+export function omitBy<Source extends object>(
+    options: OmitByDeepArgumentsType<Source>,
+): OmitByDeepResultType<Source>;
+export function omitBy<Source extends object>(
+    options: OmitByArgumentsType<Source>,
+): OmitByDeepResultType<Source>;
 export function omitBy<Source extends object>({
     object,
     predicate,
     deep = false,
-}: OmitByArgumentsType<Source>): Partial<Source> {
+}: OmitByArgumentsType<Source>): object {
     const test = predicate as (value: unknown, key: string) => boolean;
-    if (deep) return omitNested(object, test) as Partial<Source>;
+    if (deep) return omitNested(object, test);
 
     const entries = Object.entries(object) as [string, Source[keyof Source]][];
 

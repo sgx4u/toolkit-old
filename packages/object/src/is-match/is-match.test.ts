@@ -26,4 +26,12 @@ describe("isMatch", () => {
 
         expect(isMatch({ object: source, source })).toBe(false);
     });
+
+    it("asks for nothing at an empty slot of the pattern", () => {
+        const source: number[] = new Array<number>(2);
+        source[1] = 2;
+
+        expect(isMatch({ object: [9, 2], source })).toBe(true);
+        expect(isMatch({ object: [9, 3], source })).toBe(false);
+    });
 });

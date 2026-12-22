@@ -10,7 +10,9 @@ import type { MapValuesDeepArgumentsType } from "./map-values-deep.type.js";
  * Plain objects and arrays are entered and copied, so the result has the same shape. Every other
  * value, such as text, `null`, a `Date`, a `Map` or a class instance, is a leaf, and the mapper
  * gets it with its path. A value that contains itself points to its copy. Plain objects and arrays
- * below 500 levels of nesting are kept as they are. The type parameter says what you expect to get;
+ * below 500 levels of nesting are kept as they are. Of `object` itself only the own enumerable
+ * properties are read: a class instance gives a plain object, and a `Map` or a `Date` gives `{}`
+ * without a call to the mapper. The type parameter says what you expect to get;
  * it is not checked.
  *
  * @example

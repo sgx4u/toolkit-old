@@ -13,9 +13,9 @@ export type ConditionOperatorsType = {
     /** The value is less than or equal to this. */
     $lte?: number | string | Date;
     /** The value equals one of these. */
-    $in?: unknown[];
+    $in?: readonly unknown[];
     /** The value equals none of these, or is missing. */
-    $nin?: unknown[];
+    $nin?: readonly unknown[];
     /** Whether the path has to exist. */
     $exists?: boolean;
     /** The value is a list with an equal item, or text with this text in it. */
@@ -32,9 +32,9 @@ export type ConditionOperatorsType = {
  */
 export type ConditionType = {
     /** Every condition in the list holds. */
-    $and?: ConditionType[];
+    $and?: readonly ConditionType[];
     /** At least one condition in the list holds. */
-    $or?: ConditionType[];
+    $or?: readonly ConditionType[];
     /** The condition does not hold. */
     $not?: ConditionType;
     /** A test on the value at this path, such as `"user.age"`. */

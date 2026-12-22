@@ -6,7 +6,8 @@ import type { ObjectChangeType } from "../types/object-change.type.js";
  * Returns a copy of a changed value with a list of changes undone.
  *
  * `object` is the value after the changes. An object key that comes back goes to the end of its
- * object.
+ * object. As in `applyObjectPatch`, a change at or inside an array item above index 100000 can be
+ * skipped.
  *
  * @example
  * revertObjectPatch({ object: { a: 2 }, patch: [{ path: ["a"], kind: "changed", before: 1, after: 2 }] });

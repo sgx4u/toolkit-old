@@ -43,7 +43,7 @@ flattenObject({ a: { b: [1, 2] } });
 // { "a.b[0]": 1, "a.b[1]": 2 }
 ```
 
-A path that cannot be written, such as one into a `Date` or to an array index above 100000, gives you your input back.
+A path that cannot be written, such as one into a `Date`, to the `length` of an array or through an array index above 100000, gives you your input back. The index limit holds for items that exist too, so a list of changes to a very large array can be applied only in part.
 
 <br />
 

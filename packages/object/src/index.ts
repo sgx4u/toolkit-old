@@ -59,7 +59,12 @@ export type {
     MergeDeepArgumentsType,
 } from "./merge-deep/merge-deep.type.js";
 export { omitBy } from "./omit-by/omit-by.js";
-export type { OmitByArgumentsType } from "./omit-by/omit-by.type.js";
+export type {
+    OmitByArgumentsType,
+    OmitByDeepArgumentsType,
+    OmitByDeepResultType,
+    OmitByShallowArgumentsType,
+} from "./omit-by/omit-by.type.js";
 export { omitPaths } from "./omit-paths/omit-paths.js";
 export { omit } from "./omit/omit.js";
 export type { OmitArgumentsType } from "./omit/omit.type.js";

@@ -88,7 +88,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-None.
+- 🟠 **Q-001 — Should the array index limit block changes to items that exist?** Raised 2026-12-23. A path write to an item above `maxArrayIndex` does nothing, so `diffObjects` then `applyObjectPatch` can lose a change in a large array. Recommended: apply the limit only when a write would make the array longer, which changes the Rule above. Default applied: the Rule stays, and the JSDoc of the path writers says it.
 
 <br />
 

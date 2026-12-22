@@ -6,7 +6,7 @@ import { writePath } from "../utils/write-path.util.js";
  *
  * The result is an array when the first segment of the first key is a number. A key that
  * `setPath` could not write, such as one through `__proto__` or to an array index above 100000, is
- * skipped. The type parameter says what you expect to get; it is not checked.
+ * skipped, so a flattened array with more items loses the rest. The type parameter says what you expect to get; it is not checked.
  *
  * @example
  * unflattenObject({ "a.b[0]": 1, "a.b[1]": 2 });
