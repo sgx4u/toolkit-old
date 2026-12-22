@@ -31,6 +31,7 @@ const unreachable = -1e9;
  * // ["git checkout"]
  * findFuzzyMatches({ query: "zz", candidates: ["git checkout"] }) // []
  * @see {@link findClosestMatches} Ranks candidates by edit similarity.
+ * @see {@link searchItems} Searches the fields of objects, with typos.
  */
 export function findFuzzyMatches({
     query,

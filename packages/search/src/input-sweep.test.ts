@@ -15,6 +15,12 @@ const ordinaryArguments: Record<string, unknown> = {
     findClosestMatch: { text: "hello", candidates: ["hallo", "help"] },
     findClosestMatches: { text: "hello", candidates: ["hallo", "help"] },
     findFuzzyMatches: { query: "hl", candidates: ["hello", "help"] },
+    findQuote: { quote: "hello", text: "Hello there" },
+    matchesSearchQuery: {
+        terms: [{ text: "hello", isPhrase: false, isExcluded: false }],
+        text: "Hello",
+        fields: { label: "help" },
+    },
     fuseRankings: {
         rankings: [
             [{ id: 1 }, { id: 2 }],
@@ -25,6 +31,11 @@ const ordinaryArguments: Record<string, unknown> = {
     getCosineSimilarity: { first: [1, 0], second: [0, 1] },
     parseSearchQuery: "Hello",
     rankTexts: { texts: ["Hello"], query: "Hello" },
+    searchItems: {
+        items: [{ name: "Hello" }],
+        query: "helo",
+        fields: ["name"],
+    },
 };
 
 const awkwardTexts = [
@@ -111,6 +122,8 @@ function listArguments(name: string, ordinary: unknown): unknown[] {
 
 /** Awkward forms of one value, chosen from the field name and the value's kind. */
 function listAwkwardValues(value: unknown, field: string): unknown[] {
+    // Terms are objects, so a list of texts is not a value the type allows.
+    if (field === "terms") return [[]];
     if (field === "locale") return [awkwardLocale, "", "en_US"];
     if (typeof value === "string") return awkwardTexts;
     if (typeof value === "number") return awkwardNumbers;

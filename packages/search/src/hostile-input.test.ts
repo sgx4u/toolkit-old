@@ -53,6 +53,15 @@ function argumentFor(name: string, text: string): unknown {
     if (name === "findFuzzyMatches") {
         return { query: "a", candidates: [text] };
     }
+    if (name === "findQuote") return { quote: "a b", text };
+    if (name === "matchesSearchQuery") {
+        const term = { text, isPhrase: true, isExcluded: false };
+
+        return { terms: [term], text };
+    }
+    if (name === "searchItems") {
+        return { items: [text], query: text, fields: [String] };
+    }
     if (name === "fuseRankings") return { rankings: [[text]], by: "length" };
     if (name === "getCosineSimilarity") return { first: [1], second: [1] };
 

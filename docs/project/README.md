@@ -64,7 +64,7 @@ Read these first if you will change or release anything; they cover what no sing
 - [`@sgx4u/phone-toolkit`](./phone/README.md) — Checks and formats phone numbers of 245 countries and regions.
 - [`@sgx4u/random-toolkit`](./random/README.md) — Random integers, numbers and normal samples, from a seed, from the system's secure source or from Math.random.
 - [`@sgx4u/redact-toolkit`](./redact/README.md) — Masks and redacts personal data and secrets in text, and puts redacted values back.
-- [`@sgx4u/search-toolkit`](./search/README.md) — Searches lists of text: closest and fuzzy matches, BM25 ranking, search query parsing, rank fusion and cosine similarity.
+- [`@sgx4u/search-toolkit`](./search/README.md) — Searches lists of text and objects: typo-tolerant search, query filters, quote finding, fuzzy matches, BM25 ranking and rank fusion.
 - [`@sgx4u/shell-toolkit`](./shell/README.md) — Splits a POSIX shell command into arguments, and quotes an argument for one.
 - [`@sgx4u/statistics-toolkit`](./statistics/README.md) — Statistics for lists of numbers: averages, spread, percentiles, histograms, outliers, correlation and regression.
 - [`@sgx4u/string-toolkit`](./string/README.md) — Grapheme-safe text helpers: case, slicing, search and replace, comparison, wrapping, slugs and quoting, built on Intl.

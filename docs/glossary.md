@@ -257,6 +257,8 @@
 - **BM25** — a formula that ranks texts for a query by how often its words appear and how rare they are. `rankTexts` uses it.
 - **Cosine similarity** — the cosine of the angle between two vectors, from `-1` (opposite) through `0` (orthogonal) to `1` (the same direction). See [search](./brain/modules/search/README.md).
 - **Fuzzy match** — a candidate whose characters contain a query in order, ranked for a command palette. `findFuzzyMatches` returns these matches.
+- **Search query** — what a person types in a search box: words, `"phrases"`, `-exclusions` and `field:value`. `parseSearchQuery` reads it into terms.
+- **Typo** — a missing, extra, wrong or swapped character. `searchItems` allows a few in longer words.
 - **Reciprocal rank fusion** — combining ranked lists by scoring each item as the sum of `weight / (constant + rank)` over the lists that hold it.
 
 <br />

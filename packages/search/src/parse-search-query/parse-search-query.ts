@@ -34,6 +34,7 @@ const wordExpression =
  * // [{ text: "hello", isPhrase: false, isExcluded: false, field: "title" }]
  * parseSearchQuery("http://x 10:30")
  * // [{ text: "http://x", isPhrase: false, isExcluded: false }, { text: "10:30", isPhrase: false, isExcluded: false }]
+ * @see {@link matchesSearchQuery} Applies the terms to an item.
  */
 export function parseSearchQuery(
     input: string | ParseSearchQueryArgumentsType,

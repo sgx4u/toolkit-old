@@ -53,4 +53,13 @@ describe("rankTexts", () => {
             [],
         );
     });
+
+    it("ignores Latin accents unless told not to", () => {
+        const texts = ["Tea house", "Café menu"];
+        expect(rankTexts({ texts, query: "cafe" })[0]?.index).toBe(1);
+        expect(rankTexts({ texts: ["cafe"], query: "café" })).toHaveLength(1);
+        expect(
+            rankTexts({ texts, query: "cafe", ignoreDiacritics: false }),
+        ).toEqual([]);
+    });
 });

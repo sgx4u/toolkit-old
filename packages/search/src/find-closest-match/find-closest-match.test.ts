@@ -110,4 +110,20 @@ describe("findClosestMatch", () => {
         findClosestMatch({ text, candidates: [text, "b"] });
         expect(Date.now() - started).toBeLessThan(3000);
     });
+
+    it("ignores case unless told not to", () => {
+        const candidates = ["NEWARK", "new york"];
+        expect(findClosestMatch({ text: "NEW YORK", candidates })).toEqual({
+            text: "new york",
+            index: 1,
+            score: 1,
+        });
+        expect(
+            findClosestMatch({
+                text: "NEW YORK",
+                candidates,
+                ignoreCase: false,
+            })?.text,
+        ).toBe("NEWARK");
+    });
 });

@@ -1,4 +1,4 @@
-import type { LocaleType } from "@sgx4u/string-toolkit";
+import { removeDiacritics, type LocaleType } from "@sgx4u/string-toolkit";
 import { toCount } from "../utils/count.util.js";
 import type {
     RankTextsArgumentsType,
@@ -16,7 +16,8 @@ const b = 0.75;
  *
  * Each result is `{ index, score }`, best first. A tie keeps the earlier text
  * first. Only texts that share a word with the query are returned. Words are
- * split as `countWords` of `@sgx4u/string-toolkit` splits them and compared without case. Stop
+ * split as `countWords` of `@sgx4u/string-toolkit` splits them and compared without case and,
+ * unless `ignoreDiacritics` is `false`, without Latin accents. Stop
  * words stay, and words are not stemmed. The score uses `k1` 1.2, `b` 0.75 and
  * the non-negative IDF `log(1 + (N - n + 0.5) / (n + 0.5))`. A word the query
  * repeats counts as often as it is there. An empty query, or a query with no
@@ -27,20 +28,25 @@ const b = 0.75;
  * @example
  * rankTexts({ texts: ["cat dog", "bird", "cat cat"], query: "cat" }).map((match) => match.index)
  * // [2, 0]
+ * rankTexts({ texts: ["Tea house", "Café menu"], query: "cafe" }).map((match) => match.index) // [1]
  * rankTexts({ texts: ["cat"], query: "" }) // []
  * @see {@link findClosestMatches} Ranks candidates by edit similarity.
+ * @see {@link searchItems} Searches objects, with word starts and typos.
  */
 export function rankTexts({
     texts,
     query,
     limit,
     locale,
+    ignoreDiacritics = true,
 }: RankTextsArgumentsType): RankedTextType[] {
     const segmenter = createWordSegmenter(locale);
-    const queryWords = countOccurrences(listWords(query, segmenter));
+    const readWords = (text: string): string[] =>
+        listWords(ignoreDiacritics ? removeDiacritics(text) : text, segmenter);
+    const queryWords = countOccurrences(readWords(query));
     if (queryWords.size === 0 || texts.length === 0) return [];
 
-    const documents = texts.map((text) => listWords(text, segmenter));
+    const documents = texts.map(readWords);
     const documentCount = documents.length;
     const averageLength =
         documents.reduce((sum, words) => sum + words.length, 0) / documentCount;

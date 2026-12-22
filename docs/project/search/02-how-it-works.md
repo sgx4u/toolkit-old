@@ -14,6 +14,9 @@
 <h2 id="table-of-contents">📑 Table of contents</h2>
 
 - [Your input is never changed](#contract)
+- [Searching a list of objects](#items)
+- [Filtering with a query](#filter)
+- [Finding a quote](#quote)
 - [Closest or fuzzy](#which-match)
 - [Joining two rankings](#fusion)
 - [What you can import](#import)
@@ -26,9 +29,56 @@ No function changes a value you pass in. A function takes what its types say, an
 
 <br />
 
+<h2 id="items">🔎 Searching a list of objects</h2>
+
+`searchItems` is for one search box over several fields. Each word of the query must match a word of some field, in any order. A word may be the start of a longer one, and a word of 4 characters or more may have a typo. A field can weigh more than another. The `ranges` of each match say what to highlight.
+
+```ts
+import { searchItems } from "@sgx4u/search-toolkit";
+
+const customers = [
+    { name: "José Álvarez", city: "Madrid" },
+    { name: "Joanna Lee", city: "Leeds" },
+];
+
+searchItems({
+    items: customers,
+    query: "jose madird",
+    fields: [{ by: "name", weight: 2 }, "city"],
+}).map((result) => result.item.name);
+// ["José Álvarez"]
+```
+
+<br />
+
+<h2 id="filter">🧮 Filtering with a query</h2>
+
+`parseSearchQuery` reads what was typed and `matchesSearchQuery` says whether an item passes. It matches whole words, allows no typos and does not rank.
+
+```ts
+import { matchesSearchQuery, parseSearchQuery } from "@sgx4u/search-toolkit";
+
+const terms = parseSearchQuery('label:"help wanted" -crash');
+
+matchesSearchQuery({
+    terms,
+    text: "Dark mode",
+    fields: { label: ["help wanted"] },
+});
+// true
+```
+
+<br />
+
+<h2 id="quote">❝ Finding a quote</h2>
+
+`findQuote` tells whether a passage, such as one a language model cites, is really in the source. Case, white space and the style of quotes and dashes may differ. A changed word or accent gives `undefined`.
+
+<br />
+
 <h2 id="which-match">🎯 Closest or fuzzy</h2>
 
-`findClosestMatch` is for a typing mistake: it compares whole texts. `findFuzzyMatches` is for a person who types a few letters of a long name: the letters must be there in order.
+`findClosestMatch` is for a typing mistake: it compares whole texts, without case. `findFuzzyMatches` is for a person who types a few letters of a long name: the letters must be there in order.
 
 ```ts
 import { findClosestMatch, findFuzzyMatches } from "@sgx4u/search-toolkit";

@@ -15,17 +15,22 @@ export function scoreCandidates({
     algorithm,
     minimumScore,
     candidates,
+    ignoreCase,
 }: {
     text: string;
     algorithm: SimilarityAlgorithmType;
     minimumScore: number;
     candidates: readonly string[];
+    ignoreCase: boolean;
 }): ClosestMatchType[] {
+    const fold = (value: string): string =>
+        ignoreCase ? value.toLowerCase() : value;
+    const first = fold(text);
     const matches: ClosestMatchType[] = [];
     for (const [index, candidate] of candidates.entries()) {
         const score = getSimilarity({
-            first: text,
-            second: candidate,
+            first,
+            second: fold(candidate),
             algorithm,
         });
         if (score !== undefined && score >= minimumScore) {

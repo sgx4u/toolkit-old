@@ -9,8 +9,8 @@ import type { FindClosestMatchesArgumentsType } from "./find-closest-matches.typ
  * An empty candidate list returns an empty array. A score below
  * `minimumScore` is skipped. A candidate whose comparison with `text` is
  * over the comparison bound is skipped. A tie keeps the earlier candidate
- * first. Both texts are compared by graphemes. The candidate list is not
- * changed. Nothing throws.
+ * first. Both texts are compared by graphemes, without case unless
+ * `ignoreCase` is `false`. The candidate list is not changed. Nothing throws.
  *
  * @example
  * findClosestMatches({ text: "cat", candidates: ["car", "dog", "cab"], limit: 2 }).map((match) => match.text) // ["car", "cab"]
@@ -23,6 +23,7 @@ export function findClosestMatches({
     candidates,
     algorithm = "jaro-winkler",
     minimumScore = 0,
+    ignoreCase = true,
     limit = 5,
 }: FindClosestMatchesArgumentsType): ClosestMatchType[] {
     const matches = scoreCandidates({
@@ -30,6 +31,7 @@ export function findClosestMatches({
         algorithm,
         minimumScore,
         candidates,
+        ignoreCase,
     });
     matches.sort((left, right) => right.score - left.score);
 
