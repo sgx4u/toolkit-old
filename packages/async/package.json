@@ -1,10 +1,17 @@
 {
     "name": "@sgx4u/async-toolkit",
     "version": "1.0.0",
-    "description": "Retries async work with backoff, limits how much runs at once and how often, and sets a time limit.",
+    "description": "Retries, waits, time limits, locks, queues and rate limits for async work, and helpers for async iterables.",
     "keywords": [
         "async",
         "async-toolkit",
+        "async-iterable",
+        "backoff",
+        "mutex",
+        "queue",
+        "rate-limit",
+        "retry",
+        "semaphore",
         "helpers",
         "typescript",
         "utility"
