@@ -12,9 +12,9 @@ import {
  * readLocaleWords("xx") // undefined
  */
 export function readLocaleWords(
-    locale: string | undefined,
+    locale: string | null | undefined,
 ): LocaleWordsType | undefined {
-    if (locale === undefined) return undefined;
+    if (locale === undefined || locale === null) return undefined;
 
     return localeWordsByLanguage[locale.split("-")[0]!.toLowerCase()];
 }

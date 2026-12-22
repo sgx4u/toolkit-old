@@ -14,7 +14,9 @@ const blackAndWhite: readonly string[] = ["#000000", "#ffffff"];
  * one wins when two have the same contrast. The highest contrast can still be
  * below a WCAG threshold. It is `undefined` when the background or any
  * candidate is a string that is not a color, when the background is not fully
- * opaque, and when there is no candidate. The input is not changed.
+ * opaque, and when there is no candidate. The input is not changed. The result is
+ * typed as your candidate type, and as a `string` when black and white can be
+ * chosen.
  *
  * @decision One candidate string that is not a color gives `undefined` for the whole call. Choosing among the rest would pass over a mistyped color in silence, and every other function of the package gives `undefined` for such a string.
  * @decision The first of two candidates with the same contrast wins, so the order of `candidates` is the order of preference.
@@ -27,15 +29,25 @@ const blackAndWhite: readonly string[] = ["#000000", "#ffffff"];
  * @see {@link meetsWcagContrast} Checks the chosen color against a WCAG level.
  * @see {@link getNearestPassingColor} Changes a color until it passes instead of choosing one.
  */
-export function getMostReadableColor<
-    Candidate extends ColorInputType = string,
->({
+export function getMostReadableColor<Candidate extends ColorInputType = string>(
+    getMostReadableColorArguments: GetMostReadableColorArgumentsType<Candidate> & {
+        candidates: readonly Candidate[];
+    },
+): Candidate | undefined;
+export function getMostReadableColor(
+    getMostReadableColorArguments: GetMostReadableColorArgumentsType & {
+        candidates?: undefined;
+    },
+): string | undefined;
+export function getMostReadableColor<Candidate extends ColorInputType = string>(
+    getMostReadableColorArguments: GetMostReadableColorArgumentsType<Candidate>,
+): Candidate | string | undefined;
+export function getMostReadableColor({
     background,
-    // Without `candidates` no argument names `Candidate`, so it is `string`,
-    // which the two default colors are.
-    candidates = blackAndWhite as readonly ColorInputType[] as readonly Candidate[],
-}: GetMostReadableColorArgumentsType<Candidate>): Candidate | undefined {
-    let best: Candidate | undefined;
+    candidates = blackAndWhite,
+}: GetMostReadableColorArgumentsType<ColorInputType>):
+    ColorInputType | undefined {
+    let best: ColorInputType | undefined;
     let bestRatio = 0;
     for (const candidate of candidates) {
         const ratio = readContrastRatio({ foreground: candidate, background });
