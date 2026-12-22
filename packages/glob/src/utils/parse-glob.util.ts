@@ -1,0 +1,382 @@
+import { expandBraces } from "./expand-braces.util.js";
+import { posixClassPattern, readClassEnds } from "./read-class-ends.util.js";
+
+/** Deepest nesting of extended groups such as `@(a|+(b))`. */
+const maximumGroupNesting = 64;
+
+/** Most `!(…)` groups one pattern may hold. */
+const maximumNegatedGroups = 32;
+
+/** The members of each POSIX class, as ASCII ranges. */
+const posixRanges: Record<string, string> = {
+    alnum: "09AZaz",
+    alpha: "AZaz",
+    ascii: "\u0000\u007F",
+    blank: "\t\t  ",
+    cntrl: "\u0000\u001F\u007F\u007F",
+    digit: "09",
+    graph: "!~",
+    lower: "az",
+    print: " ~",
+    punct: "!/:@[`{~",
+    space: "\t\r  ",
+    upper: "AZ",
+    word: "09AZaz__",
+    xdigit: "09AFaf",
+};
+
+/** An inclusive range of characters in a class. */
+export type CharacterRangeType = readonly [string, string];
+
+/** The mark in front of the `(` of an extended group. */
+export type GroupMarkType = "@" | "?" | "*" | "+" | "!";
+
+/** One piece of a glob. */
+export type GlobNodeType =
+    | { kind: "literal"; value: string }
+    | { kind: "slash" }
+    | { kind: "question" }
+    | { kind: "star" }
+    | { kind: "starSegment" }
+    | { kind: "globstar" }
+    | { kind: "globstarSlash" }
+    | {
+          kind: "characterClass";
+          negated: boolean;
+          ranges: CharacterRangeType[];
+      }
+    | { kind: "group"; mark: GroupMarkType; options: GlobNodeType[][] };
+
+/** A glob that has been read. */
+export type ParsedGlobType = {
+    /** Whether a leading `!` turns the pattern into an exclusion. */
+    isNegated: boolean;
+    /** Whether the empty path matches. */
+    matchesEmpty: boolean;
+    /**
+     * One sequence for each brace alternative, or `undefined` when the
+     * pattern passes a limit.
+     */
+    alternatives: GlobNodeType[][] | undefined;
+};
+
+/** What the parser of one alternative carries along. */
+type ParseStateType = {
+    pattern: string;
+    classEnds: Int32Array;
+    groupEnds: Int32Array;
+    negatedGroups: number;
+    isOverLimit: boolean;
+};
+
+/**
+ * Reads a glob: the leading `!`, the braces, a leading `./`, then each
+ * alternative.
+ */
+export function parseGlob(glob: string): ParsedGlobType {
+    let start = 0;
+    // `!(` opens an extended group, so it is not an exclusion.
+    while (glob.charAt(start) === "!" && glob.charAt(start + 1) !== "(") {
+        start += 1;
+    }
+    const isNegated = start % 2 === 1;
+    const expanded = expandBraces(glob.slice(start));
+    if (expanded === undefined) {
+        return { isNegated, matchesEmpty: false, alternatives: undefined };
+    }
+
+    const alternatives: GlobNodeType[][] = [];
+    let matchesEmpty = false;
+    for (const text of expanded) {
+        const alternative = parseAlternative(stripDotSlash(text));
+        if (alternative === undefined) {
+            return { isNegated, matchesEmpty: false, alternatives: undefined };
+        }
+        alternatives.push(alternative);
+        matchesEmpty ||=
+            alternative.length > 0 && alternative.every(isGlobstar);
+    }
+    // An empty brace option matches nothing, an empty pattern the empty path.
+    matchesEmpty ||= expanded.length === 1 && alternatives[0]?.length === 0;
+
+    return { isNegated, matchesEmpty, alternatives };
+}
+
+/** Removes the `./` steps in front of a path or a pattern. */
+export function stripDotSlash(text: string): string {
+    let start = 0;
+    while (text.startsWith("./", start)) start += 2;
+
+    return text.slice(start);
+}
+
+/** Parses one brace alternative. */
+function parseAlternative(pattern: string): GlobNodeType[] | undefined {
+    const classEnds = readClassEnds(pattern);
+    const state: ParseStateType = {
+        pattern,
+        classEnds,
+        groupEnds: readGroupEnds(pattern, classEnds),
+        negatedGroups: 0,
+        isOverLimit: false,
+    };
+    const nodes = parseSequence(state, 0, pattern.length, 0, false);
+
+    return state.isOverLimit ? undefined : nodes;
+}
+
+/**
+ * Finds the `)` of every `(`. It stays `-1` when there is none, or when a
+ * `/` is inside, because a group stays within one path segment.
+ */
+function readGroupEnds(pattern: string, classEnds: Int32Array): Int32Array {
+    const ends = new Int32Array(pattern.length).fill(-1);
+    let open: number[] = [];
+    let index = 0;
+    while (index < pattern.length) {
+        const character = pattern.charAt(index);
+        if (character === "\\") {
+            if (pattern.charAt(index + 1) === "/") open = [];
+            index += 2;
+            continue;
+        }
+        const classEnd = character === "[" ? (classEnds[index] as number) : -1;
+        if (classEnd >= 0) {
+            index = classEnd;
+            continue;
+        }
+        if (character === "(") open.push(index);
+        else if (character === "/") open = [];
+        else if (character === ")") {
+            const start = open.pop();
+            if (start !== undefined) ends[start] = index;
+        }
+        index += 1;
+    }
+
+    return ends;
+}
+
+/** Parses the pieces from `start` up to `end`. */
+function parseSequence(
+    state: ParseStateType,
+    start: number,
+    end: number,
+    depth: number,
+    isRepeated: boolean,
+): GlobNodeType[] {
+    const nodes: GlobNodeType[] = [];
+    let index = start;
+    while (index < end && !state.isOverLimit) {
+        const groupEnd = readGroupEnd(state, index);
+        if (groupEnd >= 0) {
+            const mark = state.pattern.charAt(index) as GroupMarkType;
+            nodes.push(
+                parseGroup(state, mark, index + 2, groupEnd, depth, isRepeated),
+            );
+            index = groupEnd + 1;
+            continue;
+        }
+        index = parsePiece(state, index, nodes);
+    }
+
+    return nodes;
+}
+
+/** The `)` of the extended group that starts at `index`, or `-1`. */
+function readGroupEnd(state: ParseStateType, index: number): number {
+    const { pattern, groupEnds } = state;
+    if (!"@?*+!".includes(pattern.charAt(index))) return -1;
+    if (pattern.charAt(index + 1) !== "(") return -1;
+
+    return groupEnds[index + 1] as number;
+}
+
+/** Parses the `|` options of one extended group. */
+function parseGroup(
+    state: ParseStateType,
+    mark: GroupMarkType,
+    start: number,
+    end: number,
+    depth: number,
+    isRepeated: boolean,
+): GlobNodeType {
+    if (mark === "!") state.negatedGroups += 1;
+    // A `!(…)` inside a repeated group has no linear matching.
+    if (
+        depth >= maximumGroupNesting ||
+        state.negatedGroups > maximumNegatedGroups ||
+        (mark === "!" && isRepeated)
+    ) {
+        state.isOverLimit = true;
+
+        return { kind: "group", mark, options: [] };
+    }
+
+    const isInsideRepeat = isRepeated || mark === "*" || mark === "+";
+    const options = splitOptions(state, start, end).map(([from, to]) =>
+        parseSequence(state, from, to, depth + 1, isInsideRepeat),
+    );
+
+    return { kind: "group", mark, options };
+}
+
+/** The start and end of each `|` option between `start` and `end`. */
+function splitOptions(
+    state: ParseStateType,
+    start: number,
+    end: number,
+): [number, number][] {
+    const { pattern, classEnds, groupEnds } = state;
+    const options: [number, number][] = [];
+    let optionStart = start;
+    let index = start;
+    while (index < end) {
+        const character = pattern.charAt(index);
+        if (character === "\\") {
+            index += 2;
+            continue;
+        }
+        if (character === "[" && (classEnds[index] as number) >= 0) {
+            index = classEnds[index] as number;
+            continue;
+        }
+        if (character === "(" && (groupEnds[index] as number) >= 0) {
+            index = (groupEnds[index] as number) + 1;
+            continue;
+        }
+        if (character === "|") {
+            options.push([optionStart, index]);
+            optionStart = index + 1;
+        }
+        index += 1;
+    }
+    options.push([optionStart, end]);
+
+    return options;
+}
+
+/** Parses one piece at `index`, adds it to `nodes` and gives the next index. */
+function parsePiece(
+    state: ParseStateType,
+    index: number,
+    nodes: GlobNodeType[],
+): number {
+    const { pattern } = state;
+    const character = pattern.charAt(index);
+    if (character === "\\" && index + 1 < pattern.length) {
+        const value = pattern.charAt(index + 1);
+        nodes.push(
+            value === "/" ? { kind: "slash" } : { kind: "literal", value },
+        );
+
+        return index + 2;
+    }
+    if (character === "*") return parseStar(state, index, nodes);
+    if (character === "[" && (state.classEnds[index] as number) >= 0) {
+        const end = state.classEnds[index] as number;
+        nodes.push(parseCharacterClass(pattern, index, end));
+
+        return end;
+    }
+    if (character === "/") nodes.push({ kind: "slash" });
+    else if (character === "?") nodes.push({ kind: "question" });
+    else nodes.push({ kind: "literal", value: character });
+
+    return index + 1;
+}
+
+/**
+ * Parses a run of stars: `*`, a whole-segment `*`, a whole-segment `**`,
+ * or three or more stars as one `*`.
+ */
+function parseStar(
+    state: ParseStateType,
+    index: number,
+    nodes: GlobNodeType[],
+): number {
+    const { pattern } = state;
+    let end = index + 1;
+    while (pattern.charAt(end) === "*" && readGroupEnd(state, end) < 0) {
+        end += 1;
+    }
+    const isWholeSegment =
+        (index === 0 || pattern.charAt(index - 1) === "/") &&
+        (end >= pattern.length || pattern.charAt(end) === "/");
+    if (!isWholeSegment) nodes.push({ kind: "star" });
+    else if (end - index !== 2) nodes.push({ kind: "starSegment" });
+    else if (pattern.charAt(end) === "/") {
+        nodes.push({ kind: "globstarSlash" });
+
+        return end + 1;
+    } else nodes.push({ kind: "globstar" });
+
+    return end;
+}
+
+/** Parses the class from the `[` at `start` to just before `end`. */
+function parseCharacterClass(
+    pattern: string,
+    start: number,
+    end: number,
+): GlobNodeType {
+    let index = start + 1;
+    const negated =
+        pattern.charAt(index) === "!" || pattern.charAt(index) === "^";
+    if (negated) index += 1;
+
+    const ranges: CharacterRangeType[] = [];
+    if (pattern.charAt(index) === "]") {
+        ranges.push(["]", "]"]);
+        index += 1;
+    }
+    const closer = end - 1;
+    while (index < closer) {
+        posixClassPattern.lastIndex = index;
+        const posix = posixClassPattern.exec(pattern);
+        if (posix !== null) {
+            addPosixRanges(ranges, posix[1] as string);
+            index += posix[0].length;
+            continue;
+        }
+        const first = readClassCharacter(pattern, index);
+        index = first.next;
+        if (pattern.charAt(index) === "-" && index + 1 < closer) {
+            const last = readClassCharacter(pattern, index + 1);
+            // A range written backwards holds nothing.
+            if (first.value <= last.value) {
+                ranges.push([first.value, last.value]);
+            }
+            index = last.next;
+        } else {
+            ranges.push([first.value, first.value]);
+        }
+    }
+
+    return { kind: "characterClass", negated, ranges };
+}
+
+/** Adds the ASCII ranges of a POSIX class name. */
+function addPosixRanges(ranges: CharacterRangeType[], name: string): void {
+    const pairs = posixRanges[name] as string;
+    for (let index = 0; index < pairs.length; index += 2) {
+        ranges.push([pairs.charAt(index), pairs.charAt(index + 1)]);
+    }
+}
+
+/** One class character, honouring a backslash. */
+function readClassCharacter(
+    pattern: string,
+    index: number,
+): { value: string; next: number } {
+    if (pattern.charAt(index) === "\\" && index + 1 < pattern.length) {
+        return { value: pattern.charAt(index + 1), next: index + 2 };
+    }
+
+    return { value: pattern.charAt(index), next: index + 1 };
+}
+
+/** Whether `node` is a `**` segment. */
+function isGlobstar(node: GlobNodeType): boolean {
+    return node.kind === "globstar" || node.kind === "globstarSlash";
+}

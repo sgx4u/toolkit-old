@@ -17,6 +17,13 @@ const hostileTexts = [
     "![ ".repeat(Math.floor(hostileLength / 3)),
     "[a](".repeat(25_000),
     "[](".repeat(Math.floor(hostileLength / 3)),
+    "@(".repeat(hostileLength / 2),
+    `${"!(".repeat(25_000)}${")".repeat(25_000)}`,
+    "[[:".repeat(Math.floor(hostileLength / 3)),
+    "{1..9}".repeat(Math.floor(hostileLength / 6)),
+    "{1..1}".repeat(Math.floor(hostileLength / 6)),
+    "./".repeat(hostileLength / 2),
+    "!".repeat(hostileLength),
 ];
 
 const functionNames = Object.entries(globPackage)

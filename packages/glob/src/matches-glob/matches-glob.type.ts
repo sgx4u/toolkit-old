@@ -2,7 +2,8 @@ export type MatchesGlobArgumentsType = {
     /** Path to test. `/` is the only separator. */
     path: string;
     /**
-     * One glob, or a list of globs. A list matches when any glob matches.
+     * One glob, or a list of globs applied in order. A glob that starts
+     * with `!` takes paths away.
      */
     pattern: string | readonly string[];
     /**

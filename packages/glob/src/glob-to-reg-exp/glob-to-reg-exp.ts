@@ -1,29 +1,32 @@
-import { compileGlobRegExp } from "../utils/glob.util.js";
+import { compileGlobRegExp } from "../utils/glob-reg-exp.util.js";
 import type { GlobToRegExpArgumentsType } from "./glob-to-reg-exp.type.js";
 
 /**
  * Builds an anchored regular expression from a glob `pattern`.
  *
- * The syntax is the one {@link matchesGlob} uses. The call takes the bare
- * pattern or one arguments object. The result matches the whole path. The
- * expression has no `u` flag, so `?` matches one UTF-16 code unit, the
- * same as {@link matchesGlob}. A class never matches `/`. A `**` segment
- * after brace expansion may be empty. Three or more stars are one `*`.
- * A whole-segment `*` needs at least one character. `a/**` does not
- * match `a`. The empty path matches `**`. When the compiled source is
- * longer than 30,000 characters, the pattern expands past 256 brace
- * alternatives, or `{a,b}` braces nest deeper than 64, the result is a
- * regular expression that matches nothing, because a longer source can
- * throw on `.test`. A regular expression built from a pattern a
- * stranger wrote can be slow, because `*` and `{a,b}` become
- * backtracking pieces; use {@link matchesGlob} for untrusted patterns.
- * Nothing throws and no input is mutated.
+ * The syntax is the one {@link matchesGlob} uses, a leading `!` included,
+ * and the expression matches the same paths. The call takes the bare
+ * pattern or one arguments object. It takes one pattern: for a list with
+ * `!` exclusions use {@link matchesGlob}. The expression has no `u` flag,
+ * so `?` matches one UTF-16 code unit.
+ *
+ * The result matches nothing when the pattern is past a limit of
+ * {@link matchesGlob}, when the source would be longer than 30,000
+ * characters, or when the expression could backtrack badly. That last one
+ * covers a `*(…)` or `+(…)` whose options can start alike, such as
+ * `+(a|aa)`; more than two open-ended pieces that can try each other in
+ * one segment or across `**`; and optional or overlapping groups that
+ * allow more than 256 combinations. Common patterns such as `*-*-*.log`,
+ * `**\/*.test.*` or `*.@(ts|tsx)` are within it, and {@link matchesGlob}
+ * has no such limit.
  *
  * @example
  * globToRegExp("*.ts").test("index.ts") // true
  * globToRegExp({ pattern: "src/*.md" }).test("src/readme.md") // true
  * globToRegExp("*.ts").test("src/index.ts") // false
+ * globToRegExp("+(a|aa)").source // "(?!)"
  * @see {@link matchesGlob} Tests a path without running a regular expression.
+ * @see {@link escapeGlob} Makes a file name match only itself.
  */
 export function globToRegExp(
     input: string | GlobToRegExpArgumentsType,
