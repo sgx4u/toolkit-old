@@ -12,6 +12,7 @@ import type {
  * order they asked. It works inside one process only.
  *
  * @throws {@link RangeError} When `permits` is not a positive integer or `Infinity`.
+ * @throws As a rejection of `runExclusive` or `acquire`, the reason of `signal` or, from `runExclusive`, the error of `run`.
  * @example
  * const connections = createSemaphore({ permits: 5 });
  * await connections.runExclusive({ run: async () => "row" }) // "row"

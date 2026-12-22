@@ -10,6 +10,7 @@ import type { KeyedMutexType } from "./create-keyed-mutex.type.js";
  * key run in the order they came. A key takes memory only while work for it
  * runs or waits. It works inside one process only.
  *
+ * @throws As a rejection of `runExclusive`, the reason of `signal` or the error of `run`.
  * @example
  * const accounts = createKeyedMutex<string>();
  * await accounts.runExclusive({ key: "ann", run: async () => 10 }) // 10

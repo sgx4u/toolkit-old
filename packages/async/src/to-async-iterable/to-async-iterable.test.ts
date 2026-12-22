@@ -83,6 +83,23 @@ describe("toAsyncIterable", () => {
         expect(isClosed).toBe(true);
     });
 
+    it("closes the source when a promise item rejects", async () => {
+        let isClosed = false;
+        function* generate(): Generator<Promise<number>> {
+            try {
+                yield Promise.reject(new Error("bad item"));
+                yield Promise.resolve(2);
+            } finally {
+                isClosed = true;
+            }
+        }
+        const read = toAsyncIterable<number | Promise<number>>(generate());
+
+        await expect(collect(read)).rejects.toThrow("bad item");
+        expect(isClosed).toBe(true);
+        await expect(read.next()).resolves.toMatchObject({ done: true });
+    });
+
     it("reads a string and an iterable of promises", async () => {
         await expect(collect(toAsyncIterable("abc"))).resolves.toEqual([
             "a",

@@ -1,5 +1,6 @@
 import type { AsyncItemsType } from "../types/async-source.type.js";
 import {
+    closeIterator,
     openIterator,
     type SourceIteratorType,
 } from "../utils/iterator.util.js";
@@ -10,8 +11,9 @@ import {
  * It takes an iterable, an async iterable, a `ReadableStream`, or a promise of
  * one, so one `for await` loop reads them all. A `ReadableStream` is read
  * through its reader, which also works in browsers where a stream is not
- * iterable. Leaving the loop early cancels the stream or closes the source. A stream is
- * cancelled at once, also while an item is still being read.
+ * iterable. Leaving the loop early cancels the stream or closes the source, and
+ * so does an item that is a promise and rejects. A stream is cancelled at once,
+ * also while an item is still being read.
  *
  * @throws As a rejection of the loop, the error of the source.
  * @example
@@ -37,14 +39,24 @@ export function toAsyncIterable<Item>(
         async next() {
             if (isFinished) return { done: true, value: undefined };
 
-            const step = await (await open()).next();
+            const iterator = await open();
+            const step = await iterator.next();
             if (step.done === true) {
                 isFinished = true;
                 return { done: true, value: undefined };
             }
 
             // An iterable of promises gives their values, as `for await` does.
-            return { done: false, value: await step.value };
+            try {
+                return { done: false, value: await step.value };
+            } catch (error) {
+                isFinished = true;
+                // The error of the item matters more than one from closing.
+                await closeIterator({ iterator, isReading: false }).catch(
+                    () => undefined,
+                );
+                throw error;
+            }
         },
         async return() {
             if (!isFinished) {

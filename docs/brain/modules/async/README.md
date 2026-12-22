@@ -73,7 +73,7 @@ packages/async/README.md         what it is, install, usage, conventions and the
 - Names and types follow [verification/D-001](../verification/README.md#d-001) and [D-002](../verification/README.md#d-002): abbreviations are ordinary words, public shapes are `type`. Size limits are fitted under [verification/D-005](../verification/README.md#d-005).
 - The package is not published. Until its first release a change carries no changeset. Do not bump the version, publish, tag or edit `release.yml`.
 - Types are the contract: no run-time check of a typed argument, and no function mutates its input. A promise rejects only with the error of the work, the abort reason, an `AbortError` or `TimeoutError`, or what a callback of the caller throws. A `RangeError` says that a count is not a positive integer or `Infinity`, that the `interval` of a limit is not above 0, that `loadMany` of `createBatcher` gave the wrong number of results, or that `iteratePages` got the same cursor twice.
-- A function that waits by itself takes a `signal`, and one that reads a source ends when the source or the loop does. Each removes its listeners and timers when it settles.
+- A function that waits by itself takes a `signal`. `createBatcher` is the exception: its `wait` only collects the keys of one batch, and a caller ends their own wait with `raceWithSignal`. A function that reads a source ends when the source or the loop does. Each removes its listeners and timers when it settles.
 - No HTTP knowledge and no presets: a caller passes `shouldRetry` and `getDelay`.
 - Every timer and listener is cleared when the call settles. A wait is clamped by `toDelay` of `utils/delay.util.ts`.
 - Tests of time use fake timers.

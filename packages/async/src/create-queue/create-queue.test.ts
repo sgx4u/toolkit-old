@@ -98,6 +98,55 @@ describe("createQueue", () => {
         ).rejects.toBe("early");
     });
 
+    it("starts no task that is aborted before its listener runs", async () => {
+        const queue = createQueue();
+        const controller = new AbortController();
+        const run = vi.fn();
+        // Registered first, so it runs while the aborted task still waits.
+        controller.signal.addEventListener("abort", () => queue.resume());
+        queue.pause();
+        const aborted = queue.add({ run, signal: controller.signal });
+        const others = [1, 2, 3].map((id) => queue.add({ run: () => id }));
+
+        controller.abort("left");
+
+        await expect(aborted).rejects.toBe("left");
+        await expect(Promise.all(others)).resolves.toEqual([1, 2, 3]);
+        expect(run).not.toHaveBeenCalled();
+    });
+
+    it("keeps order, size and clear right while a long line shrinks", async () => {
+        const queue = createQueue();
+        const started: number[] = [];
+        queue.pause();
+        const tasks = Array.from({ length: 10 }, (_item, id) =>
+            queue.add({
+                run: () => {
+                    started.push(id);
+                    if (id === 2) {
+                        void queue.add({
+                            run: () => started.push(99),
+                            priority: 1,
+                        });
+                    }
+                    if (id === 4) queue.clear();
+                },
+            }),
+        );
+        const results = Promise.allSettled(tasks);
+
+        expect(queue.getSize()).toBe(10);
+        queue.resume();
+        await queue.onIdle();
+
+        expect(started).toEqual([0, 1, 2, 99, 3, 4]);
+        expect(queue.getSize()).toBe(0);
+        const statuses = (await results).map(({ status }) => status);
+        expect(statuses.filter((status) => status === "rejected")).toHaveLength(
+            5,
+        );
+    });
+
     it("resolves onIdle at once for an empty queue, and after an abort empties it", async () => {
         const queue = createQueue();
         await queue.onIdle();

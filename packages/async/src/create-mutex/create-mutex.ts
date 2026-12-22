@@ -9,6 +9,7 @@ import type { SemaphoreType } from "../create-semaphore/create-semaphore.type.js
  * order they asked. It works inside one process only, and it does not know its
  * holder, so asking for it again inside `run` waits forever.
  *
+ * @throws As a rejection of `runExclusive` or `acquire`, the reason of `signal` or, from `runExclusive`, the error of `run`.
  * @example
  * const tokenLock = createMutex();
  * await tokenLock.runExclusive({ run: async () => "token" }) // "token"

@@ -1,5 +1,5 @@
 export type CreateSemaphoreArgumentsType = {
-    /** How many holders there can be at once, a whole number of at least 1. */
+    /** How many holders there can be at once, a positive integer or `Infinity`. */
     permits: number;
 };
 

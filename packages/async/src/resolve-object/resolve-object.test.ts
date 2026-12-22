@@ -31,6 +31,14 @@ describe("resolveObject", () => {
         expect(Object.keys(result)).toEqual(["__proto__"]);
     });
 
+    it("does not take an array by type", () => {
+        const takeArray = (): unknown =>
+            // @ts-expect-error -- An array would come back as a plain object.
+            resolveObject([1, Promise.resolve(2)]);
+
+        expectTypeOf(takeArray).toBeFunction();
+    });
+
     it("resolves an empty object", async () => {
         await expect(resolveObject({})).resolves.toEqual({});
     });

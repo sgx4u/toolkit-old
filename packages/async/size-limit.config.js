@@ -18,7 +18,7 @@ const sizeLimitConfig = [
         name: "createQueue",
         path: "dist/index.js",
         import: "{ createQueue }",
-        limit: "0.62 kB",
+        limit: "0.65 kB",
         brotli: true,
     },
     {
@@ -35,7 +35,7 @@ const sizeLimitConfig = [
         limit: "0.49 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "3.97 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "4.03 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;
