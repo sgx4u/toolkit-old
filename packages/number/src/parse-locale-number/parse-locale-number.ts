@@ -1,21 +1,9 @@
 import type { ParseLocaleNumberArgumentsType } from "./parse-locale-number.type.js";
-
-/** Locale-independent digits, separators and signs. */
-const independentRules: NumberRulesType = {
-    digits: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"],
-    group: ",",
-    decimal: ".",
-    minus: "-",
-    plus: "+",
-};
-
-type NumberRulesType = {
-    digits: string[];
-    group: string;
-    decimal: string;
-    minus: string;
-    plus: string;
-};
+import {
+    independentRules,
+    type NumberRulesType,
+    readNumberRules,
+} from "../utils/locale-number.util.js";
 
 /**
  * Reads a number written for `locale`.
@@ -45,45 +33,8 @@ export function parseLocaleNumber({
     text,
     locale,
 }: ParseLocaleNumberArgumentsType): number | undefined {
-    const rules = readNumberRules(locale);
+    const rules = readNumberRules(locale) ?? independentRules;
     return readLocalizedNumber(text, rules);
-}
-
-/** Number rules of `locale`, or the locale-independent rules. */
-function readNumberRules(locale: string): NumberRulesType {
-    try {
-        const formatter = new Intl.NumberFormat(locale);
-        const digits = readDigits(formatter);
-        const grouped = formatter.formatToParts(-1234567.8);
-        const group =
-            grouped.find((part) => part.type === "group")?.value ??
-            independentRules.group;
-        const decimal =
-            grouped.find((part) => part.type === "decimal")?.value ??
-            independentRules.decimal;
-        const minus =
-            grouped.find((part) => part.type === "minusSign")?.value ??
-            independentRules.minus;
-        const plus =
-            formatter.formatToParts(1).find((part) => part.type === "plusSign")
-                ?.value ?? "+";
-
-        return { digits, group, decimal, minus, plus };
-    } catch {
-        return independentRules;
-    }
-}
-
-/** The ten digits of `formatter`, from 0 to 9. */
-function readDigits(formatter: Intl.NumberFormat): string[] {
-    const digits: string[] = [];
-    for (let digit = 0; digit <= 9; digit += 1) {
-        const parts = formatter.formatToParts(digit);
-        const integer = parts.find((part) => part.type === "integer")?.value;
-        digits.push(integer ?? String(digit));
-    }
-
-    return digits;
 }
 
 /** Reads `text` with `rules`, or `undefined` when it is not a number. */

@@ -1,7 +1,7 @@
 {
     "name": "@sgx4u/number-toolkit",
     "version": "1.0.0",
-    "description": "Reads numbers from text in any locale, converts Roman numerals, and splits a total by weights.",
+    "description": "Decimal arithmetic, rounding, interpolation and percentages, numbers read from text, Roman numerals, and a total split by weights.",
     "keywords": [
         "number",
         "number-toolkit",
