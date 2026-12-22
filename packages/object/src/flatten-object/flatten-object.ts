@@ -1,0 +1,47 @@
+import { maxDepth } from "../constants/limit.constant.js";
+import { formatObjectPath } from "../format-object-path/format-object-path.js";
+import { isPlainObject } from "../is-plain-object/is-plain-object.js";
+import type { PathSegmentType } from "../types/object-path.type.js";
+
+/**
+ * Turns nested objects and arrays into one object keyed by path text.
+ *
+ * Empty objects, empty arrays and every other value stay as values, and so does a value that
+ * contains itself where it repeats, or anything below 500 levels. A key that holds `.`, `[` or `]`
+ * is written as it is and does not unflatten back.
+ *
+ * @example
+ * flattenObject({ a: { b: [1, 2] } });
+ * // { "a.b[0]": 1, "a.b[1]": 2 }
+ *
+ * @see {@link unflattenObject}
+ */
+export function flattenObject(object: object): Record<string, unknown> {
+    const entries: [string, unknown][] = [];
+    const open = new Set<unknown>();
+    flatten(object, []);
+
+    return Object.fromEntries(entries);
+
+    /** Adds the entries of one value found at `path`. */
+    function flatten(node: unknown, path: PathSegmentType[]): void {
+        const isList = Array.isArray(node);
+        const children =
+            (isList || isPlainObject(node)) &&
+            !open.has(node) &&
+            path.length < maxDepth
+                ? Object.entries(node as object)
+                : [];
+        if (children.length === 0) {
+            if (path.length > 0) entries.push([formatObjectPath(path), node]);
+            return;
+        }
+
+        open.add(node);
+        for (const [key, child] of children) {
+            flatten(child, [...path, isList ? Number(key) : key]);
+        }
+
+        open.delete(node);
+    }
+}

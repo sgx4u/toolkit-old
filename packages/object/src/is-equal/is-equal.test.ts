@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import { isEqual } from "./is-equal.js";
+
+class Box {
+    value = 1;
+}
+
+describe("isEqual", () => {
+    it.each([
+        [1, 1],
+        [NaN, NaN],
+        [{ a: [1, NaN] }, { a: [1, NaN] }],
+        [new Date(0), new Date(0)],
+        [/a/g, /a/g],
+        [new Map([["a", [1]]]), new Map([["a", [1]]])],
+        [new Set([1, { a: 1 }, { a: 2 }]), new Set([{ a: 2 }, 1, { a: 1 }])],
+        [new Uint8Array([1, 2]), new Uint8Array([1, 2])],
+    ])("finds %o equal to %o", (first, second) => {
+        expect(isEqual({ first, second })).toBe(true);
+    });
+
+    it.each([
+        [1, "1"],
+        [null, {}],
+        [{ a: 1 }, { a: 1, b: 2 }],
+        [{ a: undefined }, { b: undefined }],
+        [[1], { 0: 1 }],
+        [[1], [2]],
+        [new Date(0), new Date(1)],
+        [new Date(0), {}],
+        [/a/g, /a/i],
+        [new Map([["a", 1]]), new Map([["b", 1]])],
+        [new Set([{ a: 1 }]), new Set([{ a: 2 }])],
+        [new Set([1]), new Set([1, 2])],
+        [new Uint8Array([1]), new Int8Array([1])],
+        [new Box(), new Box()],
+    ])("finds %o different from %o", (first, second) => {
+        expect(isEqual({ first, second })).toBe(false);
+    });
+
+    it("compares values that contain themselves", () => {
+        const first: unknown[] = [];
+        first.push(first);
+        const second: unknown[] = [];
+        second.push(second);
+
+        expect(isEqual({ first, second })).toBe(true);
+    });
+
+    it("stops at the depth limit", () => {
+        const build = (): unknown[] => {
+            let value: unknown[] = [];
+            for (let level = 0; level < 600; level += 1) value = [value];
+            return value;
+        };
+
+        expect(isEqual({ first: build(), second: build() })).toBe(false);
+    });
+});
