@@ -264,7 +264,7 @@ export function chunkHtml(input: string | ChunkHtmlArgumentsType): ChunkType[] {
                     fits,
                     locale,
                 });
-                run.push(...(atoms ?? throwTooSmall()));
+                for (const atom of atoms ?? throwTooSmall()) run.push(atom);
                 return;
             }
             if (fits(node)) {
@@ -278,8 +278,8 @@ export function chunkHtml(input: string | ChunkHtmlArgumentsType): ChunkType[] {
             };
             if (node.kind === "tag" || isBlank(content)) throwTooSmall();
             flushRun();
-            chunks.push(
-                ...(node.kind === "comment"
+            const nodeChunks =
+                node.kind === "comment"
                     ? chunkNodes(
                           [createNode({ ...content, kind: "raw-text" })],
                           {
@@ -292,8 +292,8 @@ export function chunkHtml(input: string | ChunkHtmlArgumentsType): ChunkType[] {
                               wrapper.before +
                               html.slice(node.start, node.openEnd),
                           after: `</${readSourceName(node)}>${wrapper.after}`,
-                      })),
-            );
+                      });
+            for (const chunk of nodeChunks) chunks.push(chunk);
         }
 
         /** Packs the atoms collected so far into chunks. */
@@ -303,7 +303,7 @@ export function chunkHtml(input: string | ChunkHtmlArgumentsType): ChunkType[] {
                 fits,
                 ...(overlapTokens > 0 ? { overlapFits } : {}),
             });
-            chunks.push(...spans.map((span) => createChunk(span, wrapper)));
+            for (const span of spans) chunks.push(createChunk(span, wrapper));
             run = [];
         }
     }

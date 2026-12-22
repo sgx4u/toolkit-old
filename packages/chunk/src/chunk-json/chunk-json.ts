@@ -97,7 +97,7 @@ export function chunkJson({
                 continue;
             }
             flushRun();
-            chunks.push(...splitValue(member.nested));
+            for (const chunk of splitValue(member.nested)) chunks.push(chunk);
         }
         flushRun();
 

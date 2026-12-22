@@ -78,6 +78,8 @@ packages/chunk/src/utils/atoms.util.ts            listAtoms splits a span into p
 packages/chunk/src/utils/markdown-blocks.util.ts  parseMarkdownBlocks reads the top-level blocks
 packages/chunk/src/utils/chunk-options.util.ts    the defaults and the two size checks
 packages/chunk/src/utils/cosine-similarity.util.ts  cosineSimilarity of two vectors of the same length
+packages/chunk/src/utils/last-fit.util.ts         findLastFit finds the longest start of a list of pieces that fits, with few counts
+packages/chunk/src/utils/segments.util.ts         chunkTexts groups texts into chunks, for chunkSegments and chunkTranscript
 packages/chunk/src/utils/range.util.ts            trimRange narrows a span to its text; createFits checks a span against a token limit
 packages/chunk/src/input-sweep.test.ts   the input sweep: every export called with awkward in-type values
 packages/chunk/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary

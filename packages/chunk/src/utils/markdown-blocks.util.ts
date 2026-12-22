@@ -35,7 +35,8 @@ type LineType = RangeType & {
 
 /** A line of text that starts at the left margin: at most three spaces in. */
 const marginPattern = /^ {0,3}\S/;
-const fencePattern = /^ {0,3}(`{3,}|~{3,})/;
+/** The marks that open a code fence. A line with a later backtick, such as an inline span of three, opens none. */
+const fencePattern = /^ {0,3}(`{3,}(?!.*`)|~{3,})/;
 /** The `#` marks that open a heading, followed by a space, a tab or the end of the line. */
 const headingPattern = /^ {0,3}(#{1,6})(?=[ \t]|$)/;
 const underlinePattern = /^ {0,3}(=+|-+)[ \t]*$/;

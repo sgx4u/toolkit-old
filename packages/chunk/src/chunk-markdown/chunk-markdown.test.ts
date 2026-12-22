@@ -957,4 +957,36 @@ describe("chunkMarkdown", () => {
             ).toThrow(RangeError);
         });
     });
+
+    it("splits a paragraph of very many lines", () => {
+        const markdown = "A line of a log.\n".repeat(130_000);
+
+        expect(
+            chunkMarkdown({ markdown, maxTokens: 100, overlapTokens: 0 })
+                .length,
+        ).toBeGreaterThan(1);
+    });
+
+    it("reads a line that starts with inline code in three backticks as text", () => {
+        const markdown = [
+            "# One",
+            "",
+            "```npm i left-pad``` installs it.",
+            "",
+            "# Two",
+            "",
+            "More text here.",
+        ].join("\n");
+        const chunks = chunkMarkdown({
+            markdown,
+            maxTokens: 45,
+            overlapTokens: 0,
+            countTokens: (text) => text.length,
+        });
+
+        expect(chunks.map((chunk) => chunk.text)).toEqual([
+            "# One\n\n```npm i left-pad``` installs it.",
+            "# Two\n\nMore text here.",
+        ]);
+    });
 });

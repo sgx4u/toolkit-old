@@ -231,4 +231,21 @@ describe("chunkTable", () => {
             chunkTable({ rows: [["a"], ["1"]], format: "csv", delimiter }),
         ).toThrow(new RangeError(message));
     });
+
+    it("moves a word that fits whole in the next row", () => {
+        const chunks = chunkTable({
+            rows: [
+                ["id", "note"],
+                ["abcdefgh", "remarkable"],
+            ],
+            maxTokens: 48,
+            overlapTokens: 0,
+            countTokens: (text) => text.length,
+        });
+
+        expect(chunks.map((chunk) => chunk.text.split("\n").at(-1))).toEqual([
+            "| abcdefgh |  |",
+            "|  | remarkable |",
+        ]);
+    });
 });

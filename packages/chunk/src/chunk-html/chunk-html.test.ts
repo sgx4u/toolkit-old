@@ -446,4 +446,12 @@ describe("chunkHtml", () => {
             expect(chunk.tokenCount).toBeLessThanOrEqual(80);
         }
     });
+
+    it("splits a preformatted text of very many lines", () => {
+        const html = `<pre>${"A line of a log.\n".repeat(130_000)}</pre>`;
+
+        expect(
+            chunkHtml({ html, maxTokens: 100, overlapTokens: 0 }).length,
+        ).toBeGreaterThan(1);
+    });
 });

@@ -357,4 +357,12 @@ describe("chunkText", () => {
         expect(input).toEqual(copy);
         expect(input.text).toBe(sampleText);
     });
+
+    it("splits a text of very many lines", () => {
+        const text = "A line of a log.\n".repeat(130_000);
+        const chunks = chunkText({ text, maxTokens: 100, overlapTokens: 0 });
+
+        expect(chunks.length).toBeGreaterThan(1);
+        expect(chunks[0]!.start).toBe(0);
+    });
 });

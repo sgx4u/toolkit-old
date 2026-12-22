@@ -128,9 +128,8 @@ function listCodeAtoms({
         if (parts !== undefined && parts.length > 1) {
             const atoms: AtomType[] = [];
             for (const [index, part] of parts.entries()) {
-                atoms.push(
-                    ...splitCode(part, index === 0 ? rank : rank === 6 ? 6 : 5),
-                );
+                const partRank = index === 0 ? rank : rank === 6 ? 6 : 5;
+                for (const atom of splitCode(part, partRank)) atoms.push(atom);
             }
 
             return atoms;

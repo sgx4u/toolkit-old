@@ -20,7 +20,8 @@ const charactersPerItem = 20;
  * string are kept for each item of an array. What is left of the limit then
  * goes to longer strings, and after that to more items. A cut string ends with
  * `… (N more characters)`, and a cut array ends with the item
- * `… (N more items)`. Every object key stays. The cut is the same for the same
+ * `… (N more items)`; one that the note would not make shorter stays whole.
+ * Every object key stays. The cut is the same for the same
  * value and limit. The input is not changed.
  *
  * @returns The JSON text, whether it was shortened, and its token count.
@@ -130,16 +131,11 @@ function applyLimits(
 ): JsonValueType {
     if (typeof value === "string") return shortenString(value, stringLimit);
     if (Array.isArray(value)) {
-        const items = value
-            .slice(0, arrayLimit)
-            .map((item) => applyLimits(item, stringLimit, arrayLimit));
-        const omitted = value.length - items.length;
-        if (omitted > 0)
-            items.push(
-                `… (${omitted} more ${omitted === 1 ? "item" : "items"})`,
-            );
+        const items = value.map((item) =>
+            applyLimits(item, stringLimit, arrayLimit),
+        );
 
-        return items;
+        return shortenArray(items, arrayLimit);
     }
     if (value !== null && typeof value === "object") {
         return Object.fromEntries(
@@ -151,6 +147,21 @@ function applyLimits(
     }
 
     return value;
+}
+
+/**
+ * Keeps the first items of an array and says how many were left out. An array
+ * that the note would not make shorter stays whole.
+ */
+function shortenArray(items: JsonValueType[], limit: number): JsonValueType[] {
+    const omitted = items.length - limit;
+    if (omitted <= 0) return items;
+    const note = `… (${omitted} more ${omitted === 1 ? "item" : "items"})`;
+
+    return JSON.stringify(items.slice(limit)).length >
+        JSON.stringify([note]).length
+        ? [...items.slice(0, limit), note]
+        : items;
 }
 
 /**

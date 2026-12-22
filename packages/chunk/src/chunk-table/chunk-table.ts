@@ -245,6 +245,8 @@ function splitRow({
                 : findFittingStart({
                       text,
                       locale,
+                      // A word that does not fit here may fit whole in the next row.
+                      wholeWords: !isEmpty,
                       fits: (index) => rowFits(place(index)),
                   });
             if (end === 0 && isEmpty) throw createSizeError();

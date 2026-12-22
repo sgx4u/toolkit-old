@@ -1,5 +1,6 @@
 import { estimateTokenCount } from "@sgx4u/token-toolkit";
 import { assertMaxTokens } from "../utils/chunk-options.util.js";
+import { findLastFit } from "../utils/last-fit.util.js";
 import {
     parseMarkdownBlocks,
     type MarkdownBlockType,
@@ -88,13 +89,9 @@ export function truncateMarkdownToTokens({
         );
     }
 
-    let keptCount = 0;
-    while (
-        keptCount < blocks.length - 1 &&
-        fits(blocks[keptCount]!.end, blocks.length - keptCount - 1)
-    ) {
-        keptCount += 1;
-    }
+    let keptCount = findLastFit(0, blocks.length - 1, (count) =>
+        fits(blocks[count - 1]!.end, blocks.length - count),
+    );
 
     let keptEnd = findPartialTextEnd(
         markdown,
@@ -134,19 +131,22 @@ function findPartialTextEnd(
 ): number | undefined {
     if (block?.kind !== "text") return undefined;
 
-    let partialEnd: number | undefined;
-    const sentences = new Intl.Segmenter(locale, {
-        granularity: "sentence",
-    }).segment(markdown.slice(block.start, block.end));
-    for (const { index, segment } of sentences) {
-        const end = block.start + index + segment.length;
-        // A cut after the block's last sentence would keep the whole block.
-        // That was tried as a whole block, with a marker that counts one
-        // block fewer, and did not fit. Keeping it here would also report a
-        // block that is in the result as left out.
-        if (markdown.slice(end, block.end).trim() === "" || !fits(end)) break;
-        partialEnd = end;
-    }
+    const ends = [
+        ...new Intl.Segmenter(locale, { granularity: "sentence" }).segment(
+            markdown.slice(block.start, block.end),
+        ),
+    ].map(({ index, segment }) => block.start + index + segment.length);
+    // A cut after the block's last sentence would keep the whole block. That
+    // was tried as a whole block, with a marker that counts one block fewer,
+    // and did not fit. Keeping it here would also report a block that is in
+    // the result as left out.
+    const count = findLastFit(
+        0,
+        ends.length,
+        (candidate) =>
+            markdown.slice(ends[candidate - 1], block.end).trim() !== "" &&
+            fits(ends[candidate - 1]!),
+    );
 
-    return partialEnd;
+    return ends[count - 1];
 }

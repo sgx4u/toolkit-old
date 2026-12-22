@@ -182,7 +182,7 @@ export function chunkMarkdown(
             });
         // The blank lines after the block belong to its last atom, so the atoms of a run leave no gaps.
         atoms.at(-1)!.end = block.end;
-        run.push(...atoms);
+        for (const atom of atoms) run.push(atom);
         headingAtomCount =
             block.kind === "heading" ? headingAtomCount + atoms.length : 0;
     }
