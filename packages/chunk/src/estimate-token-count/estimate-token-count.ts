@@ -13,9 +13,13 @@
  * estimateTokenCount("abcd") // 1
  * estimateTokenCount("abcde") // 2
  * estimateTokenCount("नमस्ते") // 6
+ * @see {@link countTokens} Counts the exact tokens of OpenAI's `o200k_base` encoding.
  * @see {@link chunkText} Splits a text into chunks that fit a token limit.
  * @see {@link truncateMarkdownToTokens} Cuts a Markdown text down to a token limit.
  * @see {@link truncateTextToTokens} Cuts a plain text down to a token limit.
+ * @see {@link truncateMessagesToTokens} Fits a chat history to a token limit.
+ * @see {@link selectWithinTokenBudget} Picks ranked items that fit a token budget.
+ * @see {@link batchByTokens} Groups items into batches that fit a token limit.
  */
 export function estimateTokenCount(text: string): number {
     let asciiCount = 0;

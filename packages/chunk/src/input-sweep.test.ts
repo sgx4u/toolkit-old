@@ -33,15 +33,101 @@ const markdown = [
 
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
+    batchByTokens: {
+        items: ["alpha", "beta", "gamma"],
+        maxTokens: 12,
+        toText: (item: string) => item,
+        maxItems: 2,
+    },
+    chunkBySimilarity: {
+        segments: [
+            { text: "One two three.", embedding: [1, 0] },
+            { text: "Four five six.", embedding: [0.9, 0.1] },
+        ],
+        threshold: 0.5,
+        maxTokens: 12,
+        separator: " ",
+    },
+    chunkCode: {
+        code: "function a() {\n    return 1;\n}\n\nfunction b() {\n    return 2;\n}",
+        maxTokens: 12,
+        overlapTokens: 3,
+    },
+    chunkHtml: {
+        html: "<p>One two three.</p><p>Four five six.</p>",
+        maxTokens: 12,
+        overlapTokens: 3,
+    },
+    chunkJson: {
+        value: { a: 1, b: [true, "two"], c: null },
+        maxTokens: 12,
+    },
+    chunkTable: {
+        rows: [
+            ["name", "n"],
+            ["a", "1"],
+            ["b", "2"],
+        ],
+        maxTokens: 12,
+        overlapTokens: 3,
+    },
+    chunkTranscript: {
+        transcript:
+            "1\n00:00:00,000 --> 00:00:01,000\nHello there.\n\n2\n00:00:01,000 --> 00:00:02,000\nNext cue.",
+        maxTokens: 12,
+        overlapTokens: 3,
+    },
     chunkMarkdown: { markdown, maxTokens: 12, overlapTokens: 3 },
+    chunkMessages: {
+        messages: [
+            { role: "user", content: "One two three." },
+            { role: "assistant", content: "Four five six." },
+        ],
+        maxTokens: 12,
+        overlapMessages: 1,
+    },
     // chunkMarkdown also takes the bare document; the unit tests call it so.
     chunkText: {
         text: "One two three. Four five six.\n\nSeven eight nine ten.",
         maxTokens: 8,
         overlapTokens: 2,
     },
+    countTokens: "One two three.",
     estimateTokenCount: "One two three.",
+    mergeChunks: {
+        chunks: [
+            { text: "One two three.", start: 0, end: 14 },
+            { text: "Four five six.", start: 15, end: 29 },
+        ],
+        text: "One two three. Four five six.",
+    },
+    selectDiverseChunks: {
+        items: [
+            { text: "alpha", embedding: [1, 0] },
+            { text: "beta", embedding: [0, 1] },
+        ],
+        queryEmbedding: [1, 0],
+        limit: 2,
+        relevanceWeight: 0.5,
+    },
+    selectWithinTokenBudget: {
+        items: ["alpha", "beta", "gamma"],
+        maxTokens: 12,
+        toText: (item: string) => item,
+    },
+    truncateJsonToTokens: {
+        value: { a: 1, b: [true, "two"], c: null },
+        maxTokens: 12,
+    },
     truncateMarkdownToTokens: { markdown, maxTokens: 30 },
+    truncateMessagesToTokens: {
+        messages: [
+            { role: "system", content: "Be brief." },
+            { role: "user", content: "One two three." },
+            { role: "assistant", content: "Four five six." },
+        ],
+        maxTokens: 12,
+    },
     truncateTextToTokens: {
         text: "One two three. Four five six.\n\nSeven eight nine ten.",
         maxTokens: 12,
@@ -58,10 +144,15 @@ const awkwardNumbers = [0, -1, 1.5, 1, 1_000_000];
 const awkwardStrings = ["", " \n\n ", "a"];
 
 /** Fields the sweep also leaves out, because every function that takes them has a default. */
-const optionalFields = ["overlapTokens"];
+const optionalFields = ["overlapTokens", "overlapMessages"];
 
-/** The functions that also take their `text` alone, as the whole argument. */
-const bareTextFunctions = ["chunkText"];
+/** The functions that also take their text alone, as the whole argument. */
+const bareTextFunctions = [
+    "chunkCode",
+    "chunkHtml",
+    "chunkMarkdown",
+    "chunkText",
+];
 
 const functionNames = Object.entries(chunkPackage)
     .filter(([, value]) => typeof value === "function")
@@ -118,7 +209,12 @@ function listArguments(ordinary: unknown, takesBareText: boolean): unknown[] {
     const variants: unknown[] = [ordinary, ...listAwkwardValues(ordinary)];
     if (typeof ordinary === "object" && ordinary !== null) {
         // A function that takes a bare text is called with it too.
-        if (takesBareText && "text" in ordinary) variants.push(ordinary.text);
+        if (takesBareText) {
+            if ("text" in ordinary) variants.push(ordinary.text);
+            if ("code" in ordinary) variants.push(ordinary.code);
+            if ("html" in ordinary) variants.push(ordinary.html);
+            if ("markdown" in ordinary) variants.push(ordinary.markdown);
+        }
         for (const [field, value] of Object.entries(ordinary)) {
             for (const awkward of listAwkwardValues(value)) {
                 variants.push({ ...ordinary, [field]: awkward });
