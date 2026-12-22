@@ -4,8 +4,6 @@ export default [
     ...defineRootConfig({
         rootDir: import.meta.dirname,
     }),
-    // Local reference copies, gitignored and never linted.
-    { ignores: ["temp/**"] },
     {
         files: ["scripts/pnpm-process.mjs"],
         rules: {

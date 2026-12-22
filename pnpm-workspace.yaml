@@ -4,8 +4,6 @@
 packages:
     - "packages/*"
     - "config/*"
-    # temp/ holds local reference copies of packages; never install them.
-    - "!temp/**"
 
 # Add a catalog entry only when a package needs it.
 # Packages opt in with "catalog:".

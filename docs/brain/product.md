@@ -51,6 +51,8 @@ modules     array · astronomy · async · boolean · chunk · codemap · color 
             diff · email · emoji · encoding · git · glob · holiday · html · http · india · json · language · llm
             markdown · number · object · password · phone · random · redact · search · shell · statistics
             string · token · tree · unicode · validate · verification → README.md#modules
+planned     cache · crypto · embedding · error · event · function · geo · id
+            locale-data · money · prompt · sse · types · url, not built yet
 branches    develop (default, PR only) → beta and production · work on task/<module path with - for />-T-nnn
 commands    pnpm check (what CI runs) · pnpm tasks (task board) · full list in AGENTS.md
 ```
@@ -67,7 +69,7 @@ Rules no change may break. Each links the decision or module that owns it.
 - **I-4** Every published tarball carries the root `LICENSE`, packed by pnpm; no package keeps its own copy. → [D-001](#d-001)
 - **I-5** The release branch of a library's newest major follows `production`: it takes no pull request and no changeset. → [D-002](#d-002)
 - **I-6** A function lives in the package of its subject, whatever the size of that package. → [D-003](#d-003)
-- **I-7** A function handles the general use case, and no input its types allow crashes or hangs it. Code for a case nobody meets in practice does not go in. → [D-004](#d-004)
+- **I-7** A function handles the general use case, and no input its types allow crashes or hangs it. Code for a case nobody meets in practice does not go in. An argument that would give a wrong result is a clear error, not a silent one. → [D-004](#d-004), [D-005](#d-005)
 
 <br />
 
@@ -179,10 +181,31 @@ Repo-wide decisions. A decision only one module cares about lives in that module
 - A review finding about an extreme case is not a defect unless it is a crash or a hang, in line with [verification D-003](./modules/verification/README.md#d-003).
 - [Q-001](#open-questions) asks how far this reaches into the packages that throw a `RangeError` on purpose.
 
+<h3 id="d-005">⚖️ D-005 · An argument that would give a wrong result is a clear error</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-23, accepted by the Owner: "I would prefer a clear error than a wrong result."
+
+**Source.** The Owner answered [Q-001](#open-questions), which asked whether the functions that throw a `RangeError` on purpose should stop.
+
+**Context.** Some arguments fit their type and still have no right answer, such as a chunk size of 0. A function can throw, or return something that looks like an answer.
+
+**Decision.** A function that would return a wrong result for such an argument throws a clear `RangeError` that names the argument, or returns `undefined` or `false` where its package answers that way. It never returns a result that looks right and is not.
+
+**Options.**
+
+- **A clear error** — chosen.
+- **Never throw** — rejected: a wrong result travels on and is hard to trace back.
+
+**Consequences.**
+
+- An error a function throws on purpose is not the crash [D-004](#d-004) guards against.
+- The functions of `array`, `chunk`, `number`, `search` and `statistics` that throw a `RangeError` keep throwing it, and their JSDoc says when.
+- A package whose own decision is that nothing throws, such as `string` ([string/D-005](./modules/string/README.md#d-005)) and `date-time`, keeps it.
+
 <br />
 
 <h2 id="open-questions">❓ Open questions</h2>
 
 Repo-wide choices only the Owner can make, each with the default applied meanwhile. Agents never decide a product question: add it here or in the module README with the next `Q-` id, apply the safest default, say so in the pull request, and keep going.
 
-- 🟠 **Q-001 — Should the functions that throw a `RangeError` on purpose stop throwing?** Raised 2026-12-23. [D-004](#d-004) says no input crashes a function. Functions of `array`, `chunk`, `number`, `search` and `statistics` throw for an argument that would give a wrong answer, such as a chunk size of 0, under [array/D-001](./modules/array/README.md#d-001). Default applied: they keep throwing, because the error is documented, two of the packages are released, and a silent wrong result is harder to find. Changing it is a breaking change of `array` and `chunk`.
+- ✅ **Q-001 — Should the functions that throw a `RangeError` on purpose stop throwing?** Raised 2026-12-23. Answered by the Owner on 2026-12-23: "I would prefer a clear error than a wrong result." They keep throwing. Recorded as [D-005](#d-005).
