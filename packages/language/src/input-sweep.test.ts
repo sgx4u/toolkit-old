@@ -24,10 +24,12 @@ const ordinaryArguments: Record<string, unknown> = {
     getSoundex: "Hello",
     isPlural: "Hello",
     isSingular: "Hello",
+    parseNumberWords: "twenty-one",
     pluralize: "Hello",
     removeStopWords: "Hello",
     singularize: "Hello",
     soundsAlike: { first: "karolin", second: "kathrin" },
+    spellCurrency: { amount: 1.5, currency: "USD" },
     spellNumber: 1,
     stemWord: "Hello",
 };

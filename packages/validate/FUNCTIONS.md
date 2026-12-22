@@ -78,6 +78,7 @@ Every function `@sgx4u/validate-toolkit` exports. `pnpm functions` writes this f
 | [`isTopLevelDomain`](./src/is-top-level-domain/is-top-level-domain.ts)                                  | Reports whether text is an IANA top-level domain.                                         |
 | [`isTrackingNumber`](./src/is-tracking-number/is-tracking-number.ts)                                    | Reports whether text is a parcel tracking number.                                         |
 | [`isUlid`](./src/is-ulid/is-ulid.ts)                                                                    | Reports whether text is a ULID, by the rules of Zod's `ulid`.                             |
+| [`isUpiId`](./src/is-upi-id/is-upi-id.ts)                                                               | Reports whether text has the shape of a UPI ID, `name@handle`.                            |
 | [`isUrl`](./src/is-url/is-url.ts)                                                                       | Reports whether text is a URL, by the rules of Zod's `url`.                               |
 | [`isUuid`](./src/is-uuid/is-uuid.ts)                                                                    | Reports whether text is an RFC 9562 UUID, by the rules of Zod's `uuid`.                   |
 | [`isVat`](./src/is-vat/is-vat.ts)                                                                       | Reports whether text is a VAT number for a known prefix.                                  |

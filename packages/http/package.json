@@ -1,7 +1,7 @@
 {
     "name": "@sgx4u/http-toolkit",
     "version": "1.0.0",
-    "description": "Reads HTTP header values: Accept-Language, language negotiation and Link.",
+    "description": "Reads HTTP headers and statuses: Accept-Language, Link, Retry-After and rate limits.",
     "keywords": [
         "http",
         "http-toolkit",

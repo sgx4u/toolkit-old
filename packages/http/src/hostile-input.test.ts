@@ -17,6 +17,8 @@ const hostileTexts = [
     "![ ".repeat(Math.floor(hostileLength / 3)),
     "[a](".repeat(25_000),
     "[](".repeat(Math.floor(hostileLength / 3)),
+    "1".repeat(hostileLength),
+    "a=0;w=1,".repeat(Math.floor(hostileLength / 8)),
 ];
 
 const functionNames = Object.entries(httpPackage)
@@ -49,6 +51,18 @@ function argumentFor(name: string, text: string): unknown {
     if (name === "negotiateLanguage") {
         return { header: text, supported: ["en"] };
     }
+
+    if (name === "getRateLimitReset") {
+        return {
+            headers: {
+                "retry-after": text,
+                "x-ratelimit-reset-requests": text,
+                "anthropic-ratelimit-tokens-reset": text,
+                ratelimit: text,
+            },
+        };
+    }
+    if (name === "isRetryableStatus") return text.length;
 
     return text;
 }

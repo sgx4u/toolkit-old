@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/language-toolkit` is 18 functions that work with the words of a language: English plurals, articles, ordinals, counts, stems and number words, syllables and readability scores, codes for how a word sounds, stop words and keywords in many languages, and a guess of the language of a text. Every function is a named export of one entry point, so a bundler keeps only the ones you import. It depends only on [`@sgx4u/string-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/string#readme), which counts the words and sentences.
+`@sgx4u/language-toolkit` is 20 functions that work with the words of a language: English plurals, articles, ordinals, counts, stems and number words, amounts of money in words, syllables and readability scores, codes for how a word sounds, stop words and keywords in many languages, and a guess of the language of a text. Every function is a named export of one entry point, so a bundler keeps only the ones you import. It depends only on [`@sgx4u/string-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/string#readme), which counts the words and sentences.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -45,8 +45,11 @@ import {
     extractKeywords,
     formatCount,
     getOrdinal,
+    parseNumberWords,
     pluralize,
     soundsAlike,
+    spellCurrency,
+    spellNumber,
 } from "@sgx4u/language-toolkit";
 
 pluralize("city");
@@ -57,6 +60,15 @@ formatCount({ text: "apple", count: 2 });
 
 getOrdinal(22);
 // "22nd"
+
+spellNumber({ count: 21, ordinal: true });
+// "twenty-first"
+
+parseNumberWords("two lakh fifty thousand");
+// 250000
+
+spellCurrency({ amount: 1.01, currency: "USD" });
+// "one dollar and one cent"
 
 soundsAlike({ first: "Smith", second: "Smyth" });
 // true
@@ -83,7 +95,7 @@ detectLanguage("Todos los seres humanos nacen libres")?.language;
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/language-toolkit/v1/packages/language/FUNCTIONS.md) lists all 18 in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/language-toolkit/v1/packages/language/FUNCTIONS.md) lists all 20 in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="word-forms">Word forms</h3>
 
@@ -98,11 +110,13 @@ Inflect English nouns and reduce a word to its stem.
 
 <h3 id="numbers-in-words">Numbers in words</h3>
 
-Write counts, ordinals and numbers in English.
+Write counts, ordinals, numbers and money in English, and read number words back.
 
 - [`formatCount`](https://github.com/sgx4u/toolkit/blob/release/language-toolkit/v1/packages/language/src/format-count/format-count.ts) — Formats a count and the matching English noun.
 - [`getOrdinal`](https://github.com/sgx4u/toolkit/blob/release/language-toolkit/v1/packages/language/src/get-ordinal/get-ordinal.ts) — Writes an English ordinal such as `1st`, `2nd`, `3rd` or `11th`.
-- [`spellNumber`](https://github.com/sgx4u/toolkit/blob/release/language-toolkit/v1/packages/language/src/spell-number/spell-number.ts) — Writes a whole number in English words.
+- [`spellNumber`](https://github.com/sgx4u/toolkit/blob/release/language-toolkit/v1/packages/language/src/spell-number/spell-number.ts) — Writes a number in English words.
+- [`parseNumberWords`](https://github.com/sgx4u/toolkit/blob/release/language-toolkit/v1/packages/language/src/parse-number-words/parse-number-words.ts) — Reads a number written in English words.
+- [`spellCurrency`](https://github.com/sgx4u/toolkit/blob/release/language-toolkit/v1/packages/language/src/spell-currency/spell-currency.ts) — Writes an amount of money in English words.
 
 <h3 id="syllables-and-readability">Syllables and readability</h3>
 

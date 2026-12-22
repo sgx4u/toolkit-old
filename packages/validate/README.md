@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/validate-toolkit` is 86 functions that answer questions about a text: is it an email address, a URL, a UUID, an IBAN, a card number, a postal code, a tax number, and so on. Most checks return `true` or `false`. A few functions answer more than yes or no: `getCreditCardBrand` names a card brand and `getParcelCarrier` names a parcel carrier. No function throws. Every function is a named export of one entry point, so a bundler keeps only the ones you import.
+`@sgx4u/validate-toolkit` is 87 functions that answer questions about a text: is it an email address, a URL, a UUID, an IBAN, a card number, a postal code, a tax number, and so on. Most checks return `true` or `false`. A few functions answer more than yes or no: `getCreditCardBrand` names a card brand and `getParcelCarrier` names a parcel carrier. No function throws. Every function is a named export of one entry point, so a bundler keeps only the ones you import.
 
 Where [Zod](https://zod.dev) has the format, the check gives the answer Zod gives, so it agrees with a Zod schema in the same application. The other checks are written here. Zod is the only dependency. Telephone numbers are in [`@sgx4u/phone-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/phone#readme), what an email address tells you is in [`@sgx4u/email-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/email#readme), and passwords are in [`@sgx4u/password-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/password#readme).
 
@@ -89,7 +89,7 @@ isIp({ text: "127.0.0.1", version: 6 });
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/FUNCTIONS.md) lists all 86 functions in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/FUNCTIONS.md) lists all 87 functions in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="text-and-characters">Text and characters</h3>
 
@@ -154,6 +154,7 @@ Check numbers that carry a check digit or a country format.
 - [`isCardSecurityCode`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-card-security-code/is-card-security-code.ts) — Reports whether text is a card security code.
 - [`isCardExpiry`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-card-expiry/is-card-expiry.ts) — Reports whether text is a card expiry date that has not passed.
 - [`isLuhn`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-luhn/is-luhn.ts) — Reports whether text passes the Luhn check.
+- [`isUpiId`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-upi-id/is-upi-id.ts) — Reports whether text has the shape of a UPI ID, `name@handle`.
 - [`isIban`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-iban/is-iban.ts) — Reports whether text is an IBAN.
 - [`isBic`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-bic/is-bic.ts) — Reports whether text is a BIC, also called a SWIFT code.
 - [`isVat`](https://github.com/sgx4u/toolkit/blob/release/validate-toolkit/v1/packages/validate/src/is-vat/is-vat.ts) — Reports whether text is a VAT number for a known prefix.

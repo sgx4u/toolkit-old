@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/statistics-toolkit` is 17 functions that describe a list of numbers: sums, averages, spread, percentiles, a histogram, outliers, scaling, correlation and a regression line. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
+`@sgx4u/statistics-toolkit` is 19 functions that describe a list of numbers: sums, averages, spread, percentiles, a histogram, outliers, scaling, correlation and a regression line. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -47,7 +47,9 @@ import {
     getMean,
     getMedian,
     getPercentile,
+    getQuartiles,
     getStandardDeviation,
+    getZScore,
 } from "@sgx4u/statistics-toolkit";
 
 getMean([1, 2, 3, 4]);
@@ -61,6 +63,12 @@ getPercentile({ array: [1, 2, 3, 4], percentile: 50 });
 
 getStandardDeviation([1, 2, 3]);
 // 1
+
+getZScore({ array: [1, 2, 3], value: 4 });
+// 2
+
+getQuartiles([1, 2, 3, 4, 5]);
+// { lower: 2, median: 3, upper: 4, interquartileRange: 2 }
 
 findOutliers([1, 2, 3, 4, 5, 6, 7, 8, 9, 100]);
 // [100]
@@ -99,7 +107,7 @@ binItems({ array: [1, 2, 3, 4, 5], binCount: 2 });
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/statistics-toolkit/v1/packages/statistics/FUNCTIONS.md) lists all 17 in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/statistics-toolkit/v1/packages/statistics/FUNCTIONS.md) lists all 19 in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="averages">Totals and averages</h3>
 
@@ -122,6 +130,8 @@ See how far the values lie apart.
 - [`getVariance`](https://github.com/sgx4u/toolkit/blob/release/statistics-toolkit/v1/packages/statistics/src/get-variance/get-variance.ts) — Returns the variance of the numbers in an array.
 - [`getStandardDeviation`](https://github.com/sgx4u/toolkit/blob/release/statistics-toolkit/v1/packages/statistics/src/get-standard-deviation/get-standard-deviation.ts) — Returns the standard deviation of the numbers in an array.
 - [`getPercentile`](https://github.com/sgx4u/toolkit/blob/release/statistics-toolkit/v1/packages/statistics/src/get-percentile/get-percentile.ts) — Returns a percentile of the numbers in an array.
+- [`getQuartiles`](https://github.com/sgx4u/toolkit/blob/release/statistics-toolkit/v1/packages/statistics/src/get-quartiles/get-quartiles.ts) — Returns the quartiles of the numbers in an array and their interquartile range.
+- [`getZScore`](https://github.com/sgx4u/toolkit/blob/release/statistics-toolkit/v1/packages/statistics/src/get-z-score/get-z-score.ts) — Returns how many standard deviations a number lies from the mean of an array.
 - [`binItems`](https://github.com/sgx4u/toolkit/blob/release/statistics-toolkit/v1/packages/statistics/src/bin-items/bin-items.ts) — Builds a histogram of the numbers in an array.
 - [`findOutliers`](https://github.com/sgx4u/toolkit/blob/release/statistics-toolkit/v1/packages/statistics/src/find-outliers/find-outliers.ts) — Returns the items whose value is an outlier, in input order.
 - [`normalizeValues`](https://github.com/sgx4u/toolkit/blob/release/statistics-toolkit/v1/packages/statistics/src/normalize-values/normalize-values.ts) — Returns the numbers of an array scaled to a common range, in input order.

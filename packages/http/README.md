@@ -1,7 +1,7 @@
 <div align="center">
 <h1 align="center">⚙️ @sgx4u/http-toolkit ⚙️</h1>
 
-<h3 align="center">Reads HTTP header values: Accept-Language, language negotiation and Link.</h3>
+<h3 align="center">Reads HTTP headers and statuses: Accept-Language, Link, Retry-After and rate limits.</h3>
 
 <p align="center">
     <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/http-toolkit` is 3 functions that read the values of HTTP headers: `Accept-Language`, the choice of a language from it, and `Link`. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
+`@sgx4u/http-toolkit` is 6 functions that read HTTP headers and statuses: `Accept-Language`, the choice of a language from it, `Link`, `Retry-After`, the rate-limit headers, and whether a status is worth a retry. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -41,6 +41,9 @@ Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`req
 
 ```ts
 import {
+    getRateLimitReset,
+    getRetryAfter,
+    isRetryableStatus,
     negotiateLanguage,
     parseAcceptLanguage,
     parseLinkHeader,
@@ -54,6 +57,15 @@ negotiateLanguage({ header: "en-GB", supported: ["en", "de"] });
 
 parseLinkHeader('<https://example.com/2>; rel="next"');
 // [{ url: "https://example.com/2", rel: ["next"], parameters: {} }]
+
+getRetryAfter("120");
+// 120000
+
+getRateLimitReset({ headers: { "retry-after": "2" } });
+// 2000
+
+isRetryableStatus(429);
+// true
 ```
 
 <br />
@@ -61,7 +73,8 @@ parseLinkHeader('<https://example.com/2>; rel="next"');
 <h2 id="conventions">📏 Conventions</h2>
 
 - **Nothing is mutated, and nothing throws.** No function changes its input, and every list or object it makes is a separate one.
-- **The value, not the header.** A function takes the text after the colon. It does not read a request or a `Headers` object.
+- **The value, not the header.** A function takes the text after the colon. `getRateLimitReset` reads several headers, so it takes a `Headers` object or a plain record.
+- **Waits are milliseconds.** `getRetryAfter` and `getRateLimitReset` give a number to pass to a timer, or `undefined`.
 - **Bad parts are left out.** An entry that breaks the grammar is skipped, and the rest of the header is still read.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.
 
@@ -69,7 +82,7 @@ parseLinkHeader('<https://example.com/2>; rel="next"');
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/http-toolkit/v1/packages/http/FUNCTIONS.md) lists all 3 in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/http-toolkit/v1/packages/http/FUNCTIONS.md) lists all 6 in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="languages">Languages</h3>
 
@@ -83,6 +96,14 @@ Read `Accept-Language` and pick a language.
 Read a `Link` header.
 
 - [`parseLinkHeader`](https://github.com/sgx4u/toolkit/blob/release/http-toolkit/v1/packages/http/src/parse-link-header/parse-link-header.ts) — Reads an HTTP `Link` header (RFC 8288) as a list of links, in order.
+
+<h3 id="retries-and-rate-limits">Retries and rate limits</h3>
+
+Read how long to wait before a request is sent again.
+
+- [`getRetryAfter`](https://github.com/sgx4u/toolkit/blob/release/http-toolkit/v1/packages/http/src/get-retry-after/get-retry-after.ts) — Reads a `Retry-After` value as the milliseconds to wait.
+- [`getRateLimitReset`](https://github.com/sgx4u/toolkit/blob/release/http-toolkit/v1/packages/http/src/get-rate-limit-reset/get-rate-limit-reset.ts) — Returns the milliseconds the rate-limit headers of a response ask to wait.
+- [`isRetryableStatus`](https://github.com/sgx4u/toolkit/blob/release/http-toolkit/v1/packages/http/src/is-retryable-status/is-retryable-status.ts) — Reports whether a request that got this HTTP status is worth sending again.
 
 <br />
 
