@@ -16,12 +16,16 @@ import { readContrastRatio } from "../utils/contrast-ratio.util.js";
  * getContrastRatio({ foreground: "#767676", background: "#fff" }) // 4.54...
  * getContrastRatio({ foreground: "rgba(0, 0, 0, 0.5)", background: "white" }) // 3.97...
  * getContrastRatio({ foreground: "red", background: "#ffffff80" }) // undefined
+ * @see {@link blendColors} Makes a see-through background solid.
  * @see {@link parseColor} Reads a color string into channels.
  * @see {@link getRelativeLuminance} Gives the luminance each color brings to the ratio.
  * @see {@link meetsWcagContrast} Checks a pair against a WCAG level.
  * @see {@link getWcagContrastLevel} Names the highest WCAG level a pair meets.
  * @see {@link getNearestPassingColor} Finds a nearby color that passes.
  * @see {@link getMostReadableColor} Chooses the color with the highest ratio from a list.
+ * @see {@link getContrastGrid} Lists the contrast of every pair in two lists.
+ * @see {@link getGradientContrast} Gives the lowest ratio of text on a gradient.
+ * @see {@link createContrastScale} Builds shades that reach given ratios.
  */
 export function getContrastRatio(colors: ColorPairType): number | undefined {
     return readContrastRatio(colors);

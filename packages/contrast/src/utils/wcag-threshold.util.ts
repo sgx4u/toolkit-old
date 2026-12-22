@@ -1,5 +1,6 @@
 import type {
     WcagContrastLevelType,
+    WcagContrastRatingType,
     WcagContrastUsageType,
 } from "../types/wcag-contrast.type.js";
 
@@ -22,4 +23,14 @@ export function wcagThreshold(
     usage: WcagContrastUsageType = "normal-text",
 ): number {
     return thresholds[usage][level];
+}
+
+/** Names the strongest WCAG 2.2 level a contrast ratio meets for a usage. */
+export function wcagRating(
+    ratio: number,
+    usage?: WcagContrastUsageType,
+): WcagContrastRatingType {
+    if (ratio >= wcagThreshold("AAA", usage)) return "AAA";
+
+    return ratio >= wcagThreshold("AA", usage) ? "AA" : "fail";
 }

@@ -50,6 +50,8 @@
 <h2 id="contrast-words">🎨 Contrast words</h2>
 
 - **Background** — the color behind the foreground. It must be fully opaque to have a contrast ratio.
+- **CIEDE2000** — the CIE color-difference formula ΔE00. A value near 1 is a just-noticeable difference under controlled viewing.
+- **Color blindness** — a color vision deficiency: protanopia, deuteranopia, tritanopia or achromatopsia.
 - **Contrast ratio** — the WCAG 2.2 number from 1 to 21 that says how far apart two colors are in luminance. See [contrast](./brain/modules/contrast/README.md).
 - **Foreground** — the color drawn on top, such as the text. One that is partly see-through is first blended over the background.
 - **Level** — a WCAG 2.2 conformance level: `AA` is the minimum contrast and `AAA` the enhanced one.
