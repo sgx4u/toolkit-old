@@ -53,14 +53,11 @@ Never load for a coding task: `../project/` (the human manual, which retells thi
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-`done 4 · todo 58 · cancelled 0 · ready 23`
+`done 7 · todo 55 · cancelled 0 · ready 20`
 
 | Task                                                                                                                   | Depends on | Status              |
 | ---------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------- |
-| [async/T-001](./modules/async/T-001-waiting-and-cancellation.md): Add waiting, promise and cancellation helpers        | —          | 🟢 ready · **next** |
-| [async/T-002](./modules/async/T-002-locks-and-queues.md): Add locks, a queue and a batcher                             | —          | 🟢 ready            |
-| [async/T-003](./modules/async/T-003-async-iterables.md): Add async iterable helpers                                    | —          | 🟢 ready            |
-| [data-format/T-001](./modules/data-format/T-001-csv-columns-and-delimiter.md): Add CSV delimiter and column helpers    | —          | 🟢 ready            |
+| [data-format/T-001](./modules/data-format/T-001-csv-columns-and-delimiter.md): Add CSV delimiter and column helpers    | —          | 🟢 ready · **next** |
 | [data-format/T-002](./modules/data-format/T-002-csv-streaming.md): Add CSV streaming                                   | —          | 🟢 ready            |
 | [http/T-001](./modules/http/T-001-statuses-headers-and-errors.md): Add statuses, methods, headers and errors           | —          | 🟢 ready            |
 | [http/T-002](./modules/http/T-002-mime-types.md): Add MIME types                                                       | —          | 🟢 ready            |
