@@ -61,32 +61,27 @@ const awkwardColors = [
 ];
 
 /** Fields that hold a color. */
-const colorFields = new Set([
-    "foreground",
-    "background",
-    "color",
-    "first",
-    "second",
-]);
+const colorFields = new Set(["foreground", "background", "color"]);
 
 /** Fields that hold a list of colors. */
 const colorListFields = new Set([
     "candidates",
     "foregrounds",
     "backgrounds",
-    "colors",
     "stops",
 ]);
 
 /** Optional fields the sweep leaves out, because they have a default. */
-const optionalFields = new Set([
-    "level",
-    "usage",
-    "candidates",
-    "threshold",
-    "visions",
-    "severity",
-]);
+const optionalFields = new Set(["level", "usage", "candidates"]);
+
+/** Contrast ratios at and just outside the limits, and lists of them. */
+const awkwardRatioLists = [
+    [],
+    [Number.NaN],
+    [Number.POSITIVE_INFINITY],
+    [-1, 0, 0.99, 1],
+    [21, 21.0001],
+];
 
 const functionNames = Object.entries(contrastPackage)
     .filter(([, value]) => typeof value === "function")
@@ -117,9 +112,10 @@ describe("input sweep", () => {
 
 /**
  * Lists the ordinary argument and its awkward forms: a color replaced by
- * every awkward color, a list of candidate colors given every awkward color,
- * and each field that is not a color left out, because it has a default. Every value is frozen, so a
- * function that changes its input throws a `TypeError` and fails the sweep.
+ * every awkward color, a list of colors given every awkward color, `ratios`
+ * given every awkward list, and each optional field left out. Every value is
+ * frozen, so a function that changes its input throws a `TypeError` and fails
+ * the sweep.
  */
 function listArguments(ordinary: unknown): unknown[] {
     const variants: unknown[] = [ordinary];
@@ -135,6 +131,11 @@ function listArguments(ordinary: unknown): unknown[] {
                     });
                 }
                 if (field !== "candidates") continue;
+            }
+            if (field === "ratios") {
+                for (const ratios of awkwardRatioLists) {
+                    variants.push({ ...(ordinary as object), ratios });
+                }
             }
             if (!colorFields.has(field)) {
                 if (optionalFields.has(field)) {

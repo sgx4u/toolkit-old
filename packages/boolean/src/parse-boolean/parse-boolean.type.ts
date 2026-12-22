@@ -3,9 +3,10 @@ export type ParseBooleanArgumentsType = {
     value: unknown;
     /**
      * A language tag such as `"fr"` or `"hi-IN"`. Its language adds that
-     * language's yes and no words. An unknown language adds none.
+     * language's yes and no words. An unknown language adds none,
+     * and neither does `null`, which a missing query parameter gives.
      */
-    locale?: string;
+    locale?: string | null;
     /** Extra words that mean `true`. */
     truthyWords?: readonly string[];
     /** Extra words that mean `false`. */
