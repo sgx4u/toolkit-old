@@ -71,6 +71,10 @@ describe("extractEmailReply", () => {
         ["a signature without its space", "--\nJane Doe"],
         ["an iPhone line", "Sent from my iPhone"],
         ["a Samsung line", "Sent from my Samsung Galaxy smartphone."],
+        ["a model line", "Sent from my iPhone 15 Pro Max"],
+        ["a carrier line", "Sent from my Verizon, Samsung Galaxy smartphone"],
+        ["a plus model line", "Sent from my Galaxy S23+"],
+        ["a plain Outlook line", "Get Outlook for Android"],
         ["an Outlook app line", "Get Outlook for iOS<https://aka.ms/o0ukef>"],
         ["a German phone line", "Von meinem iPhone gesendet"],
         ["a French phone line", "Envoyé de mon iPhone"],
@@ -117,6 +121,43 @@ describe("extractEmailReply", () => {
             "Yes please.\r\n\r\nSent from my iPhone\r\n\r\n> On 1 May 2026, at 10:00, Sam wrote:\r\n> \r\n> Friday?\r\n";
 
         expect(extractEmailReply(mail)).toBe("Yes please.");
+    });
+
+    it.each([
+        "On 4 May I ran the import again.\nThis is what it wrote:\n\nError: row 7 is empty.\n\nCan you help?",
+        "On Monday at 9 I met Ann.\nAnn wrote:\nhello",
+        "On 4 May 2026 at 10:00 the job stopped\nThis is what the log wrote:\nrow 7",
+        "On 4 May at 10:00 the log wrote:\nrow 7",
+        "On 4 May 2026 I read what Ann wrote:\nrow 7",
+        "Am 4. Mai 2026 stand in dem Log, was Ann schrieb:\nZeile 7",
+        "Le 4 mai 2026 voici ce que Ann a écrit :\nligne 7",
+        "El 4 de mayo de 2026 vi lo que Ann escribió:\nfila 7",
+        "Il 4 maggio 2026 ho letto cosa Ann ha scritto:\nriga 7",
+        "Em 4 de maio de 2026 vi o que Ann escreveu:\nlinha 7",
+        "Op 4 mei 2026 zag ik wat Ann had geschreven:\nregel 7",
+        "Sent from my iPhone 15, the app crashes on start.",
+        "Sent from my Samsung yesterday's photos, please check",
+        "Sent from my iPad but it never arrived",
+        "Get Outlook for Android to work is my problem. It will not sign in.",
+        "Get Outlook for iOS https://aka.ms/x is what the banner says",
+        "Von meinem iPhone gesendet wurde nichts.",
+        "Envoyé de mon iPhone, le fichier est vide.",
+        "Output:\nfirst\n  --\nsecond",
+        `Two runs:\nfirst\n--\n${"row\n".repeat(11)}done`,
+        "Run it with --\nthen the file name.",
+        "I searched the log for -----Original Message----- twice.",
+        "----- Original Message is the title -----\nof my post",
+        "Please book:\nFrom: Berlin\n\nDate: 5 May\nSubject: travel",
+        "__________\nFrom: the start it failed.\nPlease check.",
+        "> only a quote\n",
+    ])("keeps the sender's words in %j", (mail) => {
+        expect(extractEmailReply(mail)).toBe(mail);
+    });
+
+    it("removes a `--` signature above a long quoted mail", () => {
+        const quoted = "> row\n".repeat(20);
+
+        expect(extractEmailReply(`Yes.\n\n--\nJane\n\n${quoted}`)).toBe("Yes.");
     });
 
     it.each([

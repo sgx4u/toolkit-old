@@ -91,7 +91,7 @@ isRoleEmail("admin@example.com");
 - **Keep the address as typed.** `normalizeEmail` is for comparing two addresses. Send mail to the one the person typed.
 - **A suggestion is a question.** Show it as "Did you mean …?" and let the person decide.
 - **Tables age.** The lists of domains and providers are those of the release. A domain that appears later is not on them.
-- **A reply is read by common forms.** `extractEmailReply` knows the usual marks of mail programs. Keep the whole message as well.
+- **A reply is read by common forms.** `extractEmailReply` knows the usual marks of mail programs, and keeps a line that may be the sender's own words. Keep the whole message as well.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.
 
 <br />

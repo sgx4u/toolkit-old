@@ -114,15 +114,111 @@ describe("parseEmailAddresses", () => {
         });
     });
 
-    it.each(["", "   ", ",;\n", "(just a note)"])(
-        "gives nothing for %j",
-        (text) => {
-            expect(parseEmailAddresses(text)).toEqual({
-                addresses: [],
-                invalid: [],
-            });
-        },
-    );
+    it.each([
+        [
+            '"Jane Doe <jane@x.com>, "Bob Roe" <bob@y.org>, "Al Po" <al@z.co>',
+            ["jane@x.com", "bob@y.org", "al@z.co"],
+        ],
+        [
+            '12" Records <sales@r.co>, info@r.co, "R, Inc" <r@r.co>',
+            ["sales@r.co", "info@r.co", "r@r.co"],
+        ],
+        [
+            '12" vinyl <a@r.co>\nb@r.co\nJoe 7" <c@r.co>',
+            ["a@r.co", "b@r.co", "c@r.co"],
+        ],
+    ])("keeps every recipient of %j", (text, addresses) => {
+        const result = parseEmailAddresses(text);
+
+        expect(result.addresses.map((found) => found.address)).toEqual(
+            addresses,
+        );
+        expect(result.invalid).toEqual([]);
+    });
+
+    it.each([
+        ['john, "Jane Doe" <jane@x.com>', "Jane Doe", ["john"]],
+        ['nope, "Doe, Jane" <jane@x.com>', "Doe, Jane", ["nope"]],
+        ["nope,, Jane <jane@x.com>", "Jane", ["nope"]],
+        ["(jane@y.org), Jane <jane@x.com>", "Jane", ["(jane@y.org)"]],
+    ])("does not hide the first entry of %j", (text, name, invalid) => {
+        expect(parseEmailAddresses(text)).toEqual({
+            addresses: [{ name, address: "jane@x.com" }],
+            invalid,
+        });
+    });
+
+    it.each([
+        "a@x.com <b@x.com>",
+        "a@x.com Bob <b@x.com>",
+        'a@x.com "Bob" <b@x.com>',
+    ])("refuses %j, which lacks a comma", (text) => {
+        expect(parseEmailAddresses(text)).toEqual({
+            addresses: [],
+            invalid: [text],
+        });
+    });
+
+    it("keeps every typed address when one mark is missing or extra", () => {
+        let seed = 1;
+        const random = (limit: number): number => {
+            seed = (seed * 48_271) % 2_147_483_647;
+
+            return seed % limit;
+        };
+        const forms = [
+            (address: string) => address,
+            (address: string) => `<${address}>`,
+            (address: string) => `Jane Doe <${address}>`,
+            (address: string) => `"Doe, Jane" <${address}>`,
+            (address: string) => `"Jane Doe" <${address}>`,
+            (address: string) => `${address} (Jane Doe)`,
+        ];
+        const marks = ['"', ",", "<", ">", "(", ")", "[", "]"];
+
+        for (let round = 0; round < 20_000; round += 1) {
+            const addresses = Array.from(
+                { length: 2 + random(4) },
+                (_, index) => `p${index}@x.co`,
+            );
+            const list = addresses
+                .map((address) => forms[random(forms.length)]!(address))
+                .join([", ", "; ", "\n", ","][random(4)]!);
+            // Positions that are not inside an address.
+            const places = [...Array(list.length + 1).keys()].filter(
+                (place) =>
+                    !/[\w@.]/.test(list[place - 1] ?? "") ||
+                    !/[\w@.]/.test(list[place] ?? ""),
+            );
+            const removable = [...list.matchAll(/["<>(),]/g)];
+            const removed = removable[random(removable.length)];
+            const place = places[random(places.length)]!;
+            const text =
+                random(2) === 0 && removed !== undefined
+                    ? list.slice(0, removed.index) +
+                      list.slice(removed.index + 1)
+                    : list.slice(0, place) +
+                      marks[random(marks.length)]! +
+                      list.slice(place);
+            const result = parseEmailAddresses(text);
+            const missing = addresses.filter(
+                (address) =>
+                    !result.addresses.some(
+                        (found) => found.address === address,
+                    ) &&
+                    !result.invalid.some((entry) => entry.includes(address)),
+            );
+
+            expect({ text, missing }).toEqual({ text, missing: [] });
+        }
+    });
+
+    it.each(["", "   ", ",;\n"])("gives nothing for %j", (text) => {
+        expect(parseEmailAddresses(text)).toEqual({
+            addresses: [],
+            invalid: [],
+        });
+    });
 
     it("keeps repeated addresses", () => {
         expect(parseEmailAddresses("bob@y.org, bob@y.org").addresses).toEqual([

@@ -20,6 +20,8 @@ type EntryType = {
     start: number;
     /** The text outside angle brackets and comments, with quotes removed. */
     words: string;
+    /** `words` with a space in place of each quoted part. */
+    unquoted: string;
     comment: string;
     /** Whether `words` holds something other than space. */
     hasWords: boolean;
@@ -43,14 +45,20 @@ type EntryType = {
  * A leading `To:`, `Cc:` or `mailto:` is skipped.
  *
  * A name is the text before `<address>`, or the comment in
- * `address (Name)`. A name that only repeats the address is left out. An
- * unquoted `Doe, Jane <jane@x.com>`, as some mail programs write it, is one
- * entry. So any bare entry before a comma and `Name <address>` is read as a
- * surname: `alice, Bob <bob@x.com>` is one address named `alice, Bob`. A line
- * break ends the surname, unless the next line is indented. Encoded words such as `=?utf-8?q?...?=` are not decoded.
+ * `address (Name)`. A name that only repeats the address is left out. A
+ * quote that does not close right before `<`, a separator, `(`, a line break
+ * or the end is plain text, so a missing quote cannot hide the entries after
+ * it.
+ *
+ * An unquoted `Doe, Jane <jane@x.com>`, as some mail programs write it, is
+ * one entry. So a bare entry before a comma and an unquoted
+ * `Name <address>` is read as a surname: `alice, Bob <bob@x.com>` is one
+ * address named `alice, Bob`. A line break ends the surname, unless the next
+ * line is indented. Encoded words such as `=?utf-8?q?...?=` are not decoded.
  *
  * Every other entry without an address that `isEmail` accepts is listed in
- * `invalid`, so the person can be told about it. Blank entries are skipped.
+ * `invalid`, so the person can be told about it. So is a second address
+ * before `<address>` with no comma between them. Blank entries are skipped.
  *
  * @returns The accepted addresses and the refused entries. Repeated addresses are all kept.
  * @example
@@ -67,6 +75,8 @@ export function parseEmailAddresses(text: string): ParsedEmailAddressesType {
     let group: string | undefined;
     let isQuoteOpen = false;
     let isCommentOpen = false;
+    // Quotes before this index are inside a pair that was refused.
+    let plainQuotesUntil = 0;
 
     function flushSurname(): void {
         if (surname !== undefined) result.invalid.push(surnameText);
@@ -78,7 +88,9 @@ export function parseEmailAddresses(text: string): ParsedEmailAddressesType {
         const isEmpty = entry.angle === undefined && !entry.words.trim();
         if (!isEmpty) {
             const isRestOfName =
-                entry.angle !== undefined && entry.words.trim() !== "";
+                entry.angle !== undefined &&
+                !entry.hasQuote &&
+                entry.words.trim() !== "";
             if (surname !== undefined && isRestOfName) {
                 typed = text.slice(surname.start, end).trim();
                 entry.words = `${surname.words.trim()}, ${entry.words.trim()}`;
@@ -98,7 +110,10 @@ export function parseEmailAddresses(text: string): ParsedEmailAddressesType {
                 if (found === undefined) result.invalid.push(typed);
                 else result.addresses.push(found);
             }
-        } else if (separator !== "," && separator !== "\n") {
+        } else if (typed !== "") {
+            flushSurname();
+            result.invalid.push(typed);
+        } else if (separator !== "\n") {
             flushSurname();
         }
         entry = startEntry(end + 1);
@@ -107,15 +122,15 @@ export function parseEmailAddresses(text: string): ParsedEmailAddressesType {
     for (let index = 0; index < text.length; index += 1) {
         const character = text[index]!;
 
-        if (character === '"' && !isQuoteOpen) {
+        if (character === '"' && !isQuoteOpen && index >= plainQuotesUntil) {
             const end = findQuoteEnd(text, index);
             // Without a closing quote, this and every later one is plain text.
             isQuoteOpen = end === -1;
-            if (end !== -1) {
-                addWords(
-                    entry,
-                    text.slice(index + 1, end).replace(/\\(.)/gs, "$1"),
-                );
+            if (end !== -1 && !isClosingQuote(text, index, end)) {
+                plainQuotesUntil = end;
+            } else if (end !== -1) {
+                const quoted = text.slice(index + 1, end);
+                addWords(entry, quoted.replace(/\\(.)/gs, "$1"), " ");
                 entry.hasQuote = true;
                 index = end;
                 continue;
@@ -190,6 +205,7 @@ function startEntry(start: number): EntryType {
     return {
         start,
         words: "",
+        unquoted: "",
         comment: "",
         hasWords: false,
         hasColon: false,
@@ -210,6 +226,9 @@ function readEntry(
         .trim()
         .replace(/^mailto:/i, "");
     if (entry.hasRest || !isEmail(address)) return undefined;
+    if (!isBare && entry.hasAt && holdsOtherAddress(entry.unquoted, address)) {
+        return undefined;
+    }
 
     const name = cleanName(isBare ? entry.comment : entry.words);
     const found: ParsedEmailAddressType =
@@ -220,10 +239,20 @@ function readEntry(
     return group === undefined ? found : { ...found, group };
 }
 
+/** Whether an unquoted word of the name is an address too, as when a comma is missing. */
+function holdsOtherAddress(words: string, address: string): boolean {
+    return words.split(/\s+/).some((word) => {
+        const other = word.replace(/^'|'$/g, "");
+
+        return other.toLowerCase() !== address.toLowerCase() && isEmail(other);
+    });
+}
+
 /** Adds text outside angle brackets to the entry. */
-function addWords(entry: EntryType, words: string): void {
+function addWords(entry: EntryType, words: string, unquoted = words): void {
     const hasText = words.trim() !== "";
     entry.words += words;
+    entry.unquoted += unquoted;
     entry.hasWords ||= hasText;
     entry.hasRest ||= entry.angle !== undefined && hasText;
 }
@@ -236,6 +265,19 @@ function findQuoteEnd(text: string, start: number): number {
     }
 
     return -1;
+}
+
+/**
+ * Whether the quote at `end` can close the one at `start`: only an indented
+ * line break is inside the pair, and what follows can end a name.
+ */
+function isClosingQuote(text: string, start: number, end: number): boolean {
+    if (/\n(?![ \t])|\r(?![\n \t])/.test(text.slice(start, end))) return false;
+
+    let next = end + 1;
+    while (text[next] === " " || text[next] === "\t") next += 1;
+
+    return next >= text.length || "<,;:(\r\n".includes(text[next]!);
 }
 
 /** The index of the `)` that closes the comment at `start`, or -1. */

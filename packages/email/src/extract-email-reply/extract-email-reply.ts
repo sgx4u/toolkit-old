@@ -8,6 +8,16 @@ const attributions = [
     /^Em\b.*\bescreveu\s?:$/,
     /^Op\b.*\b(?:schreef\b.*|geschreven\s?):$/,
 ];
+/** A date with its year, which a mail program always writes in that line. */
+const fullDate = /\b(?:19|20)\d\d\b|\b\d{1,2}([./-])\d{1,2}\1\d{2}\b/;
+/** A time, a sender's address or the comma after the year. */
+const senderDetail = /\d:\d\d|@|\b(?:19|20)\d\d\s?,/;
+/** A second line that holds only the verb of a wrapped attribution. */
+const wrappedVerb =
+    /^(?:wrote|a écrit|écrit|escribió|ha scritto|escreveu|geschreven)\s?:$/;
+/** The most lines a signature below a `--` without its space may have. */
+const longestBareSignature = 10;
+
 /** Longer lines are prose, and the limit keeps each pattern fast. */
 const longestAttribution = 300;
 
@@ -25,10 +35,19 @@ const sentLabel =
 const subjectLabel =
     /^\*?(?:Subject|Betreff|Objet|Asunto|Oggetto|Assunto|Onderwerp)\s?:/;
 
+/** The device names a phone signature starts with. */
+const devices =
+    "iPhone|iPad|iPod|Android|Samsung|Galaxy|BlackBerry|Huawei|Pixel|Xiaomi|OnePlus|Verizon|Windows Phone";
+/** The words that can follow a device name, such as a model. */
+const modelWords = `${devices}|Pro|Max|Plus|Ultra|Mini|Air|SE|XR|XS|X|Note|Tab|Fold|Flip|Wireless|Mobile|LTE|smartphone|phone|tablet|device|[a-z]?\\d{1,4}[a-z]?\\+?`;
+
 /** The line a phone adds below a message. */
 const phoneSignatures = [
-    /^Sent from my (?:(?:iPhone|iPad|iPod|Android|Samsung|Galaxy|BlackBerry|Huawei|Pixel|Xiaomi|OnePlus|Verizon|Windows Phone)\b[\w ,'-]{0,50}|phone|mobile(?: phone| device)?)\.?$/i,
-    /^Get Outlook for (?:iOS|Android)\b.{0,80}$/i,
+    new RegExp(
+        `^Sent from my (?:(?:${devices})(?:,? (?:${modelWords})(?![\\w+]))*|phone|mobile(?: phone| device)?)\\.?$`,
+        "i",
+    ),
+    /^Get Outlook for (?:iOS|Android)(?: ?[<([]?https?:\/\/[^\s<>]+[>)\]]?)?$/i,
     /^(?:Von meinem (?:iPhone|iPad) gesendet|Envoyé de mon (?:iPhone|iPad)|Enviado desde mi (?:iPhone|iPad)|Inviato da(?:l mio)? (?:iPhone|iPad)|Enviado do meu (?:iPhone|iPad)|(?:Verzonden|Verstuurd) vanaf mijn (?:iPhone|iPad))\.?$/i,
 ];
 
@@ -44,13 +63,15 @@ const phoneSignatures = [
  * - everything from a quoted `From:` / `Sent:` / `Subject:` header block, an
  *   "Original Message" line or a forwarded message line
  * - everything from a "Begin forwarded message:" line above a header block
- * - everything from a `-- ` signature line
+ * - everything from a `-- ` signature line, and from a `--` line with at most
+ *   ten lines of text below it
  * - lines such as "Sent from my iPhone"
  *
- * The rules read the usual forms of common mail programs, so some quoted text
- * or a signature without `-- ` can stay. An "On … wrote:" line needs a date
- * or another number. When no line below it starts with `>`, everything below
- * it is dropped.
+ * A line that may be the sender's own words is kept, so some quoted text or a
+ * signature can stay. An "On … wrote:" line needs a date with its year, and a
+ * time, an address or a comma after the year. A header block has no blank
+ * line in it. When no line below an "On … wrote:" line starts with `>`,
+ * everything below it is dropped.
  *
  * @returns The reply with `\n` line breaks. The text as given when nothing is removed, or when nothing would be left.
  * @example
@@ -74,7 +95,7 @@ export function extractEmailReply(text: string): string {
         const attributionLines = countAttributionLines(trimmed, index);
 
         if (
-            line === "--" ||
+            isSignatureStart(lines, trimmed, index) ||
             isQuoteStart(trimmed, index) ||
             (attributionLines > 0 && lastMarkIndex < index)
         ) {
@@ -113,9 +134,42 @@ function countAttributionLines(lines: string[], index: number): number {
 
     const second = lines[index + 1];
     const canContinue = second?.endsWith(":") && !second.startsWith(">");
-    if (!canContinue) return 0;
+    if (!canContinue || /[.!?]$/.test(first)) return 0;
 
-    return /\d/.test(first) && isAttribution(`${first} ${second}`) ? 2 : 0;
+    // A mail program wraps at the sender or right before the verb.
+    const isWrapped =
+        /[<>,]$/.test(first) ||
+        second!.includes("@") ||
+        wrappedVerb.test(second!);
+
+    return isWrapped && isAttribution(`${first} ${second}`) ? 2 : 0;
+}
+
+/** Whether the signature of the sender starts at `index`. */
+function isSignatureStart(
+    lines: string[],
+    trimmed: string[],
+    index: number,
+): boolean {
+    const line = lines[index]!;
+    if (line.trimEnd() !== "--") return false;
+    if (line.startsWith("-- ")) return true;
+
+    // Without its space the mark is also a divider, so only a short end counts.
+    let count = 0;
+    for (let next = index + 1; next < trimmed.length; next += 1) {
+        const below = trimmed[next]!;
+        if (below === "") continue;
+        const isQuoted =
+            below.startsWith(">") ||
+            isQuoteStart(trimmed, next) ||
+            countAttributionLines(trimmed, next) > 0;
+        if (isQuoted) break;
+        count += 1;
+        if (count > longestBareSignature) return false;
+    }
+
+    return true;
 }
 
 /** Whether a quoted message with no `>` marks starts at `index`. */
@@ -138,14 +192,17 @@ function isQuoteStart(lines: string[], index: number): boolean {
 function isAttribution(line: string): boolean {
     return (
         line.length <= longestAttribution &&
-        /\d/.test(line) &&
+        fullDate.test(line) &&
+        senderDetail.test(line) &&
         attributions.some((pattern) => pattern.test(line))
     );
 }
 
 /** Whether a date and a subject label follow the `From:` line at `index`. */
 function hasHeaders(lines: string[], index: number): boolean {
-    const block = lines.slice(index + 1, index + 7);
+    const near = lines.slice(index + 1, index + 7);
+    const blank = near.indexOf("");
+    const block = blank === -1 ? near : near.slice(0, blank);
 
     return (
         block.some((line) => sentLabel.test(line)) &&

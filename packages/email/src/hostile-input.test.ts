@@ -29,6 +29,10 @@ const hostileTexts = [
     `[${":".repeat(hostileLength)}`,
     "a:".repeat(hostileLength / 2),
     `x${"\n ".repeat(hostileLength / 2)}`,
+    `${'a\\"'.repeat(33_000)}"b`,
+    `Sent from my iPhone${" 1".repeat(hostileLength / 2)} x`,
+    "--\n".repeat(hostileLength / 3),
+    "--\n\n\n\n\n\n".repeat(hostileLength / 8),
     `${" ".repeat(hostileLength / 2)}\n>q\n${"\n".repeat(hostileLength / 2)}`,
 ];
 
