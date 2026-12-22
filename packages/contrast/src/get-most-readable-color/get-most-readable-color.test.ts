@@ -149,4 +149,30 @@ describe("getMostReadableColor", () => {
             { red: number; green: number; blue: number } | undefined
         >();
     });
+
+    it("types the result as string or candidate when candidates may be missing", () => {
+        function choose(candidates?: readonly RgbColorType[]) {
+            return getMostReadableColor({ background: "white", candidates });
+        }
+
+        expectTypeOf(choose).returns.toEqualTypeOf<
+            RgbColorType | string | undefined
+        >();
+        expect(choose()).toBe("#000000");
+        expectTypeOf(
+            getMostReadableColor({
+                background: "white",
+                candidates: undefined,
+            }),
+        ).toEqualTypeOf<string | undefined>();
+    });
+
+    it("does not type a default color as a color object", () => {
+        // @ts-expect-error without candidates the result is a string
+        const color: RgbColorType | undefined = getMostReadableColor({
+            background: "white",
+        });
+
+        expect(color).toBe("#000000");
+    });
 });

@@ -30,10 +30,12 @@ export async function reduceAsync<Item, Result>({
     const aborted = new Promise<never>((_resolve, reject) => {
         rejectAborted = reject;
     });
-    const onAbort = (): void => {
-        rejectAborted(signal?.reason);
-    };
     signal?.addEventListener("abort", onAbort, { once: true });
+
+    /** Rejects the call with the abort reason. */
+    function onAbort(): void {
+        rejectAborted(signal?.reason);
+    }
 
     /** Runs the steps in order until the array ends or the signal aborts. */
     async function runSteps(): Promise<Result> {

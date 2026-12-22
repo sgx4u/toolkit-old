@@ -16,6 +16,13 @@ export { chunk } from "./chunk/chunk.js";
 export type { ChunkArgumentsType } from "./chunk/chunk.type.js";
 export { chunkBy } from "./chunk-by/chunk-by.js";
 export type { ChunkByArgumentsType } from "./chunk-by/chunk-by.type.js";
+export { chunkByWeight } from "./chunk-by-weight/chunk-by-weight.js";
+export type { ChunkByWeightArgumentsType } from "./chunk-by-weight/chunk-by-weight.type.js";
+export { chunkWhen } from "./chunk-when/chunk-when.js";
+export type {
+    ChunkWhenArgumentsType,
+    ChunkWhenPairType,
+} from "./chunk-when/chunk-when.type.js";
 export { compact } from "./compact/compact.js";
 export type { FalsyType } from "./compact/compact.type.js";
 export { compactNullish } from "./compact-nullish/compact-nullish.js";
@@ -75,6 +82,11 @@ export type {
     ConsecutiveRangeType,
     GetConsecutiveRangesArgumentsType,
 } from "./get-consecutive-ranges/get-consecutive-ranges.type.js";
+export { getDependencyLevels } from "./get-dependency-levels/get-dependency-levels.js";
+export type {
+    DependencyLevelsType,
+    GetDependencyLevelsArgumentsType,
+} from "./get-dependency-levels/get-dependency-levels.type.js";
 export { getDifference } from "./get-difference/get-difference.js";
 export type { GetDifferenceArgumentsType } from "./get-difference/get-difference.type.js";
 export { getExtent } from "./get-extent/get-extent.js";
@@ -105,6 +117,8 @@ export { getMin } from "./get-min/get-min.js";
 export type { GetMinArgumentsType } from "./get-min/get-min.type.js";
 export { getOrderKeyBetween } from "./get-order-key-between/get-order-key-between.js";
 export type { GetOrderKeyBetweenArgumentsType } from "./get-order-key-between/get-order-key-between.type.js";
+export { getOrderKeysBetween } from "./get-order-keys-between/get-order-keys-between.js";
+export type { GetOrderKeysBetweenArgumentsType } from "./get-order-keys-between/get-order-keys-between.type.js";
 export { getPageItems } from "./get-page-items/get-page-items.js";
 export type { GetPageItemsArgumentsType } from "./get-page-items/get-page-items.type.js";
 export { getPaginationRange } from "./get-pagination-range/get-pagination-range.js";
@@ -195,6 +209,8 @@ export { mergeSorted } from "./merge-sorted/merge-sorted.js";
 export type { MergeSortedArgumentsType } from "./merge-sorted/merge-sorted.type.js";
 export { moveItem } from "./move-item/move-item.js";
 export type { MoveItemArgumentsType } from "./move-item/move-item.type.js";
+export { moveItems } from "./move-items/move-items.js";
+export type { MoveItemsArgumentsType } from "./move-items/move-items.type.js";
 export { orderByKeys } from "./order-by-keys/order-by-keys.js";
 export type { OrderByKeysArgumentsType } from "./order-by-keys/order-by-keys.type.js";
 export { padArrayEnd } from "./pad-array-end/pad-array-end.js";
@@ -207,6 +223,12 @@ export { partition } from "./partition/partition.js";
 export type { PartitionArgumentsType } from "./partition/partition.type.js";
 export { partitionBy } from "./partition-by/partition-by.js";
 export type { PartitionByArgumentsType } from "./partition-by/partition-by.type.js";
+export { pivotRows } from "./pivot-rows/pivot-rows.js";
+export type {
+    PivotRowsArgumentsType,
+    PivotTableRowType,
+    PivotTableType,
+} from "./pivot-rows/pivot-rows.type.js";
 export { reduceAsync } from "./reduce-async/reduce-async.js";
 export type { ReduceAsyncArgumentsType } from "./reduce-async/reduce-async.type.js";
 export { removeAtIndexes } from "./remove-at-indexes/remove-at-indexes.js";
@@ -233,6 +255,8 @@ export { someAsync } from "./some-async/some-async.js";
 export type { SomeAsyncArgumentsType } from "./some-async/some-async.type.js";
 export { sortBy } from "./sort-by/sort-by.js";
 export type { SortByArgumentsType } from "./sort-by/sort-by.type.js";
+export { sortByOrder } from "./sort-by-order/sort-by-order.js";
+export type { SortByOrderArgumentsType } from "./sort-by-order/sort-by-order.type.js";
 export { sortNatural } from "./sort-natural/sort-natural.js";
 export type { SortNaturalArgumentsType } from "./sort-natural/sort-natural.type.js";
 export { sortTopologically } from "./sort-topologically/sort-topologically.js";

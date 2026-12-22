@@ -14,6 +14,7 @@ import { resolveIteratee } from "../utils/iteratee.util.js";
  * @example
  * chunkBy({ array: [1, 1, 2, 2, 1], by: (item) => item }) // [[1, 1], [2, 2], [1]]
  * @see {@link chunk} Starts a new group at a fixed size, not where a key changes.
+ * @see {@link chunkWhen} Starts a new group where two neighbours meet a condition.
  */
 export function chunkBy<Item>({
     array,

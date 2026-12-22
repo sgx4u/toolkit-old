@@ -9,7 +9,7 @@ export type GetExtentArgumentsType<Item> = {
      *
      * @defaultValue The item.
      */
-    by?: IterateeType<Item, number>;
+    by?: IterateeType<Item, number | null | undefined>;
 };
 
 /** The first smallest and the first largest item. */

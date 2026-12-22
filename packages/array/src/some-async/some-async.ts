@@ -10,7 +10,7 @@ import { runPool, valuesOf } from "../utils/async-pool.util.js";
  * the call resolves to `true` at once. Calls already in flight are not
  * cancelled, but their results and failures are ignored, and a failure of such
  * a call never surfaces as an unhandled rejection. A signal that is already
- * aborted, or aborts before every item settles, rejects with `signal.reason`.
+ * aborted, or aborts before the call resolves, rejects with `signal.reason`.
  * With `stopOnError: true` the first failure before the answer is known rejects
  * with that failure. With `stopOnError: false` and no truthy result, it waits
  * for every item before it rejects. The input is not mutated.
