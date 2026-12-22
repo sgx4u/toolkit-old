@@ -4,6 +4,9 @@ import { posixClassPattern, readClassEnds } from "./read-class-ends.util.js";
 /** Deepest nesting of extended groups such as `@(a|+(b))`. */
 const maximumGroupNesting = 64;
 
+/** A `.` or `..` that is a whole path segment, read from where it starts. */
+export const dotSegmentSource = "\\.\\.?(?![^/])";
+
 /** Most `!(…)` groups one pattern may hold. */
 const maximumNegatedGroups = 32;
 
@@ -46,6 +49,8 @@ export type GlobNodeType =
     | { kind: "starSegment" }
     | { kind: "globstar" }
     | { kind: "globstarSlash" }
+    /** In front of a segment with a wildcard, which skips `.` and `..`. */
+    | { kind: "notDots" }
     | {
           kind: "characterClass";
           negated: boolean;
@@ -134,7 +139,31 @@ function parseAlternative(pattern: string): GlobNodeType[] | undefined {
     };
     const nodes = parseSequence(state, 0, pattern.length, 0, false);
 
-    return state.isOverLimit ? undefined : nodes;
+    return state.isOverLimit ? undefined : guardWildcardSegments(nodes);
+}
+
+/** Puts `notDots` in front of each segment that holds a wildcard. */
+function guardWildcardSegments(nodes: GlobNodeType[]): GlobNodeType[] {
+    const guarded: GlobNodeType[] = [];
+    let segment: GlobNodeType[] = [];
+    const finish = (): void => {
+        if (segment.some((node) => node.kind !== "literal")) {
+            guarded.push({ kind: "notDots" });
+        }
+        for (const node of segment) guarded.push(node);
+        segment = [];
+    };
+    for (const node of nodes) {
+        if (node.kind === "slash" || isGlobstar(node)) {
+            finish();
+            guarded.push(node);
+        } else {
+            segment.push(node);
+        }
+    }
+    finish();
+
+    return guarded;
 }
 
 /**

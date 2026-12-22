@@ -28,8 +28,14 @@ import type { MatchesGlobArgumentsType } from "./matches-glob.type.js";
  * text.
  *
  * Without `dot`, a segment that starts with `.` matches only when the
- * pattern writes that dot. The empty path matches `**` and does not match
- * `*`, `?` or `{,a}`.
+ * pattern writes that dot: a plain `.`, or a class that lists it on its
+ * own, as `[.]` does. `[[:punct:]]` and `[!a]` do not take it. A `.` or
+ * `..` segment is matched only by plain characters, also with `dot`, so
+ * `src/**` does not match `src/../secret`. The empty path matches `**` and
+ * does not match `*`, `?` or `{,a}`.
+ *
+ * With `ignoreCase`, two characters are the same when a `RegExp` with the
+ * `i` flag and no `u` flag says so.
  *
  * A pattern that starts with `!` matches the paths the rest of it does
  * not. `!!` cancels out, and `\!` is a literal `!`. In a list the patterns
@@ -42,9 +48,10 @@ import type { MatchesGlobArgumentsType } from "./matches-glob.type.js";
  * take more than 4 million characters to expand, more than 32 `!(…)`
  * groups, groups nested deeper than 64, and a `!(…)` inside `*(…)` or
  * `+(…)` are past the limits: such a pattern matches nothing, and a list
- * that excludes with it matches nothing. The pattern is run as an
- * automaton, so it never backtracks: the time grows with the pattern
- * length times the path length, and once more for each `!(…)`.
+ * that excludes with it matches nothing. Each brace alternative is run as
+ * an automaton, so it never backtracks: the time grows with the length of
+ * the alternatives times the path length, and once more for each `!(…)` in
+ * an alternative.
  *
  * @example
  * matchesGlob({ path: "src/index.ts", pattern: "src/*.ts" }) // true

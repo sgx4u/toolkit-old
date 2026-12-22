@@ -7,7 +7,8 @@ export type MatchesGlobArgumentsType = {
      */
     pattern: string | readonly string[];
     /**
-     * When `true`, `*` and `**` may match a segment that starts with `.`.
+     * When `true`, `*` and `**` may match a segment that starts with `.`. They
+     * never match a `.` or `..` segment.
      *
      * @defaultValue false
      */

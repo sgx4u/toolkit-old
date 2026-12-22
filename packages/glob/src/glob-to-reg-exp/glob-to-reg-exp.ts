@@ -18,7 +18,8 @@ import type { GlobToRegExpArgumentsType } from "./glob-to-reg-exp.type.js";
  * one segment or across `**`; and optional or overlapping groups that
  * allow more than 256 combinations. Common patterns such as `*-*-*.log`,
  * `src/*.test.*` or `*.@(ts|tsx)` are within it, and {@link matchesGlob}
- * has no such limit.
+ * has no such limit. Such a refused pattern gives the `source` `(?!)`, and
+ * no other pattern does.
  *
  * @example
  * globToRegExp("*.ts").test("index.ts") // true

@@ -1,4 +1,6 @@
-import { parseGlob } from "../utils/parse-glob.util.js";
+import { isDotListed, writeClassSource } from "../utils/class-source.util.js";
+import { foldCase } from "../utils/fold-case.util.js";
+import { dotSegmentSource, parseGlob } from "../utils/parse-glob.util.js";
 import type {
     GlobNodeType,
     GlobOptionsType,
@@ -155,7 +157,7 @@ function haveDistinctStarts(
 
     const fold = (node: GlobNodeType): string | undefined => {
         if (node.kind !== "literal") return undefined;
-        return ignoreCase ? node.value.toLowerCase() : node.value;
+        return ignoreCase ? foldCase(node.value) : node.value;
     };
 
     return options.every((left, index) =>
@@ -195,7 +197,8 @@ function readLockedEnd(nodes: GlobNodeType[], index: number): number {
     let end = index + 1;
     while (end < nodes.length) {
         const node = nodes[end] as GlobNodeType;
-        if (!isOneCharacter(node) && (isStar || node.kind !== "slash")) break;
+        const isFixed = isOneCharacter(node) || node.kind === "notDots";
+        if (!isFixed && (isStar || node.kind !== "slash")) break;
         end += 1;
     }
     const stop = nodes[end]?.kind;
@@ -298,6 +301,7 @@ function writeNode(
 ): string {
     const guard = writeDotGuard(writer, start);
     if (node.kind === "literal") return escapeRegExpCharacter(node.value);
+    if (node.kind === "notDots") return `(?!${dotSegmentSource})`;
     if (node.kind === "slash") return "\\/";
     if (node.kind === "question") return `${guard}[^/]`;
     if (node.kind === "star") return `${guard}[^/]*`;
@@ -306,17 +310,16 @@ function writeNode(
         return `(?:${writeSegment(writer)}\\/)*`;
     }
     if (node.kind === "globstar") {
-        if (writer.options.dot) return "[\\s\\S]*";
         const segment = writeSegment(writer);
         return `(?:${segment}\\/)*${segment}`;
     }
 
-    return writeClass(node);
+    return `${isDotListed(node) ? "" : guard}${writeClassSource(node)}`;
 }
 
 /** The source for any one segment a globstar may cross. */
 function writeSegment(writer: WriterType): string {
-    return writer.options.dot ? "[^/]*" : "(?!\\.)[^/]*";
+    return writer.options.dot ? `(?!${dotSegmentSource})[^/]*` : "(?!\\.)[^/]*";
 }
 
 /** The lookahead that keeps a wildcard off the dot of a hidden name. */
@@ -350,15 +353,10 @@ function writeGroup(
     }
 
     const isRepeat = mark === "*" || mark === "+";
+    // A later repeat is past the start, so the dot guard has to look.
+    const inside = isRepeat && start === "always" ? "maybe" : start;
     const inner = options
-        .map((nodes) =>
-            writeSequence(
-                writer,
-                nodes,
-                after,
-                isRepeat && start === "never" ? "never" : start,
-            ),
-        )
+        .map((nodes) => writeSequence(writer, nodes, after, inside))
         .join("|");
 
     return `(?:${inner})${mark === "@" ? "" : mark}`;
@@ -372,25 +370,12 @@ function readNextStart(
     if (node.kind === "slash" || node.kind === "globstarSlash") {
         return "always";
     }
+    // It takes no character.
+    if (node.kind === "notDots") return start;
     // A star at a segment start already keeps everything after it off the dot.
     if (node.kind === "group") return start === "never" ? "never" : "maybe";
 
     return "never";
-}
-
-/** Writes a character class, which never takes `/`. */
-function writeClass(
-    node: Extract<GlobNodeType, { kind: "characterClass" }>,
-): string {
-    let body = "";
-    for (const [start, end] of node.ranges) {
-        body +=
-            start === end
-                ? escapeClassCharacter(start)
-                : `${escapeClassCharacter(start)}-${escapeClassCharacter(end)}`;
-    }
-
-    return `(?!\\/)[${node.negated ? "^" : ""}${body}]`;
 }
 
 /** Escapes a literal for a regular expression. */
@@ -398,9 +383,4 @@ function escapeRegExpCharacter(character: string): string {
     return /[\\^$.*+?()[\]{}|/]/u.test(character)
         ? `\\${character}`
         : character;
-}
-
-/** Escapes a character class member. */
-function escapeClassCharacter(character: string): string {
-    return /[\\\]^-]/u.test(character) ? `\\${character}` : character;
 }

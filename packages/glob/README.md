@@ -67,7 +67,8 @@ escapeGlob("app/[id]");
 - **A list applies in order.** A `!` pattern takes away what earlier ones matched. A list of only `!` patterns starts with every path.
 - **A leading `./` is ignored**, in the path and in the pattern.
 - **A leading dot is special.** `*` does not match `.env` unless you pass `dot: true`.
-- **`matchesGlob` never backtracks.** Its time grows with the pattern length times the path length.
+- **`.` and `..` are never matched by a wildcard**, also with `dot: true`.
+- **`matchesGlob` never backtracks.** Its time grows with the length of the pattern, with each brace alternative written out, times the path length.
 - **Limits.** Braces that expand past 256 alternatives or nest deeper than 64, more than 32 `!(…)` groups, groups nested deeper than 64, and a `!(…)` inside `*(…)` or `+(…)` match nothing. `globToRegExp` also gives an expression that matches nothing for a pattern that could backtrack badly.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.
 

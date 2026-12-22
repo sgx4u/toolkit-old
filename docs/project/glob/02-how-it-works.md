@@ -94,7 +94,9 @@ matchesGlob({
 
 <h2 id="dot">👻 Hidden files</h2>
 
-A name that starts with a dot is matched only when the pattern has the dot, or with `dot: true`.
+A name that starts with a dot is matched only when the pattern has the dot, or with `dot: true`. The dot is a plain `.` or a class that lists it on its own, as `[.]` does; `[!a]` and `[[:punct:]]` do not take it.
+
+The folder names `.` and `..` are matched only when the pattern writes them as plain characters. No wildcard takes them, also with `dot: true`, so `src/**` does not match `src/../secret`.
 
 ```ts
 import { matchesGlob } from "@sgx4u/glob-toolkit";

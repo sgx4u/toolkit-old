@@ -1,10 +1,18 @@
-import { parseGlob, stripDotSlash } from "../utils/parse-glob.util.js";
+import { isDotListed, writeClassSource } from "../utils/class-source.util.js";
+import { foldCase } from "../utils/fold-case.util.js";
+import {
+    dotSegmentSource,
+    parseGlob,
+    stripDotSlash,
+} from "../utils/parse-glob.util.js";
 import type {
-    CharacterRangeType,
     GlobNodeType,
     GlobOptionsType,
     ParsedGlobType,
 } from "../utils/parse-glob.util.js";
+
+/** A `.` or `..` segment, tried where a segment starts. */
+const dotSegmentPattern = new RegExp(dotSegmentSource, "y");
 
 /** A piece that takes exactly one character. */
 type AtomNodeType = Extract<
@@ -14,7 +22,8 @@ type AtomNodeType = Extract<
 
 /** One step of the automaton. `next` and `targets` are step numbers. */
 type InstructionType =
-    | { op: "take"; atom: AtomNodeType; next: number }
+    | { op: "take"; atom: AtomNodeType; next: number; members?: RegExp }
+    | { op: "notDots"; next: number }
     | { op: "split"; targets: number[] }
     | { op: "star"; next: number }
     | { op: "globstar"; isSlashed: boolean; next: number }
@@ -47,7 +56,10 @@ export function matchGlob(
     };
 }
 
-/** Runs a read glob over a path. */
+/**
+ * Runs a read glob over a path, one brace alternative at a time, so a `!(…)`
+ * only rescans the alternative that holds it.
+ */
 function matchParsed(
     path: string,
     { alternatives, matchesEmpty }: ParsedGlobType,
@@ -56,11 +68,17 @@ function matchParsed(
     if (alternatives === undefined) return undefined;
     if (path.length === 0) return matchesEmpty;
 
+    return alternatives.some((nodes) => matchSequence(path, nodes, options));
+}
+
+/** Compiles one alternative and runs it over the path. */
+function matchSequence(
+    path: string,
+    nodes: GlobNodeType[],
+    options: GlobOptionsType,
+): boolean {
     const program: InstructionType[] = [{ op: "accept" }];
-    const targets = alternatives.map((nodes) =>
-        compileSequence(program, nodes, 0),
-    );
-    const start = program.push({ op: "split", targets }) - 1;
+    const start = compileSequence(program, nodes, 0, options);
     const run = { path, program, options, blocked: new Map() };
     blockNegatedGroups(run);
 
@@ -75,10 +93,16 @@ function compileSequence(
     program: InstructionType[],
     nodes: GlobNodeType[],
     next: number,
+    options: GlobOptionsType,
 ): number {
     let entry = next;
     for (let index = nodes.length - 1; index >= 0; index -= 1) {
-        entry = compileNode(program, nodes[index] as GlobNodeType, entry);
+        entry = compileNode(
+            program,
+            nodes[index] as GlobNodeType,
+            entry,
+            options,
+        );
     }
 
     return entry;
@@ -89,8 +113,20 @@ function compileNode(
     program: InstructionType[],
     node: GlobNodeType,
     next: number,
+    options: GlobOptionsType,
 ): number {
-    if (node.kind === "group") return compileGroup(program, node, next);
+    if (node.kind === "group") {
+        return compileGroup(program, node, next, options);
+    }
+    if (node.kind === "notDots") {
+        return program.push({ op: "notDots", next }) - 1;
+    }
+    if (node.kind === "characterClass") {
+        const flags = options.ignoreCase ? "i" : "";
+        const members = new RegExp(writeClassSource(node), flags);
+
+        return program.push({ op: "take", atom: node, next, members }) - 1;
+    }
     if (node.kind === "star") {
         return program.push({ op: "star", next }) - 1;
     }
@@ -119,10 +155,13 @@ function compileGroup(
     program: InstructionType[],
     node: Extract<GlobNodeType, { kind: "group" }>,
     next: number,
+    options: GlobOptionsType,
 ): number {
-    const { mark, options } = node;
+    const { mark } = node;
     const compileOptions = (after: number): number[] =>
-        options.map((nodes) => compileSequence(program, nodes, after));
+        node.options.map((nodes) =>
+            compileSequence(program, nodes, after, options),
+        );
     if (mark === "@" || mark === "?") {
         const targets = compileOptions(next);
         if (mark === "?") targets.push(next);
@@ -178,7 +217,11 @@ function listEpsilonSources(program: InstructionType[]): number[][] {
             for (const target of instruction.targets) {
                 sources[target]?.push(step);
             }
-        } else if (instruction.op === "star" || instruction.op === "unless") {
+        } else if (
+            instruction.op === "star" ||
+            instruction.op === "unless" ||
+            instruction.op === "notDots"
+        ) {
             sources[instruction.next]?.push(step);
         }
     });
@@ -275,6 +318,7 @@ function close(run: RunType, seeds: number[], index: number): number[] {
 function canPass(run: RunType, step: number, index: number): boolean {
     const instruction = run.program[step] as InstructionType;
     if (instruction.op === "star") return !isHidden(run, index);
+    if (instruction.op === "notDots") return !startsDotSegment(run, index);
     if (instruction.op === "unless") {
         return run.blocked.get(step)?.[index] !== 1;
     }
@@ -293,7 +337,7 @@ function stepAfter(run: RunType, step: number, index: number): number {
     const instruction = run.program[step] as InstructionType;
     const character = run.path.charAt(index);
     if (instruction.op === "take") {
-        const takes = atomTakes(run, instruction.atom, index);
+        const takes = atomTakes(run, instruction, index);
 
         return takes ? instruction.next : -1;
     }
@@ -301,16 +345,19 @@ function stepAfter(run: RunType, step: number, index: number): number {
         return character !== "/" && !isHidden(run, index) ? step : -1;
     }
     if (instruction.op === "globstar") {
-        return isHidden(run, index) ? -1 : step;
+        return isHidden(run, index) || startsDotSegment(run, index) ? -1 : step;
     }
 
     return -1;
 }
 
-/** Whether a one-character piece takes the character at `index`. */
-function atomTakes(run: RunType, atom: AtomNodeType, index: number): boolean {
+/** Whether a one-character step takes the character at `index`. */
+function atomTakes(
+    run: RunType,
+    { atom, members }: Extract<InstructionType, { op: "take" }>,
+    index: number,
+): boolean {
     const character = run.path.charAt(index);
-    const { ignoreCase } = run.options;
     if (atom.kind === "slash") return character === "/";
     if (atom.kind === "question") {
         return character !== "/" && !isHidden(run, index);
@@ -319,12 +366,13 @@ function atomTakes(run: RunType, atom: AtomNodeType, index: number): boolean {
     if (atom.kind === "literal") {
         return (
             atom.value === character ||
-            (ignoreCase && atom.value.toLowerCase() === character.toLowerCase())
+            (run.options.ignoreCase &&
+                foldCase(atom.value) === foldCase(character))
         );
     }
-    if (character === "/") return false;
+    if (isHidden(run, index) && !isDotListed(atom)) return false;
 
-    return classContains(atom.ranges, character, ignoreCase) !== atom.negated;
+    return members?.test(character) === true;
 }
 
 /** Whether `index` starts a hidden name that wildcards must leave alone. */
@@ -336,17 +384,10 @@ function isHidden(run: RunType, index: number): boolean {
     );
 }
 
-/** Whether `character` sits in one of `ranges`. */
-function classContains(
-    ranges: CharacterRangeType[],
-    character: string,
-    ignoreCase: boolean,
-): boolean {
-    const candidates = ignoreCase
-        ? [character, character.toLowerCase(), character.toUpperCase()]
-        : [character];
+/** Whether a `.` or `..` segment starts at `index`. */
+function startsDotSegment({ path }: RunType, index: number): boolean {
+    if (index > 0 && path.charAt(index - 1) !== "/") return false;
+    dotSegmentPattern.lastIndex = index;
 
-    return ranges.some(([start, end]) =>
-        candidates.some((candidate) => candidate >= start && candidate <= end),
-    );
+    return dotSegmentPattern.test(path);
 }
