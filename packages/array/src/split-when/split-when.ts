@@ -13,6 +13,7 @@ import type { SplitWhenArgumentsType } from "./split-when.type.js";
  * splitWhen({ array: [1, 2, 3, 4], predicate: (item) => item > 2 }) // [[1, 2], [3, 4]]
  * @see {@link splitAt} Splits at an index instead of at a match.
  * @see {@link partition} Sorts every item into two arrays instead of splitting once.
+ * @see {@link chunkWhen} Splits at every place where two neighbours meet a condition.
  */
 export function splitWhen<Item>({
     array,

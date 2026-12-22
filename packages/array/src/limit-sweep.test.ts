@@ -33,6 +33,22 @@ const ordinaryArguments: Record<string, unknown> = {
     binarySearch: { array: [1, 2, 2, 3], value: 2 },
     chunk: { array: [1, 2, 3, 4, 5], size: 2 },
     chunkBy: { array: rows, by: "group" },
+    chunkByWeight: {
+        array: [1, 2, 3],
+        weight: (item: number) => item,
+        maximumWeight: 3,
+        maximumSize: 2,
+    },
+    chunkWhen: {
+        array: [1, 2, 9],
+        shouldSplit: ({
+            previous,
+            current,
+        }: {
+            previous: number;
+            current: number;
+        }) => current - previous > 5,
+    },
     compact: [0, 1, null, "a"],
     compactNullish: [0, null, undefined, 1],
     countBy: { array: rows, by: "group" },
@@ -80,6 +96,7 @@ const ordinaryArguments: Record<string, unknown> = {
     getMax: { array: [3, 1, 2] },
     getMin: { array: [3, 1, 2] },
     getOrderKeyBetween: {},
+    getOrderKeysBetween: { before: "a0", after: "a1", count: 3 },
     getPageItems: { array: [1, 2, 3], page: 1, pageSize: 2 },
     getPaginationRange: { page: 2, pageCount: 10 },
     getPairs: [1, 2, 3],
@@ -140,6 +157,7 @@ const ordinaryArguments: Record<string, unknown> = {
     },
     mergeSorted: { first: [1, 3], second: [2, 4] },
     moveItem: { array: [1, 2, 3], from: 0, to: 2 },
+    moveItems: { array: [1, 2, 3], indexes: [0, 1], to: 2 },
     orderByKeys: { array: rows, keys: [1, 2], key: "id" },
     padArrayEnd: { array: [1, 2], length: 4, value: 0 },
     padArrayStart: { array: [1, 2], length: 4, value: 0 },
@@ -151,6 +169,7 @@ const ordinaryArguments: Record<string, unknown> = {
         initialValue: 0,
         reducer: (sum: number, item: number) => sum + item,
     },
+    pivotRows: { array: rows, row: "id", column: "group", value: "name" },
     removeAtIndexes: { array: [1, 2, 3], indexes: [0, -1] },
     removeItems: { array: [1, 2, 3], values: [2] },
     repeatArray: { array: [1, 2], times: 2 },
@@ -167,6 +186,7 @@ const ordinaryArguments: Record<string, unknown> = {
     shuffleItems: { array: [1, 2, 3], seed: 1 },
     someAsync: { array: [1, 2], predicate: isEven, concurrency: 2 },
     sortBy: { array: rows, keys: ["group", "id"] },
+    sortByOrder: { array: rows, order: [3, 1], by: "id" },
     sortNatural: { array: ["item10", "item2"] },
     sortTopologically: {
         array: [

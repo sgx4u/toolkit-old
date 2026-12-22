@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/array-toolkit` is 113 small functions for the array work that `Array` methods leave to you: grouping, chunking, sorting by several keys, set operations, diffs and patches, sampling and running async callbacks with a limit. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies. Sums, averages and other statistics are in [`@sgx4u/statistics-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/statistics#readme), and trees are in [`@sgx4u/tree-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/tree#readme).
+`@sgx4u/array-toolkit` is 119 small functions for the array work that `Array` methods leave to you: grouping, chunking, sorting by several keys, set operations, diffs and patches, sampling and running async callbacks with a limit. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies. Sums, averages and other statistics are in [`@sgx4u/statistics-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/statistics#readme), and trees are in [`@sgx4u/tree-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/tree#readme).
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -95,7 +95,7 @@ await mapAsync({
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/FUNCTIONS.md) lists all 113 in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/FUNCTIONS.md) lists all 119 in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="check-and-convert">Check and convert</h3>
 
@@ -129,8 +129,11 @@ Break an array into groups or windows.
 
 - [`chunk`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/chunk/chunk.ts) — Splits an array into consecutive groups of `size` items.
 - [`chunkBy`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/chunk-by/chunk-by.ts) — Splits an array into groups of consecutive items that share a key.
+- [`chunkWhen`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/chunk-when/chunk-when.ts) — Splits an array into groups of consecutive items, starting a new group where `shouldSplit` is true for two neighbours.
+- [`chunkByWeight`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/chunk-by-weight/chunk-by-weight.ts) — Splits an array into consecutive groups whose total weight stays within `maximumWeight`.
 - [`groupBy`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/group-by/group-by.ts) — Groups items by a key.
 - [`groupByKeys`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/group-by-keys/group-by-keys.ts) — Groups items once for each key, nesting one record per key.
+- [`pivotRows`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/pivot-rows/pivot-rows.ts) — Turns a list of records into a table with one row for each `row` key and one column for each `column` key.
 - [`indexBy`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/index-by/index-by.ts) — Keeps one item for each key.
 - [`orderByKeys`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/order-by-keys/order-by-keys.ts) — Returns one item per key, in the order of `keys`.
 - [`countBy`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/count-by/count-by.ts) — Counts items by a key.
@@ -169,6 +172,7 @@ Find duplicates, count items and compare arrays as sets.
 Sort by one or more keys, and search or merge sorted arrays.
 
 - [`sortBy`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/sort-by/sort-by.ts) — Sorts a copy of `array` by one or more keys.
+- [`sortByOrder`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/sort-by-order/sort-by-order.ts) — Sorts a copy of `array` to follow a list of keys, such as `["urgent", "high", "low"]`.
 - [`getRanks`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-ranks/get-ranks.ts) — Returns the rank of each item, in input order, starting at 1.
 - [`sortNatural`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/sort-natural/sort-natural.ts) — Sorts a copy of `array` so that number-like parts of text compare as numbers: `"item2"` comes before `"item10"`.
 - [`createComparator`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/create-comparator/create-comparator.ts) — Builds a comparator for `Array.prototype.sort` from the same keys and options `sortBy` takes.
@@ -181,6 +185,7 @@ Sort by one or more keys, and search or merge sorted arrays.
 - [`getTopItems`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-top-items/get-top-items.ts) — Returns the `count` highest items by one or more keys, best first.
 - [`sortTopologically`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/sort-topologically/sort-topologically.ts) — Orders items so each comes after the items it depends on.
 - [`getOrderKeyBetween`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-order-key-between/get-order-key-between.ts) — Returns a key that sorts strictly between two keys by plain code-unit order.
+- [`getOrderKeysBetween`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-order-keys-between/get-order-keys-between.ts) — Returns `count` keys in ascending order that all sort between two keys.
 
 <h3 id="update-without-mutating">Update without mutating</h3>
 
@@ -193,6 +198,7 @@ Return a changed copy.
 - [`removeAtIndexes`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/remove-at-indexes/remove-at-indexes.ts) — Removes the items at the listed indexes.
 - [`removeItems`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/remove-items/remove-items.ts) — Removes the items that match a predicate or equal one of `values`.
 - [`moveItem`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/move-item/move-item.ts) — Moves the item at `from` so that it has the index `to` in the result.
+- [`moveItems`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/move-items/move-items.ts) — Moves the items at `indexes` together, so that the first of them has the index `to` in the result.
 - [`swapItems`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/swap-items/swap-items.ts) — Swaps the items at two indexes.
 - [`rotateItems`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/rotate-items/rotate-items.ts) — Rotates the items of an array by `steps` and returns a new array.
 - [`padArrayStart`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/pad-array-start/pad-array-start.ts) — Pads the start of an array with `value` up to `length` and returns a new array.
