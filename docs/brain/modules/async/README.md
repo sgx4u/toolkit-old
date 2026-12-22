@@ -25,6 +25,7 @@ updated: 2026-12-23
 <h2 id="table-of-contents">📑 Table of contents</h2>
 
 - [Goal](#goal)
+- [Planned exports](#planned-exports)
 - [Code](#code)
 - [Rules](#rules)
 - [Decisions](#decisions)
@@ -47,6 +48,84 @@ Callers run async work that may fail, hang or come too fast.
 
 **Out of scope:** HTTP, so reading a status or a header is the [`http`](../http/README.md) package's; presets for one provider; circuit breakers and caches.
 **Done when:** the package passes `pnpm check` and its docs match the code.
+
+<br />
+
+<h2 id="planned-exports">🧰 Planned exports</h2>
+
+27 exports. A function that takes one value takes it directly; one that takes several takes one flat object. The task that builds an export decides its exact signature.
+
+- An export that only copies a built-in, or that another package has by then, is left out ([array/D-002](../array/README.md#d-002), [product D-003](../../product.md#d-003)).
+- An export covers the general use case, and an argument that would give a wrong result is a clear error ([product D-004](../../product.md#d-004) and [D-005](../../product.md#d-005)).
+
+`createLimiter` stays beside `createQueue`: the limiter has a rolling interval; the queue has priorities, pause and `onIdle`. `Promise.withResolvers`, `AbortSignal.any` and `AbortSignal.timeout` are built in, so they have no export here.
+
+Rules for this work, beside the [Rules](#rules) of the package:
+
+- Every function that waits takes a `signal` and removes its listeners and timers when it settles.
+- Abort and timeout errors have the platform's names, `AbortError` and `TimeoutError`.
+
+<h3 id="waiting">🔹 Waiting</h3>
+
+Built by [T-001](./T-001-waiting-and-cancellation.md).
+
+| Export             | What it does                                                                                             |
+| ------------------ | -------------------------------------------------------------------------------------------------------- |
+| `sleep`            | Resolves after `duration` milliseconds, or rejects when `signal` aborts.                                 |
+| `waitUntil`        | Polls a condition until it is true, with `interval`, `timeout` and `signal`.                             |
+| `poll`             | Runs a task again and again until `shouldStop` says so, with `interval`, `maximumAttempts` and `signal`. |
+| `yieldToEventLoop` | Lets pending input and timers run before long work continues.                                            |
+
+<h3 id="promises">🔹 Promises</h3>
+
+Built by [T-001](./T-001-waiting-and-cancellation.md).
+
+| Export           | What it does                                                                                  |
+| ---------------- | --------------------------------------------------------------------------------------------- |
+| `isPromiseLike`  | Type guard for a value with a `then` method.                                                  |
+| `resolveObject`  | Awaits every value of an object and returns an object of results.                             |
+| `settle`         | Awaits one promise and returns `{ status, value }` or `{ status, reason }` and never rejects. |
+| `raceWithSignal` | Returns the promise's result, or rejects as soon as the signal aborts.                        |
+
+<h3 id="cancellation">🔹 Cancellation</h3>
+
+Built by [T-001](./T-001-waiting-and-cancellation.md).
+
+| Export               | What it does                                                           |
+| -------------------- | ---------------------------------------------------------------------- |
+| `createAbortError`   | Creates the `AbortError` a platform would throw.                       |
+| `createTimeoutError` | Creates the `TimeoutError` a platform would throw.                     |
+| `isAbortError`       | True for an abort error from any realm.                                |
+| `isTimeoutError`     | True for a timeout error from any realm.                               |
+| `onAbort`            | Calls a listener once on abort and returns a function that removes it. |
+
+<h3 id="concurrency">🔹 Concurrency</h3>
+
+Built by [T-002](./T-002-locks-and-queues.md).
+
+| Export                | What it does                                                                                  |
+| --------------------- | --------------------------------------------------------------------------------------------- |
+| `createMutex`         | A lock: `runExclusive`, `acquire` (returns `release`) and `isLocked`.                         |
+| `createSemaphore`     | A lock with `permits` slots, with the same methods as the mutex.                              |
+| `createQueue`         | A task queue with `concurrency`, priorities, `pause`, `resume`, `clear`, `size` and `onIdle`. |
+| `createBatcher`       | Collects calls in a window and loads all keys at once, like a data loader.                    |
+| `createReadWriteLock` | Many readers or one writer at a time.                                                         |
+| `runSerially`         | Wraps an async function so its calls never overlap.                                           |
+
+<h3 id="async-iterables">🔹 Async iterables</h3>
+
+Built by [T-003](./T-003-async-iterables.md).
+
+| Export                 | What it does                                                                       |
+| ---------------------- | ---------------------------------------------------------------------------------- |
+| `toAsyncIterable`      | Makes an async iterable from an iterable, a promise of one, or a `ReadableStream`. |
+| `collectAsyncIterable` | Reads every item into an array, with an optional `limit`.                          |
+| `mapAsyncIterable`     | Maps each item lazily, with optional `concurrency`.                                |
+| `filterAsyncIterable`  | Keeps the items that pass a test.                                                  |
+| `takeAsyncIterable`    | Yields the first `count` items and closes the source.                              |
+| `chunkAsyncIterable`   | Groups items into arrays of `size`.                                                |
+| `mergeAsyncIterables`  | Yields items from several sources as they arrive.                                  |
+| `toReadableStream`     | Makes a `ReadableStream` from an async iterable.                                   |
 
 <br />
 
@@ -86,7 +165,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-None.
+- 🟠 **Q-001 — Should `createQueue` and `createLimiter` become one function?** Raised 2026-12-23. Default applied: no; they stay two, and the JSDoc of each links to the other.
 
 <br />
 
@@ -96,7 +175,11 @@ None.
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-No tasks yet.
+| Task                                                                                              | Depends on | Status   |
+| ------------------------------------------------------------------------------------------------- | ---------- | -------- |
+| [async/T-001](./T-001-waiting-and-cancellation.md): Add waiting, promise and cancellation helpers | —          | 🟢 ready |
+| [async/T-002](./T-002-locks-and-queues.md): Add locks, a queue and a batcher                      | —          | 🟢 ready |
+| [async/T-003](./T-003-async-iterables.md): Add async iterable helpers                             | —          | 🟢 ready |
 
 <!-- END GENERATED tasks -->
 

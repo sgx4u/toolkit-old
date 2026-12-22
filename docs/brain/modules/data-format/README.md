@@ -25,6 +25,7 @@ updated: 2026-12-22
 <h2 id="table-of-contents">📑 Table of contents</h2>
 
 - [Goal](#goal)
+- [Planned exports](#planned-exports)
 - [Code](#code)
 - [Rules](#rules)
 - [Decisions](#decisions)
@@ -47,6 +48,50 @@ Callers read a plain-text data format into values, change the values, and write 
 
 **Out of scope:** formats with nested values, such as JSON, YAML and TOML, which have their own parsers; reading or writing files; guessing the type of a value.
 **Done when:** the package passes `pnpm check` and its docs match the code.
+
+<br />
+
+<h2 id="planned-exports">🧰 Planned exports</h2>
+
+8 exports. A function that takes one value takes it directly; one that takes several takes one flat object. The task that builds an export decides its exact signature.
+
+- An export that only copies a built-in, or that another package has by then, is left out ([array/D-002](../array/README.md#d-002), [product D-003](../../product.md#d-003)).
+- An export covers the general use case, and an argument that would give a wrong result is a clear error ([product D-004](../../product.md#d-004) and [D-005](../../product.md#d-005)).
+
+This is CSV work for files that are large or that people wrote by hand. `parseCsv` and `formatCsv` stay as they are.
+
+Rules for this work, beside the [Rules](#rules) of the package:
+
+- The CSV stream and `parseCsv` share one reader, so both give the same rows however the text is split.
+
+<h3 id="parsing">🔹 Parsing</h3>
+
+Built by [T-001](./T-001-csv-columns-and-delimiter.md).
+
+| Export            | What it does                                       |
+| ----------------- | -------------------------------------------------- |
+| `detectDelimiter` | Returns the delimiter a CSV text most likely uses. |
+
+<h3 id="row-helpers">🔹 Row helpers</h3>
+
+Built by [T-001](./T-001-csv-columns-and-delimiter.md).
+
+| Export             | What it does                                                                  |
+| ------------------ | ----------------------------------------------------------------------------- |
+| `getCsvColumns`    | Returns the union of keys of a list of objects, in first-seen order.          |
+| `castCsvValues`    | Turns string fields into numbers, booleans, `null` and dates by a column map. |
+| `checkCsvHeader`   | Reports missing, unknown and duplicate columns against an expected list.      |
+| `renameCsvColumns` | Renames columns by a map or a function.                                       |
+
+<h3 id="streaming">🔹 Streaming</h3>
+
+Built by [T-002](./T-002-csv-streaming.md).
+
+| Export                  | What it does                                                          |
+| ----------------------- | --------------------------------------------------------------------- |
+| `createCsvParseStream`  | A `TransformStream` from text chunks to rows or objects.              |
+| `createCsvFormatStream` | A `TransformStream` from rows or objects to CSV text.                 |
+| `iterateCsv`            | An async iterator of rows over a stream or an async iterable of text. |
 
 <br />
 
@@ -85,7 +130,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-None.
+- 🟠 **Q-001 — Should `parseCsv` turn numbers and booleans into values by itself?** Raised 2026-12-23. Default applied: no; fields stay text, and `castCsvValues` converts by a column map.
 
 <br />
 
@@ -95,7 +140,10 @@ None.
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-No tasks yet.
+| Task                                                                                            | Depends on | Status   |
+| ----------------------------------------------------------------------------------------------- | ---------- | -------- |
+| [data-format/T-001](./T-001-csv-columns-and-delimiter.md): Add CSV delimiter and column helpers | —          | 🟢 ready |
+| [data-format/T-002](./T-002-csv-streaming.md): Add CSV streaming                                | —          | 🟢 ready |
 
 <!-- END GENERATED tasks -->
 
