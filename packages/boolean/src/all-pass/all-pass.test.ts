@@ -177,13 +177,28 @@ describe("allPass", () => {
         ];
 
         const users = items.filter(allPass([isUser]));
-        const texts = items.filter(allPass([isDefined, isText]));
         const check = allPass([isDefined]);
+        const checkText = allPass([isText, isDefined]);
 
         expectTypeOf(users).toEqualTypeOf<UserType[]>();
-        expectTypeOf(texts).toEqualTypeOf<string[]>();
         expectTypeOf(check).toEqualTypeOf<(value: unknown) => boolean>();
+        expectTypeOf(checkText).toEqualTypeOf<(value: unknown) => boolean>();
         expect(users).toEqual([{ name: "Ada" }]);
-        expect(texts).toEqual(["a"]);
+    });
+
+    it("checks a predicate without annotations next to a type guard", () => {
+        const isText = (value: unknown): value is string =>
+            typeof value === "string";
+        const isListed = allPass([
+            isText,
+            (value) => {
+                expectTypeOf(value).toBeUnknown();
+
+                return String(value).length === 1;
+            },
+        ]);
+
+        expectTypeOf(isListed).toEqualTypeOf<(value: unknown) => boolean>();
+        expect(isListed("a")).toBe(true);
     });
 });

@@ -189,4 +189,20 @@ describe("anyPass", () => {
         expect(users).toEqual([{ name: "Ada" }]);
         expect(texts).toEqual([{ name: "Ada" }, "a"]);
     });
+
+    it("checks a predicate without annotations next to a type guard", () => {
+        const isText = (value: unknown): value is string =>
+            typeof value === "string";
+        const isListed = anyPass([
+            isText,
+            (value) => {
+                expectTypeOf(value).toBeUnknown();
+
+                return String(value).length === 1;
+            },
+        ]);
+
+        expectTypeOf(isListed).toEqualTypeOf<(value: unknown) => boolean>();
+        expect(isListed("a")).toBe(true);
+    });
 });

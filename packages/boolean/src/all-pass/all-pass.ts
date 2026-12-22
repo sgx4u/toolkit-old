@@ -12,9 +12,11 @@ import type {
  * returned predicate is always `true`. The list is read each time the returned
  * predicate is called, and it is not changed. An error thrown by a predicate
  * reaches the caller of the returned predicate. When the list is written
- * in the call and holds only type guards, the result is a type guard too, and
- * proves all their types. A generic guard counts next to
- * another one, not on its own.
+ * in the call and holds only type guards, the result is a type guard that
+ * proves all their types. One plain predicate or one generic guard, such as
+ * `isDefined` for any value, makes the result a plain predicate: a guard that
+ * is `false` for a reason its type does not name would tell TypeScript a wrong
+ * type.
  *
  * @example
  * const isSmallPositive = allPass([
@@ -24,14 +26,15 @@ import type {
  * isSmallPositive(5) // true
  * isSmallPositive(20) // false
  * allPass([])("anything") // true
- * [1, "a", null].filter(allPass([isDefined, isText])) // typed string[]
+ * ["a", 1, ""].filter(allPass([isText, isEmpty])) // [""], typed ""[]
  * @see {@link anyPass} Is `true` when at least one predicate is `true`.
  * @see {@link nonePass} Is `true` when every predicate is `false`.
  * @see {@link exactlyOnePass} Is `true` when exactly one predicate is `true`.
  */
-export function allPass<const Guards extends TypeGuardListType>(
-    predicates: Guards,
-): AllGuardsType<Guards>;
+export function allPass<
+    Value,
+    const Proved extends readonly [Value, ...Value[]],
+>(predicates: TypeGuardListType<Value, Proved>): AllGuardsType<Value, Proved>;
 export function allPass<Value>(
     predicates: readonly PredicateType<Value>[],
 ): PredicateType<Value>;

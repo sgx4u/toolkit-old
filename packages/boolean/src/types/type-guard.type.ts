@@ -1,59 +1,50 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- only `any` matches a guard of every type: with `unknown` a guard that takes a narrower value does not fit. */
 import type { PredicateType } from "./predicate.type.js";
 
-/** At least one guard: an empty list proves nothing about a value. */
-export type TypeGuardListType = readonly [TypeGuardType, ...TypeGuardType[]];
+/**
+ * A list of type guards that all take a `Value`, one for each type of
+ * `Proved`. It is what `allPass` and `anyPass` read the proved types from.
+ */
+export type TypeGuardListType<
+    Value,
+    Proved extends readonly [Value, ...Value[]],
+> = {
+    readonly [Index in keyof Proved]: (value: Value) => value is Proved[Index];
+};
 
-/** A type guard for any type. */
-type TypeGuardType = (value: any) => value is any;
+/** A type guard that proves every type of a list. */
+export type AllGuardsType<
+    Value,
+    Proved extends readonly unknown[],
+> = GuardOrPredicateType<Value, Proved, IntersectionOfType<Proved>>;
 
-/** A type guard that proves the types of all guards of a list. */
-export type AllGuardsType<Guards extends TypeGuardListType> = GuardOrPredicate<
-    Guards,
-    GuardedByAll<Guards>
->;
-
-/** A type guard that proves the type of one of the guards of a list. */
-export type AnyGuardType<Guards extends TypeGuardListType> = GuardOrPredicate<
-    Guards,
-    Guarded<Guards[number]>
->;
+/** A type guard that proves one type of a list. */
+export type AnyGuardType<
+    Value,
+    Proved extends readonly unknown[],
+> = GuardOrPredicateType<Value, Proved, Proved[number]>;
 
 /**
- * A type guard for `Narrowed`, or a plain predicate when the guards prove
- * nothing TypeScript can use: a list with a spread can hold guards its type
- * does not tell of, and a generic guard on its own proves `unknown`.
+ * A type guard for `Narrowed`, or a plain predicate when `false` could then
+ * mean something the type does not say: a list with a spread can hold guards
+ * its type does not tell of, and a generic guard proves only `unknown` while it
+ * still refuses some values.
  */
-type GuardOrPredicate<
-    Guards extends TypeGuardListType,
+type GuardOrPredicateType<
+    Value,
+    Proved extends readonly unknown[],
     Narrowed,
-> = number extends Guards["length"]
-    ? PredicateType<GuardInput<Guards>>
-    : unknown extends Narrowed
-      ? PredicateType<GuardInput<Guards>>
-      : (value: GuardInput<Guards>) => value is GuardInput<Guards> & Narrowed;
+> = number extends Proved["length"]
+    ? PredicateType<Value>
+    : true extends {
+            [Index in keyof Proved]: unknown extends Proved[Index]
+                ? true
+                : false;
+        }[number]
+      ? PredicateType<Value>
+      : (value: Value) => value is Extract<Narrowed, Value>;
 
-/** The type a guard proves. */
-type Guarded<Guard> = Guard extends (value: any) => value is infer Narrowed
-    ? Narrowed
-    : never;
-
-/** The type all guards of a list prove together. */
-type GuardedByAll<Guards extends readonly unknown[]> = Guards extends readonly [
-    infer First,
-    ...infer Rest,
-]
-    ? GuardedByAll<Rest> & Guarded<First>
-    : unknown;
-
-/** The value every guard of a list takes. */
-type GuardInput<Guards extends TypeGuardListType> = {
-    [Index in keyof Guards]: (
-        value: AnyToUnknown<Parameters<Guards[Index]>[0]>,
-    ) => void;
-}[number] extends (value: infer Value) => void
-    ? Value
-    : never;
-
-/** `unknown` for `any`, which would switch the checks of the value off. */
-type AnyToUnknown<Value> = 0 extends 1 & Value ? unknown : Value;
+/** The intersection of the types of a list. */
+type IntersectionOfType<Types extends readonly unknown[]> =
+    Types extends readonly [infer First, ...infer Rest]
+        ? First & IntersectionOfType<Rest>
+        : unknown;

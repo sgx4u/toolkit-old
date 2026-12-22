@@ -17,7 +17,7 @@ import type { ParseBooleanArgumentsType } from "./parse-boolean.type.js";
  * side is checked first, so a word on both sides is `true`. Custom words are
  * trimmed and lower-cased before they are compared. Anything else, such as
  * `null`, `""`, another string or number, an array or a `bigint`, gives
- * `fallback`, which is `undefined` when it is not passed. Nothing throws and
+ * `fallback`, which is `undefined` when it is not passed. No value throws and
  * no input is mutated.
  *
  * @decision A word on both the truthy and the falsy side is `true` and nothing throws, because the truthy side is checked first.

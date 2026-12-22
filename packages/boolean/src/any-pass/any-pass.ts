@@ -13,9 +13,11 @@ import type {
  * returned predicate is always `false`. The list is read each time the returned
  * predicate is called, and it is not changed. An error thrown by a predicate
  * reaches the caller of the returned predicate. When the list is written
- * in the call and holds only type guards, the result is a type guard too, and
- * proves one of their types. A generic guard counts next to
- * another one, not on its own.
+ * in the call and holds only type guards, the result is a type guard that
+ * proves one of their types. One plain predicate or one generic guard, such as
+ * `isDefined` for any value, makes the result a plain predicate: a guard that
+ * is `false` for a reason its type does not name would tell TypeScript a wrong
+ * type.
  *
  * @example
  * const isOutOfRange = anyPass([
@@ -30,9 +32,10 @@ import type {
  * @see {@link nonePass} Is `true` when every predicate is `false`.
  * @see {@link exactlyOnePass} Is `true` when exactly one predicate is `true`.
  */
-export function anyPass<const Guards extends TypeGuardListType>(
-    predicates: Guards,
-): AnyGuardType<Guards>;
+export function anyPass<
+    Value,
+    const Proved extends readonly [Value, ...Value[]],
+>(predicates: TypeGuardListType<Value, Proved>): AnyGuardType<Value, Proved>;
 export function anyPass<Value>(
     predicates: readonly PredicateType<Value>[],
 ): PredicateType<Value>;
