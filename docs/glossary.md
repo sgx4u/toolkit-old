@@ -69,6 +69,28 @@
 
 <br />
 
+<h2 id="validate-words">✅ Validate words</h2>
+
+- **Format check** — a function that takes text and answers `true` or `false`: is this text in the format? It reads the text only. See [validate](./brain/modules/validate/README.md).
+- **Mailbox form** — one form for all spellings of an email address that reach the same mailbox, such as `janedoe@gmail.com` for `Jane.Doe+news@gmail.com`.
+- **Safe redirect** — a redirect target that keeps a browser on the same site, or on a site that is allowed.
+- **Zod-backed check** — a format check whose answer is the one the matching Zod schema gives, with no rule added or removed.
+- **Card brand** — the payment network `getCreditCardBrand` names from the issuer prefix, such as `visa` or `mastercard`.
+- **Parcel carrier** — the carrier `getParcelCarrier` names from a tracking number: `ups`, `fedex`, `usps` or `dhl`.
+- **Tracking number** — a parcel identifier whose format and check digit `isTrackingNumber` accepts for UPS, FedEx, USPS or DHL.
+- **Password strength** — the guessability estimate `getPasswordStrength` returns: a score from 0 to 4, a guess count and reason codes. A high score is not a promise that the password is safe.
+- **Public IP address** — an IPv4 or IPv6 address that `isPublicIp` accepts as globally reachable. A hostname is resolved first, and the connection is made to the checked address.
+- **Disposable email** — an address whose domain is a throwaway mail service, including a subdomain of a listed domain.
+- **Role email** — an address whose local part names a role or a shared mailbox rather than a person, such as `admin` or `noreply`.
+- **Bank code** — the national clearing identifier of a bank or branch, such as a UK sort code, an Australian BSB or an Indian IFSC. A valid shape does not say that the code is issued.
+- **Card expiry** — the month and year through which a payment card stays valid, as `isCardExpiry` reads it.
+- **Safe relative path** — a relative path that `isSafeRelativePath` accepts: it cannot leave the folder it is joined to, on Windows or POSIX, from the text alone.
+- **CUSIP** — a 9-character identifier of a North American security, checked by `isCusip`.
+- **SEDOL** — a 7-character identifier of a security on the London Stock Exchange, checked by `isSedol`.
+- **LEI** — a 20-character Legal Entity Identifier under ISO 17442, checked by `isLei`.
+
+<br />
+
 <h2 id="verification-words">✅ Verification words</h2>
 
 - **Bar** — what [verification D-003](./brain/modules/verification/README.md#d-003) says a review must meet; a review is done when the bar is met.
