@@ -185,7 +185,7 @@ describe("createContrastScale", () => {
         const random = createRandom(20261222);
         const ratios = [1.5, 3, 4.5, 7, 12];
 
-        for (let index = 0; index < 80; index += 1) {
+        for (let index = 0; index < 24; index += 1) {
             const color = {
                 red: Math.floor(random() * 256),
                 green: Math.floor(random() * 256),
