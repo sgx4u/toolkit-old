@@ -2,7 +2,7 @@ import type {
     GetSunTimesAtAltitudeArgumentsType,
     SunTimesAtAltitudeType,
 } from "./get-sun-times-at-altitude.type.js";
-import { findSolarDay, refinedEvent } from "../utils/sun.util.js";
+import { findCrossing, findSolarNoonOfDay } from "../utils/sun.util.js";
 
 /**
  * Returns when the sun passes an altitude in the morning and in the evening of
@@ -24,7 +24,7 @@ import { findSolarDay, refinedEvent } from "../utils/sun.util.js";
  *     location: { latitude: 40.7, longitude: -74 },
  *     altitude: 6,
  *     timeZone: "America/New_York",
- * })?.setting // Date 2024-06-21T23:50, the start of the golden hour
+ * })?.setting // Date 2024-06-21T23:49, the start of the golden hour
  * @see {@link getSunTimes} Returns sunrise, sunset, solar noon and civil twilight.
  */
 export function getSunTimesAtAltitude({
@@ -35,16 +35,12 @@ export function getSunTimesAtAltitude({
 }: GetSunTimesAtAltitudeArgumentsType): SunTimesAtAltitudeType | undefined {
     if (!(Math.abs(altitude) <= 90)) return undefined;
 
-    const day = findSolarDay({ date, location, timeZone });
-    if (day === undefined) return undefined;
+    const solarNoon = findSolarNoonOfDay({ date, location, timeZone });
+    if (solarNoon === undefined) return undefined;
 
-    const event = {
-        noonUtc: day.noonUtc,
-        location,
-        zenith: 90 - altitude,
-    };
-    const rising = refinedEvent({ ...event, side: -1 });
-    const setting = refinedEvent({ ...event, side: 1 });
+    const event = { solarNoon, location, altitude };
+    const rising = findCrossing({ ...event, side: -1 });
+    const setting = findCrossing({ ...event, side: 1 });
 
     return {
         ...(rising !== undefined && { rising }),

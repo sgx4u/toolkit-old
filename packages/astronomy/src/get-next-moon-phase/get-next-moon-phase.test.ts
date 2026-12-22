@@ -7,6 +7,8 @@ const day = 86_400_000;
 
 /** Published instants, in UTC. */
 const published: readonly (readonly [string, PrincipalMoonPhaseType])[] = [
+    ["1900-01-01T13:52Z", "new-moon"],
+    ["1900-01-15T19:07Z", "full-moon"],
     ["1977-02-18T03:37Z", "new-moon"],
     ["2000-01-06T18:14Z", "new-moon"],
     ["2000-01-21T04:40Z", "full-moon"],
@@ -17,6 +19,8 @@ const published: readonly (readonly [string, PrincipalMoonPhaseType])[] = [
     ["2025-09-07T18:09Z", "full-moon"],
     ["2026-08-12T17:37Z", "new-moon"],
     ["2044-01-21T23:47Z", "last-quarter"],
+    ["2099-09-14T16:52Z", "new-moon"],
+    ["2099-09-29T10:47Z", "full-moon"],
 ];
 
 describe("getNextMoonPhase", () => {
@@ -34,6 +38,15 @@ describe("getNextMoonPhase", () => {
                 Math.abs((next?.date.getTime() ?? 0) - expected),
             ).toBeLessThan(10 * 60_000);
         }
+    });
+
+    it("gives the instant of its example", () => {
+        expect(
+            getNextMoonPhase({
+                date: "2026-08-01T00:00:00Z",
+                phase: "new-moon",
+            })?.date.toISOString(),
+        ).toMatch(/^2026-08-12T17:37/);
     });
 
     it("finds whichever phase comes first", () => {

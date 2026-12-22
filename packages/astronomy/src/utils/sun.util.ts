@@ -6,22 +6,27 @@ import {
 import { MILLISECONDS_PER_DAY } from "../constants/day.constant.js";
 import type { SunLocationType } from "../types/astronomy.type.js";
 import { degrees, radians, wrap360 } from "./angle.util.js";
-import { toJulianDay } from "./julian-day.util.js";
+import { toCenturies } from "./century.util.js";
+
+/** Milliseconds the sun needs to pass one degree of longitude. */
+const MILLISECONDS_PER_DEGREE = 240_000;
 
 /** Whether both coordinates are finite and in range. */
 export function isUsableLocation(location: SunLocationType): boolean {
     return (
-        Math.abs(location.latitude) <= 90 && Math.abs(location.longitude) <= 180
+        Number.isFinite(location.latitude) &&
+        Number.isFinite(location.longitude) &&
+        Math.abs(location.latitude) <= 90 &&
+        Math.abs(location.longitude) <= 180
     );
 }
 
 /**
- * Finds the solar day of a civil day: the one whose noon is nearest to local
- * noon.
+ * Finds the solar noon of a civil day: the one nearest to local noon.
  *
- * @returns Solar noon, and noon UTC of the day it is counted from, or `undefined` when the date, the zone or the location is not usable or solar noon is outside the range of `Date`.
+ * @returns The solar noon, or `undefined` when the date, the zone or the location is not usable or solar noon is outside the range of `Date`.
  */
-export function findSolarDay({
+export function findSolarNoonOfDay({
     date,
     location,
     timeZone,
@@ -29,7 +34,7 @@ export function findSolarDay({
     date: DateInputType;
     location: SunLocationType;
     timeZone: string | undefined;
-}): { noonUtc: number; solarNoon: Date } | undefined {
+}): Date | undefined {
     if (!isUsableLocation(location)) return undefined;
 
     const zone = timeZone === undefined ? {} : { timeZone };
@@ -58,11 +63,7 @@ export function findSolarDay({
         ) *
             MILLISECONDS_PER_DAY +
         12 * 3_600_000;
-    const firstNoon = refinedEvent({
-        noonUtc: firstNoonUtc,
-        location,
-        side: 0,
-    });
+    const firstNoon = findSolarNoon({ noonUtc: firstNoonUtc, location });
     if (firstNoon === undefined) return undefined;
 
     // The rough guess ignores the equation of time; pick the nearer solar day.
@@ -70,68 +71,114 @@ export function findSolarDay({
         firstNoonUtc +
         Math.round((localNoon - firstNoon.getTime()) / MILLISECONDS_PER_DAY) *
             MILLISECONDS_PER_DAY;
-    const solarNoon =
-        noonUtc === firstNoonUtc
-            ? firstNoon
-            : refinedEvent({ noonUtc, location, side: 0 });
-    if (solarNoon === undefined) return undefined;
 
-    return { noonUtc, solarNoon };
+    return noonUtc === firstNoonUtc
+        ? firstNoon
+        : findSolarNoon({ noonUtc, location });
 }
 
-/**
- * Refines one sun event by reading the sun position at the candidate time.
- *
- * `side` is `-1` before noon, `1` after noon, and `0` for solar noon.
- *
- * @returns The event, or `undefined` when the sun does not cross `zenith`.
- */
-export function refinedEvent({
+/** Solar noon of the day whose noon UTC is `noonUtc`, or `undefined` when it is outside the range of `Date`. */
+function findSolarNoon({
     noonUtc,
     location,
-    side,
-    zenith,
 }: {
     noonUtc: number;
     location: SunLocationType;
-    side: -1 | 0 | 1;
-    zenith?: number | undefined;
 }): Date | undefined {
-    let minutes = 720 - 4 * location.longitude;
-    for (let iteration = 0; iteration < 3; iteration += 1) {
-        const position = readSun(
-            toJulianDay(noonUtc - 12 * 3_600_000 + minutes * 60_000),
-        );
-        const solarNoonMinutes =
-            720 - 4 * location.longitude - position.equationOfTimeMinutes;
-        if (side === 0 || zenith === undefined) {
-            minutes = solarNoonMinutes;
-            continue;
-        }
-
-        const angle = hourAngle({
-            latitude: location.latitude,
-            declination: position.declinationDegrees,
-            zenith,
-        });
-        if (angle === undefined) return undefined;
-
-        minutes = solarNoonMinutes + side * angle * 4;
+    const meanNoon = noonUtc - location.longitude * MILLISECONDS_PER_DEGREE;
+    let noon = meanNoon;
+    for (let step = 0; step < 3; step += 1) {
+        noon = meanNoon - readSun(noon).equationOfTimeMinutes * 60_000;
     }
+    const date = new Date(noon);
 
-    return dateFromMinutes({ noonUtc, minutesFromUtcMidnight: minutes });
+    return Number.isNaN(date.getTime()) ? undefined : date;
 }
 
 /**
- * Position of the sun at a Julian day: its declination, the equation of time
+ * Finds when the sun passes an altitude in the half day before (`side` is -1)
+ * or after (`side` is 1) solar noon.
+ *
+ * The sun is lowest half a day from noon and highest at noon, so halving the
+ * time between the two always reaches the crossing, also when the sun only
+ * just touches the altitude.
+ *
+ * @returns The instant, or `undefined` when the sun does not cross the altitude or the instant is outside the range of `Date`.
+ */
+export function findCrossing({
+    solarNoon,
+    location,
+    altitude,
+    side,
+}: {
+    solarNoon: Date;
+    location: SunLocationType;
+    altitude: number;
+    side: -1 | 1;
+}): Date | undefined {
+    let high = solarNoon.getTime();
+    let low = high + (side * MILLISECONDS_PER_DAY) / 2;
+    const isAbove = (timestamp: number): boolean =>
+        readSunPosition({ timestamp, location }).altitude >= altitude;
+    if (!isAbove(high) || isAbove(low)) return undefined;
+
+    while (Math.abs(high - low) > 0.1) {
+        const middle = (high + low) / 2;
+        if (isAbove(middle)) high = middle;
+        else low = middle;
+    }
+    const date = new Date(Math.round(high));
+
+    return Number.isNaN(date.getTime()) ? undefined : date;
+}
+
+/** The altitude and azimuth of the sun in degrees at a timestamp. */
+export function readSunPosition({
+    timestamp,
+    location,
+}: {
+    timestamp: number;
+    location: SunLocationType;
+}): { altitude: number; azimuth: number } {
+    const { declinationDegrees, equationOfTimeMinutes } = readSun(timestamp);
+    const hourAngle = radians(
+        ((timestamp / MILLISECONDS_PER_DAY) % 1) * 360 +
+            equationOfTimeMinutes / 4 +
+            location.longitude -
+            180,
+    );
+    const latitude = radians(location.latitude);
+    const declination = radians(declinationDegrees);
+    const sine =
+        Math.sin(latitude) * Math.sin(declination) +
+        Math.cos(latitude) * Math.cos(declination) * Math.cos(hourAngle);
+
+    return {
+        // Rounding can push the sine just past 1 when the sun is overhead.
+        altitude: degrees(Math.asin(Math.min(1, Math.max(-1, sine)))),
+        azimuth: wrap360(
+            180 +
+                degrees(
+                    Math.atan2(
+                        Math.sin(hourAngle),
+                        Math.cos(hourAngle) * Math.sin(latitude) -
+                            Math.tan(declination) * Math.cos(latitude),
+                    ),
+                ),
+        ),
+    };
+}
+
+/**
+ * Position of the sun at a timestamp: its declination, the equation of time
  * and the longitude before nutation, which cancels out against the moon's.
  */
-export function readSun(julianDay: number): {
+export function readSun(timestamp: number): {
     declinationDegrees: number;
     equationOfTimeMinutes: number;
     longitudeDegrees: number;
 } {
-    const century = (julianDay - 2_451_545) / 36_525;
+    const century = toCenturies(timestamp);
     const meanLongitude = wrap360(
         280.46646 + century * (36_000.76983 + century * 0.0003032),
     );
@@ -191,43 +238,4 @@ export function readSun(julianDay: number): {
         equationOfTimeMinutes,
         longitudeDegrees: trueLongitude - 0.00569,
     };
-}
-
-/**
- * Hour angle of a zenith crossing.
- *
- * @returns The hour angle in degrees, or `undefined` when the sun does not cross that zenith.
- */
-function hourAngle({
-    latitude,
-    declination,
-    zenith,
-}: {
-    latitude: number;
-    declination: number;
-    zenith: number;
-}): number | undefined {
-    const latitudeRadians = radians(latitude);
-    const declinationRadians = radians(declination);
-    const cosine =
-        Math.cos(radians(zenith)) /
-            (Math.cos(latitudeRadians) * Math.cos(declinationRadians)) -
-        Math.tan(latitudeRadians) * Math.tan(declinationRadians);
-    if (cosine > 1 || cosine < -1) return undefined;
-
-    return degrees(Math.acos(cosine));
-}
-
-/** The instant of a sun event, or `undefined` when it is outside the range of `Date`. */
-function dateFromMinutes({
-    noonUtc,
-    minutesFromUtcMidnight,
-}: {
-    noonUtc: number;
-    minutesFromUtcMidnight: number;
-}): Date | undefined {
-    const utcMidnight = noonUtc - 12 * 3_600_000;
-    const instant = new Date(utcMidnight + minutesFromUtcMidnight * 60_000);
-
-    return Number.isNaN(instant.getTime()) ? undefined : instant;
 }

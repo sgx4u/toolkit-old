@@ -30,7 +30,7 @@ const phaseAngles: Record<PrincipalMoonPhaseType, number> = {
  * input is not mutated.
  *
  * @example
- * getNextMoonPhase({ date: "2026-08-01T00:00:00Z", phase: "new-moon" })?.date // Date 2026-08-12T17:36
+ * getNextMoonPhase({ date: "2026-08-01T00:00:00Z", phase: "new-moon" })?.date // Date 2026-08-12T17:37
  * getNextMoonPhase({ date: "2026-08-13T00:00:00Z" })?.name // "first-quarter"
  * @see {@link getMoonPhase} Returns the phase at an instant.
  */

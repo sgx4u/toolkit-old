@@ -9,6 +9,8 @@ describe("getMoonPhase", () => {
         ["2024-01-04T03:30Z", "last-quarter", 0.75],
         ["2024-04-08T18:21Z", "new-moon", 0],
         ["2025-09-07T18:09Z", "full-moon", 0.5],
+        ["1900-01-08T05:40Z", "first-quarter", 0.25],
+        ["2099-09-07T21:19Z", "last-quarter", 0.75],
         ["1977-02-18T03:37Z", "new-moon", 0],
         ["2044-01-21T23:47Z", "last-quarter", 0.75],
     ])("is within ten minutes of the published %s %s", (date, name, place) => {

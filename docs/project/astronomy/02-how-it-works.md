@@ -46,7 +46,7 @@ getSunTimes({
 
 <h2 id="polar">❄️ When the sun does not set</h2>
 
-At the north pole in June there is no sunrise. The field is absent, and solar noon is still there. `getSunPosition` at solar noon tells the midnight sun from the polar night: its `altitude` is above zero or below it.
+At the north pole in June there is no sunrise. The field is absent, and solar noon is still there. `getSunPosition` at solar noon tells the midnight sun from the polar night: its `altitude` is above -0.833° or below it.
 
 ```ts
 import { getSunTimes } from "@sgx4u/astronomy-toolkit";

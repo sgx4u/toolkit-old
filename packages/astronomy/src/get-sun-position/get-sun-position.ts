@@ -3,10 +3,7 @@ import type {
     GetSunPositionArgumentsType,
     SunPositionType,
 } from "./get-sun-position.type.js";
-import { MILLISECONDS_PER_DAY } from "../constants/day.constant.js";
-import { degrees, radians, wrap360 } from "../utils/angle.util.js";
-import { toJulianDay } from "../utils/julian-day.util.js";
-import { isUsableLocation, readSun } from "../utils/sun.util.js";
+import { isUsableLocation, readSunPosition } from "../utils/sun.util.js";
 
 /**
  * Returns the height and the compass direction of the sun at an instant.
@@ -15,8 +12,8 @@ import { isUsableLocation, readSun } from "../utils/sun.util.js";
  * ask whether it is day: the sun is up when `altitude` is above about -0.833.
  * The altitude is the geometric one, without the bending of light in the air,
  * which lifts a sun at the horizon by about half a degree. Both angles are
- * within about 0.1° between the years 1900 and 2100. When the sun is straight
- * overhead its direction has no meaning, and at a pole it is measured from the
+ * within about 0.1° between the years 1900 and 2100. Near the point straight
+ * overhead the direction is less exact, and at a pole it is measured from the
  * meridian of `longitude`. A date that is not a real date, or a coordinate
  * that is not a finite number in range, gives `undefined`. The input is not
  * mutated.
@@ -36,34 +33,5 @@ export function getSunPosition({
         return undefined;
     }
 
-    const { declinationDegrees, equationOfTimeMinutes } = readSun(
-        toJulianDay(timestamp),
-    );
-    const dayFraction = (timestamp / MILLISECONDS_PER_DAY) % 1;
-    const hourAngle = radians(
-        dayFraction * 360 +
-            equationOfTimeMinutes / 4 +
-            location.longitude -
-            180,
-    );
-    const latitude = radians(location.latitude);
-    const declination = radians(declinationDegrees);
-    const sine =
-        Math.sin(latitude) * Math.sin(declination) +
-        Math.cos(latitude) * Math.cos(declination) * Math.cos(hourAngle);
-
-    return {
-        // Rounding can push the sine just past 1 when the sun is overhead.
-        altitude: degrees(Math.asin(Math.min(1, Math.max(-1, sine)))),
-        azimuth: wrap360(
-            180 +
-                degrees(
-                    Math.atan2(
-                        Math.sin(hourAngle),
-                        Math.cos(hourAngle) * Math.sin(latitude) -
-                            Math.tan(declination) * Math.cos(latitude),
-                    ),
-                ),
-        ),
-    };
+    return readSunPosition({ timestamp, location });
 }

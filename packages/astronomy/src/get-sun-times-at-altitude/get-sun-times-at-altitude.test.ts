@@ -20,6 +20,59 @@ describe("getSunTimesAtAltitude", () => {
         }
     });
 
+    it.each([
+        // Published by sunrise-sunset.org for Paris and Sydney.
+        [-12, 48.85, 2.35, "2026-03-20T04:44:35Z", "2026-03-20T19:11:31Z"],
+        [-18, 48.85, 2.35, "2026-03-20T04:06:15Z", "2026-03-20T19:49:51Z"],
+        [-12, -33.87, 151.21, "2026-10-16T18:15:35Z", "2026-10-17T09:05:35Z"],
+        [-18, -33.87, 151.21, "2026-10-16T17:44:19Z", "2026-10-17T09:36:51Z"],
+    ])(
+        "is within a minute of the published twilight at %s degrees, latitude %s",
+        (altitude, latitude, longitude, rising, setting) => {
+            const times = getSunTimesAtAltitude({
+                date: `${setting.slice(0, 10)}T00:00:00Z`,
+                location: { latitude, longitude },
+                altitude,
+                timeZone: "UTC",
+            });
+
+            expect(
+                Math.abs(Number(times?.rising) - Date.parse(rising)),
+            ).toBeLessThan(60_000);
+            expect(
+                Math.abs(Number(times?.setting) - Date.parse(setting)),
+            ).toBeLessThan(60_000);
+        },
+    );
+
+    it("finds the one crossing when the sun only just reaches the altitude", () => {
+        const paris = getSunTimesAtAltitude({
+            date: "2026-06-12T12:00:00Z",
+            location: { latitude: 48.85, longitude: 2.35 },
+            altitude: -18,
+            timeZone: "UTC",
+        });
+        const south = getSunTimesAtAltitude({
+            date: "2026-10-17T12:00:00Z",
+            location: { latitude: -62.653, longitude: 1.745 },
+            altitude: -18,
+            timeZone: "UTC",
+        });
+
+        expect(paris?.rising?.toISOString()).toMatch(/^2026-06-11T23:5/);
+        expect(paris?.setting).toBeUndefined();
+        expect(south?.rising?.toISOString()).toMatch(/^2026-10-17T00:0/);
+    });
+
+    it("gives the setting of its example", () => {
+        expect(
+            getSunTimesAtAltitude({
+                ...newYork,
+                altitude: 6,
+            })?.setting?.toISOString(),
+        ).toMatch(/^2024-06-21T23:49/);
+    });
+
     it("gives the instants of getSunTimes at their altitudes", () => {
         const named = getSunTimes(newYork);
 

@@ -1,9 +1,10 @@
 import type { SunTimesType } from "../types/astronomy.type.js";
 import type { GetSunTimesArgumentsType } from "./get-sun-times.type.js";
-import { findSolarDay, refinedEvent } from "../utils/sun.util.js";
+import { findCrossing, findSolarNoonOfDay } from "../utils/sun.util.js";
 
-const officialZenith = 90.833;
-const civilZenith = 96;
+/** The sun's upper edge is at the horizon, with the bending of light in the air. */
+const horizonAltitude = -0.833;
+const civilTwilightAltitude = -6;
 
 /**
  * Returns sunrise, sunset, solar noon, and civil twilight for one day.
@@ -13,8 +14,8 @@ const civilZenith = 96;
  * zone far from the longitude of the place, such as Pacific/Apia, still gets
  * the events of its own day.
  *
- * The calculation is the NOAA solar-position approximation, iterated at the
- * candidate instant. `sunrise` and `sunset` are absent during polar day or
+ * The calculation is the NOAA solar-position approximation, read at the
+ * instant of each event. `sunrise` and `sunset` are absent during polar day or
  * polar night; the altitude `getSunPosition` gives at `solarNoon` tells which
  * of the two it is. For latitudes between -65 and 65 the result is within about
  * one minute of the refraction-corrected sunrise. At the equator on the
@@ -42,50 +43,21 @@ export function getSunTimes({
     location,
     timeZone,
 }: GetSunTimesArgumentsType): SunTimesType | undefined {
-    const day = findSolarDay({ date, location, timeZone });
-    if (day === undefined) return undefined;
+    const solarNoon = findSolarNoonOfDay({ date, location, timeZone });
+    if (solarNoon === undefined) return undefined;
 
-    const { noonUtc, solarNoon } = day;
-    const result: SunTimesType = { solarNoon };
-    const sunrise = refinedEvent({
-        noonUtc,
-        location,
-        side: -1,
-        zenith: officialZenith,
-    });
-    const sunset = refinedEvent({
-        noonUtc,
-        location,
-        side: 1,
-        zenith: officialZenith,
-    });
-    const civilDawn = refinedEvent({
-        noonUtc,
-        location,
-        side: -1,
-        zenith: civilZenith,
-    });
-    const civilDusk = refinedEvent({
-        noonUtc,
-        location,
-        side: 1,
-        zenith: civilZenith,
-    });
-    if (sunrise !== undefined) {
-        result.sunrise = sunrise;
-    }
+    const horizon = { solarNoon, location, altitude: horizonAltitude };
+    const twilight = { solarNoon, location, altitude: civilTwilightAltitude };
+    const sunrise = findCrossing({ ...horizon, side: -1 });
+    const sunset = findCrossing({ ...horizon, side: 1 });
+    const civilDawn = findCrossing({ ...twilight, side: -1 });
+    const civilDusk = findCrossing({ ...twilight, side: 1 });
 
-    if (sunset !== undefined) {
-        result.sunset = sunset;
-    }
-
-    if (civilDawn !== undefined) {
-        result.civilDawn = civilDawn;
-    }
-
-    if (civilDusk !== undefined) {
-        result.civilDusk = civilDusk;
-    }
-
-    return result;
+    return {
+        solarNoon,
+        ...(sunrise !== undefined && { sunrise }),
+        ...(sunset !== undefined && { sunset }),
+        ...(civilDawn !== undefined && { civilDawn }),
+        ...(civilDusk !== undefined && { civilDusk }),
+    };
 }

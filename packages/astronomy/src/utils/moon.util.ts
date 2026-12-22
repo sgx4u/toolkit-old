@@ -1,5 +1,5 @@
 import { radians, wrap360 } from "./angle.util.js";
-import { toJulianDay } from "./julian-day.util.js";
+import { toCenturies } from "./century.util.js";
 import { readSun } from "./sun.util.js";
 
 /**
@@ -45,8 +45,7 @@ const longitudeTerms: readonly (readonly [
  * degrees from 0 to 360: 0 at the new moon and 180 at the full moon.
  */
 export function getMoonElongation(timestamp: number): number {
-    const julianDay = toJulianDay(timestamp);
-    const century = (julianDay - 2_451_545) / 36_525;
+    const century = toCenturies(timestamp);
     const meanLongitude =
         218.3164477 + century * (481_267.88123421 - 0.0015786 * century);
     const elongation = radians(
@@ -75,6 +74,6 @@ export function getMoonElongation(timestamp: number): number {
     return wrap360(
         meanLongitude +
             correction / 1_000_000 -
-            readSun(julianDay).longitudeDegrees,
+            readSun(timestamp).longitudeDegrees,
     );
 }
