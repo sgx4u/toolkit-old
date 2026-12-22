@@ -1,0 +1,58 @@
+/** One line of a unified-diff hunk. */
+export type UnifiedDiffLineType = {
+    /** Whether the line is unchanged, added or removed. */
+    type: "context" | "add" | "remove";
+    /** Line text without the leading marker and without the line break. */
+    text: string;
+    /**
+     * `true` when the diff marked this line with
+     * `\ No newline at end of file`.
+     */
+    noNewlineAtEndOfFile?: boolean;
+};
+
+/** One `@@` hunk of a unified diff. */
+export type UnifiedDiffHunkType = {
+    /** First line of the hunk in the old file, or `0` when the old side is empty. */
+    oldStart: number;
+    /** Line count of the old side. An omitted count is `1`. */
+    oldLines: number;
+    /** First line of the hunk in the new file, or `0` when the new side is empty. */
+    newStart: number;
+    /** Line count of the new side. An omitted count is `1`. */
+    newLines: number;
+    /** Text after the closing `@@`, often a function name. */
+    heading: string;
+    /** Hunk lines in order. */
+    lines: UnifiedDiffLineType[];
+};
+
+/** One file of a unified diff. */
+export type UnifiedDiffFileType = {
+    /**
+     * Old path with `a/` removed. `undefined` when the old side is
+     * `/dev/null`.
+     */
+    oldPath: string | undefined;
+    /**
+     * New path with `b/` removed. `undefined` when the new side is
+     * `/dev/null`.
+     */
+    newPath: string | undefined;
+    /** Mode from `old mode` or a `deleted file mode` line. */
+    oldMode?: string;
+    /** Mode from `new mode` or a `new file mode` line. */
+    newMode?: string;
+    /** `true` when the diff has `new file mode`. */
+    isNewFile?: boolean;
+    /** `true` when the diff has `deleted file mode`. */
+    isDeletedFile?: boolean;
+    /** Path from `rename from`. */
+    renameFrom?: string;
+    /** Path from `rename to`. */
+    renameTo?: string;
+    /** `true` when the diff marks the file as binary. */
+    isBinary?: boolean;
+    /** Hunks of this file, in order. */
+    hunks: UnifiedDiffHunkType[];
+};

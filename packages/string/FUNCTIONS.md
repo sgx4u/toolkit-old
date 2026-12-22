@@ -4,6 +4,7 @@ Every function `@sgx4u/string-toolkit` exports. `pnpm functions` writes this fil
 
 | Function                                                                                                      | What it does                                                                                   |
 | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| [`applyUnifiedDiff`](./src/apply-unified-diff/apply-unified-diff.ts)                                          | Applies the hunks of one file to `text`.                                                       |
 | [`atString`](./src/at-string/at-string.ts)                                                                    | Returns one unit of `text` at `index`.                                                         |
 | [`capitalize`](./src/capitalize/capitalize.ts)                                                                | Upper-cases the first grapheme of the text.                                                    |
 | [`collapseWhitespace`](./src/collapse-whitespace/collapse-whitespace.ts)                                      | Collapses each whitespace run to one ASCII space and trims the ends.                           |
@@ -34,6 +35,7 @@ Every function `@sgx4u/string-toolkit` exports. `pnpm functions` writes this fil
 | [`escapeJavaScriptString`](./src/escape-javascript-string/escape-javascript-string.ts)                        | Escapes text so it can sit inside a JavaScript string literal.                                 |
 | [`escapeMarkdown`](./src/escape-markdown/escape-markdown.ts)                                                  | Escapes ASCII punctuation so CommonMark renders the text literally.                            |
 | [`escapeRegExp`](./src/escape-reg-exp/escape-reg-exp.ts)                                                      | Escapes text so it can be pasted into a regular expression as a literal.                       |
+| [`escapeSqlLike`](./src/escape-sql-like/escape-sql-like.ts)                                                   | Escapes text so it can sit inside a SQL `LIKE` pattern.                                        |
 | [`extractCodeBlocks`](./src/extract-code-blocks/extract-code-blocks.ts)                                       | Returns the fenced code blocks of Markdown text or a model reply.                              |
 | [`extractEmails`](./src/extract-emails/extract-emails.ts)                                                     | Finds email addresses in the text.                                                             |
 | [`extractEmojis`](./src/extract-emojis/extract-emojis.ts)                                                     | Lists the emoji graphemes of the text.                                                         |
@@ -49,7 +51,9 @@ Every function `@sgx4u/string-toolkit` exports. `pnpm functions` writes this fil
 | [`formatCount`](./src/format-count/format-count.ts)                                                           | Formats a count and the matching English noun.                                                 |
 | [`formatCreditCardNumber`](./src/format-credit-card-number/format-credit-card-number.ts)                      | Groups the digits in the text as the card prints them.                                         |
 | [`formatCsv`](./src/format-csv/format-csv.ts)                                                                 | Writes CSV by RFC 4180, matching `parseCsv`.                                                   |
+| [`formatDotenv`](./src/format-dotenv/format-dotenv.ts)                                                        | Writes a record as `.env` text, one `KEY=value` line each.                                     |
 | [`formatIban`](./src/format-iban/format-iban.ts)                                                              | Groups the letters and digits in the text into fours.                                          |
+| [`formatMarkdownTable`](./src/format-markdown-table/format-markdown-table.ts)                                 | Writes rows as a GitHub-flavoured Markdown table.                                              |
 | [`formatSprintf`](./src/format-sprintf/format-sprintf.ts)                                                     | Formats a template with a small `sprintf` subset.                                              |
 | [`formatTextTable`](./src/format-text-table/format-text-table.ts)                                             | Lines up rows as a text table for a terminal.                                                  |
 | [`formatUnifiedDiff`](./src/format-unified-diff/format-unified-diff.ts)                                       | Writes the unified diff of `first` and `second`, the format of `git diff` and `diff -u`.       |
@@ -83,9 +87,11 @@ Every function `@sgx4u/string-toolkit` exports. `pnpm functions` writes this fil
 | [`getSubstringBetween`](./src/get-substring-between/get-substring-between.ts)                                 | Returns the text between the first `start` and the next `end`.                                 |
 | [`getTextDirection`](./src/get-text-direction/get-text-direction.ts)                                          | Returns `"ltr"`, `"rtl"` or `undefined` when the text has no strong character.                 |
 | [`getUniqueName`](./src/get-unique-name/get-unique-name.ts)                                                   | Returns `name`, or the same stem with the next free number.                                    |
+| [`globToRegExp`](./src/glob-to-reg-exp/glob-to-reg-exp.ts)                                                    | Builds an anchored regular expression from a glob `pattern`.                                   |
 | [`hasEmoji`](./src/has-emoji/has-emoji.ts)                                                                    | Reports whether the text contains an emoji grapheme.                                           |
 | [`hasFullWidthCharacter`](./src/has-full-width-character/has-full-width-character.ts)                         | Reports whether `text` contains a wide or fullwidth character.                                 |
 | [`hasHalfWidthCharacter`](./src/has-half-width-character/has-half-width-character.ts)                         | Reports whether `text` contains a halfwidth character.                                         |
+| [`hashString`](./src/hash-string/hash-string.ts)                                                              | Returns a fast non-cryptographic hash of the UTF-16 code units of `text`.                      |
 | [`highlightMatches`](./src/highlight-matches/highlight-matches.ts)                                            | Wraps literal matches of `query` with `prefix` and `suffix`.                                   |
 | [`humanize`](./src/humanize/humanize.ts)                                                                      | Turns a token into a short sentence-style phrase.                                              |
 | [`includes`](./src/includes/includes.ts)                                                                      | Reports whether `text` contains `search`.                                                      |
@@ -113,13 +119,16 @@ Every function `@sgx4u/string-toolkit` exports. `pnpm functions` writes this fil
 | [`maskEmail`](./src/mask-email/mask-email.ts)                                                                 | Masks the local part of an email address.                                                      |
 | [`maskPhoneNumber`](./src/mask-phone-number/mask-phone-number.ts)                                             | Masks the digits of a phone number and keeps separators in place.                              |
 | [`maskString`](./src/mask-string/mask-string.ts)                                                              | Replaces the middle of `text` with a mask character.                                           |
+| [`matchesGlob`](./src/matches-glob/matches-glob.ts)                                                           | Reports whether `path` matches a glob `pattern`.                                               |
 | [`normalizeLineEndings`](./src/normalize-line-endings/normalize-line-endings.ts)                              | Rewrites every line ending to one chosen sequence.                                             |
 | [`normalizePunctuation`](./src/normalize-punctuation/normalize-punctuation.ts)                                | Turns typographic punctuation into plain ASCII punctuation.                                    |
 | [`pad`](./src/pad/pad.ts)                                                                                     | Pads `text` out to `maximumLength` units.                                                      |
 | [`padEnd`](./src/pad-end/pad-end.ts)                                                                          | Pads `text` on the right until it reaches `maximumLength` units.                               |
 | [`padStart`](./src/pad-start/pad-start.ts)                                                                    | Pads `text` on the left until it reaches `maximumLength` units.                                |
 | [`parseCsv`](./src/parse-csv/parse-csv.ts)                                                                    | Reads CSV by RFC 4180.                                                                         |
+| [`parseDotenv`](./src/parse-dotenv/parse-dotenv.ts)                                                           | Reads a `.env` file the way the `dotenv` package parses it.                                    |
 | [`parseSearchQuery`](./src/parse-search-query/parse-search-query.ts)                                          | Reads what people type in a search box, in order.                                              |
+| [`parseUnifiedDiff`](./src/parse-unified-diff/parse-unified-diff.ts)                                          | Reads the files of a unified diff, including `git diff` output.                                |
 | [`pluralize`](./src/pluralize/pluralize.ts)                                                                   | Returns the English singular or plural of a noun.                                              |
 | [`quoteShellArgument`](./src/quote-shell-argument/quote-shell-argument.ts)                                    | Quotes one argument for a POSIX shell so `splitShellArguments` reads it back as the same text. |
 | [`quoteString`](./src/quote-string/quote-string.ts)                                                           | Wraps text in quotes and escapes that quote and backslashes inside it.                         |

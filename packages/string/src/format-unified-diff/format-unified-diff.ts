@@ -31,6 +31,8 @@ type DiffLineType = {
  * // "--- first\n+++ second\n@@ -1,2 +1,2 @@\n a\n-b\n+c\n"
  * formatUnifiedDiff({ first: "same", second: "same" }) // ""
  * @see {@link diffText} Returns the line, word or grapheme parts of a comparison.
+ * @see {@link parseUnifiedDiff} Reads a unified diff this function writes.
+ * @see {@link applyUnifiedDiff} Applies a unified diff to the first text.
  */
 export function formatUnifiedDiff({
     first,

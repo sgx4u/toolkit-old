@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/string-toolkit` is 184 functions for grapheme-safe text: case, slicing, search, comparison, escaping, encoding, English word forms, emoji and language, built on `Intl`. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies. Format checks such as `isEmail`, `isUrl` and `isUuid` are in [`@sgx4u/validate-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/validate#readme).
+`@sgx4u/string-toolkit` is 193 functions for grapheme-safe text: case, slicing, search, comparison, escaping, encoding, English word forms, emoji and language, built on `Intl`. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies. Format checks such as `isEmail`, `isUrl` and `isUuid` are in [`@sgx4u/validate-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/validate#readme).
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -97,7 +97,7 @@ capitalize({ text: "hello" });
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/FUNCTIONS.md) lists all 184 functions in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/FUNCTIONS.md) lists all 193 functions in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="case">Case</h3>
 
@@ -180,6 +180,8 @@ Find, test and replace text without splitting a grapheme.
 - [`ensureSuffix`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/ensure-suffix/ensure-suffix.ts) — Returns `text` with `suffix` applied once.
 - [`removePrefix`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/remove-prefix/remove-prefix.ts) — Removes `prefix` from the start of `text` when it is present.
 - [`removeSuffix`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/remove-suffix/remove-suffix.ts) — Removes `suffix` from the end of `text` when it is present.
+- [`matchesGlob`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/matches-glob/matches-glob.ts) — Reports whether `path` matches a glob `pattern`.
+- [`globToRegExp`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/glob-to-reg-exp/glob-to-reg-exp.ts) — Builds an anchored regular expression from a glob `pattern`.
 
 <h3 id="comparison">Comparison</h3>
 
@@ -194,6 +196,9 @@ Measure how close two texts are.
 - [`findFuzzyMatches`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/find-fuzzy-matches/find-fuzzy-matches.ts) — Finds candidates whose characters contain the query in order, best first.
 - [`diffText`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/diff-text/diff-text.ts) — Compares two texts and returns the parts in order.
 - [`formatUnifiedDiff`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/format-unified-diff/format-unified-diff.ts) — Writes the unified diff of `first` and `second`, the format of `git diff` and `diff -u`.
+- [`parseUnifiedDiff`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/parse-unified-diff/parse-unified-diff.ts) — Reads the files of a unified diff, including `git diff` output.
+- [`applyUnifiedDiff`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/apply-unified-diff/apply-unified-diff.ts) — Applies the hunks of one file to `text`.
+- [`hashString`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/hash-string/hash-string.ts) — Returns a fast non-cryptographic hash of the UTF-16 code units of `text`.
 - [`rankTexts`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/rank-texts/rank-texts.ts) — Ranks texts against a query with Okapi BM25.
 - [`getLongestCommonPrefix`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/get-longest-common-prefix/get-longest-common-prefix.ts) — Returns the longest shared grapheme prefix of `texts`.
 - [`getLongestCommonSuffix`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/get-longest-common-suffix/get-longest-common-suffix.ts) — Returns the longest shared grapheme suffix of `texts`.
@@ -223,6 +228,7 @@ Trim, pad, wrap and split lines.
 - [`stripIndent`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/strip-indent/strip-indent.ts) — Removes the common indent and keeps a first line that has no indent.
 - [`wrapText`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/wrap-text/wrap-text.ts) — Wraps text onto lines of at most `maximumWidth` display columns.
 - [`formatTextTable`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/format-text-table/format-text-table.ts) — Lines up rows as a text table for a terminal.
+- [`formatMarkdownTable`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/format-markdown-table/format-markdown-table.ts) — Writes rows as a GitHub-flavoured Markdown table.
 - [`unwrapText`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/unwrap-text/unwrap-text.ts) — Joins wrapped lines back into paragraphs.
 - [`splitLines`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/split-lines/split-lines.ts) — Splits text on `\n`, `\r\n` and `\r`.
 - [`normalizeLineEndings`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/normalize-line-endings/normalize-line-endings.ts) — Rewrites every line ending to one chosen sequence.
@@ -259,6 +265,9 @@ Escape markup and encode text.
 - [`extractHeadings`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/extract-headings/extract-headings.ts) — Returns the headings of a Markdown document, for a table of contents.
 - [`splitFrontMatter`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/split-front-matter/split-front-matter.ts) — Separates the front matter at the top of a Markdown file from the rest.
 - [`escapeRegExp`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/escape-reg-exp/escape-reg-exp.ts) — Escapes text so it can be pasted into a regular expression as a literal.
+- [`escapeSqlLike`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/escape-sql-like/escape-sql-like.ts) — Escapes text so it can sit inside a SQL `LIKE` pattern.
+- [`parseDotenv`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/parse-dotenv/parse-dotenv.ts) — Reads a `.env` file the way the `dotenv` package parses it.
+- [`formatDotenv`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/format-dotenv/format-dotenv.ts) — Writes a record as `.env` text, one `KEY=value` line each.
 - [`quoteString`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/quote-string/quote-string.ts) — Wraps text in quotes and escapes that quote and backslashes inside it.
 - [`unquoteString`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/unquote-string/unquote-string.ts) — Removes one matching surrounding quote pair and unescapes it.
 - [`splitShellArguments`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/split-shell-arguments/split-shell-arguments.ts) — Splits a command line as a POSIX shell does, without expansion.
