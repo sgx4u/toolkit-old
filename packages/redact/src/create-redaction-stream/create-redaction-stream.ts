@@ -10,7 +10,7 @@ const holdBack = 256;
 const longestHeld = 8192;
 // Characters already written that the next scan still reads, so that a value
 // is not seen to start in the middle of a word.
-const contextLength = 16;
+const contextLength = 64;
 
 /**
  * Creates a `TransformStream` that redacts text as it flows, also a value

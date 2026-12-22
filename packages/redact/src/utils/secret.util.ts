@@ -100,14 +100,16 @@ function findPatternMatches(text: string): SecretMatchType[] {
         pattern.expression.lastIndex = 0;
         let match = pattern.expression.exec(text);
         while (match !== null) {
-            matches.push({
-                start: match.index,
-                end: match.index + match[0].length,
-                kind: pattern.kind as SecretKindType,
-                matched: match[0],
-            });
-            if (match[0].length === 0) {
-                pattern.expression.lastIndex += 1;
+            // A captured value may run into the dot that ends a sentence.
+            const matched = match[1]?.replace(/(?<!\.)\.+$/, "") ?? match[0];
+            const start = match.indices?.[1]?.[0] ?? match.index;
+            if (matched !== "" && (pattern.isSecret?.(matched) ?? true)) {
+                matches.push({
+                    start,
+                    end: start + matched.length,
+                    kind: pattern.kind as SecretKindType,
+                    matched,
+                });
             }
             match = pattern.expression.exec(text);
         }

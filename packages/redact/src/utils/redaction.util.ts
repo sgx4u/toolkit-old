@@ -17,7 +17,8 @@ export type RedactionSpanType = RedactionRangeType & { kind: string };
 
 /**
  * Finds every value, left to right. Of values that overlap, the earliest,
- * then the longest, is kept.
+ * then the longest, is kept. A no-break or typographic space counts as a
+ * space for the built-in kinds.
  *
  * @example
  * findSpans("a@b.co", {}) // [{ kind: "email", start: 0, end: 6 }]
@@ -37,14 +38,30 @@ export function findSpans(
             .map(([kind, find]) => ({
                 kind,
                 find: (input: string) => find(input, phoneCountries),
+                isBuiltIn: true,
             })),
-        ...detectors,
+        ...detectors.map(({ kind, find }) => ({
+            kind,
+            find,
+            isBuiltIn: false,
+        })),
     ];
 
+    // One space stands for another, so every index stays an index into `text`.
+    const spaced = text.replace(/[\u00a0\u2000-\u200a\u202f]/g, " ");
+    const isFindingSecrets = (kinds as string[]).includes("secret");
+
     const found: RedactionSpanType[] = [];
-    for (const { kind, find } of finders) {
-        for (const { start, end } of find(text)) {
-            if (isInside(start, end, text.length)) {
+    for (const { kind, find, isBuiltIn } of finders) {
+        for (const { start, end } of find(isBuiltIn ? spaced : text)) {
+            // `password@host` in a URL is not an address; the secret kind
+            // hides the password.
+            const isUserInformation =
+                isBuiltIn &&
+                isFindingSecrets &&
+                (kind === "email" || kind === "upiId") &&
+                isUrlUserInformation(text, start, end);
+            if (isInside(start, end, text.length) && !isUserInformation) {
                 found.push({ kind, start, end });
             }
         }
@@ -149,6 +166,23 @@ export function createSpanWriter({
             return { text: written + text.slice(cursor, to), findings };
         },
     };
+}
+
+/**
+ * Whether an `name@host` match is the end of the user information of a URL,
+ * as in `scheme://user:password@host`.
+ */
+function isUrlUserInformation(
+    text: string,
+    start: number,
+    end: number,
+): boolean {
+    // The longest scheme separator, user name and colon before a password.
+    const before = text.slice(Math.max(0, start - 520), start);
+    if (!/:\/\/[^\s/?#"'<>]*$/.test(before)) return false;
+
+    // A later `@` means the match is the user name, which may be an address.
+    return !/^[^\s/?#"'<>]{0,512}@/.test(text.slice(end, end + 513));
 }
 
 /** Whether a caller's range names at least one character of the text. */

@@ -11,17 +11,38 @@ const sizeLimitConfig = [
         name: "redactSecrets",
         path: "dist/index.js",
         import: "{ redactSecrets }",
-        limit: "1.29 kB",
+        limit: "1.92 kB",
         brotli: true,
     },
     {
         name: "redactText",
         path: "dist/index.js",
         import: "{ redactText }",
-        limit: "49.4 kB",
+        limit: "50.56 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "50.54 kB", brotli: true },
+    {
+        name: "redactObject",
+        path: "dist/index.js",
+        import: "{ redactObject }",
+        limit: "52.35 kB",
+        brotli: true,
+    },
+    {
+        name: "redactUrl",
+        path: "dist/index.js",
+        import: "{ redactUrl }",
+        limit: "2.59 kB",
+        brotli: true,
+    },
+    {
+        name: "anonymizeIpAddress",
+        path: "dist/index.js",
+        import: "{ anonymizeIpAddress }",
+        limit: "3.67 kB",
+        brotli: true,
+    },
+    { name: "root", path: "dist/index.js", limit: "53.94 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

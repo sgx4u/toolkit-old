@@ -115,3 +115,52 @@ describe("redactText", () => {
         );
     });
 });
+
+describe("redactText, more kinds", () => {
+    it.each([
+        ["IBAN GB82 WEST 1234 5698 7654 32 and more", "IBAN [IBAN_1] and more"],
+        ["to DE89370400440532013000.", "to [IBAN_1]."],
+        ["GB82 WEST 1234 5698 7654 33", "GB82 WEST 1234 5698 7654 33"],
+        ["SSN 123-45-6789", "SSN [SSN_1]"],
+        ["SSN 123 45 6789", "SSN [SSN_1]"],
+        ["no 000-12-3456 here", "no 000-12-3456 here"],
+        ["mac 00:1A:2b:3C:4d:5E.", "mac [MAC_ADDRESS_1]."],
+        ["mac:00-1a-2b-3c-4d-5e", "mac:[MAC_ADDRESS_1]"],
+        ["cisco 001a.2b3c.4d5e", "cisco [MAC_ADDRESS_1]"],
+        ["card 4111\u00a01111\u00a01111\u00a01111", "card [CREDIT_CARD_1]"],
+        ["SSN 123\u202f45\u202f6789", "SSN [SSN_1]"],
+    ])("redacts %s", (text, expected) => {
+        expect(redactText(text).text).toBe(expected);
+    });
+
+    it("keeps the no-break spaces in the vault", () => {
+        const card = "4111\u00a01111\u00a01111\u00a01111";
+        expect(redactText(card).vault).toEqual({ "[CREDIT_CARD_1]": card });
+    });
+
+    it.each([
+        [
+            "postgres://admin:hunter2@db.example.com/app",
+            "postgres://admin:[SECRET_1]@db.example.com/app",
+        ],
+        [
+            "postgres://admin:hunter2@db/app",
+            "postgres://admin:[SECRET_1]@db/app",
+        ],
+        ["ssh://git@github.com/a", "ssh://git@github.com/a"],
+        ["ftp://jane@example.com:pw@host", "ftp://[EMAIL_1]:[SECRET_1]@host"],
+        ["mailto:jane@example.com", "mailto:[EMAIL_1]"],
+        [
+            "see https://x.example jane@example.com",
+            "see https://x.example [EMAIL_1]",
+        ],
+    ])("reads the address in %s", (text, expected) => {
+        expect(redactText(text).text).toBe(expected);
+    });
+
+    it("reads an address in a URL when secrets are not searched", () => {
+        expect(
+            redactText({ text: "x://u:pw@host.com", kinds: ["email"] }).text,
+        ).toBe("x://u:[EMAIL_1]");
+    });
+});

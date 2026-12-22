@@ -211,3 +211,70 @@ describe("redactSecrets", () => {
         ).toBe("https://example.com/[REDACTED]/file");
     });
 });
+
+describe("redactSecrets, more shapes", () => {
+    const hex = "a1".repeat(32);
+
+    it.each([
+        ["huggingface", `h${cut}f_${"a".repeat(34)}`],
+        ["huggingface", `api_${cut}org_${"a".repeat(34)}`],
+        ["groq", `gs${cut}k_${"a".repeat(52)}`],
+        ["xai", `xa${cut}i-${"a".repeat(80)}`],
+        ["openrouter", `sk-or${cut}-v1-${hex}`],
+        ["anthropic", `sk-ant${cut}-oat01-${"a".repeat(90)}`],
+        ["google", `GOC${cut}SPX-${"a".repeat(28)}`],
+        ["google", `ya${cut}29.${"a".repeat(60)}`],
+        ["stripe", `wh${cut}sec_${"a".repeat(32)}`],
+        ["digitalocean", `dop${cut}_v1_${hex}`],
+        ["supabase", `sb_${cut}secret_${"a".repeat(31)}`],
+        ["supabase", `sb${cut}p_${"a".repeat(40)}`],
+        ["linear", `lin_${cut}api_${"a".repeat(40)}`],
+        ["notion", `nt${cut}n_${"1".repeat(11)}${"a".repeat(35)}`],
+        ["notion", `sec${cut}ret_${"a".repeat(43)}`],
+        ["databricks", `da${cut}pi${"a1".repeat(16)}-2`],
+        ["resend", `r${cut}e_${"a".repeat(8)}_${"b".repeat(24)}`],
+        ["telegram", `123456789:A${cut}A${"b".repeat(33)}`],
+        [
+            "discord",
+            `https://discord${cut}.com/api/webhooks/${"1".repeat(18)}/${"a".repeat(68)}`,
+        ],
+    ])("replaces a %s secret", (kind, secret) => {
+        expect(
+            redactSecrets({
+                text: `before ${secret} after`,
+                replacement: (found) => found,
+            }),
+        ).toBe(`before ${kind} after`);
+    });
+
+    it.each([
+        ["Authorization: Bearer abc", "Authorization: Bearer [REDACTED]"],
+        ['"authorization":"Token abc"', '"authorization":"Token [REDACTED]"'],
+        [
+            "Proxy-Authorization: Basic zz",
+            "Proxy-Authorization: Basic [REDACTED]",
+        ],
+        ["sent bearer abc123def456.", "sent bearer [REDACTED]."],
+        ["Bearer\u00a0AbCdEfGhIj", "Bearer\u00a0[REDACTED]"],
+        ["Basic dTpw", "Basic [REDACTED]"],
+        ["https://u:hunter2@h/x", "https://u:[REDACTED]@h/x"],
+        ["db redis://:pw@cache:6379", "db redis://:[REDACTED]@cache:6379"],
+        ["postgres://u:pa/ss@h/db", "postgres://u:[REDACTED]@h/db"],
+    ])("replaces only the value in %s", (text, expected) => {
+        expect(redactSecrets(text)).toBe(expected);
+    });
+
+    it.each([
+        "the bearer of responsibility",
+        "Bearer authentication-based access",
+        "Basic understanding of it",
+        "Basic aGVsbG8=",
+        "Basic abcde",
+        "http://localhost:3000/@user",
+        "http://[::1]:80/a@b",
+        "ssh://git@github.com:22/a",
+        "see http://a.example: ask jane@example.com",
+    ])("leaves %s as it is", (text) => {
+        expect(redactSecrets(text)).toBe(text);
+    });
+});

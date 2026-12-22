@@ -1,0 +1,243 @@
+import { describe, expect, it } from "vitest";
+import { restoreText } from "../restore-text/restore-text.js";
+import { redactObject } from "./redact-object.js";
+
+/** The copy `redactObject` makes of `value`. */
+function copyOf(value: unknown): unknown {
+    return redactObject({ value }).value;
+}
+
+describe("redactObject", () => {
+    it("hides secret keys and searches other strings", () => {
+        const request = Object.freeze({
+            method: "POST",
+            url: "/login?access_token=abc&page=2",
+            headers: Object.freeze({
+                Authorization: "Bearer abc",
+                "set-cookie": ["sid=1"],
+                "X-API-Key": "k",
+                host: "example.com",
+            }),
+            body: { password: 1234, client_secret: "s", mail: "a@b.co" },
+            tokenCount: 7,
+            errorCode: "code",
+            hasPassword: true,
+            apiKey: null,
+        });
+        const { value, vault, findings } = redactObject({ value: request });
+        expect(value).toEqual({
+            method: "POST",
+            url: "/login?access_token=[SECRET_1]&page=2",
+            headers: {
+                Authorization: "[REDACTED]",
+                "set-cookie": "[REDACTED]",
+                "X-API-Key": "[REDACTED]",
+                host: "example.com",
+            },
+            body: {
+                password: "[REDACTED]",
+                client_secret: "[REDACTED]",
+                mail: "[EMAIL_1]",
+            },
+            tokenCount: 7,
+            errorCode: "code",
+            hasPassword: true,
+            apiKey: null,
+        });
+        expect(vault).toEqual({ "[SECRET_1]": "abc", "[EMAIL_1]": "a@b.co" });
+        expect(findings).toContainEqual({
+            kind: "email",
+            path: ["body", "mail"],
+            replacement: "[EMAIL_1]",
+            start: 0,
+            end: 6,
+        });
+        expect(findings).toContainEqual({
+            kind: "sensitiveKey",
+            path: ["body", "password"],
+            replacement: "[REDACTED]",
+        });
+        expect(restoreText({ text: "[EMAIL_1]", vault })).toBe("a@b.co");
+    });
+
+    it("hides header pairs, raw headers and named values", () => {
+        expect(
+            copyOf({
+                pairs: [
+                    ["Cookie", "a=1"],
+                    ["Accept", "text/html"],
+                ],
+                rawHeaders: ["Authorization", "x", "Host", "example.com"],
+                har: [
+                    { name: "authorization", value: "x" },
+                    { key: "page", value: "2" },
+                ],
+                fields: ["password", "email"],
+            }),
+        ).toEqual({
+            pairs: [
+                ["Cookie", "[REDACTED]"],
+                ["Accept", "text/html"],
+            ],
+            rawHeaders: ["Authorization", "[REDACTED]", "Host", "example.com"],
+            har: [
+                { name: "authorization", value: "[REDACTED]" },
+                { key: "page", value: "2" },
+            ],
+            fields: ["password", "email"],
+        });
+    });
+
+    it("copies errors, maps, sets, dates and boxed values to plain data", () => {
+        const error = Object.assign(new TypeError("mail a@b.co"), {
+            config: { headers: { authorization: "x" } },
+            cause: new Error("inner"),
+        });
+        const copied = copyOf(error) as Record<string, unknown>;
+        expect(copied).toMatchObject({
+            name: "TypeError",
+            message: "mail [EMAIL_1]",
+            config: { headers: { authorization: "[REDACTED]" } },
+            cause: { name: "Error", message: "inner" },
+        });
+        expect(typeof copied.stack).toBe("string");
+        expect(
+            copyOf({
+                map: new Map([["password", "x"]]),
+                headers: new Headers({ cookie: "a", accept: "b" }),
+                query: new URLSearchParams("a=1&a=2&token=3"),
+                set: new Set(["a@b.co"]),
+                date: new Date(0),
+                badDate: new Date(Number.NaN),
+                url: new URL("https://u:p@example.com/"),
+                pattern: /a/g,
+                boxed: new String("x"),
+                big: 1n,
+            }),
+        ).toEqual({
+            map: { password: "[REDACTED]" },
+            headers: { cookie: "[REDACTED]", accept: "b" },
+            query: { a: ["1", "2"], token: "[REDACTED]" },
+            set: ["[EMAIL_1]"],
+            date: "1970-01-01T00:00:00.000Z",
+            badDate: "Invalid Date",
+            url: "https://u:[SECRET_1]@example.com/",
+            pattern: "/a/g",
+            boxed: "x",
+            big: 1n,
+        });
+    });
+
+    it("uses toJSON and own properties of other objects", () => {
+        class User {
+            password = "x";
+            name = "Jane";
+        }
+        const document = { internal: 1, toJSON: () => new User() };
+        expect(
+            copyOf([new User(), document, { toJSON: () => "a@b.co" }]),
+        ).toEqual([
+            { password: "[REDACTED]", name: "Jane" },
+            { password: "[REDACTED]", name: "Jane" },
+            "[EMAIL_1]",
+        ]);
+    });
+
+    it("says what it cannot read", () => {
+        const cycle: Record<string, unknown> = {};
+        cycle.self = cycle;
+        const shared = { a: 1 };
+        const revoked = Proxy.revocable({}, {});
+        revoked.revoke();
+        expect(
+            copyOf({
+                cycle,
+                twice: [shared, shared],
+                call: () => 1,
+                symbol: Symbol("x"),
+                bytes: new Uint8Array(2),
+                buffer: new ArrayBuffer(2),
+                promise: Promise.resolve(1),
+                revoked: revoked.proxy,
+                getter: {
+                    get broken(): string {
+                        throw new Error("no");
+                    },
+                },
+                thrower: {
+                    toJSON: () => {
+                        throw new Error("no");
+                    },
+                },
+            }),
+        ).toEqual({
+            cycle: { self: "[Circular]" },
+            twice: [{ a: 1 }, { a: 1 }],
+            call: "[Function]",
+            symbol: "[Symbol]",
+            bytes: "[Binary]",
+            buffer: "[Binary]",
+            promise: "[Unreadable]",
+            revoked: "[Unreadable]",
+            getter: { broken: "[Unreadable]" },
+            thrower: "[Unreadable]",
+        });
+
+        let deep: unknown = "end";
+        for (let level = 0; level < 100_000; level += 1) deep = [deep];
+        expect(JSON.stringify(copyOf(deep))).toContain("[Too deep]");
+    });
+
+    it("hides keys that hold private values and keeps them apart", () => {
+        const { value } = redactObject({
+            value: { "a@b.co": 1, "c@d.co": 2, __proto__x: 3 },
+            replacement: "*",
+        });
+        expect(value).toEqual({ "*": 1, "* 2": 2, __proto__x: 3 });
+        const parsed: unknown = JSON.parse('{"__proto__":{"token":"x"}}');
+        expect(JSON.stringify(copyOf(parsed))).toBe(
+            '{"__proto__":{"token":"[REDACTED]"}}',
+        );
+    });
+
+    it("takes the options", () => {
+        const value = {
+            pin: "4821",
+            otp: 5,
+            text: "a@b.co ID-7 /a?token=x",
+        };
+        const result = redactObject({
+            value,
+            keys: ["P_IN"],
+            kinds: ["email"],
+            detectors: [{ kind: "id", find: () => [{ start: 7, end: 11 }] }],
+            replacement: (kind, secret) => `<${kind}:${secret.length}>`,
+        });
+        expect(result.value).toEqual({
+            pin: "<sensitiveKey:4>",
+            otp: "[REDACTED]",
+            text: "<email:6> <id:4> /a?token=x",
+        });
+        expect(result.vault).toEqual({});
+        expect(
+            redactObject({ value: "a@b.co", vault: { "[EMAIL_1]": "x@y.co" } })
+                .value,
+        ).toBe("[EMAIL_2]");
+    });
+
+    it("finishes large inputs quickly", () => {
+        const list = Array.from({ length: 20_000 }, (_, index) => ({
+            id: index,
+            note: "plain",
+        }));
+        for (const value of [
+            list,
+            "/a?b=1".repeat(20_000),
+            "//@".repeat(30_000),
+        ]) {
+            const started = performance.now();
+            redactObject({ value });
+            expect(performance.now() - started).toBeLessThan(3000);
+        }
+    });
+});

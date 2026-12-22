@@ -23,6 +23,13 @@ const hostileTexts = [
     "a@".repeat(hostileLength / 2),
     ":1.".repeat(Math.floor(hostileLength / 3)),
     "-----BEGIN ".repeat(Math.floor(hostileLength / 11)),
+    "://a:".repeat(hostileLength / 5),
+    "://a:/".repeat(Math.floor(hostileLength / 6)),
+    "bearer ".repeat(Math.floor(hostileLength / 7)),
+    "basic aaaa ".repeat(Math.floor(hostileLength / 11)),
+    "AA00 ".repeat(hostileLength / 5),
+    "00:".repeat(Math.floor(hostileLength / 3)),
+    "?a=%41".repeat(Math.floor(hostileLength / 6)),
 ];
 
 /** Each export that does not take the bare text, called with it. */
@@ -31,6 +38,11 @@ const calls: Record<string, (text: string) => unknown> = {
         drain(redactPackage.createRedactionStream().stream, text),
     createRestorationStream: (text) =>
         drain(redactPackage.createRestorationStream({ vault: {} }), text),
+    redactObject: (text) =>
+        redactPackage.redactObject({
+            value: { note: text },
+            phoneCountries: ["IN"],
+        }),
     redactText: (text) =>
         redactPackage.redactText({ text, phoneCountries: ["IN"] }),
     restoreText: (text) => redactPackage.restoreText({ text, vault: {} }),

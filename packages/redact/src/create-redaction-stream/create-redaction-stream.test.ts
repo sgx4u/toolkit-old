@@ -72,3 +72,16 @@ describe("createRedactionStream", () => {
         expect(await run(createRedactionStream().stream, [""])).toBe("");
     });
 });
+
+describe("createRedactionStream, values with context", () => {
+    it.each([1, 9, 300])(
+        "finds URL passwords and header values in chunks of %i",
+        async (size) => {
+            const source = `${filler}postgres://admin:hunter2@db.example.com/app Authorization: Bearer abc ${filler}`;
+            const { stream } = createRedactionStream();
+            expect(await run(stream, cutInto(source, size))).toBe(
+                redactText(source).text,
+            );
+        },
+    );
+});

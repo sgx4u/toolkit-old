@@ -2,6 +2,7 @@ import { isPhoneNumber } from "@sgx4u/phone-toolkit";
 import {
     isCreditCard,
     isEmail,
+    isIban,
     isIp,
     isNationalId,
     isTaxId,
@@ -24,6 +25,12 @@ const aadhaarShape = /(?<![\w+])\d{4}([ -]?)\d{4}\1\d{4}(?!\w)/g;
 const panShape = /(?<![A-Za-z0-9])[A-Z]{5}\d{4}[A-Z](?![A-Za-z0-9])/g;
 const upiIdShape =
     /(?<![\w.-])[\w.-]{2,}@[A-Za-z]{2,}(?![A-Za-z0-9]|[.-][A-Za-z0-9])/g;
+// Country code, check digits and up to 30 more, in groups or in one run.
+const ibanShape =
+    /(?<![A-Za-z0-9])[A-Za-z]{2}\d{2}(?: ?[A-Za-z0-9]){11,30}(?![A-Za-z0-9])/g;
+const ssnShape = /(?<![\w+-])\d{3}([ -])\d{2}\1\d{4}(?![\w-])/g;
+const macAddressShape =
+    /(?<![\w.-])(?<!(?<!\w)[0-9A-Fa-f]{2}[:-])(?:[0-9A-Fa-f]{2}([:-])(?:[0-9A-Fa-f]{2}\1){4}[0-9A-Fa-f]{2}|[0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4})(?![\w:-]|\.\w)/g;
 const ipv4Shape = /(?<![\w.])\d{1,3}(?:\.\d{1,3}){3}(?!\w|\.\d)/g;
 const ipv6Shape = /(?<![\w:.])[0-9A-Fa-f:.]{2,45}(?![\w:])/g;
 const internationalPhoneShape =
@@ -65,6 +72,21 @@ export const builtInFinders: Record<
         findShapes(
             text,
             upiIdShape,
+            confirmWhole(() => true),
+        ),
+    iban: (text) => findShapes(text, ibanShape, confirmIban),
+    ssn: (text) =>
+        findShapes(
+            text,
+            ssnShape,
+            confirmWhole((value) =>
+                isNationalId({ text: value, country: "US" }),
+            ),
+        ),
+    macAddress: (text) =>
+        findShapes(
+            text,
+            macAddressShape,
             confirmWhole(() => true),
         ),
     ipAddress: (text) => [
@@ -121,6 +143,20 @@ function confirmEmail(value: string): RedactionRangeType | undefined {
     while (value[end - 1] === "." || value[end - 1] === "-") end -= 1;
 
     return isEmail(value.slice(start, end)) ? { start, end } : undefined;
+}
+
+/**
+ * Confirms the longest start of `value` that is an IBAN, so that a word after
+ * it is not taken in.
+ */
+function confirmIban(value: string): RedactionRangeType | undefined {
+    let end = value.length;
+    while (end > 0) {
+        if (isIban(value.slice(0, end))) return { start: 0, end };
+        end = value.lastIndexOf(" ", end - 1);
+    }
+
+    return undefined;
 }
 
 /** Confirms an IPv6 address, without the dot or colon that ends a clause. */

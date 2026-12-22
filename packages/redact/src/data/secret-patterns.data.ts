@@ -33,12 +33,33 @@
  *
  * Discord bot tokens are not a shape rule in that config. The three-part
  * token below is the public bot-token shape.
+ *
+ * The shapes of Linear, Databricks, DigitalOcean and Notion `ntn_` keys are
+ * those of the gitleaks config above. The shapes of Hugging Face, Groq, xAI,
+ * OpenRouter, Resend, Supabase `sbp_`, Notion `secret_` and Discord webhooks
+ * are those of the TruffleHog detectors
+ * (https://github.com/trufflesecurity/trufflehog/tree/main/pkg/detectors).
+ * The shapes of Google OAuth secrets and tokens and of Telegram bot tokens
+ * are those of the Nosey Parker rules
+ * (https://github.com/praetorian-inc/noseyparker). Only the prefix is taken
+ * from the provider for Stripe webhook secrets (`whsec_`), Supabase secret
+ * keys (`sb_secret_`) and Anthropic OAuth tokens (`sk-ant-oat01-`), whose
+ * length is not published, so their length range is wide.
+ *
+ * `Authorization` values follow RFC 7235, `Basic` RFC 7617 and URL user
+ * information RFC 3986.
  */
 
 /** One secret kind and the linear expression that finds it. */
 export type SecretPatternType = {
     kind: string;
+    /**
+     * With a capture group, only the group is the secret, and it ends the
+     * match.
+     */
     expression: RegExp;
+    /** Says whether a match is a secret, when the shape alone cannot. */
+    isSecret?: (secret: string) => boolean;
 };
 
 /**
@@ -166,4 +187,114 @@ export const secretPatterns: readonly SecretPatternType[] = [
         expression:
             /(?<![A-Za-z0-9])ey[\w-]{17,}={0,2}\.ey[\w-]{10,}={0,2}\.[\w-]*={0,2}(?![A-Za-z0-9])/g,
     },
+    {
+        kind: "anthropic",
+        expression:
+            /(?<![A-Za-z0-9])sk-ant-(?:oat01|ort01)-[\w-]{32,300}(?![A-Za-z0-9])/g,
+    },
+    {
+        kind: "huggingface",
+        expression:
+            /(?<![A-Za-z0-9])(?:hf|api_org)_[a-zA-Z0-9]{34}(?![A-Za-z0-9])/g,
+    },
+    {
+        kind: "groq",
+        expression: /(?<![A-Za-z0-9])gsk_[a-zA-Z0-9]{52}(?![A-Za-z0-9])/g,
+    },
+    {
+        kind: "xai",
+        expression: /(?<![A-Za-z0-9])xai-\w{80}(?![A-Za-z0-9])/g,
+    },
+    {
+        kind: "openrouter",
+        expression: /(?<![A-Za-z0-9])sk-or-v1-[0-9a-f]{64}(?![A-Za-z0-9])/g,
+    },
+    {
+        kind: "google",
+        expression: /(?<![A-Za-z0-9])GOCSPX-[\w-]{28}(?![A-Za-z0-9])/g,
+    },
+    {
+        kind: "google",
+        expression: /(?<![A-Za-z0-9])ya29\.[\w-]{20,2048}(?![A-Za-z0-9])/g,
+    },
+    {
+        kind: "stripe",
+        expression: /(?<![A-Za-z0-9])whsec_[A-Za-z0-9]{32,256}(?![A-Za-z0-9])/g,
+    },
+    {
+        kind: "digitalocean",
+        expression:
+            /(?<![A-Za-z0-9])(?:dop|doo|dor)_v1_[a-f0-9]{64}(?![A-Za-z0-9])/g,
+    },
+    {
+        kind: "supabase",
+        expression:
+            /(?<![A-Za-z0-9])(?:sbp_[a-z0-9]{40}|sb_secret_[\w-]{20,128})(?![A-Za-z0-9])/g,
+    },
+    {
+        kind: "linear",
+        expression: /(?<![A-Za-z0-9])lin_api_[a-zA-Z0-9]{40}(?![A-Za-z0-9])/g,
+    },
+    {
+        kind: "notion",
+        expression:
+            /(?<![A-Za-z0-9])(?:ntn_[0-9]{11}[A-Za-z0-9]{35}|secret_[A-Za-z0-9]{43})(?![A-Za-z0-9])/g,
+    },
+    {
+        kind: "databricks",
+        expression: /(?<![A-Za-z0-9])dapi[a-f0-9]{32}(?:-\d)?(?![A-Za-z0-9])/g,
+    },
+    {
+        kind: "resend",
+        expression:
+            /(?<![A-Za-z0-9])re_[1-9A-HJ-NP-Za-km-z]{8}_[1-9A-HJ-NP-Za-km-z]{24}(?![A-Za-z0-9])/g,
+    },
+    {
+        kind: "telegram",
+        expression: /(?<!\d)\d{8,10}:AA[\w-]{32,33}(?![A-Za-z0-9])/g,
+    },
+    {
+        kind: "discord",
+        expression:
+            /https:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/(?:v\d{1,2}\/)?webhooks\/\d{17,20}\/[\w-]{60,100}/g,
+    },
+    // The value of an `Authorization` header, whatever its shape.
+    {
+        kind: "authorization",
+        expression:
+            /authorization["']?[ \t]{0,8}[:=][ \t]{0,8}["']?(?:bearer|basic|token|apikey)\s{1,8}([\w.~+/=-]{1,8192})/dgi,
+    },
+    // `Bearer` without the header name, when the value looks like a token.
+    {
+        kind: "authorization",
+        expression: /(?<![A-Za-z0-9])bearer\s{1,8}([\w.~+/=-]{8,8192})/dgi,
+        isSecret: (value) => /\d|[a-z][A-Z]|[_+/=~]/.test(value),
+    },
+    // `Basic` without the header name, when the value is `user:password`.
+    {
+        kind: "authorization",
+        expression:
+            /(?<![A-Za-z0-9])basic\s{1,8}([A-Za-z0-9+/]{4,8192}={0,2})/dgi,
+        isSecret: isBasicCredentials,
+    },
+    // The password of `scheme://user:password@host`.
+    {
+        kind: "urlPassword",
+        expression: /:\/\/[^\s/?#"'<>:[]{0,256}:([^\s/?#"'<>]{1,512})(?=@)/dg,
+    },
+    // A password that holds `/`, `?` or `#` without percent-encoding.
+    {
+        kind: "urlPassword",
+        expression:
+            /:\/\/[^\s/?#"'<>:[]{0,256}:(?!\d{1,5}[/?#])([^\s"'<>@/?#]{0,256}[/?#][^\s"'<>@]{0,256})(?=@)/dg,
+    },
 ];
+
+/** Whether `value` is Base64 of a `user:password` pair. */
+function isBasicCredentials(value: string): boolean {
+    const digits = value.replace(/=+$/, "");
+    if (digits.length % 4 === 1) return false;
+
+    // The password may hold any bytes, such as those of UTF-8 letters.
+    return /^[^\p{Cc}:]*:/u.test(atob(digits));
+}

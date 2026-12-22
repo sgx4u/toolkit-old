@@ -17,6 +17,8 @@
 - [How much stays visible](#how-much)
 - [Taking values out and putting them back](#placeholders)
 - [Text that arrives in pieces](#streams)
+- [Objects and URLs](#objects)
+- [IP addresses](#addresses)
 - [What redactSecrets cannot see](#limits)
 - [What you can import](#import)
 
@@ -46,7 +48,7 @@ maskEmail({ text: "jane@example.com", unmaskedDomain: false });
 
 <h2 id="placeholders">🔁 Taking values out and putting them back</h2>
 
-`redactText` finds email addresses, card numbers, IP addresses, phone numbers, Aadhaar numbers, PANs, UPI IDs and secrets. Each one becomes a numbered placeholder, and the vault remembers what it stood for. The vault is a plain record, so you can store it as JSON and pass it back to keep numbering. Keep it as private as the text itself.
+`redactText` finds email addresses, card numbers, IP addresses, MAC addresses, phone numbers, IBANs, US Social Security numbers, Aadhaar numbers, PANs, UPI IDs and secrets. Each one becomes a numbered placeholder, and the vault remembers what it stood for. The vault is a plain record, so you can store it as JSON and pass it back to keep numbering. Keep it as private as the text itself.
 
 ```ts
 import { redactText, restoreText } from "@sgx4u/redact-toolkit";
@@ -68,9 +70,40 @@ A phone number written with `+` is always found. Without `+` it is found only fo
 
 <br />
 
+<h2 id="objects">🗂️ Objects and URLs</h2>
+
+`redactObject` copies a request, an error or a tool result. The value under a secret name, such as `password`, `authorization` or `apiKey`, is hidden whole and is not kept in the vault. Every other string is searched as `redactText` does. What cannot be read, such as a getter that throws or a reference back to a parent, becomes a marker. Numbers under ordinary names stay.
+
+`redactUrl` changes only the password and the secret parameters of a URL, and leaves the rest character for character.
+
+```ts
+import { redactObject, redactUrl } from "@sgx4u/redact-toolkit";
+
+redactObject({ value: { token: "abc", page: 2 } }).value;
+// { token: "[REDACTED]", page: 2 }
+
+redactUrl("/callback?code=abc123&page=2");
+// "/callback?code=[REDACTED]&page=2"
+```
+
+<br />
+
+<h2 id="addresses">🌐 IP addresses</h2>
+
+`anonymizeIpAddress` keeps the first 24 bits of an IPv4 address and the first 48 of an IPv6 address, so visits can still be counted by network. Text that is not an address gives `undefined`.
+
+```ts
+import { anonymizeIpAddress } from "@sgx4u/redact-toolkit";
+
+anonymizeIpAddress("2001:db8:1:2::7");
+// "2001:db8:1::"
+```
+
+<br />
+
 <h2 id="limits">⚠️ What redactSecrets cannot see</h2>
 
-A key from a known service has a prefix, so it is found with certainty. A password that is an ordinary word looks like any other word, so it stays. Keep such values out of the text in the first place.
+A key from a known service has a prefix, and a URL password or a `Bearer` value has a place of its own, so they are found. A password that is an ordinary word in a sentence looks like any other word, so it stays. Keep such values out of the text in the first place.
 
 ```ts
 import { redactSecrets } from "@sgx4u/redact-toolkit";

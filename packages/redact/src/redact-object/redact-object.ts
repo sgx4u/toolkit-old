@@ -1,0 +1,352 @@
+import { createSpanWriter, findSpans } from "../utils/redaction.util.js";
+import type { RedactionDetectorType } from "../types/redaction.type.js";
+import {
+    isSensitiveName,
+    normalizeName,
+} from "../utils/sensitive-name.util.js";
+import { findUrlSecretRanges } from "../utils/url.util.js";
+import type {
+    RedactObjectArgumentsType,
+    RedactObjectFindingType,
+    RedactObjectResultType,
+} from "./redact-object.type.js";
+
+/** Where a value sits: keys and indexes from the top. */
+type PathType = (string | number)[];
+
+/** What one object holds, read without trusting it. */
+type ContentType =
+    | { type: "value"; value: unknown }
+    | { type: "list"; items: unknown[] }
+    | { type: "record"; entries: [string, unknown][] };
+
+// Deeper than real data, and far from the end of the call stack.
+const greatestDepth = 100;
+const unreadable = "[Unreadable]";
+
+/**
+ * Copies an object, such as a request or an error, with its secrets and
+ * personal data hidden, before it is logged or sent to a model.
+ *
+ * The whole value under a secret key is hidden: a name such as `password`,
+ * `authorization`, `cookie`, `apiKey` or `client_secret`, or one that ends in
+ * `token`, `secret`, `signature` or `credential`, compared without case, `-`,
+ * `_` or `.`. `null`, `undefined`, `""` and booleans stay. The same holds for
+ * the value of a `[name, value]` pair in a list, of a `rawHeaders` list and
+ * of a `{ name, value }` or `{ key, value }` object whose name is secret.
+ * Every other string, and every key, is searched as `redactText` does, and
+ * URL passwords and secret parameters inside it are hidden too. A string is
+ * not parsed as JSON. Numbers under other keys stay.
+ *
+ * The copy holds plain data. A `Map`, `Headers`, `URLSearchParams` or
+ * `FormData` becomes an object, a repeated name a list. A `Set` becomes a
+ * list, a `Date` its ISO text and an `Error` an object with its `name`,
+ * `message`, `stack`, `cause` and own properties. An object with `toJSON` is
+ * copied from its result. Binary data becomes `[Binary]`, a function
+ * `[Function]`, a symbol `[Symbol]`, a reference back to a parent
+ * `[Circular]`, data more than 100 levels deep `[Too deep]`, and what cannot
+ * be read `[Unreadable]`. Nothing is mutated and nothing throws, except an
+ * error thrown by your own `find` or `replacement`.
+ *
+ * @example
+ * redactObject({ value: { password: "hunter2", mail: "jane@example.com" } }).value
+ * // { password: "[REDACTED]", mail: "[EMAIL_1]" }
+ * redactObject({ value: { url: "/cb?code=abc", retries: 2 } }).value
+ * // { url: "/cb?code=[SECRET_1]", retries: 2 }
+ * redactObject({ value: { pin: "4821" }, keys: ["pin"], replacement: "***" }).value
+ * // { pin: "***" }
+ * @see {@link redactText} Redacts one string, with the same options.
+ * @see {@link redactUrl} Redacts one URL.
+ * @see {@link restoreText} Puts the values of a string back.
+ */
+export function redactObject(
+    input: RedactObjectArgumentsType,
+): RedactObjectResultType {
+    const { value, keys = [], replacement, vault, kinds, ...options } = input;
+    const moreNames = new Set(keys.map((name) => normalizeName(name)));
+    const writer = createSpanWriter({
+        ...(replacement === undefined ? {} : { replacement }),
+        ...(vault === undefined ? {} : { vault }),
+    });
+    const isFindingSecrets = kinds === undefined || kinds.includes("secret");
+    const searchOptions = {
+        ...options,
+        ...(kinds === undefined ? {} : { kinds }),
+        detectors: [
+            ...(options.detectors ?? []),
+            ...(isFindingSecrets ? [urlDetector] : []),
+        ],
+    };
+    const findings: RedactObjectFindingType[] = [];
+    const parents = new Set<object>();
+
+    /** Writes a string with what is found in it hidden. */
+    function redactString(text: string, path: PathType): string {
+        const written = writer.write(text, findSpans(text, searchOptions));
+        for (const finding of written.findings) {
+            findings.push({ ...finding, path });
+        }
+
+        return written.text;
+    }
+
+    /** Hides a whole value because of the name it sits under. */
+    function hide(secret: unknown, path: PathType): unknown {
+        if (
+            secret === undefined ||
+            secret === null ||
+            secret === "" ||
+            typeof secret === "boolean"
+        ) {
+            return secret;
+        }
+
+        let substitute = "[REDACTED]";
+        if (typeof replacement === "string") {
+            substitute = replacement;
+        } else if (replacement !== undefined && typeof secret === "string") {
+            substitute = replacement("sensitiveKey", secret);
+        }
+        findings.push({
+            kind: "sensitiveKey",
+            path,
+            replacement: substitute,
+        });
+
+        return substitute;
+    }
+
+    /** The redacted copy of any value. */
+    function copy(source: unknown, path: PathType, name: string): unknown {
+        if (typeof source === "string") return redactString(source, path);
+        if (typeof source === "function") return "[Function]";
+        if (typeof source === "symbol") return "[Symbol]";
+        if (typeof source !== "object" || source === null) return source;
+        if (parents.has(source)) return "[Circular]";
+        if (path.length >= greatestDepth) return "[Too deep]";
+
+        const content = readContent(source);
+        parents.add(source);
+        let result: unknown;
+        if (content.type === "list") {
+            result = copyList(content.items, path, name);
+        } else if (content.type === "record") {
+            result = copyRecord(content.entries, path);
+        } else {
+            result = copy(content.value, path, name);
+        }
+        parents.delete(source);
+
+        return result;
+    }
+
+    /** The redacted copy of a list, also of one that holds header pairs. */
+    function copyList(
+        items: unknown[],
+        path: PathType,
+        name: string,
+    ): unknown[] {
+        const isRawHeaders = normalizeName(name) === "rawheaders";
+        const isPair =
+            typeof path.at(-1) === "number" &&
+            items.length === 2 &&
+            isSecretName(items[0]);
+
+        return items.map((item, index) => {
+            const isHeaderValue =
+                (isRawHeaders &&
+                    index % 2 === 1 &&
+                    isSecretName(items[index - 1])) ||
+                (isPair && index === 1);
+
+            return isHeaderValue
+                ? hide(item, [...path, index])
+                : copy(item, [...path, index], "");
+        });
+    }
+
+    /** The redacted copy of named values. */
+    function copyRecord(
+        entries: [string, unknown][],
+        path: PathType,
+    ): Record<string, unknown> {
+        const isNamedSecret = entries.some(
+            ([key, item]) =>
+                (key === "name" || key === "key") && isSecretName(item),
+        );
+        const copied = new Map<string, unknown>();
+        for (const [key, item] of entries) {
+            let written = redactString(key, [...path]);
+            // Two keys may be hidden by the same text.
+            for (let count = 2; copied.has(written); count += 1) {
+                written = `${redactString(key, [...path])} ${count}`;
+            }
+            const itemPath = [...path, written];
+            const isHidden =
+                isSensitiveName(key, moreNames) ||
+                (isNamedSecret && key === "value");
+            copied.set(
+                written,
+                isHidden ? hide(item, itemPath) : copy(item, itemPath, key),
+            );
+        }
+
+        return Object.fromEntries(copied);
+    }
+
+    /** Whether `name` is a string that names a secret. */
+    function isSecretName(name: unknown): boolean {
+        return typeof name === "string" && isSensitiveName(name, moreNames);
+    }
+
+    const copied = copy(value, [], "");
+
+    return { value: copied, vault: writer.vault, findings };
+}
+
+/** Finds URL passwords and secret parameters in the words of a string. */
+const urlDetector: RedactionDetectorType = {
+    kind: "secret",
+    find: (text) =>
+        [...text.matchAll(/[^\s"'<>]+/g)].flatMap((word) => {
+            const [url] = word;
+            // Plain checks, since a long word can hold many `?` and `//`.
+            const hasParameter = /[?#]/.test(url) && url.includes("=");
+            if (!hasParameter && !(url.includes("//") && url.includes("@"))) {
+                return [];
+            }
+
+            return findUrlSecretRanges(url).map(({ start, end }) => ({
+                start: word.index + start,
+                end: word.index + end,
+            }));
+        }),
+};
+
+/** Reads an object; anything that throws gives `[Unreadable]`. */
+function readContent(source: object): ContentType {
+    try {
+        return readKnownContent(source);
+    } catch {
+        return { type: "value", value: unreadable };
+    }
+}
+
+/** Reads the built-in shapes, then `toJSON`, then own properties. */
+function readKnownContent(source: object): ContentType {
+    if (Array.isArray(source)) {
+        return {
+            type: "list",
+            items: Array.from(source.keys(), (index) =>
+                readProperty(source, index),
+            ),
+        };
+    }
+    if (ArrayBuffer.isView(source) || source instanceof ArrayBuffer) {
+        return { type: "value", value: "[Binary]" };
+    }
+    if (source instanceof Date) {
+        const isValid = !Number.isNaN(source.getTime());
+
+        return {
+            type: "value",
+            value: isValid ? source.toISOString() : "Invalid Date",
+        };
+    }
+    if (source instanceof RegExp) {
+        return { type: "value", value: String(source) };
+    }
+    if (source instanceof Set) {
+        return { type: "list", items: [...(source as Set<unknown>)] };
+    }
+
+    const tag = Object.prototype.toString.call(source).slice(8, -1);
+    if (["Map", "Headers", "URLSearchParams", "FormData"].includes(tag)) {
+        return {
+            type: "record",
+            entries: groupByName(source as Map<unknown, unknown>),
+        };
+    }
+    if (tag === "String" || tag === "Number" || tag === "Boolean") {
+        return { type: "value", value: source.valueOf() };
+    }
+    if (source instanceof Error) {
+        const names = new Set([
+            "name",
+            "message",
+            "stack",
+            "cause",
+            "errors",
+            ...Object.keys(source),
+        ]);
+
+        return {
+            type: "record",
+            entries: [...names]
+                .filter((name) => name in source)
+                .map((name) => [name, readProperty(source, name)]),
+        };
+    }
+
+    const toJson: unknown = (source as { toJSON?: unknown }).toJSON;
+    if (typeof toJson === "function") {
+        const plain: unknown = toJson.call(source);
+        if (plain !== source) {
+            // Its result is read as it is, so `toJSON` cannot chain forever.
+            return typeof plain === "object" && plain !== null
+                ? readProperties(plain)
+                : { type: "value", value: plain };
+        }
+    }
+
+    const content = readProperties(source);
+    const isOpaque =
+        tag !== "Object" &&
+        content.type === "record" &&
+        content.entries.length === 0;
+
+    return isOpaque ? { type: "value", value: unreadable } : content;
+}
+
+/** The own enumerable properties, or the items of a list. */
+function readProperties(source: object): ContentType {
+    if (Array.isArray(source)) return readKnownContent(source);
+
+    return {
+        type: "record",
+        entries: Object.keys(source).map((name) => [
+            name,
+            readProperty(source, name),
+        ]),
+    };
+}
+
+/** One property, also when its getter throws. */
+function readProperty(source: object, name: string | number): unknown {
+    try {
+        return (source as Record<string | number, unknown>)[name];
+    } catch {
+        return unreadable;
+    }
+}
+
+/** The entries of a map-like object, the values of one name together. */
+function groupByName(source: {
+    entries: () => Iterable<[unknown, unknown]>;
+}): [string, unknown][] {
+    const groups = new Map<string, unknown[]>();
+    for (const [key, item] of source.entries()) {
+        const name = String(key);
+        const group = groups.get(name);
+        if (group === undefined) {
+            groups.set(name, [item]);
+        } else {
+            group.push(item);
+        }
+    }
+
+    return [...groups].map(([name, items]) => [
+        name,
+        items.length === 1 ? items[0] : items,
+    ]);
+}
