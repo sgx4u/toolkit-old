@@ -5,6 +5,7 @@ import {
     findAtoms,
     packAtoms,
     paragraphRank,
+    listCharacters,
 } from "../utils/atoms.util.js";
 import { assertMaxTokens } from "../utils/chunk-options.util.js";
 import type { RangeType } from "../utils/range.util.js";
@@ -163,17 +164,6 @@ export function chunkJson({
     function createChunk(text: string, { start, end }: RangeType): ChunkType {
         return { text, start, end, tokenCount: countTokens(text) };
     }
-}
-
-/** Lists every character of a text as an atom, whitespace too. */
-function listCharacters(text: string, locale: string): AtomType[] {
-    const segmenter = new Intl.Segmenter(locale, { granularity: "grapheme" });
-
-    return Array.from(segmenter.segment(text), ({ segment, index }) => ({
-        start: index,
-        end: index + segment.length,
-        rank: 0,
-    }));
 }
 
 /**

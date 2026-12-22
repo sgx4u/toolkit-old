@@ -49,10 +49,10 @@ export type TruncateMessagesToTokensArgumentsType<MessageType extends object> =
         isSystem?: (message: MessageType, index: number) => boolean;
         /**
          * Tells whether the kept run of newest messages may start at this
-         * message. Return `false` for a tool result, so the run starts at the
-         * call it answers, or at an earlier message that may start a run.
+         * message. Return `false` for a message that must stay with the one
+         * before it, as a tool result does.
          *
-         * @defaultValue Every message may start the run
+         * @defaultValue A message whose `role` is not `"tool"`
          */
         canStartRun?: (
             message: MessageType,

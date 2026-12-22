@@ -1,5 +1,6 @@
 import { estimateTokenCount } from "@sgx4u/token-toolkit";
 import { assertMaxTokens } from "../utils/chunk-options.util.js";
+import { canStartAtMessage, readMessageText } from "../utils/messages.util.js";
 import type { TruncateMessagesToTokensArgumentsType } from "./truncate-messages-to-tokens.type.js";
 
 /**
@@ -9,9 +10,9 @@ import type { TruncateMessagesToTokensArgumentsType } from "./truncate-messages-
  * A history that fits is returned as the same message objects, in the same
  * order. Otherwise the leading system messages are always kept, and the
  * newest messages are kept as one unbroken run that ends at the last message.
- * The run starts at a message that `canStartRun` allows, so a tool result can
- * stay with the call it answers: pass a callback that returns `false` for a
- * tool result. Each kept message is turned into text with `toText`, those
+ * The run starts at a message that `canStartRun` allows. By default that is
+ * every message but a tool result, so a tool result stays with the call it
+ * answers. Each kept message is turned into text with `toText`, those
  * texts are joined with `separator`, and `overheadTokens` is added once per
  * kept message. The input is not changed.
  *
@@ -37,12 +38,7 @@ import type { TruncateMessagesToTokensArgumentsType } from "./truncate-messages-
  *     { role: "assistant", content: "Calling." },
  *     { role: "tool", content: "Sunny." },
  * ];
- * truncateMessagesToTokens({
- *     messages,
- *     maxTokens: 20,
- *     countTokens,
- *     canStartRun: (message) => message.role !== "tool",
- * })
+ * truncateMessagesToTokens({ messages, maxTokens: 20, countTokens })
  * // [{ role: "assistant", content: "Calling." }, { role: "tool", content: "Sunny." }]
  * @see {@link chunkMessages} Splits a chat history into chunks that fit a token limit.
  * @see {@link selectWithinTokenBudget} Picks ranked passages that fit a token budget.
@@ -52,11 +48,11 @@ export function truncateMessagesToTokens<MessageType extends object>({
     messages,
     maxTokens,
     countTokens = estimateTokenCount,
-    toText = defaultToText,
+    toText = readMessageText,
     overheadTokens = 0,
     separator = "\n",
     isSystem = defaultIsSystem,
-    canStartRun = defaultCanStartRun,
+    canStartRun = canStartAtMessage,
 }: TruncateMessagesToTokensArgumentsType<MessageType>): MessageType[] {
     assertMaxTokens("truncateMessagesToTokens", maxTokens);
     if (!Number.isInteger(overheadTokens) || overheadTokens < 0) {
@@ -125,21 +121,9 @@ function findEarliestFit(
     return starts[low];
 }
 
-/** Turns a message into text: its string `content`, or the JSON of the message. */
-function defaultToText(message: object): string {
-    const content = (message as { content?: unknown }).content;
-
-    return typeof content === "string" ? content : JSON.stringify(message);
-}
-
 /** Tells whether a message is a system or developer message by its `role`. */
 function defaultIsSystem(message: object): boolean {
     const role = (message as { role?: unknown }).role;
 
     return role === "system" || role === "developer";
-}
-
-/** Lets every message start the kept run. */
-function defaultCanStartRun(): boolean {
-    return true;
 }

@@ -376,3 +376,14 @@ function findOverlapStart(
 
     return overlapStart;
 }
+
+/** Lists every character of a text as an atom, whitespace too. */
+export function listCharacters(text: string, locale: string): AtomType[] {
+    const segmenter = new Intl.Segmenter(locale, { granularity: "grapheme" });
+
+    return Array.from(segmenter.segment(text), ({ segment, index }) => ({
+        start: index,
+        end: index + segment.length,
+        rank: 0,
+    }));
+}

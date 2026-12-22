@@ -134,12 +134,15 @@ function readCueText(payload: string): { text: string; speakers: string[] } {
     return { text: text.trim(), speakers };
 }
 
-/** Decodes the character references WebVTT text may hold. */
+/** Decodes the character references that are common in subtitle text. */
 function decodeCharacters(text: string): string {
     return text
         .replaceAll("&lt;", "<")
         .replaceAll("&gt;", ">")
         .replaceAll("&nbsp;", " ")
+        .replaceAll("&quot;", '"')
+        .replaceAll("&apos;", "'")
+        .replaceAll("&#39;", "'")
         .replaceAll("&lrm;", "\u200E")
         .replaceAll("&rlm;", "\u200F")
         .replaceAll("&amp;", "&");

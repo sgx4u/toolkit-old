@@ -50,7 +50,7 @@ Each function has its own line in the [Functions section of the package README](
 - You bring the tokenizer. The package calls the `countTokens` you pass, and estimates when you pass nothing. [`@sgx4u/token-toolkit`](../token/README.md) has a counter for OpenAI's `o200k_base` encoding.
 - The limit is a promise. No chunk and no truncated text or document counts more than the `maxTokens` you passed.
 - It trusts your types. A function takes what its types say, and TypeScript reports a wrong call. See [How it works](./02-how-it-works.md#types).
-- It reads Markdown at the top level: headings, code fences, tables and blocks of text. A code block inside a list item is part of that item's text.
+- It reads Markdown at the top level: headings, code fences, tables and blocks of text. A code block inside a quote, or indented four spaces or more, is part of the text around it.
 - Every option goes on the call. If you want the same sizes everywhere, write a small wrapper function.
 
 <br />

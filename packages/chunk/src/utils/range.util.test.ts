@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { trimRange } from "./range.util.js";
+import { trimRange, createChunk } from "./range.util.js";
 
 describe("trimRange", () => {
     it("keeps a span with no whitespace around it", () => {
@@ -67,5 +67,16 @@ describe("trimRange", () => {
             start: 0,
             end: 0,
         });
+    });
+});
+
+describe("createChunk", () => {
+    it("trims the span and counts the text", () => {
+        expect(
+            createChunk("\n\n ab \n", (text) => text.length, {
+                start: 0,
+                end: 7,
+            }),
+        ).toEqual({ text: " ab", start: 2, end: 5, tokenCount: 3 });
     });
 });

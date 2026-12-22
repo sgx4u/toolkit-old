@@ -148,7 +148,7 @@ chunkMarkdown({
 
 A code fence or a table too big for one chunk becomes chunks of its own. Each part of a fence is written as a complete fence, and each part of a table starts with the header rows, so every chunk can be read alone. For these chunks `text` is longer than `input.slice(start, end)`; `start` and `end` mark the lines or rows the chunk holds. The headings right before such a block are a chunk of their own.
 
-A code fence or a table inside a list item or a quote is not treated as a block: it is part of that item's text.
+A code fence or a table inside a quote, or indented four spaces or more (as in a nested list item), is not treated as a block: it is part of the text around it. One indented up to three spaces is a block of its own, also under a list item.
 
 <br />
 
@@ -264,7 +264,7 @@ With the default `keep: "start"`, the result is the kept part, a blank line, the
 
 <h2 id="messages">💬 Fitting a chat history</h2>
 
-`truncateMessagesToTokens` keeps the leading system messages and the newest messages that fit, as one run up to the last message. Pass `canStartRun` so a tool result stays with the call it answers. If the system messages or the last group do not fit, the call throws `RangeError`.
+`truncateMessagesToTokens` keeps the leading system messages and the newest messages that fit, as one run up to the last message. The run does not start at a tool result, so a result stays with the call it answers; pass `canStartRun` to choose differently. If the system messages or the last group do not fit, the call throws `RangeError`.
 
 <br />
 

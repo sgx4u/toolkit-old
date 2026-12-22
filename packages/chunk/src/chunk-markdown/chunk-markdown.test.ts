@@ -989,4 +989,19 @@ describe("chunkMarkdown", () => {
             "# Two\n\nMore text here.",
         ]);
     });
+
+    it("reads dashes under a list item or a quote as a rule", () => {
+        for (const line of ["- only item here", "1. first", "> quoted line"]) {
+            const chunks = chunkMarkdown({
+                markdown: `# Guide\n\n${line}\n---\n\nbody text goes here`,
+                maxTokens: 4,
+                overlapTokens: 0,
+                countTokens: (text) => text.split(/\s+/).length,
+            });
+
+            for (const { headingPath } of chunks) {
+                expect(headingPath).toEqual(["Guide"]);
+            }
+        }
+    });
 });

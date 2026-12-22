@@ -33,8 +33,11 @@ type WrapperType = {
  * or one of only whitespace gives `[]`. Four kinds of top-level block are told
  * apart: a heading (a `#` heading, or a line underlined with `=` or `-`), a
  * fenced code block, a table, and text, which is a paragraph, a list or a
- * quote up to the next blank line. A fence or a table inside a list item or a
- * quote is part of that item's text.
+ * quote up to the next blank line. A fence or a table inside a quote, or
+ * indented four spaces or more, is part of the text around it. One indented up
+ * to three spaces is a block of its own, also under a list item. A line of
+ * dashes under a list item or a quote is a rule, not the underline of a
+ * heading.
  *
  * A chunk prefers to start at a heading, and a higher-level heading is a
  * better place than a lower-level one. A heading stays with the block after
@@ -107,6 +110,8 @@ export function chunkMarkdown(
     let run: AtomType[] = [];
     // How many atoms at the end of the run belong to headings.
     let headingAtomCount = 0;
+    // The block the last packed chunk starts in.
+    let blockIndex = 0;
 
     for (const [index, block] of blocks.entries()) {
         const wrapper = fits(block) ? undefined : readWrapper(markdown, block);
@@ -202,15 +207,16 @@ export function chunkMarkdown(
         for (const span of spans) {
             const { start, end } = trimRange(markdown, span);
             const text = markdown.slice(start, end);
-            const blockCount = blocks.filter(
-                (block) => block.start <= start,
-            ).length;
+            // Chunks come in order, so the search goes on from the last block.
+            while ((blocks[blockIndex + 1]?.start ?? Infinity) <= start) {
+                blockIndex += 1;
+            }
             chunks.push({
                 text,
                 start,
                 end,
                 tokenCount: countTokens(text),
-                headingPath: [...headingPaths[blockCount - 1]!],
+                headingPath: [...headingPaths[blockIndex]!],
             });
         }
         run = [];

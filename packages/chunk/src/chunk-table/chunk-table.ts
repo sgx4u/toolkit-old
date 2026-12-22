@@ -1,11 +1,13 @@
 import {
     findFittingStart,
+    listCharacters,
     packAtoms,
     paragraphRank,
     sentenceRank,
     type AtomType,
 } from "../utils/atoms.util.js";
 import { readChunkOptions } from "../utils/chunk-options.util.js";
+import { findLastFit } from "../utils/last-fit.util.js";
 import type { RangeType } from "../utils/range.util.js";
 import type {
     ChunkTableArgumentsType,
@@ -240,7 +242,7 @@ function splitRow({
                 part.map((written, index) =>
                     index === column ? text.slice(0, end) : written,
                 );
-            const end = rowFits(place(text.length))
+            let end = rowFits(place(text.length))
                 ? text.length
                 : findFittingStart({
                       text,
@@ -249,7 +251,16 @@ function splitRow({
                       wholeWords: !isEmpty,
                       fits: (index) => rowFits(place(index)),
                   });
-            if (end === 0 && isEmpty) throw createSizeError();
+            // A long run of whitespace has no word to cut at, so it is cut by
+            // characters.
+            if (end === 0 && isEmpty) {
+                const characters = listCharacters(text, locale);
+                const count = findLastFit(0, characters.length, (candidate) =>
+                    rowFits(place(characters[candidate - 1]!.end)),
+                );
+                end = characters[count - 1]?.end ?? 0;
+                if (end === 0) throw createSizeError();
+            }
             if (end > 0) {
                 part = place(end);
                 isEmpty = false;

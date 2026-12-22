@@ -2,7 +2,7 @@
 id: chunk
 type: module
 code: [packages/chunk/]
-updated: 2026-12-21
+updated: 2026-12-23
 ---
 
 <div align="center">
@@ -18,7 +18,7 @@ updated: 2026-12-21
 <br />
 
 > [!NOTE]
-> **18 functions, published on npm.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/chunk`](../../../project/chunk/README.md).
+> **18 functions.** The package is on npm, where the 1.x releases hold 4 of them. The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/chunk`](../../../project/chunk/README.md).
 
 <br />
 
@@ -51,7 +51,7 @@ Callers fit text into the token limit of a language model: they split plain text
 11. `chunkJson` writes each chunk as valid JSON that keeps the path from the root. Objects split between keys, arrays between items, and a string only as a last resort. Array indices are not written.
 12. `chunkTable` splits rows or delimited text into chunks that each repeat the header, as Markdown or CSV. `start` and `end` are data-row indexes. A row that does not fit with the header is written as several rows with the same columns; a header that leaves no room for one character throws `RangeError`.
 13. `chunkTranscript` splits SRT or WebVTT on cue boundaries. `start` and `end` are times in milliseconds. Overlap repeats whole cues. A cue over the limit is split as `chunkText` splits text, and a chunk holding a part of it has that cue's times.
-14. `truncateMessagesToTokens` keeps leading system messages and the newest unbroken run that fits. `canStartRun` can keep a tool result with the call it answers. System messages or the last group that do not fit throw `RangeError`.
+14. `truncateMessagesToTokens` keeps leading system messages and the newest unbroken run that fits. The run does not start at a tool result unless `canStartRun` allows it, so a result stays with the call it answers. System messages or the last group that do not fit throw `RangeError`.
 15. `selectWithinTokenBudget` walks ranked items best first, keeps those that fit, and skips one that does not so a later smaller item can still be kept.
 16. `truncateJsonToTokens` returns valid JSON text within `maxTokens`, cutting long strings and long arrays together and saying how much was left out. When the smallest form does not fit, the call throws `RangeError`.
 17. `mergeChunks` joins chunks of one document that overlap or touch. With the document text, chunks with only whitespace between them also join, and that whitespace is kept. Each result lists the input indexes that went into it.
@@ -74,13 +74,14 @@ Callers fit text into the token limit of a language model: they split plain text
 packages/chunk/package.json      name @sgx4u/chunk-toolkit, one export ".", scripts
 packages/chunk/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
 packages/chunk/src/types/        ChunkType, ChunkOptionsType, CountTokensType
-packages/chunk/src/utils/atoms.util.ts            listAtoms splits a span into pieces that fit (findAtoms does the same without the error); packAtoms groups them into chunks; findFittingStart and findFittingEnd find the longest start or end of a text that fits, for truncateTextToTokens
+packages/chunk/src/utils/atoms.util.ts            listAtoms splits a span into pieces that fit (findAtoms does the same without the error, and listCharacters lists every character); packAtoms groups them into chunks; findFittingStart and findFittingEnd find the longest start or end of a text that fits, for truncateTextToTokens
 packages/chunk/src/utils/markdown-blocks.util.ts  parseMarkdownBlocks reads the top-level blocks
 packages/chunk/src/utils/chunk-options.util.ts    the defaults and the two size checks
 packages/chunk/src/utils/cosine-similarity.util.ts  cosineSimilarity of two vectors of the same length
 packages/chunk/src/utils/last-fit.util.ts         findLastFit finds the longest start of a list of pieces that fits, with few counts
+packages/chunk/src/utils/messages.util.ts         the text of a message and where kept or chunked messages may start, for chunkMessages and truncateMessagesToTokens
 packages/chunk/src/utils/segments.util.ts         chunkTexts groups texts into chunks, for chunkSegments and chunkTranscript
-packages/chunk/src/utils/range.util.ts            trimRange narrows a span to its text; createFits checks a span against a token limit
+packages/chunk/src/utils/range.util.ts            trimRange narrows a span to its text; createFits checks a span against a token limit; createChunk makes and counts the chunk of a span
 packages/chunk/src/input-sweep.test.ts   the input sweep: every export called with awkward in-type values
 packages/chunk/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary
 packages/chunk/README.md         what it is, install, usage, conventions and the list of exports

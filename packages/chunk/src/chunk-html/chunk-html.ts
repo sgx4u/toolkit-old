@@ -566,13 +566,25 @@ function readTag(
     const name = html.slice(nameStart, index).toLowerCase();
 
     let quote: string | undefined;
+    // A quote opens a value only right after `=`. In `title=it's` it is a
+    // character of an unquoted value.
+    let isValueNext = false;
+    let isUnquoted = false;
     for (; index < html.length; index += 1) {
         const character = html[index]!;
         if (quote !== undefined) {
             if (character === quote) quote = undefined;
-        } else if (character === '"' || character === "'") {
-            quote = character;
-        } else if (character === ">") {
+        } else if (character !== ">") {
+            if (/\s/.test(character)) {
+                isUnquoted = false;
+            } else if (isValueNext) {
+                isValueNext = false;
+                if (character === '"' || character === "'") quote = character;
+                else isUnquoted = true;
+            } else if (character === "=" && !isUnquoted) {
+                isValueNext = true;
+            }
+        } else {
             // The `/` of an unquoted value, as in `<a href=x/>`, closes nothing.
             const isSelfClosing =
                 html[index - 1] === "/" &&

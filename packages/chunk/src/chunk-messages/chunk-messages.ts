@@ -1,6 +1,7 @@
 import { estimateTokenCount } from "@sgx4u/token-toolkit";
 import { assertMaxTokens } from "../utils/chunk-options.util.js";
 import { findLastFit } from "../utils/last-fit.util.js";
+import { canStartAtMessage, readMessageText } from "../utils/messages.util.js";
 import type {
     ChunkMessagesArgumentsType,
     MessageChunkType,
@@ -45,10 +46,10 @@ export function chunkMessages<MessageType extends object>({
     maxTokens,
     countTokens = estimateTokenCount,
     overlapMessages = 0,
-    toText = defaultToText,
+    toText = readMessageText,
     overheadTokens = 0,
     separator = "\n",
-    canStartRun = defaultCanStartRun,
+    canStartRun = canStartAtMessage,
 }: ChunkMessagesArgumentsType<MessageType>): MessageChunkType<MessageType>[] {
     assertMaxTokens("chunkMessages", maxTokens);
     if (!Number.isInteger(overlapMessages) || overlapMessages < 0) {
@@ -112,16 +113,4 @@ export function chunkMessages<MessageType extends object>({
     }
 
     return chunks;
-}
-
-/** Turns a message into text: its string `content`, or the JSON of the message. */
-function defaultToText(message: object): string {
-    const content = (message as { content?: unknown }).content;
-
-    return typeof content === "string" ? content : JSON.stringify(message);
-}
-
-/** Lets a chunk start at every message except a tool result. */
-function defaultCanStartRun(message: object): boolean {
-    return (message as { role?: unknown }).role !== "tool";
 }

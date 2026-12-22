@@ -248,4 +248,20 @@ describe("chunkTable", () => {
             "|  | remarkable |",
         ]);
     });
+
+    it("splits a cell that holds a long run of spaces", () => {
+        const cell = `a${" ".repeat(100)}b`;
+        const chunks = chunkTable({
+            rows: [["n"], [cell]],
+            format: "csv",
+            maxTokens: 20,
+            overlapTokens: 0,
+            countTokens: (text) => text.length,
+        });
+
+        expect(chunks.map(({ text }) => text.slice(2)).join("")).toBe(cell);
+        for (const { tokenCount } of chunks) {
+            expect(tokenCount).toBeLessThanOrEqual(20);
+        }
+    });
 });

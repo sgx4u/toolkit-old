@@ -1,4 +1,4 @@
-import type { ChunkType, CountTokensType } from "../types/chunk.type.js";
+import type { ChunkType } from "../types/chunk.type.js";
 import {
     type AtomType,
     keepTogetherRank,
@@ -7,7 +7,12 @@ import {
     paragraphRank,
 } from "../utils/atoms.util.js";
 import { readChunkOptions } from "../utils/chunk-options.util.js";
-import { createFits, type RangeType, trimRange } from "../utils/range.util.js";
+import {
+    createChunk,
+    createFits,
+    type RangeType,
+    trimRange,
+} from "../utils/range.util.js";
 import type { ChunkCodeArgumentsType } from "./chunk-code.type.js";
 
 /** The rank of a piece that starts at a line, as `listAtoms` gives it. */
@@ -82,18 +87,6 @@ export function chunkCode(input: string | ChunkCodeArgumentsType): ChunkType[] {
             : packAtoms({ atoms, fits: fitsMaxTokens });
 
     return ranges.map((span) => createChunk(code, countTokens, span));
-}
-
-/** Makes the chunk of a span, trimmed. */
-function createChunk(
-    text: string,
-    countTokens: CountTokensType,
-    span: RangeType,
-): ChunkType {
-    const { start, end } = trimRange(text, span);
-    const chunk = text.slice(start, end);
-
-    return { text: chunk, start, end, tokenCount: countTokens(chunk) };
 }
 
 /**

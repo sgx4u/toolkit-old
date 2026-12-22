@@ -167,6 +167,23 @@ describe("truncateMessagesToTokens", () => {
             }),
         ).toEqual([messages[0], messages[2]]);
     });
+
+    it("does not start the kept run at a tool result by default", () => {
+        const messages = [
+            { role: "system", content: "Rules." },
+            { role: "user", content: "Weather?" },
+            { role: "assistant", content: "Calling." },
+            { role: "tool", content: "Sunny." },
+        ];
+        const countTokens = (text: string) => text.length;
+
+        expect(
+            truncateMessagesToTokens({ messages, maxTokens: 22, countTokens }),
+        ).toEqual([messages[0], messages[2], messages[3]]);
+        expect(() =>
+            truncateMessagesToTokens({ messages, maxTokens: 14, countTokens }),
+        ).toThrow(RangeError);
+    });
 });
 
 /** Builds a short history from a seed. */
