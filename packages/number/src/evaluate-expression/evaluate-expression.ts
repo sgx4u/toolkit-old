@@ -119,7 +119,7 @@ function readProduct(reader: ReaderType): number | undefined {
 
 /** A power with any leading signs. Every level of nesting passes here. */
 function readSigned(reader: ReaderType): number | undefined {
-    if (reader.depth >= maximumDepth) return undefined;
+    if (reader.depth > maximumDepth) return undefined;
 
     reader.depth += 1;
     const sign = reader.tokens[reader.index];

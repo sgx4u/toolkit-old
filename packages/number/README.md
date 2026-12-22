@@ -78,7 +78,7 @@ allocateByWeights({ total: 100, weights: [1, 1, 1] });
 
 - **Nothing is mutated.** No function changes its input, and every list or object it makes is a separate one.
 - **Few things throw.** `allocateByWeights` throws a `RangeError` for a total that is not a safe integer, and for weights that are negative or cannot share the total. Nothing else throws.
-- **No answer is `undefined`.** A number that is not finite, a division by zero, reversed bounds or text that cannot be read gives `undefined`. A test such as `isPrime` gives `false`.
+- **No answer means `undefined`.** A number that is not finite, a division by zero, reversed bounds or text that cannot be read gives `undefined`. A test such as `isPrime` gives `false`.
 - **Decimals as written.** The precise, rounding and percentage functions work on the decimal text of each number, so `0.1 + 0.2` is `0.3`. They still take and return ordinary numbers.
 - **A locale decides the signs.** `parseLocaleNumber`, `parsePercent` and `parseCurrency` take digits and separators from `Intl`, and `"en"` is the default where the locale is optional. `parseCompactNumber` reads the locale's short suffixes and the English ones. `extractNumbers` has no locale: the comma groups digits and the dot is the decimal sign.
 - **Digit groups are checked.** Where a locale reads groups, the last has three digits and those before it three, or two as in India, so `1,50` in `en` is `undefined` and not 150.

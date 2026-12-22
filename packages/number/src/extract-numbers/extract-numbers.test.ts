@@ -58,6 +58,13 @@ describe("extractNumbers", () => {
         expect(extractNumbers(`${"9".repeat(308)} million`)).toEqual([]);
     });
 
+    it("reads the other short suffixes of money", () => {
+        expect(extractNumbers("$3bn, $2 mn, €1Tn and $1.5MM")).toEqual([
+            3e9, 2_000_000, 1e12, 1_500_000,
+        ]);
+        expect(extractNumbers("3bn, 2mn, 5MM and $2mm")).toEqual([3, 2, 5, 2]);
+    });
+
     it("finishes a long input quickly", () => {
         const text = `${"n ".repeat(20_000)}12`;
         const started = Date.now();

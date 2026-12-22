@@ -41,7 +41,7 @@ updated: 2026-12-23
 3. Text: `parseNumber` reads plain decimals, `parseLocaleNumber` reads what `Intl.NumberFormat` writes for a locale, `parsePercent`, `parseCurrency` and `parseBytes` read those, `formatBytes` writes a size, `extractNumbers` lists the numbers in a text, `parseCompactNumber` reads short forms such as `1.2K`, `parseNumberRanges` reads lists such as `1-3, 5` without expanding them, and `evaluateExpression` works out arithmetic without running it as code. Digit groups of the wrong size are refused.
 4. `toRomanNumeral` and `fromRomanNumeral` convert the standard form, from 1 to 3999.
 5. `allocateByWeights` splits an integer by weights with the [largest-remainder](../../../glossary.md#number-words) method, so the parts add up to the total exactly.
-6. Nothing mutates its input. No answer is `undefined` or `false`; only `allocateByWeights` throws.
+6. Nothing mutates its input. No answer means `undefined` or `false`; only `allocateByWeights` throws.
 7. One entry point, `@sgx4u/number-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
 
 **Out of scope:** formatting numbers, currencies and percentages, which `Intl.NumberFormat` does (`formatBytes` is here because `Intl` does not pick the unit); averages and other statistics, which are the [`statistics`](../statistics/README.md) package's; random numbers, which are the [`random`](../random/README.md) package's; numbers in words, which are the [`language`](../language/README.md) package's; arbitrary-precision number types: the precise functions take and return ordinary numbers; amounts with a currency, which are planned in the `money` package.

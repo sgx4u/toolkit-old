@@ -96,8 +96,8 @@ describe("evaluateExpression", () => {
     it("bounds nesting and length", () => {
         const nested = (depth: number): string =>
             `${"(".repeat(depth)}1${")".repeat(depth)}`;
-        expect(evaluateExpression(nested(99))).toBe(1);
-        expect(evaluateExpression(nested(100))).toBeUndefined();
+        expect(evaluateExpression(nested(100))).toBe(1);
+        expect(evaluateExpression(nested(101))).toBeUndefined();
         expect(evaluateExpression(`${"-".repeat(500)}1`)).toBeUndefined();
         expect(evaluateExpression(`1${"+1".repeat(499)}`)).toBe(500);
         expect(evaluateExpression(`1${"+1".repeat(500)}`)).toBeUndefined();

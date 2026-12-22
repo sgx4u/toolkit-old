@@ -6,7 +6,8 @@ const scaleWord =
     /\s?(thousand|lakhs?|lacs?|million|crores?|billion|trillion)(?![\p{L}\p{N}\p{M}_])/iuy;
 
 /** A short suffix that only an amount of money takes. */
-const moneySuffix = /([KkMBT]|\s?Cr)(?![\p{L}\p{N}\p{M}_])/uy;
+const moneySuffix =
+    /(MM|[KkMBT]|\s?(?:[BbMmTt][Nn]|Cr))(?![\p{L}\p{N}\p{M}_])/uy;
 
 /**
  * A word with the digits that end it, which is skipped, or one number. The
@@ -26,8 +27,9 @@ const numberExpression =
  * so `2026-12-21` is three numbers. The comma is never a decimal sign:
  * `1.234,56` is read as `1.234` and `56`. An input with no number returns
  * `[]`. The words `thousand`, `lakh`, `million`, `crore`, `billion` and
- * `trillion` after a number are part of it. So are `K`, `k`, `M`, `B`, `T` and
- * `Cr` after an amount that a currency sign stands before, as in `$1.5M`;
+ * `trillion` after a number are part of it. So are `K`, `k`, `M`, `MM`, `B`,
+ * `T`, `mn`, `bn`, `tn` and `Cr` after an amount that a currency sign stands
+ * before, as in `$1.5M` or `$3bn`;
  * elsewhere they are units, so `5M` is 5. Nothing throws and no input is mutated.
  *
  * @example
@@ -72,9 +74,12 @@ function applySuffix(
         (isMoney ? matchAt(moneySuffix, text, end) : undefined) ??
         matchAt(scaleWord, text, end);
     while (suffix !== undefined && scaled !== undefined) {
-        const multiplier = englishCompactSuffixes.get(
-            suffix.trim().toLowerCase(),
-        )!;
+        const word = suffix.trim();
+        // `MM` is a million in finance.
+        const multiplier =
+            word === "MM"
+                ? 1e6
+                : englishCompactSuffixes.get(word.toLowerCase())!;
         scaled = multiplyDecimals(scaled, multiplier);
         end += suffix.length;
         suffix = matchAt(scaleWord, text, end);
