@@ -26,8 +26,8 @@ export type AnyGuardType<
 /**
  * A type guard for `Narrowed`, or a plain predicate when `false` could then
  * mean something the type does not say: a list with a spread can hold guards
- * its type does not tell of, and a generic guard proves only `unknown` while it
- * still refuses some values.
+ * its type does not tell of, and a generic guard proves only `unknown` or
+ * `never` while it still refuses, or passes, some values.
  */
 type GuardOrPredicateType<
     Value,
@@ -38,7 +38,9 @@ type GuardOrPredicateType<
     : true extends {
             [Index in keyof Proved]: unknown extends Proved[Index]
                 ? true
-                : false;
+                : [Proved[Index]] extends [never]
+                  ? true
+                  : false;
         }[number]
       ? PredicateType<Value>
       : (value: Value) => value is Extract<Narrowed, Value>;

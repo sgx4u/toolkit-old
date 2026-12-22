@@ -14,10 +14,12 @@ import type {
  * predicate is called, and it is not changed. An error thrown by a predicate
  * reaches the caller of the returned predicate. When the list is written
  * in the call and holds only type guards, the result is a type guard that
- * proves one of their types. One plain predicate or one generic guard, such as
- * `isDefined` for any value, makes the result a plain predicate: a guard that
- * is `false` for a reason its type does not name would tell TypeScript a wrong
- * type.
+ * proves one of their types. One plain predicate, or one generic guard whose
+ * type is open, such as `isDefined`, makes the result a plain predicate: a
+ * guard that is `false` for a reason its type does not name would tell
+ * TypeScript a wrong type. Write each guard itself, not a choice between two
+ * such as `flag ? isText : isNumber`, which TypeScript reads as one guard for
+ * both types.
  *
  * @example
  * const isOutOfRange = anyPass([

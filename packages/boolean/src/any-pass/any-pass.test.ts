@@ -205,4 +205,13 @@ describe("anyPass", () => {
         expectTypeOf(isListed).toEqualTypeOf<(value: unknown) => boolean>();
         expect(isListed("a")).toBe(true);
     });
+
+    it("stays a plain predicate with a guard that extracts from its input", () => {
+        const isText = <Value>(value: Value): value is Extract<Value, string> =>
+            typeof value === "string";
+        const isListed = anyPass([isText]);
+
+        expectTypeOf(isListed).toEqualTypeOf<(value: unknown) => boolean>();
+        expect(["a", 1].filter(isListed)).toEqual(["a"]);
+    });
 });

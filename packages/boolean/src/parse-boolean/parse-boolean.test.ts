@@ -162,4 +162,12 @@ describe("parseBoolean", () => {
 
         expect(parseBoolean({ value })).toBeUndefined();
     });
+
+    it.each([
+        ["होय", "mr", true],
+        ["ના", "gu", false],
+        ["ไม่ใช่", "th", false],
+    ])("reads the second word %s of %s", (value, locale, expected) => {
+        expect(parseBoolean({ value, locale })).toBe(expected);
+    });
 });
