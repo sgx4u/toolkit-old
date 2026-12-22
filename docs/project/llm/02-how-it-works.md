@@ -32,6 +32,8 @@ No function changes a value you pass in, and none throws. A function takes what 
 
 A keyword the provider does not read is removed. What it asked for goes into `description`, and a warning says where it was.
 
+The branches of `allOf` become one schema, and a local `$ref` among them is copied in. Of two limits the stricter one stays; other values that disagree are left out, with a warning.
+
 ```ts
 import { toToolSchema } from "@sgx4u/llm-toolkit";
 
@@ -58,7 +60,9 @@ OpenAI strict mode needs every property to be required, so an optional property 
 - **Gemini:** `$defs`, `const` as `enum`, and a warning for a recursive `$ref`.
 - **MCP:** the schema as it is.
 
-The schema rules were read from each provider's documentation on 2026-12-14, and the error and reply shapes on 2026-12-23.
+`toTool` makes OpenAI and Anthropic tools strict. Pass `strict: false` to send your schema as it is, for a record with free keys or past Anthropic's per-request limit on strict tools.
+
+The schema rules were read from each provider's documentation on 2026-12-14 and Anthropic's again on 2026-12-23, and the error and reply shapes on 2026-12-23.
 
 <br />
 
@@ -87,7 +91,7 @@ readLlmResponse({
 // }
 ```
 
-A value that is not a reply of that API gives `undefined`.
+`toolCalls` lists what your app has to run or answer, also the computer, shell and patch calls of the Responses API and its MCP approval requests. A value that is not a reply of that API gives `undefined`.
 
 <br />
 
@@ -104,7 +108,7 @@ parseLlmError({
 // "rateLimit"
 ```
 
-A provider sends no code for some cases, such as a prompt that is too long for Anthropic or Gemini. The words of the message are read then, and a provider may change them.
+A provider's code does not tell some cases, such as a prompt that is too long for Anthropic or Gemini, or one OpenAI request above the whole per-minute limit. The words of the message are read then, and a provider may change them.
 
 <br />
 

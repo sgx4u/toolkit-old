@@ -30,11 +30,15 @@ export type LlmFinishReasonType =
 /** A tool the model asks the app to run. */
 export type LlmToolCallType = {
     /**
-     * The id the result is sent back with. Gemini may give none, and then it
+     * The id the result is sent back with: for an MCP approval request, its
+     * `approval_request_id`. Gemini may give none, and then it
      * is `undefined`.
      */
     id: string | undefined;
-    /** The name of the tool. */
+    /**
+     * The name of the tool. For a tool of the Responses API that is not a
+     * function, the item type, such as `"computer_call"`.
+     */
     name: string;
     /**
      * The parsed arguments. The text as it came when it is not valid JSON,

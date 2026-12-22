@@ -59,13 +59,49 @@ const finishReasons: Readonly<Record<string, LlmFinishReasonType>> = {
     MISSING_THOUGHT_SIGNATURE: "error",
 };
 
+/** Responses API items the app always answers. */
+const appCallTypes = new Set([
+    "computer_call",
+    "local_shell_call",
+    "shell_call",
+    "apply_patch_call",
+    "mcp_approval_request",
+]);
+
+/** Responses API items the app answers when their `execution` is `client`. */
+const clientCallTypes = new Set([
+    "tool_search_call",
+    "video_metadata_call",
+    "video_read_call",
+]);
+
+/** Fields of a Responses API item that are not about what to do. */
+const itemKeys = new Set([
+    "id",
+    "call_id",
+    "type",
+    "status",
+    "created_by",
+    "caller",
+]);
+
 /**
  * Reads the text, reasoning, tool calls, finish reason and token usage out of
  * a reply of OpenAI, Anthropic or Gemini.
  *
  * The reply is a whole one, not a stream chunk. Only the first choice or
  * candidate is read. Tools the provider runs itself, such as web search, and
- * images and audio are left out. A reply that calls a tool and ended normally
+ * images and audio are left out.
+ *
+ * The computer, shell, apply patch, tool search and video items of the
+ * Responses API that your app runs, and an MCP approval request, are tool
+ * calls too. Their `name` is the item type, such as `"apply_patch_call"`, and
+ * `arguments` holds the other fields, such as `operation`. The `id` is the
+ * `call_id` to answer with, or the approval request id. A shell call in a
+ * hosted container is left out. Empty arguments text is read as `{}`, and a
+ * `content` list of an OpenAI-compatible server is read as its parts.
+ *
+ * A reply that calls a tool and ended normally
  * has `"toolCalls"` as its finish reason. A refusal is `"contentFilter"`,
  * with the refusal message in `text`; a prompt Gemini blocked is
  * `"contentFilter"` with no text. For `openai-chat`, the reasoning is the
@@ -147,6 +183,8 @@ function readResponses(response: NodeType): PartsType | undefined {
             parts.toolCalls.push(
                 createCall(item["call_id"], item["name"], item["input"]),
             );
+        } else if (isAppCall(item)) {
+            parts.toolCalls.push(readItemCall(item));
         } else if (item["type"] === "reasoning") {
             for (const part of toNodes(item["summary"])) {
                 parts.reasonings.push(toText(part["text"]));
@@ -172,13 +210,37 @@ function readResponses(response: NodeType): PartsType | undefined {
     return parts;
 }
 
+/** Whether a Responses API item waits for the app to answer it. */
+function isAppCall(item: NodeType): boolean {
+    const type = toText(item["type"]);
+    if (clientCallTypes.has(type)) return item["execution"] === "client";
+
+    // A shell call in a hosted container is run by OpenAI.
+    return (
+        appCallTypes.has(type) &&
+        toNode(item["environment"])["type"] !== "container_reference"
+    );
+}
+
+/** The tool call of an item that has no function name of its own. */
+function readItemCall(item: NodeType): LlmToolCallType {
+    const fields = Object.fromEntries(
+        Object.entries(item).filter(([key]) => !itemKeys.has(key)),
+    );
+
+    // An approval request has no `call_id`: it is answered by its `id`.
+    return createCall(item["call_id"] ?? item["id"], item["type"], fields);
+}
+
 /** Reads a `chat.completion` object. */
 function readChatCompletion(response: NodeType): PartsType | undefined {
     const choice = toNodes(response["choices"])[0];
     const message = choice?.["message"];
     if (choice === undefined || !isNode(message)) return undefined;
     const content = message["content"] ?? "";
-    if (typeof content !== "string") return undefined;
+    if (typeof content !== "string" && !Array.isArray(content)) {
+        return undefined;
+    }
 
     const parts = createParts(
         readUsage(response["usage"], (usage) => {
@@ -197,7 +259,8 @@ function readChatCompletion(response: NodeType): PartsType | undefined {
         }),
     );
     const refusal = toText(message["refusal"]);
-    parts.texts.push(content, refusal);
+    readContent(content, parts);
+    parts.texts.push(refusal);
     parts.reasonings.push(
         toText(message["reasoning_content"] ?? message["reasoning"]),
     );
@@ -225,6 +288,20 @@ function readChatCompletion(response: NodeType): PartsType | undefined {
         refusal && reason === "stop" ? "contentFilter" : reason;
 
     return parts;
+}
+
+/** Reads the `content` of a chat message: its text, or its list of parts. */
+function readContent(content: unknown, parts: PartsType): void {
+    if (typeof content === "string") parts.texts.push(content);
+    for (const part of toNodes(content)) {
+        if (part["type"] === "thinking") {
+            for (const thought of toNodes(part["thinking"])) {
+                parts.reasonings.push(toText(thought["text"]));
+            }
+        } else {
+            parts.texts.push(toText(part["text"]));
+        }
+    }
 }
 
 /** Reads a `message` object of the Anthropic Messages API. */
@@ -332,6 +409,8 @@ function readJsonCall(
     text: unknown,
 ): LlmToolCallType {
     const call = createCall(id, name, text);
+    // Some servers send no text for a tool without arguments.
+    if (text === "") return { ...call, arguments: {} };
     try {
         return { ...call, arguments: JSON.parse(toText(text)) as unknown };
     } catch {

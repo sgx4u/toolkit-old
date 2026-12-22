@@ -150,4 +150,31 @@ describe("restoreToolArguments", () => {
         ) as unknown;
         expect(() => restore(schema, value)).not.toThrow();
     });
+
+    it("finishes unions that refer to each other", () => {
+        const names = Array.from({ length: 30 }, (_, index) => `d${index}`);
+        const all = names.map((name) => ({ $ref: `#/$defs/${name}` }));
+        const chain = names.map((name, index) => {
+            const next = { $ref: `#/$defs/d${index + 1}` };
+            return [name, { anyOf: [next, next] }] as const;
+        });
+        for (const $defs of [
+            Object.fromEntries(names.map((name) => [name, { anyOf: all }])),
+            Object.fromEntries(chain),
+        ]) {
+            const schema = { ...object({ a: all[0] }), $defs };
+            expect(restore(schema, { a: null, b: {} })).toEqual({
+                a: null,
+                b: {},
+            });
+        }
+    });
+
+    it("follows a $ref to an $anchor", () => {
+        const schema = {
+            ...object({ a: { $ref: "#text" } }),
+            $defs: { text: { $anchor: "text", type: "string" } },
+        };
+        expect(restore(schema, { a: null })).toEqual({});
+    });
 });

@@ -5,6 +5,7 @@ import {
     geminiStatuses,
     geminiWording,
     openaiCodes,
+    openaiOversizeWording,
     openaiTypes,
     openaiWording,
 } from "../data/error-kinds.data.js";
@@ -25,8 +26,10 @@ type ReadingType = {
  *
  * The argument is a parsed body, its JSON text, or the error the provider's
  * JavaScript SDK throws. The kind comes from the provider's error code, type
- * or status. The words of the message are read only for a case that has no
- * code, such as a prompt that is too long for Anthropic or Gemini. A name
+ * or status. The words of the message are read only for a case the code does
+ * not tell, such as a prompt that is too long for Anthropic or Gemini, or one
+ * OpenAI request above the whole per-minute token limit, which is
+ * `invalidRequest` and not retryable. A name
  * that is not known falls back to the HTTP status. `rateLimit`, `overloaded`
  * and `serverError` are retryable.
  *
@@ -107,6 +110,7 @@ function readReading(
         provider: "openai",
         code: name ?? (typeof type === "string" ? type : undefined),
         kind:
+            matchWording(openaiOversizeWording, message) ??
             lookUp(openaiCodes, name) ??
             (name === undefined
                 ? matchWording(openaiWording, message)

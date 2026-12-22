@@ -1,3 +1,4 @@
+import { rewriteAnchorReferences } from "../utils/anchor-reference.util.js";
 import { readSchemaText } from "../utils/schema-text.util.js";
 import type { RestoreToolArgumentsArgumentsType } from "./restore-tool-arguments.type.js";
 
@@ -22,7 +23,7 @@ const depthLimit = 500;
  * for it. A `null` the schema allows stays, and so does one in a required
  * property or in a property the schema does not list. Objects and arrays are
  * followed through `properties`, `items`, `prefixItems`, `allOf`, `anyOf`,
- * `oneOf` and local `$ref`, to 500 levels.
+ * `oneOf` and local `$ref`, those to an `$anchor` included, to 500 levels.
  *
  * The result is a copy. The arguments come back as they are when the schema
  * cannot be read. Nothing throws and no input is mutated.
@@ -46,6 +47,7 @@ export function restoreToolArguments({
     const text = readSchemaText(schema, "input");
     if (text === undefined) return value;
     const root = JSON.parse(text) as unknown;
+    rewriteAnchorReferences(root);
 
     return restoreValue(value, [root], root, 0);
 }
@@ -61,10 +63,7 @@ function restoreValue(
         return value;
     }
     const applicable: ApplicableType = { all: [], unions: [] };
-    // Each schema once, or a recursive union doubles the list at every level.
-    for (const schema of new Set(schemas)) {
-        collectSchemas(schema, value, root, applicable, new Set());
-    }
+    collectSchemas(schemas, value, root, applicable);
     const nodes = [...applicable.all, ...applicable.unions.flat(2)];
     if (Array.isArray(value)) {
         return value.map((item, index) =>
@@ -89,7 +88,7 @@ function restoreValue(
             item === null &&
             declared.length > 0 &&
             !isRequired(name, applicable) &&
-            !declared.some((one) => acceptsNull(one, root, new Set()));
+            !declared.some((one) => acceptsNull(one, root, new Map()));
         if (isAdded) continue;
 
         entries.push([name, restoreValue(item, declared, root, depth + 1)]);
@@ -98,38 +97,124 @@ function restoreValue(
     return Object.fromEntries(entries);
 }
 
-/** Gathers a schema and those it refers to or combines, for one value. */
+/** Gathers the schemas and those they refer to or combine, for one value. */
 function collectSchemas(
-    schema: unknown,
+    schemas: unknown[],
     value: object,
     root: unknown,
     applicable: ApplicableType,
-    seen: Set<unknown>,
 ): void {
-    if (!isNode(schema) || seen.has(schema)) return;
-    seen.add(schema);
-    applicable.all.push(schema);
-    const { $ref: reference, allOf, anyOf, oneOf } = schema;
-    if (typeof reference === "string") {
-        const target = resolvePointer(reference, root);
-        collectSchemas(target, value, root, applicable, seen);
-    }
-    for (const branch of Array.isArray(allOf) ? allOf : []) {
-        collectSchemas(branch, value, root, applicable, seen);
-    }
-    for (const union of [anyOf, oneOf]) {
-        if (!Array.isArray(union)) continue;
+    // Each schema is looked at once: unions that refer to each other would
+    // otherwise take exponential time.
+    const matches = new Map<NodeType, boolean>();
+    const seen = new Set<NodeType>();
+    const lists = new Set<string>();
+    const pending = [...schemas];
+    for (const schema of pending) {
+        if (!isNode(schema) || seen.has(schema)) continue;
 
-        const branches = union.map((branch) => {
-            const inner: ApplicableType = { all: [], unions: [] };
-            collectSchemas(branch, value, root, inner, new Set(seen));
-            return [...inner.all, ...inner.unions.flat(2)];
-        });
-        const matching = branches.filter((nodes) =>
-            nodes.every((node) => mayMatch(node, value)),
-        );
-        applicable.unions.push(matching.length > 0 ? matching : branches);
+        seen.add(schema);
+        applicable.all.push(schema);
+        pending.push(...listCombined(schema, root));
+        for (const union of [schema["anyOf"], schema["oneOf"]]) {
+            if (!Array.isArray(union) || isRepeated(union, lists)) continue;
+
+            const branches = chooseBranches(union, value, root, matches);
+            applicable.unions.push(
+                branches.map((branch) =>
+                    collectBranch(branch, value, root, matches),
+                ),
+            );
+        }
     }
+}
+
+/** Whether a union lists the same references as one already gathered. */
+function isRepeated(union: unknown[], lists: Set<string>): boolean {
+    const references = union.map((branch) =>
+        isNode(branch) && Object.keys(branch).length === 1
+            ? branch["$ref"]
+            : undefined,
+    );
+    if (references.some((one) => typeof one !== "string")) return false;
+    const list = JSON.stringify(references);
+    const isKnown = lists.has(list);
+    lists.add(list);
+
+    return isKnown;
+}
+
+/** The schemas a schema refers to with `$ref` or joins with `allOf`. */
+function listCombined(node: NodeType, root: unknown): unknown[] {
+    const { $ref: reference, allOf } = node;
+    const target =
+        typeof reference === "string" ? [resolvePointer(reference, root)] : [];
+
+    return Array.isArray(allOf) ? target.concat(allOf) : target;
+}
+
+/** The branches of a union that leave room for the value, or else all. */
+function chooseBranches(
+    union: unknown[],
+    value: object,
+    root: unknown,
+    matches: Map<NodeType, boolean>,
+): unknown[] {
+    const matching = union.filter((branch) =>
+        isMatching(branch, value, root, matches),
+    );
+
+    return matching.length > 0 ? matching : union;
+}
+
+/** Whether a schema, with all it refers to and combines, may hold the value. */
+function isMatching(
+    schema: unknown,
+    value: object,
+    root: unknown,
+    matches: Map<NodeType, boolean>,
+): boolean {
+    if (!isNode(schema)) return true;
+    const known = matches.get(schema);
+    if (known !== undefined) return known;
+
+    // A schema that leads back to itself adds no rule.
+    matches.set(schema, true);
+    const holds = (one: unknown): boolean =>
+        isMatching(one, value, root, matches);
+    const result =
+        mayMatch(schema, value) &&
+        listCombined(schema, root).every(holds) &&
+        [schema["anyOf"], schema["oneOf"]].every(
+            (union) => !Array.isArray(union) || union.some(holds),
+        );
+    matches.set(schema, result);
+
+    return result;
+}
+
+/** Every schema one union branch leads to. */
+function collectBranch(
+    branch: unknown,
+    value: object,
+    root: unknown,
+    matches: Map<NodeType, boolean>,
+): NodeType[] {
+    const nodes = new Set<NodeType>();
+    const lists = new Set<string>();
+    const pending = [branch];
+    for (const schema of pending) {
+        if (!isNode(schema) || nodes.has(schema)) continue;
+
+        nodes.add(schema);
+        pending.push(...listCombined(schema, root));
+        for (const union of [schema["anyOf"], schema["oneOf"]]) {
+            if (!Array.isArray(union) || isRepeated(union, lists)) continue;
+            pending.push(...chooseBranches(union, value, root, matches));
+        }
+    }
+
+    return [...nodes];
 }
 
 /** Whether the type and the fixed values of a schema leave room for a value. */
@@ -172,13 +257,28 @@ function readItemSchema(node: NodeType, index: number): unknown {
 function acceptsNull(
     schema: unknown,
     root: unknown,
-    seen: Set<unknown>,
+    known: Map<unknown, boolean>,
 ): boolean {
     if (schema === false) return false;
-    if (!isNode(schema) || seen.has(schema)) return true;
-    seen.add(schema);
-    const accepts = (one: unknown): boolean =>
-        acceptsNull(one, root, new Set(seen));
+    if (!isNode(schema)) return true;
+    const answer = known.get(schema);
+    if (answer !== undefined) return answer;
+
+    // A schema that leads back to itself adds no rule.
+    known.set(schema, true);
+    const result = readsNull(schema, root, known);
+    known.set(schema, result);
+
+    return result;
+}
+
+/** Whether the keywords of one schema leave room for `null`. */
+function readsNull(
+    schema: NodeType,
+    root: unknown,
+    known: Map<unknown, boolean>,
+): boolean {
+    const accepts = (one: unknown): boolean => acceptsNull(one, root, known);
     const { type, nullable, enum: values, anyOf, oneOf, allOf } = schema;
     if (nullable === true) return true;
     if (type !== undefined && ![type].flat().includes("null")) return false;

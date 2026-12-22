@@ -5,6 +5,7 @@ import type {
     ToToolSchemaArgumentsType,
     ToToolSchemaResultType,
 } from "./to-tool-schema.type.js";
+import { rewriteAnchorReferences } from "../utils/anchor-reference.util.js";
 import { readSchemaText } from "../utils/schema-text.util.js";
 
 type NodeType = Record<string, unknown>;
@@ -13,6 +14,10 @@ type ContextType = {
     rules: ProviderRulesType;
     warnings: ToolSchemaWarningType[];
     isRecursive: (reference: string) => boolean;
+    /** The schema as it came, which inlined references are copied from. */
+    source: NodeType;
+    /** References copied into the schema so far. */
+    inlined: number;
     counts: {
         depth: number;
         properties: number;
@@ -23,6 +28,37 @@ type ContextType = {
 };
 
 const depthLimit = 500;
+
+/** Keeps references that combine each other from growing without end. */
+const inlineLimit = 1000;
+
+/** Keywords of which the larger value is the stricter one. */
+const lowerBoundKeys = new Set([
+    "minimum",
+    "exclusiveMinimum",
+    "minLength",
+    "minItems",
+    "minProperties",
+    "minContains",
+]);
+
+/** Keywords of which the smaller value is the stricter one. */
+const upperBoundKeys = new Set([
+    "maximum",
+    "exclusiveMaximum",
+    "maxLength",
+    "maxItems",
+    "maxProperties",
+    "maxContains",
+]);
+
+/** Keywords that hold a schema for each name. */
+const namedSchemaKeys = new Set([
+    "properties",
+    "patternProperties",
+    "$defs",
+    "definitions",
+]);
 
 /** Keywords that limit no value, so they may sit beside any other. */
 const annotationKeys = new Set([
@@ -65,9 +101,14 @@ const ruleSentences: Readonly<Record<string, string>> = {
  * Converts a JSON Schema into one the provider accepts, and lists what changed.
  *
  * A keyword the provider does not read is removed, and the rule it stated is
- * added to `description` so the model still sees it. `allOf` branches that
- * agree are joined, and a tuple a provider cannot write becomes one schema
- * for all its items. OpenAI and Anthropic objects forbid extra properties;
+ * added to `description` so the model still sees it. The branches of `allOf`
+ * are merged into one schema, and a local `$ref` among them is copied in. Of
+ * two limits the stricter one is kept. Other values that disagree are left
+ * out and described, with a warning; of two `anyOf` lists the first is kept.
+ * Anthropic keeps an `allOf` it accepts when a merge would lose a value.
+ * A `$ref` to an `$anchor` is written as a path, and for OpenAI a `$ref` into
+ * a property is copied in, so that it does not accept the `null` added there.
+ * A tuple a provider cannot write becomes one schema for all its items. OpenAI and Anthropic objects forbid extra properties;
  * OpenAI also lists every property as required and lets the optional ones be
  * null, and gives an object without properties an empty list of them;
  * `restoreToolArguments` removes those nulls from a reply. MCP gets an unchanged copy. A root that is not an object, and a
@@ -106,10 +147,16 @@ export function toToolSchema({
     const root = JSON.parse(text) as NodeType;
     const source = JSON.parse(text) as NodeType;
     const rules = providerRules[provider];
+    if (rules.keywords !== undefined) {
+        rewriteAnchorReferences(root);
+        rewriteAnchorReferences(source);
+    }
     const context: ContextType = {
         rules,
         warnings: [],
         isRecursive: (reference) => isRecursiveReference(reference, source),
+        source,
+        inlined: 0,
         counts: {
             depth: 0,
             properties: 0,
@@ -119,7 +166,7 @@ export function toToolSchema({
         },
     };
     if (rules.keywords !== undefined) {
-        convertNode(root, "", 1, context);
+        convertNode(root, "", 1, 0, context);
         checkLimits(context);
     }
     checkRoot(root, provider === "mcp" && io === "output", context);
@@ -132,6 +179,7 @@ function convertNode(
     node: NodeType,
     path: string,
     depth: number,
+    level: number,
     context: ContextType,
 ): void {
     if (depth > depthLimit) {
@@ -139,14 +187,26 @@ function convertNode(
         warn(context, path, "nesting", "dropped", "Nested too deeply.");
         return;
     }
-    context.counts.depth = Math.max(context.counts.depth, depth);
     delete node["$schema"];
     const nullable = node["nullable"] === true;
     delete node["nullable"];
-    mergeAllOf(node, path, context);
+    inlinePropertyReference(node, path, context);
+    const conflicts = mergeAllOf(node, path, context);
     rewriteKeywords(node, path, context);
-    const sentences = removeKeywords(node, path, context);
-    convertChildren(node, path, depth, context);
+    const sentences = [
+        ...new Set([...conflicts, ...removeKeywords(node, path, context)]),
+    ];
+    // Only objects and arrays are levels of nesting; a plain value is not.
+    const isLevel =
+        ["object", "array"].some((type) =>
+            [node["type"]].flat().includes(type),
+        ) ||
+        "properties" in node ||
+        "items" in node ||
+        "prefixItems" in node;
+    const ownLevel = isLevel ? level + 1 : level;
+    context.counts.depth = Math.max(context.counts.depth, ownLevel);
+    convertChildren(node, path, depth, ownLevel, context);
     moveDefinitions(node, path, context);
     closeObject(node, path, context);
 
@@ -165,43 +225,288 @@ function convertNode(
     countNode(node, path, context);
 }
 
-/** Joins the branches of `allOf` into the schema when none contradicts it. */
-function mergeAllOf(node: NodeType, path: string, context: ContextType): void {
-    const branches = node["allOf"];
-    if (!Array.isArray(branches) || !branches.every(isNode)) return;
+/**
+ * Copies in the target of a `$ref` that points into a property, where OpenAI
+ * would otherwise make both accept the `null` of the optional one.
+ */
+function inlinePropertyReference(
+    node: NodeType,
+    path: string,
+    context: ContextType,
+): void {
+    if (!context.rules.requireEveryProperty) return;
 
-    const merged: NodeType = { ...node };
-    delete merged["allOf"];
-    const isAlone =
-        branches.length === 1 &&
-        Object.keys(merged).every((key) => annotationKeys.has(key));
-    for (const branch of branches) {
-        if (!isAlone && "$ref" in branch) return;
-        for (const [key, value] of Object.entries(branch)) {
-            const current = merged[key];
-            if (current === undefined) merged[key] = value;
-            else if (key === "required") {
-                merged[key] = [
-                    ...new Set([current, value].flat() as unknown[]),
-                ];
-            } else if (
-                key === "properties" &&
-                isNode(current) &&
-                isNode(value) &&
-                Object.keys(value).every(
-                    (name) => !Object.hasOwn(current, name),
-                )
-            ) {
-                merged[key] = { ...current, ...value };
-            } else if (JSON.stringify(current) !== JSON.stringify(value)) {
-                return;
-            }
+    let reference = node["$ref"];
+    while (typeof reference === "string" && /\/properties\//.test(reference)) {
+        const target = context.isRecursive(reference)
+            ? undefined
+            : copyTarget(reference, context);
+        if (target === undefined) {
+            const message =
+                "This $ref points into a property, so it may accept null too.";
+            warn(context, path, "$ref", "warned", message);
+            return;
         }
+
+        const { $ref: _, allOf, ...own } = node;
+        delete node["$ref"];
+        const branches = Array.isArray(allOf) ? (allOf as unknown[]) : [];
+        if (branches.length === 0 && Object.keys(own).every(isAnnotation)) {
+            Object.assign(node, target, own);
+        } else {
+            node["allOf"] = [...branches, target];
+        }
+        warn(
+            context,
+            path,
+            "$ref",
+            "rewritten",
+            "Copied in the referenced schema.",
+        );
+        reference = node["$ref"];
     }
+}
+
+/** A copy of the schema a local `$ref` names, while the limit allows one. */
+function copyTarget(
+    reference: string,
+    context: ContextType,
+): NodeType | undefined {
+    if (reference !== "#" && !reference.startsWith("#/")) return undefined;
+    const target = resolvePointer(reference, context.source);
+    if (!isNode(target) || context.inlined >= inlineLimit) return undefined;
+    context.inlined += 1;
+
+    return JSON.parse(JSON.stringify(target)) as NodeType;
+}
+
+/**
+ * Merges the branches of `allOf` into the schema, and returns the rules of
+ * the values that disagreed, to be described.
+ */
+function mergeAllOf(
+    node: NodeType,
+    path: string,
+    context: ContextType,
+): string[] {
+    const { allOf } = node;
+    if (!Array.isArray(allOf)) return [];
 
     delete node["allOf"];
-    Object.assign(node, merged);
-    warn(context, path, "allOf", "rewritten", "Merged allOf into the schema.");
+    const message = "Merged allOf into the schema.";
+    warn(context, path, "allOf", "rewritten", message);
+    const only = allOf.length === 1 ? (allOf[0] as unknown) : undefined;
+    // One branch beside annotations only is that branch, `$ref` and all.
+    if (
+        isNode(only) &&
+        !("allOf" in only) &&
+        Object.keys(node).every(isAnnotation)
+    ) {
+        Object.assign(node, only, { ...node });
+        return [];
+    }
+
+    const sentences: string[] = [];
+    const branches: NodeType[] = [];
+    const own = { ...node };
+    if (typeof own["$ref"] === "string") {
+        delete node["$ref"];
+        allOf.unshift({ $ref: own["$ref"] });
+    }
+    for (const branch of allOf) {
+        collectBranches(branch, path, new Set(), branches, sentences, context);
+    }
+    const conflicts = new Set<string>();
+    for (const branch of branches) {
+        for (const [key, value] of Object.entries(branch)) {
+            mergeKeyword(node, key, value, conflicts, sentences);
+        }
+    }
+    settleConstant(node, conflicts, sentences);
+    if (conflicts.size > 0 && canStayApart(allOf, context)) {
+        for (const key of Object.keys(node)) delete node[key];
+        Object.assign(node, own, { allOf });
+        context.warnings.pop();
+        return [];
+    }
+    for (const key of conflicts) {
+        const action = key in node ? "warned" : "dropped";
+        const disagreement = `The allOf branches disagree on ${key}.`;
+        warn(context, path, key, action, disagreement);
+    }
+
+    return sentences;
+}
+
+/** Whether the provider accepts these branches as they are. */
+function canStayApart(branches: unknown[], context: ContextType): boolean {
+    if (!context.rules.keywords!.includes("allOf")) return false;
+
+    const nested = ["$ref", "anyOf", "allOf", "properties"];
+    const nodes = branches.filter(isNode);
+    const types = new Set(nodes.map((branch) => branch["type"]));
+    types.delete(undefined);
+
+    return (
+        nodes.length === branches.length &&
+        types.size <= 1 &&
+        nodes.every((branch) => nested.every((key) => !(key in branch)))
+    );
+}
+
+/** Adds a branch to the list, its `$ref` and its own `allOf` opened up. */
+function collectBranches(
+    branch: unknown,
+    path: string,
+    seen: Set<string>,
+    branches: NodeType[],
+    sentences: string[],
+    context: ContextType,
+): void {
+    if (!isNode(branch)) return;
+
+    const { $ref: reference, allOf, ...own } = branch;
+    if (typeof reference === "string" && !seen.has(reference)) {
+        const target = copyTarget(reference, context);
+        if (target === undefined) {
+            sentences.push(`Must also match ${reference}.`);
+            const message = "This $ref in allOf could not be copied in.";
+            warn(context, path, "$ref", "described", message);
+        } else {
+            const inner = new Set(seen).add(reference);
+            collectBranches(target, path, inner, branches, sentences, context);
+        }
+    }
+    for (const inner of Array.isArray(allOf) ? allOf : []) {
+        collectBranches(inner, path, seen, branches, sentences, context);
+    }
+    branches.push(own);
+}
+
+/** Adds one keyword of a branch to the merged schema. */
+function mergeKeyword(
+    node: NodeType,
+    key: string,
+    value: unknown,
+    conflicts: Set<string>,
+    sentences: string[],
+): void {
+    const current = node[key];
+    const isLeftOut = conflicts.has(key) && current === undefined;
+    if (current === undefined && !isLeftOut) {
+        node[key] = value;
+        return;
+    }
+    if (JSON.stringify(current) === JSON.stringify(value)) return;
+
+    const combined = isLeftOut ? undefined : combineValues(key, current, value);
+    if (combined !== undefined) {
+        node[key] = combined;
+        return;
+    }
+
+    conflicts.add(key);
+    // A second list of choices cannot be added: the first one stays.
+    if (key === "anyOf" || key === "oneOf") return;
+    for (const one of [current, value]) {
+        const sentence = describeRule(key, one);
+        if (sentence !== undefined) sentences.push(sentence);
+    }
+    delete node[key];
+}
+
+/** One value that keeps both, or `undefined` when they disagree. */
+function combineValues(key: string, current: unknown, value: unknown): unknown {
+    if (lowerBoundKeys.has(key) || upperBoundKeys.has(key)) {
+        if (typeof current !== "number" || typeof value !== "number") return;
+        const pick = lowerBoundKeys.has(key) ? Math.max : Math.min;
+        return pick(current, value);
+    }
+    if (key === "required") {
+        return [...new Set([current, value].flat())];
+    }
+    if (key === "type") return combineTypes(current, value);
+    if (key === "enum") {
+        if (!Array.isArray(current) || !Array.isArray(value)) return;
+        const texts = new Set(value.map((one) => JSON.stringify(one)));
+        const shared = current.filter((one) => texts.has(JSON.stringify(one)));
+        return shared.length > 0 ? shared : undefined;
+    }
+    if (key === "description") return `${String(current)} ${String(value)}`;
+    if (isAnnotation(key) && !namedSchemaKeys.has(key)) return current;
+    if (key === "uniqueItems") return current === true || value === true;
+    if (namedSchemaKeys.has(key)) {
+        if (!isNode(current) || !isNode(value)) return;
+        const named = new Map(Object.entries(current));
+        for (const [name, schema] of Object.entries(value)) {
+            named.set(
+                name,
+                named.has(name)
+                    ? combineSchemas(named.get(name), schema)
+                    : schema,
+            );
+        }
+        return Object.fromEntries(named);
+    }
+    if (key === "items" || key === "additionalProperties") {
+        return Array.isArray(current) || Array.isArray(value)
+            ? undefined
+            : combineSchemas(current, value);
+    }
+
+    return undefined;
+}
+
+/** A schema that asks for both, left to be merged when it is converted. */
+function combineSchemas(current: unknown, value: unknown): unknown {
+    if (current === false || value === false) return false;
+    if (!isNode(value)) return current;
+    if (!isNode(current)) return value;
+
+    return JSON.stringify(current) === JSON.stringify(value)
+        ? current
+        : { allOf: [current, value] };
+}
+
+/** The types both allow, where `integer` is a `number`. */
+function combineTypes(current: unknown, value: unknown): unknown {
+    const first = [current].flat();
+    const second = [value].flat();
+    const shared = new Set(
+        [...first, ...second].filter((type) =>
+            [first, second].every(
+                (types) =>
+                    types.includes(type) ||
+                    (type === "integer" && types.includes("number")),
+            ),
+        ),
+    );
+    if (shared.size === 0) return undefined;
+
+    return shared.size === 1 ? [...shared][0] : [...shared];
+}
+
+/** Keeps `const` alone when `enum` allows it, and neither when it does not. */
+function settleConstant(
+    node: NodeType,
+    conflicts: Set<string>,
+    sentences: string[],
+): void {
+    const { enum: values } = node;
+    if (!("const" in node) || !Array.isArray(values)) return;
+
+    const constant = JSON.stringify(node["const"]);
+    delete node["enum"];
+    if (values.some((one) => JSON.stringify(one) === constant)) return;
+
+    delete node["const"];
+    conflicts.add("enum");
+    sentences.push(`Must be ${constant} and one of ${JSON.stringify(values)}.`);
+}
+
+/** Whether a keyword limits no value. */
+function isAnnotation(key: string): boolean {
+    return annotationKeys.has(key);
 }
 
 /** Writes `oneOf`, `const` and tuples the way the provider reads them. */
@@ -346,10 +651,6 @@ function whyRemoved(
         return "The provider accepts no object or array here.";
     }
     if (key === "$ref") return whyReferenceRemoved(value, context);
-    if (key === "allOf" && !isAcceptedAllOf(value)) {
-        return "The provider does not accept these allOf branches.";
-    }
-
     return rules.anyOfStandsAlone || rules.requireEveryProperty
         ? whyUnionConflicts(node, key, rules)
         : undefined;
@@ -360,7 +661,10 @@ function whyReferenceRemoved(
     reference: unknown,
     context: ContextType,
 ): string | undefined {
-    if (typeof reference !== "string" || !reference.startsWith("#")) {
+    if (
+        typeof reference !== "string" ||
+        (reference !== "#" && !reference.startsWith("#/"))
+    ) {
         return "The $ref does not point inside this schema.";
     }
 
@@ -384,20 +688,6 @@ function warnIfRecursive(
             "This $ref is recursive: keep the property out of required, or the provider may reject it.";
         warn(context, path, "$ref", "warned", message);
     }
-}
-
-/** Whether every branch is a plain constraint of one type. */
-function isAcceptedAllOf(value: unknown): boolean {
-    if (!Array.isArray(value) || !value.every(isNode)) return false;
-
-    const nested = ["$ref", "anyOf", "allOf", "properties"];
-    const types = new Set(value.map((branch) => branch["type"]));
-    types.delete(undefined);
-
-    return (
-        types.size <= 1 &&
-        value.every((branch) => nested.every((key) => !(key in branch)))
-    );
 }
 
 /** Chooses between `anyOf` and the keywords beside it when both cannot stay. */
@@ -431,6 +721,7 @@ function convertChildren(
     node: NodeType,
     path: string,
     depth: number,
+    level: number,
     context: ContextType,
 ): void {
     for (const [key, value] of Object.entries(node)) {
@@ -457,7 +748,8 @@ function convertChildren(
         }
         for (const [segment, child] of children) {
             if (isNode(child)) {
-                convertNode(child, `${path}/${segment}`, depth + 1, context);
+                const childPath = `${path}/${segment}`;
+                convertNode(child, childPath, depth + 1, level, context);
             }
         }
     }

@@ -11,6 +11,62 @@ const weather = {
 };
 
 describe("readLlmResponse", () => {
+    it.each([
+        ["computer_call", { actions: [] }],
+        ["local_shell_call", { action: { type: "exec" } }],
+        ["shell_call", { action: {}, environment: { type: "local" } }],
+        ["apply_patch_call", { operation: { type: "delete_file" } }],
+        ["tool_search_call", { execution: "client", arguments: {} }],
+        ["video_read_call", { execution: "client", video_id: "v" }],
+        ["video_metadata_call", { execution: "client" }],
+    ])("lists a %s the app runs", (type, fields) => {
+        const item = { type, id: "i1", call_id: "c1", status: "completed" };
+        const reply = read("openai", {
+            status: "completed",
+            output: [{ ...item, ...fields }],
+        });
+        expect(reply?.toolCalls).toEqual([
+            {
+                id: "c1",
+                name: type,
+                arguments: fields,
+                isValidArguments: true,
+            },
+        ]);
+        expect(reply?.finishReason).toBe("toolCalls");
+    });
+
+    it("lists an MCP approval request under its own id", () => {
+        const fields = { server_label: "s", name: "n", arguments: "{}" };
+        const output = [{ type: "mcp_approval_request", id: "a1", ...fields }];
+        expect(read("openai", { output })?.toolCalls).toMatchObject([
+            { id: "a1", name: "mcp_approval_request", arguments: fields },
+        ]);
+    });
+
+    it.each([
+        { type: "shell_call", environment: { type: "container_reference" } },
+        { type: "tool_search_call", execution: "server" },
+    ])("leaves out a $type that OpenAI runs", (item) => {
+        expect(read("openai", { output: [item] })?.toolCalls).toEqual([]);
+    });
+
+    it("reads a list of content parts and empty arguments", () => {
+        const content = [
+            { type: "thinking", thinking: [{ type: "text", text: "Hm." }] },
+            { type: "text", text: "Hi" },
+        ];
+        const call = { id: "c", function: { name: "n", arguments: "" } };
+        const reply = read("openai-chat", {
+            choices: [{ message: { content, tool_calls: [call] } }],
+        });
+        expect(reply).toMatchObject({
+            text: "Hi",
+            reasoning: "Hm.",
+            toolCalls: [{ arguments: {}, isValidArguments: true }],
+        });
+    });
+
     it("reads a Responses API reply", () => {
         const response = {
             object: "response",
@@ -288,7 +344,7 @@ describe("readLlmResponse", () => {
         ["openai", null],
         ["openai-chat", { choices: [] }],
         ["openai-chat", { choices: [{ delta: {} }] }],
-        ["openai-chat", { choices: [{ message: { content: [] } }] }],
+        ["openai-chat", { choices: [{ message: { content: 4 } }] }],
         ["anthropic", { type: "error", error: {} }],
         ["anthropic", { type: "message" }],
         ["gemini", { usageMetadata: {} }],

@@ -180,4 +180,18 @@ describe("parseLlmError", () => {
     ])("gives undefined for %j", (value) => {
         expect(parseLlmError(value)).toBeUndefined();
     });
+
+    it("does not retry one request above the per-minute token limit", () => {
+        const error = {
+            message:
+                "Request too large for organization org-x on tokens per min (TPM): Limit 250000, Requested 258762.",
+            type: "tokens",
+            code: "rate_limit_exceeded",
+            param: null,
+        };
+        expect(parseLlmError({ error })).toMatchObject({
+            kind: "invalidRequest",
+            isRetryable: false,
+        });
+    });
 });

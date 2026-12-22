@@ -4,14 +4,14 @@ const sizeLimitConfig = [
         name: "toTool",
         path: "dist/index.js",
         import: "{ toTool }",
-        limit: "3.91 kB",
+        limit: "5.03 kB",
         brotli: true,
     },
     {
         name: "toToolSchema",
         path: "dist/index.js",
         import: "{ toToolSchema }",
-        limit: "3.72 kB",
+        limit: "4.8 kB",
         brotli: true,
     },
     {
@@ -25,24 +25,24 @@ const sizeLimitConfig = [
         name: "parseLlmError",
         path: "dist/index.js",
         import: "{ parseLlmError }",
-        limit: "1.56 kB",
+        limit: "1.59 kB",
         brotli: true,
     },
     {
         name: "readLlmResponse",
         path: "dist/index.js",
         import: "{ readLlmResponse }",
-        limit: "1.43 kB",
+        limit: "1.69 kB",
         brotli: true,
     },
     {
         name: "restoreToolArguments",
         path: "dist/index.js",
         import: "{ restoreToolArguments }",
-        limit: "1.03 kB",
+        limit: "1.38 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "7.38 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "8.97 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

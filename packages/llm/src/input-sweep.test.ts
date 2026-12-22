@@ -66,6 +66,34 @@ const awkwardNumbers = [
 ];
 const awkwardLocale = "en_US";
 
+/** Awkward forms of the fields that carry data from outside. */
+const awkwardData: Record<string, unknown[]> = {
+    response: [
+        undefined,
+        null,
+        4,
+        "x",
+        [],
+        {},
+        { choices: [null] },
+        { choices: [{ message: { content: [null, 4], tool_calls: {} } }] },
+        { output: [null, { type: "shell_call", environment: 4 }] },
+        { type: "message", content: [null, { type: "tool_use" }] },
+        { candidates: [{ content: { parts: [null, { functionCall: 4 }] } }] },
+    ],
+    arguments: [undefined, null, 4, "x", [], [null], { city: [{}] }],
+    schema: [
+        {},
+        { $ref: "#" },
+        { $ref: "#/__proto__" },
+        { $ref: "#missing", $anchor: 4 },
+        { allOf: [null, true, false] },
+        { allOf: [{ $ref: "#" }, { type: 4 }] },
+        { type: "object", properties: null, required: "a" },
+        { anyOf: [null], items: 4, enum: "a" },
+    ],
+};
+
 const bareStringFunctions = new Set<string>();
 
 const functionNames = Object.entries(llmPackage)
@@ -124,6 +152,7 @@ function listArguments(name: string, ordinary: unknown): unknown[] {
 function listAwkwardValues(value: unknown, field: string): unknown[] {
     if (field === "locale") return [awkwardLocale, "", "en_US"];
     if (field === "provider") return [];
+    if (Object.hasOwn(awkwardData, field)) return awkwardData[field]!;
     if (typeof value === "string") return awkwardTexts;
     if (typeof value === "number") return awkwardNumbers;
     if (Array.isArray(value)) return [[], [""], ["\uD800"]];

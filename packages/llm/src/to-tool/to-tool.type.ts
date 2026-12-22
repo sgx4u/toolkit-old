@@ -1,6 +1,20 @@
 import type { ToolSchemaProviderType } from "../types/tool-schema-provider.type.js";
 import type { ToolSchemaWarningType } from "../types/tool-schema-warning.type.js";
 
+/**
+ * The argument schema of a tool, as the Anthropic and MCP SDKs type it.
+ */
+export type ToolInputSchemaType = {
+    /**
+     * `"object"`. A schema whose root is something else is kept as it is,
+     * with a warning on `type`.
+     */
+    type: "object";
+    properties?: Record<string, object>;
+    required?: string[];
+    [keyword: string]: unknown;
+};
+
 /** The tool definition each provider takes. */
 export type ToolDefinitionByProviderType = {
     /** A function tool of the OpenAI Responses API. */
@@ -8,8 +22,8 @@ export type ToolDefinitionByProviderType = {
         type: "function";
         name: string;
         description?: string;
-        parameters: Record<string, unknown>;
-        strict: true;
+        parameters: ToolInputSchemaType;
+        strict: boolean;
     };
     /** A function tool of the OpenAI Chat Completions API. */
     "openai-chat": {
@@ -17,16 +31,16 @@ export type ToolDefinitionByProviderType = {
         function: {
             name: string;
             description?: string;
-            parameters: Record<string, unknown>;
-            strict: true;
+            parameters: ToolInputSchemaType;
+            strict: boolean;
         };
     };
-    /** A strict tool of the Anthropic Messages API. */
+    /** A tool of the Anthropic Messages API. */
     anthropic: {
         name: string;
         description?: string;
-        input_schema: Record<string, unknown>;
-        strict: true;
+        input_schema: ToolInputSchemaType;
+        strict: boolean;
     };
     /** A Gemini function declaration. */
     gemini: {
@@ -38,7 +52,7 @@ export type ToolDefinitionByProviderType = {
     mcp: {
         name: string;
         description?: string;
-        inputSchema: Record<string, unknown>;
+        inputSchema: ToolInputSchemaType;
     };
 };
 
@@ -59,6 +73,14 @@ export type ToToolArgumentsType<Provider extends ToolSchemaProviderType> = {
     schema: object;
     /** The provider whose tool shape and schema rules are used. */
     provider: Provider;
+    /**
+     * Whether OpenAI and Anthropic hold the arguments to the schema. `false`
+     * sends the schema as it is, without the strict rules and limits. Gemini
+     * and MCP have no such setting.
+     *
+     * @defaultValue true
+     */
+    strict?: boolean;
 };
 
 /** A provider tool and what its schema conversion changed. */

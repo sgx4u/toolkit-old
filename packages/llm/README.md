@@ -127,8 +127,11 @@ parseLlmError({
 - **Providers.** `"openai"` is the OpenAI Responses API and `"openai-chat"` Chat Completions, which most OpenAI-compatible servers take.
 - **Strict OpenAI tools.** An optional property accepts `null`, so the original schema may refuse the arguments; `restoreToolArguments` fixes that.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.
+- **`allOf` is merged.** Its branches become one schema, a local `$ref` among them copied in. Of two limits the stricter one stays. Anthropic keeps a plain `allOf` it accepts when a merge would lose a value.
+- **Records stay empty on strict tools.** OpenAI and Anthropic allow only listed properties, so for a map such as `z.record(z.string(), z.number())` the model can send only `{}`. Use a list of `key` and `value` objects, or `strict: false`.
+- **Strict can be turned off.** `toTool` takes `strict: false` for OpenAI and Anthropic. Anthropic limits strict tools per request; the JSDoc of `toTool` lists the limits.
 - **Every change is listed.** Each warning names the path, the keyword and what happened. A removed rule is also written into `description`, so the model still reads it.
-- **Provider rules are dated.** The schema rules were read from each provider's documentation on 2026-12-14, and the error and reply shapes on 2026-12-23. A provider may change them.
+- **Provider rules are dated.** The schema rules were read from each provider's documentation on 2026-12-14 and Anthropic's again on 2026-12-23, and the error and reply shapes on 2026-12-23. A provider may change them.
 - **A warning is not a rejection.** A root that is not an object, a limit passed or a tool name the provider refuses is reported, and the result is still returned.
 - **Argument shape.** `parseLlmError` and `getGeminiRetryDelay` take the error itself. The others take one flat object.
 

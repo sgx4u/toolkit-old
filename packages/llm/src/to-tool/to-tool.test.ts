@@ -25,6 +25,37 @@ describe("toTool", () => {
         expect(toTool({ name: "a", schema, provider }).tool).toEqual(expected);
     });
 
+    it.each(["openai", "anthropic"] as const)(
+        "copies the schema unchanged for %s without strict",
+        (provider) => {
+            const free = {
+                properties: { a: { type: "string", minLength: 1 } },
+            };
+            const result = toTool({
+                name: "a",
+                schema: free,
+                provider,
+                strict: false,
+            });
+            const sent = { ...free, type: "object" };
+            expect(result.tool).toMatchObject(
+                provider === "openai"
+                    ? { parameters: sent, strict: false }
+                    : { input_schema: sent, strict: false },
+            );
+            expect(result.warnings.map((one) => one.keyword)).toEqual(["type"]);
+        },
+    );
+
+    it("keeps a root that is not an object", () => {
+        const { tool } = toTool({
+            name: "a",
+            schema: { type: "string" },
+            provider: "mcp",
+        });
+        expect(tool?.inputSchema).toEqual({ type: "string" });
+    });
+
     it("adds the description", () => {
         const { tool } = toTool({
             name: "a",

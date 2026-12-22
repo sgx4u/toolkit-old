@@ -102,6 +102,14 @@ export const openaiWording: readonly [RegExp, LlmErrorKindType][] = [
     [/maximum context length/i, "contextTooLong"],
 ];
 
+// One request larger than the whole per-minute limit: it comes with the code
+// `rate_limit_exceeded`, but no wait helps. Not in the documentation; OpenAI's
+// developer forum shows the message:
+// https://community.openai.com/t/rate-limit-stated-in-error-message-doest-match-my-rate-limit/1248851
+export const openaiOversizeWording: readonly [RegExp, LlmErrorKindType][] = [
+    [/request too large[^.]{0,200}on tokens per min/i, "invalidRequest"],
+];
+
 // https://platform.claude.com/docs/en/build-with-claude/context-windows
 // https://platform.claude.com/docs/en/api/rate-limits
 export const anthropicWording: readonly [RegExp, LlmErrorKindType][] = [

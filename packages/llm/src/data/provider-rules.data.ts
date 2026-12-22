@@ -107,7 +107,8 @@ export const providerRules: Readonly<
     openai: openaiRules,
     "openai-chat": openaiRules,
     // https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools
-    // https://docs.claude.com/en/docs/build-with-claude/structured-outputs
+    // https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules
+    // (read again on 2026-12-23)
     anthropic: {
         toolName: /^[A-Za-z0-9_-]{1,128}$/,
         keywords: [

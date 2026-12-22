@@ -17,6 +17,7 @@ export type { RestoreToolArgumentsArgumentsType } from "./restore-tool-arguments
 export { toTool } from "./to-tool/to-tool.js";
 export type {
     ToolDefinitionByProviderType,
+    ToolInputSchemaType,
     ToToolArgumentsType,
     ToToolResultType,
 } from "./to-tool/to-tool.type.js";
