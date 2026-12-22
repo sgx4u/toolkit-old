@@ -26,6 +26,11 @@ describe("parseCurrency", () => {
         ["1.2MUSD", 1_200_000],
         ["$1.2M€", 1_200_000],
         ["5 KWD", 5],
+        ["500 K", 500],
+        ["5 T$", 5],
+        ["5 BN$", 5],
+        ["2 k", 2000],
+        ["2K USD", 2000],
     ])("reads %j", (text, value) => {
         expect(parseCurrency(text)).toBe(value);
     });
@@ -43,6 +48,20 @@ describe("parseCurrency", () => {
         ["ar-EG", "\u061c-\u0661\u066b\u0665 ج.م.\u200f", -1.5],
     ])("reads the %s form", (locale, text, value) => {
         expect(parseCurrency({ text, locale })).toBe(value);
+    });
+
+    it("never multiplies what Intl writes for a currency", () => {
+        for (const locale of ["en", "de", "hu", "ar-EG", "ja"]) {
+            for (const currency of Intl.supportedValuesOf("currency")) {
+                const text = new Intl.NumberFormat(locale, {
+                    style: "currency",
+                    currency,
+                    currencyDisplay: "narrowSymbol",
+                }).format(1234);
+                const value = parseCurrency({ text, locale });
+                expect([text, value ?? 1234]).toEqual([text, 1234]);
+            }
+        }
     });
 
     it.each([

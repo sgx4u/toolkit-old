@@ -16,7 +16,7 @@ const currencyMark = /^[\p{L}\p{M}\p{Sc}.]{0,5}$/u;
 
 /** A suffix that a currency follows with no space. */
 const attachedSuffix =
-    /^(?:[\p{L}\p{M}.]+(?=\p{Sc})|(?:[KkMBT]|Mn|Bn|Cr)(?=[A-Z]{3}$)|[万億亿兆만억조](?=\p{L}))/u;
+    /^(?:[\p{L}\p{M}.]+(?=[€¥₩₹₽])|(?:[KkMBT]|Mn|Bn|Cr)(?=[A-Z]{3}$)|[万億亿兆만억조](?=\p{L}))/u;
 
 /**
  * Reads an amount of money.
@@ -26,7 +26,8 @@ const attachedSuffix =
  * which currency it names is not checked. A minus sign, or parentheses around
  * the amount, make it negative. A suffix after the number that
  * {@link parseCompactNumber} reads, such as `M`, `lakh` or `Cr`, is part of the
- * amount. Text that is not such an amount gives `undefined`.
+ * amount. A capital `K` after a space is a currency mark, the sign of the Myanmar
+ * kyat. Text that is not such an amount gives `undefined`.
  *
  * @example
  * parseCurrency("$1,234.50") // 1234.5
@@ -119,6 +120,8 @@ function splitSuffix(
     const none = { multiplier: 1, rest: tail };
     const trimmed = tail.trim();
     if (trimmed.length > 40 || !/^\p{L}/u.test(trimmed)) return none;
+    // A `K` that stands apart is the sign of the Myanmar kyat.
+    if (/^\s/.test(tail) && /^K(?!\p{L})/u.test(trimmed)) return none;
 
     const words = trimmed.split(/\s+/);
     // A suffix of several words, such as `lakh crore`, is tried first.
