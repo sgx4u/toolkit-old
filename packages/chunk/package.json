@@ -3,17 +3,11 @@
     "version": "1.0.1",
     "description": "Splits text, Markdown, code, HTML, JSON, tables and transcripts into chunks that fit a token limit, cuts text, Markdown, JSON or a chat history down to one, and counts the tokens of OpenAI's o200k_base encoding.",
     "keywords": [
-        "chunk",
+        "chunk-toolkit",
+        "helpers",
         "markdown",
-        "html",
-        "json",
-        "tokens",
-        "tokenizer",
-        "rag",
-        "llm",
-        "truncate",
-        "text-splitter",
-        "typescript"
+        "typescript",
+        "utility"
     ],
     "license": "MIT",
     "author": "Subhajit Ghosh",

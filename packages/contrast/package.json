@@ -4,13 +4,10 @@
     "description": "Reads CSS colors, measures the WCAG 2.2 contrast of two colors, checks it against the AA and AAA thresholds, finds a color that passes, simulates color blindness, and measures how different two colors are.",
     "keywords": [
         "contrast",
-        "wcag",
+        "contrast-toolkit",
         "accessibility",
-        "a11y",
-        "color",
-        "oklch",
-        "luminance",
-        "typescript"
+        "typescript",
+        "utility"
     ],
     "license": "MIT",
     "author": "Subhajit Ghosh",

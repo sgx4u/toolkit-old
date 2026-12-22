@@ -1,18 +1,26 @@
-# Dependencies
-node_modules
-
-# Turbo
-.turbo
-
-# Build and test outputs
+# Build
 dist
 coverage
 *.tgz
 
-# Local reference copies, never committed
-/temp/
+# Dependencies
+node_modules
 
-# Local environment files
+# ENV
 .env
 .env.*
-!.env.example
+
+# Lock files
+bun.lock
+bun.lockb
+package-lock.json
+yarn.lock
+
+# Miscellaneous
+.DS_Store
+
+# Temporary
+temp
+
+# TurboRepo
+.turbo
