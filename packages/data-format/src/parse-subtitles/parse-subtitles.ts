@@ -31,7 +31,7 @@ export function parseSubtitles(text: string): SubtitleCueType[] {
         .split(/\n(?:[ \t]*\n)+/);
 
     for (const block of blocks) {
-        const cue = readCue(block.replace(/^\n+/, "").split("\n"));
+        const cue = readCue(block.replace(/^(?:[ \t]*\n)+/, "").split("\n"));
         if (cue !== undefined) cues.push(cue);
     }
 

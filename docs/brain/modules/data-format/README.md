@@ -100,10 +100,10 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-| Task                                                                                            | Depends on | Status  |
-| ----------------------------------------------------------------------------------------------- | ---------- | ------- |
-| [data-format/T-001](./T-001-csv-columns-and-delimiter.md): Add CSV delimiter and column helpers | —          | ✅ done |
-| [data-format/T-002](./T-002-csv-streaming.md): Add CSV streaming                                | —          | ✅ done |
+| Task                                                                                                          | Depends on | Status  |
+| ------------------------------------------------------------------------------------------------------------- | ---------- | ------- |
+| [data-format/T-001](./T-001-csv-columns-and-delimiter.md): Add CSV import helpers, dotenv edits and subtitles | —          | ✅ done |
+| [data-format/T-002](./T-002-csv-streaming.md): Add CSV streaming                                              | —          | ✅ done |
 
 <!-- END GENERATED tasks -->
 

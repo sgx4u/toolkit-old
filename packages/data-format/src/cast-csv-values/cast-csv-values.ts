@@ -16,8 +16,8 @@ const datePattern =
  * - `""`, `"null"` and `"NULL"` give `null`.
  * - `true` and `false`, in lower, upper or title case, give booleans.
  * - A plain number such as `-12.5` gives a number. A leading zero (`007`), a
- *   `+`, an exponent, a space or more than 15 digits keep the text, so ids
- *   and phone numbers stay whole. The zeros at the end of a fraction are not
+ *   `+`, an exponent, a space or more than 15 significant digits keep the
+ *   text, so ids and phone numbers stay whole. The zeros at the end of a fraction are not
  *   kept: `5.00` gives `5`, and `1.10` gives `1.1`. Read a column of versions
  *   or product codes as `"text"` with `columns`.
  * - An ISO date, `2026-03-01`, gives a `Date` at midnight UTC. A date with a

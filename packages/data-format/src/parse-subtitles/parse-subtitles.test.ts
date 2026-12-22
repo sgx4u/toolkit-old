@@ -34,6 +34,14 @@ describe("parseSubtitles", () => {
         expect(parseSubtitles(text)[0]!.text).toBe("It's 'a'\n\"b\"\nc\n&#39;");
     });
 
+    it("reads the first cue after a blank line that holds spaces", () => {
+        const text = "  \r\n1\r\n00:00:01,000 --> 00:00:02,000\r\nA";
+
+        expect(parseSubtitles(text)).toEqual([
+            { start: 1000, end: 2000, text: "A", id: "1" },
+        ]);
+    });
+
     it("gives nothing for other text", () => {
         expect(parseSubtitles("")).toEqual([]);
         expect(parseSubtitles("Hello\nworld")).toEqual([]);

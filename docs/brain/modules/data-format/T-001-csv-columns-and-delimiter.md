@@ -1,6 +1,6 @@
 ---
 id: data-format/T-001
-title: "Add CSV delimiter and column helpers"
+title: "Add CSV import helpers, dotenv edits and subtitles"
 type: task
 status: done
 depends_on: []
@@ -13,9 +13,9 @@ updated: 2026-12-23
 ---
 
 <div align="center">
-<h1 align="center">✅ Add CSV delimiter and column helpers ✅</h1>
+<h1 align="center">✅ Add CSV import helpers, dotenv edits and subtitles ✅</h1>
 
-<h3 align="center">`@sgx4u/data-format-toolkit` exports 3 more names: delimiter guess, row helpers.</h3>
+<h3 align="center">`@sgx4u/data-format-toolkit` exports 7 more names: CSV import, dotenv edits, subtitles.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/T--001-0d9488?style=for-the-badge&labelColor=353535" alt="T-001" />
@@ -28,7 +28,7 @@ updated: 2026-12-23
 
 <h2 id="goal">🎯 Goal</h2>
 
-Build the parsing and row helpers for CSV, so that they do what the module's [Goal](./README.md#goal) says.
+Build the helpers for a CSV import, the dotenv edit and the subtitle pair, so that they do what the module's [Goal](./README.md#goal) says.
 
 <br />
 
@@ -36,7 +36,9 @@ Build the parsing and row helpers for CSV, so that they do what the module's [Go
 
 - **In:**
     - **Parsing:** `detectDelimiter`
-    - **Row helpers:** `castCsvValues`, `matchCsvHeader`
+    - **Row helpers:** `castCsvValues`, `matchCsvHeader`, `findCsvProblems`
+    - **Dotenv:** `updateDotenv`
+    - **Subtitles:** `parseSubtitles`, `formatSubtitles`
 - **Out:** data-format/T-002; other packages, publishing and a changeset. An export that is needed but not planned becomes a new task or an open question, not extra code.
 
 <br />
@@ -83,7 +85,6 @@ Built in place of the plan, or beside it:
 
 - `matchCsvHeader` replaces `checkCsvHeader` and `renameCsvColumns`: an import needs to know which column is where, and reading a cell by that index renames it without a second pass over the rows.
 - `castCsvValues` also reads a cell by itself when no column type is given, only where the text clearly is a value.
-- `findCsvProblems`, `updateDotenv`, `parseSubtitles` and `formatSubtitles` are built in the same change.
 
 Left out:
 

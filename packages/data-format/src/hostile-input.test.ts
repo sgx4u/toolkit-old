@@ -17,6 +17,9 @@ const hostileTexts = [
     "![ ".repeat(Math.floor(hostileLength / 3)),
     "[a](".repeat(25_000),
     "[](".repeat(Math.floor(hostileLength / 3)),
+    // A time line first, so the text of a subtitle cue is read.
+    `00:00.000 --> 00:01.000\n${"<i ".repeat(Math.floor(hostileLength / 3))}`,
+    `00:00.000 --> 00:01.000\n${"{\\".repeat(hostileLength / 2)}`,
 ];
 
 const functionNames = Object.entries(dataFormatPackage)

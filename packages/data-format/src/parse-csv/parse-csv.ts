@@ -41,6 +41,9 @@ export function parseCsv(
     arguments_: ParseCsvArgumentsType & { header: true },
 ): Record<string, string>[];
 export function parseCsv(
+    arguments_: ParseCsvArgumentsType & { header?: false },
+): string[][];
+export function parseCsv(
     arguments_: ParseCsvArgumentsType,
 ): string[][] | Record<string, string>[];
 export function parseCsv(

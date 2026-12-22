@@ -18,6 +18,7 @@
 - [Values are text](#values)
 - [Importing a file a person wrote](#import-a-file)
 - [Changing a file and keeping it](#update)
+- [Subtitles](#subtitles)
 - [What you can import](#import)
 
 <br />
@@ -109,6 +110,10 @@ updateDotenv({ text: "# api\nPORT=3000\n", values: { PORT: "80" } });
 ```
 
 It makes every change or none. When it cannot write one, such as a key with a space, it returns `undefined`, so check the result before you save it.
+
+<br />
+
+<h2 id="subtitles">🎬 Subtitles</h2>
 
 `parseSubtitles` removes tags such as `<i>`, turns `<br>` into a line break and decodes references such as `&#39;`, so writing the cues back gives plain text.
 
