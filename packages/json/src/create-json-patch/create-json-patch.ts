@@ -16,11 +16,16 @@ import type { CreateJsonPatchArgumentsType } from "./create-json-patch.type.js";
  * equal items at both ends are set aside, so it is not the shortest patch when
  * items are reordered. Values in the patch are shared with `after`.
  *
+ * Both values must be JSON data: a `Date`, `Map` or `Set` is compared as an
+ * object with no keys, so a change in it is lost. Pass such values through
+ * {@link toJsonValue} first.
+ *
  * @example
  * createJsonPatch({ before: { a: 1, b: 2 }, after: { a: 3 } });
  * // [{ op: "replace", path: "/a", value: 3 }, { op: "remove", path: "/b" }]
  * createJsonPatch({ before: [1, 3], after: [1, 2, 3] }); // [{ op: "add", path: "/1", value: 2 }]
  * @see {@link applyJsonPatch}
+ * @see {@link toJsonValue}
  */
 export function createJsonPatch({
     before,

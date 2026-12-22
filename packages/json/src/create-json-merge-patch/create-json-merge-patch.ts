@@ -14,9 +14,14 @@ import type { CreateJsonMergePatchArgumentsType } from "./create-json-merge-patc
  * patch cannot store `null`: a key that `after` sets to `null` is removed when
  * the patch is applied. Use {@link createJsonPatch} when that matters.
  *
+ * Both values must be JSON data: a `Date`, `Map` or `Set` is read as an object
+ * with no keys, so a change in it is lost. Pass such values through
+ * {@link toJsonValue} first.
+ *
  * @example
  * createJsonMergePatch({ before: { a: 1, b: 2 }, after: { b: 3 } }); // { a: null, b: 3 }
  * @see {@link applyJsonMergePatch}
+ * @see {@link toJsonValue}
  */
 export function createJsonMergePatch({
     before,

@@ -32,6 +32,8 @@ type CopyType = {
  * toJsonValue({ value: user }); // { name: "Ada", self: "[Circular]" }
  * toJsonValue({ value: [1, 2, 3], maximumItems: 2 }); // [1, 2, "[Truncated]"]
  * @see {@link stringifyJson}
+ * @see {@link createJsonPatch}
+ * @see {@link createJsonMergePatch}
  * @see {@link isJsonValue}
  */
 export function toJsonValue({

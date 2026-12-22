@@ -228,4 +228,21 @@ describe("queryJson", () => {
 
         expect(values("$..last", deep)).toEqual([1]);
     });
+
+    it("allows no space inside the brackets of a compared query", () => {
+        const document = [[1]];
+        for (const path of ["$[?@[ 0 ] == 1]", "$[?1 == $[0][0 ]]"]) {
+            expect(queryJson({ document, path })).toBeUndefined();
+        }
+
+        expect(queryJson({ document, path: "$[?@ [0] == 1]" })).toHaveLength(1);
+        expect(queryJson({ document, path: "$[?@[ 0 ]]" })).toHaveLength(1);
+    });
+
+    it("counts long pointers as work", () => {
+        const document = { ["/".repeat(100_000)]: 1 };
+        const path = `$[${Array(2000).fill("*").join(",")}]`;
+        expect(queryJson({ document, path })).toBeUndefined();
+        expect(queryJson({ document, path: "$[*,*]" })).toHaveLength(2);
+    });
 });

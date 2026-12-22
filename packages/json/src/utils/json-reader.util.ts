@@ -403,14 +403,17 @@ function isPlaceholder(frame: FrameType, word: string): boolean {
         : frame.expects === "key" && frame.key !== "";
 }
 
-/** Returns the value of a literal or number, or `undefined` for another word. */
+/**
+ * Returns the value of a literal or number, or `undefined` for another word. A
+ * number with a leading zero, such as `02134`, stays text, so no digit is lost.
+ */
 function readWord(word: string): { value: unknown } | undefined {
     const literal = literals.get(word);
     if (literal !== undefined) return { value: literal };
 
-    return /^-?\d+(\.\d+)?([eE][+-]?\d+)?$/.test(word)
-        ? { value: Number(word) }
-        : undefined;
+    if (!/^-?\d+(\.\d+)?([eE][+-]?\d+)?$/.test(word)) return undefined;
+
+    return { value: /^-?0\d/.test(word) ? word : Number(word) };
 }
 
 /** Reports whether `word` is the start of a literal or number. */

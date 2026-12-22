@@ -36,6 +36,38 @@ describe("createJsonStream", () => {
         expect(stream.read()).toEqual({ value: { a: "b" }, complete: true });
     });
 
+    it.each([
+        'Source [1]: {"a":1}',
+        'Step [1]\n```json\n{"a":1}\n```',
+        'Use "[" to open. {"a":1}',
+        'Type "{" first [2], then {"a":1}',
+    ])("finds the object in %j, whole or in pieces", (text) => {
+        for (const size of [1, 2, 3, text.length]) {
+            const stream = createJsonStream();
+            for (let index = 0; index < text.length; index += size) {
+                stream.push(text.slice(index, index + size));
+            }
+
+            expect(stream.read()).toEqual({ value: { a: 1 }, complete: true });
+        }
+    });
+
+    it("keeps one number in brackets while nothing else follows", () => {
+        const stream = createJsonStream();
+        stream.push("See [1] and [2].");
+        expect(stream.read()).toEqual({ value: [1], complete: false });
+        stream.push(' {"a');
+        expect(stream.read()).toEqual({ value: {}, complete: false });
+    });
+
+    it("takes a list that is not one whole number", () => {
+        for (const text of ['["1"]', "[1.5]", "[1, 2]", "[]"]) {
+            const stream = createJsonStream();
+            stream.push(text);
+            expect(stream.read()?.complete).toBe(true);
+        }
+    });
+
     it("has no value for prose", () => {
         const stream = createJsonStream();
         stream.push("see [todo] here");

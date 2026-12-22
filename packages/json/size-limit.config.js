@@ -11,7 +11,7 @@ const sizeLimitConfig = [
         name: "createJsonStream",
         path: "dist/index.js",
         import: "{ createJsonStream }",
-        limit: "1.61 kB",
+        limit: "1.77 kB",
         brotli: true,
     },
     {
@@ -25,10 +25,10 @@ const sizeLimitConfig = [
         name: "queryJson",
         path: "dist/index.js",
         import: "{ queryJson }",
-        limit: "2.44 kB",
+        limit: "2.51 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "9.83 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "10.05 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

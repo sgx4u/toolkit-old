@@ -10,7 +10,8 @@ import { readLlmValue } from "../utils/llm-value.util.js";
  * JSON whose quotes are all escaped, such as `{\"a\":1}`, a value of a key in
  * backticks, texts joined with `+` between spaces, and a `...` or `…` that
  * stands for more items after at least one. A `...` in the place of a value or
- * of the first item is not repaired.
+ * of the first item is not repaired. A number with a leading zero, such as the
+ * zip code `02134`, becomes the text `"02134"`, so no digit is lost.
  *
  * `__proto__` keys are dropped. Text that holds no readable value returns
  * `undefined`. An integer beyond `Number.MAX_SAFE_INTEGER`, such as a 64-bit
@@ -19,6 +20,7 @@ import { readLlmValue } from "../utils/llm-value.util.js";
  * @example
  * repairJson("{name: 'Ada', tags: ['x',],}"); // '{"name":"Ada","tags":["x"]}'
  * repairJson("[True, None"); // "[true,null]"
+ * repairJson('{"zip": 02134}'); // '{"zip":"02134"}'
  * repairJson('{"tags": ["a", ...]}'); // '{"tags":["a"]}'
  * repairJson("hello world"); // undefined
  * @see {@link parseLlmJson}

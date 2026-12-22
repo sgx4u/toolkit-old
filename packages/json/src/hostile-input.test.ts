@@ -38,7 +38,7 @@ const functionNames = Object.entries(jsonPackage)
 describe("hostile input", () => {
     it.each(functionNames)(
         "%s finishes a 100,000 character hostile input",
-        (name) => {
+        async (name) => {
             const call = (
                 jsonPackage as unknown as Record<
                     string,
@@ -48,12 +48,29 @@ describe("hostile input", () => {
 
             for (const text of hostileTexts) {
                 const started = performance.now();
-                expect(() => call(argumentFor(name, text))).not.toThrow();
+                await expect(
+                    consume(call(argumentFor(name, text)), text),
+                ).resolves.toBeUndefined();
                 expect(performance.now() - started).toBeLessThan(timeLimitMs);
             }
         },
     );
 });
+
+/** Feeds a returned stream reader, or reads a returned generator to its end. */
+async function consume(result: unknown, text: string): Promise<void> {
+    if (typeof result !== "object" || result === null) return;
+
+    if ("push" in result && !Array.isArray(result)) {
+        const stream = result as ReturnType<
+            typeof jsonPackage.createJsonStream
+        >;
+        stream.push(text);
+        stream.read();
+    } else if (Symbol.asyncIterator in result) {
+        for await (const item of result as AsyncIterable<unknown>) void item;
+    }
+}
 
 /** Builds a typed argument that carries `text` for `name`. */
 function argumentFor(name: string, text: string): unknown {
@@ -62,8 +79,8 @@ function argumentFor(name: string, text: string): unknown {
     if (name === "hashJson" || name === "toJsonValue") return { value };
     if (name === "queryJson") return { document: value, path: `$${text}` };
     if (name === "serializeTypedJson") return value;
-    if (name === "parseJsonArrayStream") {
-        return { source: new ReadableStream() };
+    if (name === "parseJsonArrayStream" || name === "parseNdjsonStream") {
+        return { source: streamOf(text) };
     }
     if (name === "isJsonValue" || name === "canonicalizeJson") return value;
     if (name === "isValidJsonPatch") return [{ op: "remove", path: text }];
@@ -75,9 +92,18 @@ function argumentFor(name: string, text: string): unknown {
     }
     if (name === "applyJsonMergePatch") return { document: {}, patch: value };
     if (name.startsWith("create")) return { before: {}, after: value };
-    if (name === "parseNdjsonStream") return { source: new ReadableStream() };
 
     return text;
+}
+
+/** Returns a stream of one chunk. */
+function streamOf(text: string): ReadableStream<string> {
+    return new ReadableStream({
+        start(controller) {
+            controller.enqueue(text);
+            controller.close();
+        },
+    });
 }
 
 it("streams 100,000 characters in small chunks in time", () => {

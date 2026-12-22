@@ -72,4 +72,13 @@ describe("repairJson", () => {
     it("still finds the value after brackets in prose", () => {
         expect(repairJson('See [...] and [`x`](y): {"a": 1}')).toBe('{"a":1}');
     });
+
+    it.each([
+        ['{"zip": 02134}', '{"zip":"02134"}'],
+        ['{"phone": 0091234567}', '{"phone":"0091234567"}'],
+        ["[007.5, -01, 00", '["007.5","-01","00"]'],
+        ["[0, -0.5, 0e2, 10]", "[0,-0.5,0,10]"],
+    ])("keeps the leading zeros of %j", (text, expected) => {
+        expect(repairJson(text)).toBe(expected);
+    });
 });

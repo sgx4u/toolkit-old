@@ -32,7 +32,7 @@ No function changes a value you pass in. Text that cannot be read and a patch th
 
 A JSON number becomes a JavaScript number, so an integer beyond `Number.MAX_SAFE_INTEGER` is rounded. Ask for a 64-bit id as a string.
 
-`parseLlmJson` finds the first object or array, preferring one in a code fence, repairs the usual mistakes and parses it. A reply that was cut off succeeds with what arrived and `complete: false`.
+`parseLlmJson` finds the first object or array, preferring one in a code fence, repairs the usual mistakes and parses it. A reply that was cut off succeeds with what arrived and `complete: false`. A number with a leading zero, such as a zip code `02134`, becomes the text `"02134"`, so no digit is lost.
 
 ```ts
 import { parseLlmJson, repairJson } from "@sgx4u/json-toolkit";
@@ -48,7 +48,7 @@ repairJson("[True, None");
 
 <h2 id="streams">🌊 Reading a stream</h2>
 
-Push chunks into `createJsonStream` and read the value whenever you want to draw it. Each character is read once, so small chunks stay cheap. A number shows only once something follows it, so `12` is never shown for `1200`.
+Push chunks into `createJsonStream` and read the value whenever you want to draw it. Each character is read once, so small chunks stay cheap. A number shows only once something follows it, so `12` is never shown for `1200`. A citation such as `[1]` in the prose gives way to the object or array that follows it.
 
 ```ts
 import { parsePartialJson } from "@sgx4u/json-toolkit";
@@ -97,7 +97,7 @@ parseTypedJson(serializeTypedJson(new Map([["a", 1n]]))!);
 
 <h2 id="patching">🩹 Patching and hashing</h2>
 
-A JSON Patch is atomic: all of it applies, or you get `undefined`. A merge patch is shorter, but it cannot store `null`. `canonicalizeJson` sorts keys, so `hashJson` gives equal data an equal digest.
+A JSON Patch is atomic: all of it applies, or you get `undefined`. A merge patch is shorter, but it cannot store `null`. `canonicalizeJson` sorts keys, so `hashJson` gives equal data an equal digest. The patch functions take JSON data: pass a `Date`, `Map` or `Set` through `toJsonValue` first.
 
 ```ts
 import { createJsonMergePatch, createJsonPatch } from "@sgx4u/json-toolkit";

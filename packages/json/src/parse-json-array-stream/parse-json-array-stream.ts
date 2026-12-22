@@ -128,6 +128,7 @@ function createItemReader(
     let start = -1;
     let parts: string[] = [];
 
+    /** Returns the unfinished text up to `end`, and forgets it. */
     function takeText(end: number): string {
         const text = parts.join("") + chunk.slice(start, end);
         parts = [];

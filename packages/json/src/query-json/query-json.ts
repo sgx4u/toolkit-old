@@ -22,7 +22,12 @@ type SelectorType =
       }
     | { kind: "filter"; expression: ExpressionType };
 
-type SegmentType = { isDescendant: boolean; selectors: SelectorType[] };
+type SegmentType = {
+    isDescendant: boolean;
+    selectors: SelectorType[];
+    /** Spaces just inside the brackets, which a compared query may not have. */
+    isSpaced?: boolean;
+};
 
 type PathType = { isRoot: boolean; segments: SegmentType[] };
 
@@ -62,10 +67,12 @@ type RunType = { root: unknown; stepsLeft: number };
  * Results come in the order RFC 9535 gives, and a value selected twice is
  * listed twice. Only own keys are read, and `__proto__` and `undefined`
  * properties are not there. No match returns `[]`. A path that is not in the
- * supported form returns `undefined`, and so does a path or a compared value
- * that nests deeper than 500. So does a query that takes more than 5,000,000
- * steps, each a value looked at or compared: a `..` search takes about three
- * for each value of the document.
+ * supported form returns `undefined`, and so does a compared value that nests
+ * deeper than 500, or a path that nests too deep: more than about 500
+ * parentheses or function calls, or 250 filters, inside each other. So does a
+ * query that takes more than 5,000,000 steps, each a value looked at or
+ * compared: a `..` search takes about three for each value of the document. A
+ * selected key of more than 100 characters counts as one step a character.
  *
  * @example
  * const document = { items: [{ name: "pen", price: 2 }, { name: "bag", price: 30 }] };
@@ -119,8 +126,11 @@ function parseSegments(source: SourceType): SegmentType[] {
             const selectors = [parseShorthand(source)];
             segments.push({ isDescendant: false, selectors });
         } else if (source.text[source.index] === "[") {
+            const open = source.index;
             const selectors = parseBracket(source);
-            segments.push({ isDescendant: false, selectors });
+            const inner = source.text.slice(open + 1, source.index - 1);
+            const isSpaced = inner !== inner.trim();
+            segments.push({ isDescendant: false, selectors, isSpaced });
         } else {
             source.index = before;
             return segments;
@@ -282,7 +292,7 @@ function parseBasic(source: SourceType): ExpressionType {
 
     skipSpaces(source);
     const right = parseComparable(source);
-    if (!isSingle(left) || !isSingle(right)) fail();
+    if (!isCompared(left) || !isCompared(right)) fail();
 
     return { kind: "compare", operator, left, right };
 }
@@ -354,6 +364,14 @@ function isSingle(comparable: ComparableType): boolean {
             selectors.length === 1 &&
             (selectors[0]!.kind === "name" || selectors[0]!.kind === "index"),
     );
+}
+
+/** Reports whether a comparable may stand on one side of an operator. */
+function isCompared(comparable: ComparableType): boolean {
+    if (!isSingle(comparable)) return false;
+    if (comparable.kind !== "query") return true;
+
+    return comparable.path.segments.every(({ isSpaced }) => !isSpaced);
 }
 
 /** Reads `text` when it comes next. */
@@ -456,29 +474,34 @@ function listChildren(
     const { value } = node;
     if (Array.isArray(value)) {
         spend(run, value.length);
-        return value.map((_item, index) => childOf(node, value, index));
+        return value.map((_item, index) => childOf(run, node, value, index));
     }
 
     if (!isObjectValue(value)) return [];
 
     const keys = listKeys(value);
     spend(run, keys.length);
-    return keys.map((key) => childOf(node, value, key));
+    return keys.map((key) => childOf(run, node, value, key));
 }
 
 /** Returns the match of one item or property. */
 function childOf(
+    run: RunType,
     parent: QueryJsonMatchType,
     container: unknown,
     key: string | number,
 ): QueryJsonMatchType {
+    // A number needs no escape, and skipping it saves time on long arrays.
+    const pointer =
+        typeof key === "number"
+            ? `${parent.pointer}/${key}`
+            : parent.pointer + formatJsonPointer([key]);
+    // Writing a long key into a pointer takes memory, so it counts as work.
+    if (typeof key === "string" && key.length > 100) spend(run, key.length);
+
     return {
         value: (container as Record<string | number, unknown>)[key],
-        // A number needs no escape, and skipping it saves time on long arrays.
-        pointer:
-            typeof key === "number"
-                ? `${parent.pointer}/${key}`
-                : parent.pointer + formatJsonPointer([key]),
+        pointer,
     };
 }
 
@@ -499,7 +522,7 @@ function select(
             Object.hasOwn(value, name) &&
             value[name] !== undefined
         ) {
-            result.push(childOf(node, value, name));
+            result.push(childOf(run, node, value, name));
         }
     } else if (selector.kind === "index") {
         if (!Array.isArray(value)) return;
@@ -507,7 +530,7 @@ function select(
         const { index } = selector;
         const place = index < 0 ? value.length + index : index;
         if (place >= 0 && place < value.length) {
-            result.push(childOf(node, value, place));
+            result.push(childOf(run, node, value, place));
         }
     } else if (selector.kind === "slice") {
         selectSlice(run, selector, node, result);
@@ -554,7 +577,7 @@ function selectSlice(
             : clamp(place(end), low, high);
     for (let index = from; isForward ? index < to : index > to; index += step) {
         spend(run);
-        result.push(childOf(node, value, index));
+        result.push(childOf(run, node, value, index));
     }
 }
 
