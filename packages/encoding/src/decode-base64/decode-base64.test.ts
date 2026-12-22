@@ -13,6 +13,11 @@ describe("decodeBase64", () => {
         expect(decodeBase64("77u/YQ==")).toBe("\ufeffa");
     });
 
+    it("skips line breaks and spaces", () => {
+        expect(decodeBase64("aGVs\nbG8=")).toBe("hello");
+        expect(decodeBase64("aGk=\n")).toBe("hi");
+    });
+
     it("returns undefined for text that is not standard Base64", () => {
         expect(decodeBase64("@@@")).toBeUndefined();
         expect(decodeBase64("YQ=")).toBeUndefined();

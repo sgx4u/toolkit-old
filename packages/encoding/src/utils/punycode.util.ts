@@ -10,6 +10,15 @@ const maxAsciiLabelLength = 63;
 const maxAsciiDomainLength = 253;
 const maxDomainInputLength = maxAsciiDomainLength * 6;
 
+// The lunate and mathematical forms of the final sigma map to `σ`, not `ς`.
+const finalSigmaForms =
+    /[\u03F2\u{1D6D3}\u{1D70D}\u{1D747}\u{1D781}\u{1D7BB}]/gu;
+
+// The zero-width joiner and non-joiner are not here: a name with one is
+// rejected, not changed.
+const ignoredCharacters =
+    /\p{Variation_Selector}|\u034F|\u17B4|\u17B5|[\u00AD\u115F\u1160\u180E\u200B\u2060-\u2064\u206A-\u206F\uFEFF\u{1BCA0}-\u{1BCA3}\u{1D173}-\u{1D17A}]/gu;
+
 /**
  * Converts a domain or label to its ASCII punycode form.
  *
@@ -17,14 +26,11 @@ const maxDomainInputLength = maxAsciiDomainLength * 6;
  * domainToPunycode("bücher.example") // "xn--bcher-kva.example"
  */
 export function domainToPunycode(text: string): string | undefined {
-    const mapped = mapDomainInput(text);
-    if (mapped.length === 0 || mapped.includes("..")) {
-        return undefined;
-    }
+    const domain = splitDomain(text);
+    if (domain === undefined) return undefined;
 
     const encoded: string[] = [];
-    for (const label of mapped.split(".")) {
-        if (!isDomainLabel(label)) return undefined;
+    for (const label of domain.labels) {
         if (
             label.startsWith("xn--") &&
             decodePunycodeLabel(label) === undefined
@@ -35,7 +41,9 @@ export function domainToPunycode(text: string): string | undefined {
         encoded.push(encodeDomainLabel(label));
     }
 
-    return isValidEncodedDomain(encoded) ? encoded.join(".") : undefined;
+    return isValidEncodedDomain(encoded)
+        ? encoded.join(".") + domain.rootDot
+        : undefined;
 }
 
 /**
@@ -45,15 +53,12 @@ export function domainToPunycode(text: string): string | undefined {
  * domainFromPunycode("xn--bcher-kva.example") // "bücher.example"
  */
 export function domainFromPunycode(text: string): string | undefined {
-    const mapped = mapDomainInput(text);
-    if (mapped.length === 0 || mapped.includes("..")) {
-        return undefined;
-    }
+    const domain = splitDomain(text);
+    if (domain === undefined) return undefined;
 
     const decoded: string[] = [];
     const encoded: string[] = [];
-    for (const label of mapped.split(".")) {
-        if (!isDomainLabel(label)) return undefined;
+    for (const label of domain.labels) {
         if (label.startsWith("xn--")) {
             const unicode = decodePunycodeLabel(label);
             if (unicode === undefined) return undefined;
@@ -66,26 +71,84 @@ export function domainFromPunycode(text: string): string | undefined {
         }
     }
 
-    return isValidEncodedDomain(encoded) ? decoded.join(".") : undefined;
+    return isValidEncodedDomain(encoded)
+        ? decoded.join(".") + domain.rootDot
+        : undefined;
 }
 
 /**
- * Maps a domain with NFKC and per-character lower case.
+ * Splits a domain into mapped labels and the dot at its end, if it has one.
  *
- * Text that is too long to become a domain maps to an empty string.
+ * A label that cannot be part of a domain gives `undefined`. `*` is a label
+ * only at the start of a longer name.
+ */
+function splitDomain(
+    text: string,
+): { labels: string[]; rootDot: string } | undefined {
+    const mapped = mapDomainInput(text);
+    const rootDot = mapped.endsWith(".") ? "." : "";
+    const labels = mapped.slice(0, mapped.length - rootDot.length).split(".");
+    const isValid = labels.every(
+        (label, index) =>
+            isDomainLabel(label) ||
+            (label === "*" && index === 0 && labels.length > 1),
+    );
+
+    return isValid ? { labels, rootDot } : undefined;
+}
+
+/**
+ * Maps a domain the way browsers do before they encode it.
+ *
+ * NFKC and case folding apply, invisible characters that carry no meaning
+ * are dropped, and `。` becomes a dot. Text that is too long to become a
+ * domain maps to an empty string.
  */
 function mapDomainInput(text: string): string {
     if (text.length > maxDomainInputLength) return "";
 
-    return Array.from(text.normalize("NFKC"), (character) =>
-        character.toLowerCase(),
-    )
+    // NFKC would turn these sigmas into a final sigma, so they go first.
+    const normalized = text
+        .replace(finalSigmaForms, "σ")
+        .normalize("NFKC")
+        .replace(ignoredCharacters, "");
+
+    return Array.from(normalized, foldCharacter)
         .join("")
-        .normalize("NFKC");
+        .normalize("NFKC")
+        .replaceAll("\u3002", ".");
+}
+
+/** Folds the case of one character, keeping `ß`, `ς` and dotless `ı`. */
+function foldCharacter(character: string): string {
+    if (character === "ß" || character === "ς" || character === "ı") {
+        return character;
+    }
+
+    // Cherokee is the one script that folds to its capitals.
+    if (/^\p{Script=Cherokee}$/u.test(character)) {
+        return character.toUpperCase();
+    }
+
+    // Lower case first turns `ẞ` into `ß`, which must not become `ss`.
+    const lower = character.toLowerCase();
+
+    return lower === "ß" ? lower : lower.toUpperCase().toLowerCase();
 }
 
 /** Whether one mapped label can be part of a domain. */
 function isDomainLabel(label: string): boolean {
+    // DNS service names such as `_dmarc` start with one underscore.
+    if (label.startsWith("_")) {
+        const name = label.slice(1);
+        return (
+            label.length <= maxAsciiLabelLength &&
+            isBasicAscii(name) &&
+            !name.startsWith("_") &&
+            isDomainLabel(name)
+        );
+    }
+
     if (
         Array.from(label).length > maxAsciiLabelLength ||
         label.startsWith("-") ||
@@ -119,7 +182,6 @@ function isDomainCharacter(character: string): boolean {
     }
 
     if (code <= 126) return false;
-    if (character === "\u3002") return false;
     if (isControlOrSpace(character)) return false;
 
     return true;

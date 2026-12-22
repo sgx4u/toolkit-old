@@ -51,7 +51,7 @@ export function oklabToSrgb(
 }
 
 /** Converts an OKLab color to linear sRGB light; a value outside 0 to 1 marks a color outside the sRGB range. */
-function oklabToLinearSrgb(color: OklabColorType): TripleType {
+export function oklabToLinearSrgb(color: OklabColorType): TripleType {
     const cone = multiply(oklabToCone, [color.lightness, color.a, color.b]);
 
     return multiply(coneToLinearSrgb, [
