@@ -28,7 +28,9 @@
 
 <h2 id="astronomy-words">🌙 Astronomy words</h2>
 
+- **Altitude and azimuth** — where the sun is in the sky: its angle above the horizon, and its compass direction clockwise from north. See [astronomy](./brain/modules/astronomy/README.md).
 - **Civil twilight** — the time before sunrise and after sunset when the sun is less than 6° below the horizon and it is still light enough to see. See [astronomy](./brain/modules/astronomy/README.md).
+- **Principal phase** — one of the four phases a calendar marks: new moon, first quarter, full moon and last quarter.
 
 <br />
 
@@ -85,6 +87,7 @@
 <h2 id="data-format-words">🗂️ Data format words</h2>
 
 - **Logfmt** — one line of `key=value` fields, with quoted values and bare keys. `parseLogfmt` reads a line and `formatLogfmt` writes one. See [data-format](./brain/modules/data-format/README.md).
+- **Cue** — one timed piece of subtitle text in an SRT or WebVTT file, with a start and an end in milliseconds. `parseSubtitles` reads cues and `formatSubtitles` writes them.
 
 <br />
 
@@ -120,6 +123,7 @@
 <h2 id="emoji-words">😀 Emoji words</h2>
 
 - **Shortcode** — a name between colons, such as `:smile:`, that chat apps and GitHub show as an emoji. See [emoji](./brain/modules/emoji/README.md).
+- **Skin tone** — one of five modifiers, light to dark, that changes the color of the people in an emoji. See [emoji](./brain/modules/emoji/README.md).
 
 <br />
 

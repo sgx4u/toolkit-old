@@ -2,13 +2,13 @@
 id: astronomy
 type: module
 code: [packages/astronomy/]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 <div align="center">
 <h1 align="center">⚙️ Astronomy ⚙️</h1>
 
-<h3 align="center">Sunrise, sunset, solar noon and civil twilight for a place and a day, and the phase of the Moon.</h3>
+<h3 align="center">Sunrise, sunset, twilight and the position of the sun for a place, and the phases of the Moon.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
@@ -18,7 +18,7 @@ updated: 2026-12-22
 <br />
 
 > [!NOTE]
-> **2 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/astronomy`](../../../project/astronomy/README.md).
+> **5 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/astronomy`](../../../project/astronomy/README.md).
 
 <br />
 
@@ -37,9 +37,10 @@ updated: 2026-12-22
 <h2 id="goal">🎯 Goal</h2>
 
 1. `getSunTimes` gives sunrise, sunset, solar noon and [civil twilight](../../../glossary.md#astronomy-words) for a place and a day, with the NOAA approximation.
-2. `getMoonPhase` gives the phase as a fraction of the month and as one of eight names, with a mean month.
-3. Nothing throws and nothing mutates its input.
-4. One entry point, `@sgx4u/astronomy-toolkit`, with tree-shakeable named exports that take their options on each call, and one dependency, `@sgx4u/date-time-toolkit`, which reads dates and time zones.
+2. `getSunTimesAtAltitude` gives when the sun passes any altitude on a day, and `getSunPosition` gives its altitude and compass direction at an instant.
+3. `getMoonPhase` gives the phase as a fraction of the cycle, a lit share and one of eight names; `getNextMoonPhase` gives the instant of the next principal phase. Both read the moon's place from the largest terms of its orbit.
+4. Nothing throws and nothing mutates its input.
+5. One entry point, `@sgx4u/astronomy-toolkit`, with tree-shakeable named exports that take their options on each call, and one dependency, `@sgx4u/date-time-toolkit`, which reads dates and time zones.
 
 **Out of scope:** moonrise and moonset; eclipses; positions of planets; the seasons, which are the [`date-time`](../date-time/README.md) package's; prayer times.
 **Done when:** the package passes `pnpm check` and its docs match the code.
@@ -52,7 +53,8 @@ updated: 2026-12-22
 packages/astronomy/package.json      name @sgx4u/astronomy-toolkit, one export ".", scripts
 packages/astronomy/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
 packages/astronomy/src/constants/    the milliseconds of a day
-packages/astronomy/src/types/        SunTimesType, MoonPhaseType and MoonPhaseNameType
+packages/astronomy/src/types/        the types two or more functions share
+packages/astronomy/src/utils/        the sun's and the moon's position, angles and Julian days
 packages/astronomy/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
 packages/astronomy/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary
 packages/astronomy/README.md         what it is, install, usage, conventions and the list of exports

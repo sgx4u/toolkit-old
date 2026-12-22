@@ -3,8 +3,9 @@ import * as dataFormatPackage from "./index.js";
 
 /**
  * The input sweep: every export is called with one ordinary argument and
- * with the awkward values its types allow. A call may only return. Any
- * throw fails, and every argument is frozen so a mutation fails too.
+ * with the awkward values its types allow. A call may only return, and a
+ * stream it returns is written to with the same awkward texts. Any throw
+ * fails, and every argument is frozen so a mutation fails too.
  *
  * A new export needs one entry in `ordinaryArguments`; the first test fails
  * until it has one.
@@ -12,13 +13,25 @@ import * as dataFormatPackage from "./index.js";
 
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
+    castCsvValues: { records: [{ a: "1" }] },
+    createCsvFormatStream: { delimiter: ",", columns: ["a"] },
+    createCsvParseStream: { delimiter: ",", header: true },
+    detectDelimiter: "a,b",
     escapeCsv: "Hello",
+    findCsvProblems: "a,b",
     formatCsv: { rows: [["Hello"]] },
     formatDotenv: { Hello: "world" },
     formatLogfmt: { Hello: "world" },
+    formatSubtitles: {
+        cues: [{ start: 0, end: 1, text: "Hello" }],
+        format: "vtt",
+    },
+    matchCsvHeader: { header: ["a"], columns: [{ name: "a" }] },
     parseCsv: "Hello",
     parseDotenv: "Hello=world",
     parseLogfmt: "Hello=world",
+    parseSubtitles: "00:01.000 --> 00:02.000\nHello",
+    updateDotenv: { text: "A=1", values: { A: "2" } },
 };
 
 const awkwardTexts = [
@@ -43,7 +56,13 @@ const awkwardNumbers = [
 ];
 const awkwardLocale = "en_US";
 
-const bareStringFunctions = new Set(["escapeCsv", "parseCsv", "parseDotenv"]);
+const bareStringFunctions = new Set([
+    "detectDelimiter",
+    "escapeCsv",
+    "findCsvProblems",
+    "parseCsv",
+    "parseDotenv",
+]);
 
 const functionNames = Object.entries(dataFormatPackage)
     .filter(([, value]) => typeof value === "function")
@@ -57,7 +76,7 @@ describe("input sweep", () => {
 
     it.each(functionNames)(
         "%s returns for ordinary and awkward input",
-        (name) => {
+        async (name) => {
             const call = (
                 dataFormatPackage as unknown as Record<
                     string,
@@ -69,11 +88,41 @@ describe("input sweep", () => {
                 name,
                 ordinaryArguments[name],
             )) {
-                call(argument);
+                const result = call(argument);
+                if (result instanceof TransformStream) {
+                    await drain(result, listChunks(name));
+                }
             }
         },
     );
 });
+
+/** The chunks written to the stream that `name` creates, all frozen. */
+function listChunks(name: string): unknown[] {
+    if (name === "createCsvParseStream") {
+        return ['a,"b\r\n', ...awkwardTexts];
+    }
+
+    return ["a", ...awkwardTexts].flatMap((text) =>
+        [[text, null], { a: text }, { [text]: 1 }].map(freezeDeep),
+    );
+}
+
+/** Writes `chunks` to a stream and reads all that comes out. */
+async function drain(
+    stream: TransformStream,
+    chunks: readonly unknown[],
+): Promise<void> {
+    const reader = new ReadableStream({
+        start(controller) {
+            for (const chunk of chunks) controller.enqueue(chunk);
+            controller.close();
+        },
+    })
+        .pipeThrough(stream)
+        .getReader();
+    while (!(await reader.read()).done);
+}
 
 /** Lists the ordinary argument and its awkward forms, all deeply frozen. */
 function listArguments(name: string, ordinary: unknown): unknown[] {
@@ -105,6 +154,8 @@ function listArguments(name: string, ordinary: unknown): unknown[] {
 
 /** Awkward forms of one value, chosen from the field name and the value's kind. */
 function listAwkwardValues(value: unknown, field: string): unknown[] {
+    // A list of columns holds objects, so only the empty list is awkward.
+    if (field === "columns") return [[]];
     if (field === "locale") return [awkwardLocale, "", "en_US"];
     if (typeof value === "string") return awkwardTexts;
     if (typeof value === "number") return awkwardNumbers;
