@@ -1,4 +1,4 @@
-import { estimateTokenCount } from "../estimate-token-count/estimate-token-count.js";
+import { estimateTokenCount } from "@sgx4u/token-toolkit";
 import { assertMaxTokens } from "../utils/chunk-options.util.js";
 import type { BatchByTokensArgumentsType } from "./batch-by-tokens.type.js";
 
@@ -39,7 +39,6 @@ import type { BatchByTokensArgumentsType } from "./batch-by-tokens.type.js";
  * // [["aa", "bb"], ["cc"]]
  * @see {@link selectWithinTokenBudget} Picks ranked items that fit a token budget.
  * @see {@link chunkMessages} Splits a chat history into chunks that fit a token limit.
- * @see {@link estimateTokenCount} The token counter used when `countTokens` is not passed.
  */
 export function batchByTokens<ItemType>({
     items,

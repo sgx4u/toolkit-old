@@ -1,4 +1,4 @@
-import { estimateTokenCount } from "../estimate-token-count/estimate-token-count.js";
+import { estimateTokenCount } from "@sgx4u/token-toolkit";
 import { assertMaxTokens } from "../utils/chunk-options.util.js";
 import type { SelectWithinTokenBudgetArgumentsType } from "./select-within-token-budget.type.js";
 
@@ -26,7 +26,6 @@ import type { SelectWithinTokenBudgetArgumentsType } from "./select-within-token
  * @see {@link truncateMessagesToTokens} Fits a chat history to a token limit.
  * @see {@link chunkText} Splits a text into chunks instead of picking items.
  * @see {@link batchByTokens} Groups items into batches that fit a token limit.
- * @see {@link estimateTokenCount} The token counter used when `countTokens` is not passed.
  */
 export function selectWithinTokenBudget<ItemType>({
     items,

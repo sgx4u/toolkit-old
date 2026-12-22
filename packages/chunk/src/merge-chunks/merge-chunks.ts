@@ -1,4 +1,4 @@
-import { estimateTokenCount } from "../estimate-token-count/estimate-token-count.js";
+import { estimateTokenCount } from "@sgx4u/token-toolkit";
 import type {
     MergeableChunkType,
     MergeChunksArgumentsType,
@@ -40,7 +40,6 @@ import type {
  * @see {@link chunkText} Splits a text into chunks that this function can join.
  * @see {@link chunkMarkdown} Splits Markdown; pass a chunk whose text is the document slice.
  * @see {@link chunkCode} Splits source code into chunks that this function can join.
- * @see {@link estimateTokenCount} The token counter used when `countTokens` is not passed.
  */
 export function mergeChunks({
     chunks,

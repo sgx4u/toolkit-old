@@ -92,8 +92,6 @@ const ordinaryArguments: Record<string, unknown> = {
         maxTokens: 8,
         overlapTokens: 2,
     },
-    countTokens: "One two three.",
-    estimateTokenCount: "One two three.",
     mergeChunks: {
         chunks: [
             { text: "One two three.", start: 0, end: 14 },

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CountTokensType } from "../types/chunk.type.js";
-import { estimateTokenCount } from "../estimate-token-count/estimate-token-count.js";
+import { estimateTokenCount } from "@sgx4u/token-toolkit";
 import { chunkText } from "./chunk-text.js";
 
 const countWords: CountTokensType = (text) =>

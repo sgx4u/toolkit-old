@@ -1,4 +1,4 @@
-import { estimateTokenCount } from "../estimate-token-count/estimate-token-count.js";
+import { estimateTokenCount } from "@sgx4u/token-toolkit";
 import type { ChunkOptionsType, CountTokensType } from "../types/chunk.type.js";
 
 /** The chunk options with every default filled in. */

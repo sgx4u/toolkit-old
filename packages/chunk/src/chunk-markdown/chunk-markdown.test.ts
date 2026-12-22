@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { estimateTokenCount } from "../estimate-token-count/estimate-token-count.js";
+import { estimateTokenCount } from "@sgx4u/token-toolkit";
 import { chunkMarkdown } from "./chunk-markdown.js";
 
 const countWords = (text: string): number =>

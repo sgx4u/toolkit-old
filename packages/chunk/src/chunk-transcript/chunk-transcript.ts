@@ -54,7 +54,6 @@ const timestampPattern =
  * // [{ text: "Hello there.", start: 0, end: 1000, tokenCount: 2, speakers: [] }, { text: "Next cue.", start: 1000, end: 2000, tokenCount: 2, speakers: [] }]
  * @see {@link chunkText} Splits a cue that does not fit, and plain text.
  * @see {@link chunkTable} Splits tabular data into chunks.
- * @see {@link estimateTokenCount} The token counter used when `countTokens` is not passed.
  */
 export function chunkTranscript(
     input: ChunkTranscriptArgumentsType,

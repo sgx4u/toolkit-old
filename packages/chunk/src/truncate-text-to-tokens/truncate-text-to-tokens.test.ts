@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { countTokens } from "../count-tokens/count-tokens.js";
-import { estimateTokenCount } from "../estimate-token-count/estimate-token-count.js";
+import { countTokens } from "@sgx4u/token-toolkit";
+import { estimateTokenCount } from "@sgx4u/token-toolkit";
 import { truncateTextToTokens } from "./truncate-text-to-tokens.js";
 
 const countWords = (text: string): number =>

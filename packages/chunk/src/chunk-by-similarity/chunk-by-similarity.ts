@@ -1,4 +1,4 @@
-import { estimateTokenCount } from "../estimate-token-count/estimate-token-count.js";
+import { estimateTokenCount } from "@sgx4u/token-toolkit";
 import { assertMaxTokens } from "../utils/chunk-options.util.js";
 import { cosineSimilarity } from "../utils/cosine-similarity.util.js";
 import type {
@@ -42,7 +42,6 @@ import type {
  * @see {@link selectDiverseChunks} Picks items that match a query and differ from each other.
  * @see {@link chunkMessages} Splits a chat history between messages, with the same `start` and `end`.
  * @see {@link chunkText} Splits a plain text into chunks that fit a token limit.
- * @see {@link estimateTokenCount} The token counter used when tokens are counted and `countTokens` is not passed.
  */
 export function chunkBySimilarity({
     segments,

@@ -53,7 +53,6 @@ type CodeLineType = {
  * @see {@link chunkText} Splits plain text, which has no indentation structure.
  * @see {@link chunkMarkdown} Splits Markdown and keeps a fenced code block whole when it fits.
  * @see {@link mergeChunks} Joins chunks of one document that overlap or touch.
- * @see {@link estimateTokenCount} Estimates the tokens of a text, which is the default `countTokens`.
  */
 export function chunkCode(input: string | ChunkCodeArgumentsType): ChunkType[] {
     const { code, ...options } =

@@ -69,7 +69,7 @@ export type ChunkBySimilarityArgumentsType = {
      * sizes. Used when `maxTokens` is passed, and when this function is
      * passed so each chunk can carry `tokenCount`.
      *
-     * @defaultValue estimateTokenCount, when tokens are counted
+     * @defaultValue `estimateTokenCount` of `@sgx4u/token-toolkit`, when tokens are counted
      */
     countTokens?: CountTokensType;
     /**
