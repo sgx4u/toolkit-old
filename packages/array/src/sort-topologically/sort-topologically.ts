@@ -25,7 +25,6 @@ import { resolveIteratee } from "../utils/iteratee.util.js";
  *     dependsOn: (item) => item.needs,
  * }).sorted.map((item) => item.id)
  * // ["lib", "app"]
- * @see {@link buildTree} Builds a forest from parent ids instead of ordering by dependencies.
  * @see {@link sortBy} Sorts by keys, not by dependencies.
  */
 export function sortTopologically<Item>({

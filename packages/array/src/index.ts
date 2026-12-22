@@ -1,6 +1,5 @@
 export type { EqualsType } from "./types/equals.type.js";
 export type { IterateeType, PredicateType } from "./types/iteratee.type.js";
-export type { NumberSourceType } from "./types/number-source.type.js";
 export type { PageResultType } from "./types/page.type.js";
 export type { ArrayPatchType, KeyedArrayDiffType } from "./types/patch.type.js";
 export type {
@@ -9,22 +8,10 @@ export type {
     SortKeyType,
     SortedSearchOptionsType,
 } from "./types/sort.type.js";
-export { allocateByWeights } from "./allocate-by-weights/allocate-by-weights.js";
-export type { AllocateByWeightsArgumentsType } from "./allocate-by-weights/allocate-by-weights.type.js";
 export { applyArrayPatch } from "./apply-array-patch/apply-array-patch.js";
 export type { ApplyArrayPatchArgumentsType } from "./apply-array-patch/apply-array-patch.type.js";
-export { binItems } from "./bin-items/bin-items.js";
-export type {
-    BinItemsArgumentsType,
-    HistogramBinType,
-} from "./bin-items/bin-items.type.js";
 export { binarySearch } from "./binary-search/binary-search.js";
 export type { BinarySearchArgumentsType } from "./binary-search/binary-search.type.js";
-export { buildTree } from "./build-tree/build-tree.js";
-export type {
-    BuildTreeArgumentsType,
-    BuildTreeNodeType,
-} from "./build-tree/build-tree.type.js";
 export { chunk } from "./chunk/chunk.js";
 export type { ChunkArgumentsType } from "./chunk/chunk.type.js";
 export { chunkBy } from "./chunk-by/chunk-by.js";
@@ -64,8 +51,6 @@ export { everyAsync } from "./every-async/every-async.js";
 export type { EveryAsyncArgumentsType } from "./every-async/every-async.type.js";
 export { filterAsync } from "./filter-async/filter-async.js";
 export type { FilterAsyncArgumentsType } from "./filter-async/filter-async.type.js";
-export { filterTree } from "./filter-tree/filter-tree.js";
-export type { FilterTreeArgumentsType } from "./filter-tree/filter-tree.type.js";
 export { findAsync } from "./find-async/find-async.js";
 export type { FindAsyncArgumentsType } from "./find-async/find-async.type.js";
 export { findDuplicateIndexes } from "./find-duplicate-indexes/find-duplicate-indexes.js";
@@ -74,24 +59,10 @@ export { findDuplicateItems } from "./find-duplicate-items/find-duplicate-items.
 export type { FindDuplicateItemsArgumentsType } from "./find-duplicate-items/find-duplicate-items.type.js";
 export { findIndexes } from "./find-indexes/find-indexes.js";
 export type { FindIndexesArgumentsType } from "./find-indexes/find-indexes.type.js";
-export { findOutliers } from "./find-outliers/find-outliers.js";
-export type {
-    FindOutliersArgumentsType,
-    OutlierMethodType,
-} from "./find-outliers/find-outliers.type.js";
-export { findTreePath } from "./find-tree-path/find-tree-path.js";
-export type { FindTreePathArgumentsType } from "./find-tree-path/find-tree-path.type.js";
 export { flatMapAsync } from "./flat-map-async/flat-map-async.js";
 export type { FlatMapAsyncArgumentsType } from "./flat-map-async/flat-map-async.type.js";
-export { flattenTree } from "./flatten-tree/flatten-tree.js";
-export type { FlattenTreeArgumentsType } from "./flatten-tree/flatten-tree.type.js";
 export { forEachAsync } from "./for-each-async/for-each-async.js";
 export type { ForEachAsyncArgumentsType } from "./for-each-async/for-each-async.type.js";
-export { fuseRankings } from "./fuse-rankings/fuse-rankings.js";
-export type {
-    FuseRankingsArgumentsType,
-    FuseRankingsEntryType,
-} from "./fuse-rankings/fuse-rankings.type.js";
 export { getCartesianProduct } from "./get-cartesian-product/get-cartesian-product.js";
 export type {
     GetCartesianProductArgumentsType,
@@ -104,13 +75,6 @@ export type {
     ConsecutiveRangeType,
     GetConsecutiveRangesArgumentsType,
 } from "./get-consecutive-ranges/get-consecutive-ranges.type.js";
-export { getCosineSimilarity } from "./get-cosine-similarity/get-cosine-similarity.js";
-export type { GetCosineSimilarityArgumentsType } from "./get-cosine-similarity/get-cosine-similarity.type.js";
-export { getCorrelation } from "./get-correlation/get-correlation.js";
-export type {
-    CorrelationMethodType,
-    GetCorrelationArgumentsType,
-} from "./get-correlation/get-correlation.type.js";
 export { getDifference } from "./get-difference/get-difference.js";
 export type { GetDifferenceArgumentsType } from "./get-difference/get-difference.type.js";
 export { getExtent } from "./get-extent/get-extent.js";
@@ -123,21 +87,12 @@ export type {
     FrequencyEntryType,
     GetFrequenciesArgumentsType,
 } from "./get-frequencies/get-frequencies.type.js";
-export { getGeometricMean } from "./get-geometric-mean/get-geometric-mean.js";
-export type { GetGeometricMeanArgumentsType } from "./get-geometric-mean/get-geometric-mean.type.js";
-export { getHarmonicMean } from "./get-harmonic-mean/get-harmonic-mean.js";
-export type { GetHarmonicMeanArgumentsType } from "./get-harmonic-mean/get-harmonic-mean.type.js";
 export { getIntersection } from "./get-intersection/get-intersection.js";
 export type { GetIntersectionArgumentsType } from "./get-intersection/get-intersection.type.js";
 export { getItemsAt } from "./get-items-at/get-items-at.js";
 export type { GetItemsAtArgumentsType } from "./get-items-at/get-items-at.type.js";
 export { getJaccardSimilarity } from "./get-jaccard-similarity/get-jaccard-similarity.js";
 export type { GetJaccardSimilarityArgumentsType } from "./get-jaccard-similarity/get-jaccard-similarity.type.js";
-export { getLinearRegression } from "./get-linear-regression/get-linear-regression.js";
-export type {
-    GetLinearRegressionArgumentsType,
-    LinearRegressionType,
-} from "./get-linear-regression/get-linear-regression.type.js";
 export { getLongestCommonPrefix } from "./get-longest-common-prefix/get-longest-common-prefix.js";
 export type { GetLongestCommonPrefixArgumentsType } from "./get-longest-common-prefix/get-longest-common-prefix.type.js";
 export { getLongestCommonSubsequence } from "./get-longest-common-subsequence/get-longest-common-subsequence.js";
@@ -146,14 +101,8 @@ export { getLongestCommonSuffix } from "./get-longest-common-suffix/get-longest-
 export type { GetLongestCommonSuffixArgumentsType } from "./get-longest-common-suffix/get-longest-common-suffix.type.js";
 export { getMax } from "./get-max/get-max.js";
 export type { GetMaxArgumentsType } from "./get-max/get-max.type.js";
-export { getMean } from "./get-mean/get-mean.js";
-export type { GetMeanArgumentsType } from "./get-mean/get-mean.type.js";
-export { getMedian } from "./get-median/get-median.js";
-export type { GetMedianArgumentsType } from "./get-median/get-median.type.js";
 export { getMin } from "./get-min/get-min.js";
 export type { GetMinArgumentsType } from "./get-min/get-min.type.js";
-export { getMode } from "./get-mode/get-mode.js";
-export type { GetModeArgumentsType } from "./get-mode/get-mode.type.js";
 export { getOrderKeyBetween } from "./get-order-key-between/get-order-key-between.js";
 export type { GetOrderKeyBetweenArgumentsType } from "./get-order-key-between/get-order-key-between.type.js";
 export { getPageItems } from "./get-page-items/get-page-items.js";
@@ -164,31 +113,18 @@ export type {
     PaginationRangeEntryType,
 } from "./get-pagination-range/get-pagination-range.type.js";
 export { getPairs } from "./get-pairs/get-pairs.js";
-export { getPercentile } from "./get-percentile/get-percentile.js";
-export type {
-    PercentileMethodType,
-    GetPercentileArgumentsType,
-} from "./get-percentile/get-percentile.type.js";
 export { getPermutations } from "./get-permutations/get-permutations.js";
 export type { GetPermutationsArgumentsType } from "./get-permutations/get-permutations.type.js";
 export { getPowerSet } from "./get-power-set/get-power-set.js";
-export { getProduct } from "./get-product/get-product.js";
-export type { GetProductArgumentsType } from "./get-product/get-product.type.js";
 export { getRanks } from "./get-ranks/get-ranks.js";
 export type {
     GetRanksArgumentsType,
     RankTiesType,
 } from "./get-ranks/get-ranks.type.js";
-export { getRunningTotals } from "./get-running-totals/get-running-totals.js";
-export type { GetRunningTotalsArgumentsType } from "./get-running-totals/get-running-totals.type.js";
 export { getSortedInsertIndex } from "./get-sorted-insert-index/get-sorted-insert-index.js";
 export type { GetSortedInsertIndexArgumentsType } from "./get-sorted-insert-index/get-sorted-insert-index.type.js";
 export { getSortedLastInsertIndex } from "./get-sorted-last-insert-index/get-sorted-last-insert-index.js";
 export type { GetSortedLastInsertIndexArgumentsType } from "./get-sorted-last-insert-index/get-sorted-last-insert-index.type.js";
-export { getStandardDeviation } from "./get-standard-deviation/get-standard-deviation.js";
-export type { GetStandardDeviationArgumentsType } from "./get-standard-deviation/get-standard-deviation.type.js";
-export { getSum } from "./get-sum/get-sum.js";
-export type { GetSumArgumentsType } from "./get-sum/get-sum.type.js";
 export { getSymmetricDifference } from "./get-symmetric-difference/get-symmetric-difference.js";
 export type { GetSymmetricDifferenceArgumentsType } from "./get-symmetric-difference/get-symmetric-difference.type.js";
 export { getTopItems } from "./get-top-items/get-top-items.js";
@@ -204,10 +140,6 @@ export { getUniqueItemsBy } from "./get-unique-items-by/get-unique-items-by.js";
 export type { GetUniqueItemsByArgumentsType } from "./get-unique-items-by/get-unique-items-by.type.js";
 export { getUniqueSorted } from "./get-unique-sorted/get-unique-sorted.js";
 export type { GetUniqueSortedArgumentsType } from "./get-unique-sorted/get-unique-sorted.type.js";
-export { getVariance } from "./get-variance/get-variance.js";
-export type { GetVarianceArgumentsType } from "./get-variance/get-variance.type.js";
-export { getWeightedMean } from "./get-weighted-mean/get-weighted-mean.js";
-export type { GetWeightedMeanArgumentsType } from "./get-weighted-mean/get-weighted-mean.type.js";
 export { getWindowAggregates } from "./get-window-aggregates/get-window-aggregates.js";
 export type {
     WindowAggregateNameType,
@@ -259,17 +191,10 @@ export { mapAsync } from "./map-async/map-async.js";
 export type { MapAsyncArgumentsType } from "./map-async/map-async.type.js";
 export { mapAsyncSettled } from "./map-async-settled/map-async-settled.js";
 export type { MapAsyncSettledArgumentsType } from "./map-async-settled/map-async-settled.type.js";
-export { mapTree } from "./map-tree/map-tree.js";
-export type { MapTreeArgumentsType } from "./map-tree/map-tree.type.js";
 export { mergeSorted } from "./merge-sorted/merge-sorted.js";
 export type { MergeSortedArgumentsType } from "./merge-sorted/merge-sorted.type.js";
 export { moveItem } from "./move-item/move-item.js";
 export type { MoveItemArgumentsType } from "./move-item/move-item.type.js";
-export { normalizeValues } from "./normalize-values/normalize-values.js";
-export type {
-    NormalizeMethodType,
-    NormalizeValuesArgumentsType,
-} from "./normalize-values/normalize-values.type.js";
 export { orderByKeys } from "./order-by-keys/order-by-keys.js";
 export type { OrderByKeysArgumentsType } from "./order-by-keys/order-by-keys.type.js";
 export { padArrayEnd } from "./pad-array-end/pad-array-end.js";

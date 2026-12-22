@@ -12,7 +12,6 @@ import type { ScanItemsArgumentsType } from "./scan-items.type.js";
  * @example
  * scanItems({ array: [1, 2, 3], initial: 0, reducer: (sum, item) => sum + item }) // [1, 3, 6]
  * scanItems({ array: [], initial: 0, reducer: (sum, item) => sum + item }) // []
- * @see {@link getRunningTotals} Returns the running total of numbers.
  * @see {@link reduceAsync} Reduces asynchronously and returns only the last accumulator.
  */
 export function scanItems<Item, Result>({

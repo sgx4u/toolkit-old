@@ -16,7 +16,6 @@ import { resolveIteratee } from "../utils/iteratee.util.js";
  * getJaccardSimilarity({ first: [1, 1, 2], second: [2] }) // 0.5
  * getJaccardSimilarity({ first: [], second: [] }) // 1
  * getJaccardSimilarity({ first: [], second: [1] }) // 0
- * @see {@link getCosineSimilarity} Compares two vectors by the angle between them.
  * @see {@link getIntersection} Returns the shared items.
  * @see {@link getUnion} Returns every distinct item of both arrays.
  */

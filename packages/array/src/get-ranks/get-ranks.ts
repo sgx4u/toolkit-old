@@ -27,7 +27,6 @@ import {
  * @see {@link sortBy} Sorts a copy of an array by the same keys and options.
  * @see {@link sortNatural} Sorts by one key with numeric text order.
  * @see {@link getTopItems} Returns the first items of the same order.
- * @see {@link fuseRankings} Combines several ranked lists into one.
  */
 export function getRanks<Item>(array: readonly Item[]): number[];
 export function getRanks<Item>(

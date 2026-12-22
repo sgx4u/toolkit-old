@@ -16,7 +16,6 @@ import { resolveIteratee } from "../utils/iteratee.util.js";
  * @example
  * getFrequencies(["a", "b", "a"])
  * // [{ value: "a", item: "a", count: 2 }, { value: "b", item: "b", count: 1 }]
- * @see {@link getMode} Returns only the most frequent items.
  * @see {@link countBy} Counts into a record keyed by text.
  */
 export function getFrequencies<Item>(
