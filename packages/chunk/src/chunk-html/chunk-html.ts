@@ -27,6 +27,9 @@ type HtmlNodeType = RangeType & {
 /** The markup written before and after the content of a chunk. */
 type WrapperType = { before: string; after: string };
 
+/** The work of one level of nesting. It yields the level inside it that has to run before it goes on. */
+type LevelType = Generator<LevelType, void>;
+
 /** The rank of an inline node that follows another one, as a word has in `listAtoms`. */
 const inlineRank = 1;
 
@@ -217,13 +220,23 @@ export function chunkHtml(input: string | ChunkHtmlArgumentsType): ChunkType[] {
     );
     if (whole.tokenCount <= maxTokens) return [whole];
 
-    return chunkNodes(parseHtml(html), { before: "", after: "" });
+    const chunks: ChunkType[] = [];
+    // A list of the open levels in place of recursion, so deeply nested HTML
+    // does not overflow the stack.
+    const levels = [chunkNodes(parseHtml(html), { before: "", after: "" })];
+    while (levels.length > 0) {
+        const inner = levels.at(-1)!.next();
+        if (inner.done) levels.pop();
+        else levels.push(inner.value);
+    }
+
+    return chunks;
 
     /** Chunks the nodes of one element, with `wrapper` around every chunk. */
-    function chunkNodes(
+    function* chunkNodes(
         nodes: HtmlNodeType[],
         wrapper: WrapperType,
-    ): ChunkType[] {
+    ): LevelType {
         // The open elements alone are checked first, so a deep tree of
         // elements that can hold nothing is not walked to its end.
         if (countTokens(wrapper.before + wrapper.after) > maxTokens) {
@@ -235,7 +248,6 @@ export function chunkHtml(input: string | ChunkHtmlArgumentsType): ChunkType[] {
         const overlapFits = (span: RangeType): boolean =>
             createChunk(span, { before: "", after: "" }).tokenCount <=
             overlapTokens;
-        const chunks: ChunkType[] = [];
         let run: AtomType[] = [];
 
         for (const unit of groupBlockUnits(nodes)) {
@@ -246,16 +258,21 @@ export function chunkHtml(input: string | ChunkHtmlArgumentsType): ChunkType[] {
                 continue;
             }
             for (const [index, node] of unit.entries()) {
-                addNode(node, index === 0 ? paragraphRank : inlineRank);
+                const inner = addNode(
+                    node,
+                    index === 0 ? paragraphRank : inlineRank,
+                );
+                if (inner !== undefined) yield inner;
             }
         }
         flushRun();
 
-        return chunks;
-
-        /** Adds one node to the run, or chunks it on its own when it does not fit. */
-        function addNode(node: HtmlNodeType, rank: number): void {
-            if (isBlank(node)) return;
+        /** Adds one node to the run, or returns the level that chunks it on its own when it does not fit. */
+        function addNode(
+            node: HtmlNodeType,
+            rank: number,
+        ): LevelType | undefined {
+            if (isBlank(node)) return undefined;
             if (node.kind === "text" || node.kind === "raw-text") {
                 const atoms = findAtoms({
                     text: node.kind === "text" ? maskedHtml : html,
@@ -265,11 +282,11 @@ export function chunkHtml(input: string | ChunkHtmlArgumentsType): ChunkType[] {
                     locale,
                 });
                 for (const atom of atoms ?? throwTooSmall()) run.push(atom);
-                return;
+                return undefined;
             }
             if (fits(node)) {
                 run.push({ start: node.start, end: node.end, rank });
-                return;
+                return undefined;
             }
 
             const content = {
@@ -278,22 +295,17 @@ export function chunkHtml(input: string | ChunkHtmlArgumentsType): ChunkType[] {
             };
             if (node.kind === "tag" || isBlank(content)) throwTooSmall();
             flushRun();
-            const nodeChunks =
-                node.kind === "comment"
-                    ? chunkNodes(
-                          [createNode({ ...content, kind: "raw-text" })],
-                          {
-                              before: `${wrapper.before}<!-- `,
-                              after: ` -->${wrapper.after}`,
-                          },
-                      )
-                    : chunkNodes(node.children, {
-                          before:
-                              wrapper.before +
-                              html.slice(node.start, node.openEnd),
-                          after: `</${readSourceName(node)}>${wrapper.after}`,
-                      });
-            for (const chunk of nodeChunks) chunks.push(chunk);
+
+            return node.kind === "comment"
+                ? chunkNodes([createNode({ ...content, kind: "raw-text" })], {
+                      before: `${wrapper.before}<!-- `,
+                      after: ` -->${wrapper.after}`,
+                  })
+                : chunkNodes(node.children, {
+                      before:
+                          wrapper.before + html.slice(node.start, node.openEnd),
+                      after: `</${readSourceName(node)}>${wrapper.after}`,
+                  });
         }
 
         /** Packs the atoms collected so far into chunks. */

@@ -80,3 +80,12 @@ describe("createChunk", () => {
         ).toEqual({ text: " ab", start: 2, end: 5, tokenCount: 3 });
     });
 });
+
+describe("trimRange with lone \\r line breaks", () => {
+    it("drops the blank lines at the start", () => {
+        expect(trimRange("\r\r  a", { start: 0, end: 5 })).toEqual({
+            start: 2,
+            end: 5,
+        });
+    });
+});

@@ -1,11 +1,26 @@
 /**
- * Turns a message into the text that is counted: its `content` when that is a
- * string, and otherwise the whole message as JSON.
+ * Turns a message into the text that is counted. When its `content` is a
+ * string, that is the string, followed by `tool_calls` and `function_call` as
+ * JSON when the message has them. Any other message is the whole message as
+ * JSON, so the arguments and the output of an item such as `function_call` or
+ * `function_call_output` are counted.
  */
 export function readMessageText(message: object): string {
-    const content = (message as { content?: unknown }).content;
+    const {
+        content,
+        tool_calls: toolCalls,
+        function_call: functionCall,
+    } = message as {
+        content?: unknown;
+        tool_calls?: unknown;
+        function_call?: unknown;
+    };
+    if (typeof content !== "string") return JSON.stringify(message);
+    const calls = [toolCalls, functionCall]
+        .filter((call) => call !== undefined && call !== null)
+        .map((call) => JSON.stringify(call));
 
-    return typeof content === "string" ? content : JSON.stringify(message);
+    return [content, ...calls].join("\n");
 }
 
 /**
@@ -15,6 +30,8 @@ export function readMessageText(message: object): string {
  * block, or an item whose `type` ends in `_call_output`, such as
  * `function_call_output`. A `_call` item right after another one may not
  * either, because calls made together are answered after the last of them.
+ * Nor may an item right after a `reasoning` item, because an API can refuse
+ * one of the two without the other.
  */
 export function canStartAtMessage(
     message: object,
@@ -28,12 +45,11 @@ export function canStartAtMessage(
     const type = readType(message);
     if (type.endsWith("_call_output")) return false;
     const previous = messages[index - 1];
+    if (previous === undefined) return true;
+    const previousType = readType(previous);
+    if (previousType === "reasoning") return false;
 
-    return !(
-        type.endsWith("_call") &&
-        previous !== undefined &&
-        readType(previous).endsWith("_call")
-    );
+    return !(type.endsWith("_call") && previousType.endsWith("_call"));
 }
 
 /** Tells whether a block of a message's content is a `tool_result`. */

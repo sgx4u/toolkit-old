@@ -476,4 +476,18 @@ describe("chunkHtml", () => {
             }
         }
     });
+
+    it("splits text under 5,000 nested open tags", () => {
+        const chunks = chunkHtml({
+            html: `${"<b>".repeat(5000)}one two`,
+            maxTokens: 1,
+            overlapTokens: 0,
+            countTokens: (text) => text.split(" ").length,
+        });
+
+        expect(chunks.map(({ start, end }) => [start, end])).toEqual([
+            [15000, 15003],
+            [15004, 15007],
+        ]);
+    });
 });

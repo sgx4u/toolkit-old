@@ -264,4 +264,15 @@ describe("chunkTable", () => {
             expect(tokenCount).toBeLessThanOrEqual(20);
         }
     });
+
+    it("keeps a cell that holds a backslash before a pipe", () => {
+        const [chunk] = chunkTable({
+            rows: [
+                ["pattern", "note"],
+                ["grep 'a\\|b'", "x"],
+            ],
+        });
+
+        expect(chunk!.text).toContain("| grep 'a\\\\\\|b' | x |");
+    });
 });

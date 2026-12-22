@@ -232,7 +232,9 @@ export function chunkMarkdown(
         // break. The rows of a table end the chunk, so they lose the
         // whitespace at their end like any other chunk.
         const lines =
-            suffix === "" ? slice.trimEnd() : slice.replace(/\r?\n$/, "");
+            suffix === ""
+                ? slice.trimEnd()
+                : slice.replace(/(?:\r\n|\r|\n)$/, "");
         const text = prefix + lines + suffix;
 
         return {

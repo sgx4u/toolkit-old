@@ -14,7 +14,10 @@ import type { TruncateMessagesToTokensArgumentsType } from "./truncate-messages-
  * result may not start it, so it stays with the call it answers. A tool
  * result is a message with the `role` `"tool"`, a message that holds a
  * `tool_result` block, or an item such as `function_call_output`, and calls
- * made together stay together. Each kept message is turned into text with
+ * made together stay together, as do a `reasoning` item and the item after
+ * it. By default a message counts as its string `content`, with its
+ * `tool_calls` and `function_call`, and any other message or item as its
+ * whole JSON. Each kept message is turned into text with
  * `toText`, those texts are joined with `separator`, and `overheadTokens` is
  * added once per kept message. The input is not changed.
  *

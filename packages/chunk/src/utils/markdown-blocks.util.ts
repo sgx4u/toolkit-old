@@ -136,7 +136,7 @@ export function parseMarkdownBlocks(markdown: string): MarkdownBlockType[] {
 /** Lists the lines of a text with their spans; each span holds the line break. */
 function listLines(text: string): LineType[] {
     const lines: LineType[] = [];
-    for (const match of text.matchAll(/([^\r\n]*)(\r?\n|$)/g)) {
+    for (const match of text.matchAll(/([^\r\n]*)(\r\n|\r|\n|$)/g)) {
         if (match[0] === "") continue;
         lines.push({
             text: match[1]!,

@@ -33,8 +33,13 @@ type SplitterType = (
  * rank of a piece is `paragraphRank` minus its position here.
  */
 const splitters: SplitterType[] = [
-    (text, range) => splitAtPattern(text, range, /\r?\n(?:[ \t]*\r?\n)+/g),
-    (text, range) => splitAtPattern(text, range, /\r?\n/g),
+    (text, range) =>
+        splitAtPattern(
+            text,
+            range,
+            /(?:\r\n|\r(?!\n)|\n)(?:[ \t]*(?:\r\n|\r(?!\n)|\n))+/g,
+        ),
+    (text, range) => splitAtPattern(text, range, /\r\n|\r|\n/g),
     (text, range, locale) =>
         splitWithSegmenter(text, range, locale, "sentence"),
     (text, range, locale) => splitWithSegmenter(text, range, locale, "word"),

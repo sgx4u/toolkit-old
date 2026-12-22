@@ -6,6 +6,32 @@ describe("readMessageText", () => {
         expect(readMessageText({ role: "user", content: "Hi" })).toBe("Hi");
     });
 
+    it("adds the calls of a message to its string content", () => {
+        const toolCalls = [{ id: "1", function: { arguments: "{}" } }];
+        const functionCall = { name: "f", arguments: "{}" };
+
+        expect(readMessageText({ content: "", tool_calls: toolCalls })).toBe(
+            `\n${JSON.stringify(toolCalls)}`,
+        );
+        expect(
+            readMessageText({
+                content: "Hi",
+                function_call: functionCall,
+                tool_calls: null,
+            }),
+        ).toBe(`Hi\n${JSON.stringify(functionCall)}`);
+    });
+
+    it("counts the arguments and output text of Responses items", () => {
+        const items = [
+            { type: "function_call", arguments: "city" },
+            { type: "function_call_output", output: "sunny" },
+            { type: "message", content: [{ text: "warm" }] },
+        ];
+
+        expect(items.map(readMessageText).join()).toMatch(/city.*sunny.*warm/);
+    });
+
     it("writes a message without one as JSON", () => {
         const message = { role: "assistant", content: null };
 
@@ -28,6 +54,21 @@ describe("canStartAtMessage", () => {
         expect(canStartAtMessage(call)).toBe(true);
         expect(canStartAtMessage(result)).toBe(false);
         expect(canStartAtMessage(text)).toBe(true);
+    });
+
+    it("rejects the item right after a reasoning item", () => {
+        const items = [
+            { type: "message" },
+            { type: "reasoning" },
+            { type: "function_call" },
+            { type: "function_call_output" },
+            { type: "reasoning" },
+            { type: "message" },
+        ];
+
+        expect(
+            items.map((item, index) => canStartAtMessage(item, index, items)),
+        ).toEqual([true, true, false, false, true, false]);
     });
 
     it("rejects a call output item, and a call after another call", () => {

@@ -16,7 +16,10 @@ import type {
  * default it rejects a tool result, so a result is never separated from the
  * call it answers: a message with the `role` `"tool"`, a message that holds a
  * `tool_result` block, or an item such as `function_call_output`. It keeps
- * calls made together in one chunk too. `overlapMessages` repeats that many messages at the start of the
+ * calls made together in one chunk too, and a `reasoning` item with the item
+ * after it. By default a message counts as its string `content`, with its
+ * `tool_calls` and `function_call`, and any other message or item as its
+ * whole JSON. `overlapMessages` repeats that many messages at the start of the
  * next chunk, fewer when they would not fit or when repeating them would
  * split a call from its results. Each chunk holds the same message objects,
  * in order, with `start` and `end` as indexes into the input (`end`

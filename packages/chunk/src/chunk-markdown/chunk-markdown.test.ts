@@ -1004,4 +1004,20 @@ describe("chunkMarkdown", () => {
             }
         }
     });
+
+    it("keeps all the text of a document with lone \\r line breaks", () => {
+        expect(
+            chunkMarkdown("# Title\rBody one.\r\rBody two.").map(
+                (chunk) => chunk.text,
+            ),
+        ).toEqual(["# Title\rBody one.\r\rBody two."]);
+        expect(
+            chunkMarkdown({
+                markdown: "```\ra\rb\r```",
+                maxTokens: 9,
+                overlapTokens: 0,
+                countTokens: (text) => text.length,
+            }).map((chunk) => chunk.text),
+        ).toEqual(["```\ra\n```", "```\rb\n```"]);
+    });
 });

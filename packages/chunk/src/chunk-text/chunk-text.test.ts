@@ -365,4 +365,15 @@ describe("chunkText", () => {
         expect(chunks.length).toBeGreaterThan(1);
         expect(chunks[0]!.start).toBe(0);
     });
+
+    it("cuts at a lone \\r as at a line break", () => {
+        expect(
+            chunkText({
+                text: "Aa. Bb.\r\rCc. Dd.",
+                maxTokens: 14,
+                overlapTokens: 0,
+                countTokens: (text) => text.length,
+            }).map((chunk) => chunk.text),
+        ).toEqual(["Aa. Bb.", "Cc. Dd."]);
+    });
 });

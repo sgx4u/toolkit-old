@@ -50,7 +50,7 @@ type CodeLineType = {
  * @throws {@link RangeError} When one character alone counts more than `maxTokens`.
  * @throws {@link RangeError} The engine's own error, when `locale` is not a language tag it accepts and the text has to be cut into sentences, words or characters.
  * @example
- * chunkCode({ code: "function a() {\n    return 1;\n}\n\nfunction b() {\n    return 2;\n}", maxTokens: 12, overlapTokens: 0, countTokens: (text) => text.split(/\s+/).filter(Boolean).length })
+ * chunkCode({ code: "function a() {\n    return 1;\n}\n\nfunction b() {\n    return 2;\n}", maxTokens: 11, overlapTokens: 0, countTokens: (text) => text.split(/\s+/).filter(Boolean).length })
  * // [
  * //     { text: "function a() {\n    return 1;\n}", start: 0, end: 30, tokenCount: 6 },
  * //     { text: "function b() {\n    return 2;\n}", start: 32, end: 62, tokenCount: 6 },
@@ -229,11 +229,11 @@ function startsAtClosingLine(text: string, index: number): boolean {
     let start = index;
     while (/\s/.test(text.charAt(start))) start += 1;
     let before = start - 1;
-    while (/[^\S\n]/.test(text.charAt(before))) before -= 1;
-    if (before >= 0 && text.charAt(before) !== "\n") return false;
+    while (/[^\S\r\n]/.test(text.charAt(before))) before -= 1;
+    if (before >= 0 && !/[\r\n]/.test(text.charAt(before))) return false;
 
-    const newline = text.indexOf("\n", start);
-    const end = newline === -1 ? text.length : newline;
+    let end = start;
+    while (end < text.length && !/[\r\n]/.test(text.charAt(end))) end += 1;
 
     return isClosingLine(text.slice(start, end).trim());
 }
@@ -302,11 +302,14 @@ function splitAtCuts(range: RangeType, cuts: number[]): RangeType[] {
 /** Lists the lines of a span, with their indentation and whether they close a block. */
 function listCodeLines(text: string, range: RangeType): CodeLineType[] {
     const lines: CodeLineType[] = [];
+    const lineBreak = /\r\n|\r|\n/g;
     let start = range.start;
     while (start < range.end) {
-        const newline = text.indexOf("\n", start);
-        const end =
-            newline === -1 || newline >= range.end ? range.end : newline + 1;
+        lineBreak.lastIndex = start;
+        const end = Math.min(
+            lineBreak.exec(text) === null ? range.end : lineBreak.lastIndex,
+            range.end,
+        );
         const line = text.slice(start, end);
         const trimmed = line.trim();
         lines.push({

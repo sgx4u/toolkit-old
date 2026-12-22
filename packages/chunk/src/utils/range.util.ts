@@ -36,7 +36,9 @@ export function trimRange(text: string, { start, end }: RangeType): RangeType {
     const trimmedLength = slice.trimEnd().length;
     if (trimmedLength === 0) return { start, end: start };
     const firstTextIndex = slice.search(/\S/);
-    const lineStart = slice.lastIndexOf("\n", firstTextIndex) + 1;
+    const indent = slice.slice(0, firstTextIndex);
+    const lineStart =
+        Math.max(indent.lastIndexOf("\n"), indent.lastIndexOf("\r")) + 1;
 
     return { start: start + lineStart, end: start + trimmedLength };
 }

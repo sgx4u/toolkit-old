@@ -269,4 +269,15 @@ describe("chunkCode", () => {
             }
         },
     );
+
+    it("reads a lone \\r as a line break", () => {
+        expect(
+            chunkCode({
+                code: "a() {\r  b;\r  c;\r}\rd() {\r  e;\r}",
+                maxTokens: 24,
+                overlapTokens: 0,
+                countTokens: (text) => text.length,
+            }).map((chunk) => chunk.text),
+        ).toEqual(["a() {\r  b;\r  c;\r}", "d() {\r  e;\r}"]);
+    });
 });

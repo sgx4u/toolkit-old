@@ -10,4 +10,6 @@ Fixed: `chunkMarkdown` and `truncateMarkdownToTokens` read a line that starts wi
 
 Fixed: `chunkMarkdown` and `truncateMarkdownToTokens` read a line of dashes under a list item or a quote as a rule, not as the underline of a heading.
 
+Fixed: `chunkText`, `chunkMarkdown`, `truncateTextToTokens` and `truncateMarkdownToTokens` read a lone `\r` as a line break, so `chunkMarkdown` keeps all the text of a document that uses it.
+
 Fixed: `chunkMarkdown` splits a document of many thousands of blocks in a fraction of the time.

@@ -288,7 +288,10 @@ function splitRow({
 
 /** Escapes a Markdown cell so a pipe or a line break does not split the row. */
 function writeMarkdownCell(cell: string): string {
-    return cell.replaceAll("|", "\\|").replaceAll(/\r\n|\r|\n/g, " ");
+    // The backslashes before a `|` are doubled, so they stay part of the cell.
+    return cell
+        .replaceAll(/(\\*)\|/g, "$1$1\\|")
+        .replaceAll(/\r\n|\r|\n/g, " ");
 }
 
 /** Writes one CSV cell, quoted when it holds the delimiter, a quote or a line break. */
