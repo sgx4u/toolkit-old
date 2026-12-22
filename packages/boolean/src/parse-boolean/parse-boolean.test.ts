@@ -143,4 +143,37 @@ describe("parseBoolean", () => {
             fallback: true,
         });
     });
+
+    it.each([
+        ["bg", "да", "не"],
+        ["fa", "بله", "خیر"],
+        ["hr", "da", "ne"],
+        ["kn", "ಹೌದು", "ಇಲ್ಲ"],
+        ["ml", "അതെ", "അല്ല"],
+        ["ms", "ya", "tidak"],
+        ["sk", "áno", "nie"],
+    ])("reads yes and no in %s", (locale, yes, no) => {
+        expect(parseBoolean({ value: yes, locale })).toBe(true);
+        expect(parseBoolean({ value: no, locale })).toBe(false);
+    });
+
+    it("reads an object given as value as unknown data", () => {
+        const value = { value: "yes", truthyWords: 1, fallback: "no" };
+
+        expect(parseBoolean({ value })).toBeUndefined();
+    });
+
+    it.each([
+        ["होय", "mr", true],
+        ["ના", "gu", false],
+        ["ไม่ใช่", "th", false],
+    ])("reads the second word %s of %s", (value, locale, expected) => {
+        expect(parseBoolean({ value, locale })).toBe(expected);
+    });
+
+    it("takes null as no locale", () => {
+        const locale = new URLSearchParams("debug=yes").get("lang");
+
+        expect(parseBoolean({ value: "yes", locale })).toBe(true);
+    });
 });
