@@ -20,7 +20,7 @@
         "lint": "turbo run lint && pnpm lint:repo",
         "lint:repo": "eslint . --max-warnings 0 && prettier --check . && turbo boundaries && sherif && node scripts/check-package-rules.mjs && node scripts/function-index.mjs --check && node scripts/task-board.mjs --check",
         "typecheck": "turbo run typecheck && tsc --noEmit",
-        "test": "turbo run test --concurrency=50% && node --test \"scripts/*.test.mjs\"",
+        "test": "turbo run test --concurrency=1 && node --test \"scripts/*.test.mjs\"",
         "format": "prettier --write .",
         "check": "pnpm lint && pnpm typecheck && pnpm test && turbo run check:package && node scripts/check-pack.mjs",
         "functions": "node scripts/function-index.mjs",

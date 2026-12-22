@@ -19,11 +19,13 @@ Run them from the repository root; they work in PowerShell, cmd and bash. **`pnp
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `pnpm lint`            | Package lint tasks, then `pnpm lint:repo`: root ESLint, Prettier over every file, `turbo boundaries`, sherif, `check-package-rules`, `pnpm functions --check` and `pnpm tasks --check`. |
 | `pnpm typecheck`       | Package typechecks, then the generator.                                                                                                                                                 |
-| `pnpm test`            | Package tests, then `node --test scripts/*.test.mjs`.                                                                                                                                   |
+| `pnpm test`            | Package tests, one package at a time, then `node --test scripts/*.test.mjs`.                                                                                                            |
 | `pnpm check`           | All of the above, then `check:package` per package (publint, attw, size limits) and `scripts/check-pack.mjs` (what each tarball would contain: no tests, a `LICENSE`).                  |
 | `pnpm size:fit [name]` | Builds and rewrites size limits to the smallest 0.01 kB step with at least 2% headroom. Run it when `check:package` reports a limit to fit.                                             |
 | `pnpm tasks`           | Writes the **Next up** list and every module's task table in `docs/brain/` from the task files.                                                                                         |
 | `pnpm functions`       | Writes the `FUNCTIONS.md` of each library under `packages/` and the function lines of its README from the JSDoc summaries.                                                              |
+
+`pnpm test` runs the package tests one package at a time. Each package's Vitest already uses every CPU core, so running several packages together only makes them fight over the cores. On a 4-core CI runner that slowed tests that take under half a second alone past the 5-second limit for one test.
 
 `scripts/check-package-rules.mjs` checks four rules in every library under `packages/`: the function folder layout, that entry files only re-export, and that every exported function has a JSDoc block with a summary and an example, where any `@see` link names a real export and no guide file sits beside the function, and a `FUNCTIONS.md` row. `pnpm functions` writes those rows from the JSDoc, and `pnpm lint:repo` fails when they are stale. What "verified" means beyond that is in the [verification module](../brain/modules/verification/README.md#checklist).
 
