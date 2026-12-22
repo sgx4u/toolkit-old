@@ -124,6 +124,8 @@ const numberFields = new Set([
     "hue",
     "lightness",
     "position",
+    "severity",
+    "threshold",
     "value",
 ]);
 

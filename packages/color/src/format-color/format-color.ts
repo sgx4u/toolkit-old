@@ -3,6 +3,7 @@ import { rgbToHsl } from "../utils/hsl.util.js";
 import { srgbToOklab } from "../utils/oklab.util.js";
 import { toOklch, wrapHue } from "../utils/oklch.util.js";
 import { readColor } from "../utils/read-color.util.js";
+import { clamp } from "../utils/srgb.util.js";
 import type { FormatColorArgumentsType } from "./format-color.type.js";
 
 /** Decimals kept on an `hsl()` hue, saturation and lightness; enough for every 8-bit color to read back. */
@@ -17,7 +18,9 @@ const alphaDecimalCount = 4;
 /**
  * Writes a color as CSS text.
  *
- * The channels are first rounded to 8-bit, so `parseColor` of the result
+ * A channel of a color object below 0 or above 255, or an alpha below 0 or
+ * above 1, is first clipped to that range. The channels are then rounded to
+ * 8-bit, so `parseColor` of the result
  * reads back the same 8-bit red, green and blue. Hex is lowercase `#rrggbb`,
  * or `#rrggbbaa` when the alpha is below 1, with the alpha rounded to 8-bit
  * as well. `rgb()`, `hsl()` and `oklch()` use the modern space-separated
@@ -46,10 +49,10 @@ export function formatColor({
     if (!channels) return undefined;
 
     const rounded = {
-        red: Math.round(channels.red),
-        green: Math.round(channels.green),
-        blue: Math.round(channels.blue),
-        alpha: channels.alpha,
+        red: Math.round(clamp(channels.red, 0, 255)),
+        green: Math.round(clamp(channels.green, 0, 255)),
+        blue: Math.round(clamp(channels.blue, 0, 255)),
+        alpha: clamp(channels.alpha, 0, 1),
     };
 
     if (format === "hex") return formatHexColor(rounded);

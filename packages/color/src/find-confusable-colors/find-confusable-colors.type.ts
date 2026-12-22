@@ -20,7 +20,7 @@ export type FindConfusableColorsArgumentsType = {
      * The CIEDE2000 difference under which a pair is listed. A value of
      * about 1 is a just-noticeable difference under controlled viewing; 10
      * is a difference that is still easy to confuse when the colors are not
-     * placed side by side.
+     * placed side by side. `NaN` leaves the call without an answer.
      *
      * @defaultValue 10
      */

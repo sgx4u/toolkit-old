@@ -7,8 +7,8 @@ import { readOklabColor } from "../utils/read-oklab.util.js";
  *
  * Every hex, `rgb()`, `hsl()` and named color can. An `oklch()` or `oklab()`
  * color may not. A difference too small to change an 8-bit color, such as
- * the rounding of a written `oklch()`, counts as inside. Channels of a color
- * object outside 0 to 255 are outside. Alpha plays no part. A string that is
+ * the rounding of a written `oklch()`, counts as inside. A channel of a color
+ * object outside 0 to 255 by more than that is outside. Alpha plays no part. A string that is
  * not a color gives `undefined`.
  *
  * @example

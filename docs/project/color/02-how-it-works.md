@@ -75,7 +75,7 @@ The rules it follows:
 
 <h2 id="formatting">✍️ How a color is written</h2>
 
-`formatColor` writes a color as CSS text. The channels are first rounded to 8-bit, so `parseColor` of the result reads back the same 8-bit red, green and blue. Hex is lowercase `#rrggbb`, or `#rrggbbaa` when the alpha is below 1. `rgb()`, `hsl()` and `oklch()` use the modern space-separated syntax, and add ` / alpha` only when the alpha is below 1. An `hsl()` hue, saturation and lightness keep 1 decimal; an `oklch()` lightness, chroma and hue keep 5. Trailing zeros are dropped. A gray has hue 0 in `hsl()` and `oklch()`.
+`formatColor` writes a color as CSS text. A channel of a color object outside 0 to 255, or an alpha outside 0 to 1, is clipped to that range. The channels are then rounded to 8-bit, so `parseColor` of the result reads back the same 8-bit red, green and blue. Hex is lowercase `#rrggbb`, or `#rrggbbaa` when the alpha is below 1. `rgb()`, `hsl()` and `oklch()` use the modern space-separated syntax, and add ` / alpha` only when the alpha is below 1. An `hsl()` hue, saturation and lightness keep 1 decimal; an `oklch()` lightness, chroma and hue keep 5. Trailing zeros are dropped. A gray has hue 0 in `hsl()` and `oklch()`.
 
 ```ts
 import { formatColor } from "@sgx4u/color-toolkit";
@@ -91,7 +91,7 @@ formatColor({ color: "black", format: "oklch" }); // "oklch(0 0 0)"
 
 <h2 id="gamut">🌈 Colors outside sRGB</h2>
 
-An `oklch()` or `oklab()` color can name a color that an sRGB screen cannot show. `parseColor`, and the functions that read through it, clip each of its channels to 0 or 255, which is fast but can change the hue. `clampToGamut` lowers the chroma instead, as CSS Color 4 does, so lightness and hue stay close. The other functions of this package do the same.
+An `oklch()` or `oklab()` color can name a color that an sRGB screen cannot show. `parseColor`, `formatColor`, `blendColors`, `getColorDifference`, `findConfusableColors` and `simulateColorBlindness` clip each of its channels to 0 or 255, which is fast but can change the hue. `clampToGamut` lowers the chroma instead, as CSS Color 4 does, so lightness and hue stay close. Every other function of this package lowers the chroma in the same way.
 
 ```ts
 import { parseColor } from "@sgx4u/color-toolkit";
@@ -223,7 +223,7 @@ simulateColorBlindness({ color: "#ff0000", vision: "protanopia" });
 
 <h2 id="confusable">🎨 Confusable palette colors</h2>
 
-`findConfusableColors` lists the pairs of a palette whose CIEDE2000 difference is under a threshold, for normal vision and for each simulated color blindness. The default threshold is 10: a difference of about 1 is just noticeable under controlled viewing, and a difference under 10 is still easy to confuse when the colors are not placed side by side. Each row names the two colors as they were passed, their indexes, the vision type and the difference. An option picks the vision types. Every pair is compared, so a palette of n colors costs n(n − 1)/2 comparisons per vision type.
+`findConfusableColors` lists the pairs of a palette whose CIEDE2000 difference is under a threshold, for normal vision and for each simulated color blindness. The default threshold is 10: a difference of about 1 is just noticeable under controlled viewing, and a difference under 10 is still easy to confuse when the colors are not placed side by side. Each row names the two colors as they were passed, their indexes, the vision type and the difference. An option picks the vision types. A `threshold` of `NaN` gives `undefined`. Every pair is compared, so a palette of n colors costs n(n − 1)/2 comparisons per vision type.
 
 ```ts
 import { findConfusableColors } from "@sgx4u/color-toolkit";

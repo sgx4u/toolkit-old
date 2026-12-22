@@ -95,7 +95,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 **Context.** Lighten, darken and mix need a default space. Equal HSL steps do not look equal between hues.
 
-**Decision.** Adjusting, mixing and palettes work in OKLCH by default, with `space` to choose another, and always return a color inside sRGB.
+**Decision.** Adjusting, mixing, scales and palettes work in OKLCH and return colors inside sRGB. `mixColors`, `createColorScale` and `getColorAtPosition` take `space` to mix in `oklab` or `srgb` instead, and `setColorChannel` sets a channel of the space it is given. The other adjustments, the shades, the harmonies and the categorical palette work in OKLCH only.
 
 **Options.**
 

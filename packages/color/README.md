@@ -115,7 +115,7 @@ getColorName("#fe6347");
 - **Notations.** Hex, `rgb()`, `rgba()`, `hsl()`, `hsla()`, `oklch()`, `oklab()`, the 148 names and `transparent`. `hwb()`, `lab()`, `lch()`, `color()`, `currentcolor`, system colors and `none` are not read.
 - **No answer is `undefined`.** A string that is not a color gives `undefined`, and so does a background that is not fully opaque, or a number or list a function cannot use.
 - **Nothing is rounded.** Only `formatColor` rounds, to the 8-bit channels of its text.
-- **Outside sRGB.** `oklch()` and `oklab()` can name a color a screen cannot show in sRGB. `parseColor` and the functions that read through it (`formatColor`, `blendColors`, the comparisons) clip each channel to 0 or 255. Every other function lowers the chroma as CSS Color 4 does.
+- **Outside sRGB.** `oklch()` and `oklab()` can name a color a screen cannot show in sRGB. `parseColor`, `formatColor`, `blendColors`, `getColorDifference`, `findConfusableColors` and `simulateColorBlindness` clip each channel of such a color to 0 or 255. Every other function lowers the chroma as CSS Color 4 does.
 - **OKLCH for changes.** Lightness, chroma, hue, mixing and scales work in OKLCH, so equal steps look equal. Results are inside sRGB.
 - **Counts.** A count of colors to make is a whole number from 0 to 10,000; any other value gives `undefined`.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.
