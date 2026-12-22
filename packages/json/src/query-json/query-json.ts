@@ -7,7 +7,7 @@ import type {
     QueryJsonMatchType,
 } from "./query-json.type.js";
 
-/** The most values one query may look at, so that no query runs for long. */
+/** The most steps one query may take, so that no query runs for long. */
 const maximumSteps = 5_000_000;
 
 type SelectorType =
@@ -62,9 +62,10 @@ type RunType = { root: unknown; stepsLeft: number };
  * Results come in the order RFC 9535 gives, and a value selected twice is
  * listed twice. Only own keys are read, and `__proto__` and `undefined`
  * properties are not there. No match returns `[]`. A path that is not in the
- * supported form returns `undefined`, and so does a query that would look at
- * more than 5,000,000 values, or whose path or compared values nest deeper than
- * 500.
+ * supported form returns `undefined`, and so does a path or a compared value
+ * that nests deeper than 500. So does a query that takes more than 5,000,000
+ * steps, each a value looked at or compared: a `..` search takes about three
+ * for each value of the document.
  *
  * @example
  * const document = { items: [{ name: "pen", price: 2 }, { name: "bag", price: 30 }] };

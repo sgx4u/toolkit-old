@@ -57,8 +57,6 @@ parsePartialJson("[1, 2, 3");
 // { value: [1, 2], complete: false }
 ```
 
-<br />
-
 `parseJsonArrayStream` hands you each item of a large array once it is complete, and holds only that item. Pass `onInvalidJson` to learn that the text was cut off or wrong; `findJsonError` gives the same message, line and column for a whole text.
 
 ```ts
@@ -72,7 +70,7 @@ findJsonError("[1,\n 2 3]");
 
 <h2 id="querying">🔎 Querying, copying and storing</h2>
 
-`queryJson` reads JSONPath as RFC 9535 defines it, without `match` and `search`. It runs nothing from the path, and it gives `undefined` rather than look at more than 5,000,000 values. `toJsonValue` makes any value safe to log. `serializeTypedJson` keeps types and shared references, and only `parseTypedJson` reads its text.
+`queryJson` reads JSONPath as RFC 9535 defines it, without `match` and `search`. It runs nothing from the path, and it gives `undefined` rather than do more than 5,000,000 steps of work, where a `..` search takes about three steps for each value. `toJsonValue` makes any value safe to log. `serializeTypedJson` keeps types and shared references, and only `parseTypedJson` reads its text.
 
 ```ts
 import {
