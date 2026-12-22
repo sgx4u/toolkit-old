@@ -31,7 +31,7 @@ import type {
  * @throws {@link RangeError} When `maxTokens` is not a positive integer.
  * @throws {@link RangeError} When `maxTokens` is below the token count of the marker alone.
  * @throws {@link RangeError} The engine's own error, when `locale` is not a language tag it accepts and a line has to be cut into sentences.
- * @decision A cut never lands inside a word, except in the first word of the text when it does not fit whole. Going down to characters after a kept word would end most results mid-word, wherever a few more characters happen to fit.
+ * @decision A cut never lands inside a word, except when no whole word fits: then the first word of a kept start, or the last word of a kept end, is cut between characters. Going down to characters after a kept word would end most results mid-word, wherever a few more characters happen to fit.
  * @decision The default marker is plain text in square brackets and its callback gets only the omitted token count, because a plain text has no blocks to count and no comment syntax.
  * @example
  * const countTokens = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
