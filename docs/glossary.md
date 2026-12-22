@@ -73,6 +73,9 @@
 - **Card brand** — the payment network `getCreditCardBrand` names from the issuer prefix, such as `visa` or `mastercard`.
 - **Password strength** — the guessability estimate `getPasswordStrength` returns: a score from 0 to 4, a guess count and reason codes. A high score is not a promise that the password is safe.
 - **Public IP address** — an IPv4 or IPv6 address that `isPublicIp` accepts as globally reachable. A hostname is resolved first, and the connection is made to the checked address.
+- **Disposable email** — an address whose domain is a throwaway mail service, including a subdomain of a listed domain.
+- **Role email** — an address whose local part names a role or a shared mailbox rather than a person, such as `admin` or `noreply`.
+- **Bank code** — the national clearing identifier of a bank or branch, such as a UK sort code, an Australian BSB or an Indian IFSC. A valid shape does not say that the code is issued.
 
 <br />
 

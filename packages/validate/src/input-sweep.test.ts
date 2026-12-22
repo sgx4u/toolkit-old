@@ -26,6 +26,7 @@ const ordinaryArguments: Record<string, unknown> = {
     isAscii: "Hello",
     isBase32: "Hello",
     isBase64: "Hello",
+    isBankCode: { text: "12-34-56", country: "GB" },
     isBic: "Hello",
     isCardSecurityCode: "Hello",
     isBitcoinAddress: "Hello",
@@ -36,12 +37,15 @@ const ordinaryArguments: Record<string, unknown> = {
     isCuid2: "Hello",
     isCurrencyCode: "Hello",
     isDataUri: "Hello",
+    isDisposableEmail: "Hello",
     isE164: "Hello",
     isEan: "Hello",
     isEmail: "Hello",
     isEmoji: "Hello",
     isEthereumAddress: "Hello",
+    isFileName: "Hello",
     isFqdn: "Hello",
+    isFreeEmailProvider: "Hello",
     isGtin: "Hello",
     isHash: { text: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", algorithm: "md5" },
     isHexColor: "Hello",
@@ -78,7 +82,9 @@ const ordinaryArguments: Record<string, unknown> = {
     isPort: "Hello",
     isPostalCode: { text: "10001", country: "US" },
     isPublicIp: "Hello",
+    isReservedUsername: "Hello",
     isRgbColor: "Hello",
+    isRoleEmail: "Hello",
     isSafeRedirectUrl: { text: "/account", origin: "https://example.com" },
     isSemVer: "Hello",
     isSlug: "Hello",
@@ -91,6 +97,7 @@ const ordinaryArguments: Record<string, unknown> = {
     isVat: "Hello",
     isVin: "Hello",
     isXid: "Hello",
+    listBankCodeCountries: undefined,
     listLicensePlateCountries: undefined,
     listPasswordIssues: "Hello",
     listNationalIdCountries: undefined,
@@ -149,6 +156,7 @@ const bareStringFunctions = new Set([
     "isUuid",
     "isPhoneNumber",
     "isVat",
+    "isFileName",
 ]);
 
 const functionNames = Object.entries(validatePackage)
@@ -183,7 +191,8 @@ describe("input sweep", () => {
                         name === "listTaxIdCountries" ||
                         name === "listNationalIdCountries" ||
                         name === "listPassportNumberCountries" ||
-                        name === "listLicensePlateCountries")
+                        name === "listLicensePlateCountries" ||
+                        name === "listBankCodeCountries")
                 ) {
                     call();
                     continue;

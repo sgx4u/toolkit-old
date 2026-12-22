@@ -22,6 +22,7 @@ const skip = new Set([
     "listNationalIdCountries",
     "listPassportNumberCountries",
     "listLicensePlateCountries",
+    "listBankCodeCountries",
 ]);
 
 const functionNames = Object.entries(validatePackage)
@@ -66,6 +67,7 @@ function argumentFor(name: string, text: string): unknown {
     if (name === "isNationalId") return { text, country: "IN" };
     if (name === "isPassportNumber") return { text, country: "IN" };
     if (name === "isLicensePlate") return { text, country: "IN" };
+    if (name === "isBankCode") return { text, country: "US" };
 
     return text;
 }

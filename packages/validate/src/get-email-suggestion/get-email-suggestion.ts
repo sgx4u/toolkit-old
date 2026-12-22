@@ -32,6 +32,7 @@ const countryLikeCom = /^(?:cm|co|om)$/;
  * getEmailSuggestion("sam@company.com") // undefined
  * @see {@link isEmail} Checks the address.
  * @see {@link normalizeEmail} Writes one form for all spellings of a mailbox.
+ * @see {@link isFreeEmailProvider} Checks a free consumer mailbox provider.
  */
 export function getEmailSuggestion(text: string): string | undefined {
     if (!isEmail(text)) return undefined;

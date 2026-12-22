@@ -15,6 +15,7 @@ import { isAsciiDigits } from "../utils/checksum.util.js";
  * isAbaRoutingNumber("011000015") // true
  * isAbaRoutingNumber("021000022") // false
  * @see {@link isIban} Checks an international bank account number.
+ * @see {@link isBankCode} Checks a national bank code, including a US ABA number.
  */
 export function isAbaRoutingNumber(text: string): boolean {
     if (text.length !== 9 || !isAsciiDigits(text)) return false;

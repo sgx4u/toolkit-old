@@ -13,6 +13,7 @@
  * isBic("deutdeff") // true
  * isBic("DEUT") // false
  * @see {@link isIban} Checks an international bank account number.
+ * @see {@link isBankCode} Checks a national bank code.
  */
 export function isBic(text: string): boolean {
     if (text.length !== 8 && text.length !== 11) return false;

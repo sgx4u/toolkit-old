@@ -21,6 +21,8 @@ export { isAscii } from "./is-ascii/is-ascii.js";
 export { isBase32 } from "./is-base32/is-base32.js";
 export { isBase64 } from "./is-base64/is-base64.js";
 export type { IsBase64ArgumentsType } from "./is-base64/is-base64.type.js";
+export { isBankCode } from "./is-bank-code/is-bank-code.js";
+export type { IsBankCodeArgumentsType } from "./is-bank-code/is-bank-code.type.js";
 export { isBic } from "./is-bic/is-bic.js";
 export { isCardSecurityCode } from "./is-card-security-code/is-card-security-code.js";
 export type { IsCardSecurityCodeArgumentsType } from "./is-card-security-code/is-card-security-code.type.js";
@@ -36,13 +38,20 @@ export { isCuid } from "./is-cuid/is-cuid.js";
 export { isCuid2 } from "./is-cuid2/is-cuid2.js";
 export { isCurrencyCode } from "./is-currency-code/is-currency-code.js";
 export { isDataUri } from "./is-data-uri/is-data-uri.js";
+export { isDisposableEmail } from "./is-disposable-email/is-disposable-email.js";
 export { isE164 } from "./is-e164/is-e164.js";
 export { isEan } from "./is-ean/is-ean.js";
 export { isEmail } from "./is-email/is-email.js";
 export { isEmoji } from "./is-emoji/is-emoji.js";
 export { isEthereumAddress } from "./is-ethereum-address/is-ethereum-address.js";
+export { isFileName } from "./is-file-name/is-file-name.js";
+export type {
+    FileNamePlatformType,
+    IsFileNameArgumentsType,
+} from "./is-file-name/is-file-name.type.js";
 export { isFqdn } from "./is-fqdn/is-fqdn.js";
 export type { IsFqdnArgumentsType } from "./is-fqdn/is-fqdn.type.js";
+export { isFreeEmailProvider } from "./is-free-email-provider/is-free-email-provider.js";
 export { isGtin } from "./is-gtin/is-gtin.js";
 export type {
     GtinLengthType,
@@ -103,7 +112,9 @@ export { isPort } from "./is-port/is-port.js";
 export { isPostalCode } from "./is-postal-code/is-postal-code.js";
 export type { IsPostalCodeArgumentsType } from "./is-postal-code/is-postal-code.type.js";
 export { isPublicIp } from "./is-public-ip/is-public-ip.js";
+export { isReservedUsername } from "./is-reserved-username/is-reserved-username.js";
 export { isRgbColor } from "./is-rgb-color/is-rgb-color.js";
+export { isRoleEmail } from "./is-role-email/is-role-email.js";
 export { isSafeRedirectUrl } from "./is-safe-redirect-url/is-safe-redirect-url.js";
 export type { IsSafeRedirectUrlArgumentsType } from "./is-safe-redirect-url/is-safe-redirect-url.type.js";
 export { isSemVer } from "./is-sem-ver/is-sem-ver.js";
@@ -126,6 +137,7 @@ export { isVat } from "./is-vat/is-vat.js";
 export type { IsVatArgumentsType } from "./is-vat/is-vat.type.js";
 export { isVin } from "./is-vin/is-vin.js";
 export { isXid } from "./is-xid/is-xid.js";
+export { listBankCodeCountries } from "./list-bank-code-countries/list-bank-code-countries.js";
 export { listLicensePlateCountries } from "./list-license-plate-countries/list-license-plate-countries.js";
 export { listPasswordIssues } from "./list-password-issues/list-password-issues.js";
 export type {
