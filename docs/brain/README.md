@@ -53,7 +53,7 @@ Never load for a coding task: `../project/` (the human manual, which retells thi
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-`done 3 · todo 59 · cancelled 0 · ready 24`
+`done 5 · todo 57 · cancelled 0 · ready 22`
 
 | Task                                                                                                                   | Depends on | Status              |
 | ---------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------- |
@@ -61,8 +61,6 @@ Never load for a coding task: `../project/` (the human manual, which retells thi
 | [color/T-002](./modules/color/T-002-adjusting-and-mixing.md): Add adjusting and mixing                                 | —          | 🟢 ready            |
 | [color/T-003](./modules/color/T-003-palettes.md): Add palettes and color scales                                        | —          | 🟢 ready            |
 | [color/T-004](./modules/color/T-004-names-and-lightness.md): Add color names and light or dark checks                  | —          | 🟢 ready            |
-| [data-format/T-001](./modules/data-format/T-001-csv-columns-and-delimiter.md): Add CSV delimiter and column helpers    | —          | 🟢 ready            |
-| [data-format/T-002](./modules/data-format/T-002-csv-streaming.md): Add CSV streaming                                   | —          | 🟢 ready            |
 | [http/T-001](./modules/http/T-001-statuses-headers-and-errors.md): Add statuses, methods, headers and errors           | —          | 🟢 ready            |
 | [http/T-002](./modules/http/T-002-mime-types.md): Add MIME types                                                       | —          | 🟢 ready            |
 | [http/T-003](./modules/http/T-003-negotiation-and-cookies.md): Add content negotiation and cookies                     | —          | 🟢 ready            |
