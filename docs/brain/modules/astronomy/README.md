@@ -2,7 +2,7 @@
 id: astronomy
 type: module
 code: [packages/astronomy/]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 <div align="center">
