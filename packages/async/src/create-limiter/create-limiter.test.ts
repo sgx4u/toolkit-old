@@ -54,19 +54,61 @@ describe("createLimiter", () => {
         expect(started).toEqual([1, 2, 3, 4, 5]);
     });
 
-    it.each([0, -1, Number.NaN])(
-        "reads a concurrency of %d as one",
-        async (concurrency) => {
-            const limiter = createLimiter({ concurrency });
-            const started: number[] = [];
-            void limiter(task(started, 1));
-            void limiter(task(started, 2));
+    it.each([
+        [
+            { concurrency: 0 },
+            "concurrency must be a positive integer or Infinity, received 0",
+        ],
+        [
+            { limit: Number.NaN },
+            "limit must be a positive integer or Infinity, received NaN",
+        ],
+        [{ interval: 0 }, "interval must be a number above 0, received 0"],
+        [
+            { interval: Number.NaN },
+            "interval must be a number above 0, received NaN",
+        ],
+    ])("throws for %o", (options, message) => {
+        expect(() => createLimiter(options)).toThrow(
+            new RangeError(`createLimiter: ${message}`),
+        );
+    });
 
-            await vi.advanceTimersByTimeAsync(0);
+    it("keeps to an interval longer than a timer takes", async () => {
+        const day = 86_400_000;
+        const limiter = createLimiter({ limit: 1, interval: 30 * day });
+        const started: number[] = [];
+        void limiter(task(started, 1));
+        void limiter(task(started, 2));
 
-            expect(started).toEqual([1]);
-        },
-    );
+        await vi.advanceTimersByTimeAsync(29 * day);
+        expect(started).toEqual([1]);
+        await vi.advanceTimersByTimeAsync(day + 1);
+        expect(started).toEqual([1, 2]);
+    });
+
+    it("starts no task of a signal that aborts, though a place comes free", async () => {
+        const limiter = createLimiter({ limit: 1, interval: 20 });
+        const controller = new AbortController();
+        const started: number[] = [];
+        void limiter(task(started, 1));
+        const dropped = [2, 3].map((id) =>
+            limiter({ ...task(started, id), signal: controller.signal }),
+        );
+        const results = Promise.allSettled(dropped);
+
+        // The clock moves, but the timer has not fired yet.
+        vi.setSystemTime(Date.now() + 40);
+        vi.spyOn(performance, "now").mockReturnValue(performance.now() + 40);
+        controller.abort("stopped");
+
+        expect(await results).toEqual([
+            { status: "rejected", reason: "stopped" },
+            { status: "rejected", reason: "stopped" },
+        ]);
+        expect(started).toEqual([1]);
+        vi.restoreAllMocks();
+    });
 
     it("has no limit by default", async () => {
         const limiter = createLimiter();
