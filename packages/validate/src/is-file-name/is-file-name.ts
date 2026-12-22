@@ -59,7 +59,8 @@ const reservedDeviceNames: ReadonlySet<string> = new Set([
  * NUL. Windows also refuses `<>:"\\|?*`, control characters, a trailing
  * space or dot, and the device names `CON`, `PRN`, `AUX`, `NUL`, `COM1`
  * through `COM9`, `LPT1` through `LPT9` and their superscript-digit forms,
- * also with an extension. macOS also refuses `:`. The length is at most
+ * also with an extension. It refuses `CONIN$` and `CONOUT$` as well, which
+ * Windows opens as the console instead of a file. macOS also refuses `:`. The length is at most
  * 255 UTF-16 code units on Windows and macOS and 255 UTF-8 bytes on Linux.
  * The string package's `toFilename` writes names that pass these rules.
  * Empty text and any other shape give `false`. Nothing throws and no input

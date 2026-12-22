@@ -80,6 +80,9 @@ describe("isBankCode", () => {
         expect(isBankCode({ text: "3", country: "FI" })).toBe(false);
         expect(isBankCode({ text: "7", country: "FI" })).toBe(false);
         expect(isBankCode({ text: "723", country: "FI" })).toBe(false);
+        expect(isBankCode({ text: "7000", country: "FI" })).toBe(false);
+        expect(isBankCode({ text: "7099", country: "FI" })).toBe(false);
+        expect(isBankCode({ text: "7899", country: "FI" })).toBe(true);
         expect(isBankCode({ text: "10901015", country: "PL" })).toBe(false);
         expect(isBankCode({ text: "00010001", country: "PT" })).toBe(false);
         expect(isBankCode({ text: "102100099995", country: "CN" })).toBe(false);

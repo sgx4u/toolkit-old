@@ -150,7 +150,12 @@ function isFinnishInstitutionCode(text: string): boolean {
     if (first === "4") return text.length === 3;
     if (first === "7") {
         if (second === "1" || second === "9") return text.length === 3;
-        return second !== undefined && text.length === 4;
+        return (
+            second !== undefined &&
+            second >= "2" &&
+            second <= "8" &&
+            text.length === 4
+        );
     }
 
     return text.length === 1;
