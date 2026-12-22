@@ -115,4 +115,38 @@ describe("timeoutAsyncIterable", () => {
         expect(cancel).toHaveBeenCalledTimes(1);
         expect(stalled.locked).toBe(false);
     });
+
+    it("limits the wait for a promise in an array", async () => {
+        const read = async (): Promise<number[]> => {
+            const items: number[] = [];
+            for await (const item of timeoutAsyncIterable({
+                source: [Promise.resolve(1), new Promise<number>(() => {})],
+                idleTimeout: 20,
+            })) {
+                items.push(item);
+            }
+
+            return items;
+        };
+
+        await expect(read()).rejects.toMatchObject({ name: "TimeoutError" });
+    });
+
+    it("closes the source when a promise it gave rejects", async () => {
+        let isClosed = false;
+        function* source(): Generator<Promise<number>> {
+            try {
+                yield Promise.reject(new Error("down"));
+            } finally {
+                isClosed = true;
+            }
+        }
+        const iterator = timeoutAsyncIterable({
+            source: source(),
+            idleTimeout: 1000,
+        });
+
+        await expect(iterator.next()).rejects.toThrow("down");
+        expect(isClosed).toBe(true);
+    });
 });

@@ -7,11 +7,12 @@ import {
 
 /** The items a source gives. */
 type ItemOfType<Source> =
-    Source extends AsyncItemsType<infer Item> ? Item : never;
+    Source extends AsyncItemsType<infer Item> ? Awaited<Item> : never;
 
 /** An item a source gave, or the error it failed with. */
 type ReadType<Item> =
-    | { iterator: SourceIteratorType<Item>; step: IteratorResult<Item> }
+    | { iterator: SourceIteratorType<Item>; value: Item }
+    | { iterator: SourceIteratorType<Item>; isDone: true }
     | { iterator: SourceIteratorType<Item>; error: unknown };
 
 /**
@@ -45,10 +46,20 @@ export async function* mergeAsyncIterables<
      * add a handler to a quiet one for every item of the others.
      */
     async function read(iterator: SourceIteratorType<Item>): Promise<void> {
+        let isOpen = false;
         try {
-            ready.push({ iterator, step: await iterator.next() });
+            const step = await iterator.next();
+            isOpen = true;
+            // An array of promises gives each one at once, so its value is
+            // awaited here, where it does not hold up the other sources.
+            ready.push(
+                step.done === true
+                    ? { iterator, isDone: true }
+                    : { iterator, value: await step.value },
+            );
         } catch (error) {
-            open.delete(iterator);
+            // A source that fails to read has closed itself.
+            if (!isOpen) open.delete(iterator);
             ready.push({ iterator, error });
         }
         wake();
@@ -71,13 +82,13 @@ export async function* mergeAsyncIterables<
             }
 
             if ("error" in result) throw result.error;
-            if (result.step.done === true) {
+            if ("isDone" in result) {
                 open.delete(result.iterator);
                 continue;
             }
 
             void read(result.iterator);
-            yield result.step.value;
+            yield result.value;
         }
     } finally {
         for (const iterator of open) {

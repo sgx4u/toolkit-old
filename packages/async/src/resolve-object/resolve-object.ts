@@ -13,7 +13,7 @@
  * });
  * user.name // "Ann"
  */
-export async function resolveObject<Values extends Record<string, unknown>>(
+export async function resolveObject<Values extends object>(
     values: Values,
 ): Promise<{ [Key in keyof Values]: Awaited<Values[Key]> }> {
     const entries = await Promise.all(

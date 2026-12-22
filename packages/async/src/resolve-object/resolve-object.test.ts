@@ -34,4 +34,14 @@ describe("resolveObject", () => {
     it("resolves an empty object", async () => {
         await expect(resolveObject({})).resolves.toEqual({});
     });
+
+    it("takes an object typed as an interface", async () => {
+        // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- An interface has no index signature, which is what this tests.
+        interface JobsType {
+            a: Promise<number>;
+        }
+        const jobs: JobsType = { a: Promise.resolve(1) };
+
+        await expect(resolveObject(jobs)).resolves.toEqual({ a: 1 });
+    });
 });

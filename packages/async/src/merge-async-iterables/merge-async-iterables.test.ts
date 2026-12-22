@@ -149,4 +149,31 @@ describe("mergeAsyncIterables", () => {
             AsyncGenerator<number | string, void, undefined>
         >();
     });
+
+    it("does not let a waiting promise hold up another source", async () => {
+        const never = new Promise<string>(() => {});
+        const merged = mergeAsyncIterables([[never], [Promise.resolve("a")]]);
+
+        await expect(merged.next()).resolves.toEqual({
+            done: false,
+            value: "a",
+        });
+        await merged.return();
+    });
+
+    it("closes a source whose promise rejects", async () => {
+        let isClosed = false;
+        function* source(): Generator<Promise<number>> {
+            try {
+                yield Promise.reject(new Error("down"));
+            } finally {
+                isClosed = true;
+            }
+        }
+
+        await expect(mergeAsyncIterables([source()]).next()).rejects.toThrow(
+            "down",
+        );
+        expect(isClosed).toBe(true);
+    });
 });

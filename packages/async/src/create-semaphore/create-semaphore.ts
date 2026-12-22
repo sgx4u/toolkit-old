@@ -51,6 +51,7 @@ export function createSemaphore({
         };
     }
 
+    /** Waits for a permit and resolves with the function that gives it back. */
     const acquire: SemaphoreType["acquire"] = ({ signal } = {}) =>
         new Promise((resolve, reject) => {
             if (signal?.aborted) {
@@ -58,11 +59,13 @@ export function createSemaphore({
                 return;
             }
 
+            /** Hands the caller one permit. */
             const take = (): void => {
                 signal?.removeEventListener("abort", leave);
                 available -= 1;
                 resolve(createRelease());
             };
+            /** Takes an aborted caller out of the line. */
             const leave = (): void => {
                 waiting.delete(take);
                 reject(signal?.reason);

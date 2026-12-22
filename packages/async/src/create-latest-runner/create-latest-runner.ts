@@ -17,7 +17,7 @@ import type {
  * @example
  * const search = createLatestRunner({
  *     run: async (text: string, signal) =>
- *         (await fetch(`/search?q=${text}`, { signal })).json(),
+ *         (await fetch(`/search?q=${encodeURIComponent(text)}`, { signal })).json(),
  * });
  * void search.run("a").catch(() => {}); // called off by the next call
  * await search.run("ab");

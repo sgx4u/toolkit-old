@@ -24,30 +24,42 @@ export async function* timeoutAsyncIterable<Item>({
     idleTimeout,
     signal,
 }: TimeoutAsyncIterableArgumentsType<Item>): AsyncGenerator<
-    Item,
+    Awaited<Item>,
     void,
     undefined
 > {
     const iterator = openIterator(source);
     let isReading = false;
     let isFinished = false;
+
+    /** Reads one step. A source that fails here has closed itself. */
+    async function readNext(): Promise<IteratorResult<Item>> {
+        try {
+            return await iterator.next();
+        } catch (error) {
+            isFinished = true;
+            throw error;
+        }
+    }
+
     try {
         while (true) {
             isReading = true;
             const step = await withTimeout({
                 run: async () => {
-                    try {
-                        return await iterator.next();
-                    } catch (error) {
-                        isFinished = true;
-                        throw error;
-                    }
+                    const next = await readNext();
+
+                    // An array of promises gives each one at once, so the
+                    // wait for its value belongs to the read.
+                    return next.done === true
+                        ? undefined
+                        : { value: await next.value };
                 },
                 timeout: idleTimeout,
                 ...(signal !== undefined && { signal }),
             });
             isReading = false;
-            if (step.done === true) {
+            if (step === undefined) {
                 isFinished = true;
                 return;
             }

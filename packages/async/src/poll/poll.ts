@@ -38,6 +38,7 @@ export async function poll<Value>({
         value: maximumAttempts,
     });
 
+    /** Calls `run` until its result is the one to stop at. */
     const start = async (runSignal: AbortSignal): Promise<Value> => {
         for (let attempt = 1; ; attempt += 1) {
             runSignal.throwIfAborted();

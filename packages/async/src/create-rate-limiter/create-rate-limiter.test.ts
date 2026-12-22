@@ -163,4 +163,13 @@ describe("createRateLimiter", () => {
             ]);
         },
     );
+
+    it("never reports less than nothing left", () => {
+        const limiter = createRateLimiter({ limit: 1, interval: 1000 });
+        for (let index = 0; index < 20; index += 1) {
+            limiter.consume({ key: "a", cost: 0.05 });
+        }
+
+        expect(limiter.consume({ key: "a" }).remaining).toBe(0);
+    });
 });

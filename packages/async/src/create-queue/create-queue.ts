@@ -87,6 +87,7 @@ export function createQueue({
                         );
                     },
                 };
+                /** Takes an aborted task out of the queue. */
                 const leave = (): void => {
                     const place = waiting.indexOf(task);
                     if (place !== -1) waiting.splice(place, 1);

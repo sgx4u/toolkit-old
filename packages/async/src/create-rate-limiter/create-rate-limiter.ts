@@ -69,7 +69,7 @@ export function createRateLimiter({
             if (used + amount > limit * (1 + 1e-9)) {
                 return {
                     isAllowed: false,
-                    remaining,
+                    remaining: Math.max(0, remaining),
                     retryAfter:
                         amount > limit
                             ? Number.POSITIVE_INFINITY
@@ -81,7 +81,7 @@ export function createRateLimiter({
                 };
             }
 
-            if (amount > 0) {
+            if (amount > 0 && limit !== Number.POSITIVE_INFINITY) {
                 usage.push({ time: now, cost: amount });
                 if (!current.has(key)) forgetOldKeys(now);
                 current.set(key, usage);
