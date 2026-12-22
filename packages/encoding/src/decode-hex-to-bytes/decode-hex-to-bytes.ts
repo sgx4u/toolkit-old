@@ -13,6 +13,8 @@ import { decodeHexBytes } from "../utils/encoding.util.js";
  * @see {@link encodeHex} Writes bytes as hexadecimal.
  * @see {@link decodeHex} Decodes to text.
  */
-export function decodeHexToBytes(text: string): Uint8Array | undefined {
+export function decodeHexToBytes(
+    text: string,
+): Uint8Array<ArrayBuffer> | undefined {
     return decodeHexBytes(text);
 }

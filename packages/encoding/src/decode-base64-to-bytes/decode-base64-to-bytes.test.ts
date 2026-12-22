@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 import { encodeBase64 } from "../encode-base64/encode-base64.js";
 import { decodeBase64ToBytes } from "./decode-base64-to-bytes.js";
 
@@ -31,5 +31,11 @@ describe("decodeBase64ToBytes", () => {
             (_, index) => index % 256,
         );
         expect(decodeBase64ToBytes(encodeBase64(bytes))).toEqual(bytes);
+    });
+
+    it("types the bytes as Web Crypto, Blob and fetch take them", () => {
+        expectTypeOf(decodeBase64ToBytes).returns.toEqualTypeOf<
+            Uint8Array<ArrayBuffer> | undefined
+        >();
     });
 });

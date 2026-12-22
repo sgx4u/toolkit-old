@@ -21,4 +21,10 @@ describe("encodeBase64Url", () => {
     it("writes bytes as they are", () => {
         expect(encodeBase64Url(new Uint8Array([251, 255]))).toBe("-_8");
     });
+
+    it("writes the bytes of an ArrayBuffer", () => {
+        const buffer = new Uint8Array([137, 80]).buffer;
+        expect(encodeBase64Url(buffer)).toBe("iVA");
+        expect(encodeBase64Url(new ArrayBuffer(0))).toBe("");
+    });
 });

@@ -19,7 +19,7 @@
 
 `@sgx4u/encoding-toolkit` is 13 functions that write text or bytes in another alphabet and read them back: Base64, URL-safe Base64, Base32, hex and Punycode. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
 
-Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
+Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover.
 
 Versions follow [semantic versioning](https://semver.org): a breaking change needs a new major version.
 
@@ -81,7 +81,7 @@ toPunycode("bücher.example");
 
 - **Nothing is mutated, and nothing throws.** No function changes its input, and every list or object it makes is a separate one.
 - **Text is UTF-8.** Every character can be encoded, emoji included, where `btoa` throws.
-- **Bytes work too.** The encoders take a string or a `Uint8Array`. A decoder whose name ends in `ToBytes` gives a `Uint8Array`, for data that is not text.
+- **Bytes work too.** The encoders take a string, a `Uint8Array` or an `ArrayBuffer`. A decoder whose name ends in `ToBytes` gives a `Uint8Array`, for data that is not text.
 - **No answer is `undefined`.** Text with a wrong character or a wrong length gives `undefined`, and so do bytes that are not UTF-8 when you ask for text.
 - **Encoding is not encryption.** Anyone can read these forms back.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.

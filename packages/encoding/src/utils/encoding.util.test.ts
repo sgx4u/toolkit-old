@@ -6,6 +6,7 @@ import {
     encodeBase64Bytes,
     encodeUtf8,
     removeAsciiWhitespace,
+    stripTrailingEquals,
     toBytes,
 } from "./encoding.util.js";
 
@@ -23,6 +24,10 @@ describe("encoding", () => {
         expect(decodeHexBytes("41")).toEqual(new Uint8Array([65]));
         expect(removeAsciiWhitespace(" a\t\n\f\rb ")).toBe("ab");
         expect(removeAsciiWhitespace("a\u00a0b")).toBe("a\u00a0b");
+        expect(stripTrailingEquals("a=b==")).toBe("a=b");
+        expect(toBytes(new Uint8Array([65]).buffer)).toEqual(
+            new Uint8Array([65]),
+        );
         expect(toBytes("A")).toEqual(new Uint8Array([65]));
         expect(decodeUtf8(encodeUtf8("A"))).toBe("A");
         expect(decodeUtf8(new Uint8Array([0xff]))).toBeUndefined();

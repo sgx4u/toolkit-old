@@ -36,7 +36,7 @@ updated: 2026-12-23
 
 <h2 id="goal">🎯 Goal</h2>
 
-1. `encodeBase64`, `encodeBase64Url`, `encodeBase32` and `encodeHex` write bytes, or any text as UTF-8 bytes, in that alphabet.
+1. `encodeBase64`, `encodeBase64Url`, `encodeBase32` and `encodeHex` write bytes (a `Uint8Array` or an `ArrayBuffer`), or any text as UTF-8 bytes, in that alphabet.
 2. `decodeBase64`, `decodeBase64Url` and `decodeHex` read text back; `decodeBase64ToBytes`, `decodeBase64UrlToBytes`, `decodeBase32ToBytes` and `decodeHexToBytes` read bytes. A decoder gives `undefined` for text that is not in its form.
 3. `toPunycode` and `fromPunycode` convert a domain or a label between Unicode and [Punycode](../../../glossary.md#encoding-words), DNS names with `_`, a leading `*.` or a final dot included.
 4. Nothing throws and nothing mutates its input.
@@ -53,6 +53,7 @@ updated: 2026-12-23
 packages/encoding/package.json      name @sgx4u/encoding-toolkit, one export ".", scripts
 packages/encoding/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
 packages/encoding/src/utils/        the byte and Base64 helpers the pairs share
+packages/encoding/src/constants/    the Base32 alphabet
 packages/encoding/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
 packages/encoding/src/hostile-input.test.ts   every export finishes a 100,000 character input in time
 packages/encoding/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary

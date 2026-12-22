@@ -20,4 +20,10 @@ describe("encodeHex", () => {
         expect(encodeHex(new Uint8Array([0, 15, 255]))).toBe("000fff");
         expect(encodeHex(new Uint8Array([1, 2, 3]).subarray(1))).toBe("0203");
     });
+
+    it("writes the bytes of an ArrayBuffer", () => {
+        const buffer = new Uint8Array([137, 80]).buffer;
+        expect(encodeHex(buffer)).toBe("8950");
+        expect(encodeHex(new ArrayBuffer(0))).toBe("");
+    });
 });

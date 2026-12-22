@@ -14,6 +14,8 @@ import { decodeBase64Bytes } from "../utils/encoding.util.js";
  * @see {@link decodeBase64} Decodes to text.
  * @see {@link decodeBase64UrlToBytes} Reads the URL-safe alphabet.
  */
-export function decodeBase64ToBytes(text: string): Uint8Array | undefined {
+export function decodeBase64ToBytes(
+    text: string,
+): Uint8Array<ArrayBuffer> | undefined {
     return decodeBase64Bytes({ text, urlSafe: false });
 }

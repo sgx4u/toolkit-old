@@ -77,6 +77,25 @@ describe("input sweep", () => {
             }
         },
     );
+
+    it.each([
+        "encodeBase32",
+        "encodeBase64",
+        "encodeBase64Url",
+        "encodeHex",
+    ] as const)("%s reads bytes and leaves them unchanged", (name) => {
+        for (const length of [0, 1, 2, 3, 10_000]) {
+            const bytes = Uint8Array.from({ length }, (_, index) => index);
+            const buffer = bytes.slice().buffer;
+            const original = bytes.slice();
+
+            expect(encodingPackage[name](buffer)).toBe(
+                encodingPackage[name](bytes),
+            );
+            expect(bytes).toEqual(original);
+            expect(new Uint8Array(buffer)).toEqual(original);
+        }
+    });
 });
 
 /** Lists the ordinary argument and its awkward forms, all deeply frozen. */

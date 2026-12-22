@@ -4,7 +4,7 @@ const sizeLimitConfig = [
         name: "encodeBase64",
         path: "dist/index.js",
         import: "{ encodeBase64 }",
-        limit: "0.3 kB",
+        limit: "0.32 kB",
         brotli: true,
     },
     {
@@ -18,7 +18,7 @@ const sizeLimitConfig = [
         name: "decodeBase32ToBytes",
         path: "dist/index.js",
         import: "{ decodeBase32ToBytes }",
-        limit: "0.3 kB",
+        limit: "0.31 kB",
         brotli: true,
     },
     {
@@ -28,7 +28,7 @@ const sizeLimitConfig = [
         limit: "1.09 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "2.11 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "2.12 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

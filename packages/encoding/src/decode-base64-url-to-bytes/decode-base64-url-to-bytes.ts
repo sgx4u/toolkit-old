@@ -14,6 +14,8 @@ import { decodeBase64Bytes } from "../utils/encoding.util.js";
  * @see {@link decodeBase64Url} Decodes to text.
  * @see {@link decodeBase64ToBytes} Reads the standard alphabet.
  */
-export function decodeBase64UrlToBytes(text: string): Uint8Array | undefined {
+export function decodeBase64UrlToBytes(
+    text: string,
+): Uint8Array<ArrayBuffer> | undefined {
     return decodeBase64Bytes({ text, urlSafe: true });
 }

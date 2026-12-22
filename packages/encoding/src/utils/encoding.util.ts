@@ -54,7 +54,7 @@ export function decodeBase64Bytes({
 }: {
     text: string;
     urlSafe: boolean;
-}): Uint8Array | undefined {
+}): Uint8Array<ArrayBuffer> | undefined {
     const alphabet = urlSafe ? urlAlphabet : standardAlphabet;
     const compact = removeAsciiWhitespace(text);
     const digits = stripTrailingEquals(compact);
@@ -90,7 +90,9 @@ export function decodeBase64Bytes({
  * @example
  * decodeHexBytes("41") // Uint8Array [65]
  */
-export function decodeHexBytes(text: string): Uint8Array | undefined {
+export function decodeHexBytes(
+    text: string,
+): Uint8Array<ArrayBuffer> | undefined {
     if (text.length % 2 !== 0) return undefined;
 
     const bytes = new Uint8Array(text.length / 2);
@@ -116,13 +118,31 @@ export function removeAsciiWhitespace(text: string): string {
 }
 
 /**
+ * Drops the `=` characters at the end of `text`.
+ *
+ * @example
+ * stripTrailingEquals("aGk=") // "aGk"
+ */
+export function stripTrailingEquals(text: string): string {
+    let end = text.length;
+    while (end > 0 && text.charAt(end - 1) === "=") {
+        end -= 1;
+    }
+
+    return text.slice(0, end);
+}
+
+/**
  * Returns `value` as bytes, writing text as UTF-8.
  *
  * @example
  * toBytes("A") // Uint8Array [65]
  */
-export function toBytes(value: string | Uint8Array): Uint8Array {
-    return typeof value === "string" ? encodeUtf8(value) : value;
+export function toBytes(value: string | Uint8Array | ArrayBuffer): Uint8Array {
+    if (typeof value === "string") return encodeUtf8(value);
+
+    // Not `instanceof`, which fails for a buffer from another realm.
+    return ArrayBuffer.isView(value) ? value : new Uint8Array(value);
 }
 
 /**
@@ -150,16 +170,6 @@ export function decodeUtf8(bytes: Uint8Array): string | undefined {
     } catch {
         return undefined;
     }
-}
-
-/** Drops `=` characters from the end of `text`. */
-function stripTrailingEquals(text: string): string {
-    let end = text.length;
-    while (end > 0 && text.charAt(end - 1) === "=") {
-        end -= 1;
-    }
-
-    return text.slice(0, end);
 }
 
 /** The value of one hex digit, or `undefined` when it is not hex. */

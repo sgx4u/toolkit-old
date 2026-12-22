@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 import { decodeBase64UrlToBytes } from "./decode-base64-url-to-bytes.js";
 
 describe("decodeBase64UrlToBytes", () => {
@@ -14,5 +14,11 @@ describe("decodeBase64UrlToBytes", () => {
         for (const text of ["+/8", "-_8==", "A", "-_=8"]) {
             expect(decodeBase64UrlToBytes(text)).toBeUndefined();
         }
+    });
+
+    it("types the bytes as Web Crypto, Blob and fetch take them", () => {
+        expectTypeOf(decodeBase64UrlToBytes).returns.toEqualTypeOf<
+            Uint8Array<ArrayBuffer> | undefined
+        >();
     });
 });

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 import { decodeHexToBytes } from "./decode-hex-to-bytes.js";
 
 describe("decodeHexToBytes", () => {
@@ -13,5 +13,11 @@ describe("decodeHexToBytes", () => {
         for (const text of ["abc", "zz", "0x00", "00 ff"]) {
             expect(decodeHexToBytes(text)).toBeUndefined();
         }
+    });
+
+    it("types the bytes as Web Crypto, Blob and fetch take them", () => {
+        expectTypeOf(decodeHexToBytes).returns.toEqualTypeOf<
+            Uint8Array<ArrayBuffer> | undefined
+        >();
     });
 });

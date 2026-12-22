@@ -23,4 +23,10 @@ describe("encodeBase32", () => {
             encodeBase32(new Uint8Array([195, 169])),
         );
     });
+
+    it("writes the bytes of an ArrayBuffer", () => {
+        const buffer = new Uint8Array([137, 80]).buffer;
+        expect(encodeBase32(buffer)).toBe("RFIA====");
+        expect(encodeBase32(new ArrayBuffer(0))).toBe("");
+    });
 });

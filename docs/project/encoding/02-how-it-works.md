@@ -46,7 +46,7 @@ decodeBase64("8J+YgA==");
 
 <h2 id="bytes">💾 Bytes</h2>
 
-An image, a key or a hash is not text. The encoders take a `Uint8Array` as well as a string, and the decoders ending in `ToBytes` give one back.
+An image, a key or a hash is not text. The encoders take a `Uint8Array` or an `ArrayBuffer` as well as a string, and the decoders ending in `ToBytes` give a `Uint8Array` back, which Web Crypto, `Blob` and `fetch` accept. Their types need TypeScript 5.7 or newer.
 
 ```ts
 import { decodeBase64ToBytes, encodeHex } from "@sgx4u/encoding-toolkit";
@@ -103,7 +103,7 @@ decodeHex("zz");
 
 <h2 id="import">📦 What you can import</h2>
 
-One entry point, `@sgx4u/encoding-toolkit`. Every function is a named export, and the package has no side effects, so a bundler keeps only what you import. The package has no dependencies. The JSDoc above each function documents it, and the arguments are described on the fields of its `.type.ts`.
+One entry point, `@sgx4u/encoding-toolkit`. Every function is a named export, and the package has no side effects, so a bundler keeps only what you import. The package has no dependencies. The JSDoc above each function documents it.
 
 <br />
 
