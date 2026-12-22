@@ -12,6 +12,11 @@ const hostileLength = 100_000;
 const hostileTexts = [
     "a".repeat(hostileLength),
     `${"a.".repeat(12_500)}${" ".repeat(12_500)}${"<".repeat(12_500)}${"@".repeat(12_500)}${"(".repeat(12_500)}${")".repeat(12_500)}`,
+    "[".repeat(hostileLength),
+    "{".repeat(hostileLength),
+    "![ ".repeat(Math.floor(hostileLength / 3)),
+    "[a](".repeat(25_000),
+    "[](".repeat(Math.floor(hostileLength / 3)),
 ];
 
 const functionNames = Object.entries(stringPackage)
@@ -32,7 +37,7 @@ describe("hostile input", () => {
 
             for (const text of hostileTexts) {
                 const started = performance.now();
-                call(argumentFor(name, text));
+                expect(() => call(argumentFor(name, text))).not.toThrow();
                 expect(performance.now() - started).toBeLessThan(timeLimitMs);
             }
         },
@@ -108,6 +113,11 @@ function argumentFor(name: string, text: string): unknown {
         };
     }
     if (name === "formatDotenv") return { KEY: text };
+    if (name === "formatLogfmt") return { KEY: text };
+    if (name === "negotiateLanguage") {
+        return { header: text, supported: ["en"] };
+    }
+    if (name === "parseLocaleNumber") return { text, locale: "en" };
     if (name === "replaceAllOccurrences") {
         return { text, pattern: "a", replacement: "b" };
     }

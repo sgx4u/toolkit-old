@@ -18,7 +18,7 @@ updated: 2026-12-20
 <br />
 
 > [!NOTE]
-> **193 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/string`](../../../project/string/README.md).
+> **202 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/string`](../../../project/string/README.md).
 
 <br />
 
@@ -57,8 +57,8 @@ Callers count, cut, search, compare, reshape, escape, encode, parse, match a glo
 ```text
 packages/string/package.json      name @sgx4u/string-toolkit, one export ".", scripts
 packages/string/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
-packages/string/src/              case, slicing and length, search and replace, comparison and phonetics, escaping, encoding, English word forms, padding wrapping and indent, slugs and filenames, masking and quoting, extracting, interpolating, emoji, language, CSV, diffs, globs, dotenv, text direction, shell arguments, Roman numerals and Markdown front matter
-packages/string/src/utils/        helpers two or more functions share: arguments, counts, locale, units, segmenter, case, words, search, distance, similarity, encoding, HTML entities, padding, masking, inflection, slug, transliteration, display width, lines, ANSI, emoji, stop words, Markdown blocks, Roman numerals, globs, unified diffs and dotenv
+packages/string/src/              case, slicing and length, search and replace, comparison and phonetics, escaping, encoding, English word forms, padding wrapping and indent, slugs and filenames, masking and quoting, extracting, interpolating, emoji, language, CSV, diffs, globs, dotenv, logfmt, HTTP headers, conventional commits, locale numbers, smart quotes, text direction, shell arguments, Roman numerals and Markdown front matter
+packages/string/src/utils/        helpers two or more functions share: arguments, counts, locale, units, segmenter, case, words, search, distance, similarity, encoding, HTML entities, padding, masking, inflection, slug, transliteration, display width, lines, ANSI, emoji, stop words, Markdown blocks, Roman numerals, globs, unified diffs, dotenv, logfmt and Accept-Language
 packages/string/src/types/        shared types: string unit, locale, case name, title-case style, truncation location, HTML entity level, quote style, missing part, reading time, similarity
 packages/string/src/constants/    maximumGeneratedLength (1000000) and maximumComparisonCells (16000000)
 packages/string/src/data/         East Asian width, HTML named characters, inflection, title-case small words, transliteration, stop words, emoji shortcodes, emoji names, syllable exceptions, language letter sequences, Unicode bidi strong ranges, plain punctuation, secret shape patterns

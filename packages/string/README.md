@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/string-toolkit` is 193 functions for grapheme-safe text: case, slicing, search, comparison, escaping, encoding, English word forms, emoji and language, built on `Intl`. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies. Format checks such as `isEmail`, `isUrl` and `isUuid` are in [`@sgx4u/validate-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/validate#readme).
+`@sgx4u/string-toolkit` is 202 functions for grapheme-safe text: case, slicing, search, comparison, escaping, encoding, English word forms, emoji and language, built on `Intl`. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies. Format checks such as `isEmail`, `isUrl` and `isUuid` are in [`@sgx4u/validate-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/validate#readme).
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -97,7 +97,7 @@ capitalize({ text: "hello" });
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/FUNCTIONS.md) lists all 193 functions in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/FUNCTIONS.md) lists all 202 functions in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="case">Case</h3>
 
@@ -219,6 +219,7 @@ Trim, pad, wrap and split lines.
 - [`trimEnd`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/trim-end/trim-end.ts) — Trims graphemes from the end of `text`.
 - [`collapseWhitespace`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/collapse-whitespace/collapse-whitespace.ts) — Collapses each whitespace run to one ASCII space and trims the ends.
 - [`normalizePunctuation`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/normalize-punctuation/normalize-punctuation.ts) — Turns typographic punctuation into plain ASCII punctuation.
+- [`applySmartQuotes`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/apply-smart-quotes/apply-smart-quotes.ts) — Turns ASCII quotes, dashes and dots into typographic punctuation, as SmartyPants does.
 - [`isBlank`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/is-blank/is-blank.ts) — Reports whether text is empty or contains only Unicode whitespace.
 - [`pad`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/pad/pad.ts) — Pads `text` out to `maximumLength` units.
 - [`padStart`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/pad-start/pad-start.ts) — Pads `text` on the left until it reaches `maximumLength` units.
@@ -263,11 +264,14 @@ Escape markup and encode text.
 - [`stripMarkdown`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/strip-markdown/strip-markdown.ts) — Returns the plain text of a Markdown document, for a preview or a search index.
 - [`extractCodeBlocks`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/extract-code-blocks/extract-code-blocks.ts) — Returns the fenced code blocks of Markdown text or a model reply.
 - [`extractHeadings`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/extract-headings/extract-headings.ts) — Returns the headings of a Markdown document, for a table of contents.
+- [`extractMarkdownLinks`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/extract-markdown-links/extract-markdown-links.ts) — Returns the links and images of a Markdown document, in document order.
 - [`splitFrontMatter`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/split-front-matter/split-front-matter.ts) — Separates the front matter at the top of a Markdown file from the rest.
 - [`escapeRegExp`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/escape-reg-exp/escape-reg-exp.ts) — Escapes text so it can be pasted into a regular expression as a literal.
 - [`escapeSqlLike`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/escape-sql-like/escape-sql-like.ts) — Escapes text so it can sit inside a SQL `LIKE` pattern.
 - [`parseDotenv`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/parse-dotenv/parse-dotenv.ts) — Reads a `.env` file the way the `dotenv` package parses it.
 - [`formatDotenv`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/format-dotenv/format-dotenv.ts) — Writes a record as `.env` text, one `KEY=value` line each.
+- [`parseLogfmt`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/parse-logfmt/parse-logfmt.ts) — Reads one logfmt line as a record of keys to values.
+- [`formatLogfmt`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/format-logfmt/format-logfmt.ts) — Writes a record as one logfmt line.
 - [`quoteString`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/quote-string/quote-string.ts) — Wraps text in quotes and escapes that quote and backslashes inside it.
 - [`unquoteString`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/unquote-string/unquote-string.ts) — Removes one matching surrounding quote pair and unescapes it.
 - [`splitShellArguments`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/split-shell-arguments/split-shell-arguments.ts) — Splits a command line as a POSIX shell does, without expansion.
@@ -312,6 +316,7 @@ Find addresses and URLs, and format identifiers.
 - [`extractHashtags`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/extract-hashtags/extract-hashtags.ts) — Finds hashtags in the text.
 - [`extractMentions`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/extract-mentions/extract-mentions.ts) — Finds `@` mentions in the text.
 - [`extractNumbers`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/extract-numbers/extract-numbers.ts) — Finds numbers written in the text.
+- [`parseLocaleNumber`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/parse-locale-number/parse-locale-number.ts) — Reads a number written for `locale`.
 - [`extractKeywords`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/extract-keywords/extract-keywords.ts) — Counts keywords in the text, most frequent first.
 - [`parseSearchQuery`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/parse-search-query/parse-search-query.ts) — Reads what people type in a search box, in order.
 - [`extractEmojis`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/extract-emojis/extract-emojis.ts) — Lists the emoji graphemes of the text.
@@ -336,6 +341,20 @@ Find emoji, rewrite shortcodes, drop stop words and guess a language.
 - [`removeStopWords`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/remove-stop-words/remove-stop-words.ts) — Removes stop words from the text.
 - [`detectLanguage`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/detect-language/detect-language.ts) — Guesses the language of the text.
 - [`getTextDirection`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/get-text-direction/get-text-direction.ts) — Returns `"ltr"`, `"rtl"` or `undefined` when the text has no strong character.
+
+<h3 id="http-headers">HTTP headers</h3>
+
+Read a `Link` header and an `Accept-Language` header, and pick a supported language.
+
+- [`parseLinkHeader`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/parse-link-header/parse-link-header.ts) — Reads an HTTP `Link` header (RFC 8288) as a list of links, in order.
+- [`parseAcceptLanguage`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/parse-accept-language/parse-accept-language.ts) — Reads an `Accept-Language` header as language ranges, highest quality first.
+- [`negotiateLanguage`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/negotiate-language/negotiate-language.ts) — Picks the best supported language for an `Accept-Language` header.
+
+<h3 id="commits">Commits</h3>
+
+Read a Conventional Commits message.
+
+- [`parseConventionalCommit`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/parse-conventional-commit/parse-conventional-commit.ts) — Reads a Conventional Commits 1.0.0 message.
 
 <br />
 

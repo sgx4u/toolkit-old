@@ -67,6 +67,7 @@ const htmlMarkers: readonly (readonly [RegExp, RegExp])[] = [
  * @see {@link stripMarkdown} Returns the plain text of a Markdown document.
  * @see {@link extractCodeBlocks} Returns the fenced code blocks of Markdown.
  * @see {@link slugify} Builds a slug from letters and digits.
+ * @see {@link extractMarkdownLinks} Returns the links and images of Markdown.
  * @see {@link splitFrontMatter} Separates the same YAML front matter.
  */
 export function extractHeadings(markdown: string): MarkdownHeadingType[] {
