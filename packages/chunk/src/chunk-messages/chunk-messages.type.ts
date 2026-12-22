@@ -65,10 +65,10 @@ export type ChunkMessagesArgumentsType<MessageType extends object> = {
      * Tells whether a chunk may start at this message. Return `false` for a
      * tool result, so the chunk starts at the call it answers.
      *
-     * @defaultValue Rejects a message whose `role` is `"tool"`, a message that
-     * holds a `tool_result` block, an item whose `type` ends in
-     * `_call_output`, a `_call` item right after another one, and an item right
-     * after a `reasoning` item
+     * @defaultValue Rejects a message whose `role` is `"tool"` or `"function"`,
+     * a message that holds a `tool_result` block or a `functionResponse` part,
+     * an item whose `type` ends in `_call_output`, a `_call` item right after
+     * another one, and an item right after a `reasoning` item
      */
     canStartRun?: (
         message: MessageType,

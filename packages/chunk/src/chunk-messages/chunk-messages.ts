@@ -14,8 +14,9 @@ import type {
  * A history that fits is one chunk, and an empty history gives `[]`. A
  * message that `canStartRun` rejects stays with the message before it. By
  * default it rejects a tool result, so a result is never separated from the
- * call it answers: a message with the `role` `"tool"`, a message that holds a
- * `tool_result` block, or an item such as `function_call_output`. It keeps
+ * call it answers: a message with the `role` `"tool"` or `"function"`, a
+ * message that holds a `tool_result` block or a `functionResponse` part, or an
+ * item such as `function_call_output`. It keeps
  * calls made together in one chunk too, and a `reasoning` item with the item
  * after it. By default a message counts as its string `content`, with its
  * `tool_calls` and `function_call`, and any other message or item as its

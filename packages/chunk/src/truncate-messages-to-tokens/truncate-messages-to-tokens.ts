@@ -12,8 +12,9 @@ import type { TruncateMessagesToTokensArgumentsType } from "./truncate-messages-
  * newest messages are kept as one unbroken run that ends at the last message.
  * The run starts at a message that `canStartRun` allows. By default a tool
  * result may not start it, so it stays with the call it answers. A tool
- * result is a message with the `role` `"tool"`, a message that holds a
- * `tool_result` block, or an item such as `function_call_output`, and calls
+ * result is a message with the `role` `"tool"` or `"function"`, a message
+ * that holds a `tool_result` block or a `functionResponse` part, or an item
+ * such as `function_call_output`, and calls
  * made together stay together, as do a `reasoning` item and the item after
  * it. By default a message counts as its string `content`, with its
  * `tool_calls` and `function_call`, and any other message or item as its

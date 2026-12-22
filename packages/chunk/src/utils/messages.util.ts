@@ -26,8 +26,9 @@ export function readMessageText(message: object): string {
 /**
  * Tells whether kept or chunked messages may start at this one. A tool result
  * may not, so it stays with the call it answers. A tool result is a message
- * with the `role` `"tool"`, a message whose `content` holds a `tool_result`
- * block, or an item whose `type` ends in `_call_output`, such as
+ * with the `role` `"tool"` or `"function"`, a message whose `content` holds a
+ * `tool_result` block, a message whose `parts` hold a `functionResponse`, or
+ * an item whose `type` ends in `_call_output`, such as
  * `function_call_output`. A `_call` item right after another one may not
  * either, because calls made together are answered after the last of them.
  * Nor may an item right after a `reasoning` item, because an API can refuse
@@ -38,9 +39,16 @@ export function canStartAtMessage(
     index = 0,
     messages: readonly object[] = [],
 ): boolean {
-    const { role, content } = message as { role?: unknown; content?: unknown };
-    if (role === "tool") return false;
+    const { role, content, parts } = message as {
+        role?: unknown;
+        content?: unknown;
+        parts?: unknown;
+    };
+    if (role === "tool" || role === "function") return false;
     if (Array.isArray(content) && content.some(isToolResultBlock)) return false;
+    if (Array.isArray(parts) && parts.some(isFunctionResponsePart)) {
+        return false;
+    }
 
     const type = readType(message);
     if (type.endsWith("_call_output")) return false;
@@ -58,6 +66,13 @@ function isToolResultBlock(block: unknown): boolean {
         typeof block === "object" &&
         block !== null &&
         readType(block) === "tool_result"
+    );
+}
+
+/** Tells whether a part of a message holds a Gemini `functionResponse`. */
+function isFunctionResponsePart(part: unknown): boolean {
+    return (
+        typeof part === "object" && part !== null && "functionResponse" in part
     );
 }
 

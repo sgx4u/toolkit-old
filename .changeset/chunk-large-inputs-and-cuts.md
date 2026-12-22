@@ -13,3 +13,7 @@ Fixed: `chunkMarkdown` and `truncateMarkdownToTokens` read a line of dashes unde
 Fixed: `chunkText`, `chunkMarkdown`, `truncateTextToTokens` and `truncateMarkdownToTokens` read a lone `\r` as a line break, so `chunkMarkdown` keeps all the text of a document that uses it.
 
 Fixed: `chunkMarkdown` splits a document of many thousands of blocks in a fraction of the time.
+
+Fixed: `truncateMarkdownToTokens` no longer ends a sentence at a wrapped line, so it does not cut a paragraph in the middle of a sentence.
+
+Fixed: the default marker of `truncateMarkdownToTokens` says `1 block` when one block is left out.

@@ -252,7 +252,17 @@ function listArguments(ordinary: unknown, takesBareText: boolean): unknown[] {
         }
     }
 
-    return variants.map((variant) => Object.freeze(variant));
+    return variants.map(freezeDeeply);
+}
+
+/** Freezes a value and everything it holds. */
+function freezeDeeply<ValueType>(value: ValueType): ValueType {
+    if (typeof value === "object" && value !== null) {
+        Object.values(value).forEach(freezeDeeply);
+        Object.freeze(value);
+    }
+
+    return value;
 }
 
 /** The awkward forms of one value: none for a value that is not a string, a number or a list. */

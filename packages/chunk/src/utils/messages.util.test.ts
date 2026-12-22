@@ -86,4 +86,21 @@ describe("canStartAtMessage", () => {
             false,
         );
     });
+
+    it("rejects a function message and a Gemini function response", () => {
+        const response = { name: "getWeather", response: { sky: "clear" } };
+
+        expect(canStartAtMessage({ role: "function", content: "Sunny." })).toBe(
+            false,
+        );
+        expect(
+            canStartAtMessage({
+                role: "user",
+                parts: [{ functionResponse: response }],
+            }),
+        ).toBe(false);
+        expect(
+            canStartAtMessage({ role: "user", parts: [{ text: "Hello." }] }),
+        ).toBe(true);
+    });
 });

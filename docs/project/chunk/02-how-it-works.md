@@ -204,7 +204,7 @@ pages.slice(chunk?.start, chunk?.end).map(({ page }) => page);
 
 <h2 id="chunk-messages">💬 Splitting a chat history</h2>
 
-`chunkMessages` cuts a long chat into consecutive chunks of at most `maxTokens`, between messages. A tool result stays with the call it answers, whether it is a `tool` message, a `tool_result` block or a `function_call_output` item. A `reasoning` item stays with the item after it. A message counts as its string `content` with its `tool_calls` and `function_call`, and any other message or item as its whole JSON. `overlapMessages` repeats that many messages at the start of the next chunk, fewer when they would not fit. A message, or a call with its results, that does not fit alone throws `RangeError`. Each chunk has the messages, their start and end index, and `tokenCount`.
+`chunkMessages` cuts a long chat into consecutive chunks of at most `maxTokens`, between messages. A tool result stays with the call it answers, whether it is a `tool` or `function` message, a `tool_result` block, a `functionResponse` part or a `function_call_output` item. A `reasoning` item stays with the item after it. A message counts as its string `content` with its `tool_calls` and `function_call`, and any other message or item as its whole JSON. `overlapMessages` repeats that many messages at the start of the next chunk, fewer when they would not fit. A message, or a call with its results, that does not fit alone throws `RangeError`. Each chunk has the messages, their start and end index, and `tokenCount`.
 
 <br />
 
@@ -264,7 +264,7 @@ With the default `keep: "start"`, the result is the kept part, a blank line, the
 
 <h2 id="messages">💬 Fitting a chat history</h2>
 
-`truncateMessagesToTokens` keeps the leading system messages and the newest messages that fit, as one run up to the last message. The run does not start at a tool result (a `tool` message, a `tool_result` block or a `function_call_output` item), so a result stays with the call it answers. Nor does it start at the item after a `reasoning` item. Messages are counted as in `chunkMessages`; pass `canStartRun` to choose differently. If the system messages or the last group do not fit, the call throws `RangeError`.
+`truncateMessagesToTokens` keeps the leading system messages and the newest messages that fit, as one run up to the last message. The run does not start at a tool result (a `tool` or `function` message, a `tool_result` block, a `functionResponse` part or a `function_call_output` item), so a result stays with the call it answers. Nor does it start at the item after a `reasoning` item. Messages are counted as in `chunkMessages`; pass `canStartRun` to choose differently. If the system messages or the last group do not fit, the call throws `RangeError`.
 
 <br />
 
