@@ -120,12 +120,12 @@ None.
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-| Task                                                                                    | Depends on | Status  |
-| --------------------------------------------------------------------------------------- | ---------- | ------- |
-| [color/T-001](./T-001-converting.md): Add conversion between color spaces               | —          | ✅ done |
-| [color/T-002](./T-002-adjusting-and-mixing.md): Add adjusting and mixing                | —          | ✅ done |
-| [color/T-003](./T-003-palettes.md): Add palettes and color scales                       | —          | ✅ done |
-| [color/T-004](./T-004-names-and-lightness.md): Add color names and light or dark checks | —          | ✅ done |
+| Task                                                                      | Depends on | Status  |
+| ------------------------------------------------------------------------- | ---------- | ------- |
+| [color/T-001](./T-001-converting.md): Add conversion between color spaces | —          | ✅ done |
+| [color/T-002](./T-002-adjusting-and-mixing.md): Add adjusting and mixing  | —          | ✅ done |
+| [color/T-003](./T-003-palettes.md): Add palettes and color scales         | —          | ✅ done |
+| [color/T-004](./T-004-names-and-lightness.md): Add color names            | —          | ✅ done |
 
 <!-- END GENERATED tasks -->
 

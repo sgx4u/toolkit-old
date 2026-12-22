@@ -26,9 +26,10 @@ const channelRanges: Record<
  *
  * The result is inside sRGB: when the changed color is not, its chroma is
  * lowered as `clampToGamut` does. A gray has hue 0, so giving a gray chroma
- * or saturation tints it red. Alpha is kept unless it is the channel.
- * Channels are not rounded. A string that is not a color, or a value that is
- * not a finite number, gives `undefined`. The input is not changed.
+ * or saturation tints it red in `hsl` and `hsv`, and pink in `oklch`. Alpha
+ * is kept unless it is the channel. Channels are not rounded. A string that
+ * is not a color, or a value that is not a finite number, gives `undefined`.
+ * The input is not changed.
  *
  * @example
  * formatColor({

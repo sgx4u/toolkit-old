@@ -15,7 +15,7 @@ updated: 2026-12-23
 <div align="center">
 <h1 align="center">✅ Add adjusting and mixing ✅</h1>
 
-<h3 align="center">`@sgx4u/color-toolkit` exports 9 more names: adjusting and mixing.</h3>
+<h3 align="center">`@sgx4u/color-toolkit` exports 7 more names: adjusting and mixing.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/T--002-0d9488?style=for-the-badge&labelColor=353535" alt="T-002" />

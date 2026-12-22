@@ -31,7 +31,8 @@ export function readMixableColors(
 
 /**
  * Mixes colors by weights that are 0 or more with a sum above 0. As in CSS,
- * the channels count by their alpha, and a gray gives an `oklch` mix no hue.
+ * the channels count by their alpha, the `oklch` hue counts by weight alone,
+ * and a gray gives an `oklch` mix no hue.
  */
 export function mixMixableColors(
     colors: readonly MixableColorType[],
@@ -74,7 +75,14 @@ function toValues(
     return [lightness, chroma, hue];
 }
 
-/** Mixes the hues of colors that have one, each step the short way around the circle. */
+/** A difference of hues this close to 180 degrees counts as exactly opposite. */
+const hueNoiseLimit = 1e-9;
+
+/**
+ * Mixes the hues of colors that have one, each step the short way around the
+ * circle. Opposite hues have no short way, so the mix moves as CSS does:
+ * through the numbers between them.
+ */
 function mixHues(
     colors: readonly MixableColorType[],
     weights: readonly number[],
@@ -88,7 +96,9 @@ function mixHues(
         if (chroma === 0 || weight === 0) continue;
 
         total += weight;
-        const turn = wrapHue(next - hue + 180) - 180;
+        let turn = next - hue;
+        if (turn > 180 + hueNoiseLimit) turn -= 360;
+        else if (turn < -180 - hueNoiseLimit) turn += 360;
         hue = total === weight ? next : wrapHue(hue + (turn * weight) / total);
     }
 

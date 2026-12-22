@@ -4,20 +4,23 @@ import { wrapHue } from "./oklch.util.js";
 
 type ChannelsType = Pick<RgbColorType, "red" | "green" | "blue">;
 
+/** A spread of channels, from 0 to 1, below this is rounding noise, so the color is a gray. */
+const grayDeltaLimit = 1e-6;
+
 /** Converts sRGB channels to HSL; a gray gets hue 0. */
 export function rgbToHsl(color: ChannelsType): Omit<HslColorType, "alpha"> {
-    const { max, min, hue } = measureChannels(color);
+    const { max, min, delta, hue } = measureChannels(color);
     const lightness = (max + min) / 2;
     const spread = 1 - Math.abs(2 * lightness - 1);
-    const saturation = max === min ? 0 : (max - min) / spread;
+    const saturation = delta === 0 ? 0 : delta / spread;
 
     return { hue, saturation: saturation * 100, lightness: lightness * 100 };
 }
 
 /** Converts sRGB channels to HSV; a gray gets hue 0. */
 export function rgbToHsv(color: ChannelsType): Omit<HsvColorType, "alpha"> {
-    const { max, min, hue } = measureChannels(color);
-    const saturation = max === 0 ? 0 : (max - min) / max;
+    const { max, delta, hue } = measureChannels(color);
+    const saturation = delta === 0 ? 0 : delta / max;
 
     return { hue, saturation: saturation * 100, value: max * 100 };
 }
@@ -55,10 +58,14 @@ export function hsvToRgb({
     return { red: channel(5), green: channel(3), blue: channel(1) };
 }
 
-/** Returns the largest and smallest channel, from 0 to 1, and the hue they share with HSL and HSV. */
+/**
+ * Returns the largest and smallest channel, from 0 to 1, their difference, and
+ * the hue HSL and HSV share. A gray has a difference of 0 and hue 0.
+ */
 function measureChannels(color: ChannelsType): {
     max: number;
     min: number;
+    delta: number;
     hue: number;
 } {
     const red = color.red / 255;
@@ -67,12 +74,12 @@ function measureChannels(color: ChannelsType): {
     const max = Math.max(red, green, blue);
     const min = Math.min(red, green, blue);
     const delta = max - min;
-    if (delta === 0) return { max, min, hue: 0 };
+    if (delta < grayDeltaLimit) return { max, min, delta: 0, hue: 0 };
 
     let hue: number;
     if (max === red) hue = (green - blue) / delta;
     else if (max === green) hue = (blue - red) / delta + 2;
     else hue = (red - green) / delta + 4;
 
-    return { max, min, hue: wrapHue(hue * 60) };
+    return { max, min, delta, hue: wrapHue(hue * 60) };
 }

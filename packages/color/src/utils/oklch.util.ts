@@ -42,6 +42,8 @@ export function fromOklch({
 /** Wraps a hue in degrees into 0 inclusive to 360 exclusive. */
 export function wrapHue(hue: number): number {
     const wrapped = hue % 360;
+    const positive = wrapped < 0 ? wrapped + 360 : wrapped;
 
-    return wrapped < 0 ? wrapped + 360 : wrapped;
+    // Adding 360 to a tiny negative hue rounds to 360.
+    return positive === 360 ? 0 : positive;
 }

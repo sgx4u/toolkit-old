@@ -1,9 +1,35 @@
 import { describe, expect, it } from "vitest";
 import { formatColor } from "../format-color/format-color.js";
 import type { ColorInputType } from "../types/color.type.js";
+import { desaturate } from "../desaturate/desaturate.js";
 import { setColorChannel } from "./set-color-channel.js";
 
 describe("setColorChannel", () => {
+    it("tints a computed gray as it tints a written one", () => {
+        const computed = desaturate({ color: "#336699", amount: 1 })!;
+        for (const color of [computed, "#636363"]) {
+            const tinted = setColorChannel({
+                color,
+                space: "hsl",
+                channel: "saturation",
+                value: 60,
+            })!;
+            expect(formatColor({ color: tinted, format: "hex" })).toBe(
+                "#9e2828",
+            );
+        }
+    });
+
+    it("tints a gray pink in oklch", () => {
+        const tinted = setColorChannel({
+            color: "#808080",
+            space: "oklch",
+            channel: "chroma",
+            value: 0.15,
+        })!;
+        expect(formatColor({ color: tinted, format: "hex" })).toBe("#c5537c");
+    });
+
     it.each([
         ["hsl", "lightness", 80, "#b3cce5"],
         ["hsl", "hue", 570, "#336699"],

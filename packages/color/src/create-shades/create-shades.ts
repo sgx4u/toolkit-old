@@ -28,10 +28,10 @@ const chromaGrowthLimit = 1.25;
  * The color itself is the step whose lightness is nearest its own. The other
  * steps have fixed OKLCH lightness and the hue of the color, so two sets line
  * up step by step and each step is darker than the one before. Their chroma
- * falls off toward white and black, and is at most 1.25 times that of the
- * color, so a muted color gives muted shades. Every shade is inside sRGB,
- * keeps the alpha, and is not rounded. A string that is not a color gives
- * `undefined`.
+ * falls off toward white and black, but is at most 1.25 times that of the
+ * color, so a muted color gives muted shades, and a pale color keeps that
+ * capped chroma on the darker steps. Every shade is inside sRGB, keeps the
+ * alpha, and is not rounded. A string that is not a color gives `undefined`.
  *
  * @example
  * formatColor({ color: createShades("#336699")![50], format: "hex" })

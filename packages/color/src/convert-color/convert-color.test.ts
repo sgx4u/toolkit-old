@@ -1,9 +1,29 @@
 import { describe, expect, it } from "vitest";
 import { formatColor } from "../format-color/format-color.js";
 import type { ColorInputType } from "../types/color.type.js";
+import { desaturate } from "../desaturate/desaturate.js";
 import { convertColor } from "./convert-color.js";
 
 describe("convertColor", () => {
+    it.each(["hsl", "hsv"] as const)(
+        "gives a computed gray no hue or saturation in %s",
+        (space) => {
+            const gray = desaturate({ color: "#336699", amount: 1 })!;
+            const nearWhite = "oklch(0.9999999999999999 0 0)";
+            for (const color of [gray, nearWhite]) {
+                expect(convertColor({ color, space })).toMatchObject({
+                    hue: 0,
+                    saturation: 0,
+                });
+            }
+        },
+    );
+
+    it("keeps a hue under 360", () => {
+        const color = { red: 255, green: 100, blue: 100.00000000000001 };
+        expect(convertColor({ color, space: "hsl" })!.hue).toBe(0);
+    });
+
     it.each([
         ["red", 0.62796, 0.25768, 29.234],
         ["lime", 0.86644, 0.29483, 142.495],

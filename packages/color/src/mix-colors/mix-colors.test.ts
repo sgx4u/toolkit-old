@@ -26,7 +26,7 @@ describe("mixColors", () => {
         expect(hex(mixColors({ colors: ["red", "blue"] }))).toBe("#b700be");
     });
 
-    it("takes no hue from a gray or a see-through color", () => {
+    it("takes no hue from a gray or the transparent keyword", () => {
         const pale = convertColor({
             color: mixColors({ colors: ["white", "blue"] })!,
             space: "oklch",
@@ -38,6 +38,38 @@ describe("mixColors", () => {
         expect(
             mixColors({ colors: ["transparent", "transparent"] })!.alpha,
         ).toBe(0);
+    });
+
+    it("turns the hue by weight, whatever the alpha", () => {
+        const half = convertColor({
+            color: mixColors({ colors: ["rgb(255 0 0 / 0.01)", "blue"] })!,
+            space: "oklch",
+        })!;
+        // Halfway from red (29.23) to blue (264.05) the short way.
+        expect(half.hue).toBeCloseTo(326.64, 0);
+        expect(hex(mixColors({ colors: ["rgb(0 255 0 / 0)", "blue"] }))).toBe(
+            "#00646e80",
+        );
+    });
+
+    it.each([
+        [0, 180, 90],
+        [180, 0, 90],
+        [30, 210, 120],
+        [90, 270, 180],
+        [270, 90, 180],
+        [350, 10, 0],
+    ])("mixes hues %d and %d to %d as CSS does", (first, second, hue) => {
+        const mixed = convertColor({
+            color: mixColors({
+                colors: [
+                    `oklch(0.6 0.05 ${first})`,
+                    `oklch(0.6 0.05 ${second})`,
+                ],
+            })!,
+            space: "oklch",
+        })!;
+        expect(((mixed.hue - hue + 540) % 360) - 180).toBeCloseTo(0, 2);
     });
 
     it("follows weights and mixes many colors", () => {

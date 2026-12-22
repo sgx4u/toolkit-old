@@ -11,7 +11,7 @@ const sizeLimitConfig = [
         name: "formatColor",
         path: "dist/index.js",
         import: "{ formatColor }",
-        limit: "3.37 kB",
+        limit: "3.38 kB",
         brotli: true,
     },
     {
@@ -25,28 +25,28 @@ const sizeLimitConfig = [
         name: "convertColor",
         path: "dist/index.js",
         import: "{ convertColor }",
-        limit: "3.72 kB",
+        limit: "3.71 kB",
         brotli: true,
     },
     {
         name: "mixColors",
         path: "dist/index.js",
         import: "{ mixColors }",
-        limit: "3.83 kB",
+        limit: "3.85 kB",
         brotli: true,
     },
     {
         name: "createShades",
         path: "dist/index.js",
         import: "{ createShades }",
-        limit: "3.65 kB",
+        limit: "3.64 kB",
         brotli: true,
     },
     {
         name: "getColorName",
         path: "dist/index.js",
         import: "{ getColorName }",
-        limit: "4.06 kB",
+        limit: "4.07 kB",
         brotli: true,
     },
     {
@@ -56,7 +56,7 @@ const sizeLimitConfig = [
         limit: "0.77 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "8.17 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "8.2 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;
