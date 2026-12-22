@@ -30,6 +30,7 @@ import type {
  * @see {@link parseCsv} Reads CSV text into rows or records.
  * @see {@link escapeCsv} Quotes one CSV field.
  * @see {@link formatTextTable} Lines up rows as a text table.
+ * @see {@link formatMarkdownTable} Writes the same rows as a Markdown table.
  */
 export function formatCsv({
     rows,

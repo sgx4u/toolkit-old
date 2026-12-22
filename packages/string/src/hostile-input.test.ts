@@ -43,7 +43,9 @@ describe("hostile input", () => {
 function argumentFor(name: string, text: string): unknown {
     if (name === "getOrdinal" || name === "spellNumber") return 1;
     if (name === "toRomanNumeral") return 1;
-    if (name === "formatTextTable") return { rows: [[text]] };
+    if (name === "formatTextTable" || name === "formatMarkdownTable") {
+        return { rows: [[text]] };
+    }
     if (
         name === "getLongestCommonPrefix" ||
         name === "getLongestCommonSuffix"
@@ -98,6 +100,14 @@ function argumentFor(name: string, text: string): unknown {
     if (name === "formatCsv") return { rows: [[text]] };
     if (name === "formatUnifiedDiff")
         return { first: text, second: `${text}b` };
+    if (name === "matchesGlob") return { path: text, pattern: "*" };
+    if (name === "applyUnifiedDiff") {
+        return {
+            text,
+            patch: "--- first\n+++ second\n@@ -1 +1 @@\n-a\n+b\n",
+        };
+    }
+    if (name === "formatDotenv") return { KEY: text };
     if (name === "replaceAllOccurrences") {
         return { text, pattern: "a", replacement: "b" };
     }
@@ -112,7 +122,13 @@ function argumentFor(name: string, text: string): unknown {
         return { text, replacements: { a: "b" } };
     }
     if (name === "getUniqueName") return { name: text, taken: [text] };
-    if (name === "parseCsv") return text;
+    if (
+        name === "parseCsv" ||
+        name === "parseDotenv" ||
+        name === "parseUnifiedDiff"
+    ) {
+        return text;
+    }
     if (name === "getSubstringBetween") {
         return { text, start: "a", end: "b" };
     }

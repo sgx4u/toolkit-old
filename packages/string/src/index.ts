@@ -1,3 +1,8 @@
+export { applyUnifiedDiff } from "./apply-unified-diff/apply-unified-diff.js";
+export type {
+    ApplyUnifiedDiffArgumentsType,
+    ApplyUnifiedDiffResultType,
+} from "./apply-unified-diff/apply-unified-diff.type.js";
 export { atString } from "./at-string/at-string.js";
 export type { AtStringArgumentsType } from "./at-string/at-string.type.js";
 export { capitalize } from "./capitalize/capitalize.js";
@@ -49,6 +54,8 @@ export type { EscapeHtmlEntitiesArgumentsType } from "./escape-html-entities/esc
 export { escapeJavaScriptString } from "./escape-javascript-string/escape-javascript-string.js";
 export { escapeMarkdown } from "./escape-markdown/escape-markdown.js";
 export { escapeRegExp } from "./escape-reg-exp/escape-reg-exp.js";
+export { escapeSqlLike } from "./escape-sql-like/escape-sql-like.js";
+export type { EscapeSqlLikeArgumentsType } from "./escape-sql-like/escape-sql-like.type.js";
 export { extractCodeBlocks } from "./extract-code-blocks/extract-code-blocks.js";
 export type {
     CodeBlockType,
@@ -87,7 +94,10 @@ export type {
     CsvRowsType,
     FormatCsvArgumentsType,
 } from "./format-csv/format-csv.type.js";
+export { formatDotenv } from "./format-dotenv/format-dotenv.js";
 export { formatIban } from "./format-iban/format-iban.js";
+export { formatMarkdownTable } from "./format-markdown-table/format-markdown-table.js";
+export type { FormatMarkdownTableArgumentsType } from "./format-markdown-table/format-markdown-table.type.js";
 export { formatSprintf } from "./format-sprintf/format-sprintf.js";
 export type { FormatSprintfArgumentsType } from "./format-sprintf/format-sprintf.type.js";
 export { formatTextTable } from "./format-text-table/format-text-table.js";
@@ -155,6 +165,10 @@ export type {
 } from "./get-text-direction/get-text-direction.type.js";
 export { getUniqueName } from "./get-unique-name/get-unique-name.js";
 export type { GetUniqueNameArgumentsType } from "./get-unique-name/get-unique-name.type.js";
+export { globToRegExp } from "./glob-to-reg-exp/glob-to-reg-exp.js";
+export type { GlobToRegExpArgumentsType } from "./glob-to-reg-exp/glob-to-reg-exp.type.js";
+export { hashString } from "./hash-string/hash-string.js";
+export type { HashStringArgumentsType } from "./hash-string/hash-string.type.js";
 export { hasEmoji } from "./has-emoji/has-emoji.js";
 export { hasFullWidthCharacter } from "./has-full-width-character/has-full-width-character.js";
 export { hasHalfWidthCharacter } from "./has-half-width-character/has-half-width-character.js";
@@ -203,6 +217,8 @@ export { maskPhoneNumber } from "./mask-phone-number/mask-phone-number.js";
 export type { MaskPhoneNumberArgumentsType } from "./mask-phone-number/mask-phone-number.type.js";
 export { maskString } from "./mask-string/mask-string.js";
 export type { MaskStringArgumentsType } from "./mask-string/mask-string.type.js";
+export { matchesGlob } from "./matches-glob/matches-glob.js";
+export type { MatchesGlobArgumentsType } from "./matches-glob/matches-glob.type.js";
 export { normalizeLineEndings } from "./normalize-line-endings/normalize-line-endings.js";
 export type {
     LineEndingType,
@@ -216,8 +232,16 @@ export type { PadEndArgumentsType } from "./pad-end/pad-end.type.js";
 export { padStart } from "./pad-start/pad-start.js";
 export type { PadStartArgumentsType } from "./pad-start/pad-start.type.js";
 export { parseCsv } from "./parse-csv/parse-csv.js";
+export { parseDotenv } from "./parse-dotenv/parse-dotenv.js";
+export type { ParseDotenvArgumentsType } from "./parse-dotenv/parse-dotenv.type.js";
 export type { ParseCsvArgumentsType } from "./parse-csv/parse-csv.type.js";
 export { parseSearchQuery } from "./parse-search-query/parse-search-query.js";
+export { parseUnifiedDiff } from "./parse-unified-diff/parse-unified-diff.js";
+export type {
+    UnifiedDiffFileType,
+    UnifiedDiffHunkType,
+    UnifiedDiffLineType,
+} from "./parse-unified-diff/parse-unified-diff.type.js";
 export type {
     ParseSearchQueryArgumentsType,
     SearchQueryTermType,
