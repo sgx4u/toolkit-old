@@ -9,9 +9,9 @@ type ReplacementType = {
     value: string;
 };
 
-const openingExpression = /(?<![\p{L}\p{N}][\p{Mn}\p{Mc}]*):/uy;
-const closedExpression = /(?![\p{L}\p{N}])/uy;
-const skinToneExpression = /:skin-tone-([2-6]):(?![\p{L}\p{N}])/uy;
+const openingExpression = /(?<![\p{Script=Latin}\p{N}]\p{Mn}*):/uy;
+const closedExpression = /(?![\p{Script=Latin}\p{N}])/uy;
+const skinToneExpression = /:skin-tone-([2-6]):(?![\p{Script=Latin}\p{N}])/uy;
 const slackTones = [
     "light",
     "medium-light",
@@ -27,9 +27,10 @@ let shortcodes: Map<string, string> | undefined;
 /**
  * Replaces `:shortcode:` aliases with the matching emoji.
  *
- * Unknown codes stay as they are. So does a code with a letter or a digit
+ * Unknown codes stay as they are. So does a code with a Latin letter or a digit
  * directly before its first colon or after its last one, so `urn:a:b` and
- * `12:100:00` do not change. Slack's `:skin-tone-2:` to `:skin-tone-6:`
+ * `12:100:00` do not change; Japanese or Hindi, written
+ * without a space there, does not stop one. Slack's `:skin-tone-2:` to `:skin-tone-6:`
  * directly after an emoji, or after its code, sets its skin tone, from
  * light to dark. Nothing throws and no input is mutated.
  *

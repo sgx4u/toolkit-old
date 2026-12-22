@@ -10,7 +10,7 @@ describe("replaceEmojiShortcodes", () => {
         expect(replaceEmojiShortcodes(":+1:")).toBe("👍");
     });
 
-    it("leaves codes that touch a letter or a digit", () => {
+    it("leaves codes that touch a Latin letter or a digit", () => {
         for (const text of [
             "a:b:c",
             "urn:a:b",
@@ -18,7 +18,6 @@ describe("replaceEmojiShortcodes", () => {
             "ok:smile:",
             ":smile:ok",
             "e\u0301:smile:",
-            "नमस्ते:smile:",
         ]) {
             expect(replaceEmojiShortcodes(text)).toBe(text);
         }
@@ -27,6 +26,10 @@ describe("replaceEmojiShortcodes", () => {
     it("replaces codes next to other characters and each other", () => {
         expect(replaceEmojiShortcodes(":smile::wave:")).toBe("😄👋");
         expect(replaceEmojiShortcodes("(:smile:)!")).toBe("(😄)!");
+        expect(replaceEmojiShortcodes("ありがとう:smile:です")).toBe(
+            "ありがとう😄です",
+        );
+        expect(replaceEmojiShortcodes("नमस्ते:smile:")).toBe("नमस्ते😄");
         expect(replaceEmojiShortcodes("❤️:smile: 1️⃣:wave:")).toBe("❤️😄 1️⃣👋");
         expect(replaceEmojiShortcodes("10:30 :a: b")).toBe("10:30 🅰️ b");
     });

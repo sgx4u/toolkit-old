@@ -56,7 +56,7 @@ replaceEmojiShortcodes(":not_a_code:");
 // ":not_a_code:"
 ```
 
-A code with a letter or a digit directly before or after it is part of a longer text and stays, so `urn:a:b` and `12:100:00` do not change. Two codes in a row are both read. Slack's `:skin-tone-2:` to `:skin-tone-6:` after an emoji sets its tone.
+A code with a Latin letter or a digit directly before or after it is part of a longer text and stays, so `urn:a:b` and `12:100:00` do not change. Two codes in a row are both read. Slack's `:skin-tone-2:` to `:skin-tone-6:` after an emoji sets its tone.
 
 `replaceEmojisWithShortcodes` goes the other way. An emoji next to a letter gives a code that is not read back.
 

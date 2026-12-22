@@ -19,7 +19,7 @@ const slackTones = [
  * An emoji with one skin tone gets the Slack form, such as
  * `:wave::skin-tone-4:`. An emoji with no shortcode, such as one with two
  * different tones, stays as it is. `replaceEmojiShortcodes` reads the codes
- * back, except a code that ends up directly next to a letter or a digit.
+ * back, except a code that ends up directly next to a Latin letter or a digit.
  * Nothing throws and no input is mutated.
  *
  * @example

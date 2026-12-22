@@ -18,7 +18,7 @@ const sizeLimitConfig = [
         name: "replaceEmojiShortcodes",
         path: "dist/index.js",
         import: "{ replaceEmojiShortcodes }",
-        limit: "15.27 kB",
+        limit: "15.29 kB",
         brotli: true,
     },
     {
@@ -49,7 +49,7 @@ const sizeLimitConfig = [
         limit: "1.71 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "60.53 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "60.58 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

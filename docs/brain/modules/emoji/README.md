@@ -38,7 +38,7 @@ updated: 2026-12-23
 
 1. `hasEmoji`, `extractEmojis` and `removeEmojis` share one rule for what an emoji is, by [grapheme](../../../glossary.md#string-words), so a flag or a skin tone is one emoji.
 2. `getEmojiName` gives the English CLDR short name.
-3. `replaceEmojiShortcodes` turns `:smile:` into the emoji and leaves as it is an unknown code, or one that touches a letter or a digit. `replaceEmojisWithShortcodes` is its reverse.
+3. `replaceEmojiShortcodes` turns `:smile:` into the emoji and leaves as it is an unknown code, or one that touches a Latin letter or a digit. `replaceEmojisWithShortcodes` is its reverse.
 4. `listEmojis` and `searchEmojis` give the emoji of a picker or an autocomplete, and `setEmojiSkinTone` sets or removes a skin tone.
 5. Nothing throws and nothing mutates its input.
 6. One entry point, `@sgx4u/emoji-toolkit`, with tree-shakeable named exports that take their options on each call, and one dependency, `@sgx4u/string-toolkit`, which decides what an emoji is.

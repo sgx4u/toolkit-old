@@ -87,7 +87,7 @@ setEmojiSkinTone({ emoji: "👋", tone: "medium" });
 - **Nothing is mutated, and nothing throws.** No function changes its input, and every list or object it makes is a separate one.
 - **An emoji is one grapheme.** A flag, a skin tone or a family is several code points and one emoji. It is found, removed and named as one.
 - **Unknown stays as it is.** A shortcode that is not in the table is left in the text, `setEmojiSkinTone` gives back text that takes no tone, and `getEmojiName` gives `undefined` for text that is not an emoji.
-- **A shortcode stands apart from words.** A code with a letter or a digit directly before or after it is left as it is, so `urn:a:b` does not change.
+- **A shortcode stands apart from words.** A code with a Latin letter or a digit directly before or after it is left as it is, so `urn:a:b` does not change.
 - **Each function carries only its data.** The names, shortcodes, keywords, order and skin tones are separate modules, so `hasEmoji` stays small.
 - **Emoji data.** Names, keywords, order and skin tones are from Unicode Emoji 18.0 and CLDR 49, under the [Unicode License v3](https://www.unicode.org/license.txt). Shortcodes are from [gemoji](https://github.com/github/gemoji), under the MIT License. Each data file holds its notice.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.
