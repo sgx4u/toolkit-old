@@ -53,14 +53,11 @@ Never load for a coding task: `../project/` (the human manual, which retells thi
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-`done 2 · todo 60 · cancelled 0 · ready 25`
+`done 5 · todo 57 · cancelled 0 · ready 22`
 
 | Task                                                                                                                   | Depends on | Status              |
 | ---------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------- |
-| [async/T-001](./modules/async/T-001-waiting-and-cancellation.md): Add waiting, promise and cancellation helpers        | —          | 🟢 ready · **next** |
-| [async/T-002](./modules/async/T-002-locks-and-queues.md): Add locks, a queue and a batcher                             | —          | 🟢 ready            |
-| [async/T-003](./modules/async/T-003-async-iterables.md): Add async iterable helpers                                    | —          | 🟢 ready            |
-| [color/T-001](./modules/color/T-001-converting.md): Add conversion between color spaces                                | —          | 🟢 ready            |
+| [color/T-001](./modules/color/T-001-converting.md): Add conversion between color spaces                                | —          | 🟢 ready · **next** |
 | [color/T-002](./modules/color/T-002-adjusting-and-mixing.md): Add adjusting and mixing                                 | —          | 🟢 ready            |
 | [color/T-003](./modules/color/T-003-palettes.md): Add palettes and color scales                                        | —          | 🟢 ready            |
 | [color/T-004](./modules/color/T-004-names-and-lightness.md): Add color names and light or dark checks                  | —          | 🟢 ready            |
