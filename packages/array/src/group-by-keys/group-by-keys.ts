@@ -14,6 +14,7 @@ import { groupBy } from "../group-by/group-by.js";
  * groupByKeys({ array: ["ab", "ac", "b"], keys: [(text) => text.length, (text) => text[0]] })
  * // { 1: { b: ["b"] }, 2: { a: ["ab", "ac"] } }
  * @see {@link groupBy} Groups by one key and can return a `Map`.
+ * @see {@link pivotRows} Turns records into a table with rows and columns.
  */
 export function groupByKeys<Item>({
     array,

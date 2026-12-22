@@ -63,4 +63,23 @@ describe("getMin", () => {
 
         expect(array).toEqual([3, 1, 2]);
     });
+
+    it("skips an item with no value, wherever it is", () => {
+        const items: { id: number; n?: number | null }[] = [
+            { id: 1, n: 3 },
+            { id: 2 },
+            { id: 3, n: 1 },
+            { id: 4, n: null },
+            { id: 5, n: 5 },
+        ];
+        const expected = items[2];
+
+        for (let shift = 0; shift < items.length; shift += 1) {
+            const array = [...items.slice(shift), ...items.slice(0, shift)];
+
+            expect(getMin({ array, by: (item) => item.n })).toBe(expected);
+        }
+        expect(getMin({ array: [{}, {}], by: "n" })).toBeUndefined();
+        expect(getMin([undefined, 2])).toBe(2);
+    });
 });

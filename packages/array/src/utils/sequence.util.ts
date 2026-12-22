@@ -76,12 +76,17 @@ function findMyersIndexes<Item>({
 }): CommonIndexesType {
     const firstIndexes: number[] = [];
     const secondIndexes: number[] = [];
-    const isMatch = (firstIndex: number, secondIndex: number): boolean =>
-        equals({ left: first[firstIndex]!, right: second[secondIndex]! });
-
     collect(0, first.length, 0, second.length);
 
     return { firstIndexes, secondIndexes };
+
+    /** Whether the items at two indexes are equal. */
+    function isMatch(firstIndex: number, secondIndex: number): boolean {
+        return equals({
+            left: first[firstIndex]!,
+            right: second[secondIndex]!,
+        });
+    }
 
     /** Adds the common indexes of one range pair, trimming and splitting. */
     function collect(
