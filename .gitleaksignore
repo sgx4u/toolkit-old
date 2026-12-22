@@ -1,0 +1,6 @@
+# Each line is the fingerprint of one gitleaks finding to skip: commit, file,
+# rule and line. Only fake keys in tests belong here.
+
+# A fake private-key block in the redactSecrets test. Later commits split the
+# key header, so the source no longer holds key-shaped text.
+5c90eaa00e77923e1277dde85bc97d5c96f084a5:packages/string/src/redact-secrets/redact-secrets.test.ts:private-key:98
