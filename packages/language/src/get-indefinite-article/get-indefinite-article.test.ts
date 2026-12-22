@@ -74,4 +74,11 @@ describe("getIndefiniteArticle", () => {
         expect(getIndefiniteArticle(text)).toBe("an");
         expect(Date.now() - started).toBeLessThan(3000);
     });
+
+    it.each(["NASA", "NATO", "RAM", "SIM card", "LASER", "SIMs"])(
+        "reads %s as a word",
+        (text) => {
+            expect(getIndefiniteArticle(text)).toBe("a");
+        },
+    );
 });

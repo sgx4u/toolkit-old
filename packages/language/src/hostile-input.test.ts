@@ -17,6 +17,7 @@ const hostileTexts = [
     "![ ".repeat(Math.floor(hostileLength / 3)),
     "[a](".repeat(25_000),
     "[](".repeat(Math.floor(hostileLength / 3)),
+    "a*cd ".repeat(20_000),
     "one thousand ".repeat(Math.floor(hostileLength / 13)),
 ];
 

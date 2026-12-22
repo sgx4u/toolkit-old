@@ -26,21 +26,41 @@ export function listContentWords(
     text: string,
     locale: LocaleType | undefined,
 ): string[] {
-    const stops = readStopWordSet(locale);
+    const readContentWord = createContentWordReader(locale);
     const words: string[] = [];
     const segmenter = new Intl.Segmenter(readLocale(locale) ?? "en", {
         granularity: "word",
     });
     for (const { segment, isWordLike } of segmenter.segment(text)) {
         if (isWordLike !== true) continue;
+        const word = readContentWord(segment);
+        if (word !== undefined) words.push(word);
+    }
+
+    return words;
+}
+
+/**
+ * A reader that gives a word of `locale` without its joined stop word, or
+ * `undefined` when the word is a stop word.
+ *
+ * @example
+ * createContentWordReader(undefined)("the") // undefined
+ * createContentWordReader("fr")("l'eau") // "eau"
+ */
+export function createContentWordReader(
+    locale: LocaleType | undefined,
+): (segment: string) => string | undefined {
+    const stops = readStopWordSet(locale);
+
+    return (segment) => {
         const word =
             stops?.elides === true
                 ? dropElision(segment, stops.words)
                 : segment;
-        if (stops?.words.has(toListForm(word)) !== true) words.push(word);
-    }
 
-    return words;
+        return stops?.words.has(toListForm(word)) === true ? undefined : word;
+    };
 }
 
 /** The stop words of one language. */

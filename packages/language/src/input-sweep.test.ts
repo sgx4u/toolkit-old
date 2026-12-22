@@ -14,7 +14,9 @@ import * as languagePackage from "./index.js";
 const ordinaryArguments: Record<string, unknown> = {
     countSyllables: "Hello",
     detectLanguage: "Hello world, this is a longer sample.",
+    extractKeyPhrases: "Hello",
     extractKeywords: "Hello",
+    findProfanity: "Hello",
     formatCount: { text: "apple", count: 2 },
     getDoubleMetaphone: "Hello",
     getIndefiniteArticle: "Hello",

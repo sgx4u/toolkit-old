@@ -7,7 +7,9 @@ import {
     singularsEndingInE,
     singularsEndingInS,
     singularsEndingInU,
+    spokenAcronyms,
     uncountableWords,
+    vowelAcronyms,
 } from "../data/inflection.data.js";
 
 const uncountableSet = /* @__PURE__ */ new Set(uncountableWords);
@@ -26,7 +28,11 @@ const singularInSSet = /* @__PURE__ */ new Set(singularsEndingInS);
 const singularInESet = /* @__PURE__ */ new Set(singularsEndingInE);
 const singularInUSet = /* @__PURE__ */ new Set(singularsEndingInU);
 const sibilantExpression = /(?:s|x|z|ch|sh)$/u;
-const consonantYExpression = /[^aeiou]y$/u;
+const consonantYExpression = /(?:[^aeiou]|qu)y$/u;
+const headCompoundTails = ["-in-law", "-in-chief", "-at-law"];
+const headCompounds = /^(?:passers?-by|runners?-up|hangers?-on|lookers?-on)$/u;
+const vowelAcronymSet = /* @__PURE__ */ new Set(vowelAcronyms);
+const spokenAcronymSet = /* @__PURE__ */ new Set(spokenAcronyms);
 
 /**
  * `glass`, `analysis`, `status`, `radius`, `nucleus`, and three-letter words
@@ -64,8 +70,8 @@ const vowelSoundExpression = /^(?:heir|honest|honor|honour|hour|x[^aeiouy])/u;
  *
  * The choice follows pronunciation: silent `h`, a leading "you" sound,
  * digit words, and initialisms. `FBI` takes `an` because the letter name
- * starts with a vowel sound. `unicorn` takes `a`. Capitals are always read
- * letter by letter, so a word-like acronym such as `NASA` gets `an`.
+ * starts with a vowel sound. `unicorn` takes `a`. Capitals are read letter by
+ * letter, except a known acronym that is said as a word, such as `NASA`.
  */
 export function englishArticle(word: string): string {
     const spoken = dropLeadingNonLetters(word);
@@ -76,7 +82,8 @@ export function englishArticle(word: string): string {
     const first = firstLetterRun(spoken);
     const isSpelledOut =
         (/^[A-Za-z]$/u.test(first) || /^[A-Z][A-Z\d]+$/u.test(first)) &&
-        first !== "ONE";
+        first !== "ONE" &&
+        !spokenAcronymSet.has(first);
     if (isSpelledOut) return /^[AEFHILMNORSX]/iu.test(first) ? "an" : "a";
 
     const lower = spoken.toLowerCase().normalize("NFD");
@@ -88,6 +95,11 @@ export function englishArticle(word: string): string {
 
 /** The singular form of `word`, keeping the caller's casing. */
 export function singularForm(word: string): string {
+    const compound = splitHeadCompound(word);
+    if (compound !== undefined) {
+        return singularForm(compound.head) + compound.tail;
+    }
+
     return matchCase({ original: word, replacement: toSingularLower(word) });
 }
 
@@ -102,10 +114,52 @@ export function pluralForm(word: string): string {
         return word;
     }
 
+    const compound = splitHeadCompound(word);
+    if (compound !== undefined) {
+        return pluralForm(compound.head) + compound.tail;
+    }
+
+    const singular = toSingularLower(word);
+    if (isAcronym(word) && singular === word.toLowerCase()) {
+        return `${word}${/[SXZ]$/u.test(word) ? "es" : "s"}`;
+    }
+
     return matchCase({
         original: word,
-        replacement: toPluralLower(toSingularLower(word)),
+        replacement: toPluralLower(singular),
     });
+}
+
+/**
+ * Splits a compound whose first word takes the plural, such as
+ * `mother-in-law` or `passer-by`.
+ */
+function splitHeadCompound(
+    word: string,
+): { head: string; tail: string } | undefined {
+    const lower = word.toLowerCase();
+    const tail =
+        headCompoundTails.find((end) => lower.endsWith(end)) ??
+        (headCompounds.test(lower)
+            ? lower.slice(lower.lastIndexOf("-"))
+            : undefined);
+    if (tail === undefined || lower.length === tail.length) return undefined;
+
+    return {
+        head: word.slice(0, -tail.length),
+        tail: word.slice(-tail.length),
+    };
+}
+
+/**
+ * Whether `word` is an acronym in capitals, which takes a small `s`: a word
+ * with a digit or without a vowel, such as `MP3` or `PDF`, or a known one
+ * such as `API`. Another word in capitals is read as a shouted word.
+ */
+function isAcronym(word: string): boolean {
+    if (!/^[A-Z][A-Z\d]+$/u.test(word)) return false;
+
+    return /\d|^[^AEIOUY]+$/u.test(word) || vowelAcronymSet.has(word);
 }
 
 /**
@@ -163,7 +217,7 @@ function toSingularLower(word: string): string {
 
     if (singularInSExpression.test(lower)) return lower;
     if (sisPluralExpression.test(lower)) return `${lower.slice(0, -2)}is`;
-    if (/[^aeiou]ies$/u.test(lower) && lower.length > 4) {
+    if (/(?:[^aeiou]|qu)ies$/u.test(lower) && lower.length > 4) {
         return `${lower.slice(0, -3)}y`;
     }
 

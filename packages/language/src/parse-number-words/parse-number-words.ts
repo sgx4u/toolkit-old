@@ -16,8 +16,11 @@ const vocabulary: ReadonlyMap<string, TokenType> =
  * Reads a number written in English words.
  *
  * It takes cardinals and ordinals, `and`, hyphens, `lakh` and `crore`, a
- * leading `minus` and decimals after `point`, in any letter case. Any other
- * text, words that do not form one number such as `"one two"`, and a whole
+ * leading `minus` or `negative` and decimals after `point`, in any letter
+ * case. A full stop at the end is ignored. A leading `a` or `an` counts as
+ * one before `hundred`, a scale or `dozen`, and a last word `dozen` counts
+ * twelve. Digits can stand before scale words, such as `3 million` or
+ * `2.5 lakh`, with or without grouping commas. Any other text, words that do not form one number such as `"one two"`, and a whole
  * number past the safe integer range give `undefined`. Nothing throws.
  *
  * @example
@@ -25,17 +28,30 @@ const vocabulary: ReadonlyMap<string, TokenType> =
  * parseNumberWords("Twenty First") // 21
  * parseNumberWords("two lakh fifty thousand") // 250000
  * parseNumberWords("minus one point five") // -1.5
+ * parseNumberWords("a hundred and five") // 105
+ * parseNumberWords("2.5 lakh") // 250000
+ * parseNumberWords("two dozen") // 24
  * parseNumberWords("one two") // undefined
  * @see {@link spellNumber} Writes a number in words.
  */
 export function parseNumberWords(text: string): number | undefined {
-    const words = text
+    const words = dropFullStops(text.trim())
         .toLowerCase()
         .split(/[\s-]+/)
         .filter((word) => word !== "");
-    const sign = words[0] === "minus" ? -1 : 1;
+    const sign = words[0] === "minus" || words[0] === "negative" ? -1 : 1;
     if (sign === -1) words.shift();
     if (words[0] === "and" || words.at(-1) === "and") return undefined;
+
+    const fromDigits = readDigitsWithScales(words);
+    if (fromDigits !== undefined) return sign * fromDigits || 0;
+    if (isArticleForOne(words)) words.shift();
+    if (words.at(-1) === "dozen") {
+        const count = words.length === 1 ? 1 : readWhole(words.slice(0, -1));
+        const total = (count ?? Number.NaN) * 12;
+
+        return Number.isSafeInteger(total) ? sign * total || 0 : undefined;
+    }
 
     const point = words.indexOf("point");
     // An ordinal has no decimals.
@@ -57,6 +73,56 @@ export function parseNumberWords(text: string): number | undefined {
     }
 
     return sign * Number(`${whole}.${digits.join("")}`) || 0;
+}
+
+/** `text` without the full stops at its end. */
+function dropFullStops(text: string): string {
+    let end = text.length;
+    while (end > 0 && text[end - 1] === ".") end -= 1;
+
+    return text.slice(0, end);
+}
+
+/**
+ * Reads digits followed by scale words, each larger than the one before,
+ * such as `2.5 lakh` or `3 thousand crore`.
+ */
+function readDigitsWithScales(words: readonly string[]): number | undefined {
+    const [digits = "", ...scales] = words;
+    const match = /^(\d+|\d{1,3}(?:,\d{2,3})+)(?:\.(\d+))?$/.exec(digits);
+    if (match === null || scales.length === 0) return undefined;
+
+    const [, whole = "", fraction = ""] = match;
+    let multiplier = 1n;
+    let previous = 0;
+    for (const word of scales) {
+        const token = vocabulary.get(word);
+        if (
+            token === undefined ||
+            token.kind === "unit" ||
+            isOrdinal(word) ||
+            token.value <= previous
+        ) {
+            return undefined;
+        }
+        multiplier *= BigInt(token.value);
+        previous = token.value;
+    }
+    const scaled = BigInt(`${whole.replaceAll(",", "")}${fraction}`);
+    const total = Number(`${scaled * multiplier}e-${fraction.length}`);
+
+    return total <= Number.MAX_SAFE_INTEGER ? total : undefined;
+}
+
+/** Whether the first word is an `a` or `an` that counts one. */
+function isArticleForOne(words: readonly string[]): boolean {
+    const [first, second = ""] = words;
+    if (first !== "a" && first !== "an") return false;
+    if (second === "dozen") return true;
+
+    const kind = vocabulary.get(second)?.kind;
+
+    return (kind === "hundred" || kind === "scale") && !isOrdinal(second);
 }
 
 /** Builds the map from each number word to what it counts. */

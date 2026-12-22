@@ -155,4 +155,8 @@ describe("detectLanguage", () => {
         expect(detectLanguage("word ".repeat(20_000))?.language).toBe("en");
         expect(Date.now() - started).toBeLessThan(3000);
     });
+
+    it("gives undefined when two languages tie", () => {
+        expect(detectLanguage("Hello world")).toBeUndefined();
+    });
 });

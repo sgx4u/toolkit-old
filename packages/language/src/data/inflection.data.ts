@@ -189,7 +189,55 @@ export const uncountableWords: readonly string[] = [
     "headquarters",
     "barracks",
     "crossroads",
+    "software",
+    "hardware",
+    "firmware",
+    "middleware",
+    "malware",
+    "freeware",
+    "shareware",
+    "feedback",
+    "metadata",
+    "traffic",
+    "evidence",
+    "stationery",
+    "machinery",
+    "scenery",
+    "baggage",
+    "chinese",
+    "japanese",
+    "portuguese",
+    "vietnamese",
+    "lebanese",
+    "maltese",
+    "sudanese",
+    "burmese",
+    "taiwanese",
+    "nepalese",
+    "senegalese",
+    "congolese",
+    "swiss",
 ];
+
+/**
+ * Acronyms with a vowel that take a small `s`, such as `APIs`. One without a
+ * vowel is found by its letters.
+ */
+export const vowelAcronyms: readonly string[] = (
+    "AI ACL AMI APK API ATM CEO CFO COO CPU CTA CTE DAO EMI ENV ETA EU FAQ " +
+    "GIF GPU GUI GUID ID IDE IOU IP ISO KPI LED MOU NGO OKR ORM OTP PIN POC " +
+    "SIM SKU UFO UI UID URI URL URN USB UUID UX VIP"
+).split(" ");
+
+/**
+ * Acronyms in capitals that are said as words, so their article follows the
+ * word: `a NASA`, not `an NASA`.
+ */
+export const spokenAcronyms: readonly string[] = (
+    "FEMA FIFA FOMO LAN LASER LIDAR MIDI MIME MOSFET NAFTA NAN NASA NASDAQ " +
+    "NAT NATO NAS NIC NIST NOAA RADAR RAID RAM REPL REST RISC ROM SAML SCADA " +
+    "SCSI SCUBA SIM SOAP SONAR SPA"
+).split(" ");
 
 /**
  * Singular nouns whose last `s` is not a plural ending and that no suffix

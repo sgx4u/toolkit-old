@@ -19,6 +19,7 @@ import type {
  * extractKeywords("cat hat cat") // [{ keyword: "cat", count: 2 }, { keyword: "hat", count: 1 }]
  * extractKeywords({ text: "cat hat cat", limit: 1 }) // [{ keyword: "cat", count: 2 }]
  * @see {@link removeStopWords} Drops the same stop words and returns text.
+ * @see {@link extractKeyPhrases} Lists phrases of one or more words.
  */
 export function extractKeywords(
     input: string | ExtractKeywordsArgumentsType,

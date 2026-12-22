@@ -110,6 +110,41 @@ describe("pluralize", () => {
         expect(pluralize(text)).toBe(expected);
     });
 
+    it.each([
+        ["API", "APIs"],
+        ["URL", "URLs"],
+        ["ID", "IDs"],
+        ["PDF", "PDFs"],
+        ["MP3", "MP3s"],
+        ["SMS", "SMSes"],
+        ["APIs", "APIs"],
+        ["software", "software"],
+        ["feedback", "feedback"],
+        ["metadata", "metadata"],
+        ["Chinese", "Chinese"],
+        ["Japanese", "Japanese"],
+        ["Swiss", "Swiss"],
+        ["mother-in-law", "mothers-in-law"],
+        ["mothers-in-law", "mothers-in-law"],
+        ["passer-by", "passers-by"],
+        ["Editor-in-Chief", "Editors-in-Chief"],
+        ["runner-up", "runners-up"],
+        ["check-up", "check-ups"],
+        ["soliloquy", "soliloquies"],
+    ])("writes the plural of %s as %s", (text, expected) => {
+        expect(pluralize(text)).toBe(expected);
+    });
+
+    it.each([
+        ["IDs", "ID"],
+        ["APIs", "API"],
+        ["mothers-in-law", "mother-in-law"],
+        ["soliloquies", "soliloquy"],
+        ["Passers-by", "Passer-by"],
+    ])("reads the singular of %s", (text, expected) => {
+        expect(pluralize({ text, count: 1 })).toBe(expected);
+    });
+
     it("does not change a frozen arguments object", () => {
         const input = Object.freeze({ text: "cat", count: 2 });
         expect(pluralize(input)).toBe("cats");

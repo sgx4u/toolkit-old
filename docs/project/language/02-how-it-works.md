@@ -16,6 +16,7 @@
 - [Your input is never changed, and nothing throws](#contract)
 - [English, unless it takes a locale](#english)
 - [Numbers in words](#numbers)
+- [Key phrases and offensive words](#phrases)
 - [The data comes with the function](#data)
 - [What is a guess](#guesses)
 - [What you can import](#import)
@@ -30,7 +31,7 @@ No function changes a value you pass in, and none throws. A function takes what 
 
 <h2 id="english">🔤 English, unless it takes a locale</h2>
 
-The word forms, number words, syllables, readability scores and phonetic codes follow English. `removeStopWords` and `extractKeywords` take a `locale` for the list of [stop words](../../glossary.md#language-words), and `formatCount` takes one for its number. A language without a list keeps every word, and a malformed locale such as `"en_US"` is read as English.
+The word forms, number words, syllables, readability scores and phonetic codes follow English. `removeStopWords`, `extractKeywords` and `extractKeyPhrases` take a `locale` for the list of [stop words](../../glossary.md#language-words), and `formatCount` takes one for its number. A language without a list keeps every word, and a malformed locale such as `"en_US"` is read as English.
 
 ```ts
 import {
@@ -74,6 +75,24 @@ spellCurrency({ amount: -2.5, currency: "GBP" });
 
 parseNumberWords("minus one point five");
 // -1.5
+```
+
+<br />
+
+<h2 id="phrases">🔎 Key phrases and offensive words</h2>
+
+`extractKeyPhrases` treats each run of words between stop words, punctuation and line breaks as one phrase. Long and repeated phrases score highest.
+
+`findProfanity` finds whole words only, so `class` passes. It reads simple disguises such as `sh1t` and `f*ck`, but not letters spaced apart or words joined together. Its list is English, with about 140 swear words and slurs chosen from [`cuss`](https://github.com/words/cuss) (MIT license). It leaves out mild words and words with a common innocent meaning, so add your own with `extraWords` and let one through with `allowedWords`.
+
+```ts
+import { extractKeyPhrases, findProfanity } from "@sgx4u/language-toolkit";
+
+extractKeyPhrases({ text: "red apples and a red apple", limit: 1 });
+// [{ phrase: "red apples", score: 8 }]
+
+findProfanity("What the f*ck");
+// [{ word: "fuck", start: 9, end: 13 }]
 ```
 
 <br />
