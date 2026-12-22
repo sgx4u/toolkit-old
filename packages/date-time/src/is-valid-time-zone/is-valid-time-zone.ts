@@ -18,6 +18,7 @@ import { isAcceptedTimeZone } from "../utils/time-zone.util.js";
  * @see {@link listTimeZones} Lists every zone name in the IANA tables.
  * @see {@link getTimeZonesOfCountry} Lists the zones of one country.
  * @see {@link getCountryOfTimeZone} Returns the country of a zone name.
+ * @see {@link getTimeZoneOfWindowsName} Turns a Windows zone name into an IANA one.
  */
 export function isValidTimeZone(timeZone: unknown): boolean {
     return isAcceptedTimeZone(timeZone);

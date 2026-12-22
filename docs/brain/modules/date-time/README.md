@@ -2,7 +2,7 @@
 id: date-time
 type: module
 code: [packages/date-time/]
-updated: 2026-12-20
+updated: 2026-12-23
 ---
 
 <div align="center">
@@ -18,7 +18,7 @@ updated: 2026-12-20
 <br />
 
 > [!NOTE]
-> **177 functions.** The package is published on npm. The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/date-time`](../../../project/date-time/README.md).
+> **180 functions.** The package is published on npm. The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/date-time`](../../../project/date-time/README.md).
 
 <br />
 
@@ -36,14 +36,14 @@ updated: 2026-12-20
 
 <h2 id="goal">🎯 Goal</h2>
 
-Callers read, move, compare, format and parse dates in a time zone, work with durations, half-open intervals, business calendars, holidays, cron schedules, recurrence rules, iCalendar files, add-to-calendar links and English date phrases, and get `undefined` or `false` when a value cannot be used.
+Callers read, move, compare, format and parse dates in a time zone, work with durations, half-open intervals, business calendars, holidays, cron schedules, recurrence rules, iCalendar files, add-to-calendar links and English dates, date ranges and repeat phrases, and get `undefined` or `false` when a value cannot be used.
 
 1. A date input is a `Date`, a number of milliseconds, or a strict ISO string: `YYYY-MM-DD` at midnight in the call's time zone, or a date-time with an explicit offset ([D-003](#d-003)). A `YYYY-MM-DD` string for a day its zone skipped whole is not a date ([D-005](#d-005)).
 2. An omitted `timeZone` is the system time zone, read on each call. A zone is an IANA name, `"UTC"` or a fixed offset such as `+05:30`. A zone the runtime cannot use gives `undefined` ([D-004](#d-004)). `convertToTimeZone` gives the wall-clock fields of a time in a target zone.
 3. No function throws. A value that cannot be used gives `undefined`; a predicate (`is…`, `does…`, `matches…`) gives `false`; `findDatesInText` gives an empty list.
 4. Months are 1 to 12 and weekdays are ISO numbers, Monday 1 to Sunday 7. ISO weeks start on Monday; `getIsoWeek`, `getIsoWeekYear` and `getIsoWeeksInYear` read them, and `getDateOfIsoWeek` returns the start of a named ISO week day. Intervals are half-open, `[start, end)`; `doesIntervalContain` reports whether one interval lies inside another.
 5. Nothing mutates its input, and a result never shares a `Date` object with the input.
-6. Calls that could run very long are bounded and give `undefined` above the bound: cron `count` 1 through 1000 (the cron search covers 400 years and returns the runs found in it, which can be fewer than `count`); recurrence `limit` 1 through 10,000,000 and a million `bySetPosition` steps; interval, slot and conflict lists of 100,000; 25,000 working days for business hours; 50 years of zone transitions; 400 days of opening hours; 366 days of common working hours; two years of next or previous zone transitions.
+6. Calls that could run very long are bounded and give `undefined` above the bound: cron `count` 1 through 1000 (the cron search covers 400 years and returns the runs found in it, which can be fewer than `count`); recurrence and calendar occurrence `limit` 1 through 10,000,000 and a million `bySetPosition` steps; interval, slot and conflict lists of 100,000; 25,000 working days for business hours; 50 years of zone transitions; 400 days of opening hours; 366 days of common working hours; two years of next or previous zone transitions.
 7. One entry point, `@sgx4u/date-time-toolkit`, with tree-shakeable named exports that take their options on each call ([D-002](#d-002)), and no dependencies. Cron, recurrence and English phrases are imported from the package root.
 
 **Out of scope:** the holidays of a country, which are the [`holiday`](../holiday/README.md) package's; the sun and the moon, which are the [`astronomy`](../astronomy/README.md) package's; copies of a built-in, and factories that bind defaults ([D-001](#d-001), [D-002](#d-002)).
@@ -81,7 +81,7 @@ packages/date-time/README.md         what it is, install, usage, conventions and
 - A function with one required value takes it bare; with one required value and optional fields it takes the bare value or one flat object; with two or more required values it takes one flat object.
 - Nothing mutates its input, and a result never shares a `Date` object with the input.
 - Months are 1 to 12 and weekdays are ISO numbers, Monday 1 to Sunday 7. Intervals are half-open, `[start, end)`.
-- Calls that could run very long are bounded and give `undefined` above the bound. `getNextCronRuns` and `getPreviousCronRuns`: `count` from 1 through 1000. Their search covers 400 years and ends there without an `undefined`: the runs found are returned, which can be fewer than `count`. Recurrence: `listRecurrenceOccurrences` `limit` from 1 through 10,000,000 (default 1000); a `bySetPosition` rule that reads more than a million steps; next and previous occurrence search 400 years times the interval. Intervals: `listDatesInInterval`, `splitInterval`, `divideInterval`, `findAvailableSlots` and `findIntervalConflicts` at 100,000 results (slots also 100,000 steps). Business: `listBusinessDaysInInterval` at 100,000 days; `addBusinessHours` and `differenceInBusinessHours` at 25,000 working days; opening and closing search 400 days. Time zones: `getTimeZoneTransitions` at 50 years; next and previous transition search two years.
+- Calls that could run very long are bounded and give `undefined` above the bound. `getNextCronRuns` and `getPreviousCronRuns`: `count` from 1 through 1000. Their search covers 400 years and ends there without an `undefined`: the runs found are returned, which can be fewer than `count`. Recurrence: `listRecurrenceOccurrences` and `listCalendarEventOccurrences` `limit` from 1 through 10,000,000 (default 1000); a `bySetPosition` rule that reads more than a million steps; next and previous occurrence search 400 years times the interval. Intervals: `listDatesInInterval`, `splitInterval`, `divideInterval`, `findAvailableSlots` and `findIntervalConflicts` at 100,000 results (slots also 100,000 steps). Business: `listBusinessDaysInInterval` at 100,000 days; `addBusinessHours` and `differenceInBusinessHours` at 25,000 working days; opening and closing search 400 days. Time zones: `getTimeZoneTransitions` at 50 years; next and previous transition search two years.
 - Every export has one ordinary argument in `src/input-sweep.test.ts`, which calls it with awkward values on frozen input and accepts only a return.
 - A choice about one function is a `@decision` line in that function's JSDoc ([Function documentation](../../../../CONTRIBUTING.md#function-documentation)), not a Rule here. A Rule and a `@decision` line are decided: only the Owner changes one.
 
