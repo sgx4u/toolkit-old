@@ -13,7 +13,7 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-`@sgx4u/array-toolkit` is a set of 138 functions for the array jobs that `map`, `filter` and `sort` leave you to write yourself: group items, split them into pages, sort by several keys, join or upsert by key, compare two arrays as sets, diff them, take a weighted sample, or run an async callback over every item without starting a thousand at once. It never changes the array you give it, and it has no dependencies.
+`@sgx4u/array-toolkit` is a set of 113 functions for the array jobs that `map`, `filter` and `sort` leave you to write yourself: group items, split them into pages, sort by several keys, join or upsert by key, compare two arrays as sets, diff them, take a weighted sample, or run an async callback over every item without starting a thousand at once. It never changes the array you give it, and it has no dependencies.
 
 <br />
 
@@ -23,16 +23,16 @@
 - Take, drop and split, and list the page numbers a pager shows
 - Chunk, group, index, order by keys, partition and deal items into groups by weight
 - Find duplicates, count items, use arrays as sets and measure how much two sets overlap
-- Sort by several keys, rank items, take the top items, order by dependencies, fuse ranked lists, make order keys, and search or merge sorted arrays
+- Sort by several keys, rank items, take the top items, order by dependencies, make order keys, and search or merge sorted arrays
 - Update an array without mutating it, including upserting by key
-- Zip, join by key, interleave, flatten a forest, filter a forest, map a forest, find a path to a node and build one from parent ids
-- Add up, average, scale, correlate and fit a line to numbers, keep every step of a reduction, split an integer by weights, flag outliers, compare vectors, bin them, and build ranges
+- Zip, join by key and interleave
+- Find the smallest and largest item, keep every step of a reduction, and build ranges
 - Shuffle and sample, repeatably with a seed
 - Diff two arrays and apply the patch
 - Build combinations, permutations and pairs
 - Map, filter and reduce asynchronously with a concurrency limit
 
-Each area has its own list in the [Functions section of the package README](../../../packages/array/README.md#functions).
+Each area has its own list in the [Functions section of the package README](../../../packages/array/README.md#functions). Two neighbours have a package of their own: [statistics](../statistics/README.md) and [trees](../tree/README.md).
 
 <br />
 

@@ -5,7 +5,7 @@
 
 <p align="center">
     <img src="https://img.shields.io/badge/START_HERE-2563eb?style=for-the-badge&labelColor=353535" alt="Start here" />
-    <img src="https://img.shields.io/badge/11_PACKAGE_MANUALS-16a34a?style=for-the-badge&labelColor=353535" alt="11 package manuals" />
+    <img src="https://img.shields.io/badge/30_PACKAGE_MANUALS-16a34a?style=for-the-badge&labelColor=353535" alt="30 package manuals" />
 </p>
 </div>
 
@@ -35,15 +35,34 @@ Read these first if you will change or release anything; they cover what no sing
 <h2 id="package-manuals">📦 Package manuals</h2>
 
 - [`@sgx4u/array-toolkit`](./array/README.md) — Immutable array helpers for everyday data work.
+- [`@sgx4u/astronomy-toolkit`](./astronomy/README.md) — Sunrise, sunset, solar noon and civil twilight for a place and a day, and the phase of the Moon.
 - [`@sgx4u/boolean-toolkit`](./boolean/README.md) — Reads a boolean from text, writes one as a word, and answers questions about lists of booleans and predicates.
-- [`@sgx4u/chunk-toolkit`](./chunk/README.md) — Splits text, Markdown, code, HTML and JSON into chunks that fit a token limit, and cuts a text or a Markdown document down to one.
-- [`@sgx4u/contrast-toolkit`](./contrast/README.md) — Reads CSS colors, measures WCAG 2.2 contrast, checks contrast thresholds, simulates color blindness, and compares a palette.
+- [`@sgx4u/chunk-toolkit`](./chunk/README.md) — Splits text, Markdown, code, HTML, JSON, tables and transcripts into chunks that fit a token limit, and cuts text, Markdown, JSON or a chat history down to one.
+- [`@sgx4u/color-toolkit`](./color/README.md) — Reads and writes CSS colors, blends them, measures their CIEDE2000 difference, and simulates color blindness.
+- [`@sgx4u/contrast-toolkit`](./contrast/README.md) — Measures the WCAG 2.2 contrast of two colors, checks it against the AA and AAA thresholds, finds a color that passes, and rates whole palettes.
 - [`@sgx4u/data-format-toolkit`](./data-format/README.md) — Reads and writes CSV, .env and logfmt text.
 - [`@sgx4u/date-time-toolkit`](./date-time/README.md) — Dates, durations, intervals, time zones, business time, holidays, cron, recurrence rules and English date phrases, built on Date and Intl.
 - [`@sgx4u/diff-toolkit`](./diff/README.md) — Compares two texts by line, word or character, and writes, reads and applies unified diffs.
+- [`@sgx4u/email-toolkit`](./email/README.md) — Normalizes email addresses, suggests fixes for typos, and spots disposable, free and role addresses.
+- [`@sgx4u/emoji-toolkit`](./emoji/README.md) — Finds emoji in text, removes them, names them, and turns shortcodes such as :smile: into emoji.
+- [`@sgx4u/encoding-toolkit`](./encoding/README.md) — Encodes and decodes Base64, URL-safe Base64, hex and Punycode, with full Unicode support.
+- [`@sgx4u/git-toolkit`](./git/README.md) — Reads Conventional Commits messages into their type, scope, description and footers.
+- [`@sgx4u/glob-toolkit`](./glob/README.md) — Matches paths against glob patterns, and turns a glob into a regular expression.
+- [`@sgx4u/holiday-toolkit`](./holiday/README.md) — Public holidays of 16 countries by year, with the rules behind them.
+- [`@sgx4u/html-toolkit`](./html/README.md) — Escapes text for HTML, and reads and writes HTML character references by the HTML standard.
+- [`@sgx4u/http-toolkit`](./http/README.md) — Reads HTTP header values: Accept-Language, language negotiation and Link.
 - [`@sgx4u/language-toolkit`](./language/README.md) — English word forms, numbers in words, syllables, readability and phonetic codes, plus stop words, keywords and language detection.
 - [`@sgx4u/markdown-toolkit`](./markdown/README.md) — Reads headings, links, code blocks and front matter from Markdown, strips it to plain text, escapes text for it, and writes tables.
-- [`@sgx4u/string-toolkit`](./string/README.md) — Grapheme-safe text helpers: case, slicing, search, comparison, escaping, encoding and emoji, built on Intl.
+- [`@sgx4u/number-toolkit`](./number/README.md) — Reads numbers from text in any locale, converts Roman numerals, and splits a total by weights.
+- [`@sgx4u/password-toolkit`](./password/README.md) — Checks passwords against a policy and a list of common passwords, and scores how hard they are to guess.
+- [`@sgx4u/phone-toolkit`](./phone/README.md) — Checks and formats phone numbers of 245 countries and regions.
+- [`@sgx4u/redact-toolkit`](./redact/README.md) — Masks emails, phone numbers and card numbers, and removes API keys and tokens from text.
+- [`@sgx4u/search-toolkit`](./search/README.md) — Searches lists of text: closest and fuzzy matches, BM25 ranking, search query parsing, rank fusion and cosine similarity.
+- [`@sgx4u/shell-toolkit`](./shell/README.md) — Splits a POSIX shell command into arguments, and quotes an argument for one.
+- [`@sgx4u/statistics-toolkit`](./statistics/README.md) — Statistics for lists of numbers: averages, spread, percentiles, histograms, outliers, correlation and regression.
+- [`@sgx4u/string-toolkit`](./string/README.md) — Grapheme-safe text helpers: case, slicing, search and replace, comparison, wrapping, slugs and quoting, built on Intl.
+- [`@sgx4u/token-toolkit`](./token/README.md) — Counts the tokens of OpenAI's o200k_base encoding, and estimates a token count from the text length.
+- [`@sgx4u/tree-toolkit`](./tree/README.md) — Builds, flattens, filters, maps and searches trees of plain objects.
 - [`@sgx4u/validate-toolkit`](./validate/README.md) — Format checks for text: email, URL, UUID, IP address, IBAN, card number, postal code and more, with Zod's rules where Zod has the format.
 
 <br />

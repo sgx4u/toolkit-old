@@ -74,7 +74,7 @@ Nothing here renders Markdown, and `stripMarkdown` is not a safety filter. If yo
 
 <h2 id="import">📦 What you can import</h2>
 
-One entry point, `@sgx4u/markdown-toolkit`. Every function is a named export, and the package has no side effects, so a bundler keeps only what you import. Its one dependency is `@sgx4u/string-toolkit`, and only the functions used from it reach your bundle. The JSDoc above each function documents it, and the arguments are described on the fields of its `.type.ts`.
+One entry point, `@sgx4u/markdown-toolkit`. Every function is a named export, and the package has no side effects, so a bundler keeps only what you import. It depends on `@sgx4u/string-toolkit` and `@sgx4u/html-toolkit`, and only the functions used from them reach your bundle. The JSDoc above each function documents it, and the arguments are described on the fields of its `.type.ts`.
 
 <br />
 

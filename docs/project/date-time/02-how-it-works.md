@@ -114,7 +114,7 @@ Every option is passed on each call. Nothing is stored between calls, and there 
 
 <h2 id="arguments">🧾 How you pass arguments</h2>
 
-- A function with one required value takes it bare: `indiaHolidays(2026)`.
+- A function with one required value takes it bare: `getEasterSunday(2026)`.
 - A function with one required value and optional fields takes the bare value or one flat object: `getQuarter("2026-11-26T00:00:00Z")` and `getQuarter({ date, timeZone })`.
 - A function with two or more required values takes one flat object: `addDuration({ date, duration })`.
 
@@ -271,14 +271,10 @@ A call that could run very long gives `undefined` above its bound, so a mistake 
 
 <h2 id="import">📦 What you can import</h2>
 
-One entry point, `@sgx4u/date-time-toolkit`. Every function is a named export, and the package has no side effects, so a bundler keeps only what you import. Cron, recurrence, English phrases, astronomy and the country holiday lists come from the same root. The package has no dependencies. Every function is listed in the [Functions section of the package README](../../../packages/date-time/README.md#functions); the JSDoc above each one documents it, and the arguments are described on the fields of its `.type.ts`.
+One entry point, `@sgx4u/date-time-toolkit`. Every function is a named export, and the package has no side effects, so a bundler keeps only what you import. Cron, recurrence and English phrases come from the same root. The package has no dependencies. Every function is listed in the [Functions section of the package README](../../../packages/date-time/README.md#functions); the JSDoc above each one documents it, and the arguments are described on the fields of its `.type.ts`.
 
 ```ts
-import {
-    addBusinessDays,
-    indiaHolidays,
-    parseNaturalDate,
-} from "@sgx4u/date-time-toolkit";
+import { addBusinessDays, parseNaturalDate } from "@sgx4u/date-time-toolkit";
 
 addBusinessDays({
     date: "2026-11-27T15:00:00Z",
@@ -286,9 +282,6 @@ addBusinessDays({
     timeZone: "UTC",
 })?.toISOString();
 // "2026-11-30T15:00:00.000Z"
-
-indiaHolidays(2026)?.find((holiday) => holiday.name === "Republic Day");
-// { date: "2026-01-26", name: "Republic Day" }
 
 parseNaturalDate({
     text: "tomorrow",

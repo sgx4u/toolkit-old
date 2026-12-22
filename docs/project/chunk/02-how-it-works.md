@@ -69,7 +69,6 @@ The same error tells you when `maxTokens` is too small to hold a single characte
 
 <h2 id="arguments">🧾 How you pass arguments</h2>
 
-- `estimateTokenCount` and `countTokens` take the bare text.
 - `chunkText`, `chunkMarkdown`, `chunkCode` and `chunkHtml` take the bare text, or one flat object when you set an option: `chunkText(text)` and `chunkText({ text, maxTokens: 400 })`.
 - `batchByTokens`, `chunkBySimilarity`, `chunkJson`, `chunkMessages`, `chunkTable`, `chunkTranscript`, `mergeChunks`, `selectDiverseChunks`, `selectWithinTokenBudget`, `truncateJsonToTokens`, `truncateMarkdownToTokens`, `truncateMessagesToTokens` and `truncateTextToTokens` take one flat object. `chunkJson` always takes `{ value }`, because a JSON object could not be told apart from the arguments.
 
@@ -77,10 +76,10 @@ The same error tells you when `maxTokens` is too small to hold a single characte
 
 <h2 id="tokens">🔢 Counting tokens</h2>
 
-Pass your model's tokenizer as the `countTokens` option for exact sizes. Without it the package uses `estimateTokenCount`: a quarter token for each ASCII character and one for every other character, rounded up. That is on the high side for English and for code, so a limit checked with it is safe. The exported `countTokens` function counts OpenAI's `o200k_base` encoding exactly, and you can pass it as that option:
+Pass your model's tokenizer as the `countTokens` option for exact sizes. Without it the package uses `estimateTokenCount` of [`@sgx4u/token-toolkit`](../token/README.md): a quarter token for each ASCII character and one for every other character, rounded up. That is on the high side for English and for code, so a limit checked with it is safe. The `countTokens` function of that package counts OpenAI's `o200k_base` encoding exactly, and you can pass it as that option:
 
 ```ts
-import { countTokens, estimateTokenCount } from "@sgx4u/chunk-toolkit";
+import { countTokens, estimateTokenCount } from "@sgx4u/token-toolkit";
 
 estimateTokenCount("hello"); // 2
 estimateTokenCount(""); // 0
@@ -276,7 +275,7 @@ With the default `keep: "start"`, the result is the kept part, a blank line, the
 
 <h2 id="import">📦 What you can import</h2>
 
-One entry point, `@sgx4u/chunk-toolkit`. Every function is a named export, and the package has no side effects, so a bundler keeps only what you import. The package has no dependencies. The `o200k_base` vocabulary is decoded on the first call to `countTokens`. Every function is listed in the [Functions section of the package README](../../../packages/chunk/README.md#functions); the JSDoc above each one documents it, and the arguments are described on the fields of its `.type.ts`.
+One entry point, `@sgx4u/chunk-toolkit`. Every function is a named export, and the package has no side effects, so a bundler keeps only what you import. Its one dependency is `@sgx4u/token-toolkit`, and only its small estimate reaches your bundle. Every function is listed in the [Functions section of the package README](../../../packages/chunk/README.md#functions); the JSDoc above each one documents it, and the arguments are described on the fields of its `.type.ts`.
 
 <br />
 

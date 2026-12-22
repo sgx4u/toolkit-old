@@ -24,7 +24,7 @@
 
 <h2 id="answers">🚦 A check answers true or false</h2>
 
-Every check takes text and returns `true` or `false`. No function throws, and no function changes what you pass in. Text that is not in the format gives `false`. `getCreditCardBrand` returns a brand or `undefined`. `getParcelCarrier` returns a carrier or `undefined`. `getPasswordStrength` returns a score from 0 to 4, a guess estimate and reason codes; a high score is not a promise that the password is safe. `formatPhoneNumber` writes an accepted number, `getEmailSuggestion` and `normalizeEmail` return text or `undefined`, and `listPasswordIssues` returns the rules that fail.
+Every check takes text and returns `true` or `false`. No function throws, and no function changes what you pass in. Text that is not in the format gives `false`. `getCreditCardBrand` returns a brand or `undefined`. `getParcelCarrier` returns a carrier or `undefined`.
 
 ```ts
 import { isEmail, isIban, isUuid } from "@sgx4u/validate-toolkit";
@@ -122,14 +122,13 @@ Zod has no schema for the other formats, so each of those checks follows the rul
 
 - **Check digits.** `isCreditCard`, `isLuhn`, `isIban`, `isIsbn`, `isIssn`, `isEan`, `isGtin`, `isImei`, `isIsin`, `isCusip`, `isSedol`, `isLei` and `isAbaRoutingNumber` compute the check digit, so a mistyped digit gives `false`. `isVin` checks the VIN check digit where it is mandatory. `isTrackingNumber` checks a parcel tracking number, and `getParcelCarrier` names its carrier. `isTaxId` and `isNationalId` do the same for a country whose numbers have one.
 - **Card brand, expiry, public address and range.** `getCreditCardBrand` names a brand from the issuer prefix, including while the number is typed. `isCardExpiry` reports whether a card expiry month has not passed. `isPublicIp` is true only for a globally reachable address; resolve a hostname first and connect to the checked address. `isIpInRange` reports whether an address sits in a CIDR range.
-- **Country formats.** `isPostalCode`, `isTaxId`, `isNationalId`, `isPassportNumber`, `isLicensePlate` and `isBankCode` take a `country`. `isPhoneNumber` takes an optional `country`, and without it accepts only a `+` number. `isVat` reads the country prefix. Each list function returns the countries that check knows. `isCountryCode` and `isCurrencyCode` use shipped ISO tables, so the answer is the same on every runtime.
-- **Telephone plans.** `isE164` checks the E.164 shape. `isPhoneNumber` checks a number against the numbering plan of a country, including the trunk prefix and common punctuation. `formatPhoneNumber` writes an accepted number in E.164, international or national form.
+- **Country formats.** `isPostalCode`, `isTaxId`, `isNationalId`, `isPassportNumber`, `isLicensePlate` and `isBankCode` take a `country`. `isVat` reads the country prefix. Each list function returns the countries that check knows. `isCountryCode` and `isCurrencyCode` use shipped ISO tables, so the answer is the same on every runtime.
+- **Telephone numbers.** `isE164` checks the E.164 shape. [`@sgx4u/phone-toolkit`](../phone/README.md) checks a number against the plan of its country.
 - **Names on a network.** `isFqdn` checks a hostname, with options for international names, underscores and a wildcard label. `isTopLevelDomain` checks one IANA label. `isPort`, `isMimeType`, `isDataUri` and `isMailtoUri` check their formats.
 - **Addresses and tags.** `isEthereumAddress` checks the `0x` shape. `isBitcoinAddress` checks a mainnet address. `isLanguageTag` checks a well-formed BCP 47 tag. `isJson` checks that `JSON.parse` can read the text.
 - **Colors and places.** `isHexColor`, `isRgbColor` and `isHslColor` check CSS colors. `isLatLong` checks a `latitude, longitude` pair.
 - **Characters.** `isAscii`, `isAlpha`, `isAlphanumeric`, `isNumericString`, `isBase32` and `isSlug` check which characters a text holds.
-- **Policy.** `isStrongPassword` checks a text against the minimum length and character kinds you pass. `listPasswordIssues` lists the rules that fail. `isCommonPassword` checks the SecLists common-password list, ignoring ASCII case. `getPasswordStrength` estimates guessability by the zxcvbn method and does not treat a high score as a promise that the password is safe.
-- **Mail and redirects.** `getEmailSuggestion` finds one typing slip in the domain of a large mail provider, and stays silent when the domain can belong to someone else. `normalizeEmail` writes one form for all spellings of a mailbox, so a second account of the same person is easy to find; keep sending mail to the address as it was typed. `isDisposableEmail` checks a throwaway mail domain, `isRoleEmail` a role or shared mailbox, and `isFreeEmailProvider` a free consumer mailbox. `isSafeRedirectUrl` reports whether a `?next=` value stays on your site or an allowed one.
+- **Redirects.** `isSafeRedirectUrl` reports whether a `?next=` value stays on your site or an allowed one.
 - **Names.** `isFileName` checks that text can be one file name on Windows, macOS, Linux, or all three. `isSafeRelativePath` checks that a relative path cannot leave the folder it is joined to; resolve the joined path afterwards, because the check does not follow symbolic links. `isReservedUsername` checks a username or subdomain that should be kept from sign-up.
 
 ```ts

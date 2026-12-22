@@ -29,14 +29,9 @@
 No function changes a string, a list or an object you pass in. A list it returns is a separate array. No function throws either. A text function returns text. When there is no answer, the function returns `undefined`. A predicate (`is…`, `has…`, `includes…`, `starts…`, `ends…`) returns `false`. A list function returns an empty list.
 
 ```ts
-import {
-    decodeBase64,
-    extractUrls,
-    findClosestMatch,
-    isCamelCase,
-} from "@sgx4u/string-toolkit";
+import { atString, extractUrls, isCamelCase } from "@sgx4u/string-toolkit";
 
-decodeBase64("@@@");
+atString({ text: "hi", index: 5 });
 // undefined
 
 isCamelCase("");
@@ -44,9 +39,6 @@ isCamelCase("");
 
 extractUrls("none");
 // []
-
-findClosestMatch({ text: "cat", candidates: [] });
-// undefined
 ```
 
 <br />
@@ -129,7 +121,7 @@ Every option is passed on each call. Nothing is stored between calls, and there 
 
 <h2 id="arguments">🧾 How you pass arguments</h2>
 
-- A function with no option takes the bare text: `escapeHtml("Fish & chips")`.
+- A function with no option takes the bare text: `escapeRegExp("a.b")`.
 - A function whose only required argument is the text takes the bare text or one flat object: `capitalize("hello")` and `capitalize({ text: "istanbul", locale: "tr" })`.
 - A function with two or more required values takes one flat object: `take({ text, count })`.
 - A function whose only required argument is a list takes the bare list or one flat object: `getLongestCommonPrefix(["flower", "flow"])`.
@@ -137,13 +129,13 @@ Every option is passed on each call. Nothing is stored between calls, and there 
 ```ts
 import {
     capitalize,
-    escapeHtml,
+    escapeRegExp,
     getLongestCommonPrefix,
     take,
 } from "@sgx4u/string-toolkit";
 
-escapeHtml("Fish & chips");
-// "Fish &amp; chips"
+escapeRegExp("a.b");
+// "\\x61\\.b"
 
 capitalize("hello");
 // "Hello"
@@ -192,7 +184,6 @@ The text a function creates from a count is at most 1,000,000 code units, so a h
 - `pad`, `padStart` and `padEnd` add at most 1,000,000 code units of padding.
 - `indent` adds at most 1,000,000 code units of prefixes to all lines together, so a large `count` on a text of many lines repeats the character fewer times.
 - `getLevenshteinDistance`, `getDamerauLevenshteinDistance`, `getLongestCommonSubsequence`, `getLongestCommonSubstring` and `getSimilarity` give `undefined` past 16,000,000 cells.
-- `findClosestMatch` and `findClosestMatches` skip a candidate past that bound.
 
 ```ts
 import {
@@ -222,13 +213,7 @@ getLevenshteinDistance({ first: "kitten", second: "sitting" });
 One entry point, `@sgx4u/string-toolkit`. Every function is a named export, and the package has no side effects, so a bundler keeps only what you import. The package has no dependencies. Every function is listed in the [Functions section of the package README](../../../packages/string/README.md#functions); the JSDoc above each one documents it, and the arguments are described on the fields of its `.type.ts`.
 
 ```ts
-import { decodeBase64, encodeBase64, slugify } from "@sgx4u/string-toolkit";
-
-encodeBase64("hi");
-// "aGk="
-
-decodeBase64("aGk=");
-// "hi"
+import { slugify } from "@sgx4u/string-toolkit";
 
 slugify("Café au lait");
 // "cafe-au-lait"

@@ -1,7 +1,7 @@
 <div align="center">
 <h1 align="center">🔤 What @sgx4u/string-toolkit Is 🔤</h1>
 
-<h3 align="center">Grapheme-safe text helpers: case, slicing, search, comparison, escaping, encoding and emoji, built on Intl.</h3>
+<h3 align="center">Grapheme-safe text helpers: case, slicing, search and replace, comparison, wrapping, slugs and quoting, built on Intl.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/CHAPTER_1/2-2563eb?style=for-the-badge&labelColor=353535" alt="Chapter 1 of 2" />
@@ -13,7 +13,7 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-`@sgx4u/string-toolkit` is a set of 166 functions for the text work that `String` and `Intl` leave you to write yourself: count what a reader sees as one character, cut a family emoji without splitting it, change case, search without landing inside a [grapheme](../../glossary.md#string-words), measure how far two texts are, escape HTML, or encode Base64. It never changes the text you give it, it never throws, and it has no dependencies.
+`@sgx4u/string-toolkit` is a set of 127 functions for the text work that `String` and `Intl` leave you to write yourself: count what a reader sees as one character, cut a family emoji without splitting it, change case, search without landing inside a [grapheme](../../glossary.md#string-words), measure how far two texts are, wrap lines, or make a slug. It never changes the text you give it, it never throws, and it has no dependencies.
 
 <br />
 
@@ -22,21 +22,17 @@
 - Count graphemes, [code points](../../glossary.md#string-words), [code units](../../glossary.md#string-words), bytes, words, sentences, lines and [display width](../../glossary.md#string-words)
 - Take, drop, slice, reverse, pad, wrap, indent and truncate text
 - Change case, slugify, transliterate and build a file name
-- Search, replace, split and extract URLs, emails, hashtags, mentions and numbers
-- Compare two texts, score similarity, find the closest candidate, rank a fuzzy query and rank texts against a query
-- Match a path against a glob
-- Escape HTML, a JavaScript string, a regular expression and a SQL `LIKE` pattern, and unescape HTML
-- Encode and decode Base64, Base64 URL, hexadecimal and punycode
-- Write and read Roman numerals
-- Mask a string, an email, a card number or a phone number, redact secrets, quote text and split or quote POSIX shell arguments
+- Search, replace, split and extract URLs, emails, hashtags and mentions
+- Compare two texts and score their similarity
+- Escape a JavaScript string, a regular expression and a SQL `LIKE` pattern, and quote text
+- Format a card number and an IBAN
 - Line up a text table
-- Find, name and remove emoji, and read text direction
+- Read text direction
 - Number a taken name, turn typographic punctuation into plain punctuation, and turn ASCII quotes into typographic punctuation
-- Read a `Link` header, an `Accept-Language` header, a conventional commit and a number written for a locale
 
 Each area has its own list in the [Functions section of the package README](../../../packages/string/README.md#functions).
 
-Checking a format, such as an email address, a URL, a UUID or an IBAN, is the job of [`@sgx4u/validate-toolkit`](../validate/README.md). Four subjects have a package of their own: [Markdown](../markdown/README.md), [text diffs](../diff/README.md), [CSV, `.env` and logfmt](../data-format/README.md), and [the words of a language](../language/README.md).
+Checking a format, such as an email address, a URL, a UUID or an IBAN, is the job of [`@sgx4u/validate-toolkit`](../validate/README.md). A subject with rules of its own has its own package, such as [search](../search/README.md), [Markdown](../markdown/README.md), [HTML](../html/README.md), [emoji](../emoji/README.md), [encodings](../encoding/README.md), [masking](../redact/README.md) and [the words of a language](../language/README.md). The [contents page](../README.md) lists them all.
 
 <br />
 
