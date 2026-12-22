@@ -47,7 +47,7 @@ Read these first if you will change or release anything; they cover what no sing
 - [`@sgx4u/diff-toolkit`](./diff/README.md) — Compares two texts by line, word or character, and writes, reads and applies unified diffs.
 - [`@sgx4u/email-toolkit`](./email/README.md) — Normalizes email addresses, suggests fixes for typos, and spots disposable, free and role addresses.
 - [`@sgx4u/emoji-toolkit`](./emoji/README.md) — Finds, names and searches emoji, sets their skin tone, and turns them into shortcodes such as :smile: and back.
-- [`@sgx4u/encoding-toolkit`](./encoding/README.md) — Encodes and decodes Base64, URL-safe Base64, hex and Punycode, with full Unicode support.
+- [`@sgx4u/encoding-toolkit`](./encoding/README.md) — Encodes and decodes Base64, URL-safe Base64, Base32, hex and Punycode, for text and bytes.
 - [`@sgx4u/git-toolkit`](./git/README.md) — Reads Conventional Commits messages into their type, scope, description and footers.
 - [`@sgx4u/glob-toolkit`](./glob/README.md) — Matches paths against glob patterns, and turns a glob into a regular expression.
 - [`@sgx4u/holiday-toolkit`](./holiday/README.md) — Public holidays of 16 countries by year, with the rules behind them.
