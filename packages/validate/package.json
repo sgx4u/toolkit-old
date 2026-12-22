@@ -5,14 +5,9 @@
     "keywords": [
         "validate",
         "validate-toolkit",
-        "validation",
-        "validator",
-        "zod",
-        "email",
-        "url",
-        "uuid",
-        "iban",
-        "typescript"
+        "typescript",
+        "utility",
+        "validation"
     ],
     "license": "MIT",
     "author": "Subhajit Ghosh",
