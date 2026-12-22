@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import { mergeAsyncIterables } from "./merge-async-iterables.js";
 import { sleep } from "../sleep/sleep.js";
 
@@ -140,5 +140,13 @@ describe("mergeAsyncIterables", () => {
             }
         }).rejects.toThrow("down");
         expect(cancel).toHaveBeenCalledTimes(1);
+    });
+
+    it("types an item as one of the items of the sources", () => {
+        const merged = mergeAsyncIterables([[1, 2], ["a"], tick("b", 1, 1)]);
+
+        expectTypeOf(merged).toEqualTypeOf<
+            AsyncGenerator<number | string, void, undefined>
+        >();
     });
 });

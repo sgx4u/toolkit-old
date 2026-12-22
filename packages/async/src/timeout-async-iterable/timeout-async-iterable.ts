@@ -8,7 +8,9 @@ import type { TimeoutAsyncIterableArgumentsType } from "./timeout-async-iterable
  * Use it for a model answer or an upload that can stall halfway: a time limit
  * on the whole call would cut off a long stream that is healthy. Only the wait
  * for the source counts, so slow work in your own loop does not. On a timeout
- * or an abort the source is told to close, without waiting for it.
+ * or an abort the source is told to close, without waiting for it. Only a
+ * stream can stop in the middle of a read, so pass the stream itself, or
+ * {@link toAsyncIterable} of it, and change its items afterwards.
  *
  * @throws As a rejection of the loop, a `TimeoutError` `DOMException`, the reason of `signal`, or the error of `source`.
  * @example

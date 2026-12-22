@@ -10,8 +10,8 @@ import {
  * It takes an iterable, an async iterable, a `ReadableStream`, or a promise of
  * one, so one `for await` loop reads them all. A `ReadableStream` is read
  * through its reader, which also works in browsers where a stream is not
- * iterable. Leaving the loop early cancels the stream or closes the source, also while
- * an item is still being read.
+ * iterable. Leaving the loop early cancels the stream or closes the source. A stream is
+ * cancelled at once, also while an item is still being read.
  *
  * @throws As a rejection of the loop, the error of the source.
  * @example

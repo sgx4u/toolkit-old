@@ -28,4 +28,4 @@ Every function `@sgx4u/async-toolkit` exports. `pnpm functions` writes this file
 | [`timeoutAsyncIterable`](./src/timeout-async-iterable/timeout-async-iterable.ts) | Passes on the items of a stream, and fails when the next one takes too long.                                            |
 | [`toAsyncIterable`](./src/to-async-iterable/to-async-iterable.ts)                | Reads an array, a stream or another source of items as an async iterable.                                               |
 | [`withTimeout`](./src/with-timeout/with-timeout.ts)                              | Runs `run` and rejects when it takes longer than `timeout` milliseconds.                                                |
-| [`yieldToEventLoop`](./src/yield-to-event-loop/yield-to-event-loop.ts)           | Lets waiting input, timers and network events run before the next line.                                                 |
+| [`yieldToEventLoop`](./src/yield-to-event-loop/yield-to-event-loop.ts)           | Gives waiting input and other work a turn before the next line runs.                                                    |

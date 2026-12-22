@@ -52,4 +52,13 @@ describe("sleep", () => {
         expect(isDone).toBe(true);
         vi.useRealTimers();
     });
+
+    it("waits for the signal when the duration is Infinity", async () => {
+        await expect(
+            sleep({
+                duration: Number.POSITIVE_INFINITY,
+                signal: AbortSignal.timeout(5),
+            }),
+        ).rejects.toMatchObject({ name: "TimeoutError" });
+    });
 });

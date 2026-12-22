@@ -148,4 +148,19 @@ describe("createRateLimiter", () => {
             expect(retryAfter).toBeLessThanOrEqual(60_000);
         }
     });
+
+    it.each([2, 4, 5, 8, 10, 20])(
+        "lets %i equal parts of the limit through",
+        (parts) => {
+            const limiter = createRateLimiter({ limit: 1, interval: 60_000 });
+            const answers = Array.from({ length: parts + 1 }, () =>
+                limiter.consume({ key: "a", cost: 1 / parts }),
+            );
+
+            expect(answers.map(({ isAllowed }) => isAllowed)).toEqual([
+                ...Array.from({ length: parts }, () => true),
+                false,
+            ]);
+        },
+    );
 });

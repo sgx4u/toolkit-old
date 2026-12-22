@@ -114,7 +114,7 @@ Try work again, or wait for a result.
 Wait, give way to other work, and wait for several values.
 
 - [`sleep`](https://github.com/sgx4u/toolkit/blob/release/async-toolkit/v1/packages/async/src/sleep/sleep.ts) — Waits a number of milliseconds.
-- [`yieldToEventLoop`](https://github.com/sgx4u/toolkit/blob/release/async-toolkit/v1/packages/async/src/yield-to-event-loop/yield-to-event-loop.ts) — Lets waiting input, timers and network events run before the next line.
+- [`yieldToEventLoop`](https://github.com/sgx4u/toolkit/blob/release/async-toolkit/v1/packages/async/src/yield-to-event-loop/yield-to-event-loop.ts) — Gives waiting input and other work a turn before the next line runs.
 - [`resolveObject`](https://github.com/sgx4u/toolkit/blob/release/async-toolkit/v1/packages/async/src/resolve-object/resolve-object.ts) — Awaits every value of an object and resolves with an object of the results.
 
 <h3 id="cancellation">Time limits and cancellation</h3>

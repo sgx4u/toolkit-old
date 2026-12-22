@@ -5,6 +5,10 @@ import {
     type SourceIteratorType,
 } from "../utils/iterator.util.js";
 
+/** The items a source gives. */
+type ItemOfType<Source> =
+    Source extends AsyncItemsType<infer Item> ? Item : never;
+
 /** An item a source gave, or the error it failed with. */
 type ReadType<Item> =
     | { iterator: SourceIteratorType<Item>; step: IteratorResult<Item> }
@@ -26,9 +30,12 @@ type ReadType<Item> =
  * }
  * @see {@link mapAsyncIterable} Works on several items of one source at once.
  */
-export async function* mergeAsyncIterables<Item>(
-    sources: readonly AsyncItemsType<Item>[],
-): AsyncGenerator<Item, void, undefined> {
+export async function* mergeAsyncIterables<
+    Source extends AsyncItemsType<unknown>,
+>(
+    sources: readonly Source[],
+): AsyncGenerator<ItemOfType<Source>, void, undefined> {
+    type Item = ItemOfType<Source>;
     const open = new Set<SourceIteratorType<Item>>();
     const ready: ReadType<Item>[] = [];
     let wake = (): void => undefined;
@@ -49,7 +56,7 @@ export async function* mergeAsyncIterables<Item>(
 
     try {
         for (const source of sources) {
-            const iterator = openIterator(source);
+            const iterator = openIterator(source as AsyncItemsType<Item>);
             open.add(iterator);
             void read(iterator);
         }

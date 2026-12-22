@@ -65,7 +65,8 @@ export function createRateLimiter({
             );
             const used = usage.reduce((sum, entry) => sum + entry.cost, 0);
             const remaining = limit - used;
-            if (amount > remaining) {
+            // Fractions such as 20 times 0.05 add up to just above their sum.
+            if (used + amount > limit * (1 + 1e-9)) {
                 return {
                     isAllowed: false,
                     remaining,
@@ -88,7 +89,7 @@ export function createRateLimiter({
 
             return {
                 isAllowed: true,
-                remaining: remaining - amount,
+                remaining: Math.max(0, remaining - amount),
                 retryAfter: 0,
             };
         },

@@ -6,8 +6,7 @@ import type { SleepArgumentsType } from "./sleep.type.js";
  *
  * `sleep(duration)` is the same as `sleep({ duration })`. An abort of `signal`
  * ends the wait early and clears the timer. A negative or `NaN` duration is
- * `0`, and one longer than a timer can wait, about 24 days, is shortened to
- * that.
+ * `0`, and `Infinity` waits until `signal` aborts.
  *
  * @throws As a rejection, the reason of `signal`.
  * @example
