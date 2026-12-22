@@ -60,6 +60,7 @@ const maximumResultCount = 100_000;
  * @see {@link getIntervalDuration} Returns the length of an interval.
  * @see {@link isWithinInterval} Tests an instant against an interval.
  * @see {@link splitInterval} Cuts an interval into pieces of a fixed step.
+ * @see {@link bucketDatesByUnit} Groups dates into calendar buckets.
  */
 export function listDatesInInterval(
     listDatesInIntervalArguments: ListDatesInIntervalArgumentsType,

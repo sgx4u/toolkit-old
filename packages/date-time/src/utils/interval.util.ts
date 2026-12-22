@@ -202,7 +202,8 @@ export function readIntervalOrUndefined({
  * not move later steps. A step of clock units is plain elapsed time. A
  * step with calendar units moves the calendar day first, keeps the wall
  * time of `start`, then adds the clock units, as `addDuration` does. A wall
- * time that a clock gap skips moves forward by the length of the gap.
+ * time that a clock gap skips moves forward by the length of the gap. Step
+ * 0 is `start` itself.
  *
  * @returns A function from a step count to an instant. The instant is not checked against the range of `Date` and can be `NaN`.
  */
@@ -225,6 +226,9 @@ export function createStepper({
     const months = (step.years ?? 0) * 12 + (step.months ?? 0);
     const days = (step.weeks ?? 0) * 7 + (step.days ?? 0);
     return (count) => {
+        // Step 0 is the start itself, also when it is the later pass of a
+        // repeated hour, which the wall time alone would read as the earlier.
+        if (count === 0) return start;
         const shifted =
             months === 0
                 ? date

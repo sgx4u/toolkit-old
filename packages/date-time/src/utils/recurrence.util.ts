@@ -42,7 +42,15 @@ const frequencies: readonly RecurrenceFrequencyType[] = [
 ];
 /** The last instant a `Date` can hold. */
 const lastInstant = 8_640_000_000_000_000;
-const weekdayTokens = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"] as const;
+export const weekdayTokens = [
+    "MO",
+    "TU",
+    "WE",
+    "TH",
+    "FR",
+    "SA",
+    "SU",
+] as const;
 
 /** The longest one period of each frequency lasts, in milliseconds. */
 const periodMilliseconds: Readonly<Record<RecurrenceFrequencyType, number>> = {
@@ -186,6 +194,11 @@ export function parseRecurrenceText({
         start === undefined ||
         parsedStart.dates.length !== 1
     ) {
+        return undefined;
+    }
+    // RFC 5545 forbids a TZID on a UTC start. The two can repeat at different
+    // times after a clock change, and the text does not say which one is meant.
+    if (parsedStart.timeZone !== undefined && startLine.endsWith("Z")) {
         return undefined;
     }
 

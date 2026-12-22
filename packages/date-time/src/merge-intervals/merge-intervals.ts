@@ -46,6 +46,8 @@ import type { MergeIntervalsArgumentsType } from "./merge-intervals.type.js";
  * @see {@link doIntervalsOverlap} Reports whether two intervals overlap.
  * @see {@link findAvailableSlots} Finds free slots of a fixed length inside a window.
  * @see {@link subtractIntervals} Returns the parts of the source interval that `removed` does not cover.
+ * @see {@link assignIntervalLanes} Places overlapping intervals on calendar lanes.
+ * @see {@link getPeakOverlap} Returns the busiest overlap of a list.
  */
 export function mergeIntervals(
     input: readonly IntervalInputType[] | MergeIntervalsArgumentsType,
