@@ -34,9 +34,9 @@ const unreadable = "[Unreadable]";
  * `_` or `.`. `null`, `undefined`, `""` and booleans stay. The same holds for
  * the value of a `[name, value]` pair in a list, of a `rawHeaders` list and
  * of a `{ name, value }` or `{ key, value }` object whose name is secret.
- * Every other string, and every key, is searched as `redactText` does, and
- * URL passwords and secret parameters inside it are hidden too. A string is
- * not parsed as JSON. Numbers under other keys stay.
+ * Every other string, and every key, is searched as `redactText` does. With
+ * the secret kind on, URL passwords and secret parameters inside a string are
+ * hidden too. A string is not parsed as JSON. Numbers under other keys stay.
  *
  * The copy holds plain data. A `Map`, `Headers`, `URLSearchParams` or
  * `FormData` becomes an object, a repeated name a list. A `Set` becomes a

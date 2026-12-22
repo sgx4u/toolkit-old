@@ -274,6 +274,10 @@ describe("redactSecrets, more shapes", () => {
         "http://[::1]:80/a@b",
         "ssh://git@github.com:22/a",
         "see http://a.example: ask jane@example.com",
+        "re_export_of_the_module and secret_santa_list",
+        "hf_model, gsk_key, xai-client, dapi_client, whsec_test",
+        "sb_secret_key, lin_api_url, ntn_1 and ya29.x",
+        "at 12345678:AAbb",
     ])("leaves %s as it is", (text) => {
         expect(redactSecrets(text)).toBe(text);
     });

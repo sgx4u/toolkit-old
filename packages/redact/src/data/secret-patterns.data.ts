@@ -190,7 +190,7 @@ export const secretPatterns: readonly SecretPatternType[] = [
     {
         kind: "anthropic",
         expression:
-            /(?<![A-Za-z0-9])sk-ant-(?:oat01|ort01)-[\w-]{32,300}(?![A-Za-z0-9])/g,
+            /(?<![A-Za-z0-9])sk-ant-oat01-[\w-]{32,300}(?![A-Za-z0-9])/g,
     },
     {
         kind: "huggingface",

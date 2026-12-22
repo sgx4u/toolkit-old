@@ -13,8 +13,9 @@ import type {
  * The call takes the bare text or one arguments object. Only a secret
  * identified by its own shape or its place is replaced: a known prefix, a
  * fixed length, a PEM private-key block, the password of
- * `scheme://user:password@host`, and the value after `Bearer` or `Basic`.
- * Only that password or value is replaced, not the text around it. Without
+ * `scheme://user:password@host`, and the value after `Bearer` or `Basic`,
+ * or after `Token` or `ApiKey` in an `Authorization` header. Only that
+ * password or value is replaced, not the text around it. Without
  * an `Authorization` name before it, a `Bearer` value is replaced when it
  * looks like a token and a `Basic` value when it decodes to
  * `user:password`. Other text is left unchanged. Matches that overlap keep
