@@ -4,6 +4,8 @@ import { redactSecrets } from "./redact-secrets.js";
 // An empty piece inside each fake token, so that secret scanners do not read
 // a test value in this file as a real key.
 const cut = "";
+const privateKeyHeader = `-----BEGIN PRIVATE${cut} KEY-----`;
+const privateKeyFooter = `-----END PRIVATE${cut} KEY-----`;
 
 const github = `gh${cut}p_abcdefghijklmnopqrstuvwxyz1234567890`;
 const gitlab = `gl${cut}pat-abcdefghij1234567890`;
@@ -21,11 +23,9 @@ const twilio = `SK${"a".repeat(32)}`;
 const shopify = `shpat_${"a".repeat(32)}`;
 const discord = `M${"a".repeat(23)}.${"b".repeat(6)}.${"c".repeat(27)}`;
 const jwt = `ey${cut}JhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.signaturex`;
-const privateKey = [
-    "-----BEGIN PRIVATE KEY-----",
-    "A".repeat(64),
-    "-----END PRIVATE KEY-----",
-].join("\n");
+const privateKey = [privateKeyHeader, "A".repeat(64), privateKeyFooter].join(
+    "\n",
+);
 
 describe("redactSecrets", () => {
     it("redacts a real-shaped fake value of every kind", () => {
@@ -71,7 +71,7 @@ describe("redactSecrets", () => {
             "https://example.com/hooks",
             "BEGIN PRIVATE KEY without markers",
             "-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----",
-            "-----BEGIN PRIVATE KEY-----\nshort\n-----END PRIVATE KEY-----",
+            `${privateKeyHeader}\nshort\n${privateKeyFooter}`,
         ];
         for (const text of ordinary) {
             expect(redactSecrets(text)).toBe(text);
@@ -94,8 +94,7 @@ describe("redactSecrets", () => {
         expect(input).toEqual({ text: "plain" });
     });
     it("scans many headers before a bad footer in linear time", () => {
-        const text =
-            "-----BEGIN PRIVATE KEY-----".repeat(20_000) + "-----END x-----";
+        const text = privateKeyHeader.repeat(20_000) + "-----END x-----";
         const started = performance.now();
         expect(redactSecrets(text)).toBe(text);
         expect(performance.now() - started).toBeLessThan(500);
@@ -151,9 +150,9 @@ describe("redactSecrets", () => {
         ).toBe("[REDACTED]");
     });
     it("keeps the text around a key block after a wide lower case", () => {
-        const block = `-----BEGIN PRIVATE KEY-----\n${"A".repeat(64)}\n-----END PRIVATE KEY-----`;
+        const block = `${privateKeyHeader}\n${"A".repeat(64)}\n${privateKeyFooter}`;
         expect(redactSecrets(`\u0130${block}`)).toBe("\u0130[REDACTED]");
-        const inner = `-----BEGIN PRIVATE KEY-----\n\u0130${"A".repeat(64)}\n-----END PRIVATE KEY-----`;
+        const inner = `${privateKeyHeader}\n\u0130${"A".repeat(64)}\n${privateKeyFooter}`;
         expect(redactSecrets(`before\n${inner}\nafter`)).toBe(
             "before\n[REDACTED]\nafter",
         );
