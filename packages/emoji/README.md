@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/emoji-toolkit` is 9 functions for emoji: find them in a text, check for them, remove them, name them, list and search them, set their skin tone, and turn `:smile:` into 😄 and back. Every function is a named export of one entry point, so a bundler keeps only the ones you import. It depends only on [`@sgx4u/string-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/string#readme), which decides what an emoji is.
+`@sgx4u/emoji-toolkit` is 9 functions for emoji: find them in a text, check for them, remove them, name them, list and search them, set their skin tone, and turn `:smile:` into 😄 and back. Every function is a named export of one entry point, so a bundler keeps only the ones you import. It depends only on [`@sgx4u/string-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/string#readme), which splits the text into graphemes.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -86,8 +86,9 @@ setEmojiSkinTone({ emoji: "👋", tone: "medium" });
 
 - **Nothing is mutated, and nothing throws.** No function changes its input, and every list or object it makes is a separate one.
 - **An emoji is one grapheme.** A flag, a skin tone or a family is several code points and one emoji. It is found, removed and named as one.
+- **The runtime's Unicode version counts.** `hasEmoji`, `extractEmojis`, `removeEmojis` and `replaceEmojisWithShortcodes` know the emoji of your runtime, which can be behind the list of `listEmojis`.
 - **Unknown stays as it is.** A shortcode that is not in the table is left in the text, `setEmojiSkinTone` gives back text that takes no tone, and `getEmojiName` gives `undefined` for text that is not an emoji.
-- **A shortcode stands apart from words.** A code with a Latin letter or a digit directly before or after it is left as it is, so `urn:a:b` does not change.
+- **A shortcode stands apart from words.** A code with a Latin letter or a digit directly before or after it is left as it is, so `urn:a:b` does not change. A skin-tone code directly after an emoji or its code is read whatever follows it.
 - **Each function carries only its data.** The names, shortcodes, keywords, order and skin tones are separate modules, so `hasEmoji` stays small.
 - **Emoji data.** Names, keywords, order and skin tones are from Unicode Emoji 18.0 and CLDR 49, under the [Unicode License v3](https://www.unicode.org/license.txt). Shortcodes are from [gemoji](https://github.com/github/gemoji), under the MIT License. Each data file holds its notice.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.

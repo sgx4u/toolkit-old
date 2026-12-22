@@ -6,8 +6,10 @@ import type { SetEmojiSkinToneOptionsType } from "./set-emoji-skin-tone.type.js"
  *
  * Every person in the emoji gets the same tone, also in a family of two
  * tones such as a handshake. The result is the form Unicode recommends,
- * with U+FE0F where it belongs. Text that is not one emoji with skin tones
- * comes back as it is. Nothing throws and no input is mutated.
+ * with U+FE0F where it belongs. Skin-tone characters and U+FE0F are ignored
+ * when the emoji is looked up, so a loose one is dropped. Text that is
+ * otherwise not one emoji with skin tones comes back as it is. Nothing throws
+ * and no input is mutated.
  *
  * @example
  * setEmojiSkinTone({ emoji: "👋", tone: "medium" }) // "👋🏽"

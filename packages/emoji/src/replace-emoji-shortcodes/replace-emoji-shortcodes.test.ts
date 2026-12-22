@@ -45,6 +45,12 @@ describe("replaceEmojiShortcodes", () => {
         expect(replaceEmojiShortcodes("x 👋🏿:skin-tone-2:")).toBe("x 👋🏻");
     });
 
+    it("reads a skin tone that text follows", () => {
+        expect(replaceEmojiShortcodes("👋:skin-tone-3:x")).toBe("👋🏼x");
+        expect(replaceEmojiShortcodes(":+1::skin-tone-4:ok")).toBe("👍🏽ok");
+        expect(replaceEmojiShortcodes(":v::skin-tone-6:2")).toBe("✌🏿2");
+    });
+
     it("leaves a skin tone that has nothing to tone", () => {
         expect(replaceEmojiShortcodes(":smile::skin-tone-3:")).toBe(
             "😄:skin-tone-3:",
@@ -54,7 +60,7 @@ describe("replaceEmojiShortcodes", () => {
             "a :skin-tone-3:",
             "👋 :skin-tone-3:",
             "👋:skin-tone-1:",
-            "👋:skin-tone-3:x",
+            "ok:wave::skin-tone-3:",
         ]) {
             expect(replaceEmojiShortcodes(text)).toBe(text);
         }

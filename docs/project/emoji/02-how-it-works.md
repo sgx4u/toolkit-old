@@ -38,7 +38,7 @@ extractEmojis("👨‍👩‍👧 in 🇮🇳");
 // ["👨‍👩‍👧", "🇮🇳"]
 ```
 
-Many emoji are often typed without the invisible U+FE0F, such as `❤` or `✈`, and count as emoji. Characters that are ordinary text do not: `©`, `®`, `™`, digits, arrows, card suits such as `♥`, ticks and crosses such as `✔`, and `♀` and `♂`.
+Many emoji are often typed without the invisible U+FE0F, such as `❤` or `✈`, and count as emoji. Other characters that are text by default do not, such as `©`, `®`, `™`, digits, arrows, `⌨`, `▶`, card suits such as `♥`, ticks and crosses such as `✔`, and `♀` and `♂`.
 
 <br />
 
@@ -56,9 +56,9 @@ replaceEmojiShortcodes(":not_a_code:");
 // ":not_a_code:"
 ```
 
-A code with a Latin letter or a digit directly before or after it is part of a longer text and stays, so `urn:a:b` and `12:100:00` do not change. Two codes in a row are both read. Slack's `:skin-tone-2:` to `:skin-tone-6:` after an emoji sets its tone.
+A code with a Latin letter or a digit directly before or after it is part of a longer text and stays, so `urn:a:b` and `12:100:00` do not change. Two codes in a row are both read. Slack's `:skin-tone-2:` to `:skin-tone-6:` after an emoji or its code sets its tone, whatever follows it.
 
-`replaceEmojisWithShortcodes` goes the other way. An emoji next to a letter gives a code that is not read back.
+`replaceEmojisWithShortcodes` goes the other way. An emoji without a skin tone next to a Latin letter or a digit gives a code that is not read back.
 
 ```ts
 import { replaceEmojisWithShortcodes } from "@sgx4u/emoji-toolkit";

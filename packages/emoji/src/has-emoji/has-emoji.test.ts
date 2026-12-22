@@ -44,6 +44,12 @@ describe("hasEmoji", () => {
         }
     });
 
+    it("knows the latest emoji when the runtime does", () => {
+        for (const emoji of ["\u{1FADD}", "\u{1F6D9}"]) {
+            expect(hasEmoji(emoji)).toBe(/\p{Emoji}/u.test(emoji));
+        }
+    });
+
     it("finishes a long input quickly", () => {
         const started = Date.now();
         expect(hasEmoji(`${"a".repeat(100_000)}😀`)).toBe(true);

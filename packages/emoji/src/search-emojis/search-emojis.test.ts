@@ -26,6 +26,40 @@ describe("searchEmojis", () => {
         expect(find("india")).toContain("🇮🇳");
     });
 
+    it("ranks the kinds of match, then keeps the order of Unicode", () => {
+        // exact shortcode, then exact name
+        expect(find("camel")).toEqual(["🐫", "🐪"]);
+        // exact name, then exact keyword
+        expect(find("scorpio")).toEqual(["♏", "🦂"]);
+        // shortcode, exact keywords, shortcode starts, name, keyword
+        expect(find("sweat")).toEqual([
+            "😓",
+            "😥",
+            "💧",
+            "😅",
+            "💦",
+            "😰",
+            "🥵",
+        ]);
+        // shortcode starts before words of the name
+        expect(find("crying").slice(4)).toEqual(["😿", "😢", "😭"]);
+        // words of the name before words of a keyword
+        expect(find("chin").slice(1, 6)).toEqual([
+            "🇨🇳",
+            "🇭🇰",
+            "🇲🇴",
+            "👲",
+            "🤏",
+        ]);
+        // words of a keyword before a shortcode that contains the query
+        expect(find("poo").slice(3)).toEqual(["👙", "🪠", "🥣", "🥄"]);
+    });
+
+    it("reads a query of 200 characters but no longer one", () => {
+        expect("smile ".repeat(33)).toHaveLength(198);
+        expect(find("smile ".repeat(33))).toContain("😄");
+    });
+
     it("returns the name and the shortcodes", () => {
         expect(searchEmojis({ query: "thumbsup" })[0]).toEqual({
             emoji: "👍",
@@ -46,7 +80,7 @@ describe("searchEmojis", () => {
             "::",
             "qqqqzz",
             "(",
-            "a".repeat(201),
+            "smile ".repeat(34),
         ]) {
             expect(find(query)).toEqual([]);
         }

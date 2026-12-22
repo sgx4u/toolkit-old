@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { listEmojis } from "../list-emojis/list-emojis.js";
 import { replaceEmojiShortcodes } from "../replace-emoji-shortcodes/replace-emoji-shortcodes.js";
+import { setEmojiSkinTone } from "../set-emoji-skin-tone/set-emoji-skin-tone.js";
 import { replaceEmojisWithShortcodes as replace } from "./replace-emojis-with-shortcodes.js";
 
 describe("replaceEmojisWithShortcodes", () => {
@@ -27,6 +29,28 @@ describe("replaceEmojisWithShortcodes", () => {
     it("gives codes that replaceEmojiShortcodes reads back", () => {
         const text = "ship 🚀 👋🏼 😄😄 ❤️";
         expect(replaceEmojiShortcodes(replace(text))).toBe(text);
+    });
+
+    it("reads back every skin tone that text follows", () => {
+        const tones = [
+            "light",
+            "medium-light",
+            "medium",
+            "medium-dark",
+            "dark",
+        ] as const;
+        let checked = 0;
+        for (const { emoji, hasSkinTones, shortcodes } of listEmojis()) {
+            if (!hasSkinTones || shortcodes.length === 0) continue;
+            for (const tone of tones) {
+                const toned = setEmojiSkinTone({ emoji, tone });
+                for (const text of [toned, `${toned}ok`, `${toned}1`]) {
+                    expect(replaceEmojiShortcodes(replace(text))).toBe(text);
+                    checked++;
+                }
+            }
+        }
+        expect(checked).toBeGreaterThan(3000);
     });
 
     it("finishes a long input quickly", () => {

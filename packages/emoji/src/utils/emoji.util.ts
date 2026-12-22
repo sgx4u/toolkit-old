@@ -14,7 +14,7 @@ const textSymbolExpression =
  *
  * Keycaps, flags, skin tones and ZWJ sequences are one grapheme and count.
  * An emoji typed without U+FE0F, such as `❤` or `✈`, counts too, unless it
- * is ordinary text: digits, `#`, `*`, `©`, `®`, `™`, arrows, `‼`, card
+ * is ordinary text, such as digits, `#`, `*`, `©`, `®`, `™`, arrows, `‼`, card
  * suits, ticks and crosses, sex signs, and any character with U+FE0E.
  */
 export function isEmojiGrapheme(grapheme: string): boolean {

@@ -5,11 +5,15 @@ import { isEmojiGrapheme } from "../utils/emoji.util.js";
  * Reports whether the text contains an emoji grapheme.
  *
  * A grapheme is an emoji when it is a keycap, a flag, shown as an emoji by
- * default, or followed by U+FE0F. An emoji typed without U+FE0F counts
- * too, such as `❤`, `☀`, `✈` and `⚠`. Characters that are ordinary text do
- * not: digits, `#`, `*`, `©`, `®`, `™`, arrows, `‼`, `♥` and the other card
- * suits, `✔`, `✖`, `♀` and `♂`. ZWJ sequences, skin tones and flags count
- * as one grapheme. Empty text is `false`. Nothing throws and no input is
+ * default, or followed by U+FE0F. A picture from the symbol and pictograph
+ * blocks typed without U+FE0F counts too, such as `❤`, `☀`, `✈` and `⚠`.
+ * Other characters that are text by default do not: digits, `#`, `*`, `©`,
+ * `®`, `™`, `‼`, `⁉`, `ℹ`, `Ⓜ`, arrows, `⌨`, `⏏`, `▶`, `◀`, squares such
+ * as `▪` and `◻`, `〰`, `〽`, `㊗`, `㊙`, `♥` and the other card suits, `✔`,
+ * `✖`, `✳`, `✴`, `❇`, `♀` and `♂`. ZWJ sequences, skin tones and flags count
+ * as one grapheme. Which characters are emoji comes from the Unicode version
+ * of the runtime, so on an older one the latest emoji of `listEmojis` can
+ * give `false`. Empty text is `false`. Nothing throws and no input is
  * mutated.
  *
  * @example

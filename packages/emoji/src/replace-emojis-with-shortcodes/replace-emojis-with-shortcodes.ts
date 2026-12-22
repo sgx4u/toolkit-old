@@ -1,16 +1,9 @@
 import { splitGraphemes } from "@sgx4u/string-toolkit";
+import { slackSkinTones } from "../constants/skin-tones.constant.js";
 import { isEmojiGrapheme } from "../utils/emoji.util.js";
 import { removeVariationSelectors } from "../utils/key.util.js";
 import { getShortcodesByEmoji } from "../utils/shortcode.util.js";
 import { findSkinToneEntry, writeSkinTone } from "../utils/skin-tone.util.js";
-
-const slackTones = [
-    "light",
-    "medium-light",
-    "medium",
-    "medium-dark",
-    "dark",
-] as const;
 
 /**
  * Writes the emoji of a text as `:shortcode:` aliases.
@@ -19,8 +12,9 @@ const slackTones = [
  * An emoji with one skin tone gets the Slack form, such as
  * `:wave::skin-tone-4:`. An emoji with no shortcode, such as one with two
  * different tones, stays as it is. `replaceEmojiShortcodes` reads the codes
- * back, except a code that ends up directly next to a Latin letter or a digit.
- * Nothing throws and no input is mutated.
+ * back, except an emoji's code with a Latin letter or a digit directly before
+ * it, or directly after it when no skin-tone code follows. Nothing throws and
+ * no input is mutated.
  *
  * @example
  * replaceEmojisWithShortcodes("hi 😄") // "hi :smile:"
@@ -48,7 +42,7 @@ function writeShortcodes(emoji: string): string | undefined {
     const entry = findSkinToneEntry(emoji);
     if (entry === undefined) return undefined;
 
-    const tone = slackTones.findIndex(
+    const tone = slackSkinTones.findIndex(
         (each) => removeVariationSelectors(writeSkinTone(entry, each)) === key,
     );
     const base = shortcodes.get(removeVariationSelectors(entry.base))?.[0];

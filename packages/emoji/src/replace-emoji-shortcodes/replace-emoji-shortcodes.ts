@@ -1,4 +1,5 @@
 import { splitGraphemes } from "@sgx4u/string-toolkit";
+import { slackSkinTones } from "../constants/skin-tones.constant.js";
 import { emojiShortcodeTable } from "../data/emoji-shortcodes.data.js";
 import { findSkinToneEntry, writeSkinTone } from "../utils/skin-tone.util.js";
 
@@ -11,14 +12,7 @@ type ReplacementType = {
 
 const openingExpression = /(?<![\p{Script=Latin}\p{N}]\p{Mn}*):/uy;
 const closedExpression = /(?![\p{Script=Latin}\p{N}])/uy;
-const skinToneExpression = /:skin-tone-([2-6]):(?![\p{Script=Latin}\p{N}])/uy;
-const slackTones = [
-    "light",
-    "medium-light",
-    "medium",
-    "medium-dark",
-    "dark",
-] as const;
+const skinToneExpression = /:skin-tone-([2-6]):/uy;
 /** Longer than the longest emoji that takes a skin tone, in UTF-16 units. */
 const longestTonedEmoji = 32;
 
@@ -27,16 +21,17 @@ let shortcodes: Map<string, string> | undefined;
 /**
  * Replaces `:shortcode:` aliases with the matching emoji.
  *
- * Unknown codes stay as they are. So does a code with a Latin letter or a digit
- * directly before its first colon or after its last one, so `urn:a:b` and
- * `12:100:00` do not change; Japanese or Hindi, written
- * without a space there, does not stop one. Slack's `:skin-tone-2:` to `:skin-tone-6:`
- * directly after an emoji, or after its code, sets its skin tone, from
- * light to dark. Nothing throws and no input is mutated.
+ * Unknown codes stay as they are. So does a code with a Latin letter or a
+ * digit directly before its first colon or after its last one, so `urn:a:b`
+ * and `12:100:00` do not change; Japanese or Hindi, written without a space
+ * there, does not stop one. Slack's `:skin-tone-2:` to `:skin-tone-6:`
+ * directly after an emoji, or after its code, sets its skin tone, from light
+ * to dark, whatever follows it. Nothing throws and no input is mutated.
  *
  * @example
  * replaceEmojiShortcodes("hello :smile:") // "hello 😄"
  * replaceEmojiShortcodes(":wave::skin-tone-3:") // "👋🏼"
+ * replaceEmojiShortcodes(":+1::skin-tone-4:ok") // "👍🏽ok"
  * replaceEmojiShortcodes("a:b:c") // "a:b:c"
  * replaceEmojiShortcodes(":not_a_code:") // ":not_a_code:"
  * @see {@link replaceEmojisWithShortcodes} Writes emoji as shortcodes.
@@ -94,19 +89,22 @@ function readCode(text: string, index: number): ReplacementType | undefined {
 function readSkinTone(
     text: string,
     index: number,
-): { tone: (typeof slackTones)[number]; length: number } | undefined {
+): { tone: (typeof slackSkinTones)[number]; length: number } | undefined {
     skinToneExpression.lastIndex = index;
     const match = skinToneExpression.exec(text);
     if (match === null) return undefined;
 
-    return { tone: slackTones[Number(match[1]) - 2]!, length: match[0].length };
+    return {
+        tone: slackSkinTones[Number(match[1]) - 2]!,
+        length: match[0].length,
+    };
 }
 
 /** Sets the tone of an emoji that is typed directly before a tone code. */
 function toneEmojiBefore(
     text: string,
     index: number,
-    code: { tone: (typeof slackTones)[number]; length: number },
+    code: { tone: (typeof slackSkinTones)[number]; length: number },
 ): ReplacementType | undefined {
     const before = text.slice(Math.max(0, index - longestTonedEmoji), index);
     const emoji = splitGraphemes(before).at(-1) ?? "";
