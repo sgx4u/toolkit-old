@@ -3,8 +3,15 @@
 /** A type guard for any type. */
 export type TypeGuardType = (value: any) => value is any;
 
-/** Two or more guards, or one. An empty list proves nothing about a value. */
+/** At least one guard: an empty list proves nothing about a value. */
 export type TypeGuardListType = readonly [TypeGuardType, ...TypeGuardType[]];
+
+/**
+ * A list whose length TypeScript knows, else `never`. A list with a spread can
+ * hold guards the type does not tell of, so its `false` proves nothing.
+ */
+export type FixedListType<List extends readonly unknown[]> =
+    number extends List["length"] ? never : List;
 
 /** The type a guard proves. */
 export type GuardedType<Guard> = Guard extends (

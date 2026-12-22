@@ -1,5 +1,6 @@
 import type { PredicateType } from "../types/predicate.type.js";
 import type {
+    FixedListType,
     GuardedType,
     GuardInputType,
     TypeGuardListType,
@@ -13,8 +14,9 @@ import type {
  * returns `true`, so later predicates are not called. With an empty list the
  * returned predicate is always `false`. The list is read each time the returned
  * predicate is called, and it is not changed. An error thrown by a predicate
- * reaches the caller of the returned predicate. When every predicate is a type
- * guard, the result is one too, and proves one of their types.
+ * reaches the caller of the returned predicate. When the list is written
+ * in the call and holds only type guards, the result is a type guard too, and
+ * proves one of their types.
  *
  * @example
  * const isOutOfRange = anyPass([
@@ -30,7 +32,7 @@ import type {
  * @see {@link exactlyOnePass} Is `true` when exactly one predicate is `true`.
  */
 export function anyPass<const Guards extends TypeGuardListType>(
-    predicates: Guards,
+    predicates: FixedListType<Guards>,
 ): (
     value: GuardInputType<Guards>,
 ) => value is GuardedType<Guards[number]> & GuardInputType<Guards>;

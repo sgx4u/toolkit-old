@@ -9,7 +9,8 @@ import type { ParseBooleanArgumentsType } from "./parse-boolean.type.js";
  * Reads a boolean from a boolean, a `1` or `0`, or a yes or no word.
  *
  * The call takes the value itself or one arguments object; an argument that is
- * an object is the arguments object. A boolean is returned as it is, `1` is
+ * an object is the arguments object, so pass data that may be an object as
+ * `{ value: data }`. A boolean is returned as it is, `1` is
  * `true` and `0` is `false`. A string is trimmed and lower-cased, then it is
  * `true` when it is an English truthy word, a truthy word of the locale or one
  * of `truthyWords`, and `false` in the same way for the falsy words. The truthy

@@ -1,5 +1,6 @@
 import type { PredicateType } from "../types/predicate.type.js";
 import type {
+    FixedListType,
     GuardedByAllType,
     GuardInputType,
     TypeGuardListType,
@@ -12,8 +13,9 @@ import type {
  * returns `false`, so later predicates are not called. With an empty list the
  * returned predicate is always `true`. The list is read each time the returned
  * predicate is called, and it is not changed. An error thrown by a predicate
- * reaches the caller of the returned predicate. When every predicate is a type
- * guard, the result is one too, and proves all their types.
+ * reaches the caller of the returned predicate. When the list is written
+ * in the call and holds only type guards, the result is a type guard too, and
+ * proves all their types.
  *
  * @example
  * const isSmallPositive = allPass([
@@ -29,7 +31,7 @@ import type {
  * @see {@link exactlyOnePass} Is `true` when exactly one predicate is `true`.
  */
 export function allPass<const Guards extends TypeGuardListType>(
-    predicates: Guards,
+    predicates: FixedListType<Guards>,
 ): (
     value: GuardInputType<Guards>,
 ) => value is GuardedByAllType<Guards> & GuardInputType<Guards>;

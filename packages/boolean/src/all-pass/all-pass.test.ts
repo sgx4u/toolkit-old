@@ -128,6 +128,16 @@ describe("allPass", () => {
         expect(found).toEqual([{ name: "Ada", age: 36 }]);
     });
 
+    it("stays a plain predicate for a list whose length is not known", () => {
+        const isText = (value: unknown): value is string =>
+            typeof value === "string";
+        const more: (typeof isText)[] = [];
+
+        expectTypeOf(allPass([isText, ...more])).toEqualTypeOf<
+            (value: unknown) => boolean
+        >();
+    });
+
     it("stays a plain predicate when one predicate is not a type guard", () => {
         const isText = (value: unknown): value is string =>
             typeof value === "string";
