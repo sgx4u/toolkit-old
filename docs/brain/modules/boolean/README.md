@@ -2,7 +2,7 @@
 id: boolean
 type: module
 code: [packages/boolean/]
-updated: 2026-12-19
+updated: 2026-12-22
 ---
 
 <div align="center">
@@ -18,7 +18,7 @@ updated: 2026-12-19
 <br />
 
 > [!NOTE]
-> **12 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/boolean`](../../../project/boolean/README.md).
+> **12 functions, published on npm.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/boolean`](../../../project/boolean/README.md).
 
 <br />
 
@@ -71,7 +71,7 @@ packages/boolean/README.md         what it is, install, usage, conventions and t
 
 - Follow the toolkit's package rules in [AGENTS.md](../../../../AGENTS.md#project-rules) and the `sgx4u-package-development` skill: one folder per function with its `.ts` and `.test.ts`, and `.type.ts` when it has a public type, JSDoc on every function written to the [Function documentation](../../../../CONTRIBUTING.md#function-documentation) standard, a row in `FUNCTIONS.md` (`pnpm functions` writes it), declarations in top-down order.
 - Names and types follow [verification/D-001](../verification/README.md#d-001) and [D-002](../verification/README.md#d-002): abbreviations are ordinary words, public shapes are `type`. Size limits are fitted under [verification/D-005](../verification/README.md#d-005).
-- The package is not published. Until its first release a change carries no changeset. Do not bump the version, publish, tag or edit `release.yml`.
+- A change a caller can notice carries a changeset ([`.changeset/README.md`](../../../../.changeset/README.md)). Do not bump the version, publish, tag or edit `release.yml`.
 - A function trusts its types ([D-001](#d-001)): no `typeof` or `Array.isArray` guard on a typed argument, and no error for a wrong option. The only places a function looks at the kind of its argument are `parseBoolean`, whose job is to read a value of any kind, and the bare form of `parseBoolean` and `formatBoolean`.
 - No function throws an error of its own, and no function mutates an input. An error from a predicate the caller passed reaches the caller.
 - No function handles exotic input: Unicode forms that differ only in composition, letters whose case depends on the language, boxed `Boolean` objects, or a locale named after an `Object` property.

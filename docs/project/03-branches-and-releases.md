@@ -12,7 +12,7 @@
 <br />
 
 > [!IMPORTANT]
-> **`@sgx4u/array-toolkit` is published.** The first `1.0.0` of each library is published by the Owner from a laptop, and every later version goes through `release.yml`. Agents never publish, tag, bump a version or edit `release.yml`.
+> **The `array`, `boolean`, `chunk`, `contrast` and `date-time` libraries are published.** The first `1.0.0` of each library is published by the Owner from a laptop, and every later version goes through `release.yml`. Agents never publish, tag, bump a version or edit `release.yml`.
 
 <br />
 
