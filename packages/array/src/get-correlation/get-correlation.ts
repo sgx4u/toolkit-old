@@ -18,6 +18,7 @@ import { readPairedMoments } from "../utils/paired-moments.util.js";
  * getCorrelation({ array: [{ x: 1, y: 1 }], x: "x", y: "y" }) // undefined
  * @see {@link getLinearRegression} Fits the least-squares line of the same two values.
  * @see {@link getVariance} Measures the spread of one value.
+ * @see {@link getCosineSimilarity} Compares two vectors by the angle between them.
  */
 export function getCorrelation<Item>({
     array,

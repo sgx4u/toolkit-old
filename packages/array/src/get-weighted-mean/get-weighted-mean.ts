@@ -22,6 +22,7 @@ import { resolveIteratee } from "../utils/iteratee.util.js";
  * getWeightedMean({ array: [], weight: () => 1 }) // undefined
  * @see {@link getMean} Averages with equal weights.
  * @see {@link sampleWeighted} Draws items with probability proportional to their weight.
+ * @see {@link allocateByWeights} Splits an integer total in proportion to weights.
  */
 export function getWeightedMean(
     getWeightedMeanArguments: GetWeightedMeanArgumentsType<number>,

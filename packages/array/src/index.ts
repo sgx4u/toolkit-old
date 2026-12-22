@@ -9,6 +9,8 @@ export type {
     SortKeyType,
     SortedSearchOptionsType,
 } from "./types/sort.type.js";
+export { allocateByWeights } from "./allocate-by-weights/allocate-by-weights.js";
+export type { AllocateByWeightsArgumentsType } from "./allocate-by-weights/allocate-by-weights.type.js";
 export { applyArrayPatch } from "./apply-array-patch/apply-array-patch.js";
 export type { ApplyArrayPatchArgumentsType } from "./apply-array-patch/apply-array-patch.type.js";
 export { binItems } from "./bin-items/bin-items.js";
@@ -72,6 +74,11 @@ export { findDuplicateItems } from "./find-duplicate-items/find-duplicate-items.
 export type { FindDuplicateItemsArgumentsType } from "./find-duplicate-items/find-duplicate-items.type.js";
 export { findIndexes } from "./find-indexes/find-indexes.js";
 export type { FindIndexesArgumentsType } from "./find-indexes/find-indexes.type.js";
+export { findOutliers } from "./find-outliers/find-outliers.js";
+export type {
+    FindOutliersArgumentsType,
+    OutlierMethodType,
+} from "./find-outliers/find-outliers.type.js";
 export { findTreePath } from "./find-tree-path/find-tree-path.js";
 export type { FindTreePathArgumentsType } from "./find-tree-path/find-tree-path.type.js";
 export { flatMapAsync } from "./flat-map-async/flat-map-async.js";
@@ -97,6 +104,8 @@ export type {
     ConsecutiveRangeType,
     GetConsecutiveRangesArgumentsType,
 } from "./get-consecutive-ranges/get-consecutive-ranges.type.js";
+export { getCosineSimilarity } from "./get-cosine-similarity/get-cosine-similarity.js";
+export type { GetCosineSimilarityArgumentsType } from "./get-cosine-similarity/get-cosine-similarity.type.js";
 export { getCorrelation } from "./get-correlation/get-correlation.js";
 export type { GetCorrelationArgumentsType } from "./get-correlation/get-correlation.type.js";
 export { getDifference } from "./get-difference/get-difference.js";

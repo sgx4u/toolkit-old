@@ -28,6 +28,7 @@ type GroupHeadType = {
  * @see {@link chunk} Splits into consecutive groups of a fixed size.
  * @see {@link partition} Splits by a predicate, not by weight.
  * @see {@link sampleWeighted} Draws items with probability proportional to weight.
+ * @see {@link allocateByWeights} Splits an integer total in proportion to weights.
  */
 export function distributeItems<Item>({
     array,

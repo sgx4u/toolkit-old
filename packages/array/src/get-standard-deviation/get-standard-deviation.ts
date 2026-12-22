@@ -15,6 +15,7 @@ import { readArrayArguments } from "../utils/arguments.util.js";
  * getStandardDeviation({ array: [2, 4, 4, 4, 5, 5, 7, 9], sample: false }) // 2
  * getStandardDeviation([5]) // undefined
  * @see {@link getVariance} Is the same measure before the square root.
+ * @see {@link findOutliers} Uses the sample standard deviation for the z-score test.
  */
 export function getStandardDeviation(
     array: readonly number[],

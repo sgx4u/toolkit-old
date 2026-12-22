@@ -22,6 +22,7 @@ const rows = [
 
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
+    allocateByWeights: { total: 10, weights: [1, 2, 3] },
     applyArrayPatch: {
         array: [1, 2],
         patch: [
@@ -65,6 +66,7 @@ const ordinaryArguments: Record<string, unknown> = {
     findDuplicateIndexes: { array: [1, 2, 1] },
     findDuplicateItems: { array: [1, 2, 1] },
     findIndexes: { array: [1, 2, 4], predicate: isEven },
+    findOutliers: { array: [1, 2, 3, 4, 100], threshold: 1.5 },
     findTreePath: {
         array: [{ id: 1, children: [{ id: 2 }] }],
         predicate: (node: { id: number }) => node.id === 2,
@@ -86,6 +88,7 @@ const ordinaryArguments: Record<string, unknown> = {
     getCartesianProduct: { arrays: [[1, 2], ["a"]] },
     getCombinations: { array: [1, 2, 3], size: 2 },
     getConsecutiveRanges: { array: [1, 2, 3, 5] },
+    getCosineSimilarity: { first: [1, 0], second: [0, 1] },
     getCorrelation: {
         array: [
             { x: 1, y: 2 },

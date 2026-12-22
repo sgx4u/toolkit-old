@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/array-toolkit` is 130 small functions for the array work that `Array` methods leave to you: grouping, chunking, sorting by several keys, set operations, diffs and patches, statistics, sampling and running async callbacks with a limit. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
+`@sgx4u/array-toolkit` is 133 small functions for the array work that `Array` methods leave to you: grouping, chunking, sorting by several keys, set operations, diffs and patches, statistics, sampling and running async callbacks with a limit. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -95,7 +95,7 @@ await mapAsync({
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/FUNCTIONS.md) lists all 130 in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/FUNCTIONS.md) lists all 133 in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="check-and-convert">Check and convert</h3>
 
@@ -241,6 +241,9 @@ Aggregate numbers, bin them and build ranges.
 - [`binItems`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/bin-items/bin-items.ts) — Builds a histogram of the numbers in an array.
 - [`createRange`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/create-range/create-range.ts) — Builds a range of numbers from `start` by `step`.
 - [`getConsecutiveRanges`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-consecutive-ranges/get-consecutive-ranges.ts) — Groups numbers into runs of consecutive integers.
+- [`allocateByWeights`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/allocate-by-weights/allocate-by-weights.ts) — Splits an integer total into integers, one per weight, that add up to the total exactly.
+- [`findOutliers`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/find-outliers/find-outliers.ts) — Returns the items whose value is an outlier, in input order.
+- [`getCosineSimilarity`](https://github.com/sgx4u/toolkit/blob/release/array-toolkit/v1/packages/array/src/get-cosine-similarity/get-cosine-similarity.ts) — Returns the cosine similarity of two vectors, for comparing embeddings.
 
 <h3 id="random">Random</h3>
 

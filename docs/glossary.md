@@ -18,8 +18,11 @@
 
 <h2 id="array-words">📦 Array words</h2>
 
+- **Cosine similarity** — the cosine of the angle between two vectors, from `-1` (opposite) through `0` (orthogonal) to `1` (the same direction). See [array](./brain/modules/array/README.md).
 - **Join** — pairing items of two arrays that share a key, as a SQL join does. See [array](./brain/modules/array/README.md).
+- **Largest-remainder method** — splitting an integer total in proportion to weights by giving each part the floor of its exact share, then one leftover unit each to the largest fractional remainders. Also called the Hamilton method. See [array](./brain/modules/array/README.md).
 - **Order key** — a string that sorts by code unit between two neighbouring keys, so a row can move without rewriting the other keys. See [array](./brain/modules/array/README.md).
+- **Outlier** — an item whose value sits outside Tukey fences, or whose sample z-score is above a threshold. See [array](./brain/modules/array/README.md).
 - **Reciprocal rank fusion** — combining ranked lists by scoring each item as the sum of `weight / (constant + rank)` over the lists that hold it.
 - **Topological order** — an order of items in which each item comes after the items it depends on, except inside a cycle.
 - **Upsert** — replacing an item that shares a key, or appending the item when no key matches.
