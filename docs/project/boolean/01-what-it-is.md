@@ -41,7 +41,7 @@ Each area has its own list in the [Functions section of the package README](../.
 
 <h2 id="where-it-stands">📍 Where it stands</h2>
 
-The package is version 1.0.0 and is not on npm.
+It is on npm as [`@sgx4u/boolean-toolkit`](https://www.npmjs.com/package/@sgx4u/boolean-toolkit). What each version changed is in the package's [changelog](../../../packages/boolean/CHANGELOG.md).
 
 <br />
 

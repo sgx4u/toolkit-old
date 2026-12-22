@@ -97,7 +97,7 @@ getContrastRatio({
 
 <h2 id="where-it-stands">📍 Where it stands</h2>
 
-The package is version 1.0.1.
+It is on npm as [`@sgx4u/contrast-toolkit`](https://www.npmjs.com/package/@sgx4u/contrast-toolkit). What each version changed is in the package's [changelog](../../../packages/contrast/CHANGELOG.md).
 
 <br />
 
