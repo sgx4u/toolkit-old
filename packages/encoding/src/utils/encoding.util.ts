@@ -42,9 +42,8 @@ export function encodeBase64Bytes({
 /**
  * Decodes standard or URL-safe Base64 into bytes.
  *
- * Padding is optional for the standard alphabet. A bad alphabet or a bad
- * padding length gives `undefined`. Leftover bits are ignored, as `atob`
- * does.
+ * ASCII whitespace is skipped. Padding is optional, and it must have the
+ * right length when it is there. Leftover bits are ignored, as `atob` does.
  *
  * @example
  * decodeBase64Bytes({ text: "aGk=", urlSafe: false }) // Uint8Array of "hi"
@@ -55,67 +54,45 @@ export function decodeBase64Bytes({
 }: {
     text: string;
     urlSafe: boolean;
-}): Uint8Array | undefined {
+}): Uint8Array<ArrayBuffer> | undefined {
     const alphabet = urlSafe ? urlAlphabet : standardAlphabet;
-    if (urlSafe && hasAny(text, "+/=")) return undefined;
-
-    const cleaned = urlSafe ? text : stripTrailingEquals(text);
-    if (!isAlphabet(cleaned, urlSafe)) return undefined;
-    if ((urlSafe ? cleaned.length : text.length) % 4 === 1) return undefined;
-    if (!urlSafe && text.includes("=")) {
-        const expectedPadding = (4 - (cleaned.length % 4)) % 4;
-        if (text.length - cleaned.length !== expectedPadding) return undefined;
+    const compact = removeAsciiWhitespace(text);
+    const digits = stripTrailingEquals(compact);
+    const padding = compact.length - digits.length;
+    if (digits.length % 4 === 1) return undefined;
+    if (padding > 0 && padding !== (4 - (digits.length % 4)) % 4) {
+        return undefined;
     }
 
-    const digits: number[] = [];
-    for (let index = 0; index < cleaned.length; index += 1) {
-        digits.push(alphabet.indexOf(cleaned.charAt(index)));
-    }
+    const bytes = new Uint8Array(Math.floor((digits.length * 3) / 4));
+    let buffer = 0;
+    let bits = 0;
+    let position = 0;
+    for (let index = 0; index < digits.length; index += 1) {
+        const value = alphabet.indexOf(digits.charAt(index));
+        if (value < 0) return undefined;
 
-    const output: number[] = [];
-    for (let index = 0; index < digits.length; index += 4) {
-        const first = digits[index] as number;
-        const second = digits[index + 1];
-        const third = digits[index + 2];
-        const fourth = digits[index + 3];
-        if (second === undefined) return undefined;
-
-        output.push((first << 2) | (second >> 4));
-        if (third !== undefined) {
-            output.push(((second & 15) << 4) | (third >> 2));
-        }
-
-        if (third !== undefined && fourth !== undefined) {
-            output.push(((third & 3) << 6) | fourth);
+        buffer = (buffer << 6) | value;
+        bits += 6;
+        if (bits >= 8) {
+            bits -= 8;
+            bytes[position] = buffer >> bits;
+            position += 1;
         }
     }
 
-    return Uint8Array.from(output);
+    return bytes;
 }
 
 /**
- * Encodes `text` as lowercase hexadecimal UTF-8.
+ * Decodes lowercase or uppercase hexadecimal into bytes.
  *
  * @example
- * encodeHexText("A") // "41"
+ * decodeHexBytes("41") // Uint8Array [65]
  */
-export function encodeHexText(text: string): string {
-    const bytes = encodeUtf8(text);
-    let encoded = "";
-    for (const byte of bytes) {
-        encoded += byte.toString(16).padStart(2, "0");
-    }
-
-    return encoded;
-}
-
-/**
- * Decodes lowercase or uppercase hexadecimal into UTF-8 text.
- *
- * @example
- * decodeHexText("41") // "A"
- */
-export function decodeHexText(text: string): string | undefined {
+export function decodeHexBytes(
+    text: string,
+): Uint8Array<ArrayBuffer> | undefined {
     if (text.length % 2 !== 0) return undefined;
 
     const bytes = new Uint8Array(text.length / 2);
@@ -127,7 +104,45 @@ export function decodeHexText(text: string): string | undefined {
         bytes[index] = (high << 4) | low;
     }
 
-    return decodeUtf8(bytes);
+    return bytes;
+}
+
+/**
+ * Removes the tabs, line breaks, form feeds and spaces of ASCII.
+ *
+ * @example
+ * removeAsciiWhitespace("aG\r\nk=") // "aGk="
+ */
+export function removeAsciiWhitespace(text: string): string {
+    return text.replace(/[\t\n\f\r ]+/g, "");
+}
+
+/**
+ * Drops the `=` characters at the end of `text`.
+ *
+ * @example
+ * stripTrailingEquals("aGk=") // "aGk"
+ */
+export function stripTrailingEquals(text: string): string {
+    let end = text.length;
+    while (end > 0 && text.charAt(end - 1) === "=") {
+        end -= 1;
+    }
+
+    return text.slice(0, end);
+}
+
+/**
+ * Returns `value` as bytes, writing text as UTF-8.
+ *
+ * @example
+ * toBytes("A") // Uint8Array [65]
+ */
+export function toBytes(value: string | Uint8Array | ArrayBuffer): Uint8Array {
+    if (typeof value === "string") return encodeUtf8(value);
+
+    // Not `instanceof`, which fails for a buffer from another realm.
+    return ArrayBuffer.isView(value) ? value : new Uint8Array(value);
 }
 
 /**
@@ -155,61 +170,6 @@ export function decodeUtf8(bytes: Uint8Array): string | undefined {
     } catch {
         return undefined;
     }
-}
-
-/** Drops `=` characters from the end of `text`. */
-function stripTrailingEquals(text: string): string {
-    let end = text.length;
-    while (end > 0 && text.charAt(end - 1) === "=") {
-        end -= 1;
-    }
-
-    return text.slice(0, end);
-}
-
-/** Whether every character of `text` is in the chosen Base64 alphabet. */
-function isAlphabet(text: string, urlSafe: boolean): boolean {
-    for (let index = 0; index < text.length; index += 1) {
-        const character = text.charAt(index);
-        if (urlSafe) {
-            if (!isUrlSafeDigit(character)) return false;
-        } else if (!isStandardDigit(character)) {
-            return false;
-        }
-    }
-
-    return true;
-}
-
-/** Whether `character` is a standard Base64 digit. */
-function isStandardDigit(character: string): boolean {
-    return (
-        (character >= "A" && character <= "Z") ||
-        (character >= "a" && character <= "z") ||
-        (character >= "0" && character <= "9") ||
-        character === "+" ||
-        character === "/"
-    );
-}
-
-/** Whether `character` is a URL-safe Base64 digit. */
-function isUrlSafeDigit(character: string): boolean {
-    return (
-        (character >= "A" && character <= "Z") ||
-        (character >= "a" && character <= "z") ||
-        (character >= "0" && character <= "9") ||
-        character === "-" ||
-        character === "_"
-    );
-}
-
-/** Whether `text` contains any character of `needles`. */
-function hasAny(text: string, needles: string): boolean {
-    for (let index = 0; index < needles.length; index += 1) {
-        if (text.includes(needles.charAt(index))) return true;
-    }
-
-    return false;
 }
 
 /** The value of one hex digit, or `undefined` when it is not hex. */

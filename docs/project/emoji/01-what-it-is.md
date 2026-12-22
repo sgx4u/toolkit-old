@@ -1,7 +1,7 @@
 <div align="center">
 <h1 align="center">😀 What @sgx4u/emoji-toolkit Is 😀</h1>
 
-<h3 align="center">Finds emoji in text, removes them, names them, and turns shortcodes such as :smile: into emoji.</h3>
+<h3 align="center">Finds, names and searches emoji, sets their skin tone, and turns them into shortcodes such as :smile: and back.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/CHAPTER_1/2-2563eb?style=for-the-badge&labelColor=353535" alt="Chapter 1 of 2" />
@@ -13,7 +13,7 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-`@sgx4u/emoji-toolkit` is a set of 5 functions for the emoji in a text. It finds them, removes them, names them, and turns a [shortcode](../../glossary.md#emoji-words) into the emoji. It never changes what you give it, it never throws, and it has one dependency, `@sgx4u/string-toolkit`.
+`@sgx4u/emoji-toolkit` is a set of 9 functions for emoji. It finds them in a text, removes them, names them, lists and searches them, sets their [skin tone](../../glossary.md#emoji-words), and turns a [shortcode](../../glossary.md#emoji-words) into the emoji and back. It never changes what you give it, it never throws, and it has one dependency, `@sgx4u/string-toolkit`.
 
 <br />
 
@@ -23,7 +23,12 @@
 - List the emoji of a text in order
 - Remove them
 - Get the English name of an emoji
-- Turn shortcodes such as `:smile:` into emoji
+- Turn shortcodes such as `:smile:` into emoji, and emoji into shortcodes
+- List every emoji by group, for a picker
+- Search emoji by what a user types, for an autocomplete
+- Set or remove a skin tone
+
+It leaves out emoji names in other languages, emoji pictures and turning emoticons such as `:)` into emoji.
 
 The [Functions section of the package README](../../../packages/emoji/README.md#functions) lists every function.
 

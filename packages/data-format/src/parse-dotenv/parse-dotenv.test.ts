@@ -25,6 +25,12 @@ describe("parseDotenv", () => {
         expect(Object.getPrototypeOf(parseDotenv("A=1"))).toBe(null);
     });
 
+    it("keeps the line after an export line without a name", () => {
+        expect(parseDotenv("export \nexport A=1")).toEqual({ A: "1" });
+        expect(parseDotenv("export\nfoo\nB=2")).toEqual({ B: "2" });
+        expect(parseDotenv("export\nC=3")).toEqual({ C: "3" });
+    });
+
     it("expands earlier keys and defaults", () => {
         expect(
             parseDotenv({ text: "A=1\nB=$A\nC=${B}", expand: true }),

@@ -1,7 +1,7 @@
 <div align="center">
 <h1 align="center">🔐 What @sgx4u/encoding-toolkit Is 🔐</h1>
 
-<h3 align="center">Encodes and decodes Base64, URL-safe Base64, hex and Punycode, with full Unicode support.</h3>
+<h3 align="center">Encodes and decodes Base64, URL-safe Base64, Base32, hex and Punycode, for text and bytes.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/CHAPTER_1/2-2563eb?style=for-the-badge&labelColor=353535" alt="Chapter 1 of 2" />
@@ -13,16 +13,20 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-`@sgx4u/encoding-toolkit` is a set of 8 functions, four pairs, that write text in another alphabet and read it back. It never changes what you give it, it never throws, and it has no dependencies.
+`@sgx4u/encoding-toolkit` is a set of 13 functions that write text or bytes in another alphabet and read them back. It never changes what you give it, it never throws, and it has no dependencies.
 
 <br />
 
 <h2 id="what-you-can-do">🧩 What you can do with it</h2>
 
 - Write any text as Base64 and read it back
+- Turn a file, a key or a hash into Base64 or hex, and back into bytes
+- Read the secret of an authenticator app, which is Base32
 - Write a value that is safe in a URL
 - Write and read hex
 - Turn `bücher.example` into the name DNS uses, and back
+
+It does not encrypt or hash, it does not read files or streams, and it has no Base58 or Base62. Percent-encoding is what `encodeURIComponent` does.
 
 The [Functions section of the package README](../../../packages/encoding/README.md#functions) lists every function.
 
