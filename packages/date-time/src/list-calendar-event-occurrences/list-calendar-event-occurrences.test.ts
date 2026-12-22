@@ -178,4 +178,59 @@ describe("listCalendarEventOccurrences", () => {
             }),
         ).toBeUndefined();
     });
+
+    it("reads the recurrenceId of a replacement in the zone of its series", () => {
+        const occurrences = listCalendarEventOccurrences({
+            events: [
+                {
+                    uid: "k",
+                    allDay: true,
+                    start: "2026-05-01",
+                    timeZone: "America/New_York",
+                    recurrence: {
+                        start: new Date(0),
+                        frequency: "daily",
+                        count: 3,
+                    },
+                },
+                {
+                    uid: "k",
+                    allDay: true,
+                    recurrenceId: "2026-05-02",
+                    start: "2026-05-09",
+                },
+            ],
+            start: "2026-04-01",
+            end: "2026-06-01",
+            timeZone: "Asia/Kolkata",
+        });
+        expect(occurrences?.map(({ start }) => start.toISOString())).toEqual([
+            "2026-05-01T04:00:00.000Z",
+            "2026-05-03T04:00:00.000Z",
+            "2026-05-08T18:30:00.000Z",
+        ]);
+    });
+
+    it.each([{ seconds: 5 }, { days: 0, seconds: 5 }])(
+        "lists a short range of a secondly series that lasts %j",
+        (duration) => {
+            const occurrences = listCalendarEventOccurrences({
+                events: [
+                    {
+                        uid: "s",
+                        start: "2026-11-01T00:00:00Z",
+                        duration,
+                        recurrence: {
+                            start: new Date(0),
+                            frequency: "secondly",
+                        },
+                    },
+                ],
+                start: "2026-11-26T00:00:00Z",
+                end: "2026-11-26T00:01:00Z",
+                timeZone: "UTC",
+            });
+            expect(occurrences).toHaveLength(64);
+        },
+    );
 });

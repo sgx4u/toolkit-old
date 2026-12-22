@@ -290,4 +290,27 @@ describe("formatIcsCalendar", () => {
             }),
         ).toBeUndefined();
     });
+
+    it("writes the recurrenceId of a replacement as a day of its series", () => {
+        const text = formatIcsCalendar({
+            events: [
+                {
+                    uid: "k",
+                    allDay: true,
+                    start: "2026-05-01",
+                    timeZone: "America/New_York",
+                    recurrence: { start: new Date(0), frequency: "daily" },
+                },
+                {
+                    uid: "k",
+                    allDay: true,
+                    recurrenceId: new Date("2026-05-02T04:00:00Z"),
+                    start: "2026-05-09",
+                },
+            ],
+            now,
+            timeZone: "America/Los_Angeles",
+        });
+        expect(text).toContain("RECURRENCE-ID;VALUE=DATE:20260502");
+    });
 });

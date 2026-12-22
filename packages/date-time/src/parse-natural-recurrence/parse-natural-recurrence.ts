@@ -69,19 +69,23 @@ type ClockType = { hour: number; minute: number };
  * - `weekly on Friday`, `every 2 weeks on Monday and Thursday`
  * - `monthly on the 15th`, `every month on the 1st and 15th`,
  *   `monthly on the last day`
- * - `every last Friday of the month`, `monthly on the second Tuesday`
+ * - `every last Friday of the month`, `last Friday of every month`,
+ *   `first Monday of every month`, `monthly on the second Tuesday`
  *
  * `each` can stand for `every`. It can be followed by `at` and a clock, such
  * as `at 9am`, `at 17:30`, or `at noon`, and then by `until` and a day, such
  * as `until 31 Dec 2026`. The day is read as `parseNaturalDate` reads it,
- * from `start` on, and is included.
+ * from `start` on, and is included. A named week or month, such as
+ * `until next month`, is its first day.
  *
  * The `start` of the rule is its first occurrence on or after the `start`
  * argument, on the wall clock of `timeZone`, so the rule carries the clock.
  * The weeks or months that an interval skips are counted from the `start`
  * argument.
- * Without a clock the time of the argument `start` is kept, which is
- * midnight by default. Other text, a phrase with no occurrence, such as an
+ * Without a clock the time of the argument `start` is kept. The default and
+ * a date-only string mean midnight. A day whose clocks skip the time asked
+ * for is not taken as the first occurrence, so the rule keeps that time.
+ * Other text, a phrase with no occurrence, such as an
  * `until` before the start, or an unusable `start` or `timeZone` gives
  * `undefined`. Nothing throws and no input is mutated.
  *
@@ -134,6 +138,12 @@ export function parseNaturalRecurrence(
     );
     if (pattern === undefined || !isClockUsable) return undefined;
 
+    // Without a clock, the default and a date-only string ask for midnight.
+    const askedClock =
+        clock ??
+        (startInput === undefined || isDateOnly(startInput)
+            ? { hour: 0, minute: 0 }
+            : undefined);
     const from = readFrom({ startInput, hasClock: !!clock, timeZone });
     if (from === undefined) return undefined;
 
@@ -152,11 +162,12 @@ export function parseNaturalRecurrence(
     const first = adjacentOccurrence({
         rule: {
             ...rule,
-            ...(clock === undefined
+            // The search passes over a day that skips this time.
+            ...(askedClock === undefined
                 ? {}
                 : {
-                      byHour: [clock.hour],
-                      byMinute: [clock.minute],
+                      byHour: [askedClock.hour],
+                      byMinute: [askedClock.minute],
                       bySecond: [0],
                   }),
         },
@@ -167,7 +178,7 @@ export function parseNaturalRecurrence(
     if (first === undefined) return undefined;
 
     // A clock on a whole second leaves no fraction of the `from` instant.
-    if (clock !== undefined) first.setUTCMilliseconds(0);
+    if (askedClock !== undefined) first.setUTCMilliseconds(0);
 
     return { ...rule, start: first };
 }
@@ -236,10 +247,10 @@ function readPattern(phrase: string): PatternType | undefined {
     );
 }
 
-/** Reads `every last friday of the month` and `monthly on the second tuesday`. */
+/** Reads `every last friday of the month`, `first monday of every month`, and `monthly on the second tuesday`. */
 function readOrdinalPattern(phrase: string): PatternType | undefined {
     const match =
-        /^(every|each|monthly on(?: the)?|every month on(?: the)?) (\w+) (\w+)( (?:of|in) (?:the|every|each) month)?$/.exec(
+        /^(?:(every|each|monthly on(?: the)?|every month on(?: the)?|the) )?(\w+) (\w+)( (?:of|in) (?:the|every|each) month)?$/.exec(
             phrase,
         );
     if (match === null) return undefined;
@@ -250,8 +261,8 @@ function readOrdinalPattern(phrase: string): PatternType | undefined {
         : undefined;
     const weekday = weekdays.indexOf(name) + 1;
     // `every second monday` can also mean every other week.
-    const isAmbiguous =
-        (lead === "every" || lead === "each") && ofMonth === undefined;
+    // Without `monthly on`, only `of the month` says it is not about weeks.
+    const isAmbiguous = !lead.includes("month") && ofMonth === undefined;
     if (occurrence === undefined || weekday === 0 || isAmbiguous) {
         return undefined;
     }
@@ -343,6 +354,13 @@ function weeklyOn(days: readonly number[]): PatternType {
     };
 }
 
+/** Whether a start names a day and no time. */
+function isDateOnly(
+    value: ParseNaturalRecurrenceArgumentsType["start"],
+): boolean {
+    return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+}
+
 /** The instant the rule may start from: the argument, now, or the start of today. */
 function readFrom({
     startInput,
@@ -382,7 +400,12 @@ function readUntil({
         timeZone,
         preferFuture: true,
     });
-    if (day === undefined || day.end !== undefined) return undefined;
+    // A named week or month is its first day, as `parseNaturalDate` reads it.
+    const isNamedPeriod =
+        /^(?:this|next|last) (?:weekend|week|month|quarter|year)$/.test(text);
+    if (day === undefined || (day.end !== undefined && !isNamedPeriod)) {
+        return undefined;
+    }
 
     const parts = readDateParts({
         epochMilliseconds: day.date.getTime(),

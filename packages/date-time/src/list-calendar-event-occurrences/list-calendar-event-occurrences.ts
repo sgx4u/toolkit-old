@@ -1,11 +1,12 @@
 import type { IcsCalendarEventType } from "../types/ics.type.js";
 import type { RecurrenceRuleType } from "../types/recurrence.type.js";
 import { readDateInput } from "../utils/date-input.util.js";
+import { hasCalendarUnits } from "../utils/duration.util.js";
 import {
     addGregorianDays,
     gregorianDayNumber,
 } from "../utils/gregorian.util.js";
-import { readIcsEnd } from "../utils/ics-event.util.js";
+import { readIcsEnd, readIcsSeriesTimeZones } from "../utils/ics-event.util.js";
 import { readIntegerInRange } from "../utils/integer.util.js";
 import {
     occurrencesBetween,
@@ -43,6 +44,7 @@ type RangeType = { from: number; to: number; limit: number };
  * additional dates, without its excluded dates, as
  * `listRecurrenceOccurrences` counts them. It repeats on the wall clock of
  * its zone: the `timeZone` of the rule, else of the event, else of the call.
+ * The `recurrenceId` of a replacement is read in the zone of its series.
  * An event with a `recurrenceId` replaces the occurrence of the series with
  * the same `uid` at that instant (that day for an all-day series), with its
  * own times and fields, wherever it moved to. When two events replace one
@@ -106,9 +108,14 @@ export function listCalendarEventOccurrences({
     const to = readDateInput({ value: end, timeZone })?.getTime();
     if (from === undefined || to === undefined || to < from) return undefined;
 
+    const seriesZones = readIcsSeriesTimeZones({ events, timeZone });
     const read: ReadEventType[] = [];
     for (const event of events) {
-        const item = readEvent({ event, timeZone });
+        const item = readEvent({
+            event,
+            timeZone,
+            seriesTimeZone: seriesZones.get(event.uid),
+        });
         if (item === undefined) return undefined;
 
         read.push(item);
@@ -147,9 +154,11 @@ export function listCalendarEventOccurrences({
 function readEvent({
     event,
     timeZone,
+    seriesTimeZone,
 }: {
     event: IcsCalendarEventType;
     timeZone: string;
+    seriesTimeZone: string | undefined;
 }): ReadEventType | undefined {
     const zone = resolveTimeZone({
         timeZone: event.recurrence?.timeZone ?? event.timeZone ?? timeZone,
@@ -173,7 +182,7 @@ function readEvent({
             ? undefined
             : readDateInput({
                   value: event.recurrenceId,
-                  timeZone: zone,
+                  timeZone: seriesTimeZone ?? zone,
               })?.getTime();
     if (
         end === undefined ||
@@ -232,7 +241,12 @@ function expandEvent({
     const toRuleTime = (instant: number): number =>
         isAllDay ? dayOfInstant({ instant, timeZone }) : instant;
     const days = isAllDay ? toRuleTime(end) - toRuleTime(start) : 0;
-    const isExact = !isAllDay && event.duration === undefined;
+    // Only a length in days or months differs from one occurrence to the
+    // next. Looking further back for any other would read instants for
+    // nothing, very many of them in a frequent series.
+    const isExact =
+        !isAllDay &&
+        (event.duration === undefined || !hasCalendarUnits(event.duration));
     const length = isExact
         ? end - start
         : end - start + lengthSlackDays * millisecondsPerDay;

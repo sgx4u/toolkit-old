@@ -161,7 +161,8 @@ describe("parseNaturalRecurrence", () => {
         "monthly on 15",
         "every 1.5 weeks",
         "daily until never",
-        "daily until next week",
+        "second monday",
+        "the last friday",
         "daily until tomorrow at 5pm",
         "daily until 2026-01-01",
         "daily until 31 Dec 2026 until 1 Jan 2027",
@@ -179,4 +180,36 @@ describe("parseNaturalRecurrence", () => {
         ).toBeUndefined();
         expect(parseNaturalRecurrence("whenever")).toBeUndefined();
     });
+
+    it.each([
+        "last friday of every month",
+        "the last friday of the month",
+        "each last friday of each month",
+    ])("reads %j", (text) => {
+        expect(read(text)?.byWeekday).toEqual([{ weekday: 5, occurrence: -1 }]);
+    });
+
+    it.each([
+        ["next week", "2026-11-30T23:59:59.999Z"],
+        ["next month", "2026-12-01T23:59:59.999Z"],
+    ])("reads until %s as its first day", (words, until) => {
+        const rule = parseNaturalRecurrence({
+            text: `daily until ${words}`,
+            start: "2026-11-26T00:00:00Z",
+            timeZone: "UTC",
+        });
+        expect(rule?.until?.toISOString()).toBe(until);
+    });
+
+    it.each(["every day", "every day at midnight"])(
+        "keeps midnight for %j on a day that skips it",
+        (text) => {
+            const rule = parseNaturalRecurrence({
+                text,
+                start: "2026-03-08",
+                timeZone: "America/Havana",
+            });
+            expect(rule?.start.toISOString()).toBe("2026-03-09T04:00:00.000Z");
+        },
+    );
 });
