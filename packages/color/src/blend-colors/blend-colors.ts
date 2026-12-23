@@ -18,6 +18,7 @@ import type { BlendColorsArgumentsType } from "./blend-colors.type.js";
  * blendColors({ foreground: "rgb(0 0 0 / 50%)", background: "white" })
  * // { red: 127.5, green: 127.5, blue: 127.5, alpha: 1 }
  * @see {@link parseColor} Reads a color string into channels.
+ * @see {@link mixColors} Mixes colors by weight.
  */
 export function blendColors({
     foreground,
