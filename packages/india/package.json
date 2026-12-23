@@ -1,11 +1,18 @@
 {
     "name": "@sgx4u/india-toolkit",
     "version": "1.0.0",
-    "description": "Reads the parts of a PAN, a GSTIN and an IFSC, and the region of an Indian PIN code.",
+    "description": "Reads Indian identifiers such as PAN, GSTIN, IFSC, CIN and PIN code, works out GST, and writes and reads UPI payment links.",
     "keywords": [
         "india",
         "india-toolkit",
         "helpers",
+        "pan",
+        "gstin",
+        "gst",
+        "ifsc",
+        "upi",
+        "cin",
+        "pin-code",
         "typescript",
         "utility"
     ],
