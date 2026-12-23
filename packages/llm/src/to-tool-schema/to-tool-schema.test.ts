@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
+import * as z from "zod";
+import * as mini from "zod/mini";
 import { toToolSchema } from "./to-tool-schema.js";
+import { resolvePointer } from "../utils/json-pointer.util.js";
 import type { ToolSchemaProviderType } from "../types/tool-schema-provider.type.js";
 
 /** Converts one property schema inside an object that requires it. */
@@ -286,7 +289,150 @@ describe("toToolSchema", () => {
             property("anthropic", {
                 allOf: [{ type: "string" }, { type: "number" }],
             }),
-        ).toEqual({ description: "Must match every combined schema." });
+        ).toEqual({});
+    });
+
+    const id = { type: "string" };
+    const branch = (name: string) => ({
+        type: "object",
+        title: name,
+        properties: { id, [name]: { type: "number" } },
+        required: ["id"],
+    });
+
+    it.each(["openai", "anthropic", "gemini"] as const)(
+        "merges allOf branches that share a property for %s",
+        (provider) => {
+            const { schema } = toToolSchema({
+                schema: { allOf: [branch("a"), branch("b")] },
+                provider,
+            });
+            expect(schema).toMatchObject({
+                type: "object",
+                title: "a",
+                properties: { id: {}, a: {}, b: {} },
+            });
+        },
+    );
+
+    it("copies in the base of an inherited object", () => {
+        const { schema } = toToolSchema({
+            schema: {
+                allOf: [
+                    { $ref: "#/$defs/base" },
+                    { properties: { b: id }, required: ["b"] },
+                ],
+                $defs: { base: branch("a") },
+            },
+            provider: "openai",
+        });
+        expect(schema?.["properties"]).toMatchObject({ id: {}, a: {}, b: {} });
+    });
+
+    it.each([
+        [{ minLength: 1 }, { minLength: 2 }, "Minimum length: 2."],
+        [{ maxLength: 9 }, { maxLength: 5 }, "Maximum length: 5."],
+        [
+            { pattern: "a" },
+            { pattern: "b" },
+            "Must match the pattern a. Must match the pattern b.",
+        ],
+    ])("joins %j and %j", (first, second, description) => {
+        const schema = {
+            allOf: [
+                { type: "string", ...first },
+                { type: "string", ...second },
+            ],
+        };
+        expect(property("gemini", schema)).toEqual({
+            type: "string",
+            description,
+        });
+    });
+
+    it.each([
+        [{ type: "number" }, { type: "integer" }, { type: "integer" }],
+        [{ enum: ["a", "b"] }, { enum: ["b", "c"] }, { enum: ["b"] }],
+        [{ enum: ["a", "b"] }, { const: "a" }, { enum: ["a"] }],
+        [
+            { anyOf: [{ type: "string" }] },
+            { anyOf: [{ type: "number" }] },
+            { anyOf: [{ type: "string" }] },
+        ],
+    ])("keeps what %j and %j share", (first, second, expected) => {
+        expect(property("gemini", { allOf: [first, second] })).toEqual(
+            expected,
+        );
+    });
+
+    it("warns about values that disagree", () => {
+        const { warnings } = toToolSchema({
+            schema: { allOf: [{ const: 1 }, { const: 2 }] },
+            provider: "gemini",
+        });
+        expect(warnings.map((warning) => warning.message)).toContain(
+            "The allOf branches disagree on const.",
+        );
+    });
+
+    it("stops copying references that combine each other", () => {
+        const node = (name: string) => ({
+            properties: {
+                x: { $ref: `#/$defs/${name}` },
+                y: { $ref: `#/$defs/${name}` },
+            },
+        });
+        const { warnings } = toToolSchema({
+            schema: {
+                allOf: [{ $ref: "#/$defs/a" }, { $ref: "#/$defs/b" }],
+                $defs: { a: node("a"), b: node("b") },
+            },
+            provider: "openai",
+        });
+        expect(warnings.map((warning) => warning.message)).toContain(
+            "This $ref in allOf could not be copied in.",
+        );
+    });
+
+    it("keeps a $ref into a property from becoming nullable", () => {
+        const { schema } = toToolSchema({
+            schema: {
+                type: "object",
+                properties: { a: id, b: { $ref: "#/properties/a" } },
+                required: ["b"],
+            },
+            provider: "openai",
+        });
+        expect(schema?.["properties"]).toEqual({
+            a: { type: ["string", "null"] },
+            b: { type: "string" },
+        });
+    });
+
+    it("writes a $ref to an $anchor as a path", () => {
+        const schema = {
+            type: "object",
+            properties: { a: { $ref: "#node" }, b: { $ref: "#lost" } },
+            required: ["a", "b"],
+            $defs: { node: { $anchor: "node", type: "string" } },
+        };
+        expect(
+            toToolSchema({ schema, provider: "openai" }).schema?.["properties"],
+        ).toEqual({ a: { $ref: "#/$defs/node" }, b: {} });
+    });
+
+    it("counts only objects and arrays as levels", () => {
+        let schema: object = { type: "string" };
+        for (let level = 0; level < 10; level += 1) {
+            schema = { type: "object", properties: { a: schema } };
+        }
+        const deeper = { type: "object", properties: { a: schema } };
+        const keywords = (input: object): string[] =>
+            toToolSchema({ schema: input, provider: "openai" }).warnings.map(
+                (warning) => warning.keyword,
+            );
+        expect(keywords(schema)).not.toContain("nesting");
+        expect(keywords(deeper)).toContain("nesting");
     });
 
     it.each([
@@ -338,6 +484,35 @@ describe("toToolSchema", () => {
             prefixItems,
         });
         expect(property("gemini", { prefixItems })).toEqual({ prefixItems });
+    });
+
+    it("warns of a property or items with no type for OpenAI", () => {
+        const schema = {
+            type: "object",
+            properties: {
+                meta: {},
+                note: { description: "Anything." },
+                list: { type: "array", items: {} },
+                rows: { items: { type: "string" } },
+                id: { const: 1 },
+                unit: { enum: ["c"] },
+                any: { anyOf: [{ type: "string" }] },
+                ref: { $ref: "#/$defs/name" },
+            },
+            $defs: { name: { type: "string" } },
+        };
+        const warned = (provider: "openai" | "gemini"): string[] =>
+            toToolSchema({ schema, provider })
+                .warnings.filter((warning) => warning.action === "warned")
+                .map((warning) => warning.path);
+
+        expect(warned("openai")).toEqual([
+            "/properties/list/items/type",
+            "/properties/meta/type",
+            "/properties/note/type",
+            "/properties/rows/type",
+        ]);
+        expect(warned("gemini")).toEqual([]);
     });
 
     it.each([
@@ -462,5 +637,579 @@ describe("toToolSchema", () => {
                 (warning) => warning.message === "Nested too deeply.",
             ),
         ).toBe(true);
+    });
+
+    it.each(["openai", "openai-chat"] as const)(
+        "gives a tool without arguments an empty property list for %s",
+        (provider) => {
+            const { schema, warnings } = toToolSchema({
+                schema: { type: "object" },
+                provider,
+            });
+            expect(schema).toEqual({
+                type: "object",
+                properties: {},
+                required: [],
+                additionalProperties: false,
+            });
+            expect(warnings.at(-1)?.path).toBe("/properties");
+        },
+    );
+});
+
+const address = {
+    type: "object",
+    properties: { city: { type: "string" } },
+    required: ["city"],
+};
+
+/** An object schema that requires all it lists. */
+function holding(properties: Record<string, object>): object {
+    return { type: "object", properties, required: Object.keys(properties) };
+}
+
+/** Schemas whose `$ref` targets a conversion moves, renames or removes. */
+const referenceShapes: Readonly<Record<string, object>> = {
+    "a merged allOf branch": {
+        allOf: [
+            holding({ home: address }),
+            holding({ work: { $ref: "#/allOf/0/properties/home" } }),
+        ],
+    },
+    "a renamed oneOf": holding({
+        a: { oneOf: [address, { type: "null" }] },
+        b: { $ref: "#/properties/a/oneOf/0" },
+    }),
+    "a dropped second oneOf": holding({
+        a: { anyOf: [address], oneOf: [address] },
+        b: { $ref: "#/properties/a/oneOf/0" },
+    }),
+    "a tuple position": holding({
+        a: { type: "array", prefixItems: [address, { type: "string" }] },
+        b: { $ref: "#/properties/a/prefixItems/0" },
+    }),
+    "a draft-07 tuple position": holding({
+        a: { type: "array", items: [address, { type: "string" }] },
+        b: { $ref: "#/properties/a/items/0" },
+    }),
+    "a removed keyword": holding({
+        a: { type: "array", items: {}, contains: address },
+        b: { $ref: "#/properties/a/contains" },
+    }),
+    "an anchor in an allOf branch": {
+        allOf: [
+            holding({ home: { ...address, $anchor: "address" } }),
+            holding({ work: { $ref: "#address" } }),
+        ],
+    },
+    "nested definitions": holding({
+        a: { ...address, definitions: { id: { type: "string" } } },
+        b: { $ref: "#/properties/a/definitions/id" },
+    }),
+    "definitions inside definitions": {
+        ...holding({ a: { $ref: "#/definitions/x/definitions/y" } }),
+        definitions: {
+            x: { ...address, definitions: { y: { type: "string" } } },
+        },
+    },
+    "a keyword no provider reads": {
+        ...holding({ a: { $ref: "#/components/address" } }),
+        components: { address },
+    },
+    "a root reference to such a keyword": {
+        $ref: "#/components/address",
+        components: { address },
+    },
+    "a schema for extra properties": holding({
+        a: { type: "object", additionalProperties: address },
+        b: { $ref: "#/properties/a/additionalProperties" },
+    }),
+    "a sibling of the reference": holding({
+        a: { oneOf: [address] },
+        b: { $ref: "#/properties/a/oneOf/0", description: "Work." },
+    }),
+    "a chain of moved targets": {
+        allOf: [
+            holding({ a: address }),
+            holding({ b: { $ref: "#/allOf/0/properties/a" } }),
+            holding({ c: { $ref: "#/allOf/1/properties/b" } }),
+        ],
+    },
+    "a recursive schema in an allOf branch": {
+        allOf: [
+            holding({
+                tree: {
+                    type: "object",
+                    properties: {
+                        next: { $ref: "#/allOf/0/properties/tree" },
+                    },
+                },
+            }),
+        ],
+    },
+    "a recursive schema behind a removed keyword": {
+        ...holding({ a: { $ref: "#/components/node" } }),
+        components: {
+            node: holding({ next: { $ref: "#/components/node" } }),
+        },
+    },
+    "an escaped name": {
+        ...holding({ a: { $ref: "#/$defs/List%3Cid%3E" } }),
+        $defs: { "List<id>": { type: "string" } },
+    },
+};
+
+/** Every local `$ref` of a schema that names no schema. */
+function listBrokenReferences(value: unknown, root: unknown): string[] {
+    if (typeof value !== "object" || value === null) return [];
+    const reference = (value as { $ref?: unknown }).$ref;
+    const isBroken =
+        typeof reference === "string" &&
+        typeof resolvePointer(reference, root) !== "object";
+
+    return [
+        ...(isBroken ? [reference] : []),
+        ...Object.values(value).flatMap((child) =>
+            listBrokenReferences(child, root),
+        ),
+    ];
+}
+
+describe("toToolSchema references", () => {
+    const providers = [
+        "openai",
+        "openai-chat",
+        "anthropic",
+        "gemini",
+        "mcp",
+    ] as const;
+
+    it.each(Object.entries(referenceShapes))(
+        "leaves every $ref of %s resolving",
+        (name, schema) => {
+            for (const provider of providers) {
+                // MCP copies the schema as it is, a missing target included.
+                if (provider === "mcp") continue;
+                const result = toToolSchema({ schema, provider });
+                expect(
+                    listBrokenReferences(result.schema, result.schema),
+                    `${provider}: ${name}`,
+                ).toEqual([]);
+            }
+        },
+    );
+
+    it("copies a moved target in, converted", () => {
+        const { schema, warnings } = toToolSchema({
+            schema: referenceShapes["a merged allOf branch"]!,
+            provider: "anthropic",
+        });
+        const closed = { ...address, additionalProperties: false };
+        expect(schema?.["properties"]).toEqual({ home: closed, work: closed });
+        expect(warnings).toContainEqual(
+            expect.objectContaining({
+                path: "/properties/work/$ref",
+                action: "rewritten",
+            }),
+        );
+    });
+
+    it("keeps a $ref that names no schema, with a warning", () => {
+        const { schema, warnings } = toToolSchema({
+            schema: holding({ a: { $ref: "#/$defs/missing" } }),
+            provider: "anthropic",
+        });
+        expect(schema).toMatchObject({
+            properties: { a: { $ref: "#/$defs/missing" } },
+        });
+        expect(warnings).toContainEqual(
+            expect.objectContaining({ keyword: "$ref", action: "warned" }),
+        );
+    });
+
+    it("removes a recursive $ref whose target is gone, with a warning", () => {
+        const { warnings } = toToolSchema({
+            schema: referenceShapes[
+                "a recursive schema behind a removed keyword"
+            ]!,
+            provider: "gemini",
+        });
+        expect(warnings).toContainEqual(
+            expect.objectContaining({ keyword: "$ref", action: "dropped" }),
+        );
+    });
+});
+
+describe("toToolSchema roots and branches", () => {
+    it.each([
+        {},
+        { title: "Ping", description: "No arguments." },
+        { $schema: "https://json-schema.org/draft/2020-12/schema" },
+        { required: ["a"] },
+    ])("closes the strict root %j", (schema) => {
+        const closed = { type: "object", additionalProperties: false };
+        for (const provider of ["openai", "openai-chat"] as const) {
+            expect(toToolSchema({ schema, provider }).schema).toMatchObject({
+                ...closed,
+                properties: {},
+                required: [],
+            });
+        }
+        const result = toToolSchema({ schema, provider: "anthropic" });
+        expect(result.schema).toMatchObject(closed);
+    });
+
+    it("keeps nullable when every typed allOf branch allows null", () => {
+        const text = { type: "string", nullable: true };
+        expect(
+            property("gemini", { allOf: [text, { ...text, minLength: 1 }] }),
+        ).toMatchObject({ type: ["string", "null"] });
+        const result = toToolSchema({
+            schema: { allOf: [text, { type: "string" }] },
+            provider: "gemini",
+        });
+        expect(result.schema).toEqual({ type: "string" });
+        expect(result.warnings).toContainEqual(
+            expect.objectContaining({ keyword: "nullable", action: "dropped" }),
+        );
+    });
+
+    it("copies in an allOf-wrapped $ref into a property for OpenAI", () => {
+        const { schema } = toToolSchema({
+            schema: {
+                type: "object",
+                properties: {
+                    a: { type: "string" },
+                    b: { allOf: [{ $ref: "#/properties/a" }] },
+                },
+                required: ["b"],
+            },
+            provider: "openai",
+        });
+        expect(schema).toMatchObject({
+            properties: { b: { type: "string" } },
+        });
+    });
+
+    it("warns for a recursive allOf-wrapped $ref into a property", () => {
+        const { warnings } = toToolSchema({
+            schema: {
+                type: "object",
+                properties: {
+                    a: {
+                        type: "object",
+                        properties: {
+                            next: { allOf: [{ $ref: "#/properties/a" }] },
+                        },
+                    },
+                },
+            },
+            provider: "openai",
+        });
+        expect(warnings).toContainEqual(
+            expect.objectContaining({ keyword: "$ref", action: "warned" }),
+        );
+    });
+
+    it("leaves out a const that the enum beside it refuses", () => {
+        const { schema, warnings } = toToolSchema({
+            schema: { allOf: [{ const: "a" }, { enum: ["b"] }] },
+            provider: "gemini",
+        });
+        expect(schema).toEqual({
+            description: 'Must be "a" and one of ["b"].',
+        });
+        expect(warnings).toContainEqual(
+            expect.objectContaining({ keyword: "enum", action: "dropped" }),
+        );
+    });
+});
+
+describe("toToolSchema keeps valid values valid in a closed object", () => {
+    const number = { type: "number" };
+    const branch = (name: string) => ({
+        type: "object",
+        properties: { [name]: number },
+        required: [name],
+    });
+    const closed = (name: string) => ({
+        ...branch(name),
+        additionalProperties: false,
+    });
+    const union = [closed("r"), closed("w")];
+
+    it.each(["openai", "anthropic"] as const)(
+        "leaves a bare anyOf when only the %s branches list properties",
+        (provider) => {
+            for (const schema of [
+                { type: "object", anyOf: [branch("r"), branch("w")] },
+                {
+                    type: "object",
+                    anyOf: [
+                        { properties: { r: number }, required: ["r"] },
+                        { properties: { w: number }, required: ["w"] },
+                    ],
+                },
+            ]) {
+                const value = property(provider, schema);
+                expect(Object.keys(value as object)).toEqual(["anyOf"]);
+                expect(value).toMatchObject({
+                    anyOf: union.map(({ type: _, ...rest }) => rest),
+                });
+            }
+            expect(
+                property(provider, {
+                    type: ["object", "null"],
+                    anyOf: [branch("r"), { type: "null" }],
+                }),
+            ).toEqual({ anyOf: [closed("r"), { type: "null" }] });
+        },
+    );
+
+    it("drops an anyOf of required lists beside properties", () => {
+        const schema = {
+            type: "object",
+            properties: {
+                email: { type: "string" },
+                phone: { type: "string" },
+            },
+            anyOf: [
+                { type: "object", required: ["email"] },
+                { type: "object", required: ["phone"] },
+            ],
+        };
+        expect(property("openai", schema)).toEqual({
+            type: "object",
+            properties: {
+                email: { type: ["string", "null"] },
+                phone: { type: ["string", "null"] },
+            },
+            additionalProperties: false,
+            required: ["email", "phone"],
+        });
+    });
+
+    it("lists the properties of the branches beside the others", () => {
+        const tagged = (tag: string, name: string) => ({
+            type: "object",
+            properties: { tag: { const: tag }, [name]: number },
+            required: ["tag", name],
+        });
+        const schema = {
+            allOf: [
+                {
+                    type: "object",
+                    properties: { id: number },
+                    required: ["id"],
+                },
+                {
+                    anyOf: [tagged("a", "r"), { $ref: "#/$defs/b" }],
+                },
+            ],
+        };
+        const { schema: converted } = toToolSchema({
+            schema: {
+                type: "object",
+                properties: { s: schema },
+                required: ["s"],
+                $defs: { b: tagged("b", "w") },
+            },
+            provider: "anthropic",
+        });
+        expect(converted).toMatchObject({
+            properties: {
+                s: {
+                    properties: {
+                        id: number,
+                        tag: { anyOf: [{ const: "a" }, { const: "b" }] },
+                        r: number,
+                        w: number,
+                    },
+                    required: ["id", "tag"],
+                    additionalProperties: false,
+                },
+            },
+        });
+    });
+
+    it.each(["openai", "anthropic"] as const)(
+        "merges a %s $ref with the properties beside it",
+        (provider) => {
+            const { schema } = toToolSchema({
+                schema: {
+                    type: "object",
+                    properties: {
+                        s: {
+                            $ref: "#/$defs/base",
+                            properties: { extra: number },
+                            required: ["extra"],
+                        },
+                    },
+                    required: ["s"],
+                    $defs: { base: branch("id") },
+                },
+                provider,
+            });
+            expect(schema).toMatchObject({
+                properties: {
+                    s: {
+                        properties: { id: number, extra: number },
+                        additionalProperties: false,
+                    },
+                },
+            });
+        },
+    );
+
+    it("does not close the branches of an allOf it keeps", () => {
+        const allOf = [
+            { type: "object", pattern: "a" },
+            { type: "object", pattern: "b" },
+        ];
+        expect(property("anthropic", { allOf })).toEqual({ allOf });
+    });
+
+    it("finishes unions beside properties that refer to each other", () => {
+        const self = {
+            type: "object",
+            properties: {},
+            anyOf: [{ $ref: "#/$defs/a" }],
+        };
+        const { schema } = toToolSchema({
+            schema: {
+                ...self,
+                $defs: {
+                    a: { type: "object", properties: { x: self, y: self } },
+                },
+            },
+            provider: "openai",
+        });
+        expect(schema).toMatchObject({ required: ["x", "y"] });
+    });
+
+    it.each(["openai", "anthropic"] as const)(
+        "lists the properties of two %s unions joined by allOf",
+        (provider) => {
+            const value = property(provider, {
+                allOf: [
+                    { anyOf: [branch("a"), branch("b")] },
+                    { oneOf: [branch("c"), branch("d")] },
+                ],
+            });
+            expect(value).toMatchObject({
+                properties: { a: {}, b: {}, c: {}, d: {} },
+                additionalProperties: false,
+            });
+            expect(value).not.toHaveProperty("anyOf");
+        },
+    );
+});
+
+describe("toToolSchema with OpenAPI 3.0 bounds", () => {
+    it("does not describe an exclusive flag as a bound", () => {
+        const { schema } = toToolSchema({
+            schema: { type: "number", minimum: 5, exclusiveMinimum: true },
+            provider: "gemini",
+        });
+        expect(JSON.stringify(schema)).not.toContain("true");
+    });
+});
+
+describe("toToolSchema with Zod", () => {
+    const object = z.object({ city: z.string() });
+    const written = {
+        type: "object",
+        properties: { city: { type: "string" } },
+        required: ["city"],
+    };
+    const convert = (schema: object) =>
+        toToolSchema({ schema, provider: "gemini" }).schema;
+
+    it("reads a Zod schema", () => {
+        expect(convert(object)).toEqual(written);
+    });
+
+    it("reads a Zod mini schema through toJSONSchema only", () => {
+        const schema = mini.object({ city: mini.string() });
+        expect(convert(schema)).toBeUndefined();
+        expect(convert(mini.toJSONSchema(schema))).toMatchObject(written);
+    });
+
+    it("keeps a property added to the toJSONSchema result", () => {
+        const schema = z.toJSONSchema(object);
+        schema.properties!["unit"] = { type: "string" };
+        expect(convert(schema)).toHaveProperty("properties.unit");
+        expect(convert({ ...schema })).toEqual(convert(schema));
+    });
+
+    it("keeps what an override of toJSONSchema wrote", () => {
+        const date = z.toJSONSchema(z.object({ day: z.date() }), {
+            unrepresentable: "any",
+            override: ({ zodSchema, jsonSchema }) => {
+                if (zodSchema._zod.def.type === "date") {
+                    jsonSchema.type = "string";
+                }
+            },
+        });
+        expect(convert(date)).toHaveProperty("properties.day.type", "string");
+        const described = z.toJSONSchema(object, {
+            override: ({ jsonSchema }) => {
+                jsonSchema.description = "Where";
+            },
+        });
+        expect(convert(described)).toHaveProperty("description", "Where");
+    });
+});
+
+describe("toToolSchema with a name in definitions and in $defs", () => {
+    const text = { type: "string" };
+    const number = { type: "number" };
+    const schema = {
+        type: "object",
+        properties: {
+            a: { $ref: "#/definitions/a%20b" },
+            b: { $ref: "#/$defs/a b" },
+        },
+        required: ["a", "b"],
+        definitions: { "a b": text, "a b_2": { type: "boolean" } },
+        $defs: { "a b": number },
+    };
+
+    it.each(["openai", "gemini"] as const)("keeps both for %s", (provider) => {
+        const { schema: converted } = toToolSchema({ schema, provider });
+        expect(converted).toMatchObject({
+            properties: {
+                a: { $ref: "#/$defs/a b_3" },
+                b: { $ref: "#/$defs/a b" },
+            },
+            $defs: { "a b": number, "a b_3": text },
+        });
+    });
+
+    it("copies the right one for a root $ref", () => {
+        const { schema: converted } = toToolSchema({
+            schema: {
+                $ref: "#/definitions/X",
+                definitions: {
+                    X: { type: "object", properties: { a: text } },
+                },
+                $defs: { X: number },
+            },
+            provider: "gemini",
+        });
+        expect(converted).toHaveProperty("properties.a.type", "string");
+    });
+
+    it("keeps one of two equal schemas", () => {
+        const { schema: converted } = toToolSchema({
+            schema: {
+                type: "object",
+                properties: { a: { $ref: "#/definitions/X" } },
+                definitions: { X: text },
+                $defs: { X: text },
+            },
+            provider: "gemini",
+        });
+        expect(converted).toHaveProperty("$defs", { X: text });
     });
 });
