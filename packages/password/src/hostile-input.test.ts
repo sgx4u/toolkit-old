@@ -9,15 +9,18 @@ import * as passwordPackage from "./index.js";
 const timeLimitMs = 2000;
 const hostileLength = 100_000;
 
+// Text that costs the most: many signs that stand for two letters, parts
+// that repeat, digits that read as dates and keys beside each other.
 const hostileTexts = [
-    "a".repeat(hostileLength),
-    `${"a.".repeat(12_500)}${" ".repeat(12_500)}${"<".repeat(12_500)}${"@".repeat(12_500)}${"(".repeat(12_500)}${")".repeat(12_500)}`,
-    "[".repeat(hostileLength),
-    "{".repeat(hostileLength),
-    "![ ".repeat(Math.floor(hostileLength / 3)),
-    "[a](".repeat(25_000),
-    "[](".repeat(Math.floor(hostileLength / 3)),
-];
+    "a",
+    "1|7",
+    "p@55w0rd!",
+    "11/11/1987",
+    "qwertyuiop",
+    "abcabd",
+    "Aa1! ",
+    "\u{1f600}e\u0301",
+].map((part) => part.repeat(Math.ceil(hostileLength / part.length)));
 
 const functionNames = Object.entries(passwordPackage)
     .filter(([, value]) => typeof value === "function")
