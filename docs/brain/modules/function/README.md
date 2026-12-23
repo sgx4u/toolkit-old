@@ -8,25 +8,23 @@ updated: 2026-12-23
 <div align="center">
 <h1 align="center">🎛️ Function 🎛️</h1>
 
-<h3 align="center">Controls when a function runs, caches its results and builds functions from functions.</h3>
+<h3 align="center">Controls when a function runs, keeps its results and passes a value through functions.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
-    <img src="https://img.shields.io/badge/PLANNED-6b7280?style=for-the-badge&labelColor=353535" alt="Planned" />
 </p>
 </div>
 
 <br />
 
 > [!NOTE]
-> **Planned, not built.** `packages/function` does not exist. This page is the plan for `@sgx4u/function-toolkit`: what it must do, its 18 planned exports, its rules and the tasks that build it. A name or a signature may change while a task builds it; the Goal may not, without the Owner.
+> **11 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/function`](../../../project/function/README.md).
 
 <br />
 
 <h2 id="table-of-contents">📑 Table of contents</h2>
 
 - [Goal](#goal)
-- [Planned exports](#planned-exports)
 - [Code](#code)
 - [Rules](#rules)
 - [Decisions](#decisions)
@@ -38,80 +36,31 @@ updated: 2026-12-23
 
 <h2 id="goal">🎯 Goal</h2>
 
-Callers control when and how often a function runs, cache its results, and build new functions from old ones, with full types on every wrapper.
+Callers control when and how often a function runs, keep its results, and pass a value through several functions, with full types on every wrapper.
 
-1. `debounce` and `throttle` return a function with `cancel`, `flush` and `isPending`, honour `leading`, `trailing` and `maximumWait`, and keep the parameter and return types of the wrapped function.
-2. `memoize` caches by the first argument, or by `getKey`, in a store the caller can read and clear; `once` runs its function a single time and returns the first result on every later call.
-3. `pipe` and `compose` type each step against the step before it, and `pipeAsync` accepts async steps.
-4. `curry`, `partialRight`, `flipArguments` and `limitArguments` return typed functions and never change the wrapped function.
+1. `debounce` and `throttle` return a function with `cancel`, `flush` and `isPending`, honour `leading` and `trailing`, and keep the parameter types of the wrapped function; `debounce` also has `maximumWait`. `throttleByAnimationFrame` has the same three methods and runs once per frame.
+2. `debounceAsync` settles every waiting call with the result of the run that serves it, `debounceByKey` has a timer for each key, and `collectCalls` hands the items of many calls to one run.
+3. `memoize` keeps a result by the only argument, or by `getKey`, in a `Map` the caller can read and clear; `memoizeLatest` keeps the last call only; `once` returns the first result on every later call. None of them keeps a throw or a rejected promise.
+4. `pipe` types each step against the step before it, and `pipeAsync` accepts async steps.
+5. An argument that would give a wrong result, such as a negative `wait` or a two-parameter function given to `memoize` without `getKey`, is a `RangeError`.
+6. One entry point, `@sgx4u/function-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
 
-**Out of scope:** caches with a size limit or an expiry, which are planned for [`cache`](../cache/README.md); retry, timeouts, queues and locks, which are the [`async`](../async/README.md) package's; combining predicates, which is the [`boolean`](../boolean/README.md) package's; `partial`, because `bind` does it.
+**Out of scope:** `tap`, `callAfter`, `callBefore`, `callAtMost`, `compose`, `partialRight`, `curry`, `flipArguments`, `limitArguments` and `spreadArguments`, each of which is a short expression or rarely needed ([Q-001](#open-questions)); caches with a size limit or an expiry, which are planned for [`cache`](../cache/README.md); waiting, retries, queues, locks, batched loading of values by key and calling off older calls, which are the [`async`](../async/README.md) package's; combining predicates, which is the [`boolean`](../boolean/README.md) package's; `partial`, because `bind` does it.
 **Done when:** every task below is `done`, the package passes `pnpm check` and its docs match the code.
-
-<br />
-
-<h2 id="planned-exports">🧰 Planned exports</h2>
-
-18 exports. A function that takes one value takes it directly; one that takes several takes one flat object. The task that builds an export decides its exact signature.
-
-- An export that only copies a built-in, or that another package has by then, is left out ([array/D-002](../array/README.md#d-002), [product D-003](../../product.md#d-003)).
-- An export covers the general use case, and an argument that would give a wrong result is a clear error ([product D-004](../../product.md#d-004) and [D-005](../../product.md#d-005)).
-
-<h3 id="basics">🔹 Basics</h3>
-
-Built by [T-001](./T-001-create-the-package.md).
-
-| Export | What it does                                                     |
-| ------ | ---------------------------------------------------------------- |
-| `tap`  | Runs a side effect with a value and returns the value unchanged. |
-
-<h3 id="call-control">🔹 Call control</h3>
-
-Built by [T-001](./T-001-create-the-package.md).
-
-| Export       | What it does                                                                               |
-| ------------ | ------------------------------------------------------------------------------------------ |
-| `once`       | Runs the function on the first call only, returns that result afterwards, and has `reset`. |
-| `memoize`    | Caches results by key, with `getKey`, and exposes `cache` and `clear`.                     |
-| `callAfter`  | Starts calling the function from the nth call on.                                          |
-| `callBefore` | Calls the function until the nth call, then returns the last result.                       |
-| `callAtMost` | Calls the function at most `count` times.                                                  |
-
-<h3 id="rate-control">🔹 Rate control</h3>
-
-Built by [T-002](./T-002-rate-control.md).
-
-| Export                     | What it does                                                                                                                                         |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `debounce`                 | Delays a call until `wait` milliseconds pass with no new call; options `leading`, `trailing`, `maximumWait`; methods `cancel`, `flush`, `isPending`. |
-| `throttle`                 | Lets at most one call through per `interval`; options `leading`, `trailing`; methods `cancel`, `flush`.                                              |
-| `debounceAsync`            | Debounces an async function and resolves every waiting caller with the result of the call that ran.                                                  |
-| `throttleByAnimationFrame` | Lets one call through per animation frame, and falls back to a 16 ms timer where there are no frames.                                                |
-
-<h3 id="composition">🔹 Composition</h3>
-
-Built by [T-003](./T-003-composition.md).
-
-| Export            | What it does                                                              |
-| ----------------- | ------------------------------------------------------------------------- |
-| `pipe`            | Passes a value through functions from left to right.                      |
-| `pipeAsync`       | The same as `pipe`, awaiting each step.                                   |
-| `compose`         | Builds one function from several, applied right to left.                  |
-| `partialRight`    | Fixes the trailing arguments of a function.                               |
-| `curry`           | Turns a function of several arguments into a chain of one-argument calls. |
-| `flipArguments`   | Reverses the order of a function's arguments.                             |
-| `limitArguments`  | Calls the function with only the first `count` arguments.                 |
-| `spreadArguments` | Turns a function of several arguments into one that takes an array.       |
 
 <br />
 
 <h2 id="code">🧩 Code</h2>
 
 ```text
-packages/function/    not created yet; function/T-001 creates it with `pnpm exec turbo gen package`
+packages/function/package.json      name @sgx4u/function-toolkit, one export ".", scripts
+packages/function/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
+packages/function/src/types/        the type of a delayed function, shared by three functions
+packages/function/src/utils/        the debounce timers, the wait checks and the dropping of rejected results
+packages/function/src/input-sweep.test.ts   the input sweep: every export called with awkward numbers on frozen arguments
+packages/function/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary
+packages/function/README.md         what it is, install, usage, conventions and the list of exports
 ```
-
-One entry point, `@sgx4u/function-toolkit`, with tree-shakeable named exports that take their options on each call. A large data set is a file of its own in `src/data/`, imported only by the functions that need it.
 
 <br />
 
@@ -121,7 +70,8 @@ One entry point, `@sgx4u/function-toolkit`, with tree-shakeable named exports th
 - Names and types follow [verification/D-001](../verification/README.md#d-001) and [D-002](../verification/README.md#d-002): abbreviations are ordinary words, public shapes are `type`.
 - The package is not published. Until its first release a change carries no changeset. Do not bump the version, publish, tag or edit `release.yml`.
 - No runtime dependency. A wrapper keeps `this`, the parameter types and the return type of the function it wraps.
-- Timers go through `setTimeout` and `clearTimeout` only, so fake timers drive every test.
+- Timers go through `setTimeout` and `clearTimeout` only, so fake timers drive every test. The one exception is `throttleByAnimationFrame`, which uses `requestAnimationFrame` where there is one, with `setTimeout` as the fallback.
+- Every export has one ordinary argument in `src/input-sweep.test.ts`.
 
 <br />
 
@@ -150,7 +100,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-None.
+- ⬜ **Q-001 — Should any of the planned exports that are left out be built?** Raised 2026-12-23. The plan's Goal promised `compose`, `curry`, `partialRight`, `flipArguments` and `limitArguments`, and its list also had `tap`, `callAfter`, `callBefore`, `callAtMost` and `spreadArguments`. Default: they stay out. Each is one expression, such as an arrow function for `partialRight`, or rare, and `curry` loses generics, overloads and optional arguments.
 
 <br />
 
@@ -160,11 +110,11 @@ None.
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-| Task                                                                                           | Depends on     | Status   |
-| ---------------------------------------------------------------------------------------------- | -------------- | -------- |
-| [function/T-001](./T-001-create-the-package.md): Create the function package with call control | —              | 🟢 ready |
-| [function/T-002](./T-002-rate-control.md): Add debounce and throttle                           | function/T-001 | ⬜ todo  |
-| [function/T-003](./T-003-composition.md): Add function composition                             | function/T-001 | ⬜ todo  |
+| Task                                                                                           | Depends on     | Status  |
+| ---------------------------------------------------------------------------------------------- | -------------- | ------- |
+| [function/T-001](./T-001-create-the-package.md): Create the function package with call control | —              | ✅ done |
+| [function/T-002](./T-002-rate-control.md): Add debounce and throttle                           | function/T-001 | ✅ done |
+| [function/T-003](./T-003-composition.md): Add function composition                             | function/T-001 | ✅ done |
 
 <!-- END GENERATED tasks -->
 
@@ -173,4 +123,4 @@ None.
 <h2 id="zoom">🔭 Zoom</h2>
 
 - Up: [brain](../../README.md) · [product](../../product.md)
-- Manual: none yet; function/T-001 writes `docs/project/function/`
+- Manual: the chapters of [`project/function`](../../../project/function/README.md) that describe this module

@@ -1,0 +1,107 @@
+import type { RateLimitedType } from "../types/rate-limited.type.js";
+import { createDebounced } from "../utils/debounce.util.js";
+import { assertWait } from "../utils/wait.util.js";
+import type {
+    DebounceByKeyArgumentsType,
+    DebouncedByKeyType,
+} from "./debounce-by-key.type.js";
+
+/**
+ * Returns a function that debounces the calls of each key on their own.
+ *
+ * Use it to save the rows of a table or several open documents: with one shared
+ * {@link debounce}, a change to the second row would drop the save of the
+ * first. The run of a key gets the arguments and the `this` of its newest
+ * call. A key is forgotten when it runs, so keys do not pile up.
+ *
+ * `cancel`, `flush` and `isPending` act on one key, or on every key when called
+ * with nothing. `flush` returns what the runs returned, so async saves can be
+ * awaited.
+ *
+ * @throws {@link RangeError} When `wait` is not a number of at least 0, or `maximumWait` is not a number of at least `wait`.
+ * @example
+ * const save = debounceByKey({
+ *     run: (id: number, text: string) => `${id}:${text}`,
+ *     getKey: (id) => id,
+ *     wait: 500,
+ * });
+ * save(1, "a");
+ * save(2, "b");
+ * save(1, "c");
+ * save.flush() // ["1:c", "2:b"]
+ */
+export function debounceByKey<This, Arguments extends unknown[], Result, Key>({
+    run,
+    getKey,
+    wait,
+    maximumWait = Number.POSITIVE_INFINITY,
+}: DebounceByKeyArgumentsType<
+    This,
+    Arguments,
+    Result,
+    Key
+>): DebouncedByKeyType<This, Arguments, Result, Key> {
+    assertWait({ functionName: "debounceByKey", name: "wait", value: wait });
+    assertWait({
+        functionName: "debounceByKey",
+        name: "maximumWait",
+        value: maximumWait,
+        minimum: wait,
+    });
+
+    const waiting = new Map<Key, RateLimitedType<This, Arguments, Result>>();
+
+    /** Makes the timer of a key, which forgets the key before it runs. */
+    function createTimer(key: Key): RateLimitedType<This, Arguments, Result> {
+        const timer = createDebounced({
+            run: function (this: This, ...arguments_: Arguments): Result {
+                waiting.delete(key);
+
+                return run.apply(this, arguments_);
+            },
+            wait,
+            isLeading: false,
+            isTrailing: true,
+            maximumWait,
+        });
+        waiting.set(key, timer);
+
+        return timer;
+    }
+
+    /** Lists the timers of the given key, or of every key. */
+    function listTimers(
+        keys: [] | [key: Key],
+    ): RateLimitedType<This, Arguments, Result>[] {
+        if (keys.length === 0) return [...waiting.values()];
+
+        const timer = waiting.get(keys[0]);
+
+        return timer === undefined ? [] : [timer];
+    }
+
+    function debounced(this: This, ...arguments_: Arguments): void {
+        const key = getKey.apply(this, arguments_);
+        const timer = waiting.get(key) ?? createTimer(key);
+        timer.apply(this, arguments_);
+    }
+
+    return Object.assign(debounced, {
+        cancel: (...keys: [] | [key: Key]): void => {
+            for (const timer of listTimers(keys)) timer.cancel();
+            if (keys.length === 0) waiting.clear();
+            else waiting.delete(keys[0]);
+        },
+        flush: (...keys: [] | [key: Key]): Result[] => {
+            const results: Result[] = [];
+            for (const timer of listTimers(keys)) {
+                // A run before it may have cancelled this one.
+                if (timer.isPending()) results.push(timer.flush() as Result);
+            }
+
+            return results;
+        },
+        isPending: (...keys: [] | [key: Key]): boolean =>
+            keys.length === 0 ? waiting.size > 0 : waiting.has(keys[0]),
+    });
+}

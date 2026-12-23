@@ -1,0 +1,86 @@
+import { describe, expect, it, vi } from "vitest";
+import { once } from "./once.js";
+
+describe("once", () => {
+    it("runs on the first call only", () => {
+        const run = vi.fn((value: number) => value * 2);
+        const double = once(run);
+
+        expect([double(2), double(5)]).toEqual([4, 4]);
+        expect(run).toHaveBeenCalledOnce();
+    });
+
+    it("keeps an undefined result", () => {
+        const run = vi.fn(() => undefined);
+        const start = once(run);
+        start();
+        start();
+
+        expect(run).toHaveBeenCalledOnce();
+    });
+
+    it("runs again after reset", () => {
+        let count = 0;
+        const next = once(() => ++count);
+        next();
+        next.reset();
+
+        expect(next()).toBe(2);
+    });
+
+    it("passes this to run", () => {
+        const user = {
+            name: "Ana",
+            getName: once(function (this: { name: string }) {
+                return this.name;
+            }),
+        };
+
+        expect(user.getName()).toBe("Ana");
+    });
+
+    it("does not keep a throw", () => {
+        let count = 0;
+        const connect = once(() => {
+            count += 1;
+            if (count === 1) throw new Error("down");
+
+            return count;
+        });
+
+        expect(connect).toThrow("down");
+        expect(connect()).toBe(2);
+    });
+
+    it("shares a pending promise and drops a rejected one", async () => {
+        let count = 0;
+        const connect = once(async () => {
+            count += 1;
+            if (count === 1) throw new Error("down");
+
+            return count;
+        });
+        const first = connect();
+
+        expect(connect()).toBe(first);
+        await expect(first).rejects.toThrow("down");
+        await expect(connect()).resolves.toBe(2);
+        await expect(connect()).resolves.toBe(2);
+    });
+
+    it("keeps a newer result when an older promise rejects late", async () => {
+        let count = 0;
+        const load = once(async () => {
+            count += 1;
+            if (count === 1) throw new Error("old");
+
+            return count;
+        });
+        const old = load();
+        load.reset();
+        const newer = load();
+        await expect(old).rejects.toThrow("old");
+
+        expect(load()).toBe(newer);
+    });
+});

@@ -136,6 +136,14 @@
 
 <br />
 
+<h2 id="function-words">🎛️ Function words</h2>
+
+- **Debounce** — to run only after the calls stop for a while. See [function](./brain/modules/function/README.md).
+- **Memoize** — to keep what a function returned and give it again for the same input, without a second run. See [function](./brain/modules/function/README.md).
+- **Throttle** — to run at most once in each stretch of time, however often the calls come. See [function](./brain/modules/function/README.md).
+
+<br />
+
 <h2 id="git-words">🌿 Git words</h2>
 
 - **Conventional commit** — a commit message whose first line is `type(scope)!: description`, with an optional body and footers, as Conventional Commits 1.0.0 defines it. `parseConventionalCommit` reads this form. See [git](./brain/modules/git/README.md).
