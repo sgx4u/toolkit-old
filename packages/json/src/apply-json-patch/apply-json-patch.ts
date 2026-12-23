@@ -10,8 +10,9 @@ import type { ApplyJsonPatchArgumentsType } from "./apply-json-patch.type.js";
  * All six operations are supported. The patch is atomic: when one operation
  * cannot apply, such as a failed `test`, a missing target or an attempt to
  * remove the whole document, the result is `undefined`. The input is not
- * changed; parts that no operation touches are shared with it. A `__proto__`
- * path cannot be applied.
+ * changed; parts that no operation touches are shared with it. An object or
+ * array that the operations change is copied once per call, so a long patch
+ * stays fast. A `__proto__` path cannot be applied.
  *
  * @example
  * applyJsonPatch({ document: { a: 1 }, patch: [{ op: "add", path: "/b", value: 2 }] }); // { a: 1, b: 2 }
@@ -22,19 +23,25 @@ export function applyJsonPatch({
     document,
     patch,
 }: ApplyJsonPatchArgumentsType): unknown {
+    const owned = new WeakSet<object>();
     let result = document;
     for (const operation of patch) {
-        result = applyOperation(result, operation);
+        result = applyOperation(result, operation, owned);
         if (result === missing) return undefined;
     }
 
     return result;
 }
 
-/** Applies one operation, or returns `missing`. */
+/**
+ * Applies one operation, or returns `missing`. `owned` holds the objects and
+ * arrays that this call made; they are edited in place, and each is in one
+ * place only.
+ */
 function applyOperation(
     document: unknown,
     operation: JsonPatchOperationType,
+    owned: WeakSet<object>,
 ): unknown {
     const path = parseJsonPointer(operation.path);
     if (path === undefined) return missing;
@@ -42,9 +49,15 @@ function applyOperation(
     switch (operation.op) {
         case "add":
         case "replace":
-            return editDocument(document, path, operation.op, operation.value);
+            return editDocument(
+                document,
+                path,
+                operation.op,
+                operation.value,
+                owned,
+            );
         case "remove":
-            return editDocument(document, path, "remove", undefined);
+            return editDocument(document, path, "remove", undefined, owned);
         case "test": {
             const found = readPath(document, path);
             return found !== missing && isEqualJson(found, operation.value)
@@ -57,16 +70,24 @@ function applyOperation(
             const value = from ? readPath(document, from) : missing;
             if (value === missing) return missing;
             if (operation.op === "copy") {
-                return editDocument(document, path, "add", value);
+                // The value will be in two places, so neither may edit it.
+                disown(value, owned);
+                return editDocument(document, path, "add", value, owned);
             }
 
             if (operation.from === operation.path) return document;
             if (operation.path.startsWith(`${operation.from}/`)) return missing;
 
-            const removed = editDocument(document, from!, "remove", undefined);
+            const removed = editDocument(
+                document,
+                from!,
+                "remove",
+                undefined,
+                owned,
+            );
             return removed === missing
                 ? missing
-                : editDocument(removed, path, "add", value);
+                : editDocument(removed, path, "add", value, owned);
         }
         default:
             return missing;
@@ -81,59 +102,83 @@ function readPath(document: unknown, path: readonly string[]): unknown {
     return value;
 }
 
-/** Returns a copy of the document with one place edited, or `missing`. */
+/**
+ * Gives up the ownership of a value and of everything in it, so the next edit
+ * copies it. An owned container is only ever inside another owned one.
+ */
+function disown(value: unknown, owned: WeakSet<object>): void {
+    if (value === null || typeof value !== "object") return;
+    if (!owned.delete(value)) return;
+
+    for (const item of Object.values(value)) disown(item, owned);
+}
+
+/** Returns the document with one place edited, or `missing`. */
 function editDocument(
     document: unknown,
     path: readonly string[],
     kind: "add" | "replace" | "remove",
     value: unknown,
+    owned: WeakSet<object>,
 ): unknown {
     if (path.length === 0) return kind === "remove" ? missing : value;
 
-    const parents = [document];
+    const root = ownContainer(document, owned);
+    let parent = root;
     for (const token of path.slice(0, -1)) {
-        parents.push(readChild(parents.at(-1), token));
+        const child = ownContainer(readChild(parent, token), owned);
+        if (child === missing) return missing;
+
+        (parent as Record<string, unknown>)[token] = child;
+        parent = child;
     }
 
-    let result = editContainer(parents.pop(), path.at(-1)!, kind, value);
-    for (let index = parents.length - 1; index >= 0; index -= 1) {
-        if (result === missing) return missing;
-
-        result = editContainer(parents[index], path[index]!, "replace", result);
-    }
-
-    return result;
+    return editContainer(parent, path.at(-1)!, kind, value) ? root : missing;
 }
 
-/** Returns a copy of an array or object with one child edited, or `missing`. */
+/**
+ * Returns an array or object that may be edited in place: the given one when
+ * this call made it, else a copy of it. Another value gives `missing`.
+ */
+function ownContainer(value: unknown, owned: WeakSet<object>): unknown {
+    if (value === null || typeof value !== "object") return missing;
+    if (owned.has(value)) return value;
+
+    const copy = Array.isArray(value)
+        ? [...(value as unknown[])]
+        : { ...value };
+    owned.add(copy);
+
+    return copy;
+}
+
+/** Edits one child of an owned array or object, and reports whether it could. */
 function editContainer(
     container: unknown,
     token: string,
     kind: "add" | "replace" | "remove",
     value: unknown,
-): unknown {
-    if (container === null || typeof container !== "object") return missing;
-    if (token === "__proto__") return missing;
+): boolean {
+    if (container === missing || token === "__proto__") return false;
     if (kind !== "add" && readChild(container, token) === missing) {
-        return missing;
+        return false;
     }
 
     if (!Array.isArray(container)) {
-        const copy: Record<string, unknown> = { ...container };
-        if (kind === "remove") delete copy[token];
-        else copy[token] = value;
+        const record = container as Record<string, unknown>;
+        if (kind === "remove") delete record[token];
+        else record[token] = value;
 
-        return copy;
+        return true;
     }
 
     const index = token === "-" ? container.length : Number(token);
     const isIndex = token === "-" || /^(0|[1-9]\d*)$/.test(token);
-    if (!isIndex || index > container.length) return missing;
+    if (!isIndex || index > container.length) return false;
 
-    const copy = [...(container as unknown[])];
-    if (kind === "add") copy.splice(index, 0, value);
-    else if (kind === "remove") copy.splice(index, 1);
-    else copy[index] = value;
+    if (kind === "add") container.splice(index, 0, value);
+    else if (kind === "remove") container.splice(index, 1);
+    else container[index] = value;
 
-    return copy;
+    return true;
 }

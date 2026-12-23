@@ -1,14 +1,14 @@
-import { phoneCallingCodes } from "../data/phone-number.data.js";
 import {
     phoneFormatByCountry,
     phoneFormatByNonGeographicCode,
-    type PhoneFormatPlanType,
     type PhoneFormatRuleType,
 } from "../data/phone-number-format.data.js";
 import {
-    parsePhoneNumber,
-    type ParsedPhoneNumberType,
-} from "../utils/phone-number.util.js";
+    addNationalPrefix,
+    findFormatRegion,
+    spaceInternationalGroups,
+} from "../utils/phone-format.util.js";
+import { readPhoneNumber } from "../utils/phone-number.util.js";
 import type { FormatPhoneNumberArgumentsType } from "./format-phone-number.type.js";
 
 /**
@@ -29,18 +29,24 @@ import type { FormatPhoneNumberArgumentsType } from "./format-phone-number.type.
  * formatPhoneNumber({ text: "+44 20 7946 0958", format: "national" }) // "020 7946 0958"
  * formatPhoneNumber({ text: "123", country: "US", format: "e164" }) // undefined
  * @see {@link isPhoneNumber} Reports whether the text is accepted.
+ * @see {@link formatPartialPhoneNumber} Groups a number that is still being typed.
  */
 export function formatPhoneNumber(
     formatPhoneNumberArguments: FormatPhoneNumberArgumentsType,
 ): string | undefined {
     const { text, country, format } = formatPhoneNumberArguments;
-    const number = parsePhoneNumber(text, country);
+    const number = readPhoneNumber(text, country);
     if (number === undefined) return undefined;
 
     const { callingCode, national } = number;
     if (format === "e164") return `+${callingCode}${national}`;
 
-    const plan = findFormatPlan(number);
+    const plan =
+        number.region === undefined
+            ? phoneFormatByNonGeographicCode[callingCode]
+            : phoneFormatByCountry[
+                  findFormatRegion(callingCode, number.region)
+              ];
     const rule = plan?.formats.find((candidate) =>
         isRuleFor({ rule: candidate, national }),
     );
@@ -59,26 +65,8 @@ export function formatPhoneNumber(
               );
 
     return isInternational
-        ? `+${callingCode} ${grouped.replace(/[\s\-./()[\]]+/g, " ").trim()}`
+        ? `+${callingCode} ${spaceInternationalGroups(grouped)}`
         : grouped;
-}
-
-/**
- * The format rules of a number. A small country that shares its calling code
- * and has no rules of its own uses those of the main country of that code.
- */
-function findFormatPlan({
-    callingCode,
-    region,
-}: ParsedPhoneNumberType): PhoneFormatPlanType | undefined {
-    if (region === undefined) {
-        return phoneFormatByNonGeographicCode[callingCode];
-    }
-
-    const own = phoneFormatByCountry[region];
-    if (own !== undefined && own.formats.length > 0) return own;
-
-    return phoneFormatByCountry[phoneCallingCodes[callingCode]?.[0] ?? region];
 }
 
 /** Whether a rule is for numbers with this start and length. */
@@ -93,21 +81,4 @@ function isRuleFor({
         new RegExp(`^(?:${leading})`).test(national) &&
         new RegExp(`^(?:${pattern})$`).test(national)
     );
-}
-
-/**
- * Puts the national prefix at the first group, as a rule such as `0$1` or
- * `($1)` says. The `$1` of the rule stands for the first group of the format,
- * which can be `$2`.
- */
-function addNationalPrefix({
-    format,
-    prefixRule,
-}: {
-    format: string;
-    prefixRule: string | undefined;
-}): string {
-    return prefixRule === undefined
-        ? format
-        : format.replace(/(\$\d)/, prefixRule);
 }

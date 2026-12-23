@@ -56,4 +56,36 @@ describe("isEqual", () => {
 
         expect(isEqual({ first: build(), second: build() })).toBe(false);
     });
+
+    it("reads an empty slot as undefined", () => {
+        const empty = new Array<number>(3);
+
+        expect(isEqual({ first: empty, second: [1, 2, 3] })).toBe(false);
+        expect(isEqual({ first: [1, 2, 3], second: empty })).toBe(false);
+        expect(
+            isEqual({
+                first: empty,
+                second: [undefined, undefined, undefined],
+            }),
+        ).toBe(true);
+    });
+
+    it("forgets what a failed set match took as equal", () => {
+        type NodeType = { next: NodeType | undefined; id: number };
+        const build = (first: number, second: number): NodeType[] => {
+            const x: NodeType = { next: undefined, id: first };
+            const y: NodeType = { next: x, id: second };
+            x.next = y;
+            return [x, y];
+        };
+        // `b` and `d` look equal only while `a` and `c` are taken as equal.
+        const [a, b] = build(0, 0);
+        const [c, d] = build(1, 0);
+        const [e] = build(0, 0);
+        const [z] = build(1, 0);
+
+        expect(
+            isEqual({ first: new Set([a, b, z]), second: new Set([c, e, d]) }),
+        ).toBe(false);
+    });
 });

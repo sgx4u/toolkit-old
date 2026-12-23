@@ -53,4 +53,44 @@ describe("rankTexts", () => {
             [],
         );
     });
+
+    it("ignores Latin accents unless told not to", () => {
+        const texts = ["Tea house", "Café menu"];
+        expect(rankTexts({ texts, query: "cafe" })[0]?.index).toBe(1);
+        expect(rankTexts({ texts: ["cafe"], query: "café" })).toHaveLength(1);
+        expect(
+            rankTexts({ texts, query: "cafe", ignoreDiacritics: false }),
+        ).toEqual([]);
+    });
+
+    it("reads apostrophes, the final sigma and Korean parts as one form", () => {
+        const count = (text: string, query: string): number =>
+            rankTexts({ texts: [text], query }).length;
+        expect(count("don\u2019t stop", "don't")).toBe(1);
+        expect(count("don't stop", "don\u2019t")).toBe(1);
+        expect(count("οδοσ", "ΟΔΟΣ")).toBe(1);
+        expect(count("한글".normalize("NFD"), "한글")).toBe(1);
+    });
+
+    it("finds a Latin word or a number inside a script without spaces", () => {
+        for (const [query, text] of [
+            ["iphone", "新しいiPhoneを買う"],
+            ["excel", "使用Excel表格"],
+            ["3", "第3章"],
+            ["abc", "ＡＢＣ"],
+        ] as const) {
+            expect(rankTexts({ texts: [text], query })).toHaveLength(1);
+        }
+    });
+});
+
+describe("rankTexts locale", () => {
+    it("splits words as the segmenter of the locale does", () => {
+        const texts = ["example.com"];
+
+        expect(rankTexts({ texts, query: "com" })).toEqual([]);
+        expect(
+            rankTexts({ texts, query: "com", locale: "en-US-u-va-posix" }),
+        ).toHaveLength(1);
+    });
 });
