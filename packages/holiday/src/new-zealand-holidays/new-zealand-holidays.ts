@@ -6,7 +6,8 @@ import { configuredHolidaysInYear } from "../utils/configured-holidays.util.js";
  * National public holidays of New Zealand for one year, as `{ date, name }`.
  *
  * `date` is the observed day as `YYYY-MM-DD`. Regional anniversary days are
- * left out. Waitangi Day and Anzac Day on a weekend are observed on Monday
+ * left out. The June holiday is `Queen's Birthday` through 2022 and `King's
+ * Birthday` from 2023. Waitangi Day and Anzac Day on a weekend are observed on Monday
  * from 2014, as New Year's Day, the day after it, Christmas Day and Boxing
  * Day are in every year. Matariki starts in 2022 and is known through 2052,
  * the last year in the Act. The Queen Elizabeth II Memorial Day of 26

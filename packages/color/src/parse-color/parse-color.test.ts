@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { namedColorByName } from "./named-colors.js";
+import { namedColorByName } from "../data/named-colors.data.js";
 import { parseColor } from "./parse-color.js";
 
 const namedColorRows = `
