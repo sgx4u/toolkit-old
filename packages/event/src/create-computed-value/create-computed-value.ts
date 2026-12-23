@@ -12,13 +12,15 @@ import type {
 } from "./create-computed-value.type.js";
 
 /**
- * Creates a read-only value worked out from observable values and stores.
+ * Creates a read-only value worked out from values, stores and state machines.
  *
  * `compute` runs when the value is first needed, and again only when a source
  * holds another value. A change of several sources in one `batchUpdates` is
  * computed and reported once, and a listener never sees a mix of old and new
  * sources. The sources are only listened to while something listens to this
- * value, so a value that nobody subscribes to needs no clean-up.
+ * value, so a value that nobody subscribes to needs no clean-up. A state
+ * machine gives its state name. A change of its context alone is not seen, so
+ * do not read the context in `compute`.
  *
  * @throws A `TypeError` when a source was not made by this package.
  * @throws From `get` and `subscribe`, what `compute` throws.
@@ -99,7 +101,7 @@ export function createComputedValue<
     }
 }
 
-/** Reads the current value of a store or an observable value. */
+/** Reads the value of a source, the state name for a state machine. */
 function readSource(source: ComputedSourceType): unknown {
     return "getState" in source ? source.getState() : source.get();
 }

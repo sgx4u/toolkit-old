@@ -125,4 +125,48 @@ describe("createStateMachine", () => {
 
         expect(onError).toHaveBeenCalledTimes(1);
     });
+
+    it("refuses send inside a guard that can runs", () => {
+        const machine = createStateMachine({
+            initialState: "idle",
+            states: {
+                idle: {
+                    on: {
+                        start: {
+                            target: "busy",
+                            guard: () => {
+                                machine.send({ type: "skip" });
+
+                                return true;
+                            },
+                        },
+                        skip: "busy",
+                    },
+                },
+                busy: {},
+            },
+        });
+
+        expect(() => machine.can({ type: "start" })).toThrow("send cannot");
+        expect(machine.getState()).toBe("idle");
+        machine.send({ type: "skip" });
+        expect(machine.getState()).toBe("busy");
+    });
+
+    it("asks for initialContext when the context type needs one", () => {
+        const states = { idle: {} };
+
+        // @ts-expect-error -- initialContext is required with this context
+        createStateMachine<"idle", { count: number }>({
+            initialState: "idle",
+            states,
+        });
+        createStateMachine<"idle", { count: number } | undefined>({
+            initialState: "idle",
+            states,
+        });
+        const machine = createStateMachine({ initialState: "idle", states });
+
+        expect(machine.getContext()).toBeUndefined();
+    });
 });

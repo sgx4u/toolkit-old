@@ -82,7 +82,7 @@ const items = useSyncExternalStore(cart.subscribe, () => cart.getState().items);
 - **One bad listener stops nobody.** Every listener runs. What one throws goes to `onError`; without it the call that made the change throws it afterwards, and several errors come as one `AggregateError`.
 - **Async listeners.** A rejected promise goes to `onError` too. Without `onError` it stays unhandled, which ends a Node process. `emitAsync` waits for the listeners and rejects instead.
 - **Only changes are reported.** A value or state equal to the last one reported tells nobody (`Object.is`, or your `isEqual`).
-- **Order.** Listeners run in the order they were added. A change made inside a listener of a value reaches the listeners after the current round, so each sees every value in order.
+- **Order.** Listeners run in the order they were added. A change made inside a listener of a value reaches the listeners after the current round, so each sees values in order; some may be skipped.
 - **State is not changed in place.** Give a new object; the store and the machine compare references.
 - **A wrong limit is a `RangeError`.** `maximumBuffered` and `maximumSize` are positive integers or `Infinity`.
 
@@ -105,7 +105,7 @@ Let parts of an app talk without importing each other.
 Watch a value change, keep shared state and undo changes.
 
 - [`createObservableValue`](https://github.com/sgx4u/toolkit/blob/release/event-toolkit/v1/packages/event/src/create-observable-value/create-observable-value.ts) — Creates a value that tells its listeners when it changes.
-- [`createComputedValue`](https://github.com/sgx4u/toolkit/blob/release/event-toolkit/v1/packages/event/src/create-computed-value/create-computed-value.ts) — Creates a read-only value worked out from observable values and stores.
+- [`createComputedValue`](https://github.com/sgx4u/toolkit/blob/release/event-toolkit/v1/packages/event/src/create-computed-value/create-computed-value.ts) — Creates a read-only value worked out from values, stores and state machines.
 - [`createStore`](https://github.com/sgx4u/toolkit/blob/release/event-toolkit/v1/packages/event/src/create-store/create-store.ts) — Creates a small store for state that several parts of an app share.
 - [`createSelector`](https://github.com/sgx4u/toolkit/blob/release/event-toolkit/v1/packages/event/src/create-selector/create-selector.ts) — Returns a memoized function from state to derived data.
 - [`createHistory`](https://github.com/sgx4u/toolkit/blob/release/event-toolkit/v1/packages/event/src/create-history/create-history.ts) — Creates a watched value with undo and redo.

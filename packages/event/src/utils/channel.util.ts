@@ -144,7 +144,7 @@ export function getSourceChannel(source: object): ChannelType<never> {
     const channel = channels.get(source);
     if (channel === undefined) {
         throw new TypeError(
-            "createComputedValue: sources must be values or stores of this package",
+            "createComputedValue: sources must be values, stores or state machines of this package",
         );
     }
 

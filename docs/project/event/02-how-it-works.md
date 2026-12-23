@@ -74,7 +74,7 @@ total.get();
 // 200
 ```
 
-A new value can be read at once. Listeners hear of it only when it differs from the one they heard of before. A computed value is worked out when it is needed, listens to its sources only while something listens to it, and takes values and stores made by this package.
+A new value can be read at once. Listeners hear of it only when it differs from the one they heard of before. A computed value is worked out when it is needed, listens to its sources only while something listens to it, and takes values, stores and state machines made by this package. A state machine gives its state name, so a change of its context alone is not seen.
 
 `setState` merges the given fields into a new object, one level deep. `getState` gives the same object until a change, and `getState` and `subscribe` work without `this`, which is what React's `useSyncExternalStore` asks for. `store.select` gives one part of the state as a value of its own; make it once, not on every render. `createSelector` is for derived data that nothing needs to watch.
 
@@ -96,7 +96,7 @@ batchUpdates(() => {
 // logs once
 ```
 
-Only the listeners wait. An `await` inside the function ends the batch there.
+Only the listeners wait. An `await` inside the function ends the batch there. A value that ends where it started is not reported, but a store and a machine compare their state and context objects, so a new object with the same fields counts as a change.
 
 <br />
 
@@ -115,7 +115,7 @@ text.get();
 // ""
 ```
 
-A history keeps 100 steps unless `maximumSize` says otherwise. A change after an `undo` drops the redo steps. `clear` forgets the steps without telling the listeners.
+`group` makes its changes one step, up to the first `await` of an async function. A history keeps 100 steps unless `maximumSize` says otherwise. A change after an `undo` drops the redo steps. `clear` forgets the steps without telling the listeners.
 
 <br />
 

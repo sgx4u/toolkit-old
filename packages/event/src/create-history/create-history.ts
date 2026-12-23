@@ -12,9 +12,10 @@ import type {
  * Each change is one step. A change after an `undo` drops the steps that
  * `redo` would have taken, and an equal value adds no step. The values
  * themselves are kept, not copies, so give a new object for each change.
- * `group` also keeps what it changed before an error, as one step. Listeners
- * behave as those of `createObservableValue`; `canUndo` and `canRedo` are
- * already up to date when they run.
+ * `group` also keeps what it changed before an error, as one step. An async
+ * `run` of `group` is only covered up to its first `await`; later changes are
+ * separate steps. Listeners behave as those of `createObservableValue`;
+ * `canUndo` and `canRedo` are already up to date when they run.
  *
  * @throws A `RangeError` when `maximumSize` is not a positive integer or
  * `Infinity`.

@@ -9,14 +9,16 @@ export type CreateStateMachineArgumentsType<
     State extends string,
     Context,
     Event extends MachineEventType,
-> = StateMachineDefinitionType<State, Context, Event> & {
-    /**
-     * Gets what a listener throws or rejects with. Without it, a thrown error
-     * is thrown again by `send`, after every listener ran, and a rejected
-     * promise stays unhandled.
-     */
-    onError?: (error: unknown) => void;
-};
+> = StateMachineDefinitionType<State, Context, Event> &
+    // A context type that leaves out `undefined` needs a first context.
+    (undefined extends Context ? unknown : { initialContext: Context }) & {
+        /**
+         * Gets what a listener throws or rejects with. Without it, a thrown error
+         * is thrown again by `send`, after every listener ran, and a rejected
+         * promise stays unhandled.
+         */
+        onError?: (error: unknown) => void;
+    };
 
 /** A running state machine. */
 export type StateMachineType<

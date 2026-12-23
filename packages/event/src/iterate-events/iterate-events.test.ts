@@ -135,4 +135,25 @@ describe("iterateEvents", () => {
             ),
         );
     });
+
+    it.each(["abort", "return"])(
+        "drops the event being sent when an earlier listener calls %s",
+        async (way) => {
+            const emitter = createEventEmitter<{ tick: number }>();
+            const controller = new AbortController();
+            emitter.on("tick", () => {
+                if (way === "abort") controller.abort();
+                else void ticks.return?.();
+            });
+            const ticks = iterateEvents({
+                source: emitter,
+                name: "tick",
+                signal: controller.signal,
+            });
+
+            emitter.emit("tick", 1);
+
+            await expect(ticks.next()).resolves.toMatchObject({ done: true });
+        },
+    );
 });

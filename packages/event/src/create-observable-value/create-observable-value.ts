@@ -11,8 +11,8 @@ import type {
  * `get` returns a new value as soon as `set` is called. Listeners run in the
  * order they subscribed, with the new value and the one they heard of before.
  * A change made inside a listener reaches the listeners after the current
- * round, so each of them sees the values in order. A listener that throws does
- * not stop the others. No method needs a `this`.
+ * round, so each of them sees values in order, though some may be skipped. A
+ * listener that throws does not stop the others. No method needs a `this`.
  *
  * @throws What a listener threw, from the call that made the change, when
  * there is no `onError`; several errors come as one `AggregateError`.

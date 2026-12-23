@@ -225,4 +225,32 @@ describe("createEventEmitter", () => {
 
         expect(total).toBe(20_000);
     });
+
+    it.each([true, false])(
+        "gives once and waitFor the event they were waiting for (series: %s)",
+        async (isSeries) => {
+            const emitter = createEventEmitter<{ x: number }>();
+            let release = (): void => undefined;
+            const gate = new Promise<void>((resolve) => {
+                release = resolve;
+            });
+            emitter.on("x", (value) => {
+                if (value !== 1) return undefined;
+                if (!isSeries) emitter.emit("x", 2);
+
+                return gate;
+            });
+            const listener = vi.fn();
+            emitter.once("x", listener);
+            const next = emitter.waitFor("x");
+
+            const done = emitter.emitAsync("x", 1, { isSeries });
+            if (isSeries) emitter.emit("x", 2);
+            release();
+            await done;
+
+            await expect(next).resolves.toBe(1);
+            expect(listener.mock.calls).toEqual([[1]]);
+        },
+    );
 });

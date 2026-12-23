@@ -96,12 +96,11 @@ export function createEventEmitter<Events extends object>({
         },
         emitAsync: async (name, ...rest) => {
             const [payload, options] = rest as [unknown, EmitAsyncOptionsType?];
-            const calls = listRegistrations(name).map(
-                (registration) => () =>
-                    claim(name, registration)
-                        ? registration.call(name, payload)
-                        : undefined,
-            );
+            // A `once` listener is spent before the first one runs, so that a
+            // later emit cannot reach it while it waits for its turn.
+            const calls = listRegistrations(name)
+                .filter((registration) => claim(name, registration))
+                .map((registration) => () => registration.call(name, payload));
             const failures = await runCalls(calls, options?.isSeries === true);
             const errors: unknown[] = [];
             const handle = onError && toErrorHandler(name, payload);

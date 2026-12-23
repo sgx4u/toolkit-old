@@ -77,7 +77,7 @@ One entry point, `@sgx4u/event-toolkit`, with tree-shakeable named exports that 
 - No runtime dependency, and nothing touches the DOM beyond the standard `EventTarget`.
 - Listeners run in the order they were added, on a copy of the list taken when the emit started.
 - Every subscribe-style function returns an unsubscribe function; none needs a `this`.
-- Every listener is called through `utils/listener.util.ts`, and every change of a held value goes through `utils/channel.util.ts`, which queues it, so `batchUpdates` covers all of them.
+- The error of every listener is handled through `utils/listener.util.ts`, and every change of a held value goes through `utils/channel.util.ts`, which queues it, so `batchUpdates` covers all of them.
 - Types are the contract: no run-time check of a typed argument. A `RangeError` says that a limit is not a positive integer or `Infinity`, and no function mutates its input.
 - Every export has one sweep in `src/input-sweep.test.ts`.
 - A choice about one function is a `@decision` line in that function's JSDoc ([Function documentation](../../../../CONTRIBUTING.md#function-documentation)), not a Rule here. A Rule and a `@decision` line are decided: only the Owner changes one.

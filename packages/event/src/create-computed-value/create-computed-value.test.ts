@@ -1,3 +1,4 @@
+import { createStateMachine } from "../create-state-machine/create-state-machine.js";
 import { describe, expect, it, vi } from "vitest";
 import { batchUpdates } from "../batch-updates/batch-updates.js";
 import { createObservableValue } from "../create-observable-value/create-observable-value.js";
@@ -181,5 +182,36 @@ describe("createComputedValue", () => {
                 compute: (value) => value,
             }),
         ).toThrow(TypeError);
+    });
+
+    it("reads the state name of a state machine", () => {
+        const machine = createStateMachine<"off" | "on", { count: number }>({
+            initialState: "off",
+            initialContext: { count: 0 },
+            states: {
+                off: { on: { flip: "on" } },
+                on: {
+                    on: {
+                        flip: "off",
+                        add: {
+                            action: ({ context }) => ({
+                                count: context.count + 1,
+                            }),
+                        },
+                    },
+                },
+            },
+        });
+        const compute = vi.fn((state: "off" | "on") => state === "on");
+        const isOn = createComputedValue({ sources: [machine], compute });
+        const listener = vi.fn();
+        isOn.subscribe(listener);
+
+        machine.send({ type: "flip" });
+        machine.send({ type: "add" });
+
+        expect(isOn.get()).toBe(true);
+        expect(listener.mock.calls).toEqual([[true, false]]);
+        expect(compute).toHaveBeenCalledTimes(2);
     });
 });

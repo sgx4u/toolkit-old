@@ -94,6 +94,8 @@ export function iterateEvents(
 
     /** Hands an event to a waiting reader, or keeps it in the buffer. */
     function receive(value: unknown): void {
+        // An emit under way still calls a listener that was just removed.
+        if (isDone) return;
         const reader = readers.shift();
         if (reader !== undefined) {
             reader({ done: false, value });

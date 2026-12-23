@@ -11,14 +11,14 @@ const sizeLimitConfig = [
         name: "createStore",
         path: "dist/index.js",
         import: "{ createStore }",
-        limit: "1.36 kB",
+        limit: "1.37 kB",
         brotli: true,
     },
     {
         name: "createStateMachine",
         path: "dist/index.js",
         import: "{ createStateMachine }",
-        limit: "1.26 kB",
+        limit: "1.3 kB",
         brotli: true,
     },
     {
@@ -38,7 +38,7 @@ const sizeLimitConfig = [
     {
         name: "root",
         path: "dist/index.js",
-        limit: "3.27 kB",
+        limit: "3.3 kB",
         brotli: true,
     },
 ];

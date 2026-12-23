@@ -1,4 +1,7 @@
-/** A value another can be computed from: an observable value or a store. */
+/**
+ * A value another can be computed from: an observable value, a store or a
+ * state machine.
+ */
 export type ComputedSourceType =
     { get: () => unknown } | { getState: () => unknown };
 
@@ -17,8 +20,8 @@ export type CreateComputedValueArgumentsType<
     Value,
 > = {
     /**
-     * Observable values, computed values, histories and stores made by this
-     * package.
+     * Observable values, computed values, histories, stores and state machines
+     * made by this package. A state machine gives its state name.
      */
     sources: readonly [...Sources];
     /** Works out the value from the values of the sources, in their order. */

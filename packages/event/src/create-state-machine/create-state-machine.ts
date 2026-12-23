@@ -1,9 +1,11 @@
 import { getNextState } from "../get-next-state/get-next-state.js";
 import { createCell } from "../utils/cell.util.js";
+import { registerSource } from "../utils/channel.util.js";
 import { findTransition } from "../utils/transition.util.js";
 import type {
     MachineEventType,
     MachineSnapshotType,
+    StateMachineDefinitionType,
 } from "../types/state-machine.type.js";
 import type {
     CreateStateMachineArgumentsType,
@@ -18,11 +20,12 @@ import type {
  * does not handle is ignored. When a guard or an action throws, the machine
  * stays where it was. Guards and actions only work out the next context; do
  * other work, such as a request, in a listener, which may call `send`. No
- * method needs a `this`.
+ * method needs a `this`. A machine can be a source of `createComputedValue`,
+ * which reads its state name; a change of the context alone is not seen there.
  *
  * @throws What a guard or an action threw, from `send` or `can`.
  * @throws An `Error` from `send` inside a guard, an action, `onEnter` or
- * `onExit`.
+ * `onExit`, also when `can` runs the guard.
  * @throws What a listener threw, from `send`, when there is no `onError`.
  * @example
  * const request = createStateMachine({
@@ -52,12 +55,18 @@ export function createStateMachine<
     Event extends MachineEventType = MachineEventType,
 >({
     onError,
-    ...definition
+    ...rest
 }: CreateStateMachineArgumentsType<State, Context, Event>): StateMachineType<
     State,
     Context,
     Event
 > {
+    // The type of `rest` keeps the condition on `initialContext`.
+    const definition = rest as StateMachineDefinitionType<
+        State,
+        Context,
+        Event
+    >;
     const cell = createCell<MachineSnapshotType<State, Context>>({
         initialValue: {
             state: definition.initialState,
@@ -70,7 +79,7 @@ export function createStateMachine<
     });
     let isStepping = false;
 
-    return {
+    const machine: StateMachineType<State, Context, Event> = {
         send: (event) => {
             if (isStepping) {
                 throw new Error(
@@ -88,10 +97,22 @@ export function createStateMachine<
         },
         getState: () => cell.get().state,
         getContext: () => cell.get().context,
-        can: (event) =>
-            findTransition({ definition, ...cell.get(), event }) !== undefined,
+        can: (event) => {
+            const wasStepping = isStepping;
+            isStepping = true;
+            try {
+                const step = { definition, ...cell.get(), event };
+
+                return findTransition(step) !== undefined;
+            } finally {
+                isStepping = wasStepping;
+            }
+        },
         matches: (...states) => states.includes(cell.get().state),
         subscribe: cell.subscribe,
         waitFor: cell.waitFor,
     };
+    registerSource(machine, cell.channel);
+
+    return machine;
 }

@@ -15,7 +15,7 @@ updated: 2026-12-23
 <div align="center">
 <h1 align="center">✅ Create the event package with its emitter ✅</h1>
 
-<h3 align="center">`@sgx4u/event-toolkit` has its emitter, event targets.</h3>
+<h3 align="center">`@sgx4u/event-toolkit` has its emitter and reads the events of an `EventTarget`.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/T--001-0d9488?style=for-the-badge&labelColor=353535" alt="T-001" />

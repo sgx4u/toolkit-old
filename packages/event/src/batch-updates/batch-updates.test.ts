@@ -1,3 +1,4 @@
+import { createStore } from "../create-store/create-store.js";
 import { describe, expect, it, vi } from "vitest";
 import { createObservableValue } from "../create-observable-value/create-observable-value.js";
 import { batchUpdates } from "./batch-updates.js";
@@ -50,5 +51,20 @@ describe("batchUpdates", () => {
             throw new Error("listener");
         });
         expect(() => batchUpdates(run)).toThrow(AggregateError);
+    });
+
+    it("compares the state object of a store, not its fields", () => {
+        const store = createStore({ initialState: { isBusy: false } });
+        const listener = vi.fn();
+        store.subscribe(listener);
+
+        batchUpdates(() => {
+            store.setState({ isBusy: true });
+            store.setState({ isBusy: false });
+        });
+
+        expect(listener.mock.calls).toEqual([
+            [{ isBusy: false }, { isBusy: false }],
+        ]);
     });
 });
