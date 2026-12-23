@@ -305,6 +305,14 @@
 
 <br />
 
+<h2 id="sse-words">📡 SSE words</h2>
+
+- **Server-sent events** — the HTML standard for a response that stays open and sends events as `text/event-stream`. See [sse](./brain/modules/sse/README.md).
+- **Keep-alive comment** — a line that starts with `:`, which carries no event and keeps a quiet connection open.
+- **Last event id** — the last `id` a stream has sent. A client that reconnects sends it as `Last-Event-ID`.
+
+<br />
+
 <h2 id="statistics-words">📊 Statistics words</h2>
 
 - **Geometric mean** — the `n`th root of the product of `n` numbers, equal to the exponential of the mean of their logarithms. See [statistics](./brain/modules/statistics/README.md).
