@@ -164,6 +164,12 @@
 
 <br />
 
+<h2 id="error-words">🚨 Error words</h2>
+
+- **Cause chain** — an error, its `cause`, the cause of that one, and so on. See [error](./brain/modules/error/README.md).
+- **Result** — a plain object that says whether a call worked: `{ ok: true, value }` or `{ ok: false, error }`. See [error](./brain/modules/error/README.md).
+- **Serialized error** — an error written as JSON-safe data: its name, message, code, causes and properties. See [error](./brain/modules/error/README.md).
+
 <h2 id="event-words">📣 Event words</h2>
 
 - **Emitter** — an object that calls the listeners of a named event when `emit` is called. `createEventEmitter` makes one. See [event](./brain/modules/event/README.md).
@@ -393,6 +399,14 @@
 - **SEDOL** — a 7-character identifier of a security on the London Stock Exchange, checked by `isSedol`.
 - **LEI** — a 20-character Legal Entity Identifier under ISO 17442, checked by `isLei`.
 - **UPI ID** — a payment address of the form `name@handle`.
+
+<br />
+
+<h2 id="version-words">🔖 Version words</h2>
+
+- **Version** — three numbers, `major.minor.patch`, with an optional pre-release after `-` and build data after `+`, as SemVer 2.0.0 defines it. Comparing and ranges also take one to four numbers, as app stores and browsers write them. See [version](./brain/modules/version/README.md).
+- **Pre-release** — a version that comes before its release, such as `2.0.0-rc.1`.
+- **Version range** — the versions a `package.json` accepts, such as `^1.2.0 || >=3`. `satisfiesVersionRange` tests a version against it.
 
 <br />
 

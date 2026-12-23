@@ -12,6 +12,8 @@ import { readItem } from "../utils/sort.util.js";
  * same, and the empty array gives `[]`. Keys that the numeric collator treats
  * as equal, such as `"a01"` and `"a1"`, keep their input order. The result is a
  * new array and the input is not mutated.
+ * Pre-release versions come out in the wrong order, `1.0.0` before
+ * `1.0.0-beta`; they need `compareVersions` of `@sgx4u/version-toolkit`.
  *
  * @throws {@link RangeError} When `locale` is not a valid BCP 47 language tag.
  * @example
