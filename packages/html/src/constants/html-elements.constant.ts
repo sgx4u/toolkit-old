@@ -4,3 +4,27 @@ export const voidElements: ReadonlySet<string> = new Set(
         " ",
     ),
 );
+
+/**
+ * Elements whose content is text up to their end tag. `textarea` and
+ * `title` also read character references in it.
+ */
+export const rawTextElements: ReadonlySet<string> = new Set(
+    "script style textarea title xmp iframe noembed noframes noscript plaintext".split(
+        " ",
+    ),
+);
+
+/** Elements whose content a reader does not see. */
+export const hiddenElements: ReadonlySet<string> = new Set(
+    "script style template noscript title iframe noembed noframes svg".split(
+        " ",
+    ),
+);
+
+/** Elements that start on a line of their own. */
+export const blockElements: ReadonlySet<string> = new Set(
+    "address article aside blockquote body br caption dd details dialog div dl dt fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 head header hr html li main menu nav ol optgroup option p pre section summary table tbody tfoot thead tr ul".split(
+        " ",
+    ),
+);

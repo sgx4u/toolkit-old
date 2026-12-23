@@ -1,11 +1,15 @@
 {
     "name": "@sgx4u/html-toolkit",
     "version": "1.0.0",
-    "description": "Escapes and decodes HTML text, parses HTML into a tree, cleans untrusted HTML by an allowlist and takes its readable text.",
+    "description": "Escapes, parses, searches, cleans, shortens and writes HTML, takes its text and page details, and links the addresses in plain text.",
     "keywords": [
         "html",
         "html-toolkit",
         "helpers",
+        "link-preview",
+        "linkify",
+        "parser",
+        "sanitize",
         "typescript",
         "utility"
     ],
@@ -45,6 +49,9 @@
         "test": "vitest run --coverage",
         "lint": "eslint . --max-warnings 0",
         "check:package": "publint && attw --pack . && node ../../scripts/check-size-budget.mjs"
+    },
+    "dependencies": {
+        "@sgx4u/string-toolkit": "workspace:^"
     },
     "devDependencies": {
         "@arethetypeswrong/cli": "catalog:",

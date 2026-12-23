@@ -15,7 +15,12 @@ const ordinaryArguments: Record<string, unknown> = {
     escapeHtml: "Hello",
     escapeHtmlEntities: "Hello",
     parseHtml: "<p>Hello</p>",
+    extractHtmlMetadata: "<title>Hello</title>",
+    findHtmlElements: { nodes: [], selector: "p" },
+    linkifyText: "Hello",
     sanitizeHtml: "<p>Hello</p>",
+    stringifyHtml: [],
+    truncateHtml: { html: "<p>Hello</p>", maximumLength: 3 },
     stripHtml: "<p>Hello</p>",
     unescapeHtml: "Hello",
     unescapeHtmlEntities: "Hello",
@@ -45,6 +50,8 @@ const awkwardLocale = "en_US";
 
 const bareStringFunctions = new Set([
     "escapeHtmlEntities",
+    "extractHtmlMetadata",
+    "linkifyText",
     "sanitizeHtml",
     "unescapeHtmlEntities",
 ]);
@@ -81,6 +88,14 @@ describe("input sweep", () => {
 
 /** Lists the ordinary argument and its awkward forms, all deeply frozen. */
 function listArguments(name: string, ordinary: unknown): unknown[] {
+    // A tree holds nodes, so its awkward values are awkward texts in a node.
+    if (name === "stringifyHtml") {
+        return [
+            ordinary,
+            [],
+            ...awkwardTexts.map((text) => [{ type: "text", text }]),
+        ].map((variant) => freezeDeep(variant));
+    }
     const variants: unknown[] = [ordinary, ...listAwkwardValues(ordinary, "")];
     if (
         typeof ordinary === "object" &&

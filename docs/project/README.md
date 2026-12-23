@@ -51,7 +51,7 @@ Read these first if you will change or release anything; they cover what no sing
 - [`@sgx4u/git-toolkit`](./git/README.md) — Reads commit messages and repository URLs, and checks ignore rules and branch names.
 - [`@sgx4u/glob-toolkit`](./glob/README.md) — Matches paths against glob patterns, and turns a glob into a regular expression.
 - [`@sgx4u/holiday-toolkit`](./holiday/README.md) — Public holidays of 22 countries by year, with the rules behind them.
-- [`@sgx4u/html-toolkit`](./html/README.md) — Escapes and decodes HTML text, parses HTML into a tree, cleans untrusted HTML by an allowlist and takes its readable text.
+- [`@sgx4u/html-toolkit`](./html/README.md) — Escapes, parses, searches, cleans, shortens and writes HTML, takes its text and page details, and links the addresses in plain text.
 - [`@sgx4u/http-toolkit`](./http/README.md) — Reads and writes HTTP headers, cookies, statuses, media types, errors and CORS.
 - [`@sgx4u/india-toolkit`](./india/README.md) — Reads the parts of a PAN, a GSTIN and an IFSC, and the region of an Indian PIN code.
 - [`@sgx4u/json-toolkit`](./json/README.md) — Repairs and parses JSON from language models and streams, and patches, points into, canonicalizes and hashes JSON.
