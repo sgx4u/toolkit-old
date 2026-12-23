@@ -24,6 +24,11 @@ import type {
  *
  * @throws A `TypeError` when a source was not made by this package.
  * @throws From `get` and `subscribe`, what `compute` throws.
+ * @throws From the call that changed a source, what a listener or `compute`
+ * threw, when there is no `onError`; several errors come as one
+ * `AggregateError`.
+ * @throws An `Error` from the call that changed a source, when listeners
+ * change a value 10,000 times in a row.
  * @example
  * const price = createObservableValue({ initialValue: 100 });
  * const cart = createStore({ initialState: { quantity: 2 } });

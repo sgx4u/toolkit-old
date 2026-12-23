@@ -81,7 +81,7 @@ const items = useSyncExternalStore(cart.subscribe, () => cart.getState().items);
 - **Subscribing returns the way out.** `on`, `once`, `onAny` and `subscribe` return a function that removes the listener. No method needs a `this`.
 - **One bad listener stops nobody.** Every listener runs. What one throws goes to `onError`; without it the call that made the change throws it afterwards, and several errors come as one `AggregateError`.
 - **Async listeners.** A rejected promise goes to `onError` too. Without `onError` it stays unhandled, which ends a Node process. `emitAsync` waits for the listeners and rejects instead.
-- **Only changes are reported.** A value or state equal to the last one reported tells nobody (`Object.is`, or your `isEqual`).
+- **Only changes are reported.** A listener is not told of a value or state equal to the one it last heard of, or had when it subscribed (`Object.is`, or your `isEqual`).
 - **Order.** Listeners run in the order they were added. A change made inside a listener of a value reaches the listeners after the current round, so each sees values in order; some may be skipped.
 - **State is not changed in place.** Give a new object; the store and the machine compare references.
 - **A wrong limit is a `RangeError`.** `maximumBuffered` and `maximumSize` are positive integers or `Infinity`.

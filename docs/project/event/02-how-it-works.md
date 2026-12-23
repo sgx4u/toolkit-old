@@ -74,7 +74,7 @@ total.get();
 // 200
 ```
 
-A new value can be read at once. Listeners hear of it only when it differs from the one they heard of before. A computed value is worked out when it is needed, listens to its sources only while something listens to it, and takes values, stores and state machines made by this package. A state machine gives its state name, so a change of its context alone is not seen.
+A new value can be read at once. A listener hears of it only when it differs from the one it last heard of, or had when it subscribed. A computed value is worked out when it is needed, listens to its sources only while something listens to it, and takes values, stores and state machines made by this package. A state machine gives its state name, so a change of its context alone is not seen.
 
 `setState` merges the given fields into a new object, one level deep. `getState` gives the same object until a change, and `getState` and `subscribe` work without `this`, which is what React's `useSyncExternalStore` asks for. `store.select` gives one part of the state as a value of its own; make it once, not on every render. `createSelector` is for derived data that nothing needs to watch.
 
@@ -96,7 +96,7 @@ batchUpdates(() => {
 // logs once
 ```
 
-Only the listeners wait. An `await` inside the function ends the batch there. A value that ends where it started is not reported, but a store and a machine compare their state and context objects, so a new object with the same fields counts as a change.
+Only the listeners wait. An `await` inside the function ends the batch there. A listener is not told of a value that ends as it last saw it, but a store and a machine compare their state and context objects, so a new object with the same fields counts as a change.
 
 <br />
 

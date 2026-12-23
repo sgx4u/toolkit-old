@@ -86,15 +86,37 @@ const sweeps: Record<string, () => unknown> = {
             })(value),
         ),
     createStateMachine: () =>
-        names.map((type) => {
-            const machine = eventPackage.createStateMachine({
-                initialState: "a",
-                states: { a: {} },
-            });
-            machine.send({ type });
+        names.flatMap((type) =>
+            values.map((value) => {
+                const machine = eventPackage.createStateMachine<
+                    "a" | "b",
+                    unknown,
+                    { type: string }
+                >({
+                    initialState: "a",
+                    initialContext: value,
+                    states: {
+                        a: {
+                            on: {
+                                [type]: [
+                                    { target: "b", guard: () => false },
+                                    { target: "b", action: () => value },
+                                ],
+                            },
+                            onExit: ({ context }) => context,
+                        },
+                        b: { on: { [type]: "a" }, onEnter: () => value },
+                    },
+                });
+                machine.subscribe(nothing);
+                const couldSend = machine.can({ type });
+                machine.send({ type });
+                machine.send({ type });
+                machine.send({ type: "other" });
 
-            return [machine.can({ type }), machine.matches()];
-        }),
+                return [couldSend, machine.getContext(), machine.matches()];
+            }),
+        ),
     createStore: () =>
         names.map((name) => {
             const store = eventPackage.createStore<Record<string, unknown>>({

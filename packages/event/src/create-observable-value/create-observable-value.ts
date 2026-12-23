@@ -9,7 +9,8 @@ import type {
  * Creates a value that tells its listeners when it changes.
  *
  * `get` returns a new value as soon as `set` is called. Listeners run in the
- * order they subscribed, with the new value and the one they heard of before.
+ * order they subscribed, with the new value and the one each heard of before,
+ * or had when it subscribed.
  * A change made inside a listener reaches the listeners after the current
  * round, so each of them sees values in order, though some may be skipped. A
  * listener that throws does not stop the others. No method needs a `this`.

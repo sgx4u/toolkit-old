@@ -12,6 +12,7 @@ import type {
  * states computes on every switch. A state object that was passed last time is
  * not read again, so treat state as unchangeable.
  *
+ * @throws From the returned function, what a selector or `combine` throws.
  * @example
  * const selectOpen = createSelector({
  *     selectors: [

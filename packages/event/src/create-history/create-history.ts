@@ -20,6 +20,9 @@ import type {
  * @throws A `RangeError` when `maximumSize` is not a positive integer or
  * `Infinity`.
  * @throws An `Error` from `undo` or `redo` inside `group`.
+ * @throws What a listener threw, from the call that made the change, when
+ * there is no `onError`; several errors come as one `AggregateError`.
+ * @throws An `Error` when listeners change the value 10,000 times in a row.
  * @example
  * const title = createHistory({ initialValue: "Draft" });
  * title.set("Plan");

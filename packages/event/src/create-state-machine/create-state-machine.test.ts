@@ -28,6 +28,28 @@ function createLoader(onError?: (error: unknown) => void) {
 }
 
 describe("createStateMachine", () => {
+    it("keeps the context for undefined and empties it with null", () => {
+        const session = createStateMachine<"in" | "out", string | null>({
+            initialState: "in",
+            initialContext: "ada",
+            states: {
+                in: {
+                    on: {
+                        leave: { target: "out", action: () => undefined },
+                        logout: { target: "out", action: () => null },
+                    },
+                },
+                out: { on: { back: "in" } },
+            },
+        });
+
+        session.send({ type: "leave" });
+        expect(session.getContext()).toBe("ada");
+        session.send({ type: "back" });
+        session.send({ type: "logout" });
+        expect(session.getContext()).toBeNull();
+    });
+
     it("moves along the declared transitions and ignores other events", () => {
         const { send, getState, getContext, can, matches, subscribe } =
             createLoader();

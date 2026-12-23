@@ -22,11 +22,15 @@ import type {
  * other work, such as a request, in a listener, which may call `send`. No
  * method needs a `this`. A machine can be a source of `createComputedValue`,
  * which reads its state name; a change of the context alone is not seen there.
+ * An action that returns `undefined` keeps the context, so use `null` for a
+ * context that can be emptied.
  *
  * @throws What a guard or an action threw, from `send` or `can`.
  * @throws An `Error` from `send` inside a guard, an action, `onEnter` or
  * `onExit`, also when `can` runs the guard.
- * @throws What a listener threw, from `send`, when there is no `onError`.
+ * @throws What a listener threw, from `send`, when there is no `onError`;
+ * several errors come as one `AggregateError`.
+ * @throws An `Error` when listeners change the machine 10,000 times in a row.
  * @example
  * const request = createStateMachine({
  *     initialState: "idle",

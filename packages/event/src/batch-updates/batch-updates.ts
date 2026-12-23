@@ -4,8 +4,8 @@ import { runBatch } from "../utils/channel.util.js";
  * Runs several changes and tells each listener once, after the last one.
  *
  * `get` and `getState` see every change at once; only the listeners wait. A
- * value that ends equal to the one last reported (`Object.is`, or its
- * `isEqual`) is not reported. A store compares its state object and a state
+ * listener is not told when the value ends equal (`Object.is`, or its
+ * `isEqual`) to the one it last heard of, or had when it subscribed. A store compares its state object and a state
  * machine its context object, not their fields, so one that is changed and
  * changed back as a new object is reported. It covers observable values,
  * computed values, stores, histories and state machines, and nested calls wait
@@ -15,6 +15,7 @@ import { runBatch } from "../utils/channel.util.js";
  * @returns What `run` returns.
  * @throws What `run` or a listener without `onError` threw; several errors
  * come as one `AggregateError`.
+ * @throws An `Error` when listeners change a value 10,000 times in a row.
  * @example
  * const form = createStore({ initialState: { name: "", email: "" } });
  * form.subscribe((state) => console.log(state.name)); // logs "Ada" once

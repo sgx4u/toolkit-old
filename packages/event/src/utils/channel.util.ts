@@ -10,6 +10,12 @@ type ChannelArgumentsType<Value> = {
     connect?: () => () => void;
 };
 
+/** One subscribed listener and the value it last heard of. */
+type EntryType<Value> = {
+    listener: ValueListenerType<Value>;
+    heard: Value;
+};
+
 /** The listeners of one value, and the computed values built on it. */
 export type ChannelType<Value> = {
     subscribe: (listener: ValueListenerType<Value>) => () => void;
@@ -35,7 +41,9 @@ let version = 0;
 
 /**
  * Creates the listeners of one value. A listener hears of a change only when
- * the value differs from the one the listeners last heard of.
+ * the value differs from the one it last heard of, or else from the one the
+ * value had when it subscribed. Listeners that joined at different times can
+ * have heard different values.
  */
 export function createChannel<Value>({
     read,
@@ -43,24 +51,22 @@ export function createChannel<Value>({
     onError,
     connect,
 }: ChannelArgumentsType<Value>): ChannelType<Value> {
-    const listeners = new Set<{ listener: ValueListenerType<Value> }>();
+    const listeners = new Set<EntryType<Value>>();
     const dependents = new Set<MarkableType>();
     let disconnect: (() => void) | undefined;
-    let heard: Value;
     let markedStamp = 0;
 
     const channel: ChannelType<Value> = {
         subscribe: (listener) => {
             open();
-            if (listeners.size === 0) {
-                try {
-                    heard = read();
-                } catch (error) {
-                    close();
-                    throw error;
-                }
+            let heard: Value;
+            try {
+                heard = read();
+            } catch (error) {
+                close();
+                throw error;
             }
-            const entry = { listener };
+            const entry = { listener, heard };
             listeners.add(entry);
 
             return () => {
@@ -84,18 +90,21 @@ export function createChannel<Value>({
         deliver: (errors) => {
             if (listeners.size === 0) return;
             let value: Value;
-            const previousValue = heard;
+            let outdated: EntryType<Value>[];
             try {
                 value = read();
-                if (isEqual(previousValue, value)) return;
+                outdated = Array.from(listeners).filter(
+                    (entry) => !isEqual(entry.heard, value),
+                );
             } catch (error) {
                 reportError({ error, onError, errors });
                 return;
             }
-            heard = value;
-            for (const { listener } of Array.from(listeners)) {
+            for (const entry of outdated) {
+                const previousValue = entry.heard;
+                entry.heard = value;
                 callListener({
-                    call: () => listener(value, previousValue),
+                    call: () => entry.listener(value, previousValue),
                     onError,
                     errors,
                 });
