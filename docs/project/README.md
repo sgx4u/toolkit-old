@@ -38,7 +38,7 @@ Read these first if you will change or release anything; they cover what no sing
 - [`@sgx4u/astronomy-toolkit`](./astronomy/README.md) — Sunrise, sunset, twilight and the position of the sun for a place, and the phases of the Moon.
 - [`@sgx4u/async-toolkit`](./async/README.md) — Retries, waits, time limits, locks, queues and rate limits for async work, and helpers for async iterables.
 - [`@sgx4u/boolean-toolkit`](./boolean/README.md) — Reads a boolean from text, writes one as a word, and answers questions about lists of booleans and predicates.
-- [`@sgx4u/chunk-toolkit`](./chunk/README.md) — Splits text, Markdown, code, HTML, JSON, tables and transcripts into chunks that fit a token limit, and cuts text, Markdown, JSON or a chat history down to one.
+- [`@sgx4u/chunk-toolkit`](./chunk/README.md) — Splits text, Markdown, code, HTML, JSON, tables and transcripts into chunks that fit a token limit, and cuts text, Markdown, JSON or a chat history down to that limit.
 - [`@sgx4u/codemap-toolkit`](./codemap/README.md) — Turns a TypeScript repository into a drill-down code map, checks its agent-written notes and its docs in CI, and draws it as one HTML file.
 - [`@sgx4u/color-toolkit`](./color/README.md) — Reads, converts, adjusts and mixes CSS colors, makes scales and palettes, finds the main colors of an image, and compares colors, also for color-blind eyes.
 - [`@sgx4u/contrast-toolkit`](./contrast/README.md) — Measures the WCAG 2.2 contrast of two colors, checks it against the AA and AAA thresholds, finds a color that passes, and rates whole palettes.
