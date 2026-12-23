@@ -155,4 +155,20 @@ describe("detectLanguage", () => {
         expect(detectLanguage("word ".repeat(20_000))?.language).toBe("en");
         expect(Date.now() - started).toBeLessThan(3000);
     });
+
+    it("gives undefined when two languages tie", () => {
+        expect(detectLanguage("Hello world")).toBeUndefined();
+    });
+
+    it("gives decomposed text and either apostrophe one answer", () => {
+        for (const text of [
+            "Je préfère être à côté de la fenêtre",
+            "Příliš žluťoučký kůň úpěl ďábelské ódy",
+            "모든 인간은 태어날 때부터 자유롭다",
+            "L’été, c’est l’heure d’aller à la plage",
+        ]) {
+            const composed = detectLanguage(text.replaceAll("’", "'"));
+            expect(detectLanguage(text.normalize("NFD"))).toEqual(composed);
+        }
+    });
 });

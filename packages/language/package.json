@@ -1,10 +1,14 @@
 {
     "name": "@sgx4u/language-toolkit",
     "version": "1.0.0",
-    "description": "English word forms, numbers in words, syllables, readability and phonetic codes, plus stop words, keywords and language detection.",
+    "description": "English word forms, numbers in words, syllables, readability and phonetic codes, plus stop words, keywords, profanity and language detection.",
     "keywords": [
         "language",
         "language-toolkit",
+        "pluralize",
+        "profanity",
+        "keywords",
+        "language-detection",
         "helpers",
         "typescript",
         "utility"
