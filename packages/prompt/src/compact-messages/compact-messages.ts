@@ -1,4 +1,8 @@
-import { assertOverhead, countOneMessage } from "../utils/token-count.util.js";
+import {
+    assertOverhead,
+    countOneMessage,
+    defaultOverheadTokens,
+} from "../utils/token-count.util.js";
 import type { PromptMessageType } from "../types/prompt-message.type.js";
 import type { CompactMessagesArgumentsType } from "./compact-messages.type.js";
 
@@ -8,8 +12,8 @@ import type { CompactMessagesArgumentsType } from "./compact-messages.type.js";
  *
  * A chat that fits comes back as it is, without a call to `summarize`.
  * Otherwise the system messages are kept and moved to the front, the newest
- * messages that fit beside `summaryTokens` are kept, and `summarize` gets the
- * older ones. Its text follows the system messages as a user message, and an
+ * messages that fit beside a summary of `summaryTokens` and its message
+ * overhead are kept, and `summarize` gets the older ones. Its text follows the system messages as a user message, and an
  * empty text adds none. A tool result is never cut from its call. Tokens are
  * counted as `countMessageTokens` counts them. The input is not changed.
  *
@@ -45,7 +49,13 @@ export async function compactMessages({
     );
     const chatTotal = chatCounts.reduce((sum, count) => sum + count, 0);
     const room = maxTokens - (total - chatTotal);
-    const start = findStart(chat, chatCounts, room - summaryTokens);
+    // The summary message costs its overhead too.
+    const reserved =
+        summaryTokens === 0
+            ? 0
+            : summaryTokens +
+              (options.messageOverheadTokens ?? defaultOverheadTokens);
+    const start = findStart(chat, chatCounts, room - reserved);
     if (start === undefined) {
         throw new RangeError(
             `compactMessages: maxTokens must be at least the system messages, summaryTokens and the newest turn, received ${maxTokens}`,

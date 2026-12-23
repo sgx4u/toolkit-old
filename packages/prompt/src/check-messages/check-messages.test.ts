@@ -41,3 +41,13 @@ describe("checkMessages", () => {
         expect(checkMessages([])).toEqual([]);
     });
 });
+
+describe("checkMessages with empty text parts", () => {
+    it("reports a message whose texts are all empty", () => {
+        expect(
+            checkMessages([
+                { role: "user", content: [{ type: "text", text: "" }] },
+            ]),
+        ).toEqual([{ index: 0, problem: "emptyMessage" }]);
+    });
+});

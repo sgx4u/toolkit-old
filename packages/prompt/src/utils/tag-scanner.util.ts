@@ -3,6 +3,9 @@ import { isTagName } from "./escape.util.js";
 /** The longest opening tag, attributes included, that is read as a tag. */
 const maxTagLength = 500;
 
+/** What a tag may hold before its `>`; a quoted value may hold `<` and `>`. */
+const tagBodyPattern = /^(?:=\s*"[^"]*"|=\s*'[^']*'|=(?!\s*["'])|[^<>=])*/;
+
 /** A tag opening or closing, or a piece of text with the tag it is inside. */
 export type TagEventType =
     | { type: "open" | "close"; tag: string }
@@ -102,8 +105,9 @@ function matchTag(
         if (!/\s/.test(text[next]!)) continue;
 
         const tail = text.slice(next, at + maxTagLength);
-        const stop = tail.search(/[<>]/);
-        if (stop === -1) {
+        const stop = tagBodyPattern.exec(tail)![0].length;
+        // The text ends, or a quoted value is still open.
+        if (stop === tail.length || tail[stop] === "=") {
             if (text.length < at + maxTagLength) return "partial";
         } else if (
             tail[stop] === ">" &&

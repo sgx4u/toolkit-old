@@ -1,8 +1,8 @@
 /**
  * A `<` that can start a tag, a comment or a model's special token: one before
- * a letter, `_`, `:`, `!`, `?`, `|` or `/`.
+ * a letter, `_`, `:`, `!`, `?`, `|`, the full-width `｜` or `/`.
  */
-const tagStartPattern = /<(?=[\p{L}_:!?|/]|\s+\/)/gu;
+const tagStartPattern = /<(?=[\p{L}_:!?|｜/]|\s+\/)/gu;
 
 /** Writes each `<` that can start a tag as `&lt;`, and leaves `a < b` alone. */
 export function escapeTags(text: string): string {

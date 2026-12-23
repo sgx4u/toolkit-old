@@ -143,3 +143,16 @@ describe("toGeminiContents", () => {
         ).toThrow("anthropic provider part");
     });
 });
+
+describe("toGeminiContents with a large integer in a result", () => {
+    it("keeps the result as text", () => {
+        const content = '{"id":1234567890123456789}';
+        const { contents } = toGeminiContents([
+            { role: "tool", toolCallId: "c1", name: "f", content },
+        ]);
+
+        expect(contents[0]!.parts[0]).toMatchObject({
+            functionResponse: { response: { result: content } },
+        });
+    });
+});

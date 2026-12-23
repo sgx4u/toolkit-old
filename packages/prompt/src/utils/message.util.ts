@@ -67,6 +67,25 @@ export function addProviderFields(
     return result;
 }
 
+/**
+ * The blocks or parts of a message with its fields for a provider on the one
+ * at `at`, since these formats have no place for them on a message.
+ */
+export function addMessageFields<BlockType extends NodeType>(
+    blocks: BlockType[],
+    message: PromptMessageType,
+    provider: PromptProviderType,
+    at?: number,
+): BlockType[] {
+    const last = at ?? blocks.length - 1;
+    const block = blocks[last];
+    if (block === undefined) return blocks;
+    const result = [...blocks];
+    result[last] = addProviderFields(block, message, provider) as BlockType;
+
+    return result;
+}
+
 /** The arguments of a call as an object, parsed when they are JSON text. */
 export function readArgumentsObject(
     functionName: string,

@@ -98,3 +98,33 @@ describe("compactMessages", () => {
         ).rejects.toThrow("summaryTokens must be a non-negative integer");
     });
 });
+
+describe("compactMessages with a summary of exactly summaryTokens", () => {
+    const words = (count: number) => Array(count).fill("w").join(" ");
+    const compact = (lengths: number[], summarize: () => string) =>
+        compactMessages({
+            messages: lengths.map((length) => ({
+                role: "user" as const,
+                content: words(length),
+            })),
+            maxTokens: 100,
+            countTokens: (content) => content.split(" ").length,
+            summarize,
+        });
+
+    it("keeps room for the overhead of the summary message", async () => {
+        await expect(compact([100, 40, 30], () => words(25))).resolves.toEqual([
+            { role: "user", content: words(25) },
+            { role: "user", content: words(30) },
+        ]);
+    });
+
+    it("fails before summarize when that room is not there", async () => {
+        const summarize = vi.fn(() => words(25));
+
+        await expect(compact([100, 71], summarize)).rejects.toThrow(
+            "maxTokens must be at least",
+        );
+        expect(summarize).not.toHaveBeenCalled();
+    });
+});

@@ -13,7 +13,7 @@ export type CompactMessagesArgumentsType = MessageTokenOptionsType & {
      */
     summarize: (messages: PromptMessageType[]) => string | Promise<string>;
     /**
-     * The room kept for the summary.
+     * The room kept for the text of the summary.
      *
      * @defaultValue a quarter of `maxTokens`, rounded down
      */

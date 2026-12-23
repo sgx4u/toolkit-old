@@ -116,3 +116,25 @@ describe("fromAnthropicMessages", () => {
         );
     });
 });
+
+describe("fromAnthropicMessages with wrong outer input", () => {
+    it("reads a null system as absent", () => {
+        expect(
+            fromAnthropicMessages({ system: null, messages: [] } as never),
+        ).toEqual([]);
+    });
+
+    it.each([
+        undefined,
+        null,
+        [],
+        "text",
+        {},
+        { messages: {} },
+        { messages: null },
+        { system: 5, messages: [] },
+        { system: {}, messages: [] },
+    ])("throws a RangeError for %j", (input) => {
+        expect(() => fromAnthropicMessages(input as never)).toThrow(RangeError);
+    });
+});

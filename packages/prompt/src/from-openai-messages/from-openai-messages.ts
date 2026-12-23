@@ -5,6 +5,7 @@ import type {
     PromptToolCallPartType,
     PromptUserMessageType,
 } from "../types/prompt-message.type.js";
+import { parseExactJson } from "../utils/json.util.js";
 import { isNode, type NodeType } from "../utils/message.util.js";
 import {
     createReadError,
@@ -22,7 +23,8 @@ const dataUrlPattern = /^data:([^;,]+);base64,/;
  *
  * A `developer` message is a system message that is written back as
  * `developer`. A `data:` URL becomes Base64 with its media type. Tool call
- * arguments are parsed, and stay text when they are not JSON. A part the
+ * arguments are parsed, and stay text when they are not JSON or hold an
+ * integer too large for a number. A part the
  * neutral shape does not know, such as a refusal or a file by id, is kept as a
  * provider part, and other fields, such as `name`, in `providerFields`, so
  * `toOpenAiMessages` writes them back. The `annotations` of a reply are left
@@ -33,7 +35,7 @@ const dataUrlPattern = /^data:([^;,]+);base64,/;
  * [Chat Completions reference](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create)
  * on 2026-12-23.
  *
- * @throws {@link RangeError} When a message does not have this shape.
+ * @throws {@link RangeError} When `messages` is not a list, or a message does not have this shape.
  * @example
  * fromOpenAiMessages([{ role: "developer", content: "Be brief." }])
  * // [{ role: "system", content: "Be brief.", providerFields: { "openai-chat": { role: "developer" } } }]
@@ -43,6 +45,14 @@ const dataUrlPattern = /^data:([^;,]+);base64,/;
 export function fromOpenAiMessages(
     messages: readonly object[],
 ): PromptMessageType[] {
+    if (!Array.isArray(messages)) {
+        throw createReadError(
+            "fromOpenAiMessages",
+            "messages",
+            "a list",
+            messages,
+        );
+    }
     const callNames = new Map<string, string>();
 
     return messages.map((value, index) => {
@@ -291,15 +301,13 @@ function readToolCall(
 }
 
 /**
- * The parsed arguments, or the text when it is not JSON or is a JSON string,
- * which would be read as JSON text on the way back.
+ * The parsed arguments, or the text when it is not JSON, holds an integer a
+ * number cannot keep, or is a JSON string, which would be read as JSON text on
+ * the way back.
  */
 function parseArguments(text: string): unknown {
     if (text === "") return {};
-    try {
-        const value = JSON.parse(text) as unknown;
-        return typeof value === "string" ? text : value;
-    } catch {
-        return text;
-    }
+    const value = parseExactJson(text);
+
+    return value === undefined || typeof value === "string" ? text : value;
 }

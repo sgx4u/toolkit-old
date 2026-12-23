@@ -50,3 +50,108 @@ describe("parseChoice", () => {
         ).toBeUndefined();
     });
 });
+
+describe("parseChoice with real reply shapes", () => {
+    const cities = ["London", "Paris", "Rome", "Oslo", "Bern"];
+    const read = (text: string) =>
+        parseChoice({ text, choices: cities })?.label;
+
+    it.each([
+        ["B", "B"],
+        ["b", "B"],
+        ["B.", "B"],
+        ["(B)", "B"],
+        ["[B]", "B"],
+        ["**C**", "C"],
+        ["Paris", "B"],
+        ["paris.", "B"],
+        ['"Paris"', "B"],
+        ["B) Paris", "B"],
+        ["B. Paris", "B"],
+        ["B: Paris", "B"],
+        ["(B) Paris", "B"],
+        ["**B)** Paris", "B"],
+        ["**B. Paris**", "B"],
+        ["B) Paris, because it is the capital of France.", "B"],
+        ["A) London", "A"],
+        ["A. London is the capital of England.", "A"],
+        ["Option D because it is the oldest.", "D"],
+        ["option D", "D"],
+        ["**Option B**", "B"],
+        ["The correct answer is (B).", "B"],
+        ["The correct answer is **B**.", "B"],
+        ["The answer is B) Paris.", "B"],
+        ["The answer is Paris.", "B"],
+        ["The answer is: B", "B"],
+        ["Answer: B", "B"],
+        ["**Answer:** (B) Paris", "B"],
+        ["**Answer: B**", "B"],
+        ["Final answer: B", "B"],
+        ["The correct option is B.", "B"],
+        ["The best answer would be B.", "B"],
+        ["I would choose B.", "B"],
+        ["I'd pick option C.", "C"],
+        ["I choose A because it fits.", "A"],
+        ["The answer is A since it is older.", "A"],
+        ["The answer is A, I think.", "A"],
+        ["I am not sure, but the answer is B.", "B"],
+        ["No, the answer is B.", "B"],
+        ["Let me think. The city is in France.\n\nAnswer: B", "B"],
+        ["The answer is B. A city on the Seine, it fits.", "B"],
+        [
+            "The answer is B. It is in the U.S.A. of Europe, e.g. near the sea.",
+            "B",
+        ],
+        ["The answer is A. Yes, the answer is London.", "A"],
+    ])("reads %j as %s", (text, label) => {
+        expect(read(text)).toBe(label);
+    });
+
+    it.each([
+        "The answer is A or B.",
+        "The answer is A and C.",
+        "Answer: A/B",
+        "Answer: B or A",
+        "The answer is B, C or D.",
+        "A) or B)",
+        "A. London or B. Paris",
+        "The answer is Paris or London.",
+        "I would not choose A.",
+        "I wouldn't choose A.",
+        "Never select B.",
+        "Do not pick A, it is wrong.",
+        "A) is wrong.",
+        "Option A is incorrect.",
+        "The answer is B, not A.",
+        "The answer is B. Option A is wrong.",
+        "The answer is B. London is too far north.",
+        "Option A is a trap; B is right.",
+        "B) Paris. The answer is C.",
+        "The answer is A matter of opinion.",
+        "E.g. it depends.",
+        "Either A or B could work.",
+        "Both A and B.",
+        "I cannot choose.",
+        "I'm not sure the answer is B.",
+    ])("gives undefined for %j", (text) => {
+        expect(read(text)).toBeUndefined();
+    });
+
+    it("reads replies with numbers and words as choices", () => {
+        const label = (text: string, choices: string[]) =>
+            parseChoice({ text, choices })?.label;
+
+        expect(
+            label("The answer is C) 4, as 2 + 2 = 4.", ["2", "3", "4"]),
+        ).toBe("C");
+        expect(label("B) Vitamin C", ["Vitamin A", "Vitamin C", "Zinc"])).toBe(
+            "B",
+        );
+        expect(label("A) Yes, there is no doubt.", ["Yes", "No"])).toBe("A");
+        expect(label("The answer is York.", ["New York", "York"])).toBe("B");
+        expect(label("The answer is New York.", ["New York", "York"])).toBe(
+            "A",
+        );
+        expect(label("The answer is A dog.", ["A cat", "A dog"])).toBe("B");
+    });
+});

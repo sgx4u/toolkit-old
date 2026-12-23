@@ -47,3 +47,16 @@ describe("parseTaggedOutput", () => {
         );
     });
 });
+
+describe("parseTaggedOutput with > in a quoted attribute", () => {
+    it.each([
+        '<a why="x > y">42</a>',
+        "<a why='x > y' n=1>42</a>",
+        '<a why = "<b>">42</a>',
+        "<a it's>42</a>",
+    ])("reads %j", (text) => {
+        expect(parseTaggedOutput({ text, tags: ["a"] })).toEqual([
+            { tag: "a", text: "42", isClosed: true },
+        ]);
+    });
+});

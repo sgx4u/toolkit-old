@@ -121,3 +121,38 @@ describe("fromOpenAiMessages", () => {
         );
     });
 });
+
+describe("fromOpenAiMessages with wrong outer input", () => {
+    it.each([undefined, null, {}, "text", { messages: [] }])(
+        "throws a RangeError for %j",
+        (input) => {
+            expect(() => fromOpenAiMessages(input as never)).toThrow(
+                RangeError,
+            );
+        },
+    );
+});
+
+describe("fromOpenAiMessages with large integers", () => {
+    const read = (text: string) => {
+        const [message] = fromOpenAiMessages([
+            {
+                role: "assistant",
+                tool_calls: [
+                    { id: "c1", function: { name: "f", arguments: text } },
+                ],
+            },
+        ]);
+
+        return (message!.content as { arguments: unknown }[])[0]!.arguments;
+    };
+
+    it("keeps the JSON text when a number would change", () => {
+        const text = '{"id":1234567890123456789}';
+
+        expect(read(text)).toBe(text);
+        expect(read('{"id":9007199254740991}')).toEqual({
+            id: 9007199254740991,
+        });
+    });
+});

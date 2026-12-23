@@ -6,6 +6,9 @@ import type {
 } from "../types/prompt-message.type.js";
 import { getParts } from "./message.util.js";
 
+/** The tokens a message costs beside its content, when not given. */
+export const defaultOverheadTokens = 4;
+
 /** Throws for an overhead that is not a non-negative integer. */
 export function assertOverhead(
     functionName: string,
@@ -24,7 +27,7 @@ export function countOneMessage(
     {
         countTokens = estimateTokenCount,
         countMediaTokens = () => 1600,
-        messageOverheadTokens = 4,
+        messageOverheadTokens = defaultOverheadTokens,
     }: MessageTokenOptionsType,
 ): number {
     let total = messageOverheadTokens;

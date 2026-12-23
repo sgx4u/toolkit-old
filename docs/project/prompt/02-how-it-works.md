@@ -38,9 +38,9 @@ formatPrompt({ template: "{{a}}", values: { a: "{{b}}" } });
 
 <h2 id="messages">💬 One message list</h2>
 
-A message has a `role` of `system`, `user`, `assistant` or `tool`, and `content` that is a string or a list of parts. A part is text, an image, a file, a tool call, reasoning with its signature, or a provider part. An image or a file is a URL, or Base64 with its media type. A tool call has an `id`, a `name` and `arguments`, parsed or as JSON text, like the calls `readLlmResponse` of the llm package returns. A tool result is a message of its own.
+A message has a `role` of `system`, `user`, `assistant` or `tool`, and `content` that is a string or a list of parts. A part is text, an image, a file, a tool call, reasoning with its signature, or a provider part. An image or a file is a URL, or Base64 with its media type. A tool call has an `id`, a `name` and `arguments`, parsed or as JSON text. A tool result is a message of its own.
 
-A provider part holds what only one provider knows, such as a redacted thinking block. `providerFields` holds extra fields, such as `cache_control`. The converter of that provider writes both back; another converter ignores extra fields and refuses a provider part.
+A provider part holds what only one provider knows, such as a redacted thinking block. `providerFields` holds extra fields, such as `cache_control`. The converter of that provider writes both back; another converter ignores extra fields and refuses a provider part. Anthropic and Gemini have no place for fields on a message, so the extra fields of a message are written on its last block or part.
 
 ```ts
 import {
@@ -107,7 +107,7 @@ allocateTokenBudget({
 
 <h2 id="replies">📤 Reading a reply</h2>
 
-`parseTaggedOutput` returns tagged blocks of a whole reply, and `createTaggedOutputStream` splits a streamed one. `stripReasoningBlocks` removes thinking blocks. `parseCitations` finds markers such as `[1]` and the documents they name. `parseChoice` gives the lettered option a reply picked, and `undefined` when it is not clear.
+`parseTaggedOutput` returns tagged blocks of a whole reply, and `createTaggedOutputStream` splits a streamed one. `stripReasoningBlocks` removes thinking blocks. `parseCitations` finds markers such as `[1]` and the documents they name. `parseChoice` gives the lettered option a reply picked, and `undefined` when it is not clear, such as when the reply negates its pick or names a second option.
 
 <br />
 

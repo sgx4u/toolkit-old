@@ -28,17 +28,17 @@ import type { FromAnthropicMessagesArgumentsType } from "./from-anthropic-messag
  * [Messages API reference](https://platform.claude.com/docs/en/api/messages)
  * on 2026-12-23.
  *
- * @throws {@link RangeError} When a message or block does not have this shape.
+ * @throws {@link RangeError} When the request, a message or a block does not have this shape. A `null` system counts as absent.
  * @example
  * fromAnthropicMessages({ system: "Be brief.", messages: [{ role: "user", content: "Hi" }] })
  * // [{ role: "system", content: "Be brief." }, { role: "user", content: "Hi" }]
  * @see {@link toAnthropicMessages} Writes this shape.
  * @see {@link fromOpenAiMessages} Reads OpenAI's shape.
  */
-export function fromAnthropicMessages({
-    system,
-    messages,
-}: FromAnthropicMessagesArgumentsType): PromptMessageType[] {
+export function fromAnthropicMessages(
+    request: FromAnthropicMessagesArgumentsType,
+): PromptMessageType[] {
+    const { system, messages } = readRequest(request);
     const result: PromptMessageType[] = [];
     if (system !== undefined) {
         result.push({
@@ -55,6 +55,38 @@ export function fromAnthropicMessages({
     });
 
     return result;
+}
+
+/** The two fields, checked; a `null` system counts as absent. */
+function readRequest(request: unknown): {
+    system: string | unknown[] | undefined;
+    messages: unknown[];
+} {
+    const node = requireNode("fromAnthropicMessages", "request", request);
+    const system = node["system"] ?? undefined;
+    const { messages } = node;
+    if (
+        system !== undefined &&
+        typeof system !== "string" &&
+        !Array.isArray(system)
+    ) {
+        throw createReadError(
+            "fromAnthropicMessages",
+            "system",
+            "a string or a list",
+            system,
+        );
+    }
+    if (!Array.isArray(messages)) {
+        throw createReadError(
+            "fromAnthropicMessages",
+            "messages",
+            "a list",
+            messages,
+        );
+    }
+
+    return { system, messages };
 }
 
 /** Adds the neutral messages of one Anthropic message to `result`. */

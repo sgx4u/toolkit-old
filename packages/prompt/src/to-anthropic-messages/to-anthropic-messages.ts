@@ -8,6 +8,7 @@ import type {
     PromptToolMessageType,
 } from "../types/prompt-message.type.js";
 import {
+    addMessageFields,
     addProviderFields,
     createPartError,
     getParts,
@@ -28,15 +29,24 @@ import type {
  * Every system message is moved into `system`, also one in the middle of the
  * chat. Tool results become `tool_result` blocks of a user message.
  * Neighbouring messages of one role are merged, with the tool results first as
- * the API requires. Empty texts and messages left with nothing are left out. A
- * file must be a PDF or plain text, and by URL a PDF. Gemini signatures are
- * left out. A part with no place in this format is an error.
+ * the API requires. Empty texts are left out, and so is a message left with
+ * nothing, with its fields. A file must be a PDF or plain text, and by URL a
+ * PDF. Gemini signatures are left out. A part with no place in this format is
+ * an error.
+ *
+ * The format has no place for fields on a message, so the `providerFields` of
+ * a message, such as `cache_control`, are written on its last block, or on
+ * the last that is not a thinking block. Its string content then becomes a
+ * text block.
  *
  * Shapes checked against the
  * [Messages API reference](https://platform.claude.com/docs/en/api/messages)
  * and the
  * [tool result rules](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls)
  * on 2026-12-23.
+ *
+ * Call arguments given as JSON text are parsed, so an integer too large for a
+ * number is rounded.
  *
  * @throws {@link RangeError} When a part has no place in this format.
  * @throws {@link RangeError} When a tool call or result has no id, or its arguments are not an object.
@@ -85,26 +95,19 @@ function appendMessage(
     let content: string | AnthropicBlockType[];
     if (message.role === "tool") {
         content = [toToolResult(message)];
-    } else if (typeof message.content === "string") {
+    } else if (
+        typeof message.content === "string" &&
+        !message.providerFields?.anthropic
+    ) {
         content = message.content;
     } else {
-        content = getParts(message.content)
-            .filter((part) => !isEmptyText(part))
-            .map((part) => toBlock(part, message.role));
+        content = toMessageBlocks(message, message.role);
     }
     if (content.length === 0) return;
 
-    const next =
-        message.role === "tool"
-            ? { role, content }
-            : (addProviderFields(
-                  { role, content },
-                  message,
-                  "anthropic",
-              ) as AnthropicMessageType);
     const previous = result.at(-1);
     if (previous?.role !== role) {
-        result.push(next as AnthropicMessageType);
+        result.push({ role, content });
         return;
     }
     if (typeof previous.content === "string") {
@@ -115,6 +118,21 @@ function appendMessage(
     } else {
         for (const block of content) previous.content.push(block);
     }
+}
+
+/** The blocks of a message, with its own fields on the last that takes them. */
+function toMessageBlocks(
+    message: PromptMessageType,
+    role: string,
+): AnthropicBlockType[] {
+    const blocks = getParts(message.content)
+        .filter((part) => !isEmptyText(part))
+        .map((part) => toBlock(part, role));
+    // A thinking block takes no `cache_control`.
+    let at = blocks.length - 1;
+    while (at > 0 && blocks[at]!.type.endsWith("thinking")) at -= 1;
+
+    return addMessageFields(blocks, message, "anthropic", at);
 }
 
 /** The `system` field: the one string, or every text as a block. */
@@ -130,9 +148,7 @@ function toSystem(
         return first!.content === "" ? undefined : first!.content;
     }
     const blocks = messages.flatMap((message) =>
-        getParts(message.content)
-            .filter((part) => !isEmptyText(part))
-            .map((part) => toBlock(part, "system")),
+        toMessageBlocks(message, "system"),
     );
 
     return blocks.length === 0 ? undefined : blocks;
@@ -147,7 +163,9 @@ function toToolResult(message: PromptToolMessageType): AnthropicBlockType {
     const content =
         typeof message.content === "string"
             ? message.content
-            : message.content.map((part) => toBlock(part, "tool"));
+            : message.content
+                  .filter((part) => !isEmptyText(part))
+                  .map((part) => toBlock(part, "tool"));
     if (content.length > 0) block["content"] = content;
     if (message.isError) block["is_error"] = true;
 

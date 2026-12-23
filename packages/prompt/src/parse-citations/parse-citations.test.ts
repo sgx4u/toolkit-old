@@ -39,3 +39,15 @@ describe("parseCitations", () => {
         expect(Date.now() - started).toBeLessThan(5000);
     });
 });
+
+describe("parseCitations with Windows line endings", () => {
+    it.each([
+        "~~~\r\n[1]\r\n~~~\r\nHot [1].",
+        "Hot [1].\r\n~~~js\r\n[1]\r\n",
+        "```\r\n[1]\r\n\r\nHot [1].\r\n```\r\nHot [1].",
+    ])("skips fenced code in %j", (text) => {
+        expect(
+            parseCitations({ text, documents: [{ content: "a" }] }),
+        ).toHaveLength(1);
+    });
+});

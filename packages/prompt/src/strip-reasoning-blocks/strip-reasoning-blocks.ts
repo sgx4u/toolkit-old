@@ -8,7 +8,9 @@ import type { StripReasoningBlocksArgumentsType } from "./strip-reasoning-blocks
  * is removed to the end. Some servers put the opening tag in the prompt, so a
  * reply that has a closing tag before any opening one loses everything up to
  * it. When something is removed, the white space at the start of the result is
- * removed too; otherwise the text comes back as it is.
+ * removed too; otherwise the text comes back as it is. Tags are read as
+ * `parseTaggedOutput` reads them, so an opening tag of more than 500
+ * characters is not read.
  *
  * @throws {@link RangeError} When a name in `tags` is not a tag name.
  * @example

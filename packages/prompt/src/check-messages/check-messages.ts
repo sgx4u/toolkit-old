@@ -2,7 +2,12 @@ import type {
     PromptMessageType,
     PromptToolCallPartType,
 } from "../types/prompt-message.type.js";
-import { getCallKey, getParts, getToolCalls } from "../utils/message.util.js";
+import {
+    getCallKey,
+    getParts,
+    getToolCalls,
+    isEmptyText,
+} from "../utils/message.util.js";
 import type {
     MessageIssueType,
     MessageProblemType,
@@ -14,7 +19,7 @@ type OpenCallType = { call: PromptToolCallPartType; index: number };
 /**
  * Lists what a provider would refuse in a message list.
  *
- * It reports empty messages, a first turn that is not the user's, tool calls
+ * It reports empty messages, also ones with only empty texts, a first turn that is not the user's, tool calls
  * with no result directly after them, and results that answer no such call. A
  * result matches its call by id, or by name when there is no id. A list that
  * ends on an unanswered call is reported too. It does not check what one
@@ -55,7 +60,7 @@ export function checkMessages(
         } else {
             reportOpenCalls(open, issues);
             open = getToolCalls(message).map((call) => ({ call, index }));
-            if (getParts(message.content).length === 0) {
+            if (getParts(message.content).every(isEmptyText)) {
                 issues.push(createIssue(index, "emptyMessage"));
             }
         }

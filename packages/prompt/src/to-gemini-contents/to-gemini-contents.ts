@@ -4,6 +4,7 @@ import type {
     PromptToolMessageType,
 } from "../types/prompt-message.type.js";
 import {
+    addMessageFields,
     addProviderFields,
     createPartError,
     getParts,
@@ -13,6 +14,7 @@ import {
     readArgumentsObject,
     type NodeType,
 } from "../utils/message.util.js";
+import { parseExactJson } from "../utils/json.util.js";
 import type {
     GeminiContentType,
     GeminiPartType,
@@ -28,15 +30,22 @@ import type {
  * calls are followed by their results together. A tool result becomes a
  * `functionResponse` whose `response` is the result when it is a JSON object,
  * `{ result }` otherwise, and `{ error }` for a failed call. A file name is
- * left out. Empty texts are left out. A part with no place in this format is
- * an error.
+ * left out. Empty texts are left out, and so is a message left with nothing,
+ * with its fields. A part with no place in this format is an error.
+ *
+ * A `Content` has only `role` and `parts`, so the `providerFields` of a
+ * message are written on its last part.
+ *
+ * A JSON result that holds an integer too large for a number is sent as text.
+ * Call arguments given as JSON text are parsed, so such an integer in them is
+ * rounded.
  *
  * Gemini 3 and newer refuse a tool call of the current turn without the
  * signature they put on it. For a call another model made, set its
  * `thoughtSignature` to `"skip_thought_signature_validator"`.
  *
  * Shapes checked against the
- * [API reference](https://aistudio.google.com/api-reference/caching) and the
+ * [generateContent reference](https://aistudio.google.com/api-reference/generate-content) and the
  * [thought signature guide](https://aistudio.google.com/docs/thought-signatures?generate-content=true)
  * on 2026-12-23.
  *
@@ -64,9 +73,13 @@ export function toGeminiContents(
         const parts =
             message.role === "tool"
                 ? [toFunctionResponse(message, callNames)]
-                : getParts(message.content)
-                      .filter((part) => !isEmptyText(part))
-                      .map((part) => toPart(part, message.role));
+                : addMessageFields(
+                      getParts(message.content)
+                          .filter((part) => !isEmptyText(part))
+                          .map((part) => toPart(part, message.role)),
+                      message,
+                      "gemini",
+                  );
         if (message.role === "system") {
             for (const part of parts) system.push(part);
         } else if (parts.length > 0) {
@@ -75,13 +88,7 @@ export function toGeminiContents(
             if (previous?.role === role) {
                 for (const part of parts) previous.parts.push(part);
             } else {
-                contents.push(
-                    addProviderFields(
-                        { role, parts },
-                        message,
-                        "gemini",
-                    ) as GeminiContentType,
-                );
+                contents.push({ role, parts });
             }
         }
     }
@@ -124,14 +131,9 @@ function toResponse(
 ): NodeType {
     const text = texts.join("\n");
     if (isError) return { error: text };
-    try {
-        const value = JSON.parse(text) as unknown;
-        if (isNode(value)) return value;
-    } catch {
-        // Plain text.
-    }
+    const value = parseExactJson(text);
 
-    return { result: text };
+    return isNode(value) ? value : { result: text };
 }
 
 /** The Gemini part of a part of a message with the given role. */

@@ -55,7 +55,7 @@ function maskFences(text: string): string {
         .split("\n")
         .map((line) => {
             const [, marker, info] =
-                /^[ \t]{0,3}(`{3,}|~{3,})(.*)$/.exec(line) ?? [];
+                /^[ \t]{0,3}(`{3,}|~{3,})(.*)\r?$/.exec(line) ?? [];
             if (fence === undefined) {
                 if (marker === undefined) return line;
                 if (marker.startsWith("`") && info!.includes("`")) return line;

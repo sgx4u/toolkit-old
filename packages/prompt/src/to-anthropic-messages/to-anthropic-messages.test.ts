@@ -145,3 +145,19 @@ describe("toAnthropicMessages", () => {
         expect(toAnthropicMessages([])).toEqual({ messages: [] });
     });
 });
+
+describe("toAnthropicMessages with empty text in a tool result", () => {
+    it("leaves the empty block out", () => {
+        const [message] = toAnthropicMessages([
+            {
+                role: "tool",
+                toolCallId: "c1",
+                content: [{ type: "text", text: "" }],
+            },
+        ]).messages;
+
+        expect(message!.content).toEqual([
+            { type: "tool_result", tool_use_id: "c1" },
+        ]);
+    });
+});

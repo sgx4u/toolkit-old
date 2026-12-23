@@ -8,7 +8,7 @@ import type {
  * Returns the content of the named `<tag>…</tag>` blocks of a model's reply.
  *
  * Blocks are listed in order, with their content trimmed. An opening tag may
- * have attributes. Inside a block only its own closing tag is read, so other
+ * have attributes; one of more than 500 characters is not read as a tag. Inside a block only its own closing tag is read, so other
  * tags are part of the content. A block the reply never closes is returned
  * with `isClosed: false`. Names are matched exactly, with case. Tags inside
  * code are read like any other.
