@@ -19,6 +19,7 @@ export type MessageTokenOptionsType = {
      * @defaultValue a function that gives `1600`, about one large image; a long PDF costs far more
      */
     countMediaTokens?: (
+        /** The image or file. */
         part: PromptImagePartType | PromptFilePartType,
     ) => number;
     /**

@@ -161,3 +161,34 @@ describe("toAnthropicMessages with empty text in a tool result", () => {
         ]);
     });
 });
+
+describe("toAnthropicMessages with empty texts", () => {
+    const empty = [
+        { type: "text" as const, text: "", thoughtSignature: "sig" },
+        {
+            type: "text" as const,
+            text: "",
+            providerFields: { gemini: { a: 1 } },
+        },
+    ];
+    const hello = { type: "text" as const, text: "Hello" };
+
+    it("leaves them out of messages, system and tool results", () => {
+        expect(
+            toAnthropicMessages([
+                { role: "system", content: [hello, ...empty] },
+                { role: "assistant", content: [hello, ...empty] },
+                { role: "tool", toolCallId: "1", content: [...empty] },
+            ]),
+        ).toEqual({
+            system: [hello],
+            messages: [
+                { role: "assistant", content: [hello] },
+                {
+                    role: "user",
+                    content: [{ type: "tool_result", tool_use_id: "1" }],
+                },
+            ],
+        });
+    });
+});

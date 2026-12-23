@@ -22,7 +22,9 @@ const dataUrlPattern = /^data:([^;,]+);base64,/;
  * list.
  *
  * A `developer` message is a system message that is written back as
- * `developer`. A `data:` URL becomes Base64 with its media type. Tool call
+ * `developer`. A `data:` URL of the form
+ * `data:<media type>;base64,` becomes Base64 with its media type; one with a
+ * parameter, such as `charset`, stays a URL. Tool call
  * arguments are parsed, and stay text when they are not JSON or hold an
  * integer too large for a number. A part the
  * neutral shape does not know, such as a refusal or a file by id, is kept as a

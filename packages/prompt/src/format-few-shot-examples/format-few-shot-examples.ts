@@ -7,6 +7,7 @@ import type { FewShotExampleType } from "./format-few-shot-examples.type.js";
  * The texts are escaped as `wrapUntrustedText` escapes them, so an example
  * taken from user data cannot close its tag: a `<` that can start a tag is
  * written `&lt;`, in outputs too. No examples give `""`.
+ * This lowers the risk of prompt injection and does not remove it.
  *
  * @example
  * formatFewShotExamples([{ input: "2+2", output: "4" }])

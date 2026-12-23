@@ -4,7 +4,7 @@ const sizeLimitConfig = [
         name: "allocateTokenBudget",
         path: "dist/index.js",
         import: "{ allocateTokenBudget }",
-        limit: "0.37 kB",
+        limit: "0.39 kB",
         brotli: true,
     },
     {
@@ -109,14 +109,14 @@ const sizeLimitConfig = [
         name: "parseChoice",
         path: "dist/index.js",
         import: "{ parseChoice }",
-        limit: "1.73 kB",
+        limit: "2.38 kB",
         brotli: true,
     },
     {
         name: "parseCitations",
         path: "dist/index.js",
         import: "{ parseCitations }",
-        limit: "0.58 kB",
+        limit: "0.61 kB",
         brotli: true,
     },
     {
@@ -144,14 +144,14 @@ const sizeLimitConfig = [
         name: "toAnthropicMessages",
         path: "dist/index.js",
         import: "{ toAnthropicMessages }",
-        limit: "1.57 kB",
+        limit: "1.55 kB",
         brotli: true,
     },
     {
         name: "toGeminiContents",
         path: "dist/index.js",
         import: "{ toGeminiContents }",
-        limit: "1.14 kB",
+        limit: "1.15 kB",
         brotli: true,
     },
     {
@@ -171,7 +171,7 @@ const sizeLimitConfig = [
     {
         name: "root",
         path: "dist/index.js",
-        limit: "9.84 kB",
+        limit: "10.49 kB",
         brotli: true,
     },
 ];

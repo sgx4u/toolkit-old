@@ -56,3 +56,14 @@ describe("allocateTokenBudget", () => {
         expect(() => allocateTokenBudget(input as never)).toThrow(argument);
     });
 });
+
+describe("allocateTokenBudget with a minimum above the maximum", () => {
+    it("throws", () => {
+        expect(() =>
+            allocateTokenBudget({
+                maxTokens: 500,
+                sections: { a: { tokens: 200, minTokens: 100, maxTokens: 50 } },
+            }),
+        ).toThrow("sections.a.minTokens");
+    });
+});

@@ -9,7 +9,6 @@ import {
     createPartError,
     getParts,
     getToolCalls,
-    isEmptyText,
     isNode,
     readArgumentsObject,
     type NodeType,
@@ -75,7 +74,7 @@ export function toGeminiContents(
                 ? [toFunctionResponse(message, callNames)]
                 : addMessageFields(
                       getParts(message.content)
-                          .filter((part) => !isEmptyText(part))
+                          .filter(hasContent)
                           .map((part) => toPart(part, message.role)),
                       message,
                       "gemini",
@@ -96,6 +95,19 @@ export function toGeminiContents(
     return system.length === 0
         ? { contents }
         : { systemInstruction: { parts: system }, contents };
+}
+
+/**
+ * Whether a part is worth sending: an empty text is, only when it carries a
+ * signature or fields of Gemini.
+ */
+function hasContent(part: PromptPartType): boolean {
+    return (
+        part.type !== "text" ||
+        part.text !== "" ||
+        part.thoughtSignature !== undefined ||
+        part.providerFields?.gemini !== undefined
+    );
 }
 
 /** The `functionResponse` part of a tool message. */

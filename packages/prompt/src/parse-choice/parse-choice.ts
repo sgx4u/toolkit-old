@@ -6,11 +6,31 @@ import type {
 } from "./parse-choice.type.js";
 
 /** A choice a reply picks, and where in the text it does. */
-type PickType = { index: number; at: number; end: number };
+type PickType = {
+    index: number;
+    at: number;
+    end: number;
+    /** Whether later mentions of other choices leave this pick standing. */
+    isStrong: boolean;
+    /** Whether only the text of a choice without letters matched. */
+    isNumber: boolean;
+};
 
 /** A letter the reply starts with, alone or behind `Option` or `Choice`. */
 const leadingPattern =
-    /^[\s*_([]*(?:(?:[Oo]ption|[Cc]hoice)[\s*_([]+([A-Z])(?![\p{L}\p{N}'])|([A-Z])(?=[).:\]](?!\p{L}\.)))/u;
+    /^[\s*_([]*(?:(?:[Oo]ption|[Cc]hoice)[\s*_([]+([A-Z])(?![\p{L}\p{N}'])|([A-Z])(?=[*_]*[).:\]](?!\p{L}\.)|[*_]*[ \t]*\r?\n|[*_]*[ \t]+is[ \t]+(?:the[ \t]+)?(?:correct|right)\b))/u;
+
+/** What follows a leading letter that is a label, and not a word in prose. */
+const labelEndPattern =
+    /^[*_]*(?:[).:\]]|[ \t]*(?:\r?\n|$)|[ \t]+is\s+(?:the\s+)?(?:correct|right)\b)/i;
+
+/** A line that starts with the label `B`, as in a list of the options. */
+const secondOptionPattern =
+    /\n[ \t*_([]*(?:(?:[Oo]ption|[Cc]hoice)\s+)?B[*_]*[).:\]]/;
+
+/** A later change of mind. */
+const correctionPattern =
+    /(?:^|[.!?\n])[\s*_]*(?:no[,.!]?\s+)?(?:actually|wait|correction|on second thought|scratch that)\b/i;
 
 /** Words that announce the pick, such as `answer is` or `I choose option`. */
 const announcementPattern =
@@ -32,14 +52,25 @@ const markedLetterPattern =
  * `undefined` when that is not clear.
  *
  * It reads a reply that is only a letter or only the text of a choice, one
- * that starts with `B)`, `B.`, `B:` or `Option B`, and words such as
- * `answer is B`, `Answer: (B)`, `the correct option is B` or `I choose B`,
- * also followed by the choice text. A capital letter is needed except when it
- * is the whole reply. A reply that only mentions a choice gives `undefined`.
- * So does one that negates its pick, or that names a second choice by letter
- * or by text, also in an explanation such as `B) Paris, not London`. The text
- * of a choice without letters, such as a number, is not looked for. No
- * choices, or more than 26, give `undefined`.
+ * that starts with a letter or `Option B`, and words such as `answer is B`,
+ * `Answer: (B)`, `the correct option is B` or `I choose B`, also followed by
+ * the choice text. A capital letter is needed except when it is the whole
+ * reply. A reply that only mentions a choice gives `undefined`.
+ *
+ * Other choices named later are taken as explanation, as in
+ * `B) Paris, not London`, after a clear pick: a letter at the very start
+ * written `B)`, `B.`, `B:`, alone on its line or before `is correct`, or
+ * `answer is`, `Answer:`, `correct option is` or `I choose`. It still gives
+ * `undefined` when the pick is negated, is joined to a second one as in
+ * `A or B`, comes with a pick of another choice or is followed by `Actually` or
+ * `Wait` and another name, and when the reply lists the options from `A)`.
+ *
+ * Any other pick, such as `Option B` before plain words, gives `undefined`
+ * when the reply names a second choice by letter or by text. `A` and `I` are
+ * also words, so they name a second choice only when marked, as in `(A)`,
+ * `option A` or `or A`. A choice without letters, such as a number, is picked
+ * by its letter, or when its text is the whole reply. No choices, or more
+ * than 26, give `undefined`.
  *
  * @example
  * parseChoice({ text: "The answer is **B**.", choices: ["Paris", "London"] })
@@ -73,19 +104,30 @@ function readWholeReply(
         : undefined;
 }
 
-/** The one choice the reply picks, when it names no other. */
+/** The one choice the reply picks. */
 function readPick(
     text: string,
     choices: readonly string[],
 ): number | undefined {
     const picks = findPicks(text, choices);
-    const [first] = picks;
-    if (!first || picks.some((pick) => isNegated(text, pick))) return undefined;
+    const kept = picks.filter((pick) => !isNegated(text, pick));
+    const isKept = new Set(kept);
+    const usable = kept.filter((pick) => !pick.isNumber);
+    const winner = usable.find((pick) => pick.isStrong) ?? usable[0];
+    if (!winner) return undefined;
 
-    const named = findNamed(text, choices);
-    for (const { index } of picks) named.add(index);
+    const { index } = winner;
+    const isDisputed =
+        kept.some(
+            (pick) => pick.index !== index || isJoined(text, pick, choices),
+        ) || picks.some((pick) => pick.index === index && !isKept.has(pick));
+    if (isDisputed) return undefined;
+    if (winner.isStrong && !correctionPattern.test(text.slice(winner.end))) {
+        return index;
+    }
+    if (kept.length < picks.length) return undefined;
 
-    return named.size === 1 ? first.index : undefined;
+    return findNamed(text, choices).add(index).size === 1 ? index : undefined;
 }
 
 /** The picks at the start of the reply and after words that announce one. */
@@ -93,9 +135,19 @@ function findPicks(text: string, choices: readonly string[]): PickType[] {
     const picks: PickType[] = [];
     const leading = leadingPattern.exec(text);
     if (leading) {
-        const index = findLabel((leading[1] ?? leading[2])!, choices);
+        const label = (leading[1] ?? leading[2])!;
+        const index = findLabel(label, choices);
+        const end = leading[0].length;
         if (index !== undefined) {
-            picks.push({ index, at: 0, end: leading[0].length });
+            picks.push({
+                index,
+                at: 0,
+                end: skipText(text, end, choices[index]!),
+                isStrong:
+                    labelEndPattern.test(text.slice(end, end + 40)) &&
+                    !(label === "A" && secondOptionPattern.test(text)),
+                isNumber: false,
+            });
         }
     }
     for (const match of text.matchAll(announcementPattern)) {
@@ -106,16 +158,82 @@ function findPicks(text: string, choices: readonly string[]): PickType[] {
         const isArticle = /^A\s+(?!(?:because|since|as|or|and)\b)\p{Ll}/u.test(
             after,
         );
-        const index =
-            label !== undefined && !isArticle
-                ? findLabel(label, choices)
-                : findText(after, choices);
+        const isLabel = label !== undefined && !isArticle;
+        const index = isLabel
+            ? findLabel(label, choices)
+            : findText(after, choices);
         if (index === undefined) continue;
-        const length = label && !isArticle ? 1 : choices[index]!.length;
-        picks.push({ index, at: match.index, end: start + length });
+        picks.push({
+            index,
+            at: match.index,
+            end: isLabel
+                ? skipText(text, start + 1, choices[index]!)
+                : start + choices[index]!.length,
+            isStrong: isClearPick(text, match.index, match[0]),
+            isNumber: !isLabel && !/\p{L}/u.test(choices[index]!),
+        });
     }
 
     return picks;
+}
+
+/** The end of a letter's pick: behind the text of its choice when it follows. */
+function skipText(text: string, from: number, choice: string): number {
+    const gap = /^[\s*_)\]:.–—-]*/.exec(text.slice(from, from + 40))![0];
+    const start = from + gap.length;
+
+    return findText(text.slice(start, start + choice.length + 1), [choice]) ===
+        0
+        ? start + choice.length
+        : from;
+}
+
+/**
+ * Whether announcing words state the reply's own answer, and not one it
+ * reports, supposes or calls wrong.
+ */
+function isClearPick(text: string, at: number, words: string): boolean {
+    const before = text.slice(Math.max(0, at - 80), at);
+    if (/\b(?:if|whether)\b[^.!?\n]*$/i.test(before)) return false;
+    if (/^answer/i.test(words)) {
+        return (
+            /^answer(?:\s+(?:is|would\s+be)\b|[\s*_]*:)/i.test(words) &&
+            /(?:^|[.!?:,\n]|\b(?:the|my|final|correct|right|best|short|so|thus|therefore)\s)[\s*_#>]*$/i.test(
+                before,
+            )
+        );
+    }
+
+    return (
+        /^correct/i.test(words) ||
+        /\bI(?:['’]d|['’]ll|\s+would|\s+will)?\s+$/.test(before)
+    );
+}
+
+/** Whether a second choice is joined to a pick, as in `A or B`. */
+function isJoined(
+    text: string,
+    { index, end }: PickType,
+    choices: readonly string[],
+): boolean {
+    const rest = text.slice(end, end + 200);
+    const join =
+        /^[\s)\]*_"'`]*(?:(,?\s*(?:or\b|\/|&))|,(?:\s*and\b)?|and\b)\s*(?:(?:option|choice|also|maybe|possibly|perhaps|rather)\s+)*[([*_"']*/i.exec(
+            rest,
+        );
+    if (!join) return false;
+
+    const second = rest.slice(join[0].length);
+    const label = /^[A-Z](?![\p{L}\p{N}'’])/u.exec(second)?.[0];
+    const other = label ? findLabel(label, choices) : findText(second, choices);
+    if (other === undefined || other === index) return false;
+    // After a comma or `and`, only a choice that ends its clause is a pick.
+    const tail = second.slice(label ? 1 : choices[other]!.length);
+
+    return (
+        join[1] !== undefined ||
+        /^[ \t)\]*_"']*(?:$|[.!?,;/&\r\n]|(?:or|and)\b)/.test(tail)
+    );
 }
 
 /** Whether the words just before or after a pick take it back. */

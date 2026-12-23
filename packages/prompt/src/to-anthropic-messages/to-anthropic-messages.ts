@@ -12,7 +12,6 @@ import {
     addProviderFields,
     createPartError,
     getParts,
-    isEmptyText,
     readArgumentsObject,
     type NodeType,
 } from "../utils/message.util.js";
@@ -29,8 +28,8 @@ import type {
  * Every system message is moved into `system`, also one in the middle of the
  * chat. Tool results become `tool_result` blocks of a user message.
  * Neighbouring messages of one role are merged, with the tool results first as
- * the API requires. Empty texts are left out, and so is a message left with
- * nothing, with its fields. A file must be a PDF or plain text, and by URL a
+ * the API requires. Empty texts are left out, also one with a signature or
+ * fields, and so is a message left with nothing, with its fields. A file must be a PDF or plain text, and by URL a
  * PDF. Gemini signatures are left out. A part with no place in this format is
  * an error.
  *
@@ -126,13 +125,18 @@ function toMessageBlocks(
     role: string,
 ): AnthropicBlockType[] {
     const blocks = getParts(message.content)
-        .filter((part) => !isEmptyText(part))
+        .filter(hasContent)
         .map((part) => toBlock(part, role));
     // A thinking block takes no `cache_control`.
     let at = blocks.length - 1;
     while (at > 0 && blocks[at]!.type.endsWith("thinking")) at -= 1;
 
     return addMessageFields(blocks, message, "anthropic", at);
+}
+
+/** Whether a part can be a block: the API refuses a text block with no text. */
+function hasContent(part: PromptPartType): boolean {
+    return part.type !== "text" || part.text !== "";
 }
 
 /** The `system` field: the one string, or every text as a block. */
@@ -164,7 +168,7 @@ function toToolResult(message: PromptToolMessageType): AnthropicBlockType {
         typeof message.content === "string"
             ? message.content
             : message.content
-                  .filter((part) => !isEmptyText(part))
+                  .filter(hasContent)
                   .map((part) => toBlock(part, "tool"));
     if (content.length > 0) block["content"] = content;
     if (message.isError) block["is_error"] = true;

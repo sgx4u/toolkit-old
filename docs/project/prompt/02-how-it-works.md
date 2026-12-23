@@ -107,7 +107,7 @@ allocateTokenBudget({
 
 <h2 id="replies">📤 Reading a reply</h2>
 
-`parseTaggedOutput` returns tagged blocks of a whole reply, and `createTaggedOutputStream` splits a streamed one. `stripReasoningBlocks` removes thinking blocks. `parseCitations` finds markers such as `[1]` and the documents they name. `parseChoice` gives the lettered option a reply picked, and `undefined` when it is not clear, such as when the reply negates its pick or names a second option.
+`parseTaggedOutput` returns tagged blocks of a whole reply, and `createTaggedOutputStream` splits a streamed one. `stripReasoningBlocks` removes thinking blocks. `parseCitations` finds markers such as `[1]` and the documents they name. `parseChoice` gives the lettered option a reply picked. A clear pick such as `B) Paris` or `The answer is B` stands when other options are named after it as explanation. The result is `undefined` when the choice is not clear, such as when the reply negates its pick, says `A or B` or goes on to pick another option.
 
 <br />
 

@@ -51,3 +51,14 @@ describe("parseCitations with Windows line endings", () => {
         ).toHaveLength(1);
     });
 });
+
+describe("parseCitations with stray backticks", () => {
+    it("does not take two in different paragraphs as one code span", () => {
+        const text = "A ` mark [1].\n\nAnother [1] ` mark.";
+        expect(
+            parseCitations({ text, documents: [{ content: "a" }] }).map(
+                ({ start }) => start,
+            ),
+        ).toEqual([9, text.lastIndexOf("[1]")]);
+    });
+});

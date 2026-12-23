@@ -156,3 +156,23 @@ describe("toGeminiContents with a large integer in a result", () => {
         });
     });
 });
+
+describe("toGeminiContents with an empty text", () => {
+    it("leaves out one that only carries another provider's fields", () => {
+        expect(
+            toGeminiContents([
+                {
+                    role: "user",
+                    content: [
+                        { type: "text", text: "Hi" },
+                        {
+                            type: "text",
+                            text: "",
+                            providerFields: { anthropic: { a: 1 } },
+                        },
+                    ],
+                },
+            ]),
+        ).toEqual({ contents: [{ role: "user", parts: [{ text: "Hi" }] }] });
+    });
+});

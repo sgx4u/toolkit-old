@@ -44,7 +44,11 @@ export function parseCitations<DocumentType extends PromptDocumentType>({
 
 /** The text with its code written as spaces, so every index stays. */
 function maskCode(text: string): string {
-    return maskInlineCode(maskFences(text));
+    // A code span does not cross a blank line.
+    return maskFences(text)
+        .split(/(\n[ \t\r]*\n)/)
+        .map(maskInlineCode)
+        .join("");
 }
 
 /** Blanks the fenced code blocks, an unclosed one to the end. */

@@ -103,6 +103,30 @@ describe("parseChoice with real reply shapes", () => {
             "B",
         ],
         ["The answer is A. Yes, the answer is London.", "A"],
+        ["B) Paris. London is too far north.", "B"],
+        ["The answer is B. A is wrong because it is older.", "B"],
+        ["**B**\n\nA and C are not capitals.", "B"],
+        ["B\n\nRome is too far south.", "B"],
+        ["The answer is B. London is too far north.", "B"],
+        ["The answer is B, not A.", "B"],
+        ["The answer is B. Option A is wrong.", "B"],
+        ["The answer is B. I would not choose A.", "B"],
+        ["Do not pick A. The answer is B.", "B"],
+        ["Answer: B\n\nA is older and C is smaller.", "B"],
+        ["**Answer:** (B) Paris\n\nLondon is not on the Seine.", "B"],
+        ["Answer: B, but C would also work", "B"],
+        ["B) Paris, not London", "B"],
+        ["(B). Rome and Oslo are smaller.", "B"],
+        ["B: Paris. London and Rome are wrong.", "B"],
+        ["**B. Paris** because Rome is in Italy.", "B"],
+        ["B) Paris\n\nA) is wrong, and so is C).", "B"],
+        ["Option B: Paris. Option A is a trap.", "B"],
+        ["Option B is correct. London is older.", "B"],
+        ["**B** is the correct one. London is older.", "B"],
+        ["I choose B. London is too far north.", "B"],
+        ["Final answer: B (Paris). A was tempting.", "B"],
+        ["The correct option is B; A and C are not.", "B"],
+        ["The answer is Paris, and London is wrong.", "B"],
     ])("reads %j as %s", (text, label) => {
         expect(read(text)).toBe(label);
     });
@@ -122,9 +146,6 @@ describe("parseChoice with real reply shapes", () => {
         "Do not pick A, it is wrong.",
         "A) is wrong.",
         "Option A is incorrect.",
-        "The answer is B, not A.",
-        "The answer is B. Option A is wrong.",
-        "The answer is B. London is too far north.",
         "Option A is a trap; B is right.",
         "B) Paris. The answer is C.",
         "The answer is A matter of opinion.",
@@ -133,8 +154,31 @@ describe("parseChoice with real reply shapes", () => {
         "Both A and B.",
         "I cannot choose.",
         "I'm not sure the answer is B.",
+        "The answer is B. Actually, London is right.",
+        "B) Paris. No, wait, it is Rome.",
+        "B) Paris. Answer: C",
+        "The answer is B. The answer is C.",
+        "The answer is not B. A is.",
+        "The answer is A or B. C is wrong.",
+        "B) Paris or C) Rome",
+        "A) London\nB) Paris\nC) Rome",
+        "A) London is wrong. B) Paris is right.",
+        "The wrong answer is London; Paris is right.",
+        "Some pick London, but it is Paris.",
+        "If the answer is London, then Paris is wrong.",
     ])("gives undefined for %j", (text) => {
         expect(read(text)).toBeUndefined();
+    });
+
+    it.each([
+        ["The answer is 4.5", ["4", "5"]],
+        ["The answer is 1,000", ["1", "2"]],
+        ["The answer is 3/4", ["3", "4"]],
+        ["I choose 2.5 hours", ["2", "3"]],
+        ["The answer is 4", ["3", "4"]],
+        ["B) 4. The answer is 5.", ["5", "4"]],
+    ])("does not pick a number by its text in %j", (text, options) => {
+        expect(parseChoice({ text, choices: options })).toBeUndefined();
     });
 
     it("reads replies with numbers and words as choices", () => {

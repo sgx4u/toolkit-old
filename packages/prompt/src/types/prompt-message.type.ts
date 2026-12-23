@@ -21,6 +21,7 @@ export type PromptSourceType =
           url: string;
           /** Its media type, such as `"image/png"`, when known. */
           mediaType?: string;
+          /** Not used with a URL. */
           data?: never;
       }
     | {
@@ -28,35 +29,43 @@ export type PromptSourceType =
           data: string;
           /** Its media type, such as `"image/png"`. */
           mediaType: string;
+          /** Not used with Base64. */
           url?: never;
       };
 
 /** A piece of text. */
 export type PromptTextPartType = {
+    /** The kind of part. */
     type: "text";
     /** The text. */
     text: string;
     /** The signature Gemini put on this part, sent back as it came. */
     thoughtSignature?: string;
+    /** Fields only one provider knows, written back by its converter. */
     providerFields?: PromptProviderFieldsType;
 };
 
 /** An image. */
 export type PromptImagePartType = PromptSourceType & {
+    /** The kind of part. */
     type: "image";
+    /** Fields only one provider knows, written back by its converter. */
     providerFields?: PromptProviderFieldsType;
 };
 
 /** A file such as a PDF or an audio recording. */
 export type PromptFilePartType = PromptSourceType & {
+    /** The kind of part. */
     type: "file";
     /** The file name or title. */
     name?: string;
+    /** Fields only one provider knows, written back by its converter. */
     providerFields?: PromptProviderFieldsType;
 };
 
 /** A tool the model asked the app to run. */
 export type PromptToolCallPartType = {
+    /** The kind of part. */
     type: "toolCall";
     /** The id its result answers. Only Gemini may give none. */
     id: string | undefined;
@@ -66,11 +75,13 @@ export type PromptToolCallPartType = {
     arguments: unknown;
     /** The signature Gemini put on this call, sent back as it came. */
     thoughtSignature?: string;
+    /** Fields only one provider knows, written back by its converter. */
     providerFields?: PromptProviderFieldsType;
 };
 
 /** Reasoning a model wrote before it answered, to be sent back to it. */
 export type PromptReasoningPartType = {
+    /** The kind of part. */
     type: "reasoning";
     /** The provider that wrote it. No other provider accepts it. */
     provider: "anthropic" | "gemini";
@@ -78,6 +89,7 @@ export type PromptReasoningPartType = {
     text: string;
     /** The signature that proves the text is unchanged. */
     signature?: string;
+    /** Fields only one provider knows, written back by its converter. */
     providerFields?: PromptProviderFieldsType;
 };
 
@@ -86,6 +98,7 @@ export type PromptReasoningPartType = {
  * nothing.
  */
 export type PromptProviderPartType = {
+    /** The kind of part. */
     type: "provider";
     /** The provider whose converter can write it. */
     provider: PromptProviderType;
@@ -104,14 +117,19 @@ export type PromptPartType =
 
 /** Instructions for the model. */
 export type PromptSystemMessageType = {
+    /** Who wrote the message. */
     role: "system";
+    /** The instructions. */
     content: string | (PromptTextPartType | PromptProviderPartType)[];
+    /** Fields only one provider knows, written back by its converter. */
     providerFields?: PromptProviderFieldsType;
 };
 
 /** What the user says. */
 export type PromptUserMessageType = {
+    /** Who wrote the message. */
     role: "user";
+    /** What is said. */
     content:
         | string
         | (
@@ -120,23 +138,29 @@ export type PromptUserMessageType = {
               | PromptFilePartType
               | PromptProviderPartType
           )[];
+    /** Fields only one provider knows, written back by its converter. */
     providerFields?: PromptProviderFieldsType;
 };
 
 /** What the model said and asked for. */
 export type PromptAssistantMessageType = {
+    /** Who wrote the message. */
     role: "assistant";
+    /** The reply, with its tool calls and reasoning. */
     content: string | PromptPartType[];
+    /** Fields only one provider knows, written back by its converter. */
     providerFields?: PromptProviderFieldsType;
 };
 
 /** The result of one tool call. */
 export type PromptToolMessageType = {
+    /** Who wrote the message. */
     role: "tool";
     /** The id of the call it answers, when the call has one. */
     toolCallId: string | undefined;
     /** The name of the tool. Gemini needs it when the call is not in the list. */
     name?: string;
+    /** What the tool returned. */
     content:
         | string
         | (
@@ -147,6 +171,7 @@ export type PromptToolMessageType = {
           )[];
     /** `true` when the tool failed. */
     isError?: boolean;
+    /** Fields only one provider knows, written back by its converter. */
     providerFields?: PromptProviderFieldsType;
 };
 
