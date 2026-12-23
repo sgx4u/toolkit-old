@@ -48,3 +48,12 @@ describe("isPlural", () => {
         expect(isPlural("child's")).toBe(false);
     });
 });
+
+describe("isPlural with an acronym", () => {
+    it.each(["MCUs", "TPUs", "IMUs", "OSes"])(
+        "reports %s as plural",
+        (word) => {
+            expect(isPlural(word)).toBe(true);
+        },
+    );
+});

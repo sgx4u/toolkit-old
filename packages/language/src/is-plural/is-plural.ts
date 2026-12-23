@@ -24,5 +24,7 @@ export function isPlural(text: string): boolean {
     if (text.length === 0 || /['’]s$/iu.test(text)) return false;
 
     const word = text.toLowerCase();
-    return word !== singularForm(word) || word === pluralForm(word);
+    // The caller's casing is read, so that `MCUs` is seen as an acronym.
+    const singular = singularForm(text).toLowerCase();
+    return word !== singular || word === pluralForm(word);
 }
