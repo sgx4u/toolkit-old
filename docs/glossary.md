@@ -45,6 +45,16 @@
 
 <br />
 
+<h2 id="cache-words">🗃️ Cache words</h2>
+
+- **Eviction** — a value leaving a cache: it expired, made room, was replaced or was deleted. See [cache](./brain/modules/cache/README.md).
+- **Least recently used** — the entry that was read or written longest ago, the first to go when a cache is full.
+- **Time to live** — how long a cached value may be used.
+- **Stale value** — a cached value that is past its fresh time and may still be shown while a fresh one loads.
+- **In-flight call** — a call that has started and not settled yet, which later callers can share.
+
+<br />
+
 <h2 id="chunk-words">✂️ Chunk words</h2>
 
 - **Batch** — a group of items that fit a token limit, and optionally an item-count limit, for one model request. See [chunk](./brain/modules/chunk/README.md).
