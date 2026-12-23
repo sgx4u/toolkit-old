@@ -21,9 +21,31 @@ describe("isMatch", () => {
     });
 
     it("stops at the depth limit", () => {
-        const source: Record<string, unknown> = {};
-        source["self"] = source;
+        const build = (): object => {
+            let value: object = {};
+            for (let level = 0; level < 600; level += 1) value = { a: value };
+            return value;
+        };
 
-        expect(isMatch({ object: source, source })).toBe(false);
+        expect(isMatch({ object: build(), source: build() })).toBe(false);
+    });
+
+    it("matches data that contains itself", () => {
+        const build = (name: string): Record<string, unknown> => {
+            const node: Record<string, unknown> = { name };
+            node["self"] = node;
+            return node;
+        };
+
+        expect(isMatch({ object: build("a"), source: build("a") })).toBe(true);
+        expect(isMatch({ object: build("a"), source: build("b") })).toBe(false);
+    });
+
+    it("asks for nothing at an empty slot of the pattern", () => {
+        const source: number[] = new Array<number>(2);
+        source[1] = 2;
+
+        expect(isMatch({ object: [9, 2], source })).toBe(true);
+        expect(isMatch({ object: [9, 3], source })).toBe(false);
     });
 });

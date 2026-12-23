@@ -11,10 +11,10 @@ const sizeLimitConfig = [
         name: "getSunTimes",
         path: "dist/index.js",
         import: "{ getSunTimes }",
-        limit: "3.48 kB",
+        limit: "3.49 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "4.28 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "4.29 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

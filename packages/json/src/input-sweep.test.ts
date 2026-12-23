@@ -27,10 +27,16 @@ const ordinaryArguments: Record<string, unknown> = {
     hashJson: { value: { a: "x" } },
     isJsonValue: { a: 1 },
     isValidJsonPatch: [{ op: "remove", path: "/a" }],
+    findJsonError: '{"a":1}',
     parseJson: '{"a":1}',
+    parseJsonArrayStream: { source: ['{"a":[1,', "2]}"], pointer: "/a" },
+    parseTypedJson: '{"typedJson":[1]}',
+    queryJson: { document: { a: ["x"] }, path: "$.a[*]" },
+    serializeTypedJson: { a: "x" },
+    toJsonValue: { value: { a: "x" }, maximumDepth: 2, maximumItems: 2 },
     parseJsonPointer: "/a/b",
     parseLlmJson: "{a: 1}",
-    parseNdjsonStream: { source: new ReadableStream() },
+    parseNdjsonStream: { source: ['{"a":1}\n', "x"] },
     parsePartialJson: '{"a": "x',
     repairJson: "{a: 1,}",
     stringifyJson: { value: { a: "x" }, space: 2, sortKeys: true },
@@ -39,10 +45,12 @@ const ordinaryArguments: Record<string, unknown> = {
 /** Exports whose one argument is text. */
 const bareStringFunctions = new Set([
     "extractJson",
+    "findJsonError",
     "parseJson",
     "parseJsonPointer",
     "parseLlmJson",
     "parsePartialJson",
+    "parseTypedJson",
     "repairJson",
 ]);
 
@@ -78,7 +86,7 @@ describe("input sweep", () => {
         expect(Object.keys(ordinaryArguments).sort()).toEqual(functionNames);
     });
 
-    it.each(functionNames)("%s returns", (name) => {
+    it.each(functionNames)("%s returns", async (name) => {
         const call = (
             jsonPackage as unknown as Record<
                 string,
@@ -87,10 +95,27 @@ describe("input sweep", () => {
         )[name]!;
 
         for (const argument of listArguments(name, ordinaryArguments[name])) {
-            expect(() => call(argument)).not.toThrow();
+            await expect(consume(call(argument))).resolves.toBeUndefined();
         }
     });
 });
+
+/** Pushes to a returned stream reader, or reads a returned generator. */
+async function consume(result: unknown): Promise<void> {
+    if (typeof result !== "object" || result === null) return;
+
+    if ("push" in result && !Array.isArray(result)) {
+        const stream = result as ReturnType<
+            typeof jsonPackage.createJsonStream
+        >;
+        for (const text of awkwardTexts) {
+            stream.push(text);
+            stream.read();
+        }
+    } else if (Symbol.asyncIterator in result) {
+        for await (const item of result as AsyncIterable<unknown>) void item;
+    }
+}
 
 /** Lists the ordinary argument and its awkward forms, all deeply frozen. */
 function listArguments(name: string, ordinary: unknown): unknown[] {

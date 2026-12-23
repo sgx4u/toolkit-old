@@ -30,4 +30,38 @@ describe("applyObjectPatch", () => {
             }),
         ).toBe(object);
     });
+
+    it("applies several changes to one copy and changes no input", () => {
+        const added = { n: 1 };
+        const object = { a: { list: [1, 2, 3], x: 1 } };
+        const result = applyObjectPatch({
+            object,
+            patch: [
+                { path: ["a", "list", 2], kind: "removed" },
+                { path: ["a", "list", 0], kind: "removed" },
+                { path: ["a", "x"], kind: "removed" },
+                { path: ["b"], kind: "added", after: added },
+                { path: ["b", "n"], kind: "changed", after: 2 },
+                { path: ["no", "path"], kind: "removed" },
+            ],
+        });
+
+        expect(result).toStrictEqual({ a: { list: [2] }, b: { n: 2 } });
+        expect(object).toStrictEqual({ a: { list: [1, 2, 3], x: 1 } });
+        expect(added).toStrictEqual({ n: 1 });
+    });
+
+    it("leaves a class instance unchanged", () => {
+        class User {
+            name = "Ann";
+        }
+        const object = new User();
+
+        expect(
+            applyObjectPatch({
+                object,
+                patch: [{ path: ["name"], kind: "removed" }],
+            }),
+        ).toBe(object);
+    });
 });

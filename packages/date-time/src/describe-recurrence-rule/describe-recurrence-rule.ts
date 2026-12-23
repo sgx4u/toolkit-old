@@ -53,6 +53,7 @@ import { readDateParts } from "../utils/time-zone.util.js";
  * @see {@link formatRecurrenceRule} Writes the same rule as RFC 5545 text.
  * @see {@link parseRecurrenceRule} Reads RFC 5545 text into a rule.
  * @see {@link listRecurrenceOccurrences} Lists the instants the rule produces.
+ * @see {@link parseNaturalRecurrence} Reads a repeat phrase from English.
  */
 export function describeRecurrenceRule(
     rule: RecurrenceRuleType,
