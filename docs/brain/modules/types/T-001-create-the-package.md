@@ -15,7 +15,7 @@ updated: 2026-12-23
 <div align="center">
 <h1 align="center">✅ Create the types package with object types ✅</h1>
 
-<h3 align="center">`@sgx4u/types-toolkit` exports 19 more types: objects.</h3>
+<h3 align="center">`@sgx4u/types-toolkit` exports 22 types for objects and paths.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/T--001-0d9488?style=for-the-badge&labelColor=353535" alt="T-001" />

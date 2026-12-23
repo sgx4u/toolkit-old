@@ -75,7 +75,7 @@ type User = CamelCaseKeys<{ user_id: UserId; created_at: Date }>;
 - **Types only.** Import with `import type`. There is nothing to call.
 - **The well-known names.** A type has no `Type` ending, so `DeepPartial` is `DeepPartial`.
 - **Unions stay apart.** A type that reshapes an object does it for each member of a union, so a discriminated union keeps its discriminant.
-- **A required key rule reads each member.** `RequireAtLeastOne` and `RequireExactlyOne` without key names count the optional keys of each member, or all its keys when none is optional.
+- **A required key rule reads each member.** `RequireAtLeastOne` and `RequireExactlyOne` without key names count the optional keys of each member, or all its keys when none is optional. Index signatures do not count.
 - **Built-ins stay whole.** See [Built-ins](#built-ins).
 - **Depth is limited.** The deep types and the key converters go 20 levels, `PathOf` 6 keys, and a case type reads a literal of fewer than 200 characters.
 - **A type trusts your types.** It cannot see what a value really holds at run time.
@@ -87,16 +87,16 @@ type User = CamelCaseKeys<{ user_id: UserId; created_at: Date }>;
 A type that walks into an object leaves these as they are:
 
 - Primitives, functions (a property typed `Function` too) and classes
-- `Date`, `RegExp`, promises, `WeakMap`, `WeakSet`, `ArrayBuffer` and typed arrays
+- `Date`, `RegExp`, promises, `WeakMap`, `WeakSet`, `ArrayBuffer`, `DataView` and typed arrays
 - `Map` and `Set`, though `DeepPartial` and `DeepReadonly` walk into their values
-- `URL`, `URLSearchParams`, `Blob`, `FormData`, `Headers`, `Request`, `Response`, `AbortController`, `AbortSignal`, `ReadableStream`, `WritableStream`, `TransformStream`, `Event`, `EventTarget` and `Node`, when your `lib` or installed types declare them. The DOM library is not needed
+- `URL`, `URLSearchParams`, `Blob`, `FormData`, `Headers`, `Request`, `Response`, `AbortController`, `AbortSignal`, `ReadableStream`, `WritableStream`, `TransformStream`, `Event`, `EventTarget`, `Node`, `SharedArrayBuffer`, `WeakRef`, `TextEncoder`, `TextDecoder` and `DOMException`, when your `lib` or installed types declare them. The DOM library is not needed
 - `Intl.Collator`, `DateTimeFormat`, `DisplayNames`, `ListFormat`, `Locale`, `NumberFormat`, `PluralRules`, `RelativeTimeFormat` and `Segmenter`
-- A value typed `Error`
+- A value typed `Error` or `AggregateError`
 
 Errors need care, since a log record or an API error has the same shape as an `Error`:
 
 - A plain object type with `name`, `message` and `stack` is data, and is walked like any object.
-- Only a type identical to `Error` stays whole, such as `Error`, `TypeError` or a class that adds no member. `Jsonify` gives `{}` for it. This needs `lib` ES2022 or later; with an older one it is data too.
+- Only a type identical to `Error` or `AggregateError` stays whole, such as `Error`, `TypeError` or a class that adds no member. `Jsonify` gives `{}` for it. This needs `lib` ES2022 or later; with an older one it is data too.
 - An error class with members of its own is walked like any object. `Jsonify` types its `name` and `message`, which `JSON.stringify` leaves out.
 
 <br />

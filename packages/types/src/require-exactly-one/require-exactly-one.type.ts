@@ -11,7 +11,8 @@ import type { Simplify } from "../simplify/simplify.type.js";
  * The other keys do not change. A union is changed member by member: each
  * member gets the rule for the named keys it has, and one with none of them
  * stays as it is. Without the second argument the optional keys of each member
- * count, or all its keys when none is optional. Name keys the type declares: a
+ * count, or all its declared keys when none is optional; index signatures do
+ * not count, and primitives, arrays and built-ins stay. Name keys the type declares: a
  * type with only an index signature has none to name.
  *
  * @example
@@ -23,7 +24,7 @@ import type { Simplify } from "../simplify/simplify.type.js";
  */
 export type RequireExactlyOne<
     Shape,
-    Keys extends KeysOfUnionType<Shape> = never,
+    Keys extends keyof Shape | KeysOfUnionType<Shape> = never,
 > = Shape extends unknown
     ? RequireExactlyOneMemberType<Shape, RuleKeysType<Shape, Keys>>
     : never;

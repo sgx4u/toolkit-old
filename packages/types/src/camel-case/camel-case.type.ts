@@ -7,9 +7,10 @@ import type { ToCaseType } from "../types/words.type.js";
  * Words split at separators, at a change from lower to upper case, before the
  * last capital of an acronym, and between letters and digits. An apostrophe
  * between letters is dropped. Only ASCII characters separate words and only
- * ASCII digits are digits; other symbols stay in their word. A text that is not
- * one literal, or that has 200 characters or more, gives `string`. A union is
- * converted member by member.
+ * ASCII digits are digits. A symbol or a space outside ASCII is read as a
+ * letter without a case, so it can form a word of its own, where the function
+ * drops a symbol such as a dash. A text that is not one literal, or that has 200
+ * characters or more, gives `string`. A union is converted member by member.
  *
  * @example
  * type Name = CamelCase<"XMLHttpRequest">;

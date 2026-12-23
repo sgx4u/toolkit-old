@@ -1,3 +1,5 @@
+import type { IsBuiltInType } from "./built-in.type.js";
+
 /** Every key of every member of a union. */
 export type KeysOfUnionType<Union> = Union extends unknown
     ? keyof Union
@@ -25,22 +27,32 @@ export type ExceptType<Shape, Keys extends PropertyKey> = {
     [Key in keyof Shape as Key extends Keys ? never : Key]: Shape[Key];
 };
 
-/** The keys an object may be created without. */
+/** The named keys an object may be created without. */
 export type OptionalKeyType<Shape> = {
-    [Key in keyof Shape]-?: Record<never, never> extends Pick<Shape, Key>
+    [Key in KnownKeysType<Shape>]-?: Record<never, never> extends Pick<
+        Shape,
+        Key & keyof Shape
+    >
         ? Key
         : never;
-}[keyof Shape];
+}[KnownKeysType<Shape>];
 
 /**
  * The keys of one member of a union that a rule about several keys works on:
  * the named keys the member has, or without names its optional keys, or every
- * key when none is optional.
+ * declared key when none is optional. Without names, primitives, arrays and
+ * built-ins have no such keys.
  */
 export type RuleKeysType<Member, Keys extends PropertyKey> = [Keys] extends [
     never,
 ]
-    ? [OptionalKeyType<Member>] extends [never]
-        ? keyof Member
-        : OptionalKeyType<Member>
+    ? IsBuiltInType<Member> extends true
+        ? never
+        : Member extends readonly unknown[]
+          ? never
+          : Member extends object
+            ? [OptionalKeyType<Member>] extends [never]
+                ? KnownKeysType<Member>
+                : OptionalKeyType<Member>
+            : never
     : Extract<Keys, keyof Member>;

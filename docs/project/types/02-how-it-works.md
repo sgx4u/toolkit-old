@@ -43,7 +43,7 @@ type NewShape = DistributiveOmit<Shape, "id">;
 
 <h2 id="one-of">🔑 Which keys may go together</h2>
 
-The `Require…` types work on each member of a union. A member gets the rule for the named keys it has, and one with none of them stays as it is. Without key names, `RequireAtLeastOne` and `RequireExactlyOne` count the optional keys of a member, or all its keys when none is optional.
+The `Require…` types work on each member of a union. A member gets the rule for the named keys it has, and one with none of them stays as it is. Without key names, `RequireAtLeastOne` and `RequireExactlyOne` count the optional keys of a member, or all its declared keys when none is optional. Index signatures do not count, and primitives, arrays and built-ins stay as they are.
 
 ```ts
 import type { RequireAtLeastOne } from "@sgx4u/types-toolkit";
@@ -110,7 +110,7 @@ type Column = SnakeCase<"userID">;
 // "user_id"
 ```
 
-Only ASCII characters separate words, so a symbol such as `—` or an emoji stays inside its word. Only ASCII digits are digits.
+Only ASCII characters separate words, and only ASCII digits are digits. A symbol or a space outside ASCII is read as a letter without a case, so it can form a word of its own: `SnakeCase<"ab😀cd">` is `"ab_😀_cd"`, as the function writes it. The function drops a symbol such as `—`, and the type keeps it.
 
 <br />
 

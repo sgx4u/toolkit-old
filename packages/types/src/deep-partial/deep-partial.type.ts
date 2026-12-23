@@ -1,4 +1,4 @@
-import type { IsBuiltInType } from "../types/built-in.type.js";
+import type { ClassType, IsBuiltInType } from "../types/built-in.type.js";
 
 /**
  * Makes every nested property optional.
@@ -24,28 +24,31 @@ type DeepPartialLevelType<Shape, Depth extends 0[]> = 0 extends 1 & Shape
     ? Shape
     : Depth["length"] extends 20
       ? Shape
-      : Shape extends Map<infer Key, infer Value>
-        ? Map<Key, DeepPartialLevelType<Value, [...Depth, 0]>>
-        : Shape extends ReadonlyMap<infer Key, infer Value>
-          ? ReadonlyMap<Key, DeepPartialLevelType<Value, [...Depth, 0]>>
-          : Shape extends Set<infer Item>
-            ? Set<DeepPartialLevelType<Item, [...Depth, 0]>>
-            : Shape extends ReadonlySet<infer Item>
-              ? ReadonlySet<DeepPartialLevelType<Item, [...Depth, 0]>>
-              : IsBuiltInType<Shape> extends true
-                ? Shape
-                : Shape extends readonly unknown[]
-                  ? {
-                        [Index in keyof Shape]: DeepPartialLevelType<
-                            Shape[Index],
-                            [...Depth, 0]
-                        >;
-                    }
-                  : Shape extends object
+      : // Before maps and sets: `URLSearchParams` has the shape of a map.
+        Shape extends ClassType
+        ? Shape
+        : Shape extends Map<infer Key, infer Value>
+          ? Map<Key, DeepPartialLevelType<Value, [...Depth, 0]>>
+          : Shape extends ReadonlyMap<infer Key, infer Value>
+            ? ReadonlyMap<Key, DeepPartialLevelType<Value, [...Depth, 0]>>
+            : Shape extends Set<infer Item>
+              ? Set<DeepPartialLevelType<Item, [...Depth, 0]>>
+              : Shape extends ReadonlySet<infer Item>
+                ? ReadonlySet<DeepPartialLevelType<Item, [...Depth, 0]>>
+                : IsBuiltInType<Shape> extends true
+                  ? Shape
+                  : Shape extends readonly unknown[]
                     ? {
-                          [Key in keyof Shape]?: DeepPartialLevelType<
-                              Shape[Key],
+                          [Index in keyof Shape]: DeepPartialLevelType<
+                              Shape[Index],
                               [...Depth, 0]
                           >;
                       }
-                    : Shape;
+                    : Shape extends object
+                      ? {
+                            [Key in keyof Shape]?: DeepPartialLevelType<
+                                Shape[Key],
+                                [...Depth, 0]
+                            >;
+                        }
+                      : Shape;

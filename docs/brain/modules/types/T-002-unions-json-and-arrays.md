@@ -15,7 +15,7 @@ updated: 2026-12-23
 <div align="center">
 <h1 align="center">✅ Add union, JSON and array types ✅</h1>
 
-<h3 align="center">`@sgx4u/types-toolkit` exports 24 more types: unions, primitives and JSON, arrays and tuples.</h3>
+<h3 align="center">`@sgx4u/types-toolkit` exports 12 more types: unions, JSON, arrays and tuples.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/T--002-0d9488?style=for-the-badge&labelColor=353535" alt="T-002" />
@@ -84,6 +84,6 @@ Left out:
 - `Nullable`, `Maybe`, `Arrayable`, `ArrayElement`, `Head`, `Tail`, `JsonArray`, `ReadonlyNonEmptyArray`, `Primitive` and `Falsy`: each is one short expression.
 - `Unbrand` and `IsUnknown`: seldom needed.
 
-`JsonValue` is written out in this package and held equal to `JsonValueType` of `json` by a test, since the `json` package is not changed here. `chunk` has its own, wider `JsonValueType`.
+`JsonValue` is written out in this package and held equal to `JsonValueType` of `json` by a test, since the `json` package is not changed here; [json/T-001](../json/T-001-use-the-json-types-of-types.md) makes `json` use this one. `chunk` has its own, wider `JsonValueType`.
 
 [types/D-001](./README.md#d-001) is still `proposed`; the names follow its default. The [open questions](./README.md#open-questions) stand with their defaults.

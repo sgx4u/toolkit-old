@@ -29,7 +29,7 @@ type PathsType<Value, Depth extends 0[]> = 0 extends 1 & Value
               ? | `[${number}]`
                 | `[${number}]${NextPathType<Value[number], [...Depth, 0]>}`
               : {
-                    [Index in keyof Value]: Index extends `${number}`
+                    [Index in keyof Value]-?: Index extends `${number}`
                         ? | `[${Index}]`
                           | `[${Index}]${NextPathType<Value[Index], [...Depth, 0]>}`
                         : never;
@@ -52,7 +52,8 @@ type PathsType<Value, Depth extends 0[]> = 0 extends 1 & Value
  * Array items are written in brackets, as `formatObjectPath` writes them. A
  * path has at most 6 keys. A key that holds `.`, `[` or `]`, an empty key and
  * a symbol key have no path. Functions, dates, maps, sets and the other
- * built-ins have no paths inside them. An index signature accepts any text. A
+ * built-ins have no paths inside them; an `Error` is the exception and gives
+ * paths such as `name` and `message`. An index signature accepts any text. A
  * union gives the paths of every member. A type cannot tell a class instance
  * from a plain object, so a method or a getter of a class has a path, though
  * `getPath` reads only own properties.

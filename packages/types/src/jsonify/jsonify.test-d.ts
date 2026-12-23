@@ -85,4 +85,26 @@ describe("Jsonify of an index signature", () => {
             Jsonify<Record<string, number | undefined>>
         >().toExtend<JsonValue>();
     });
+
+    it("applies toJSON once, as JSON.stringify does", () => {
+        class Self {
+            a = 1;
+            toJSON(): this {
+                return this;
+            }
+        }
+        expectTypeOf<Jsonify<Self>>().toEqualTypeOf<{ a: number }>();
+        expectTypeOf<
+            Jsonify<{ toJSON(): { v: number; toJSON(): string } }>
+        >().toEqualTypeOf<{ v: number }>();
+        expectTypeOf<
+            Jsonify<{ toJSON(): { at: { toJSON(): string } } }>
+        >().toEqualTypeOf<{ at: string }>();
+    });
+
+    it("makes an unknown property optional", () => {
+        expectTypeOf<Jsonify<{ data: unknown }>>().toEqualTypeOf<{
+            data?: unknown;
+        }>();
+    });
 });

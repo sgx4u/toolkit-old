@@ -5,7 +5,8 @@ import type { Simplify } from "../simplify/simplify.type.js";
  * Makes the named keys required.
  *
  * The `?` is removed, with the `undefined` it added. `null` stays; use
- * `NonNullableBy` to remove it. A union is changed member by member.
+ * `NonNullableBy` to remove it. A union is changed member by member, and a
+ * member with none of the keys stays.
  *
  * @example
  * type Saved = RequiredBy<{ id?: number; name?: string }, "id">;
@@ -16,13 +17,15 @@ import type { Simplify } from "../simplify/simplify.type.js";
  */
 export type RequiredBy<
     Shape,
-    Keys extends KeysOfUnionType<Shape>,
+    Keys extends keyof Shape | KeysOfUnionType<Shape>,
 > = Shape extends unknown
-    ? Simplify<
-          ExceptType<Shape, Keys> & {
-              [
-                  Key in keyof Shape as Key extends Keys ? Key : never
-              ]-?: Shape[Key];
-          }
-      >
+    ? [Extract<Keys, keyof Shape>] extends [never]
+        ? Simplify<Shape>
+        : Simplify<
+              ExceptType<Shape, Keys> & {
+                  [
+                      Key in keyof Shape as Key extends Keys ? Key : never
+                  ]-?: Shape[Key];
+              }
+          >
     : never;

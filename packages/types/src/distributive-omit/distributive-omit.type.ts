@@ -20,4 +20,8 @@ import type { Simplify } from "../simplify/simplify.type.js";
 export type DistributiveOmit<
     Shape,
     Keys extends PropertyKey,
-> = Shape extends unknown ? Simplify<ExceptType<Shape, Keys>> : never;
+> = Shape extends unknown
+    ? [Extract<Keys, keyof Shape>] extends [never]
+        ? Simplify<Shape>
+        : Simplify<ExceptType<Shape, Keys>>
+    : never;

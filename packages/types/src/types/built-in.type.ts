@@ -22,7 +22,12 @@ type GlobalNameType =
     | "TransformStream"
     | "Event"
     | "EventTarget"
-    | "Node";
+    | "Node"
+    | "SharedArrayBuffer"
+    | "WeakRef"
+    | "TextEncoder"
+    | "TextDecoder"
+    | "DOMException";
 
 /** Classes of the `Intl` namespace. */
 type IntlNameType =
@@ -75,22 +80,57 @@ export type AtomType =
     | ArrayBufferView
     // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type -- a property typed `Function` is one too
     | Function
-    | GlobalInstanceType<GlobalNameType>
-    | IntlInstanceType<IntlNameType>;
+    | ClassType;
+
+/** The listed global and `Intl` classes the project declares. */
+export type ClassType =
+    GlobalInstanceType<GlobalNameType> | IntlInstanceType<IntlNameType>;
+
+/**
+ * Whether the data of a value of this type is outside its own properties: a DOM
+ * node, or a listed class with no member of its own. A subclass of another
+ * listed class with its own members holds data.
+ */
+export type IsOpaqueClassType<Value> =
+    Value extends GlobalInstanceType<"Node">
+        ? true
+        : AddsNoMemberType<Value, ClassType>;
+
+/** Whether the type is one of the classes, without a member of its own. */
+type AddsNoMemberType<Value, Class> = true extends (
+    Class extends unknown
+        ? Value extends Class
+            ? [Exclude<keyof Value, keyof Class>] extends [never]
+                ? true
+                : never
+            : never
+        : never
+)
+    ? true
+    : false;
 
 /** The collections that hold their data outside their properties. */
 export type CollectionType =
     ReadonlyMap<unknown, unknown> | ReadonlySet<unknown>;
 
 /**
- * Whether the type is `Error` as the `lib` declares it. A plain object with
- * `name`, `message` and `stack` is data, so only an identical type counts. An
- * error class that adds no member is identical. Without `cause` in the `lib`
- * an error cannot be told from data, so nothing counts.
+ * Whether the type is `Error` or `AggregateError` as the `lib` declares it. A
+ * plain object with `name`, `message` and `stack` is data, so only an identical
+ * type counts. An error class that adds no member is identical. Without `cause`
+ * in the `lib` an error cannot be told from data, so nothing counts.
  */
 export type IsErrorType<Value> = "cause" extends keyof Error
-    ? IsEqual<Value, Error>
+    ? IsEqual<Value, Error> extends true
+        ? true
+        : IsAggregateErrorType<Value>
     : false;
+
+/** The same for `AggregateError`, when the project declares it. */
+type IsAggregateErrorType<Value> = [
+    GlobalInstanceType<"AggregateError">,
+] extends [never]
+    ? false
+    : IsEqual<Value, GlobalInstanceType<"AggregateError">>;
 
 /** Whether the type is an atom, a collection or `Error`. */
 export type IsBuiltInType<Value> = Value extends AtomType | CollectionType

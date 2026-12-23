@@ -15,7 +15,7 @@ updated: 2026-12-23
 <div align="center">
 <h1 align="center">✅ Add function and string types ✅</h1>
 
-<h3 align="center">`@sgx4u/types-toolkit` exports 17 more types: functions and promises, strings and type tests.</h3>
+<h3 align="center">`@sgx4u/types-toolkit` exports 8 more types: functions, promises and letter case.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/T--003-0d9488?style=for-the-badge&labelColor=353535" alt="T-003" />

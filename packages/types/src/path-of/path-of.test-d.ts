@@ -61,4 +61,10 @@ describe("PathOf", () => {
             PathOf<Node>
         >();
     });
+
+    it("adds no undefined for a tuple with an optional item", () => {
+        expectTypeOf<PathOf<[string, number?]>>().toEqualTypeOf<
+            "[0]" | "[1]"
+        >();
+    });
 });

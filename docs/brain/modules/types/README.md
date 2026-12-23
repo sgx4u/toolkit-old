@@ -59,6 +59,7 @@ packages/types/package.json      name @sgx4u/types-toolkit, one export ".", scri
 packages/types/src/              one folder per type: <name>.type.ts and <name>.test-d.ts
 packages/types/src/types/        the helpers several types share: built-ins (the list the package README repeats), keys, words
 packages/types/src/input-sweep.test.ts        holds the entry to no runtime export
+packages/types/src/*.test-d.ts                every type with generics, index signatures, built-ins, unions, any, unknown and never
 packages/types/src/package-functions.test.ts  holds the path and case types to the object and string functions
 packages/types/README.md         what it is, install, usage, conventions and the list of types
 ```

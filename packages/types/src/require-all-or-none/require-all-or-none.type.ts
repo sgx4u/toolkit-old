@@ -20,7 +20,7 @@ import type { Simplify } from "../simplify/simplify.type.js";
  */
 export type RequireAllOrNone<
     Shape,
-    Keys extends KeysOfUnionType<Shape>,
+    Keys extends keyof Shape | KeysOfUnionType<Shape>,
 > = Shape extends unknown
     ? RequireAllOrNoneMemberType<Shape, Extract<Keys, keyof Shape>>
     : never;

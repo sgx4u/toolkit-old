@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- tested with any */
 import { describe, expectTypeOf, it } from "vitest";
-import type { PathOf, PathValue } from "../index.js";
+import type { Brand, LiteralUnion, PathOf, PathValue } from "../index.js";
 
 describe("PathValue", () => {
     type Data = {
@@ -55,5 +55,11 @@ describe("PathValue", () => {
         expectTypeOf<PathValue<{ a: unknown }, "a.b">>().toBeUnknown();
         expectTypeOf<PathValue<Data, string>>().toBeUnknown();
         expectTypeOf<PathValue<Data, never>>().toBeNever();
+    });
+
+    it("reads nothing inside a branded string", () => {
+        type Data = { id: Brand<string, "Id">; size: LiteralUnion<"sm"> };
+        expectTypeOf<PathValue<Data, "id.length">>().toBeUndefined();
+        expectTypeOf<PathValue<Data, "size.length">>().toBeUndefined();
     });
 });

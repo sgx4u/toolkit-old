@@ -29,6 +29,9 @@ export type ExclusiveUnion<
     ? IsBuiltInType<Union> extends true
         ? Union
         : Union extends object
-          ? Simplify<Union & Partial<Record<Exclude<Keys, keyof Union>, never>>>
+          ? Simplify<
+                Union &
+                    Partial<Record<Exclude<Keys, KnownKeysType<Union>>, never>>
+            >
           : Union
     : never;

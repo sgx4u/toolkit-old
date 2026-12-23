@@ -1,4 +1,4 @@
-import type { IsErrorType } from "../types/built-in.type.js";
+import type { IsErrorType, IsOpaqueClassType } from "../types/built-in.type.js";
 import type { KnownKeysType } from "../types/keys.type.js";
 
 /** Rewrites every bracket as a dot. */
@@ -19,8 +19,13 @@ type SegmentsType<
       ? Segments
       : [...Segments, Path];
 
-/** Objects whose own properties are not their data. */
+/** Values with no own property a path can read. */
 type EmptyObjectType =
+    | string
+    | number
+    | boolean
+    | bigint
+    | symbol
     | Date
     | ReadonlyMap<unknown, unknown>
     | ReadonlySet<unknown>
@@ -39,19 +44,37 @@ type ReadKeyType<Value, Key extends string> = 0 extends 1 & Value
         ? ReadItemType<Value, Key>
         : Value extends EmptyObjectType
           ? undefined
-          : Value extends object
-            ? Key extends keyof Value
-                ? IsSureType<Value, Key> extends true
-                    ? Value[Key]
-                    : Value[Key] | undefined
-                : Key extends `${infer Index extends number}`
-                  ? Index extends keyof Value
-                      ? Index extends KnownKeysType<Value>
-                          ? Value[Index]
-                          : Value[Index] | undefined
-                      : undefined
-                  : undefined
-            : undefined;
+          : Value extends RegExp
+            ? Key extends "lastIndex"
+                ? number
+                : undefined
+            : Value extends ArrayBuffer | ArrayBufferView
+              ? ReadElementType<Value, Key>
+              : Value extends object
+                ? IsOpaqueClassType<Value> extends true
+                    ? undefined
+                    : ReadPropertyType<Value, Key>
+                : undefined;
+
+/** A typed array holds its items itself. A buffer or a view holds nothing. */
+type ReadElementType<Value, Key extends string> = Key extends `${number}`
+    ? Value extends { readonly [index: number]: infer Item }
+        ? Item | undefined
+        : undefined
+    : undefined;
+
+/** One step into an object. */
+type ReadPropertyType<Value, Key extends string> = Key extends keyof Value
+    ? IsSureType<Value, Key> extends true
+        ? Value[Key]
+        : Value[Key] | undefined
+    : Key extends `${infer Index extends number}`
+      ? Index extends keyof Value
+          ? Index extends KnownKeysType<Value>
+              ? Value[Index]
+              : Value[Index] | undefined
+          : undefined
+      : undefined;
 
 /**
  * Whether the key is one the value must hold itself: a declared key, and not
@@ -99,7 +122,9 @@ type FollowType<Value, Segments extends string[]> = Segments extends [
  * `undefined`, and so does an empty path. An item of an array and a value of
  * an index signature may be missing, so they add `undefined`. A path that is
  * only known to be a `string` gives `unknown`. A union is read member by
- * member. `name` and `message` of an `Error` may be inherited, so they add
+ * member. Nothing is read inside a string, a date, a map or another built-in,
+ * except the items of a typed array and `lastIndex` of a regular expression.
+ * `name` and `message` of an `Error` may be inherited, so they add
  * `undefined`. A method or a getter of a class is typed as if it were readable,
  * though `getPath` reads only own properties.
  *

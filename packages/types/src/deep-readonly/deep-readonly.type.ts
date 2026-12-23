@@ -1,4 +1,4 @@
-import type { IsBuiltInType } from "../types/built-in.type.js";
+import type { ClassType, IsBuiltInType } from "../types/built-in.type.js";
 
 /**
  * Makes every nested property read-only.
@@ -24,17 +24,20 @@ type DeepReadonlyLevelType<Shape, Depth extends 0[]> = 0 extends 1 & Shape
     ? Shape
     : Depth["length"] extends 20
       ? Shape
-      : Shape extends ReadonlyMap<infer Key, infer Value>
-        ? ReadonlyMap<Key, DeepReadonlyLevelType<Value, [...Depth, 0]>>
-        : Shape extends ReadonlySet<infer Item>
-          ? ReadonlySet<DeepReadonlyLevelType<Item, [...Depth, 0]>>
-          : IsBuiltInType<Shape> extends true
-            ? Shape
-            : Shape extends object
-              ? {
-                    readonly [Key in keyof Shape]: DeepReadonlyLevelType<
-                        Shape[Key],
-                        [...Depth, 0]
-                    >;
-                }
-              : Shape;
+      : // Before maps and sets: `URLSearchParams` has the shape of a map.
+        Shape extends ClassType
+        ? Shape
+        : Shape extends ReadonlyMap<infer Key, infer Value>
+          ? ReadonlyMap<Key, DeepReadonlyLevelType<Value, [...Depth, 0]>>
+          : Shape extends ReadonlySet<infer Item>
+            ? ReadonlySet<DeepReadonlyLevelType<Item, [...Depth, 0]>>
+            : IsBuiltInType<Shape> extends true
+              ? Shape
+              : Shape extends object
+                ? {
+                      readonly [Key in keyof Shape]: DeepReadonlyLevelType<
+                          Shape[Key],
+                          [...Depth, 0]
+                      >;
+                  }
+                : Shape;

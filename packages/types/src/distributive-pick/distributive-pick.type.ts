@@ -1,3 +1,4 @@
+import type { IsBuiltInType } from "../types/built-in.type.js";
 import type { KeysOfUnionType } from "../types/keys.type.js";
 import type { Simplify } from "../simplify/simplify.type.js";
 
@@ -5,6 +6,7 @@ import type { Simplify } from "../simplify/simplify.type.js";
  * `Pick` applied to each member of a union.
  *
  * A key of any member is accepted. A member keeps the named keys it has.
+ * Primitives and built-ins with none of them stay.
  * Modifiers stay.
  *
  * @example
@@ -18,5 +20,13 @@ import type { Simplify } from "../simplify/simplify.type.js";
  */
 export type DistributivePick<
     Shape,
-    Keys extends KeysOfUnionType<Shape>,
-> = Shape extends unknown ? Simplify<Pick<Shape, Keys & keyof Shape>> : never;
+    Keys extends keyof Shape | KeysOfUnionType<Shape>,
+> = Shape extends unknown
+    ? [Extract<Keys, keyof Shape>] extends [never]
+        ? Shape extends object
+            ? IsBuiltInType<Shape> extends true
+                ? Shape
+                : Record<never, never>
+            : Shape
+        : Simplify<Pick<Shape, Keys & keyof Shape>>
+    : never;

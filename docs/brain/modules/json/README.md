@@ -97,7 +97,9 @@ None.
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-No tasks yet.
+| Task                                                                             | Depends on  | Status   |
+| -------------------------------------------------------------------------------- | ----------- | -------- |
+| [json/T-001](./T-001-use-the-json-types-of-types.md): Use the JSON type of types | types/T-002 | 🟢 ready |
 
 <!-- END GENERATED tasks -->
 
