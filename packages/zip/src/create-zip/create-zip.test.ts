@@ -49,6 +49,34 @@ describe("createZip", () => {
         });
     });
 
+    it("writes the bytes that Python, unzip and Expand-Archive open", async () => {
+        const bytes = await createZip({
+            files: [
+                {
+                    path: "é/a.txt",
+                    content: "hi",
+                    modifiedAt: new Date(2026, 4, 17, 13, 45, 30),
+                },
+            ],
+        });
+        const hex = Array.from(bytes, (byte) =>
+            byte.toString(16).padStart(2, "0"),
+        ).join("");
+
+        expect(hex).toBe(
+            [
+                // The file: its header, name and content.
+                "504b0304140000080000af6db15cac2a93d802000000020000000800",
+                "0000c3a92f612e7478746869",
+                // Its line in the list at the end.
+                "504b01021400140000080000af6db15cac2a93d80200000002000000",
+                "080000000000000000000000000000000000c3a92f612e747874",
+                // The end record.
+                "504b0506000000000100010036000000280000000000",
+            ].join(""),
+        );
+    });
+
     it("compresses what gets smaller and stores the rest", async () => {
         const text = await createZip({
             files: [{ path: "a", content: "a".repeat(1000) }],

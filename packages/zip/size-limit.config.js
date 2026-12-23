@@ -11,10 +11,10 @@ const sizeLimitConfig = [
         name: "readZip",
         path: "dist/index.js",
         import: "{ readZip }",
-        limit: "2.18 kB",
+        limit: "2.19 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "2.99 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "3 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

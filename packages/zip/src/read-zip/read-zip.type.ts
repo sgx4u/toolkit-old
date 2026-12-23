@@ -13,8 +13,9 @@ export type ReadZipArgumentsType = {
      */
     maximumFiles: number;
     /**
-     * Says which files to read, by path, as the result gives it. A file left out is not unpacked, and
-     * it may be encrypted or use a method that is not supported.
+     * Says which files to read, by path, as the result gives it. A file left
+     * out is not unpacked, and it may be encrypted or use a method that is not
+     * supported.
      *
      * @defaultValue every file is read
      */

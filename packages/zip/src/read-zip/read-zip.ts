@@ -259,6 +259,8 @@ function findUnicodeName(
     end: number,
 ): Uint8Array | undefined {
     let at = start;
+    // Worked out once: an entry may hold thousands of these fields.
+    let checksum: number | undefined;
     while (at + 4 <= end) {
         const next = at + 4 + view.getUint16(at + 2, true);
         // Version 1, then the checksum of the name the field replaces.
@@ -267,7 +269,7 @@ function findUnicodeName(
             next >= at + 9 &&
             next <= end &&
             view.getUint8(at + 4) === 1 &&
-            view.getUint32(at + 5, true) === getCrc32(name)
+            view.getUint32(at + 5, true) === (checksum ??= getCrc32(name))
         ) {
             return bytes.subarray(at + 9, next);
         }
