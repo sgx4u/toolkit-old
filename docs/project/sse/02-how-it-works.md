@@ -96,7 +96,7 @@ A subscriber that falls more than 1000 events behind gets an error. Its connecti
 - A network error, a silent connection (`idleTimeout`), a status of 408, 429, 500, 502, 503 or 504, and a stream the server closes all lead to a reconnect.
 - The wait is the server's `retry:` time, or about `baseDelay` when it sent none, and grows while it keeps failing. It is never shorter than `retry:`, and at least 100 milliseconds after a connection that opened and gave no event.
 - A status of 204 ends the loop. Other statuses and a response that is not an event stream end it with an error.
-- A header value with a control character, and an address that is not `http:`, `https:`, `data:` or `blob:`, such as one without `http://`, are an error at once. What `fetch` refuses for another reason, such as a blocked port, is tried again like a lost network.
+- A header value with a control character other than tab is an error at once. So is, with the global `fetch`, an address that is not `http:`, `https:`, `data:` or `blob:`, such as one without `http://`. What `fetch` refuses for another reason, such as a blocked port, is tried again like a lost network.
 - Reconnects are off for any method but `GET`, because sending a request again can repeat paid or unsafe work. `isReconnectEnabled` changes that.
 
 Because a `GET` reconnects after the server closes the stream, leave the loop on your last event, or answer 204 when there is nothing more.
