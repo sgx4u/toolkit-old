@@ -284,6 +284,15 @@
 
 <br />
 
+<h2 id="locale-data-words">🗺️ Locale data words</h2>
+
+- **Calling code** — the digits that start an international telephone number of a country, such as `91`. Several countries can share one. See [locale-data](./brain/modules/locale-data/README.md).
+- **Minor digits** — how many digits ISO 4217 puts after the decimal point of a currency, such as `2` for `HUF` and `0` for `JPY`.
+- **Subdivision** — a state, province or other part of a country with an ISO 3166-2 code, such as `US-CA`.
+- **User-assigned code** — a code ISO 3166-1 leaves free for anyone to give a meaning, such as `XK`, which stands for Kosovo.
+
+<br />
+
 <h2 id="markdown-words">📝 Markdown words</h2>
 
 - **Fenced code block** — a Markdown block opened and closed by a run of at least three backticks or tildes. `extractCodeBlocks` reads these blocks. See [markdown](./brain/modules/markdown/README.md).

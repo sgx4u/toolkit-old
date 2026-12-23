@@ -49,11 +49,11 @@ stack       Node · TypeScript strict, ESM · pnpm + Turborepo · Vitest · tsdo
 layout      libraries under packages/<pkg>, private tooling presets under config/<name>, one docs/ for the repo
 modules     array · astronomy · async · boolean · cache · chunk · codemap · color · contrast · crypto
             data-format · date-time · diff · email · embedding · emoji · encoding · error · event · file
-            function · geo · git · glob · holiday · html · http · id · india · json · language · llm · markdown
-            money · number · object · password · phone · random · redact · search · shell · sse · statistics
-            string · token · tree · types · unicode · url · validate · version
+            function · geo · git · glob · holiday · html · http · id · india · json · language · llm
+            locale-data · markdown · money · number · object · password · phone · random · redact · search
+            shell · sse · statistics · string · token · tree · types · unicode · url · validate · version
             verification → README.md#modules
-planned     locale-data · prompt, not built yet
+planned     prompt, not built yet
 branches    develop (default, PR only) → beta and production · work on task/<module path with - for />-T-nnn
 commands    pnpm check (what CI runs) · pnpm tasks (task board) · full list in AGENTS.md
 ```
