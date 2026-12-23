@@ -11,26 +11,27 @@ export type FormatQrCodeSvgArgsType = {
      */
     errorCorrection?: QrCodeErrorCorrectionType;
     /**
-     * Light modules around the code, a whole number of 0 or more. Scanners
-     * expect 4, so lower it only when the page around the code is light.
+     * Light modules around the code, a whole number from 0 to 100.
+     * Scanners expect 4, so lower it only when the page around the code is
+     * light.
      *
      * @defaultValue `4`
      */
     margin?: number;
     /**
      * The color of the dark modules, as any CSS color. Keep it much darker
-     * than the background.
+     * than the background. A blank value is read as omitted.
      *
      * @defaultValue `"#000000"`
      */
     color?: string;
     /**
      * The color behind the code, as any CSS color; `"transparent"` draws
-     * none.
+     * none. A blank value is read as omitted.
      *
      * @defaultValue `"#ffffff"`
      */
     backgroundColor?: string;
-    /** The name screen readers give the picture. Empty text adds none. */
+    /** The name screen readers give the picture. Blank text adds none. */
     title?: string;
 };

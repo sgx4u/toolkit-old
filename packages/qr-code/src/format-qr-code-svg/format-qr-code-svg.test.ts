@@ -69,13 +69,24 @@ describe("formatQrCodeSvg", () => {
         ).not.toContain("<rect");
     });
 
+    it.each(["", " ", "\t\n"])(
+        "reads the blank value %j as omitted",
+        (blank) => {
+            expect(
+                formatQrCodeSvg({
+                    text: "hi",
+                    color: blank,
+                    backgroundColor: blank,
+                    title: blank,
+                }),
+            ).toBe(formatQrCodeSvg("hi"));
+        },
+    );
+
     it("names the picture with a title", () => {
         const svg = formatQrCodeSvg({ text: "hi", title: "Pay the shop" })!;
 
         expect(svg).toContain(' role="img"><title>Pay the shop</title><rect');
-        expect(formatQrCodeSvg({ text: "hi", title: "" })).toBe(
-            formatQrCodeSvg("hi"),
-        );
     });
 
     it("escapes the title and the colors", () => {
@@ -107,12 +118,18 @@ describe("formatQrCodeSvg", () => {
         expect(formatQrCodeSvg("a".repeat(2954))).toBeUndefined();
     });
 
-    it.each([-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY])(
+    it("takes a margin of 100", () => {
+        expect(formatQrCodeSvg({ text: "hi", margin: 100 })).toContain(
+            'viewBox="0 0 221 221"',
+        );
+    });
+
+    it.each([-1, 1.5, 101, 1e308, Number.NaN, Number.POSITIVE_INFINITY])(
         "throws for a margin of %s",
         (margin) => {
             expect(() => formatQrCodeSvg({ text: "hi", margin })).toThrow(
                 new RangeError(
-                    `formatQrCodeSvg: margin must be a whole number of 0 or more, received ${margin}`,
+                    `formatQrCodeSvg: margin must be a whole number from 0 to 100, received ${margin}`,
                 ),
             );
         },

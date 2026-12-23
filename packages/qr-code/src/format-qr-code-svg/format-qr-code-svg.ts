@@ -11,7 +11,7 @@ import type { FormatQrCodeSvgArgsType } from "./format-qr-code-svg.type.js";
  * cannot add markup, and characters that XML cannot hold are left out.
  *
  * @returns `undefined` when the text does not fit in a QR code.
- * @throws {RangeError} When `margin` is not a whole number of 0 or more.
+ * @throws {RangeError} When `margin` is not a whole number from 0 to 100.
  * @example
  * formatQrCodeSvg("https://example.com")?.startsWith("<svg "); // true
  * @example
@@ -35,9 +35,9 @@ export function formatQrCodeSvg(
         ? { text: input }
         : input;
 
-    if (!Number.isInteger(margin) || margin < 0) {
+    if (!Number.isInteger(margin) || margin < 0 || margin > 100) {
         throw new RangeError(
-            `formatQrCodeSvg: margin must be a whole number of 0 or more, received ${margin}`,
+            `formatQrCodeSvg: margin must be a whole number from 0 to 100, received ${margin}`,
         );
     }
 
@@ -45,17 +45,21 @@ export function formatQrCodeSvg(
     if (code === undefined) return undefined;
 
     const side = code.size + margin * 2;
-    const name = title ? `<title>${escapeXml(title)}</title>` : "";
-    const role = title ? ' role="img"' : "";
+    const isNamed = title !== undefined && title.trim() !== "";
+    const name = isNamed ? `<title>${escapeXml(title)}</title>` : "";
+    const role = isNamed ? ' role="img"' : "";
+    // A blank fill is drawn black, which would hide the code.
+    const moduleFill = color.trim() || "#000000";
+    const backgroundFill = backgroundColor.trim() || "#ffffff";
     const background =
-        backgroundColor === "transparent"
+        backgroundFill === "transparent"
             ? ""
-            : `<rect width="${side}" height="${side}" fill="${escapeXml(backgroundColor)}"/>`;
+            : `<rect width="${side}" height="${side}" fill="${escapeXml(backgroundFill)}"/>`;
 
     return (
         `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${side} ${side}" shape-rendering="crispEdges"${role}>` +
         `${name}${background}` +
-        `<path fill="${escapeXml(color)}" d="${toPath(code.modules, margin)}"/></svg>`
+        `<path fill="${escapeXml(moduleFill)}" d="${toPath(code.modules, margin)}"/></svg>`
     );
 }
 

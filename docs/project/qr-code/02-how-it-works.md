@@ -34,7 +34,7 @@ formatQrCodeSvg({
 // '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" …</svg>'
 ```
 
-The picture has no size of its own and fills its container. It keeps 4 light squares around the code, which scanners need to find it. The background is white unless you choose another, so the code also works on a dark page. Keep the dark squares much darker than the background.
+The picture has no size of its own and fills its container. It keeps 4 light squares around the code, which scanners need to find it. The background is white unless you choose another, so the code also works on a dark page. Keep the dark squares much darker than the background. A color that is not valid CSS, such as a misspelled name, is drawn black, so a misspelled background hides the code. A blank color is read as omitted.
 
 A title makes the SVG an image with a name for screen readers. The colors and the title are escaped, so text from a user cannot add markup.
 
@@ -59,7 +59,7 @@ A longer text needs a larger code. The smallest of the 40 versions that holds it
 
 `errorCorrection` says how much of a code can be dirty or covered and still be read: `"low"` about 7%, `"medium"` (the default) 15%, `"quartile"` 25% and `"high"` 30%. A higher level makes a denser code.
 
-A text of digits, or of capital letters, digits and `$ % * + - . / :`, takes less space than other text. Other text is stored as UTF-8 bytes. A text that fits no version gives `undefined`.
+A text of digits, or of capital letters, digits, spaces and `$ % * + - . / :`, takes less space than other text. Other text is stored as UTF-8 bytes. A text that fits no version gives `undefined`.
 
 ```ts
 import { createQrCode } from "@sgx4u/qr-code-toolkit";

@@ -13,9 +13,14 @@ import * as qrCodePackage from "./index.js";
 
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
-    createQrCode: { text: "Hello", minimumVersion: 2 },
+    createQrCode: {
+        text: "Hello",
+        errorCorrection: "medium",
+        minimumVersion: 2,
+    },
     formatQrCodeSvg: {
         text: "Hello",
+        errorCorrection: "medium",
         margin: 4,
         color: "black",
         backgroundColor: "white",
@@ -84,14 +89,19 @@ function listArguments(ordinary: unknown): unknown[] {
     for (const [field, value] of Object.entries(
         ordinary as Record<string, unknown>,
     )) {
-        const awkwardValues =
-            typeof value === "number" ? awkwardNumbers : awkwardTexts;
-        for (const awkward of awkwardValues) {
+        for (const awkward of listAwkwardValues(field, value)) {
             variants.push({ ...(ordinary as object), [field]: awkward });
         }
     }
 
     return variants.map((variant) => freezeDeep(variant));
+}
+
+/** Lists the awkward values the type of one field allows. */
+function listAwkwardValues(field: string, value: unknown): unknown[] {
+    // A union of names, so another text is not a value the type allows.
+    if (field === "errorCorrection") return ["low", "quartile", "high"];
+    return typeof value === "number" ? awkwardNumbers : awkwardTexts;
 }
 
 /** Freezes `value` and every nested object and array. */

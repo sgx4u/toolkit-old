@@ -74,8 +74,8 @@ A terminal with a dark background shows these colors the other way around, which
 <h2 id="conventions">📏 Conventions</h2>
 
 - **The smallest code.** The smallest version that holds the text is picked, from 1 (21 modules a side) to 40 (177).
-- **One form for the whole text.** Digits, or digits with capital letters and a few signs, take less space. Anything else is stored as UTF-8 bytes, so lowercase links and every language work.
-- **Too long is `undefined`.** The most a code holds is 2,953 bytes, at the level `"low"`.
+- **One form for the whole text.** Digits, or digits with capital letters, spaces and a few signs, take less space. Anything else is stored as UTF-8 bytes, so lowercase links and every language work.
+- **Too long is `undefined`.** The most a code holds is 2,953 bytes, or 7,089 digits, at the level `"low"`.
 - **A wrong number is an error.** A `margin` or `minimumVersion` outside its range throws a `RangeError`.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.
 

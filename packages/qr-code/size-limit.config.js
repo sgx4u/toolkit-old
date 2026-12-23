@@ -11,10 +11,10 @@ const sizeLimitConfig = [
         name: "formatQrCodeSvg",
         path: "dist/index.js",
         import: "{ formatQrCodeSvg }",
-        limit: "2.8 kB",
+        limit: "2.84 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "2.82 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "2.86 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;
