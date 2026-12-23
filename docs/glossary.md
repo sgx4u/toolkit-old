@@ -68,7 +68,10 @@
 <h2 id="color-words">🎨 Color words</h2>
 
 - **CIEDE2000** — the CIE color-difference formula ΔE00. A value near 1 is a just-noticeable difference under controlled viewing. See [color](./brain/modules/color/README.md).
+- **Chroma** — how colorful a color is, apart from its lightness. A gray has none. See [color](./brain/modules/color/README.md).
 - **Color blindness** — a color vision deficiency: protanopia, deuteranopia, tritanopia or achromatopsia.
+- **Gamut** — the colors a screen or color space can show. A color outside the sRGB gamut is brought in by lowering its chroma.
+- **OKLCH** — a color space of lightness, chroma and hue, in which equal steps look equal. OKLab is the same space as two color axes.
 
 <br />
 
@@ -136,6 +139,7 @@
 <h2 id="git-words">🌿 Git words</h2>
 
 - **Conventional commit** — a commit message whose first line is `type(scope)!: description`, with an optional body and footers, as Conventional Commits 1.0.0 defines it. `parseConventionalCommit` reads this form. See [git](./brain/modules/git/README.md).
+- **Remote URL** — the address git fetches a repository from, such as `https://host/owner/name.git` or the scp form `user@host:owner/name.git`. `parseGitUrl` reads it. See [git](./brain/modules/git/README.md).
 
 <br />
 
