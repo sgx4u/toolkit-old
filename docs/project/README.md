@@ -74,6 +74,7 @@ Read these first if you will change or release anything; they cover what no sing
 - [`@sgx4u/password-toolkit`](./password/README.md) — Checks passwords against a policy and a list of common passwords, and scores how hard they are to guess.
 - [`@sgx4u/phone-toolkit`](./phone/README.md) — Checks, splits, formats and finds phone numbers of 245 countries and regions.
 - [`@sgx4u/prompt-toolkit`](./prompt/README.md) — Builds prompts and message lists for language models, converts them between providers, and reads tagged answers.
+- [`@sgx4u/qr-code-toolkit`](./qr-code/README.md) — Makes QR codes, as a grid of modules or as an SVG picture.
 - [`@sgx4u/random-toolkit`](./random/README.md) — Random integers, numbers and normal samples, from a seed, from the system's secure source or from Math.random.
 - [`@sgx4u/redact-toolkit`](./redact/README.md) — Masks and redacts personal data and secrets in text, objects and URLs, and puts redacted values back.
 - [`@sgx4u/search-toolkit`](./search/README.md) — Searches lists of text and objects: typo-tolerant search, query filters, quote finding, fuzzy matches, BM25 ranking and rank fusion.
@@ -85,9 +86,13 @@ Read these first if you will change or release anything; they cover what no sing
 - [`@sgx4u/tree-toolkit`](./tree/README.md) — Builds, edits, sorts, lists, filters, maps, totals and searches trees of plain objects.
 - [`@sgx4u/types-toolkit`](./types/README.md) — Utility types for objects, unions, JSON, arrays, strings and paths, with no runtime code.
 - [`@sgx4u/unicode-toolkit`](./unicode/README.md) — Finds, removes and reveals hidden characters, and spots look-alike and mixed-script text.
+- [`@sgx4u/unit-toolkit`](./unit/README.md) — Converts units of length, area, volume, mass, temperature, speed, pressure, energy, power and fuel use, and splits one measure into several units.
 - [`@sgx4u/url-toolkit`](./url/README.md) — Builds, reads, matches and checks URLs, query strings, path patterns and data URLs, and finds registrable domains.
 - [`@sgx4u/validate-toolkit`](./validate/README.md) — Format checks for text: email, URL, UUID, IP address, IBAN, card number, postal code and more, with Zod's rules where Zod has the format.
 - [`@sgx4u/version-toolkit`](./version/README.md) — Reads and compares versions, tests them against npm ranges and makes the next one.
+- [`@sgx4u/xml-toolkit`](./xml/README.md) — Reads XML into a tree, finds elements in it, and writes a tree back as XML.
+- [`@sgx4u/yaml-toolkit`](./yaml/README.md) — Reads YAML 1.2 exactly or refuses it with a line number, and writes YAML that 1.1 and 1.2 readers read the same.
+- [`@sgx4u/zip-toolkit`](./zip/README.md) — Writes ZIP archives and reads uploaded ones safely, in browsers, Workers and Node, with no dependencies.
 
 <br />
 

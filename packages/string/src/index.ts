@@ -43,6 +43,8 @@ export type {
     FormatTextTableArgumentsType,
     TextTableAlignType,
 } from "./format-text-table/format-text-table.type.js";
+export { formatWithPattern } from "./format-with-pattern/format-with-pattern.js";
+export type { FormatWithPatternArgumentsType } from "./format-with-pattern/format-with-pattern.type.js";
 export { getDamerauLevenshteinDistance } from "./get-damerau-levenshtein-distance/get-damerau-levenshtein-distance.js";
 export type { GetDamerauLevenshteinDistanceArgumentsType } from "./get-damerau-levenshtein-distance/get-damerau-levenshtein-distance.type.js";
 export { getDisplayWidth } from "./get-display-width/get-display-width.js";
@@ -63,6 +65,8 @@ export { getLongestCommonSubstring } from "./get-longest-common-substring/get-lo
 export type { GetLongestCommonSubstringArgumentsType } from "./get-longest-common-substring/get-longest-common-substring.type.js";
 export { getLongestCommonSuffix } from "./get-longest-common-suffix/get-longest-common-suffix.js";
 export type { GetLongestCommonSuffixArgumentsType } from "./get-longest-common-suffix/get-longest-common-suffix.type.js";
+export { getMatchExcerpt } from "./get-match-excerpt/get-match-excerpt.js";
+export type { GetMatchExcerptArgumentsType } from "./get-match-excerpt/get-match-excerpt.type.js";
 export { getNgrams } from "./get-ngrams/get-ngrams.js";
 export type { GetNgramsArgumentsType } from "./get-ngrams/get-ngrams.type.js";
 export { getReadingTime } from "./get-reading-time/get-reading-time.js";
@@ -126,6 +130,9 @@ export { isPascalCase } from "./is-pascal-case/is-pascal-case.js";
 export { isSnakeCase } from "./is-snake-case/is-snake-case.js";
 export { isTrainCase } from "./is-train-case/is-train-case.js";
 export { isUpperCase } from "./is-upper-case/is-upper-case.js";
+export { iterateLines } from "./iterate-lines/iterate-lines.js";
+export { iterateSentences } from "./iterate-sentences/iterate-sentences.js";
+export type { IterateSentencesArgumentsType } from "./iterate-sentences/iterate-sentences.type.js";
 export { lastIndexOfMatch } from "./last-index-of-match/last-index-of-match.js";
 export type { LastIndexOfMatchArgumentsType } from "./last-index-of-match/last-index-of-match.type.js";
 export { normalizeLineEndings } from "./normalize-line-endings/normalize-line-endings.js";
@@ -166,6 +173,12 @@ export { slugifyTransliterated } from "./slugify-transliterated/slugify-translit
 export type { SlugifyTransliteratedArgumentsType } from "./slugify-transliterated/slugify-transliterated.type.js";
 export { splitByLength } from "./split-by-length/split-by-length.js";
 export type { SplitByLengthArgumentsType } from "./split-by-length/split-by-length.type.js";
+export { splitByLinks } from "./split-by-links/split-by-links.js";
+export type {
+    SplitByLinksArgumentsType,
+    SplitByLinksKindType,
+    SplitByLinksPartType,
+} from "./split-by-links/split-by-links.type.js";
 export { splitByMatches } from "./split-by-matches/split-by-matches.js";
 export type {
     SplitByMatchesArgumentsType,

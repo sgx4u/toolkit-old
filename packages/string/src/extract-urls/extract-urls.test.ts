@@ -54,6 +54,21 @@ describe("extractUrls", () => {
         expect(extractUrls("https://a.co/\uDC00")).toEqual(["https://a.co/"]);
     });
 
+    it.each([
+        ["詳しくはhttps://example.comをご覧ください", "https://example.com"],
+        ["请访问 https://example.com查看详情", "https://example.com"],
+        ["https://example.com는 좋아요", "https://example.com"],
+        ["Read https://example.com—it is good", "https://example.com"],
+        ["**https://a.com**", "https://a.com"],
+        ["*https://a.com*", "https://a.com"],
+        ["https://a.com's site", "https://a.com"],
+        ["https://a.com-", "https://a.com"],
+        ["{https://a.com}", "https://a.com"],
+        ["https://a.com…and", "https://a.com"],
+    ])("ends a bare host in %j", (text, url) => {
+        expect(extractUrls(text)).toEqual([url]);
+    });
+
     it.each([..."。，！？；：、"])("ends a URL at %s inside text", (mark) => {
         expect(extractUrls(`https://a.com/x${mark}然后`)).toEqual([
             "https://a.com/x",
@@ -198,5 +213,58 @@ describe("extractUrls", () => {
         expect(extractUrls("https://example.com./path")).toEqual([
             "https://example.com./path",
         ]);
+    });
+});
+
+describe("extractUrls www addresses", () => {
+    it("finds them as written", () => {
+        expect(extractUrls("see www.example.com/a, or Www.a.org.")).toEqual([
+            "www.example.com/a",
+            "Www.a.org",
+        ]);
+        expect(extractUrls("www.com ftp://www.a.com a@www.a.com")).toEqual([]);
+    });
+
+    it.each([
+        ["**https://example.com/docs**", "https://example.com/docs"],
+        ["_https://a.com/x_.", "https://a.com/x"],
+        ["~~https://a.com/x~~", "https://a.com/x"],
+        ["**_https://a.com/x_**", "https://a.com/x"],
+        ["**https://a.com/x.**", "https://a.com/x"],
+        ["~~www.a.com/x~~", "www.a.com/x"],
+        ["__www.a.com__", "www.a.com"],
+        ["https://a.com/x**", "https://a.com/x**"],
+        ["*see https://a.com/x_*", "https://a.com/x_*"],
+    ])("strips the marks that wrap the URL in %j", (text, url) => {
+        expect(extractUrls(text)).toEqual([url]);
+    });
+
+    it("finds no www address that an underscore joins to a word", () => {
+        expect(extractUrls("_www.a.com a_www.b.com_")).toEqual([]);
+    });
+});
+
+describe("extractUrls with other scripts after an address", () => {
+    it.each([
+        ["请访问https://a.com下载2.0版本", "https://a.com"],
+        ["官网www.example.com欢迎访问.谢谢", "www.example.com"],
+        ["https://www.naver.com에서.확인", "https://www.naver.com"],
+        ["詳しくはhttps://a.co.jpをご覧ください.以上", "https://a.co.jp"],
+        ["www.example.comからv2.0版", "www.example.com"],
+        ["ไปที่https://a.comเพื่อดู.ครับ", "https://a.com"],
+        ["زورواhttps://a.comللمزيد.شكرا", "https://a.com"],
+        ["请在www.a.com下载setup.exe", "www.a.com"],
+    ])("ends the address in %j at its domain", (text, url) => {
+        expect(extractUrls(text)).toEqual([url]);
+    });
+
+    it.each([
+        "https://abc中文.com",
+        "www.abc中文.com",
+        "https://例え.jp",
+        "https://пример.рф",
+        "www.example.中国",
+    ])("keeps the international name %j whole", (url) => {
+        expect(extractUrls(url)).toEqual([url]);
     });
 });

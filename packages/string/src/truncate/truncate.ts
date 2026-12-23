@@ -9,7 +9,8 @@ import type { TruncateArgumentsType } from "./truncate.type.js";
  *
  * The call takes one arguments object. The cut is always on a unit boundary.
  * When `separator` is set and `location` is `"end"`, the kept text is trimmed
- * back to the last separator that sits on a grapheme boundary. The point
+ * back to the last separator that sits on a grapheme boundary, so a word that
+ * ends exactly at the cut stays. The point
  * between `\r` and `\n` still counts as a boundary. If the omission is longer
  * than `maximumLength`, a unit-sliced omission is returned. The default
  * omission is the ellipsis character. `NaN` and a negative length are `0`,
@@ -20,6 +21,7 @@ import type { TruncateArgumentsType } from "./truncate.type.js";
  * @example
  * truncate({ text: "hello world", maximumLength: 8 }) // "hello w…"
  * truncate({ text: "hello world", maximumLength: 8, separator: " " }) // "hello…"
+ * truncate({ text: "hello world foo", maximumLength: 12, separator: " " }) // "hello world…"
  * truncate({ text: "abcdef", maximumLength: 4, location: "start" }) // "…def"
  * truncate({ text: "hi", maximumLength: 5 }) // "hi"
  * @see {@link truncateToBytes} Shortens text to a UTF-8 byte budget.
@@ -44,10 +46,11 @@ export function truncate({
         omissionUnits.length < limit
     ) {
         const contentLength = limit - omissionUnits.length;
-        const trimmed = trimToSeparator(
-            units.slice(0, contentLength).join(""),
+        const trimmed = trimToSeparator({
+            text,
+            head: units.slice(0, contentLength).join(""),
             separator,
-        );
+        });
 
         return trimmed + omissionUnits.join("");
     }
@@ -91,34 +94,49 @@ function truncateUnits(
 }
 
 /**
- * Trims a truncated prefix back to the last separator that sits on a
- * grapheme boundary.
+ * Trims `head`, the start of `text` that fits, back to the last separator that
+ * sits on a grapheme boundary. A separator right after `head` keeps all of it.
  */
-function trimToSeparator(text: string, separator: string): string {
-    const index = findLastWholeGraphemeMatch(
-        text,
-        separator,
-        createBoundaryTest(text),
-    );
+function trimToSeparator({
+    text,
+    head,
+    separator,
+}: {
+    text: string;
+    head: string;
+    separator: string;
+}): string {
+    const index = findLastWholeGraphemeMatch({
+        haystack: text,
+        search: separator,
+        fromIndex: head.length,
+        isBoundary: createBoundaryTest(text),
+    });
 
-    return index === -1 ? text : text.slice(0, index);
+    return index === -1 ? head : text.slice(0, index);
 }
 
 /**
- * Returns the index of the last match of `search` that starts and ends on
- * a grapheme boundary, or `-1`.
+ * Returns the index of the last match of `search` that starts at or before
+ * `fromIndex` and starts and ends on a grapheme boundary, or `-1`.
  */
-function findLastWholeGraphemeMatch(
-    haystack: string,
-    search: string,
-    isBoundary: (index: number) => boolean,
-): number {
+function findLastWholeGraphemeMatch({
+    haystack,
+    search,
+    fromIndex,
+    isBoundary,
+}: {
+    haystack: string;
+    search: string;
+    fromIndex: number;
+    isBoundary: (index: number) => boolean;
+}): number {
     if (search.length === 0) return -1;
 
     const accepts = (index: number): boolean =>
         isBoundary(index) && isBoundary(index + search.length);
 
-    let index = haystack.lastIndexOf(search);
+    let index = haystack.lastIndexOf(search, fromIndex);
     while (index > 0 && !accepts(index)) {
         index = haystack.lastIndexOf(search, index - 1);
     }

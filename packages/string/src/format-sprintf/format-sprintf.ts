@@ -1,30 +1,47 @@
+import { maximumGeneratedLength } from "../constants/limits.constant.js";
 import { safeJson, safeNumber, safeString } from "../utils/text-value.util.js";
+import { splitIntoUnits } from "../utils/units.util.js";
 import type { FormatSprintfArgumentsType } from "./format-sprintf.type.js";
 
-const valueSpecifiers: ReadonlySet<string> = new Set(["s", "d", "i", "f", "j"]);
+// `1$`, then flags, a width and a precision, then the letter.
+// A width starts with no `0`, so a run of zeros is read in one way only.
+const specifierExpression =
+    /(?:([1-9]\d*)\$)?([-+ 0]*)((?:[1-9]\d*)?)(?:\.(\d*))?([sdifj])/y;
 
-/** One specifier read from a template. */
+/** The largest precision that `toFixed` takes. */
+const maximumPrecision = 100;
+
+/** One value specifier read from a template. */
 type ParsedSpecifierType = {
-    kind: "percent" | "value";
-    specifier?: string;
-    argumentIndex?: number;
+    specifier: string;
+    argumentIndex: number | undefined;
+    flags: string;
+    width: number;
+    precision: number | undefined;
     end: number;
 };
 
 /**
- * Formats a template with a small `sprintf` subset.
+ * Formats a template with `printf` specifiers.
  *
  * `%%` writes `%`. `%s` uses `String`. `%d` and `%i` write an integer
  * truncated toward zero. `%f` writes `Number`. `%j` writes JSON, or the
  * word `undefined` when that cannot be encoded. `%1$s` selects the first
  * argument. Numbered specifiers do not move the cursor used by unnumbered
- * ones. A template with a stray `%`, an unknown specifier, or a specifier
- * without its argument gives `undefined`. Nothing throws and the `values`
- * array is not mutated.
+ * ones. A width pads on the left, as in `%5s`. The flags are `-` to pad on
+ * the right, `0` to pad a number with zeros, `+` to sign a positive number
+ * and a space to put a space there. A precision sets the decimals of `%f`,
+ * from 0 to 100, and the longest text of `%s`. Width and precision count
+ * graphemes. The padding of one call is at most 1,000,000 characters. A
+ * template with a stray `%`, an unknown specifier, a precision on another
+ * specifier, or a specifier without its argument gives `undefined`. Nothing
+ * throws and the `values` array is not mutated.
  *
  * @example
  * formatSprintf({ template: "Hi %s", values: ["Ada"] }) // "Hi Ada"
  * formatSprintf({ template: "%d %f %%", values: [1.9, 1.5] }) // "1 1.5 %"
+ * formatSprintf({ template: "%.2f %05d", values: [3.14159, 42] }) // "3.14 00042"
+ * formatSprintf({ template: "[%-4s][%+d]", values: ["ab", 5] }) // "[ab  ][+5]"
  * formatSprintf({ template: "%1$s %1$s", values: ["A"] }) // "A A"
  * formatSprintf({ template: "%j", values: [{ a: 1 }] }) // '{"a":1}'
  * formatSprintf({ template: "%s", values: [] }) // undefined
@@ -50,6 +67,7 @@ function formatTemplate({
     let result = "";
     let index = 0;
     let nextArgument = 0;
+    let paddingLeft = maximumGeneratedLength;
     while (index < template.length) {
         if (template.charAt(index) !== "%") {
             result += template.charAt(index);
@@ -57,14 +75,14 @@ function formatTemplate({
             continue;
         }
 
-        const parsed = readSpecifier({ template, start: index });
-        if (parsed === undefined) return undefined;
-
-        if (parsed.kind === "percent") {
+        if (template.charAt(index + 1) === "%") {
             result += "%";
-            index = parsed.end;
+            index += 2;
             continue;
         }
+
+        const parsed = readSpecifier(template, index);
+        if (parsed === undefined) return undefined;
 
         const argumentIndex = parsed.argumentIndex ?? nextArgument;
         if (parsed.argumentIndex === undefined) {
@@ -73,75 +91,95 @@ function formatTemplate({
 
         if (argumentIndex >= values.length) return undefined;
 
-        result += formatArgument({
-            specifier: parsed.specifier as string,
-            argument: values[argumentIndex],
-        });
+        const written = formatArgument(parsed, values[argumentIndex]);
+        const field = padField({ written, parsed, limit: paddingLeft });
+        paddingLeft -= field.length - written.length;
+        result += field;
         index = parsed.end;
     }
 
     return result;
 }
 
-/** The specifier, or `undefined` when the text is not in the subset. */
-function readSpecifier({
-    template,
-    start,
-}: {
-    template: string;
-    start: number;
-}): ParsedSpecifierType | undefined {
-    let index = start + 1;
-    if (template.charAt(index) === "%") {
-        return { kind: "percent", end: index + 1 };
+/**
+ * The specifier that starts at `start`, or `undefined` when the text is not
+ * one.
+ */
+function readSpecifier(
+    template: string,
+    start: number,
+): ParsedSpecifierType | undefined {
+    const expression = new RegExp(specifierExpression);
+    expression.lastIndex = start + 1;
+    const match = expression.exec(template);
+    if (match === null) return undefined;
+
+    const [, number, flags = "", width = "", decimals, specifier = ""] = match;
+    const precision = decimals === undefined ? undefined : Number(decimals);
+    if (precision !== undefined) {
+        if (specifier !== "s" && specifier !== "f") return undefined;
+        if (specifier === "f" && precision > maximumPrecision) return undefined;
     }
-
-    let argumentIndex: number | undefined;
-    if (isDigit(template.charAt(index))) {
-        const numberStart = index;
-        while (isDigit(template.charAt(index))) {
-            index += 1;
-        }
-
-        if (template.charAt(index) !== "$") return undefined;
-
-        const number = Number(template.slice(numberStart, index));
-        if (!Number.isSafeInteger(number) || number < 1) return undefined;
-
-        argumentIndex = number - 1;
-        index += 1;
-    }
-
-    const specifier = template.charAt(index);
-    if (!valueSpecifiers.has(specifier)) return undefined;
 
     return {
-        kind: "value",
         specifier,
-        ...(argumentIndex === undefined ? {} : { argumentIndex }),
-        end: index + 1,
+        argumentIndex: number === undefined ? undefined : Number(number) - 1,
+        flags,
+        width: Number(width),
+        precision,
+        end: expression.lastIndex,
     };
 }
 
-/** The text for one specifier. */
-function formatArgument({
-    specifier,
-    argument,
-}: {
-    specifier: string;
-    argument: unknown;
-}): string {
-    if (specifier === "s") return safeString(argument);
-    if (specifier === "d" || specifier === "i") {
-        return String(Math.trunc(safeNumber(argument)));
+/** The text for one specifier, before its width. */
+function formatArgument(
+    { specifier, flags, precision }: ParsedSpecifierType,
+    argument: unknown,
+): string {
+    if (specifier === "j") return safeJson(argument);
+    if (specifier === "s") {
+        const text = safeString(argument);
+
+        return precision === undefined
+            ? text
+            : splitIntoUnits(text).slice(0, precision).join("");
     }
 
-    if (specifier === "f") return String(safeNumber(argument));
+    const number = safeNumber(argument);
+    const value = specifier === "f" ? number : Math.trunc(number);
+    const written =
+        precision === undefined ? String(value) : value.toFixed(precision);
+    if (written.startsWith("-") || Number.isNaN(value)) return written;
+    if (flags.includes("+")) return `+${written}`;
 
-    return safeJson(argument);
+    return flags.includes(" ") ? ` ${written}` : written;
 }
 
-/** Whether `character` is ASCII `0` through `9`. */
-function isDigit(character: string): boolean {
-    return character >= "0" && character <= "9";
+/** `written` padded to the width, by at most `limit` characters. */
+function padField({
+    written,
+    parsed,
+    limit,
+}: {
+    written: string;
+    parsed: ParsedSpecifierType;
+    limit: number;
+}): string {
+    const { flags, width, specifier } = parsed;
+    if (width === 0) return written;
+
+    const count = Math.min(
+        limit,
+        Math.max(0, width - splitIntoUnits(written).length),
+    );
+    if (flags.includes("-")) return written + " ".repeat(count);
+
+    const isNumber = specifier !== "s" && specifier !== "j";
+    if (!isNumber || !flags.includes("0") || !/\d$/u.test(written)) {
+        return " ".repeat(count) + written;
+    }
+
+    const sign = /^[-+ ]?/u.exec(written)![0];
+
+    return sign + "0".repeat(count) + written.slice(sign.length);
 }

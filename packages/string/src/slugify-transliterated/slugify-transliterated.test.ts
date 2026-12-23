@@ -71,3 +71,11 @@ describe("slugifyTransliterated", () => {
         expect(performance.now() - start).toBeLessThan(3000);
     });
 });
+
+describe("slugifyTransliterated apostrophes", () => {
+    it("drops them inside a word", () => {
+        expect(slugifyTransliterated("Don't read Children’s books")).toBe(
+            "dont-read-childrens-books",
+        );
+    });
+});

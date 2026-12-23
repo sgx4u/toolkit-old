@@ -74,7 +74,7 @@ const sizeLimitConfig = [
         name: "formatPrompt",
         path: "dist/index.js",
         import: "{ formatPrompt }",
-        limit: "0.59 kB",
+        limit: "0.68 kB",
         brotli: true,
     },
     {
@@ -171,7 +171,7 @@ const sizeLimitConfig = [
     {
         name: "root",
         path: "dist/index.js",
-        limit: "10.67 kB",
+        limit: "10.75 kB",
         brotli: true,
     },
 ];

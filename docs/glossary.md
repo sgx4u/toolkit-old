@@ -339,6 +339,15 @@
 
 <br />
 
+<h2 id="qr-code-words">🔳 QR code words</h2>
+
+- **Error correction level** — how much of a QR code can be damaged and still be read, one of low, medium, quartile and high. See [qr-code](./brain/modules/qr-code/README.md).
+- **Mask** — one of 8 patterns that turn over data modules of a QR code, so that no large plain areas are left. `createQrCode` picks the one with the lowest penalty.
+- **Module** — one dark or light square of a QR code.
+- **QR code** — a square barcode of ISO/IEC 18004 that a phone camera reads. See [qr-code](./brain/modules/qr-code/README.md).
+- **Quiet zone** — the light margin around a QR code, 4 modules wide.
+- **Version** — the size step of a QR code, from 1 (21 modules a side) to 40 (177).
+
 <h2 id="prompt-words">💬 Prompt words</h2>
 
 - **Neutral message list** — the chat in one shape that no provider owns, which the prompt package converts to each provider's shape.
@@ -468,6 +477,17 @@
 
 <br />
 
+<h2 id="yaml-words">📄 YAML words</h2>
+
+- **Core schema** — the YAML 1.2 rules that give plain text a type: `true`, `false`, `null`, numbers, and text for the rest. See [yaml](./brain/modules/yaml/README.md).
+- **Anchor and alias** — `&name` marks a value and `*name` repeats it.
+- **Merge key** — the key `<<`, which puts the keys of another map into this one. It comes from YAML 1.1.
+
+<h2 id="unit-words">📏 Unit words</h2>
+
+- **Unit name** — the text that names a unit of measure, such as `kilometer` or `fahrenheit`: the identifier `Intl` uses where it has one. See [unit](./brain/modules/unit/README.md).
+- **Kind of measure** — what a unit measures, such as length or mass. Only units of one kind convert into each other.
+
 <h2 id="version-words">🔖 Version words</h2>
 
 - **Version** — three numbers, `major.minor.patch`, with an optional pre-release after `-` and build data after `+`, as SemVer 2.0.0 defines it. Comparing and ranges also take one to four numbers, as app stores and browsers write them. See [version](./brain/modules/version/README.md).
@@ -485,6 +505,21 @@
 - **Fitted limit** — the size limit of a package entry that [verification D-005](./brain/modules/verification/README.md#d-005) requires: the smallest step of 0.01 kB that leaves at least 2% **Size headroom** over the built size. `pnpm size:fit` writes it, and `check:package` fails on any other limit.
 - **Size headroom** — the share of a size limit an entry does not use: (limit − size) ÷ limit.
 - **Verified** — a package that meets the [checklist](./brain/modules/verification/README.md#checklist).
+
+<br />
+
+<h2 id="zip-words">🗜️ Zip words</h2>
+
+- **Entry** — one file or folder listed in a ZIP archive. See [zip](./brain/modules/zip/README.md).
+- **ZIP bomb** — a small archive that unpacks to an enormous size.
+- **Zip slip** — a path in an archive, such as `../x`, that writes a file outside the folder it is unpacked into.
+- **ZIP64** — the extension of the format for more than 65,535 files or 4 GB.
+
+<h2 id="xml-words">📰 XML words</h2>
+
+- **CDATA section** — text between `<![CDATA[` and `]]>`, in which `<` and `&` stand for themselves. See [xml](./brain/modules/xml/README.md).
+- **DOCTYPE** — the `<!DOCTYPE …>` part of a document, which can declare entities. The XML package skips it.
+- **Well formed** — text that follows the writing rules of XML, such as one root element and every start tag closed.
 
 <br />
 
