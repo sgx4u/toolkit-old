@@ -19,6 +19,15 @@ const hostileTexts = [
     "[](".repeat(Math.floor(hostileLength / 3)),
     "1".repeat(hostileLength),
     "a=0;w=1,".repeat(Math.floor(hostileLength / 8)),
+    '"\\'.repeat(hostileLength / 2),
+    `a/b;${"x=1;".repeat(25_000)}`,
+    "a/b,".repeat(25_000),
+    "en-GB,".repeat(16_000),
+    "iPhone ".repeat(14_000),
+    `text/html;q=${"0".repeat(hostileLength)}`,
+    "bytes=" + "0-1,".repeat(25_000),
+    "aa;q=0,".repeat(7000) + "bb,".repeat(17_000),
+    `${"aa;q=0,".repeat(7000)}en;q=0,fr;q=0,de;q=0,${"*,".repeat(25_000)}`,
 ];
 
 const functionNames = Object.entries(httpPackage)
@@ -30,12 +39,18 @@ describe("hostile input", () => {
     it.each(functionNames)(
         "%s finishes a 100,000 character hostile input",
         (name) => {
-            const call = (
-                httpPackage as unknown as Record<
-                    string,
-                    (...arguments_: unknown[]) => unknown
-                >
-            )[name]!;
+            const call =
+                name === "HttpError"
+                    ? (argument: unknown) =>
+                          new httpPackage.HttpError(
+                              argument as { status: number },
+                          )
+                    : (
+                          httpPackage as unknown as Record<
+                              string,
+                              (argument: unknown) => unknown
+                          >
+                      )[name]!;
 
             for (const text of hostileTexts) {
                 const started = performance.now();
@@ -48,21 +63,44 @@ describe("hostile input", () => {
 
 /** Builds a typed argument that carries `text` for `name`. */
 function argumentFor(name: string, text: string): unknown {
-    if (name === "negotiateLanguage") {
-        return { header: text, supported: ["en"] };
-    }
+    const headers = {
+        "retry-after": text,
+        "x-ratelimit-reset-requests": text,
+        "anthropic-ratelimit-tokens-reset": text,
+        ratelimit: text,
+        "if-none-match": text,
+        "cache-control": text,
+        "x-forwarded-for": text,
+        forwarded: text,
+    };
+    const byName: Record<string, unknown> = {
+        HttpError: { status: 500, message: text, headers: { a: text } },
+        formatCacheControl: {},
+        formatContentDisposition: { filename: text },
+        formatContentSecurityPolicy: { imgSrc: [text], [text]: true },
+        formatLinkHeader: [{ url: text, rel: text, parameters: { a: text } }],
+        formatSetCookieHeader: {
+            name: text,
+            value: text,
+            domain: text,
+            path: text,
+        },
+        getClientIpAddress: { headers, trustedProxyCount: 1 },
+        getCorsHeaders: { origin: text, allowedOrigins: [text] },
+        getRateLimitReset: { headers },
+        headersToObject: [[text, text]],
+        isFreshRequest: { headers, etag: text },
+        isNetworkError: new TypeError(text),
+        isRetryableStatus: text.length,
+        getStatusText: text.length,
+        negotiateContentType: { header: text, supported: ["a/b"] },
+        negotiateLanguage: { header: text, supported: ["en", "fr", "de"] },
+        parseRangeHeader: { header: text, size: 1000 },
+        toProblemDetails: new httpPackage.HttpError({
+            status: 400,
+            details: text,
+        }),
+    };
 
-    if (name === "getRateLimitReset") {
-        return {
-            headers: {
-                "retry-after": text,
-                "x-ratelimit-reset-requests": text,
-                "anthropic-ratelimit-tokens-reset": text,
-                ratelimit: text,
-            },
-        };
-    }
-    if (name === "isRetryableStatus") return text.length;
-
-    return text;
+    return Object.hasOwn(byName, name) ? byName[name] : text;
 }
