@@ -90,6 +90,61 @@ describe("parseNaturalRecurrence", () => {
         ]);
     });
 
+    it.each([
+        ["in 3 days", "2026-11-29"],
+        ["3 days from now,", "2026-11-29"],
+        ["in a week", "2026-12-03"],
+        ["in 2 months", "2027-01-26"],
+        ["in 1 year", "2027-11-26"],
+    ])("includes the day of until %s whatever the clock", (words, day) => {
+        for (const start of ["2026-11-26", "2026-11-26T12:00:00Z"]) {
+            for (const text of ["daily", "daily at 9am"]) {
+                const rule = parseNaturalRecurrence({
+                    text: `${text} until ${words}`,
+                    start,
+                    timeZone: "UTC",
+                });
+                expect(rule?.until?.toISOString()).toBe(`${day}T23:59:59.999Z`);
+            }
+        }
+    });
+
+    it("reads a length after until with a clock and no start", () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date("2026-11-26T12:34:56.789Z"));
+        try {
+            expect(
+                parseNaturalRecurrence({
+                    text: "daily at 9am until in 3 days",
+                    timeZone: "UTC",
+                })?.until?.toISOString(),
+            ).toBe("2026-11-29T23:59:59.999Z");
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it.each(["in 24 hours", "in 1440 minutes", "now", "in 3 days at 5pm"])(
+        "returns undefined for until %s from any start",
+        (words) => {
+            for (const start of ["2026-11-26", "2026-11-26T12:00:00Z"]) {
+                expect(
+                    parseNaturalRecurrence({
+                        text: `daily until ${words}`,
+                        start,
+                        timeZone: "UTC",
+                    }),
+                ).toBeUndefined();
+            }
+        },
+    );
+
+    it("reads the before the last day of a list", () => {
+        expect(
+            read("monthly on the 15th and the last day")?.byMonthDay,
+        ).toEqual([15, -1]);
+    });
+
     it("reads commas before a clock, a day, and a year", () => {
         const rule = read("every day, at 9am, until Dec 31, 2026");
         expect(rule?.start.toISOString()).toBe("2026-11-27T09:00:00.000Z");

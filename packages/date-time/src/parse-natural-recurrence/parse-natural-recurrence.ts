@@ -76,7 +76,9 @@ type ClockType = { hour: number; minute: number };
  * as `at 9am`, `at 17:30`, or `at noon`, and then by `until` and a day, such
  * as `until 31 Dec 2026`. The day is read as `parseNaturalDate` reads it,
  * from `start` on, and is included. A named week or month, such as
- * `until next month`, is its first day.
+ * `until next month`, is its first day, and a length in days, weeks, months,
+ * or years, such as `until in 3 days`, is the day it reaches. A clock,
+ * `now`, and a length in hours or minutes name no whole day.
  *
  * The `start` of the rule is its first occurrence on or after the `start`
  * argument, on the wall clock of `timeZone`, so the rule carries the clock.
@@ -333,9 +335,10 @@ function readMonthDays(text: string): number[] | undefined {
         .slice("the ".length)
         .split(" and ")
         .map((item) => {
-            if (item === "last day") return -1;
+            const words = item.replace(/^the /, "");
+            if (words === "last day") return -1;
 
-            const match = /^(?:the )?(\d{1,2})(?:st|nd|rd|th)$/.exec(item);
+            const match = /^(\d{1,2})(?:st|nd|rd|th)$/.exec(words);
             const day = Number(match?.[1] ?? 0);
 
             return day <= 31 ? day : 0;
@@ -394,15 +397,19 @@ function readUntil({
     from: number;
     timeZone: string;
 }): Date | undefined {
+    const words = text.replace(/[\s,]+/g, " ").trim();
+    // These name a moment, even when it falls on midnight.
+    if (/^now$|(?:hour|hr|minute|min)s?(?: |$)/.test(words)) return undefined;
+
     const day = parseEnglishRange({
-        text,
+        text: words,
         now: from,
         timeZone,
         preferFuture: true,
     });
     // A named week or month is its first day, as `parseNaturalDate` reads it.
     const isNamedPeriod =
-        /^(?:this|next|last) (?:weekend|week|month|quarter|year)$/.test(text);
+        /^(?:this|next|last) (?:weekend|week|month|quarter|year)$/.test(words);
     if (day === undefined || (day.end !== undefined && !isNamedPeriod)) {
         return undefined;
     }
@@ -411,8 +418,16 @@ function readUntil({
         epochMilliseconds: day.date.getTime(),
         timeZone,
     });
-    // A phrase with a clock or a length from now names no whole day.
-    if (startOfCivilDay({ date: parts, timeZone }) !== day.date.getTime()) {
+    // A length from now keeps the clock of `from`, so only its day counts.
+    const isDayLength =
+        /^(?:in )?(?:\d+|an?) (?:day|week|month|year)s?(?: ago| from now)?$/.test(
+            words,
+        );
+    // Any other phrase with a clock names no whole day.
+    if (
+        !isDayLength &&
+        startOfCivilDay({ date: parts, timeZone }) !== day.date.getTime()
+    ) {
         return undefined;
     }
 
