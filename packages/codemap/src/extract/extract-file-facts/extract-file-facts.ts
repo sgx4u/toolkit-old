@@ -190,7 +190,7 @@ function readExportedNodes(sourceFile: SourceFile): Map<Node, string[]> {
 }
 
 /**
- * The PascalCase function, class or component of this file that its default
+ * The PascalCase function or component of this file that its default
  * export passes to a call, as `export default withAuth(Page)` does.
  */
 function findPageDeclaration(sourceFile: SourceFile): Node | undefined {
@@ -204,7 +204,6 @@ function findPageDeclaration(sourceFile: SourceFile): Node | undefined {
             (declaration) =>
                 declaration.getSourceFile() === sourceFile &&
                 (Node.isFunctionDeclaration(declaration) ||
-                    Node.isClassDeclaration(declaration) ||
                     (Node.isVariableDeclaration(declaration) &&
                         unwrapComponent(declaration.getInitializer()) !==
                             undefined)) &&

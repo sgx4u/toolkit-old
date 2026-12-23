@@ -1732,6 +1732,16 @@ describe("extractFileFacts on wrapped exports", () => {
         ).toMatchObject([
             { id: `${page}#default`, kind: "next-page", route: "/links" },
         ]);
+        // A wrapped class keeps its own node, and the export is the page.
+        expect(
+            extractAt(
+                page,
+                `${import_}class Legacy {}\nexport default withAuth(Legacy);`,
+            ),
+        ).toMatchObject([
+            { id: `${page}#Legacy`, kind: "class" },
+            { id: `${page}#default`, kind: "next-page" },
+        ]);
         expect(
             extractAt(
                 page,
