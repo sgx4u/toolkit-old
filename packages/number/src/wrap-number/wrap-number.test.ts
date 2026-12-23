@@ -12,6 +12,13 @@ describe("wrapNumber", () => {
         expect(wrapNumber({ value, lower, upper })).toBe(result);
     });
 
+    it.each([
+        [0.3 - 0.2 - 0.1, 0, 1],
+        [-1e-14, 0, 360],
+    ])("never returns upper for %s", (value, lower, upper) => {
+        expect(wrapNumber({ value, lower, upper })).toBe(lower);
+    });
+
     it("has no answer for an empty range or a value that is not finite", () => {
         expect(wrapNumber({ value: 1, lower: 2, upper: 2 })).toBeUndefined();
         expect(
