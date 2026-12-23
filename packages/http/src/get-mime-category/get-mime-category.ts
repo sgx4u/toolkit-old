@@ -17,10 +17,10 @@ const fontPattern = /^application\/(?:font-|x-font-|vnd\.ms-fontobject$)/;
  * Returns the group of a media type: `image`, `video`, `audio`, `text`,
  * `font`, `document`, `archive` or `other`.
  *
- * `document` is PDF, RTF, EPUB and the office formats. `text` is every type
- * `isTextMimeType` accepts, so JSON is text, while `image/svg+xml` is an
- * image. Anything else, and text that is not a media type, is `other`. Nothing
- * throws.
+ * `document` is PDF, RTF, EPUB and the office formats. `text` is what
+ * `isTextMimeType` accepts and no other group takes, so JSON is text, while
+ * `image/svg+xml` is an image and `application/rtf` a document. Anything else,
+ * and text that is not a media type, is `other`. Nothing throws.
  *
  * @example
  * getMimeCategory("image/svg+xml") // "image"

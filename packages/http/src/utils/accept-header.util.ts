@@ -1,5 +1,10 @@
 import type { AcceptEntryType } from "../parse-accept-header/parse-accept-header.type.js";
-import { isToken, readParameters, splitUnquoted } from "./header-text.util.js";
+import {
+    isToken,
+    readParameters,
+    readQuality,
+    splitUnquoted,
+} from "./header-text.util.js";
 
 /**
  * Reads the ranges of an `Accept` header in header order, `q=0` ones
@@ -15,12 +20,14 @@ export function readAcceptEntries(header: string): AcceptEntryType[] {
         if (!isMediaRange(mediaType)) continue;
 
         const qualityAt = rest.findIndex((item) => /^\s*q\s*=/i.test(item));
-        const text = rest[qualityAt]?.split("=")[1]?.trim() ?? "1";
-        if (!/^(?:0?\.\d{1,3}|[01](?:\.0{0,3})?)$/.test(text)) continue;
+        const quality = readQuality(
+            rest[qualityAt]?.split("=")[1]?.trim() ?? "1",
+        );
+        if (quality === undefined) continue;
 
         entries.push({
             mediaType,
-            quality: Number(text),
+            quality,
             parameters: readParameters(
                 qualityAt === -1 ? rest : rest.slice(0, qualityAt),
             ),

@@ -29,6 +29,21 @@ describe("negotiateContentType", () => {
         ).toBe("text/html; level=1");
     });
 
+    it.each(["text/html;constructor=1", "*/*;__proto__=1"])(
+        "does not match a parameter the offer does not have in %o",
+        (header) => {
+            expect(
+                negotiateContentType({ header, supported: ["text/html"] }),
+            ).toBeUndefined();
+            expect(
+                negotiateContentType({
+                    header: `${header}, application/json;q=0.5`,
+                    supported,
+                }),
+            ).toBe("application/json");
+        },
+    );
+
     it("skips a supported text that is no type", () => {
         expect(
             negotiateContentType({ header: "*/*", supported: ["json"] }),

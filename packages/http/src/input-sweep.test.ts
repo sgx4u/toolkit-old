@@ -77,6 +77,14 @@ const awkwardTexts = [
     "👨‍👩‍👧‍👦",
     "e\u0301",
     "\r\n",
+    // Names that every plain object inherits, alone and as a header name.
+    ...["constructor", "__proto__", "toString"].flatMap((name) => [
+        name,
+        `${name}=1`,
+        `text/html;${name}=1`,
+        `*/*;${name}=1`,
+        `<a>;${name}=1`,
+    ]),
 ];
 const awkwardNumbers = [
     0,
@@ -164,6 +172,11 @@ function listAwkwardValues(value: unknown, field: string): unknown[] {
     if (typeof value === "string") return awkwardTexts;
     if (typeof value === "number") return awkwardNumbers;
     if (Array.isArray(value)) return [[], [""], ["\uD800"]];
+    if (field === "headers") {
+        return ["constructor", "__proto__", "toString"].map((name) =>
+            Object.fromEntries([[name, "1"]]),
+        );
+    }
 
     return [];
 }

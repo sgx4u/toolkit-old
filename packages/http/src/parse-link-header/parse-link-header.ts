@@ -1,3 +1,4 @@
+import { decodeExtendedText } from "../utils/header-text.util.js";
 import type { LinkHeaderEntryType } from "./parse-link-header.type.js";
 
 /**
@@ -73,10 +74,10 @@ function readLink(
                 for (const value of splitRel(parameter.value)) rel.push(value);
             }
         } else if (parameters[parameter.name] === undefined) {
-            parameters[parameter.name] = decodeExtendedValue(
-                parameter.name,
-                parameter.value,
-            );
+            // A name with `*` is encoded; a bad encoding keeps the text.
+            parameters[parameter.name] = parameter.name.endsWith("*")
+                ? (decodeExtendedText(parameter.value) ?? parameter.value)
+                : parameter.value;
         }
     }
 
@@ -197,62 +198,6 @@ function splitRel(value: string): string[] {
     }
 
     return rel;
-}
-
-/**
- * Decodes an RFC 8187 `charset'language'value` when `name` ends with `*`
- * and the encoding is valid. Otherwise the raw value is kept.
- */
-function decodeExtendedValue(name: string, value: string): string {
-    if (!name.endsWith("*")) return value;
-    const first = value.indexOf("'");
-    if (first <= 0) return value;
-    const second = value.indexOf("'", first + 1);
-    if (second === -1) return value;
-
-    const charset = value.slice(0, first).toLowerCase();
-    const encoded = value.slice(second + 1);
-    const bytes = decodePercentBytes(encoded);
-    if (bytes === undefined) return value;
-
-    try {
-        return new TextDecoder(charset, { fatal: true }).decode(bytes);
-    } catch {
-        return value;
-    }
-}
-
-/** Percent-decoded bytes, or `undefined` when the encoding is bad. */
-function decodePercentBytes(encoded: string): Uint8Array | undefined {
-    const bytes: number[] = [];
-    for (let index = 0; index < encoded.length; index += 1) {
-        const character = encoded.charAt(index);
-        if (character === "%") {
-            const hex = encoded.slice(index + 1, index + 3);
-            if (hex.length < 2 || !isHex(hex)) return undefined;
-            bytes.push(Number.parseInt(hex, 16));
-            index += 2;
-            continue;
-        }
-        const code = encoded.charCodeAt(index);
-        if (code > 0x7f) return undefined;
-        bytes.push(code);
-    }
-
-    return Uint8Array.from(bytes);
-}
-
-/** Whether `hex` is two hexadecimal digits. */
-function isHex(hex: string): boolean {
-    for (let index = 0; index < hex.length; index += 1) {
-        const character = hex.charAt(index);
-        const digit = character >= "0" && character <= "9";
-        const lower = character >= "a" && character <= "f";
-        const upper = character >= "A" && character <= "F";
-        if (!digit && !lower && !upper) return false;
-    }
-
-    return true;
 }
 
 /**

@@ -13,6 +13,16 @@ export function hasControlCharacter(text: string): boolean {
 }
 
 /**
+ * Reads the text of a `q`: 0 to 1 with at most three decimals, such as
+ * `0.8`, `.8` or `1.`. Other text gives `undefined`.
+ */
+export function readQuality(text: string): number | undefined {
+    return /^(?:0(?:\.\d{0,3})?|1(?:\.0{0,3})?|\.\d{1,3})$/.test(text)
+        ? Number(text)
+        : undefined;
+}
+
+/**
  * Splits `text` at `separator`, leaving alone a separator inside a quoted
  * string. A quote opens a string only at the start of a part or after `=`
  * or `;`, so a stray quote inside a value does not swallow the rest.

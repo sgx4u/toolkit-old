@@ -7,9 +7,9 @@ import type { ProblemDetailsType } from "./to-problem-details.type.js";
  * Writes an error as an RFC 9457 problem details object, safe to send.
  *
  * An `HttpError` below 500 gives its `status`, its phrase as `title`, and its
- * message as `detail` when it says more than the status. Members of a plain
- * object in `details` are added, and may replace all but `status`; other
- * `details`, such as a list, go in `errors`. An `HttpError` of 500 or more
+ * message as `detail` when it says more than the status. The own fields of an
+ * object in `details`, a class instance too, are added, and may replace all
+ * but `status`; other `details`, such as a list or a `Map`, go in `errors`. An `HttpError` of 500 or more
  * gives only `status` and `title`, and any other value gives a plain 500, so
  * that no inner message reaches the client. Send it with the content type
  * `application/problem+json`. Nothing throws and nothing is mutated.

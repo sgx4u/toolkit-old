@@ -4,14 +4,14 @@ const sizeLimitConfig = [
         name: "parseLinkHeader",
         path: "dist/index.js",
         import: "{ parseLinkHeader }",
-        limit: "2.68 kB",
+        limit: "2.64 kB",
         brotli: true,
     },
     {
         name: "negotiateLanguage",
         path: "dist/index.js",
         import: "{ negotiateLanguage }",
-        limit: "2.78 kB",
+        limit: "2.7 kB",
         brotli: true,
     },
     {
@@ -53,14 +53,14 @@ const sizeLimitConfig = [
         name: "isFreshRequest",
         path: "dist/index.js",
         import: "{ isFreshRequest }",
-        limit: "5.03 kB",
+        limit: "5.02 kB",
         brotli: true,
     },
     {
         name: "parseAuthorizationHeader",
         path: "dist/index.js",
         import: "{ parseAuthorizationHeader }",
-        limit: "2.68 kB",
+        limit: "2.55 kB",
         brotli: true,
     },
     {
@@ -74,7 +74,7 @@ const sizeLimitConfig = [
         name: "negotiateContentType",
         path: "dist/index.js",
         import: "{ negotiateContentType }",
-        limit: "2.61 kB",
+        limit: "2.66 kB",
         brotli: true,
     },
     {
@@ -84,7 +84,7 @@ const sizeLimitConfig = [
         limit: "2.46 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "14.93 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "14.59 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

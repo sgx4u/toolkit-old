@@ -6,6 +6,7 @@ import {
     isToken,
     quoteText,
     readParameters,
+    readQuality,
     splitUnquoted,
     unquote,
 } from "./header-text.util.js";
@@ -31,6 +32,24 @@ describe("header text", () => {
     it("quotes and unquotes", () => {
         expect(unquote(quoteText('a"b\\c'))).toBe('a"b\\c');
         expect(unquote("plain")).toBe("plain");
+    });
+
+    it("reads a quality from 0 to 1", () => {
+        expect(
+            ["0", "1", "0.", "1.000", ".5", "0.125"].map(readQuality),
+        ).toEqual([0, 1, 0, 1, 0.5, 0.125]);
+        for (const text of [
+            "",
+            ".",
+            "1.5",
+            "2",
+            "00.5",
+            "0.1234",
+            "-0",
+            "1e0",
+        ]) {
+            expect(readQuality(text)).toBeUndefined();
+        }
     });
 
     it("reads parameters", () => {

@@ -69,8 +69,10 @@ function findMatch(
                 mediaType === `${offer.type}/*`) &&
             wanted.every(
                 ([name, value]) =>
-                    offer.parameters[name]?.toLowerCase() ===
-                    value.toLowerCase(),
+                    // `constructor` is a name a client can send.
+                    Object.hasOwn(offer.parameters, name) &&
+                    offer.parameters[name]!.toLowerCase() ===
+                        value.toLowerCase(),
             );
         // A range with parameters is fuller than the same range without.
         const specificity =

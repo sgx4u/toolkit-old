@@ -40,6 +40,8 @@ export function negotiateLanguage({
 
     const ranges = readAcceptLanguage(header ?? "", true);
     const excluded = ranges.filter((range) => range.quality === 0);
+    // Built once: a header can hold thousands of ranges.
+    const open = supported.filter((tag) => !isExcluded(tag, excluded));
     const readLocale = createLocaleReader();
     let sibling: { language: string; tag: string } | undefined;
     for (const range of ranges) {
@@ -50,12 +52,10 @@ export function negotiateLanguage({
             return sibling.tag;
         }
         if (range.tag === "*") {
-            const picked = firstSupported(supported, excluded);
-            if (picked !== undefined) return picked;
+            if (open[0] !== undefined) return open[0];
             continue;
         }
 
-        const open = supported.filter((tag) => !isExcluded(tag, excluded));
         const matched = matchRange(range.tag, open, readLocale);
         if (matched !== undefined) return matched;
 
@@ -142,18 +142,6 @@ function matchRange(
 /** Whether `range` is a prefix of `tag` at a `-` boundary. */
 function isPrefixAtBoundary(range: string, tag: string): boolean {
     return tag.startsWith(`${range}-`);
-}
-
-/** The first supported tag not excluded by a `q=0` range. */
-function firstSupported(
-    supported: readonly string[],
-    excluded: readonly { tag: string }[],
-): string | undefined {
-    for (const tag of supported) {
-        if (!isExcluded(tag, excluded)) return tag;
-    }
-
-    return undefined;
 }
 
 /** Whether a `q=0` range excludes `tag`. */

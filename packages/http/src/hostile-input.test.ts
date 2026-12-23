@@ -26,6 +26,8 @@ const hostileTexts = [
     "iPhone ".repeat(14_000),
     `text/html;q=${"0".repeat(hostileLength)}`,
     "bytes=" + "0-1,".repeat(25_000),
+    "aa;q=0,".repeat(7000) + "bb,".repeat(17_000),
+    `${"aa;q=0,".repeat(7000)}en;q=0,fr;q=0,de;q=0,${"*,".repeat(25_000)}`,
 ];
 
 const functionNames = Object.entries(httpPackage)
@@ -92,7 +94,7 @@ function argumentFor(name: string, text: string): unknown {
         isRetryableStatus: text.length,
         getStatusText: text.length,
         negotiateContentType: { header: text, supported: ["a/b"] },
-        negotiateLanguage: { header: text, supported: ["en"] },
+        negotiateLanguage: { header: text, supported: ["en", "fr", "de"] },
         parseRangeHeader: { header: text, size: 1000 },
         toProblemDetails: new httpPackage.HttpError({
             status: 400,
