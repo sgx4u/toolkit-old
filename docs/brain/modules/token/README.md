@@ -2,13 +2,13 @@
 id: token
 type: module
 code: [packages/token/]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 <div align="center">
 <h1 align="center">⚙️ Token ⚙️</h1>
 
-<h3 align="center">Counts the tokens of OpenAI's o200k_base encoding, and estimates a token count from the text length.</h3>
+<h3 align="center">Counts the tokens of OpenAI's o200k_base encoding, and estimates a token count from the characters of a text.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
@@ -37,9 +37,9 @@ updated: 2026-12-22
 <h2 id="goal">🎯 Goal</h2>
 
 1. `countTokens` counts the exact [tokens](../../../glossary.md#token-words) of the `o200k_base` encoding. The vocabulary is decoded on the first call.
-2. `estimateTokenCount` counts a quarter token for each ASCII character and one for every other character, rounded up.
+2. `estimateTokenCount` gives each character a part of a token by its kind and the character before it, and rounds the sum up: letters and spaces little, digits, the space before a number, capitals inside a word and symbols more. The costs are fitted to `countTokens`; its test holds the samples. A text never counts fewer than a text it starts or ends with.
 3. Nothing throws and nothing mutates its input.
-4. One entry point, `@sgx4u/token-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
+4. One entry point, `@sgx4u/token-toolkit`, with tree-shakeable named exports, and no dependencies.
 
 **Out of scope:** token ids and decoding; the tokens a chat format adds around a message; the encodings of other vendors; splitting a text to fit a limit, which is the [`chunk`](../chunk/README.md) package's.
 **Done when:** the package passes `pnpm check` and its docs match the code.
@@ -52,7 +52,7 @@ updated: 2026-12-22
 packages/token/package.json      name @sgx4u/token-toolkit, one export ".", scripts
 packages/token/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
 packages/token/src/data/         the mergeable tokens of o200k_base, imported only by countTokens
-packages/token/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
+packages/token/src/input-sweep.test.ts   the input sweep: every export called with awkward values
 packages/token/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary
 packages/token/README.md         what it is, install, usage, conventions and the list of exports
 ```
@@ -67,7 +67,7 @@ packages/token/README.md         what it is, install, usage, conventions and the
 - Types are the contract: no run-time check of a typed argument, no function throws, and no function mutates its input.
 - [chunk/D-006](../chunk/README.md#d-006) decides that there is one vocabulary, `o200k_base`, in its own data file here, and that the estimate is the default of the chunkers.
 - The `chunk` package uses `estimateTokenCount` as its default counter. A change to the estimate changes its chunk sizes.
-- Every export has one ordinary argument in `src/input-sweep.test.ts`, which calls it with awkward values on frozen input and accepts only a return.
+- Every export has one ordinary argument in `src/input-sweep.test.ts`, which calls it with awkward values and accepts only a return.
 - A choice about one function is a `@decision` line in that function's JSDoc ([Function documentation](../../../../CONTRIBUTING.md#function-documentation)), not a Rule here. A Rule and a `@decision` line are decided: only the Owner changes one.
 
 <br />
@@ -80,7 +80,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-None.
+- 🟠 **Q-001 — Should Goal 3 and the Rule that no function throws name the one exception?** Raised 2026-12-23. `countTokens` throws a `RangeError` when a text holds a character above U+00FF and an unbroken run of millions of letters or symbols, which is too long for the engine's regular expressions. Default applied: Goal 3 and the Rule stay as they are, and the JSDoc, the package README and the manual name the exception.
 
 <br />
 

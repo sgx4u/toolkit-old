@@ -8,6 +8,8 @@ import { o200kBaseVocabulary } from "../data/o200k-base.data.js";
 const o200kPattern =
     /[^\r\n\p{L}\p{N}]?[\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{M}]*[\p{Ll}\p{Lm}\p{Lo}\p{M}]+(?:'(?:[sS]|[tT]|[rR][eE]|[vV][eE]|[mM]|[lL][lL]|[dD]))?|[^\r\n\p{L}\p{N}]?[\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{M}]+[\p{Ll}\p{Lm}\p{Lo}\p{M}]*(?:'(?:[sS]|[tT]|[rR][eE]|[vV][eE]|[mM]|[lL][lL]|[dD]))?|\p{N}{1,3}| ?[^\p{White_Space}\p{L}\p{N}]+[\r\n/]*|\p{White_Space}*[\r\n]+|\p{White_Space}+(?!\P{White_Space})|\p{White_Space}+/gu;
 
+const nonAsciiPattern = /\P{ASCII}/u;
+
 let mergeRanks: Map<string, number> | undefined;
 
 /**
@@ -18,6 +20,9 @@ let mergeRanks: Map<string, number> | undefined;
  * pieces are merged by byte-pair ranks. An empty string gives `0`. Special
  * tokens such as `<|endoftext|>` count as ordinary text. A lone surrogate
  * is counted as the replacement character, the same way UTF-8 writes it.
+ * A text that holds a character above U+00FF, such as `€` or a Chinese
+ * character, and also an unbroken run of millions of letters or symbols is too
+ * long for the engine's regular expressions and throws a `RangeError`.
  *
  * GPT-4o, GPT-4o mini, GPT-4.1, GPT-4.1 mini, GPT-4.1 nano, GPT-4.5, o1, o3,
  * o3-mini, o4-mini and the GPT-5 family use this encoding. Models from other vendors,
@@ -25,6 +30,8 @@ let mergeRanks: Map<string, number> | undefined;
  *
  * The vocabulary is decoded on the first call and kept. Importing any other
  * function of this package does not decode it.
+ *
+ * @throws {@link RangeError} When a text holds a character above U+00FF and an unbroken run of millions of letters or symbols.
  *
  * @example
  * countTokens("") // 0
@@ -64,8 +71,13 @@ function readMergeRanks(): Map<string, number> {
     return ranks;
 }
 
-/** Counts the tokens of one regex piece after it is written as UTF-8. */
+/**
+ * Counts the tokens of one regex piece after it is written as UTF-8. An ASCII
+ * piece is its own vocabulary key, so one that is a token needs no merging.
+ */
 function countPiece(piece: string, ranks: Map<string, number>): number {
+    if (ranks.has(piece) && !nonAsciiPattern.test(piece)) return 1;
+
     return countBytePairs(utf8Bytes(piece), ranks);
 }
 
@@ -80,7 +92,6 @@ function utf8Bytes(text: string): Uint8Array {
  */
 function countBytePairs(bytes: Uint8Array, ranks: Map<string, number>): number {
     const length = bytes.length;
-    if (length === 1) return 1;
 
     const previous = new Int32Array(length);
     const next = new Int32Array(length);
