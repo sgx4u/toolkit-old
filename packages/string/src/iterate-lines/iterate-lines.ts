@@ -8,6 +8,8 @@
  * ones, give no line. An error of `chunks` is passed on, and leaving the
  * loop early closes `chunks`.
  *
+ * @throws The error of `chunks`, when reading them fails.
+ *
  * @example
  * for await (const line of iterateLines(["a\r", "\nb", "c"])) console.log(line) // "a", then "bc"
  * @see {@link splitLines} Splits text that you already hold.

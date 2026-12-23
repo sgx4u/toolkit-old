@@ -20,8 +20,10 @@ import { findAddresses } from "../utils/addresses.util.js";
  * closes a `{` from before the URL. An address with no path also
  * ends at the first character that a domain or port cannot hold, such as
  * `*`, `'`, `{` or `—`, and where text of another script follows an ASCII
- * top-level domain, as in `https://a.com를`. After a `/`, such text is part
- * of the path.
+ * top-level domain, as in `https://a.com를`. A name such as `abc中文.com` is
+ * whole. When more text in ASCII ends it, as in `www.a.com下载setup.exe`, it
+ * ends early only after `com`, `net`, `org`, `edu` or `gov`. After a `/`,
+ * such text is part of the path.
  * Matches are returned in order.
  * An input with no URL returns `[]`. Nothing throws and no input is
  * mutated.

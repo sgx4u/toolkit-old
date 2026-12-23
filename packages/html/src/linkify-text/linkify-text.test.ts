@@ -137,3 +137,19 @@ function listElements(nodes: HtmlNodeType[]): string[] {
             : [],
     );
 }
+
+describe("linkifyText with other scripts after an address", () => {
+    it.each([
+        ["请访问", "https://a.com", "https://a.com", "下载2.0版本"],
+        ["官网", "www.example.com", "https://www.example.com", "欢迎访问.谢谢"],
+        ["", "https://www.naver.com", "https://www.naver.com", "에서.확인"],
+        ["詳しくは", "https://a.com", "https://a.com", "をご覧ください.以上"],
+        ["ไปที่", "https://a.com", "https://a.com", "เพื่อดู.ครับ"],
+        ["زوروا", "https://a.com", "https://a.com", "للمزيد.شكرا"],
+        ["请发到 ", "ada@a.com", "mailto:ada@a.com", "索取2.0版本"],
+    ])("links %j%s only", (before, address, href, after) => {
+        expect(linkifyText(before + address + after)).toBe(
+            `${before}${link(href, address)}${after}`,
+        );
+    });
+});

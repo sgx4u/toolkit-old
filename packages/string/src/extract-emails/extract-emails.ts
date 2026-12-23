@@ -16,8 +16,9 @@ import { findAddresses } from "../utils/addresses.util.js";
  * address are read as Markdown or punctuation and are not part of it: `**`,
  * `__`, `~~`, `{`, `|`, quotes, and one `*` or `_` that closes later on the
  * same line, as in `_a@b.co (work)_`. The same marks stay when they are
- * inside the address. Nothing inside an address written with `://` is read. Matches are returned in order and do
- * not share a span. An input with no address returns `[]`. Nothing throws
+ * inside the address. Nothing inside a URL that `extractUrls`
+ * finds, or inside any address written with `://`, is read. Matches are
+ * returned in order and do not share a span. An input with no address returns `[]`. Nothing throws
  * and no input is mutated.
  *
  * @example

@@ -32,13 +32,13 @@ const sizeLimitConfig = [
         name: "extractEmails",
         path: "dist/index.js",
         import: "{ extractEmails }",
-        limit: "3.76 kB",
+        limit: "3.8 kB",
         brotli: true,
     },
     {
         name: "root",
         path: "dist/index.js",
-        limit: "23.97 kB",
+        limit: "23.89 kB",
         brotli: true,
     },
 ];

@@ -40,12 +40,15 @@ type LeadMatchType = {
  * other digits go into the slots. A number that holds all of them and has
  * exactly as many digits as there are slots for digits fills the slots, unless the text already has
  * what the pattern writes around its own digits, or a slot follows them
- * directly. So a result can be formatted again with each key typed, except
- * for a number that itself begins with the pattern's digits, which has to be
- * pasted whole. A digit further on in the pattern takes a digit of the text
- * only when the text also has what stands before it, or has more digits than
- * there are slots. Text that fills no slot and starts none of this gives
- * `""`. Case is kept. Nothing throws and no input is mutated.
+ * directly. So a result can be formatted again with each key typed. A number
+ * that itself begins with the pattern's digits has to be pasted whole. Digits
+ * that the pattern writes after a slot, such as the `20` of `##/##/20##`, are
+ * not to be typed, because typed keys go into the slots. Write the pattern so
+ * that the user types what the slots hold, such as `+44 #### ######` for a
+ * number typed from its `7`. A digit further on in the pattern takes a digit
+ * of the text only when the text also has what stands before it, or has more
+ * digits than there are slots. Text that fills no slot and starts none of
+ * this gives `""`. Case is kept. Nothing throws and no input is mutated.
  *
  * @example
  * formatWithPattern({ text: "123456789", pattern: "###-##-####" }) // "123-45-6789"

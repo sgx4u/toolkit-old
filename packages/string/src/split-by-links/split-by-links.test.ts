@@ -115,3 +115,23 @@ describe("splitByLinks", () => {
         }
     });
 });
+
+describe("splitByLinks with other scripts after an address", () => {
+    it.each([
+        ["请访问", "https://a.com", "下载2.0版本"],
+        ["官网", "www.example.com", "欢迎访问.谢谢"],
+        ["", "https://www.naver.com", "에서.확인"],
+        ["詳しくは", "https://a.com", "をご覧ください.以上"],
+        ["ไปที่", "https://a.com", "เพื่อดู.ครับ"],
+        ["زوروا", "https://a.com", "للمزيد.شكرا"],
+        ["", "ada@a.com", "에서.확인"],
+    ])("splits %j%s%j", (before, address, after) => {
+        const parts = splitByLinks(before + address + after);
+        expect(parts.filter((part) => part.kind !== "text")).toEqual([
+            expect.objectContaining({ text: address }),
+        ]);
+        expect(parts.map((part) => part.text).join("")).toBe(
+            before + address + after,
+        );
+    });
+});

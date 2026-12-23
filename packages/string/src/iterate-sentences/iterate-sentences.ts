@@ -22,6 +22,8 @@ const periodEndExpression = /\.["'”’)\]]*\s*$/u;
  * error of `chunks` is passed on, and leaving the loop early closes
  * `chunks`.
  *
+ * @throws The error of `chunks`, when reading them fails.
+ *
  * @example
  * for await (const sentence of iterateSentences(["Hi. How ", "are you?"])) console.log(sentence) // "Hi.", then "How are you?"
  * @see {@link splitSentences} Splits text that you already hold.

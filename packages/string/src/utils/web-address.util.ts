@@ -28,6 +28,10 @@ const hostExpression =
 const portExpression = /(?::\d+)?/y;
 // Bounded, so a long run without spaces is still read in linear time.
 const credentialsExpression = /[\p{L}\p{M}\p{N}._~%!$&'()*+,;=:-]{0,256}@/uy;
+// A top-level domain written in ASCII from end to end.
+const asciiEndingExpression = /^(?:xn--[a-z0-9-]+|[a-z]{2,})$/iu;
+// Endings common enough to end a host even when a later label is in ASCII.
+const commonEndingExpression = /^(?:com|net|org|edu|gov)$/iu;
 // A top-level domain in ASCII that a letter or sign of another script follows.
 const gluedTopLevelExpression =
     /^(?:xn--[a-z0-9-]+|[a-z]{2,})(?=[^\0-\x7f])(?![\p{Script=Latin}\p{M}])/iu;
@@ -275,18 +279,33 @@ function findHostEnd(text: string, hostStart: number): number {
     return portExpression.lastIndex;
 }
 
-/** How much of the run of host characters is the domain. */
+/**
+ * How much of the run of host characters is the domain.
+ *
+ * Other scripts written right after an ending such as `.com` are not part of
+ * it, even when more dots follow. A label such as `abc中文` stays in a name
+ * that ends in ASCII, as in `www.abc中文.com`.
+ */
 function measureDomain(host: string): number {
     let end = host.length;
     while (end > 0 && "-_.".includes(host.charAt(end - 1))) end -= 1;
     const tail = host.slice(end);
     const length = tail.includes("-") || tail.includes("_") ? end : host.length;
 
-    const dot = host.lastIndexOf(".", end - 1);
-    if (dot <= 0) return length;
-    const glued = gluedTopLevelExpression.exec(host.slice(dot + 1, end));
+    const labels = host.slice(0, end).split(".");
+    const isAsciiEnded = asciiEndingExpression.test(labels.at(-1) as string);
+    let labelStart = 0;
+    for (const [index, label] of labels.entries()) {
+        const ending = gluedTopLevelExpression.exec(label)?.[0];
+        const isEnd =
+            index > 0 &&
+            ending !== undefined &&
+            (!isAsciiEnded || commonEndingExpression.test(ending));
+        if (isEnd) return labelStart + ending.length;
+        labelStart += label.length + 1;
+    }
 
-    return glued === null ? length : dot + 1 + glued[0].length;
+    return length;
 }
 
 /**

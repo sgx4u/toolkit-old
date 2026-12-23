@@ -243,3 +243,28 @@ describe("extractUrls www addresses", () => {
         expect(extractUrls("_www.a.com a_www.b.com_")).toEqual([]);
     });
 });
+
+describe("extractUrls with other scripts after an address", () => {
+    it.each([
+        ["请访问https://a.com下载2.0版本", "https://a.com"],
+        ["官网www.example.com欢迎访问.谢谢", "www.example.com"],
+        ["https://www.naver.com에서.확인", "https://www.naver.com"],
+        ["詳しくはhttps://a.co.jpをご覧ください.以上", "https://a.co.jp"],
+        ["www.example.comからv2.0版", "www.example.com"],
+        ["ไปที่https://a.comเพื่อดู.ครับ", "https://a.com"],
+        ["زورواhttps://a.comللمزيد.شكرا", "https://a.com"],
+        ["请在www.a.com下载setup.exe", "www.a.com"],
+    ])("ends the address in %j at its domain", (text, url) => {
+        expect(extractUrls(text)).toEqual([url]);
+    });
+
+    it.each([
+        "https://abc中文.com",
+        "www.abc中文.com",
+        "https://例え.jp",
+        "https://пример.рф",
+        "www.example.中国",
+    ])("keeps the international name %j whole", (url) => {
+        expect(extractUrls(url)).toEqual([url]);
+    });
+});

@@ -112,3 +112,18 @@ function createRandom(seed: number): (limit: number) => number {
         return state % limit;
     };
 }
+
+describe("formatWithPattern with digits of its own after a slot", () => {
+    it("reads typed digits as the slots' alone", () => {
+        const pattern = "##/##/20##";
+        let typed = "";
+        for (const key of "31122026") {
+            typed = formatWithPattern({ text: typed + key, pattern });
+        }
+
+        expect(typed).toBe("31/12/2020");
+        expect(formatWithPattern({ text: "31122026", pattern })).toBe(
+            "31/12/2026",
+        );
+    });
+});
