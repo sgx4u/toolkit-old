@@ -20,6 +20,8 @@
 - [How you pass arguments](#arguments)
 - [Counts and indexes](#counts)
 - [Long calls are bounded](#bounds)
+- [Addresses](#addresses)
+- [Sentences and streams](#streams)
 - [What you can import](#import)
 
 <br />
@@ -45,7 +47,7 @@ extractUrls("none");
 
 <h2 id="types">📐 The types are the contract</h2>
 
-A function takes what its types say and returns the plain result. TypeScript tells you about a wrong call; the function does not check a typed argument at run time. The places a function looks at the kind of a value are the bare form of a call, a `pattern` that may be a string or a `RegExp`, and a runtime function such as `RegExp.escape`.
+A function takes what its types say and returns the plain result. TypeScript tells you about a wrong call; the function does not check a typed argument at run time. The places a function looks at the kind of a value are the bare form of a call, a `query` or chunks given alone or in an object, a `pattern` that may be a string or a `RegExp`, and a runtime function such as `RegExp.escape`.
 
 If your data is not checked yet, such as parsed JSON, check it before the call.
 
@@ -182,6 +184,7 @@ atString({ text: "hi", index: 5 });
 The text a function creates from a count is at most 1,000,000 code units, so a huge pad or indent cannot exhaust memory. The text you pass is never cut. A two-text comparison whose unit lengths multiply past 16,000,000 cells has no answer.
 
 - `pad`, `padStart` and `padEnd` add at most 1,000,000 code units of padding.
+- `formatSprintf` adds at most 1,000,000 characters of width padding in one call.
 - `indent` adds at most 1,000,000 code units of prefixes to all lines together, so a large `count` on a text of many lines repeats the character fewer times.
 - `getLevenshteinDistance`, `getDamerauLevenshteinDistance`, `getLongestCommonSubsequence`, `getLongestCommonSubstring` and `getSimilarity` give `undefined` past 16,000,000 cells.
 
@@ -204,6 +207,42 @@ wrapText({ text: "hello world", maximumWidth: 8 });
 
 getLevenshteinDistance({ first: "kitten", second: "sitting" });
 // 3
+```
+
+<br />
+
+<h2 id="addresses">🔗 Addresses</h2>
+
+One scanner reads addresses, so the functions that find them agree. A URL starts with `http://`, `https://` or `www.` and has a top-level domain. Sentence punctuation stays outside it, and so do `*`, `_` and `~~` that wrap it. A URL with no path ends with its domain, even when text follows without a space, as in Korean or in Markdown bold. A `#` or `@` inside a URL is part of the URL, not a hashtag or a mention. An email address does not keep the marks that open it, such as `**`, `~~`, `{` or `|`, or a `*` or `_` that closes later on the line.
+
+```ts
+import { extractHashtags, splitByLinks } from "@sgx4u/string-toolkit";
+
+splitByLinks("See www.a.com.");
+// [{ kind: "text", text: "See " }, { kind: "url", text: "www.a.com", href: "https://www.a.com" }, { kind: "text", text: "." }]
+
+extractHashtags("https://a.com/docs#install");
+// []
+```
+
+A bare domain such as `a.com` is not a URL, and an email address with an international domain is not found.
+
+<br />
+
+<h2 id="streams">🌊 Sentences and streams</h2>
+
+`splitSentences` does not end a sentence after `Dr.`, an initial or most other common abbreviations. It knows the usual ones of English, German, Spanish, French, Italian, Dutch and Portuguese. It can still be wrong where only the meaning tells, as in a list of names after `U.S.`.
+
+`iterateLines` and `iterateSentences` take chunks, such as the parts of a model's answer, and give each line or sentence when it has ended.
+
+```ts
+import { iterateSentences } from "@sgx4u/string-toolkit";
+
+for await (const sentence of iterateSentences(["Hi. How ", "are you?"])) {
+    console.log(sentence);
+}
+// "Hi."
+// "How are you?"
 ```
 
 <br />

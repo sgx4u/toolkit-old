@@ -37,3 +37,31 @@ describe("splitSentences", () => {
         expect(performance.now() - start).toBeLessThan(3000);
     });
 });
+
+describe("splitSentences abbreviations", () => {
+    it.each([
+        ["Dr. Smith went home.", ["Dr. Smith went home."]],
+        ["Mr. He and Mrs. Ng met.", ["Mr. He and Mrs. Ng met."]],
+        ["The U.S. Army left.", ["The U.S. Army left."]],
+        ["I live in the U.S. He left.", ["I live in the U.S.", "He left."]],
+        ["J. K. Rowling wrote it.", ["J. K. Rowling wrote it."]],
+        ["It was I. You knew.", ["It was I.", "You knew."]],
+        ["Room No. 5 is free.", ["Room No. 5 is free."]],
+        ["I said no. We left.", ["I said no.", "We left."]],
+        ["Meet at 5 p.m. Monday.", ["Meet at 5 p.m. Monday."]],
+        ['(See e.g. "Dr. Ada".)', ['(See e.g. "Dr. Ada".)']],
+        ["Ask Dr.\nSmith", ["Ask Dr.", "Smith"]],
+        ["They sell cars etc. We buy.", ["They sell cars etc.", "We buy."]],
+    ])("splits %j", (text, expected) => {
+        expect(splitSentences(text)).toEqual(expected);
+    });
+
+    it("uses the list of the locale", () => {
+        expect(
+            splitSentences({ text: "M. Dupont est là.", locale: "fr-FR" }),
+        ).toEqual(["M. Dupont est là."]);
+        expect(
+            splitSentences({ text: "Sra. Ruiz llegó.", locale: "es" }),
+        ).toEqual(["Sra. Ruiz llegó."]);
+    });
+});

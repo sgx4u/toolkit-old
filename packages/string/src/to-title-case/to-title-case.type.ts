@@ -21,4 +21,12 @@ export type ToTitleCaseArgumentsType = {
      * @defaultValue The small-word list for `style`.
      */
     smallWords?: readonly string[];
+    /**
+     * When `true`, a word with a capital after its first letter, such as
+     * `iPhone` or `NASA`, stays as written, and words are split at spaces
+     * and punctuation only.
+     *
+     * @defaultValue false
+     */
+    keepCapitals?: boolean;
 };

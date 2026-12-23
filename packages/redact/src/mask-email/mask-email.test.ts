@@ -11,7 +11,7 @@ describe("maskEmail", () => {
         expect(maskEmail("مرحبا")).toBeUndefined();
         expect(maskEmail("你好")).toBeUndefined();
         expect(maskEmail("a\r\n@b.com")).toBe("a*@b.com");
-        expect(maskEmail("\uD800@b.com")).toBe("\uD800@b.com");
+        expect(maskEmail("\uD800@b.com")).toBe("*@b.com");
     });
 
     it("reads the options", () => {
@@ -20,7 +20,8 @@ describe("maskEmail", () => {
         );
         expect(
             maskEmail({ text: "jo@example.com", unmaskedLocalLength: 2 }),
-        ).toBe("jo@example.com");
+        ).toBe("**@example.com");
+        expect(maskEmail("a@b.co")).toBe("*@b.co");
         expect(
             maskEmail({ text: "jane@example.com", unmaskedDomain: false }),
         ).toBe("j***@*******.***");

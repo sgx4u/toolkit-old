@@ -38,6 +38,11 @@ const ordinaryArguments: Record<string, unknown> = {
     formatCreditCardNumber: "Hello",
     formatIban: "Hello",
     formatSprintf: { template: "%s", values: ["hi"] },
+    formatWithPattern: { text: "1234", pattern: "##-##" },
+    getMatchExcerpt: { text: "hello world", query: "world" },
+    iterateLines: ["a\n", "b"],
+    iterateSentences: ["Hi. ", "Bye."],
+    splitByLinks: "see https://a.com",
     formatTextTable: { rows: [["Hello"]] },
     getDamerauLevenshteinDistance: { first: "karolin", second: "kathrin" },
     getDisplayWidth: "Hello",
@@ -223,7 +228,7 @@ describe("input sweep", () => {
 
     it.each(functionNames)(
         "%s returns for ordinary and awkward input",
-        (name) => {
+        async (name) => {
             const call = (
                 stringPackage as unknown as Record<
                     string,
@@ -235,11 +240,19 @@ describe("input sweep", () => {
                 name,
                 ordinaryArguments[name],
             )) {
-                call(argument);
+                await readResult(call(argument));
             }
         },
     );
 });
+
+/** Runs the body of a stream, which the call alone does not. */
+async function readResult(result: unknown): Promise<void> {
+    if (typeof result !== "object" || result === null) return;
+    if (!(Symbol.asyncIterator in result)) return;
+    const values = (result as AsyncIterable<unknown>)[Symbol.asyncIterator]();
+    while (!(await values.next()).done);
+}
 
 /** Lists the ordinary argument and its awkward forms, all deeply frozen. */
 function listArguments(name: string, ordinary: unknown): unknown[] {

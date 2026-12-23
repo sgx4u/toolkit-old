@@ -54,6 +54,16 @@ describe("truncate", () => {
         );
     });
 
+    it("keeps a word that ends exactly at the cut", () => {
+        const cut = (text: string, maximumLength: number): string =>
+            truncate({ text, maximumLength, separator: " " });
+
+        expect(cut("hello world foo", 12)).toBe("hello world…");
+        expect(cut("hello world foo", 11)).toBe("hello…");
+        expect(cut("hello worlds", 11)).toBe("hello…");
+        expect(cut("ab \u0301cd", 3)).toBe("ab…");
+    });
+
     it("cuts at the last match for a separator", () => {
         expect(
             truncate({

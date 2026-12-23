@@ -7,7 +7,7 @@ import { splitIntoWords } from "../utils/words.util.js";
  * Words come from the same split as `splitWords`, with apostrophes kept,
  * and are joined with spaces. The first grapheme is upper-cased and the
  * rest is lower-cased, so `foo_bar` becomes `Foo bar`. An empty string
- * stays empty. Nothing throws and no input is mutated.
+ * stays empty. A soft hyphen is dropped. Nothing throws and no input is mutated.
  *
  * @example
  * humanize("foo_bar") // "Foo bar"

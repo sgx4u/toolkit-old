@@ -1,10 +1,14 @@
 {
     "name": "@sgx4u/redact-toolkit",
     "version": "1.0.0",
-    "description": "Masks and redacts personal data and secrets in text, and puts redacted values back.",
+    "description": "Masks and redacts personal data and secrets in text, objects and URLs, and puts redacted values back.",
     "keywords": [
         "redact",
         "redact-toolkit",
+        "pii",
+        "secrets",
+        "mask",
+        "log-redaction",
         "helpers",
         "typescript",
         "utility"

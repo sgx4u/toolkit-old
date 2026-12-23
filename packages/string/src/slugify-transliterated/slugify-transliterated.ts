@@ -8,7 +8,8 @@ import type { SlugifyTransliteratedArgumentsType } from "./slugify-transliterate
  * Builds a slug from the transliteration of text.
  *
  * The call takes the text itself or one arguments object. The text is
- * lowercased, unless `lowerCase` is `false`, and then transliterated. Each
+ * lowercased, unless `lowerCase` is `false`, and then transliterated. An
+ * apostrophe between two letters is dropped, so `don't` gives `dont`. Each
  * run of characters that are not letters or digits becomes one
  * `separator`. Separators are removed from both ends. The default
  * separator is `-` and the default is lowercase, so `Hello, World!`
@@ -19,6 +20,7 @@ import type { SlugifyTransliteratedArgumentsType } from "./slugify-transliterate
  *
  * @example
  * slugifyTransliterated("Привет мир") // "privet-mir"
+ * slugifyTransliterated("Children’s books") // "childrens-books"
  * slugifyTransliterated({ text: "Über", locale: "de" }) // "ueber"
  * @see {@link transliterate} Maps text to Latin letters.
  * @see {@link slugify} Builds a slug and keeps letters of other scripts.

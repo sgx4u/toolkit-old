@@ -69,3 +69,14 @@ describe("toTitleCase", () => {
         expect(Date.now() - started).toBeLessThan(3000);
     });
 });
+
+describe("toTitleCase with keepCapitals", () => {
+    it("keeps words that have inner capitals", () => {
+        const text = "the iPhone or MP3 of NASA and mcDonald's";
+
+        expect(toTitleCase({ text, style: "apa", keepCapitals: true })).toBe(
+            "The iPhone or MP3 of NASA and mcDonald's",
+        );
+        expect(toTitleCase("NASA launch")).toBe("Nasa Launch");
+    });
+});
