@@ -12,21 +12,19 @@ updated: 2026-12-23
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
-    <img src="https://img.shields.io/badge/PLANNED-6b7280?style=for-the-badge&labelColor=353535" alt="Planned" />
 </p>
 </div>
 
 <br />
 
 > [!NOTE]
-> **Planned, not built.** `packages/cache` does not exist. This page is the plan for `@sgx4u/cache-toolkit`: what it must do, its 11 planned exports, its rules and the tasks that build it. A name or a signature may change while a task builds it; the Goal may not, without the Owner.
+> **6 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/cache`](../../../project/cache/README.md).
 
 <br />
 
 <h2 id="table-of-contents">📑 Table of contents</h2>
 
 - [Goal](#goal)
-- [Planned exports](#planned-exports)
 - [Code](#code)
 - [Rules](#rules)
 - [Decisions](#decisions)
@@ -40,65 +38,30 @@ updated: 2026-12-23
 
 Callers keep computed or fetched values in memory with a size limit and an expiry, share one in-flight request, and serve a stale value while a fresh one loads.
 
-1. `createLruCache` never holds more than `maximumSize` entries (or `maximumWeight`), evicts the least recently used one first, and calls `onEvict` with the reason.
-2. `createTtlCache` never returns an entry older than its time to live, with a clock the caller can inject, and removes expired entries without a background timer.
-3. `memoizeWithCache` and `memoizeAsync` cache by a key; the async form shares one promise between concurrent callers and does not cache a rejection.
-4. `createStaleWhileRevalidateCache` returns a fresh value directly, returns a stale value at once while it reloads in the background, and loads once for callers who arrive together.
-5. `createStorageCache` wraps any storage with `getItem`, `setItem` and `removeItem`, stores JSON with an expiry, and treats an unreadable entry as missing.
+1. `createCache` never holds more than `maximumSize` entries or `maximumWeight`, evicts the least recently used one first, never returns a value older than its time to live, removes expired entries without a background timer and calls `onEvict` with the reason: `expired`, `size`, `replaced` or `deleted`. A stored `undefined` is told apart from a miss.
+2. `memoizeAsync` caches results by key, and `shareInFlight` caches nothing. Both share one promise between callers who arrive together, and neither caches a rejection.
+3. `createExpiringValue` keeps one value, such as an access token, and renews it shortly before it ends, once for all callers.
+4. `createStaleWhileRevalidateCache` returns a fresh value directly, returns a stale value at once while it reloads in the background, and loads once for callers who arrive together. A limit says how long a stale value may be served, and a failed reload keeps it and reports the error.
+5. `createStorageCache` wraps any storage with `getItem`, `setItem` and `removeItem`, sync or async, given as a value or a function. It stores JSON with an expiry, treats an unreadable entry as missing and reports a full or blocked storage without breaking the caller.
+6. One entry point, `@sgx4u/cache-toolkit`, with tree-shakeable named exports and no dependencies.
 
-**Out of scope:** network caches such as Redis, HTTP caching, persistence to disk, caches shared between processes, other eviction policies; a cache key for a value, which is `hashJson` of the [`json`](../json/README.md) package; the unbounded `memoize`, which is planned for [`function`](../function/README.md).
+**Out of scope:** network caches such as Redis, HTTP caching, persistence to disk, caches shared between processes, other eviction policies and invalidation by tag; a cache key for a value, which is `hashJson` of the [`json`](../json/README.md) package; the unbounded `memoize` and `once`, which are planned for [`function`](../function/README.md); limiters and batchers, which are the [`async`](../async/README.md) package's. Also left out: `createLruCache` and `createTtlCache`, which are `createCache` with one argument; `memoizeWithCache`, a second memoizer next to `memoize`; `createLazyValue`, which `once` covers; and `createMemoryStorage`, a `Map` behind three short methods.
 **Done when:** every task below is `done`, the package passes `pnpm check` and its docs match the code.
-
-<br />
-
-<h2 id="planned-exports">🧰 Planned exports</h2>
-
-11 exports. A function that takes one value takes it directly; one that takes several takes one flat object. The task that builds an export decides its exact signature.
-
-- An export that only copies a built-in, or that another package has by then, is left out ([array/D-002](../array/README.md#d-002), [product D-003](../../product.md#d-003)).
-- An export covers the general use case, and an argument that would give a wrong result is a clear error ([product D-004](../../product.md#d-004) and [D-005](../../product.md#d-005)).
-
-<h3 id="stores">🔹 Stores</h3>
-
-Built by [T-001](./T-001-create-the-package.md).
-
-| Export           | What it does                                                                          |
-| ---------------- | ------------------------------------------------------------------------------------- |
-| `createLruCache` | A cache with a size or weight limit that evicts the least recently used entry.        |
-| `createTtlCache` | A cache whose entries expire, with an optional size limit and per-entry time to live. |
-| `createCache`    | One cache with both limits: `maximumSize`, `timeToLive`, `onEvict` and `now`.         |
-
-<h3 id="cached-calls">🔹 Cached calls</h3>
-
-Built by [T-002](./T-002-cached-calls.md).
-
-| Export                | What it does                                                                               |
-| --------------------- | ------------------------------------------------------------------------------------------ |
-| `memoizeWithCache`    | Caches a function's results in a cache with limits, by `getKey`.                           |
-| `memoizeAsync`        | Caches an async function's results, shares in-flight calls and drops rejections.           |
-| `shareInFlight`       | Makes concurrent calls with the same key share one promise, with no caching afterwards.    |
-| `createLazyValue`     | Computes one value on first use and keeps it; has `reset`.                                 |
-| `createExpiringValue` | Keeps one loaded value, such as an access token, and reloads it shortly before it expires. |
-
-<h3 id="stalewhilerevalidate-and-storage">🔹 Stale-while-revalidate and storage</h3>
-
-Built by [T-003](./T-003-stale-while-revalidate.md).
-
-| Export                            | What it does                                                                                |
-| --------------------------------- | ------------------------------------------------------------------------------------------- |
-| `createStaleWhileRevalidateCache` | Serves fresh values, serves stale values while reloading, and has `invalidate` and `prime`. |
-| `createStorageCache`              | Adds expiry and JSON to a storage object such as `localStorage`.                            |
-| `createMemoryStorage`             | An in-memory object with the storage methods, for tests and servers.                        |
 
 <br />
 
 <h2 id="code">🧩 Code</h2>
 
 ```text
-packages/cache/    not created yet; cache/T-001 creates it with `pnpm exec turbo gen package`
+packages/cache/package.json      name @sgx4u/cache-toolkit, one export ".", scripts
+packages/cache/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
+packages/cache/src/utils/        the store behind the memory caches, the register of running calls, range checks and error reporting
+packages/cache/src/types/        the shared-call type of memoizeAsync and shareInFlight
+packages/cache/src/input-sweep.test.ts     every export called with awkward numbers on frozen input
+packages/cache/src/hostile-input.test.ts   large and damaged stored text, and many entries, finish in time
+packages/cache/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary
+packages/cache/README.md         what it is, install, usage, conventions and the list of exports
 ```
-
-One entry point, `@sgx4u/cache-toolkit`, with tree-shakeable named exports that take their options on each call. A large data set is a file of its own in `src/data/`, imported only by the functions that need it.
 
 <br />
 
@@ -109,6 +72,7 @@ One entry point, `@sgx4u/cache-toolkit`, with tree-shakeable named exports that 
 - The package is not published. Until its first release a change carries no changeset. Do not bump the version, publish, tag or edit `release.yml`.
 - No background timers: expiry is checked when an entry is read or when the cache is written.
 - Time comes from an injectable `now`, by default `Date.now`.
+- Every export has one ordinary argument in `src/input-sweep.test.ts`. Size limits are fitted under [verification/D-005](../verification/README.md#d-005).
 
 <br />
 
@@ -138,7 +102,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-- 🟠 **Q-001 — Should the caches offer `maximumWeight`, for example bytes, from the first version?** Raised 2026-12-23. Default applied: yes, on `createLruCache` only, with a `getWeight` from the caller.
+- 🟠 **Q-001 — Should the caches offer `maximumWeight`, for example bytes, from the first version?** Raised 2026-12-23. Default applied: yes, on `createCache` and `memoizeAsync`, with a `getWeight` from the caller.
 
 <br />
 
@@ -148,11 +112,11 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-| Task                                                                                            | Depends on  | Status   |
-| ----------------------------------------------------------------------------------------------- | ----------- | -------- |
-| [cache/T-001](./T-001-create-the-package.md): Create the cache package with its stores          | —           | 🟢 ready |
-| [cache/T-002](./T-002-cached-calls.md): Add cached and shared calls                             | cache/T-001 | ⬜ todo  |
-| [cache/T-003](./T-003-stale-while-revalidate.md): Add stale-while-revalidate and storage caches | cache/T-001 | ⬜ todo  |
+| Task                                                                                            | Depends on  | Status  |
+| ----------------------------------------------------------------------------------------------- | ----------- | ------- |
+| [cache/T-001](./T-001-create-the-package.md): Create the cache package with its stores          | —           | ✅ done |
+| [cache/T-002](./T-002-cached-calls.md): Add cached and shared calls                             | cache/T-001 | ✅ done |
+| [cache/T-003](./T-003-stale-while-revalidate.md): Add stale-while-revalidate and storage caches | cache/T-001 | ✅ done |
 
 <!-- END GENERATED tasks -->
 
@@ -161,4 +125,4 @@ The repo-wide decisions that govern this package live in [product](../../product
 <h2 id="zoom">🔭 Zoom</h2>
 
 - Up: [brain](../../README.md) · [product](../../product.md)
-- Manual: none yet; cache/T-001 writes `docs/project/cache/`
+- Manual: the chapters of [`project/cache`](../../../project/cache/README.md) that describe this module

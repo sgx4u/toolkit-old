@@ -27,7 +27,6 @@ import {
     extraAdNrt,
     extraAoNif,
     extraAtTin,
-    extraAtUid,
     extraBeNn,
     extraBgEgn,
     extraBrCpf,
@@ -42,7 +41,6 @@ import {
     extraEsCif,
     extraEsDni,
     extraEsNie,
-    extraEsNif,
     extraFiHetu,
     extraFrNif,
     extraFrNir,
@@ -54,7 +52,6 @@ import {
     extraInPan,
     extraIsKennitala,
     extraItCodiceFiscale,
-    extraItIva,
     extraLtAsmens,
     extraNlBsn,
     extraPeCui,
@@ -78,8 +75,6 @@ import {
     extraAzTin,
     extraBaJib,
     extraBaVat,
-    extraBeVat,
-    extraBgVat,
     extraBhVat,
     extraBrCnpj,
     extraByUnp,
@@ -88,51 +83,33 @@ import {
     extraCaGst,
     extraCaQst,
     extraChUid,
-    extraChVat,
     extraCnUscc,
     extraCoNit,
-    extraCyVat,
-    extraCzDic,
     extraCzIco,
     extraDeStnr,
-    extraDeVat,
-    extraDkCvr,
     extraDoRnc,
     extraEcRuc,
-    extraEeKmkr,
     extraEeRegistrikood,
     extraFjTin,
     extraFrSiret,
-    extraFrTva,
     extraGbUtr,
-    extraGbVat,
     extraGhTin,
-    extraGrVat,
     extraGtNit,
-    extraIeVat,
     extraInGstin,
     extraJpCn,
     extraKrBrn,
-    extraLtPvm,
-    extraLuTva,
-    extraLvPvn,
     extraMcTva,
     extraMePib,
     extraMxRfc,
     extraMzNuit,
-    extraNlBtw,
     extraNzIrd,
     extraPeRuc,
     extraPlRegon,
     extraPyRuc,
-    extraRoCif,
     extraRoOnrc,
     extraRuInn,
     extraScTin,
-    extraSeVat,
     extraSgUen,
-    extraSiDdv,
-    extraSkDph,
     extraSmCoe,
     extraSvNit,
     extraThTin,
@@ -145,16 +122,46 @@ import {
     extraVnMst,
     extraZaTin,
     prepareAzTin,
-    prepareBeVat,
     prepareByUnp,
     prepareChUid,
-    prepareGrVat,
     prepareLiPeid,
-    prepareNlBtw,
     prepareRoOnrc,
     prepareSmCoe,
     prepareTnMf,
 } from "../utils/tax-extra.util.js";
+
+import {
+    atUidRule,
+    beVatRule,
+    bgVatRule,
+    chVatRule,
+    cyVatRule,
+    czDicRule,
+    deVatRule,
+    dkCvrRule,
+    eeKmkrRule,
+    esNifRule,
+    fiAlvRule,
+    frTvaRule,
+    gbVatRule,
+    grVatRule,
+    hrOibRule,
+    huAnumRule,
+    ieVatRule,
+    itIvaRule,
+    ltPvmRule,
+    luTvaRule,
+    lvPvnRule,
+    mtVatRule,
+    nlBtwRule,
+    noMvaRule,
+    plNipRule,
+    ptNifRule,
+    roCifRule,
+    seVatRule,
+    siDdvRule,
+    skDphRule,
+} from "./vat-rules.data.js";
 
 /**
  * Tax identification rules by ISO 3166-1 alpha-2 country.
@@ -219,13 +226,7 @@ export const taxIdRulesByCountry: Readonly<
             pattern: /^\d{9}$/,
             extra: extraAtTin,
         },
-        {
-            id: "at_uid",
-            separators: " -./",
-            prefixes: ["AT"],
-            pattern: /^U\d{8}$/,
-            extra: extraAtUid,
-        },
+        atUidRule,
     ],
     AU: [
         {
@@ -275,13 +276,7 @@ export const taxIdRulesByCountry: Readonly<
     ],
     BB: [{ id: "bb_tin", separators: " -./", pattern: /^1\d{12}$/ }],
     BE: [
-        {
-            id: "be_vat",
-            separators: " -.",
-            prepare: prepareBeVat,
-            pattern: /^\d{10}$/,
-            extra: extraBeVat,
-        },
+        beVatRule,
         {
             id: "be_nn",
             separators: " -.",
@@ -290,13 +285,7 @@ export const taxIdRulesByCountry: Readonly<
         },
     ],
     BG: [
-        {
-            id: "bg_vat",
-            separators: " -/",
-            prefixes: ["BG"],
-            pattern: /^\d{9,10}$/,
-            extra: extraBgVat,
-        },
+        bgVatRule,
         {
             id: "bg_egn",
             separators: " -.",
@@ -384,12 +373,7 @@ export const taxIdRulesByCountry: Readonly<
             pattern: /^CHE\d{9}$/,
             extra: extraChUid,
         },
-        {
-            id: "ch_vat",
-            separators: " -.",
-            pattern: /^CHE\d{9}(MWST|TVA|IVA|TPV)$/,
-            extra: extraChVat,
-        },
+        chVatRule,
     ],
     CK: [{ id: "ck_tin", separators: " -./", pattern: /^\d{5}$/ }],
     CL: [
@@ -434,23 +418,9 @@ export const taxIdRulesByCountry: Readonly<
         },
     ],
     CW: [{ id: "cw_tin", separators: " -./", pattern: /^\d{9}$/ }],
-    CY: [
-        {
-            id: "cy_vat",
-            separators: " -",
-            prefixes: ["CY"],
-            pattern: /^\d{8}[A-Z]$/,
-            extra: extraCyVat,
-        },
-    ],
+    CY: [cyVatRule],
     CZ: [
-        {
-            id: "cz_dic",
-            separators: " -",
-            prefixes: ["CZ"],
-            pattern: /^\d{8,10}$/,
-            extra: extraCzDic,
-        },
+        czDicRule,
         {
             id: "cz_ico",
             separators: " -./",
@@ -478,22 +448,10 @@ export const taxIdRulesByCountry: Readonly<
             pattern: /^\d{10,11}$|^\d{13}$/,
             extra: extraDeStnr,
         },
-        {
-            id: "de_vat",
-            separators: " -./,",
-            prefixes: ["DE"],
-            pattern: /^[1-9]\d{8}$/,
-            extra: extraDeVat,
-        },
+        deVatRule,
     ],
     DK: [
-        {
-            id: "dk_cvr",
-            separators: " -",
-            prefixes: ["DK"],
-            pattern: /^[1-9]\d{7}$/,
-            extra: extraDkCvr,
-        },
+        dkCvrRule,
         {
             id: "dk_cpr",
             separators: " -",
@@ -520,13 +478,7 @@ export const taxIdRulesByCountry: Readonly<
         },
     ],
     EE: [
-        {
-            id: "ee_kmkr",
-            separators: " ",
-            prefixes: ["EE"],
-            pattern: /^\d{9}$/,
-            extra: extraEeKmkr,
-        },
+        eeKmkrRule,
         {
             id: "ee_registrikood",
             separators: " -/",
@@ -555,28 +507,10 @@ export const taxIdRulesByCountry: Readonly<
             pattern: /^[XYZ]\d{7}[A-Z]$/,
             extra: extraEsNie,
         },
-        {
-            id: "es_nif",
-            separators: " -./",
-            prefixes: ["ES"],
-            pattern: /^.{9}$/,
-            extra: extraEsNif,
-        },
+        esNifRule,
     ],
     FI: [
-        {
-            id: "fi_alv",
-            separators: " ",
-            prefixes: ["FI"],
-            pattern: /^\d{8}$/,
-            steps: [
-                {
-                    kind: "weighted",
-                    weights: [7, 9, 10, 5, 8, 4, 2, 1],
-                    modulus: 11,
-                },
-            ],
-        },
+        fiAlvRule,
         {
             id: "fi_ytunnus",
             separators: " -",
@@ -631,13 +565,7 @@ export const taxIdRulesByCountry: Readonly<
             pattern: /^\d{14}$/,
             extra: extraFrSiret,
         },
-        {
-            id: "fr_tva",
-            separators: " -.",
-            prefixes: ["FR"],
-            pattern: /^.{11}$/,
-            extra: extraFrTva,
-        },
+        frTvaRule,
         {
             id: "fr_nir",
             separators: " .",
@@ -658,13 +586,7 @@ export const taxIdRulesByCountry: Readonly<
             pattern: /^\d{10}$/,
             extra: extraGbUtr,
         },
-        {
-            id: "gb_vat",
-            separators: " -/",
-            prefixes: ["GB"],
-            pattern: /^.{5,12}$/,
-            extra: extraGbVat,
-        },
+        gbVatRule,
     ],
     GD: [{ id: "gd_tin", separators: " -./", pattern: /^\d{6}$/ }],
     GE: [{ id: "ge_tin", separators: " -./", pattern: /^\d{9}(\d{2})?$/ }],
@@ -684,15 +606,7 @@ export const taxIdRulesByCountry: Readonly<
             steps: [{ kind: "luhn" }],
         },
     ],
-    GR: [
-        {
-            id: "gr_vat",
-            separators: " ",
-            prepare: prepareGrVat,
-            pattern: /^\d{9}$/,
-            extra: extraGrVat,
-        },
-    ],
+    GR: [grVatRule],
     GT: [
         {
             id: "gt_cui",
@@ -707,30 +621,8 @@ export const taxIdRulesByCountry: Readonly<
             extra: extraGtNit,
         },
     ],
-    HR: [
-        {
-            id: "hr_oib",
-            separators: " -",
-            prefixes: ["HR"],
-            pattern: /^\d{11}$/,
-            steps: [{ kind: "mod11-10" }],
-        },
-    ],
-    HU: [
-        {
-            id: "hu_anum",
-            separators: " -",
-            prefixes: ["HU"],
-            pattern: /^\d{8}$/,
-            steps: [
-                {
-                    kind: "weighted",
-                    weights: [9, 7, 3, 1, 9, 7, 3, 1],
-                    modulus: 10,
-                },
-            ],
-        },
-    ],
+    HR: [hrOibRule],
+    HU: [huAnumRule],
     ID: [
         {
             id: "id_npwp",
@@ -740,13 +632,7 @@ export const taxIdRulesByCountry: Readonly<
         },
     ],
     IE: [
-        {
-            id: "ie_vat",
-            separators: " ",
-            prefixes: ["IE"],
-            pattern: /^.{8,9}$/,
-            extra: extraIeVat,
-        },
+        ieVatRule,
         {
             id: "ie_pps",
             separators: " -",
@@ -804,13 +690,7 @@ export const taxIdRulesByCountry: Readonly<
                 /^(?:\d{11}|[A-Z]{6}[0-9LMNPQRSTUV]{2}[ABCDEHLMPRST][0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{3}[A-Z])$/,
             extra: extraItCodiceFiscale,
         },
-        {
-            id: "it_iva",
-            separators: " -:",
-            prefixes: ["IT"],
-            pattern: /^\d{11}$/,
-            extra: extraItIva,
-        },
+        itIvaRule,
     ],
     JM: [{ id: "jm_tin", separators: " -./,", pattern: /^\d{9}$/ }],
     JP: [
@@ -839,13 +719,7 @@ export const taxIdRulesByCountry: Readonly<
         },
     ],
     LT: [
-        {
-            id: "lt_pvm",
-            separators: " -",
-            prefixes: ["LT"],
-            pattern: /^\d{9}(\d{3})?$/,
-            extra: extraLtPvm,
-        },
+        ltPvmRule,
         {
             id: "lt_asmens",
             separators: " -/",
@@ -853,24 +727,8 @@ export const taxIdRulesByCountry: Readonly<
             extra: extraLtAsmens,
         },
     ],
-    LU: [
-        {
-            id: "lu_tva",
-            separators: " :-.",
-            prefixes: ["LU"],
-            pattern: /^\d{8}$/,
-            extra: extraLuTva,
-        },
-    ],
-    LV: [
-        {
-            id: "lv_pvn",
-            separators: " -",
-            prefixes: ["LV"],
-            pattern: /^\d{11}$/,
-            extra: extraLvPvn,
-        },
-    ],
+    LU: [luTvaRule],
+    LV: [lvPvnRule],
     MA: [
         {
             id: "ma_ice",
@@ -896,21 +754,7 @@ export const taxIdRulesByCountry: Readonly<
             extra: extraMePib,
         },
     ],
-    MT: [
-        {
-            id: "mt_vat",
-            separators: " -",
-            prefixes: ["MT"],
-            pattern: /^[1-9]\d{7}$/,
-            steps: [
-                {
-                    kind: "weighted",
-                    weights: [3, 4, 6, 7, 8, 9, 10, 1],
-                    modulus: 37,
-                },
-            ],
-        },
-    ],
+    MT: [mtVatRule],
     MX: [
         {
             id: "mx_rfc",
@@ -929,13 +773,7 @@ export const taxIdRulesByCountry: Readonly<
     ],
     NG: [{ id: "ng_tin", separators: " -./,", pattern: /^\d{10}$/ }],
     NL: [
-        {
-            id: "nl_btw",
-            separators: " -.",
-            prepare: prepareNlBtw,
-            pattern: /^\d{9}B\d{2}$/,
-            extra: extraNlBtw,
-        },
+        nlBtwRule,
         {
             id: "nl_bsn",
             separators: " -.",
@@ -944,20 +782,7 @@ export const taxIdRulesByCountry: Readonly<
         },
     ],
     NO: [
-        {
-            id: "no_mva",
-            separators: " ",
-            prefixes: ["NO"],
-            pattern: /^\d{9}MVA$/,
-            steps: [
-                {
-                    kind: "weighted",
-                    weights: [3, 2, 7, 6, 5, 4, 3, 2, 1],
-                    modulus: 11,
-                    to: 9,
-                },
-            ],
-        },
+        noMvaRule,
         {
             id: "no_orgnr",
             separators: " -/",
@@ -997,19 +822,7 @@ export const taxIdRulesByCountry: Readonly<
     PH: [{ id: "ph_tin", separators: " -./,", pattern: /^\d{9}(\d{3})?$/ }],
     PK: [{ id: "pk_ntn", separators: " -", pattern: /^\d{7}$/ }],
     PL: [
-        {
-            id: "pl_nip",
-            separators: " -",
-            prefixes: ["PL"],
-            pattern: /^\d{10}$/,
-            steps: [
-                {
-                    kind: "weighted",
-                    weights: [6, 5, 7, 2, 3, 4, 5, 6, 7, -1],
-                    modulus: 11,
-                },
-            ],
-        },
+        plNipRule,
         {
             id: "pl_regon",
             separators: " -",
@@ -1018,13 +831,7 @@ export const taxIdRulesByCountry: Readonly<
         },
     ],
     PT: [
-        {
-            id: "pt_nif",
-            separators: " -.",
-            prefixes: ["PT"],
-            pattern: /^[1-9]\d{8}$/,
-            extra: extraPtNif,
-        },
+        ptNifRule,
         {
             id: "pt_nipc",
             separators: " -.",
@@ -1042,13 +849,7 @@ export const taxIdRulesByCountry: Readonly<
         },
     ],
     RO: [
-        {
-            id: "ro_cif",
-            separators: " -",
-            prefixes: ["RO"],
-            pattern: /^\d{2,13}$/,
-            extra: extraRoCif,
-        },
+        roCifRule,
         {
             id: "ro_cui",
             separators: " -",
@@ -1096,13 +897,7 @@ export const taxIdRulesByCountry: Readonly<
             pattern: /^\d{10}$/,
             steps: [{ kind: "luhn" }],
         },
-        {
-            id: "se_vat",
-            separators: " -.",
-            prefixes: ["SE"],
-            pattern: /^\d{10}01$/,
-            extra: extraSeVat,
-        },
+        seVatRule,
         {
             id: "se_personnummer",
             separators: " :",
@@ -1119,23 +914,9 @@ export const taxIdRulesByCountry: Readonly<
             extra: extraSgUen,
         },
     ],
-    SI: [
-        {
-            id: "si_ddv",
-            separators: " -",
-            prefixes: ["SI"],
-            pattern: /^[1-9]\d{7}$/,
-            extra: extraSiDdv,
-        },
-    ],
+    SI: [siDdvRule],
     SK: [
-        {
-            id: "sk_dph",
-            separators: " -",
-            prefixes: ["SK"],
-            pattern: /^\d{10}$/,
-            extra: extraSkDph,
-        },
+        skDphRule,
         {
             id: "sk_rc",
             separators: " /",

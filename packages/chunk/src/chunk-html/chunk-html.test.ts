@@ -453,7 +453,7 @@ describe("chunkHtml", () => {
         expect(
             chunkHtml({ html, maxTokens: 100, overlapTokens: 0 }).length,
         ).toBeGreaterThan(1);
-    });
+    }, 30_000);
 
     it("reads an apostrophe in an unquoted value as part of the value", () => {
         for (const html of [

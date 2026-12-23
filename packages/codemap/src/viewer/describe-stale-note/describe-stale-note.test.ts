@@ -55,6 +55,7 @@ it("quotes an id with a space, a bracket, or a leading dash or hash", () => {
     const commands = [
         "src/my file.ts#run",
         "app/[id]/page.tsx#default",
+        "a!.ts",
         "-a.ts",
         "#a.ts",
     ].map(
@@ -67,9 +68,10 @@ it("quotes an id with a space, a bracket, or a leading dash or hash", () => {
     );
 
     expect(commands).toEqual([
-        "codemap ack 'src/my file.ts#run'",
-        "codemap ack 'app/[id]/page.tsx#default'",
-        "codemap ack '-a.ts'",
-        "codemap ack '#a.ts'",
+        'codemap ack "src/my file.ts#run"',
+        'codemap ack "app/[id]/page.tsx#default"',
+        "codemap ack 'a!.ts'",
+        'codemap ack "-a.ts"',
+        'codemap ack "#a.ts"',
     ]);
 });

@@ -1,6 +1,7 @@
 # Build
 dist
 coverage
+test-results
 *.tgz
 
 # Dependencies

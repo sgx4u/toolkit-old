@@ -1,3 +1,5 @@
+import { foldText } from "../utils/folding.util.js";
+
 const vowels = new Set(["a", "e", "i", "o", "u", "y"]);
 const doubles = new Set(["bb", "dd", "ff", "gg", "mm", "nn", "pp", "rr", "tt"]);
 const validLi = new Set(["c", "d", "e", "g", "h", "k", "m", "n", "r", "t"]);
@@ -36,7 +38,8 @@ const exceptionMap = new Map([
  * Returns the English Porter2 (Snowball English) stem of a word.
  *
  * The call takes the bare word. The word is lower-cased with the
- * locale-independent rules. An apostrophe is a letter. A word of two
+ * locale-independent rules. An apostrophe is a letter, and `’` is read and
+ * returned as `'`. An accent typed as a separate mark is composed. A word of two
  * letters or fewer is returned unchanged after that lower-casing, except
  * for the listed exceptional forms. Nothing throws and no input is mutated.
  *
@@ -48,7 +51,7 @@ const exceptionMap = new Map([
  * @see {@link removeStopWords} Drops common words before a stem or a count.
  */
 export function stemWord(text: string): string {
-    const word = text.toLowerCase();
+    const word = foldText(text).toLowerCase();
     const exceptional = exceptionMap.get(word);
     if (exceptional !== undefined) return exceptional;
     if (invariant.has(word)) return word;

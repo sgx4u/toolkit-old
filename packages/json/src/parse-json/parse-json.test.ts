@@ -11,4 +11,10 @@ describe("parseJson", () => {
     ])("parses %j", (text, expected) => {
         expect(parseJson(text)).toStrictEqual(expected);
     });
+
+    it("skips a byte order mark at the start", () => {
+        expect(parseJson('\ufeff{"a":1}')).toEqual({ a: 1 });
+        expect(parseJson('\ufeff{"__proto__":1}')).toEqual({});
+        expect(parseJson("\ufeff\ufeff1")).toBeUndefined();
+    });
 });

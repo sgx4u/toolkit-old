@@ -104,7 +104,8 @@ const ibanLengthByCountry: Readonly<Record<string, number>> = {
  * Only plain spaces (U+0020) are removed and letters are compared without
  * ASCII case. The country code must be in the length table and the compact
  * text must have that length. An unknown country, a wrong length, a failed
- * checksum and empty text give `false`. Tabs, hyphens and other whitespace
+ * checksum, check digits `00`, `01` or `99`, which are never issued, and
+ * empty text give `false`. Tabs, hyphens and other whitespace
  * make the value invalid. The rearranged body must have a mod-97 remainder
  * of 1. Nothing throws and no input is mutated.
  *
@@ -126,6 +127,9 @@ export function isIban(text: string): boolean {
     if (expectedLength === undefined || compact.length !== expectedLength) {
         return false;
     }
+
+    const checkDigits = compact.slice(2, 4);
+    if (checkDigits < "02" || checkDigits > "98") return false;
 
     const rearranged = compact.slice(4) + compact.slice(0, 4);
     return mod97(rearranged) === 1;

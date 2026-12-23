@@ -23,6 +23,13 @@ const hostileTexts = [
     `[${"1".repeat(hostileLength)}x`,
     "{}".repeat(50_000),
     "/*".repeat(50_000),
+    `[?${"(".repeat(hostileLength)}`,
+    `${"..*".repeat(30_000)}`,
+    `[1,${"...,".repeat(25_000)}`,
+    `["a"${' + "a"'.repeat(16_000)}`,
+    `{\\"${"\\".repeat(hostileLength)}`,
+    '["a" x [" '.repeat(9000),
+    "['{".repeat(33_000),
 ];
 
 const functionNames = Object.entries(jsonPackage)
@@ -33,7 +40,7 @@ const functionNames = Object.entries(jsonPackage)
 describe("hostile input", () => {
     it.each(functionNames)(
         "%s finishes a 100,000 character hostile input",
-        (name) => {
+        async (name) => {
             const call = (
                 jsonPackage as unknown as Record<
                     string,
@@ -43,18 +50,40 @@ describe("hostile input", () => {
 
             for (const text of hostileTexts) {
                 const started = performance.now();
-                expect(() => call(argumentFor(name, text))).not.toThrow();
+                await expect(
+                    consume(call(argumentFor(name, text)), text),
+                ).resolves.toBeUndefined();
                 expect(performance.now() - started).toBeLessThan(timeLimitMs);
             }
         },
     );
 });
 
+/** Feeds a returned stream reader, or reads a returned generator to its end. */
+async function consume(result: unknown, text: string): Promise<void> {
+    if (typeof result !== "object" || result === null) return;
+
+    if ("push" in result && !Array.isArray(result)) {
+        const stream = result as ReturnType<
+            typeof jsonPackage.createJsonStream
+        >;
+        stream.push(text);
+        stream.read();
+    } else if (Symbol.asyncIterator in result) {
+        for await (const item of result as AsyncIterable<unknown>) void item;
+    }
+}
+
 /** Builds a typed argument that carries `text` for `name`. */
 function argumentFor(name: string, text: string): unknown {
     const value = { [text.slice(0, 50)]: text };
     if (name === "stringifyJson") return { value, sortKeys: true };
-    if (name === "hashJson") return { value };
+    if (name === "hashJson" || name === "toJsonValue") return { value };
+    if (name === "queryJson") return { document: value, path: `$${text}` };
+    if (name === "serializeTypedJson") return value;
+    if (name === "parseJsonArrayStream" || name === "parseNdjsonStream") {
+        return { source: streamOf(text) };
+    }
     if (name === "isJsonValue" || name === "canonicalizeJson") return value;
     if (name === "isValidJsonPatch") return [{ op: "remove", path: text }];
     if (name === "formatJsonPointer") return [text];
@@ -65,10 +94,48 @@ function argumentFor(name: string, text: string): unknown {
     }
     if (name === "applyJsonMergePatch") return { document: {}, patch: value };
     if (name.startsWith("create")) return { before: {}, after: value };
-    if (name === "parseNdjsonStream") return { source: new ReadableStream() };
 
     return text;
 }
+
+/** Returns a stream of one chunk. */
+function streamOf(text: string): ReadableStream<string> {
+    return new ReadableStream({
+        start(controller) {
+            controller.enqueue(text);
+            controller.close();
+        },
+    });
+}
+
+it("applies a patch of many operations in time", () => {
+    const keys = Array.from({ length: 20_000 }, (_, index) => `k${index}`);
+    const full = Object.fromEntries(keys.map((key) => [key, 1]));
+    const list = keys.map(() => 1);
+    const started = performance.now();
+    const added = jsonPackage.applyJsonPatch({
+        document: { full: {}, list: [] },
+        patch: [
+            ...keys.map((key) => ({
+                op: "add" as const,
+                path: `/full/${key}`,
+                value: 1,
+            })),
+            ...keys.map(() => ({
+                op: "add" as const,
+                path: "/list/-",
+                value: 1,
+            })),
+        ],
+    });
+    expect(added).toEqual({ full, list });
+    const removed = jsonPackage.applyJsonPatch({
+        document: added,
+        patch: keys.map((key) => ({ op: "remove", path: `/full/${key}` })),
+    });
+    expect(removed).toEqual({ full: {}, list });
+    expect(performance.now() - started).toBeLessThan(timeLimitMs);
+});
 
 it("streams 100,000 characters in small chunks in time", () => {
     const text = JSON.stringify(

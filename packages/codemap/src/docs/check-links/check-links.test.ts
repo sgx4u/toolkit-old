@@ -2,7 +2,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { writeFiles } from "../../../test/cli-project.js";
 import { createTemporaryDirectory } from "../../../test/temporary-directory.js";
-import { createPathFinder } from "../../utils/path-finder.util.js";
+import { createPathFinder } from "../check-docs/path-finder.js";
 import { checkLinks } from "./check-links.js";
 
 describe("checkLinks", () => {
