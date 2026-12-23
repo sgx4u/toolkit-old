@@ -95,7 +95,7 @@ const sizeLimitConfig = [
         name: "formatUrlForDisplay",
         path: "dist/index.js",
         import: "{ formatUrlForDisplay }",
-        limit: "2.25 kB",
+        limit: "2.33 kB",
         brotli: true,
     },
     {
@@ -136,7 +136,7 @@ const sizeLimitConfig = [
     {
         name: "root",
         path: "dist/index.js",
-        limit: "7.74 kB",
+        limit: "7.73 kB",
         brotli: true,
     },
 ];

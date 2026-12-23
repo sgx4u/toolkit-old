@@ -87,7 +87,7 @@ matchesUrlPattern({
 - **Relative references work.** `/search?q=1`, `#top` and `//host/path` are read, and written back relative. Only `matchesUrlPattern` and `parseDataUrl` need a full URL.
 - **A host with a port is a host.** `localhost:3000` is not read as the scheme `localhost`, except by the safety checks, which follow what a browser does with it in a link.
 - **A bad URL does not throw.** A reader gives `undefined`, a check gives `false` and `sanitizeUrl` gives `about:blank`. A function that edits or joins text returns text.
-- **A wrong argument is a clear error.** A bad pattern, a missing path parameter or a limit of 0 throws a `RangeError`.
+- **A wrong argument is a clear error.** A bad pattern, a missing path parameter, a limit of 0 or an `origin` that is not a URL throws a `RangeError`.
 - **Editing keeps the rest.** `setQueryParameters` and `removeTrackingParameters` leave the text of every other parameter alone, so `%20` does not turn into `+`.
 - **Inputs are never changed.**
 

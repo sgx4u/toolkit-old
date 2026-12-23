@@ -4,6 +4,7 @@ import {
     cleanUrlText,
     isHostWithPort,
     readUrl,
+    splitUrl,
 } from "../utils/url-text.util.js";
 import type { FormatUrlForDisplayArgumentsType } from "./format-url-for-display.type.js";
 
@@ -75,7 +76,10 @@ function readParts(text: string): DisplayPartsType | undefined {
     const isHost = isHostWithPort(text);
     const isProtocolRelative = text.startsWith("//");
     if (!isHost && !isProtocolRelative && !/^[a-z][a-z\d+.-]*:/i.test(text)) {
-        return { head: "", rest: trimSlashes(readable(text)) };
+        const { path, query, hash } = splitUrl(text);
+        const rest = `${trimSlashes(path) || path.slice(0, 1)}${query === undefined ? "" : `?${query}`}${hash === undefined ? "" : `#${hash}`}`;
+
+        return { head: "", rest: readable(rest) };
     }
 
     const url = readUrl(

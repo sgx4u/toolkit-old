@@ -15,6 +15,8 @@ describe("formatUrlForDisplay", () => {
         ["localhost:3000/", "localhost:3000"],
         ["example.com/docs/", "example.com/docs"],
         ["/docs/", "/docs"],
+        ["/docs/?a=1#b", "/docs?a=1#b"],
+        ["/", "/"],
         ["", ""],
         [
             "https://a.com/%C3%A9%20%2F%3F%23%25%E2%80%AE/%FF",
