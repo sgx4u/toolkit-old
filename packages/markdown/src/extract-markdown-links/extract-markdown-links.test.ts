@@ -508,7 +508,9 @@ describe("extractMarkdownLinks", () => {
                 title: undefined,
             },
         ]);
-        expect(extractMarkdownLinks("[foo]\n\n> [foo]: /url")).toEqual([]);
+        expect(extractMarkdownLinks("[foo]\n\n> [foo]: /url")).toEqual([
+            { kind: "link", text: "foo", url: "/url", title: undefined },
+        ]);
     });
 
     it("reads CommonMark destinations, fences and hard breaks in labels", () => {
@@ -898,7 +900,14 @@ describe("extractMarkdownLinks", () => {
             {
                 example: 218,
                 markdown: "[foo]\n\n> [foo]: /url\n",
-                links: [],
+                links: [
+                    {
+                        kind: "link",
+                        text: "foo",
+                        url: "/url",
+                        title: undefined,
+                    },
+                ],
             },
             {
                 example: 482,
@@ -2288,5 +2297,33 @@ describe("extractMarkdownLinks", () => {
             extractMarkdownLinks(text);
             expect(performance.now() - started).toBeLessThan(1000);
         }
+    });
+});
+
+describe("extractMarkdownLinks blocks", () => {
+    const urls = (markdown: string): string[] =>
+        extractMarkdownLinks(markdown).map(({ url }) => url);
+
+    it.each([
+        ["- ```bash\n  npm i\n  ```\n\nSee [docs](/d)", ["/d"]],
+        ["1. Step\n\n    See [docs](/d).", ["/d"]],
+        ["- a\n\n    - [b](/c)", ["/c"]],
+        ["> ~~~\n> [a](/b)\n> ~~~", []],
+        ["> - ```\n>   [a](/b)\n>   ```", []],
+        ["- a\n\n          [b](/c)", []],
+        ['+++\n# Site settings\ndocs = "[a](/b)"\n+++\n# Real\n', []],
+        ["| [a](/b) | c |\n|---|---|\n| d | [e](/f) |", ["/b", "/f"]],
+        ["> [a]\n\n- [a]: /in-a-list", ["/in-a-list"]],
+    ])("reads the blocks of %j", (markdown, expected) => {
+        expect(urls(markdown)).toEqual(expected);
+    });
+
+    it.each([
+        `[${" ".repeat(100_000)}a](x)`,
+        `${"[".repeat(50_000)}${"[a](b)".repeat(8000)}`,
+    ])("finishes a long run quickly", (markdown) => {
+        const started = performance.now();
+        extractMarkdownLinks(markdown);
+        expect(performance.now() - started).toBeLessThan(2000);
     });
 });
