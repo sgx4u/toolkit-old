@@ -10,12 +10,21 @@ import * as passwordPackage from "./index.js";
  * until it has one.
  */
 
+const policy = {
+    text: "Hello",
+    minimumLength: 8,
+    requireLowercase: true,
+    requireUppercase: true,
+    requireNumber: true,
+    requireSymbol: true,
+};
+
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
-    getPasswordStrength: "Hello",
+    getPasswordStrength: { text: "Hello", userInputs: ["Alice Example"] },
     isCommonPassword: "Hello",
-    isStrongPassword: "Hello",
-    listPasswordIssues: "Hello",
+    isStrongPassword: policy,
+    listPasswordIssues: policy,
 };
 
 const awkwardTexts = [
@@ -26,7 +35,7 @@ const awkwardTexts = [
     "\uDC00a",
     "__proto__",
     "x".repeat(10_000),
-    "👨‍👩‍👧‍👦",
+    "\u{1f468}\u200d\u{1f469}\u200d\u{1f467}",
     "e\u0301",
     "\r\n",
 ];
@@ -38,13 +47,6 @@ const awkwardNumbers = [
     Number.POSITIVE_INFINITY,
     Number.MAX_SAFE_INTEGER,
 ];
-const awkwardLocale = "en_US";
-
-const bareStringFunctions = new Set([
-    "getPasswordStrength",
-    "isStrongPassword",
-    "listPasswordIssues",
-]);
 
 const functionNames = Object.entries(passwordPackage)
     .filter(([, value]) => typeof value === "function")
@@ -62,28 +64,11 @@ describe("input sweep", () => {
             const call = (
                 passwordPackage as unknown as Record<
                     string,
-                    (...arguments_: unknown[]) => unknown
+                    (argument: unknown) => unknown
                 >
             )[name]!;
 
-            for (const argument of listArguments(
-                name,
-                ordinaryArguments[name],
-            )) {
-                if (
-                    argument === undefined &&
-                    (name === "listPostalCodeCountries" ||
-                        name === "listVatCountries" ||
-                        name === "listPhoneNumberCountries" ||
-                        name === "listTaxIdCountries" ||
-                        name === "listNationalIdCountries" ||
-                        name === "listPassportNumberCountries" ||
-                        name === "listLicensePlateCountries" ||
-                        name === "listBankCodeCountries")
-                ) {
-                    call();
-                    continue;
-                }
+            for (const argument of listArguments(ordinaryArguments[name])) {
                 call(argument);
             }
         },
@@ -91,41 +76,26 @@ describe("input sweep", () => {
 });
 
 /** Lists the ordinary argument and its awkward forms, all deeply frozen. */
-function listArguments(name: string, ordinary: unknown): unknown[] {
-    const variants: unknown[] = [ordinary, ...listAwkwardValues(ordinary, "")];
-    if (
-        typeof ordinary === "object" &&
-        ordinary !== null &&
-        !Array.isArray(ordinary)
-    ) {
+function listArguments(ordinary: unknown): unknown[] {
+    const variants: unknown[] = [ordinary, ...awkwardTexts];
+    if (typeof ordinary === "object" && ordinary !== null) {
         for (const [field, value] of Object.entries(ordinary)) {
-            for (const awkward of listAwkwardValues(value, field)) {
+            for (const awkward of listAwkwardValues(value)) {
                 variants.push({ ...ordinary, [field]: awkward });
             }
         }
-        variants.push({ ...ordinary, locale: awkwardLocale });
-    }
-    if (typeof ordinary === "string" || bareStringFunctions.has(name)) {
-        variants.push(...awkwardTexts);
-    }
-    if (typeof ordinary === "number") {
-        variants.push(...awkwardNumbers);
-    }
-    if (Array.isArray(ordinary)) {
-        variants.push([], [""], ["\uD800"], ["x".repeat(10_000)]);
     }
 
     return variants.map((variant) => freezeDeep(variant));
 }
 
-/** Awkward forms of one value, chosen from the field name and the value's kind. */
-function listAwkwardValues(value: unknown, field: string): unknown[] {
-    if (field === "locale") return [awkwardLocale, "", "en_US"];
+/** Awkward forms of one value, chosen from its kind. */
+function listAwkwardValues(value: unknown): unknown[] {
     if (typeof value === "string") return awkwardTexts;
     if (typeof value === "number") return awkwardNumbers;
-    if (Array.isArray(value)) return [[], [""], ["\uD800"]];
+    if (typeof value === "boolean") return [false, true];
 
-    return [];
+    return [[], [""], awkwardTexts, Array.from({ length: 1000 }, String)];
 }
 
 /** Freezes `value` and every nested object and array. */
