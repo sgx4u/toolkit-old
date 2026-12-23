@@ -96,11 +96,40 @@ describe("binItems", () => {
         expect(bins?.[0]?.items).toEqual([3, 1, 2]);
     });
 
-    it("gives bins of width 1 when all values are equal and binCount is set", () => {
-        expect(binItems({ array: [5, 5], binCount: 2 })).toEqual([
-            { start: 5, end: 6, count: 2, items: [5, 5] },
-            { start: 6, end: 7, count: 0, items: [] },
+    it("centres a range of width 1 on equal values when binCount is set", () => {
+        expect(binItems({ array: [5, 5, 5], binCount: 1 })).toEqual([
+            { start: 4.5, end: 5.5, count: 3, items: [5, 5, 5] },
         ]);
+        const bins = binItems({ array: [5, 5, 5], binCount: 3 })!;
+
+        expect(bins.map((bin) => bin.count)).toEqual([0, 3, 0]);
+        expect(bins[0]!.start).toBe(4.5);
+        expect(bins[2]!.end).toBe(5.5);
+    });
+
+    it("keeps clean edges around an equal decimal value", () => {
+        expect(binItems({ array: [0.123], binCount: 2 })).toEqual([
+            { start: -0.377, end: 0.123, count: 0, items: [] },
+            { start: 0.123, end: 0.623, count: 1, items: [0.123] },
+        ]);
+    });
+
+    it("widens a flat range away from a given edge", () => {
+        const edges = (range: { start?: number; end?: number }): number[][] =>
+            binItems({ array: [5], binCount: 1, ...range })!.map((bin) => [
+                bin.start,
+                bin.end,
+            ]);
+
+        expect(edges({ start: 5 })).toEqual([[5, 6]]);
+        expect(edges({ end: 5 })).toEqual([[4, 5]]);
+        expect(edges({ start: 5, end: 5 })).toEqual([[5, 6]]);
+    });
+
+    it("leaves out values beside a flat given range", () => {
+        expect(
+            binItems({ array: [4.8, 5, 5.2], start: 5, end: 5, binCount: 1 }),
+        ).toEqual([{ start: 5, end: 6, count: 1, items: [5] }]);
     });
 
     it("gives one bin of binWidth when all values are equal", () => {

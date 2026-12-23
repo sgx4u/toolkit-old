@@ -8,7 +8,7 @@ updated: 2026-12-23
 <div align="center">
 <h1 align="center">⚙️ Statistics ⚙️</h1>
 
-<h3 align="center">Statistics for lists of numbers: averages, spread, percentiles, histograms, outliers, correlation and regression.</h3>
+<h3 align="center">Statistics for lists of numbers: averages, spread, percentiles, histograms, outliers, correlation, regression and chart downsampling.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
@@ -18,7 +18,7 @@ updated: 2026-12-23
 <br />
 
 > [!NOTE]
-> **19 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/statistics`](../../../project/statistics/README.md).
+> **22 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/statistics`](../../../project/statistics/README.md).
 
 <br />
 
@@ -37,11 +37,12 @@ updated: 2026-12-23
 <h2 id="goal">🎯 Goal</h2>
 
 1. Totals and averages: `getSum`, `getProduct`, `getRunningTotals`, `getMean`, `getWeightedMean`, `getGeometricMean`, `getHarmonicMean`, `getMedian` and `getMode`.
-2. Spread: `getVariance`, `getStandardDeviation`, `getPercentile`, `getQuartiles` with the interquartile range, `getZScore`, `binItems` for a histogram, `findOutliers` and `normalizeValues`.
+2. Spread: `getVariance`, `getStandardDeviation`, `getPercentile`, `getPercentileRank`, `getQuartiles` with the interquartile range, `getZScore`, `binItems` for a histogram, `findOutliers`, `normalizeValues` and `getProportionInterval`, the Wilson score interval.
 3. Two values per item: `getCorrelation`, by Pearson or [Spearman](../../../glossary.md#statistics-words), and `getLinearRegression`.
-4. A list with no answer gives `undefined`, or `[]` from a function that returns a list.
-5. Nothing mutates its input. A wrong argument that would give a wrong answer throws a `RangeError`, as the JSDoc of the function says.
-6. One entry point, `@sgx4u/statistics-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
+4. Charts: `downsampleSeries`, by [largest triangle three buckets](../../../glossary.md#statistics-words).
+5. A list with no answer gives `undefined`, or `[]` from a function that returns a list.
+6. Nothing mutates its input. A wrong argument that would give a wrong answer throws a `RangeError`, as the JSDoc of the function says.
+7. One entry point, `@sgx4u/statistics-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
 
 **Out of scope:** the smallest and largest item, counts and ranks, which are the [`array`](../array/README.md) package's; sums of exact decimals; tests of significance; matrices.
 **Done when:** the package passes `pnpm check` and its docs match the code.
@@ -67,7 +68,7 @@ packages/statistics/README.md         what it is, install, usage, conventions an
 - Follow the toolkit's package rules in [AGENTS.md](../../../../AGENTS.md#project-rules) and the `sgx4u-package-development` skill: one folder per function with its `.ts` and `.test.ts`, and `.type.ts` when it has a public type, JSDoc on every function written to the [Function documentation](../../../../CONTRIBUTING.md#function-documentation) standard, a row in `FUNCTIONS.md` (`pnpm functions` writes it), declarations in top-down order.
 - Names and types follow [verification/D-001](../verification/README.md#d-001) and [D-002](../verification/README.md#d-002): abbreviations are ordinary words, public shapes are `type`. Size limits are fitted under [verification/D-005](../verification/README.md#d-005).
 - The package is not published. Until its first release a change carries no changeset. Do not bump the version, publish, tag or edit `release.yml`.
-- Types are the contract: no run-time check of a typed argument, and no function mutates its input. `binItems`, `findOutliers`, `getPercentile` and `getWeightedMean` throw a `RangeError` for an argument outside its range. No other function throws.
+- Types are the contract: no run-time check of a typed argument, and no function mutates its input. `binItems`, `downsampleSeries`, `findOutliers`, `getPercentile`, `getProportionInterval` and `getWeightedMean` throw a `RangeError` for an argument outside its range. No other function throws.
 - A function that does arithmetic takes `NumberSourceType` and reads it with `readNumbers`.
 - `binItems` builds its edges from whole numbers at the decimal scale of its inputs, so `0.1 * 3` is `0.3`. The aggregates use plain floating point.
 - Variance and standard deviation are the sample ones unless `sample: false` is passed.

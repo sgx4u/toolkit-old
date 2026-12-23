@@ -14,6 +14,16 @@ import * as statisticsPackage from "./index.js";
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
     binItems: { array: [1, 2, 3, 4, 5], binCount: 2 },
+    downsampleSeries: {
+        array: [
+            { x: 1, y: 2 },
+            { x: 2, y: 3 },
+            { x: 3, y: 5 },
+        ],
+        x: "x",
+        y: "y",
+        count: 2,
+    },
     findOutliers: { array: [1, 2, 3, 4, 100], threshold: 1.5 },
     getCorrelation: {
         array: [
@@ -39,7 +49,9 @@ const ordinaryArguments: Record<string, unknown> = {
     getMedian: { array: [3, 1, 2] },
     getMode: { array: ["a", "b", "a"] },
     getPercentile: { array: [1, 2, 3, 4], percentile: 50 },
+    getPercentileRank: { array: [1, 2, 3, 4], value: 2 },
     getProduct: { array: [2, 3] },
+    getProportionInterval: { successes: 8, total: 10, confidence: 0.95 },
     getQuartiles: { array: [1, 2, 3, 4] },
     getRunningTotals: { array: [1, 2, 3] },
     getStandardDeviation: { array: [1, 2, 3] },

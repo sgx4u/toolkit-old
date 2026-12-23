@@ -274,8 +274,10 @@
 
 - **Geometric mean** — the `n`th root of the product of `n` numbers, equal to the exponential of the mean of their logarithms. See [statistics](./brain/modules/statistics/README.md).
 - **Harmonic mean** — the count of numbers divided by the sum of their reciprocals. See [statistics](./brain/modules/statistics/README.md).
+- **Largest triangle three buckets** — a way to thin a series for a chart: split the points into buckets and keep from each the one that makes the largest triangle with its neighbours. See [statistics](./brain/modules/statistics/README.md).
 - **Outlier** — an item whose value sits outside Tukey fences, or whose sample z-score is above a threshold. See [statistics](./brain/modules/statistics/README.md).
 - **Spearman correlation** — the Pearson correlation of the ranks of two values, with tied values given their average rank. See [statistics](./brain/modules/statistics/README.md).
+- **Wilson score interval** — a range for a proportion that stays inside 0 through 1 and is honest for few trials. See [statistics](./brain/modules/statistics/README.md).
 
 <br />
 

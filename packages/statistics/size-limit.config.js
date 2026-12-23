@@ -18,10 +18,31 @@ const sizeLimitConfig = [
         name: "binItems",
         path: "dist/index.js",
         import: "{ binItems }",
-        limit: "0.74 kB",
+        limit: "0.79 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "2.45 kB", brotli: true },
+    {
+        name: "getPercentileRank",
+        path: "dist/index.js",
+        import: "{ getPercentileRank }",
+        limit: "0.26 kB",
+        brotli: true,
+    },
+    {
+        name: "getProportionInterval",
+        path: "dist/index.js",
+        import: "{ getProportionInterval }",
+        limit: "0.61 kB",
+        brotli: true,
+    },
+    {
+        name: "downsampleSeries",
+        path: "dist/index.js",
+        import: "{ downsampleSeries }",
+        limit: "0.45 kB",
+        brotli: true,
+    },
+    { name: "root", path: "dist/index.js", limit: "3.37 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

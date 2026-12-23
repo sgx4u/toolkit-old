@@ -1,7 +1,7 @@
 <div align="center">
 <h1 align="center">⚙️ @sgx4u/statistics-toolkit ⚙️</h1>
 
-<h3 align="center">Statistics for lists of numbers: averages, spread, percentiles, histograms, outliers, correlation and regression.</h3>
+<h3 align="center">Statistics for lists of numbers: averages, spread, percentiles, histograms, outliers, correlation, regression and chart downsampling.</h3>
 
 <p align="center">
     <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/statistics-toolkit` is 19 functions that describe a list of numbers: sums, averages, spread, percentiles, a histogram, outliers, scaling, correlation and a regression line. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
+`@sgx4u/statistics-toolkit` is 22 functions that describe a list of numbers: sums, averages, spread, percentiles, a histogram, outliers, scaling, the interval of a proportion, correlation, a regression line and downsampling for charts. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -96,7 +96,7 @@ binItems({ array: [1, 2, 3, 4, 5], binCount: 2 });
 <h2 id="conventions">📏 Conventions</h2>
 
 - **Nothing is mutated.** No function changes its input, and every list or object it makes is a separate one.
-- **Few things throw.** `binItems`, `findOutliers`, `getPercentile` and `getWeightedMean` throw a `RangeError` for an argument outside its range. Nothing else throws.
+- **Few things throw.** `binItems`, `downsampleSeries`, `findOutliers`, `getPercentile`, `getProportionInterval` and `getWeightedMean` throw a `RangeError` for an argument outside its range. Nothing else throws.
 - **Numbers, or items with `by`.** A function takes an array of numbers, or any array with a `by` that reads a number: a key or a function. An array of text does not compile.
 - **No answer is `undefined`.** An empty array has no mean, and one item has no sample deviation.
 - **Sample by default.** `getVariance` and `getStandardDeviation` give the sample value. Pass `sample: false` for the population. `normalizeValues` with `"z-score"` uses the population deviation.
@@ -107,7 +107,7 @@ binItems({ array: [1, 2, 3, 4, 5], binCount: 2 });
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/statistics-toolkit/v1/packages/statistics/FUNCTIONS.md) lists all 19 in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/statistics-toolkit/v1/packages/statistics/FUNCTIONS.md) lists all 22 in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="averages">Totals and averages</h3>
 
@@ -130,10 +130,12 @@ See how far the values lie apart.
 - [`getVariance`](https://github.com/sgx4u/toolkit/blob/release/statistics-toolkit/v1/packages/statistics/src/get-variance/get-variance.ts) — Returns the variance of the numbers in an array.
 - [`getStandardDeviation`](https://github.com/sgx4u/toolkit/blob/release/statistics-toolkit/v1/packages/statistics/src/get-standard-deviation/get-standard-deviation.ts) — Returns the standard deviation of the numbers in an array.
 - [`getPercentile`](https://github.com/sgx4u/toolkit/blob/release/statistics-toolkit/v1/packages/statistics/src/get-percentile/get-percentile.ts) — Returns a percentile of the numbers in an array.
+- [`getPercentileRank`](https://github.com/sgx4u/toolkit/blob/release/statistics-toolkit/v1/packages/statistics/src/get-percentile-rank/get-percentile-rank.ts) — Returns the percentile, from 0 through 100, at which a number stands in an array.
 - [`getQuartiles`](https://github.com/sgx4u/toolkit/blob/release/statistics-toolkit/v1/packages/statistics/src/get-quartiles/get-quartiles.ts) — Returns the quartiles of the numbers in an array and their interquartile range.
 - [`getZScore`](https://github.com/sgx4u/toolkit/blob/release/statistics-toolkit/v1/packages/statistics/src/get-z-score/get-z-score.ts) — Returns how many standard deviations a number lies from the mean of an array.
 - [`binItems`](https://github.com/sgx4u/toolkit/blob/release/statistics-toolkit/v1/packages/statistics/src/bin-items/bin-items.ts) — Builds a histogram of the numbers in an array.
 - [`findOutliers`](https://github.com/sgx4u/toolkit/blob/release/statistics-toolkit/v1/packages/statistics/src/find-outliers/find-outliers.ts) — Returns the items whose value is an outlier, in input order.
+- [`getProportionInterval`](https://github.com/sgx4u/toolkit/blob/release/statistics-toolkit/v1/packages/statistics/src/get-proportion-interval/get-proportion-interval.ts) — Returns the Wilson score interval of a proportion, such as 8 successes in 10 trials.
 - [`normalizeValues`](https://github.com/sgx4u/toolkit/blob/release/statistics-toolkit/v1/packages/statistics/src/normalize-values/normalize-values.ts) — Returns the numbers of an array scaled to a common range, in input order.
 
 <h3 id="two-values">Two values</h3>
@@ -142,6 +144,12 @@ Measure how two values of each item move together.
 
 - [`getCorrelation`](https://github.com/sgx4u/toolkit/blob/release/statistics-toolkit/v1/packages/statistics/src/get-correlation/get-correlation.ts) — Returns the Pearson or Spearman correlation of two values per item.
 - [`getLinearRegression`](https://github.com/sgx4u/toolkit/blob/release/statistics-toolkit/v1/packages/statistics/src/get-linear-regression/get-linear-regression.ts) — Returns the least-squares line of `y` on `x`.
+
+<h3 id="charts">Charts</h3>
+
+Draw a long series with few points.
+
+- [`downsampleSeries`](https://github.com/sgx4u/toolkit/blob/release/statistics-toolkit/v1/packages/statistics/src/downsample-series/downsample-series.ts) — Keeps `count` points of a series that still draw its shape, for a chart.
 
 <br />
 
