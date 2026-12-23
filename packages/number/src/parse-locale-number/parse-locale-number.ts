@@ -18,8 +18,9 @@ import {
  * `1,50` is refused and not read as 150. A leading `+`,
  * `-` or the locale minus sign is read. Bidi marks that
  * `Intl.NumberFormat(locale).formatToParts` writes as `literal` parts,
- * such as U+200E and U+061C, may appear and are skipped, so every
- * `format` output of a decimal number is read. A group separator after
+ * such as U+200E and U+061C, may appear and are skipped, so what `format`
+ * writes for a decimal number is read where the locale groups digits in
+ * those sizes. A group separator after
  * the decimal separator, a group separator that is not between two
  * digits, two decimal separators, or leading or trailing junk returns
  * `undefined`. A malformed locale falls back to the

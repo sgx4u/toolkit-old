@@ -5,9 +5,12 @@ import { multiplyDecimals } from "../utils/decimal.util.js";
 const scaleWord =
     /\s?(thousand|lakhs?|lacs?|million|crores?|billion|trillion)(?![\p{L}\p{N}\p{M}_])/iuy;
 
-/** A short suffix that only an amount of money takes. */
+/**
+ * A short suffix that only an amount of money takes. After a space it must not
+ * start a word, as the `T` of `T-shirt` or the `M` of `M&Ms` does.
+ */
 const moneySuffix =
-    /(\s?(?:MM|[KMBT]|[BbMmTt][Nn]|Cr)|k)(?![\p{L}\p{N}\p{M}_])/uy;
+    /(?:\s(?!(?:MM|[KMBT]|[BbMmTt][Nn]|Cr)[-&'’.][\p{L}\p{N}])(?:MM|[KMBT]|[BbMmTt][Nn]|Cr)|(?:MM|[KMBT]|[BbMmTt][Nn]|Cr)|k)(?![\p{L}\p{N}\p{M}_])/uy;
 
 /** A minus sign before the currency sign of an amount, as in `-$5`. */
 const signedMoney = /(?<![\p{L}\p{N}\p{M}_])[-−]\p{Lu}{0,3}\p{Sc}\s?$/u;
@@ -34,6 +37,8 @@ const numberExpression =
  * `T`, `mn`, `bn`, `tn` and `Cr` after an amount that a currency sign stands
  * before, as in `$1.5M`, `$5 M` or `$3bn`; elsewhere they are units, so `5M` is
  * 5. A lowercase `m` or `b` is a unit even after a currency sign, so `$5m` is 5.
+ * A letter after a space is not a suffix when it starts a word, as in
+ * `$20 T-shirt` or `$2 M&Ms`.
  * A minus sign before the currency sign, as in `-$5`, makes the amount
  * negative. Nothing throws and no input is mutated.
  *
@@ -42,6 +47,7 @@ const numberExpression =
  * extractNumbers("₹5,00,000 for 12kg") // [500000, 12]
  * extractNumbers("$1.5M from 2 million users") // [1500000, 2000000]
  * extractNumbers("abc123") // []
+ * extractNumbers("$20 T-shirt") // [20]
  * @see {@link parseLocaleNumber} Reads a number written for a locale.
  */
 export function extractNumbers(text: string): number[] {

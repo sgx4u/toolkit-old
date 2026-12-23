@@ -76,6 +76,32 @@ describe("extractNumbers", () => {
         expect(extractNumbers("$5-$10 and +$3")).toEqual([5, 10, 3]);
     });
 
+    it.each([
+        ["$20 T-shirt", [20]],
+        ["₹499 T-shirt", [499]],
+        ["$15 T-bone", [15]],
+        ["$100 K-pop ticket", [100]],
+        ["$5 B-52", [5, 52]],
+        ["$2 M&Ms", [2]],
+        ["$10 M.2 SSD", [10, 0.2]],
+        ["$2 T's", [2]],
+        ["$2 T’s", [2]],
+    ])("does not take the first letter of a word in %j", (text, values) => {
+        expect(extractNumbers(text)).toEqual(values);
+    });
+
+    it.each([
+        ["$5 M", [5e6]],
+        ["$5 M loan", [5e6]],
+        ["$5 B or more", [5e9]],
+        ["$5M-plus", [5e6]],
+        ["$1M-$2M", [1e6, 2e6]],
+        ["$100B.", [1e11]],
+        ["$100 B.", [1e11]],
+    ])("keeps the suffix of %j", (text, values) => {
+        expect(extractNumbers(text)).toEqual(values);
+    });
+
     it("finishes a long input quickly", () => {
         const text = `${"n ".repeat(20_000)}12`;
         const started = Date.now();

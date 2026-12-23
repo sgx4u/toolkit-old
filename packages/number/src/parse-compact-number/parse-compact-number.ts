@@ -12,8 +12,8 @@ const directionMarks = /[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/g;
  * The number is one the locale writes, and a suffix may follow it. A suffix is
  * what `Intl.NumberFormat` compact notation writes after a number in the locale,
  * short or long, or one of `K`, `M`, `Mn`, `B`, `Bn`, `T`, `Tn`, `thousand`,
- * `million`, `billion`, `trillion`, `lakh`, `lac`, `Cr`, `crore` and
- * `lakh crore`, in any letter case. Where the two differ, the locale wins, so
+ * `million`, `billion`, `trillion`, `lakh`, `lakhs`, `lac`, `lacs`, `Cr`,
+ * `crore`, `crores` and `lakh crore`, in any letter case. Where the two differ, the locale wins, so
  * `B` in Turkish is a thousand, and where a locale has two suffixes that differ
  * by letter case alone, such as `m` and `M` in Tongan, the case written counts. A number without a suffix is read as it is. The
  * number is written in digits, so a word alone, such as the French `mille`, is

@@ -58,7 +58,7 @@ parseLocaleNumber({ text: "1,234", locale: "de" });
 // 1.234
 ```
 
-Some places write money with other separators than plain numbers, and `parseCurrency` follows what they write for money. It gives `undefined` when the two readings are 1000 times apart and the currency does not have three decimals.
+Some places write money with other separators than plain numbers, and `parseCurrency` follows what they write for money. It gives `undefined` when the money separators read a decimal and the plain ones read a group, unless the currency has three decimals.
 
 ```ts
 import { parseCurrency } from "@sgx4u/number-toolkit";
