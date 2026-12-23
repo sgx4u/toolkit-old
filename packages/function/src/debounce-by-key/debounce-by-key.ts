@@ -17,9 +17,13 @@ import type {
  *
  * `cancel`, `flush` and `isPending` act on one key, or on every key when called
  * with nothing. `flush` returns what the runs returned, so async saves can be
- * awaited.
+ * awaited. A throw of one run does not stop `flush` from making the others.
+ *
+ * A time over 2147483647 milliseconds, about 24.8 days, is cut to that, and so
+ * is a `wait` of `Infinity`. A `maximumWait` of `Infinity` is no limit.
  *
  * @throws {@link RangeError} When `wait` is not a number of at least 0, or `maximumWait` is not a number of at least `wait`.
+ * @throws From `flush`, the first error a run threw, after every run was made.
  * @example
  * const save = debounceByKey({
  *     run: (id: number, text: string) => `${id}:${text}`,
@@ -106,10 +110,17 @@ export function debounceByKey<Run extends AnyFunctionType, Key>({
         },
         flush: (...keys: [] | [key: Key]): Result[] => {
             const results: Result[] = [];
+            let failure: { error: unknown } | undefined;
             for (const timer of listTimers(keys)) {
                 // A run before it may have cancelled this one.
-                if (timer.isPending()) results.push(timer.flush() as Result);
+                if (!timer.isPending()) continue;
+                try {
+                    results.push(timer.flush() as Result);
+                } catch (error) {
+                    failure ??= { error };
+                }
             }
+            if (failure !== undefined) throw failure.error;
 
             return results;
         },

@@ -15,8 +15,10 @@ import type {
  *
  * `flush` sends what waits, as when a page is hidden, and `cancel` drops it. A
  * throw of `run` comes out of the call that filled the group, of `flush`, or of
- * the timer. A promise that rejects reaches only the caller of `flush`, which
- * gets it back, so handle it inside `run`.
+ * the timer. Only `flush` hands a promise of `run` back. Nothing handles it in
+ * a run made by the timer or by a full group, so handle a rejection inside
+ * `run`. A `wait` over 2147483647 milliseconds, about 24.8 days, is cut to
+ * that, and so is `Infinity`.
  *
  * `createBatcher` of `@sgx4u/async-toolkit` is for calls that each need their
  * own answer back.

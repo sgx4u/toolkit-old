@@ -20,7 +20,8 @@ import type {
  * that reads it when one memoized method serves several objects. A call that
  * throws is not kept, and neither is a promise that rejects; calls made while
  * a promise is pending share it. A thenable that is not a `Promise` is kept
- * like any other value, even when it rejects.
+ * like any other value, even when it rejects. Of an overloaded function the
+ * types check the last overload only, so a call they allow can still throw.
  *
  * The type is that of `run`, so generics and overloads stay. Properties set on
  * `run` are not copied, and `cache` holds what `run` returns for any argument.

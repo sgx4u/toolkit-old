@@ -101,6 +101,8 @@ Each step is typed by the step before it, up to nine steps. More steps need to t
 
 A negative or `NaN` time, a `maximumWait` below `wait`, and a `maximumSize` that is not a positive integer or `Infinity` throw a `RangeError` that names the argument, when the function is made.
 
+A timer takes at most 2147483647 milliseconds, about 24.8 days. A longer time is cut to that, so a `wait` or `interval` of `Infinity` still runs. A `maximumWait` of `Infinity` is no limit.
+
 <br />
 
 <p align="center">

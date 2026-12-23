@@ -30,6 +30,9 @@ type BatchType<Value> = {
  * `createLatestRunner` of `@sgx4u/async-toolkit`. `cancel` rejects the waiting
  * calls with an `AbortError` `DOMException`.
  *
+ * A time over 2147483647 milliseconds, about 24.8 days, is cut to that, and so
+ * is a `wait` of `Infinity`. A `maximumWait` of `Infinity` is no limit.
+ *
  * @throws {@link RangeError} When `wait` is not a number of at least 0, or `maximumWait` is not a number of at least `wait`.
  * @throws As a rejection of a call, the error of `run`, or an `AbortError` `DOMException` when `cancel` ended it.
  * @example

@@ -42,10 +42,10 @@ Callers control when and how often a function runs, keep its results, and pass a
 2. `debounceAsync` settles every waiting call with the result of the run that serves it, `debounceByKey` has a timer for each key, and `collectCalls` hands the items of many calls to one run.
 3. `memoize` keeps a result by the only argument, or by `getKey`, in a `Map` the caller can read and clear; `memoizeLatest` keeps the last call only; `once` returns the first result on every later call. None of them keeps a throw or a rejected promise. These three and `debounceAsync` return the type of the function they are given, so generics and overloads stay; `debounce`, `throttle`, `throttleByAnimationFrame` and `debounceByKey` return something else and keep its parameter types; `collectCalls` takes one item of the list.
 4. `pipe` types each step against the step before it, and `pipeAsync` accepts async steps.
-5. An argument that would give a wrong result, such as a negative `wait`, is a `RangeError`. So is, for `memoize` without `getKey`, a function whose `length` is over 1, or a call with a second argument that no array method added; its types also refuse an optional, defaulted or rest parameter.
+5. An argument that would give a wrong result, such as a negative `wait`, is a `RangeError`. So is, for `memoize` without `getKey`, a function whose `length` is over 1, or a call with a second argument that no array method added; its types also refuse a second parameter, even an optional or defaulted one, or a rest parameter.
 6. One entry point, `@sgx4u/function-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
 
-**Out of scope:** `tap`, `callAfter`, `callBefore`, `callAtMost`, `compose`, `partialRight`, `curry`, `flipArguments`, `limitArguments` and `spreadArguments`, each of which is a short expression or rarely needed ([Q-001](#open-questions)); caches with a size limit or an expiry, which are planned for [`cache`](../cache/README.md); waiting, retries, queues, locks, batched loading of values by key and calling off older calls, which are the [`async`](../async/README.md) package's; combining predicates, which is the [`boolean`](../boolean/README.md) package's; `partial`, because `bind` does it.
+**Out of scope:** `tap`, `callAfter`, `callBefore`, `callAtMost`, `compose`, `partialRight`, `curry`, `flipArguments`, `limitArguments` and `spreadArguments`, each of which is a short expression or rarely needed ([Q-001](#open-questions)); caches with a size limit or an expiry, which are the [`cache`](../cache/README.md) package's; waiting, retries, queues, locks, batched loading of values by key and calling off older calls, which are the [`async`](../async/README.md) package's; combining predicates, which is the [`boolean`](../boolean/README.md) package's; `partial`, because `bind` does it.
 **Done when:** every task below is `done`, the package passes `pnpm check` and its docs match the code.
 
 <br />
@@ -83,7 +83,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <img src="https://img.shields.io/badge/STATUS_-_PROPOSED-6b7280?style=for-the-badge&labelColor=353535" alt="Status: proposed" /> proposed 2026-12-23, waiting for the Owner
 
-**Context.** Debounce, throttle, memoize and compose have no home in the toolkit. A cache with limits is planned as its own package.
+**Context.** Debounce, throttle, memoize and compose have no home in the toolkit. A cache with limits is a package of its own.
 
 **Decision.** The package exports function wrappers with no runtime dependency. `memoize` keeps every result in a `Map` the caller can clear; a caller who needs a size limit or an expiry uses the `cache` package.
 
@@ -94,7 +94,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 **Consequences.**
 
-- The `cache` package offers a memoize with limits under another name, `memoizeWithCache`.
+- The `cache` package offers `memoizeAsync`, which caches the results of async functions only.
 
 <br />
 

@@ -32,7 +32,7 @@ const sizeLimitConfig = [
         name: "debounceByKey",
         path: "dist/index.js",
         import: "{ debounceByKey }",
-        limit: "0.65 kB",
+        limit: "0.68 kB",
         brotli: true,
     },
     {
@@ -49,7 +49,7 @@ const sizeLimitConfig = [
         limit: "0.07 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "1.83 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "1.85 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

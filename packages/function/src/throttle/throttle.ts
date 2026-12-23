@@ -16,7 +16,10 @@ import type { ThrottleArgumentsType } from "./throttle.type.js";
  * `cancel` drops the run that waits and ends the interval. `flush` runs the
  * waiting call at once and starts an interval. A throw of `run` in a delayed
  * run comes out of the timer, not of a call. A rejected promise of such a run
- * is not thrown anywhere, so handle it inside `run`.
+ * is not handled for you, so handle it inside `run`.
+ *
+ * An `interval` over 2147483647 milliseconds, about 24.8 days, is cut to that,
+ * and so is `Infinity`.
  *
  * @throws {@link RangeError} When `interval` is not a number of at least 0, or when `leading` and `trailing` are both off.
  * @example

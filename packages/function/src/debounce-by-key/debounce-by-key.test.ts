@@ -59,6 +59,21 @@ describe("debounceByKey", () => {
         expect(vi.getTimerCount()).toBe(0);
     });
 
+    it("flushes every key when a run throws, then throws the first error", () => {
+        const run = vi.fn((id: number) => {
+            if (id < 3) throw new Error(`row ${id}`);
+        });
+        const save = debounceByKey({ run, getKey: (id) => id, wait: 100 });
+        save(1);
+        save(2);
+        save(3);
+
+        expect(() => save.flush()).toThrow("row 1");
+        expect(run.mock.calls).toEqual([[1], [2], [3]]);
+        expect(save.isPending()).toBe(false);
+        expect(vi.getTimerCount()).toBe(0);
+    });
+
     it("takes undefined as a key of its own", () => {
         const run = vi.fn((id: number | undefined) => id);
         const save = debounceByKey({ run, getKey: (id) => id, wait: 10 });

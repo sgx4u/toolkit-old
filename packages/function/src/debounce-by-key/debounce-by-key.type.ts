@@ -38,7 +38,8 @@ export type DebouncedByKeyType<
     cancel: (...keys: [] | [key: Key]) => void;
     /**
      * Runs the waiting run of a key, or of every key when none is given, and
-     * gives what the runs returned.
+     * gives what the runs returned. When a run throws, the others are still
+     * made, and then the first error is thrown.
      */
     flush: (...keys: [] | [key: Key]) => Result[];
     /** Says whether a run of a key, or of any key, is waiting. */

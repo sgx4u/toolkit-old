@@ -71,7 +71,7 @@ pipe(
 - **Annotate inline parameters.** A parameter of an inline function you hand to a wrapper needs a type or a default. Without either it is `never`, and the function you get back cannot be called; in `collectCalls` the item is `unknown`.
 - **One argument for `memoize`.** Without `getKey`, a function with a second parameter, an optional or defaulted one too, or a rest parameter is refused. A call with a second argument throws a `RangeError`, unless a method of an array such as `map` added it.
 - **A failure is not kept.** `once`, `memoize` and `memoizeLatest` keep no throw and no rejected promise, so the next call tries again. A thenable that is not a `Promise`, such as some database query builders, is kept like any other value.
-- **Times are milliseconds.** A `wait` or `interval` below 0 or `NaN`, a `maximumWait` below `wait` and a `maximumSize` that is not a positive integer or `Infinity` give a `RangeError`.
+- **Times are milliseconds.** A `wait` or `interval` below 0 or `NaN`, a `maximumWait` below `wait` and a `maximumSize` that is not a positive integer or `Infinity` give a `RangeError`. A time over 2147483647 milliseconds, about 24.8 days, is cut to that, so a `wait` or `interval` of `Infinity` still runs.
 - **Delayed runs have no caller.** A throw of a run that a timer makes comes out of the timer, and a rejected promise of such a run is not handled for you. Handle errors inside `run`. `debounceAsync` is the exception: its callers get the error.
 - **Clean up.** `cancel` drops what waits, as when a component goes away, and `flush` runs it at once, as before a page is left.
 - **The types are the contract.** A function takes what its types say and does not check the type of an argument at run time.
