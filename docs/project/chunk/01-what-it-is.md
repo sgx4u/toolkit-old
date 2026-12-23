@@ -13,7 +13,7 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-A language model reads a limited number of tokens at a time. `@sgx4u/chunk-toolkit` is a set of 17 functions for fitting text into that limit: split a long text, a Markdown document, source code, HTML, JSON, a table, a subtitle transcript or a chat history into chunks you can embed and search, split sentences or paragraphs you have already embedded where neighbouring embeddings diverge, join retrieved chunks of one document so a prompt repeats nothing, group items into batches that fit a token limit, keep the start, the end or both ends of a text, or only the start of a document, when it must fit one prompt, fit a chat history, shorten JSON, pick ranked passages that fit a budget, pick passages that match a query and differ from each other, estimate a token count when you have no tokenizer at hand, and count the exact tokens of OpenAI's `o200k_base` encoding. It never changes the text you give it, and it has no dependencies.
+A language model reads a limited number of tokens at a time. `@sgx4u/chunk-toolkit` is a set of 18 functions for fitting text into that limit: split a long text, a Markdown document, source code, HTML, JSON, a table, a subtitle transcript, pages or other segments, or a chat history into chunks you can embed and search, split sentences or paragraphs you have already embedded where neighbouring embeddings diverge, join retrieved chunks of one document so a prompt repeats nothing, group items into batches that fit a token limit, keep the start, the end or both ends of a text, or only the start of a document, when it must fit one prompt, fit a chat history, shorten JSON, pick ranked passages that fit a budget, and pick passages that match a query and differ from each other. It never changes the text you give it. Its one dependency is [`@sgx4u/token-toolkit`](../token/README.md), which estimates a token count when you pass no counter.
 
 <br />
 
@@ -26,6 +26,7 @@ A language model reads a limited number of tokens at a time. `@sgx4u/chunk-toolk
 - Split JSON so each chunk is valid JSON and keeps the path from the root
 - Split a table so every chunk repeats the header, as Markdown or as CSV
 - Split SRT or WebVTT on cue boundaries, with times and speakers
+- Group the pages of a document, or other segments, into chunks that say which pages they hold
 - Split a chat history into chunks that fit a token limit, without separating a tool result from its call
 - Split sentences or paragraphs you have embedded, cutting where neighbouring embeddings diverge
 - Join retrieved chunks of one document that overlap or touch, so a prompt repeats nothing
@@ -49,7 +50,7 @@ Each function has its own line in the [Functions section of the package README](
 - You bring the tokenizer. The package calls the `countTokens` you pass, and estimates when you pass nothing. [`@sgx4u/token-toolkit`](../token/README.md) has a counter for OpenAI's `o200k_base` encoding.
 - The limit is a promise. No chunk and no truncated text or document counts more than the `maxTokens` you passed.
 - It trusts your types. A function takes what its types say, and TypeScript reports a wrong call. See [How it works](./02-how-it-works.md#types).
-- It reads Markdown at the top level: headings, code fences, tables and blocks of text. A code block inside a list item is part of that item's text.
+- It reads Markdown at the top level: headings, code fences, tables and blocks of text. A code block inside a quote, or indented four spaces or more, is part of the text around it.
 - Every option goes on the call. If you want the same sizes everywhere, write a small wrapper function.
 
 <br />

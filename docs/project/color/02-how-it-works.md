@@ -17,6 +17,10 @@
 - [How a color string is read](#parsing)
 - [How a color is written](#formatting)
 - [Colors outside sRGB](#gamut)
+- [Color spaces](#spaces)
+- [Changing and mixing](#adjusting)
+- [Scales and palettes](#palettes)
+- [Names and image colors](#names)
 - [See-through layers](#layers)
 - [Color difference](#difference)
 - [Color blindness](#blindness)
@@ -71,7 +75,7 @@ The rules it follows:
 
 <h2 id="formatting">✍️ How a color is written</h2>
 
-`formatColor` writes a color as CSS text. The channels are first rounded to 8-bit, so `parseColor` of the result reads back the same 8-bit red, green and blue. Hex is lowercase `#rrggbb`, or `#rrggbbaa` when the alpha is below 1. `rgb()`, `hsl()` and `oklch()` use the modern space-separated syntax, and add ` / alpha` only when the alpha is below 1. An `hsl()` hue, saturation and lightness keep 1 decimal; an `oklch()` lightness, chroma and hue keep 5. Trailing zeros are dropped. A gray has hue 0 in `hsl()` and `oklch()`.
+`formatColor` writes a color as CSS text. A channel of a color object outside 0 to 255, or an alpha outside 0 to 1, is clipped to that range. The channels are then rounded to 8-bit, so `parseColor` of the result reads back the same 8-bit red, green and blue. Hex is lowercase `#rrggbb`, or `#rrggbbaa` when the alpha is below 1. `rgb()`, `hsl()` and `oklch()` use the modern space-separated syntax, and add ` / alpha` only when the alpha is below 1. An `hsl()` hue, saturation and lightness keep 1 decimal; an `oklch()` lightness, chroma and hue keep 5. Trailing zeros are dropped. A gray has hue 0 in `hsl()` and `oklch()`.
 
 ```ts
 import { formatColor } from "@sgx4u/color-toolkit";
@@ -87,13 +91,85 @@ formatColor({ color: "black", format: "oklch" }); // "oklch(0 0 0)"
 
 <h2 id="gamut">🌈 Colors outside sRGB</h2>
 
-An `oklch()` or `oklab()` color can name a color that an sRGB screen cannot show. Each of its channels is then clipped to 0 or 255, which is what a browser shows on an sRGB screen. Nothing is mapped or searched.
+An `oklch()` or `oklab()` color can name a color that an sRGB screen cannot show. `parseColor`, `formatColor`, `blendColors`, `getColorDifference`, `findConfusableColors` and `simulateColorBlindness` clip each of its channels to 0 or 255, which is fast but can change the hue. `clampToGamut` lowers the chroma instead, as CSS Color 4 does, so lightness and hue stay close. Every other function of this package lowers the chroma in the same way.
 
 ```ts
 import { parseColor } from "@sgx4u/color-toolkit";
 
 parseColor("oklch(0.7 0.4 150)");
 // { red: 0, green: 213.85679358480087, blue: 0, alpha: 1 }
+```
+
+```ts
+import { clampToGamut, formatColor, isInGamut } from "@sgx4u/color-toolkit";
+
+isInGamut("oklch(0.7 0.4 150)"); // false
+
+formatColor({
+    color: clampToGamut("oklch(0.7 0.4 150)")!,
+    format: "hex",
+});
+// "#00c248"
+```
+
+<br />
+
+<h2 id="spaces">🧮 Color spaces</h2>
+
+`convertColor` returns the numbers of a color as `rgb`, `hsl`, `hsv`, `oklab` or `oklch`. `oklab` and `oklch` can hold a color outside sRGB and keep it. The other three cannot, so such a color is mapped first.
+
+```ts
+import { convertColor } from "@sgx4u/color-toolkit";
+
+convertColor({ color: "#ff0000", space: "hsl" });
+// { hue: 0, saturation: 100, lightness: 50, alpha: 1 }
+```
+
+<br />
+
+<h2 id="adjusting">🎚️ Changing and mixing</h2>
+
+`lighten` and `darken` move OKLCH lightness by an amount from 0 to 1. `saturate` and `desaturate` move chroma, which reaches about 0.32 in sRGB. `rotateHue` turns the hue in degrees, and `setColorChannel` sets one channel of any space. A gray has no hue, so saturating or rotating it changes nothing. `mixColors` mixes in OKLCH unless you choose `oklab` or `srgb`; `srgb` matches CSS `color-mix(in srgb, …)`.
+
+```ts
+import { desaturate, formatColor, mixColors } from "@sgx4u/color-toolkit";
+
+formatColor({
+    color: desaturate({ color: "#336699", amount: 1 })!,
+    format: "hex",
+});
+// "#636363"
+
+mixColors({ colors: ["red", "blue"], space: "srgb" });
+// { red: 127.5, green: 0, blue: 127.5, alpha: 1 }
+```
+
+<br />
+
+<h2 id="palettes">🖌️ Scales and palettes</h2>
+
+`createColorScale` gives evenly spaced colors between stops, and `getColorAtPosition` gives the one color at a place from 0 to 1, with stop positions if you need them. `createShades` gives the steps 50 to 950 of one color; the color itself is the step nearest its lightness. `getHarmonyColors` gives complementary, analogous, triadic, split-complementary or tetradic hues. `createCategoricalPalette` gives chart colors of equal lightness, about eight of which are easy to tell apart.
+
+```ts
+import { createColorScale, formatColor } from "@sgx4u/color-toolkit";
+
+createColorScale({ stops: ["white", "black"], count: 3 })?.map((color) =>
+    formatColor({ color, format: "hex" }),
+);
+// ["#ffffff", "#636363", "#000000"]
+```
+
+<br />
+
+<h2 id="names">🏷️ Names and image colors</h2>
+
+`getColorName` gives the CSS name that looks nearest. `getDominantColors` reads red, green, blue and alpha bytes, such as `ImageData.data` of a canvas, groups similar shades, skips pixels under half opacity, and returns each color with its share. Scale a large photo down before the call.
+
+```ts
+import { getDominantColors } from "@sgx4u/color-toolkit";
+
+getDominantColors({ pixels: [255, 0, 0, 255, 0, 0, 255, 0], count: 1 });
+// [{ color: { red: 255, green: 0, blue: 0, alpha: 1 }, share: 1 }]
 ```
 
 <br />
@@ -147,7 +223,7 @@ simulateColorBlindness({ color: "#ff0000", vision: "protanopia" });
 
 <h2 id="confusable">🎨 Confusable palette colors</h2>
 
-`findConfusableColors` lists the pairs of a palette whose CIEDE2000 difference is under a threshold, for normal vision and for each simulated color blindness. The default threshold is 10: a difference of about 1 is just noticeable under controlled viewing, and a difference under 10 is still easy to confuse when the colors are not placed side by side. Each row names the two colors as they were passed, their indexes, the vision type and the difference. An option picks the vision types. Every pair is compared, so a palette of n colors costs n(n − 1)/2 comparisons per vision type.
+`findConfusableColors` lists the pairs of a palette whose CIEDE2000 difference is under a threshold, for normal vision and for each simulated color blindness. The default threshold is 10: a difference of about 1 is just noticeable under controlled viewing, and a difference under 10 is still easy to confuse when the colors are not placed side by side. Each row names the two colors as they were passed, their indexes, the vision type and the difference. An option picks the vision types. A `threshold` of `NaN` gives `undefined`. Every pair is compared, so a palette of n colors costs n(n − 1)/2 comparisons per vision type.
 
 ```ts
 import { findConfusableColors } from "@sgx4u/color-toolkit";

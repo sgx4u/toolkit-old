@@ -1,5 +1,6 @@
 import { estimateTokenCount } from "@sgx4u/token-toolkit";
 import { assertMaxTokens } from "../utils/chunk-options.util.js";
+import { findLastFit } from "../utils/last-fit.util.js";
 import {
     parseMarkdownBlocks,
     type MarkdownBlockType,
@@ -9,6 +10,13 @@ import type {
     TruncateMarkdownToTokensResultType,
     TruncationOmittedType,
 } from "./truncate-markdown-to-tokens.type.js";
+
+/** A blank line, or a quote line with nothing after its marks. */
+const emptyLinePattern = /^[ \t>]*$/;
+/** The start of a list item, also inside a quote. */
+const listItemPattern = /^[ \t>]*(?:[-+*]|\d{1,9}[.)])(?:[ \t]|$)/;
+/** The start of a quote line. */
+const quotePattern = /^ {0,3}>/;
 
 /**
  * Shortens a Markdown document to a token limit by keeping its start and adding a note.
@@ -20,7 +28,10 @@ import type {
  * A block is a heading, a fenced code block, a table, or text up to the next
  * blank line. When the first block that does not fit is text, the sentences of
  * it that still fit are kept too, short of the whole block: the whole block
- * was tried first, with a marker that counts one block fewer. A fence, a table
+ * was tried first, with a marker that counts one block fewer. A single line
+ * break inside a paragraph, a list item or a quote does not end a sentence. A
+ * line break before a list item or the first line of a quote does, and so does
+ * a hard break: two spaces or a backslash at the end of a line. A fence, a table
  * or a heading that does not
  * fit is left out whole. The kept part never ends with a heading whose content
  * was left out. The result is the kept part, a blank line written as two line
@@ -88,13 +99,9 @@ export function truncateMarkdownToTokens({
         );
     }
 
-    let keptCount = 0;
-    while (
-        keptCount < blocks.length - 1 &&
-        fits(blocks[keptCount]!.end, blocks.length - keptCount - 1)
-    ) {
-        keptCount += 1;
-    }
+    let keptCount = findLastFit(0, blocks.length - 1, (count) =>
+        fits(blocks[count - 1]!.end, blocks.length - count),
+    );
 
     let keptEnd = findPartialTextEnd(
         markdown,
@@ -122,7 +129,9 @@ export function truncateMarkdownToTokens({
 
 /** Writes the default note: an HTML comment with the omitted block and token counts. */
 function writeDefaultMarker(omitted: TruncationOmittedType): string {
-    return `<!-- truncated: ${omitted.blocks} blocks, ~${omitted.tokens} tokens omitted -->`;
+    const noun = omitted.blocks === 1 ? "block" : "blocks";
+
+    return `<!-- truncated: ${omitted.blocks} ${noun}, ~${omitted.tokens} tokens omitted -->`;
 }
 
 /** Finds where the leading sentences of a text block that still fit end, short of the whole block, or `undefined` when no sentence fits or the block is not text. */
@@ -134,19 +143,71 @@ function findPartialTextEnd(
 ): number | undefined {
     if (block?.kind !== "text") return undefined;
 
-    let partialEnd: number | undefined;
-    const sentences = new Intl.Segmenter(locale, {
-        granularity: "sentence",
-    }).segment(markdown.slice(block.start, block.end));
-    for (const { index, segment } of sentences) {
-        const end = block.start + index + segment.length;
-        // A cut after the block's last sentence would keep the whole block.
-        // That was tried as a whole block, with a marker that counts one
-        // block fewer, and did not fit. Keeping it here would also report a
-        // block that is in the result as left out.
-        if (markdown.slice(end, block.end).trim() === "" || !fits(end)) break;
-        partialEnd = end;
-    }
+    const ends = [
+        ...new Intl.Segmenter(locale, { granularity: "sentence" }).segment(
+            unwrapLines(markdown.slice(block.start, block.end)),
+        ),
+    ].map(({ index, segment }) => block.start + index + segment.length);
+    // A cut after the block's last sentence would keep the whole block. That
+    // was tried as a whole block, with a marker that counts one block fewer,
+    // and did not fit. Keeping it here would also report a block that is in
+    // the result as left out.
+    const count = findLastFit(
+        0,
+        ends.length,
+        (candidate) =>
+            markdown.slice(ends[candidate - 1], block.end).trim() !== "" &&
+            fits(ends[candidate - 1]!),
+    );
 
-    return partialEnd;
+    return ends[count - 1];
+}
+
+/**
+ * Replaces the line breaks that Markdown reads as a space, so a sentence
+ * splitter does not end a sentence there. The result has the length of the
+ * input, so positions in it are positions in the input. The dot of a list
+ * number is replaced too, so the number is not a sentence of its own. A block
+ * of indented code keeps every line break.
+ *
+ * @example
+ * unwrapLines("Do not\ndelete it.") // "Do not delete it."
+ */
+function unwrapLines(text: string): string {
+    if (/^(?: {4}|\t)/.test(text)) return text;
+
+    return text
+        .replace(/^([ \t>]*\d{1,9})\.(?=[ \t])/gm, "$1,")
+        .replace(/\r\n|\r|\n/g, (lineBreak: string, index: number) =>
+            isSoftBreak(text, index, index + lineBreak.length)
+                ? " ".repeat(lineBreak.length)
+                : lineBreak,
+        );
+}
+
+/**
+ * Tells whether the line break from `start` to `end` only wraps a line: it is
+ * no hard break, and the lines around it belong to one paragraph, list item or
+ * quote.
+ */
+function isSoftBreak(text: string, start: number, end: number): boolean {
+    let lineStart = start;
+    while (lineStart > 0 && !"\r\n".includes(text[lineStart - 1]!)) {
+        lineStart -= 1;
+    }
+    let lineEnd = end;
+    while (lineEnd < text.length && !"\r\n".includes(text[lineEnd]!)) {
+        lineEnd += 1;
+    }
+    const line = text.slice(lineStart, start);
+    const next = text.slice(end, lineEnd);
+
+    return !(
+        line.endsWith("  ") ||
+        line.endsWith("\\") ||
+        emptyLinePattern.test(line) ||
+        emptyLinePattern.test(next) ||
+        listItemPattern.test(next) ||
+        (quotePattern.test(next) && !quotePattern.test(line))
+    );
 }
