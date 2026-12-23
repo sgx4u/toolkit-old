@@ -12,6 +12,8 @@ import type { StringifyJsonArgumentsType } from "./stringify-json.type.js";
  * stringifyJson({ value: { b: 1, a: 2 }, sortKeys: true }); // '{"a":2,"b":1}'
  * stringifyJson({ value: [1], space: 2 }); // "[\n  1\n]"
  * stringifyJson({ value: 1n }); // undefined
+ * @see {@link toJsonValue}
+ * @see {@link serializeTypedJson}
  */
 export function stringifyJson({
     value,

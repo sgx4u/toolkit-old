@@ -4,4 +4,4 @@
 
 ### Major Changes
 
-- First release: 19 functions for JSON: take it out of a model reply and repair it, read it while it streams, parse and write it without a throw, point into it, patch it with JSON Patch or Merge Patch, and canonicalize and hash it. The package ships ESM and CommonJS with types, has no runtime dependencies, and needs Node 22.12 or newer.
+- First release: 25 functions for JSON: take it out of a model reply and repair it, read it while it streams, one array item at a time too, parse and write it without a throw, find where it is wrong, keep types such as `Date` and `Map` through it, copy any value into it, point into it and query it with JSONPath, patch it with JSON Patch or Merge Patch, and canonicalize and hash it. The package ships ESM and CommonJS with types, has no runtime dependencies, and needs Node 22.12 or newer.
