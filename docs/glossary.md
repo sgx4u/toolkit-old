@@ -164,6 +164,17 @@
 
 <br />
 
+<h2 id="geo-words">🌍 Geo words</h2>
+
+- **Antimeridian** — the meridian of 180 degrees, opposite Greenwich, where the longitude jumps from 180 to -180.
+- **Bearing** — a direction in degrees clockwise from north.
+- **Bounding box** — the area between two latitudes and two longitudes. `west` greater than `east` means it crosses the antimeridian. See [geo](./brain/modules/geo/README.md).
+- **Geohash** — a short text that names a cell of the earth; a longer one names a smaller cell.
+- **GeoJSON** — the JSON format of places and areas (RFC 7946), which writes longitude first.
+- **Great circle** — the shortest line between two places on a sphere.
+- **Polyline** — the compact text form of a path that Google Maps defines.
+- **Tile** — a square of a Web Mercator map, named by its zoom level, column and row.
+
 <h2 id="function-words">🎛️ Function words</h2>
 
 - **Debounce** — to run only after the calls stop for a while. See [function](./brain/modules/function/README.md).
