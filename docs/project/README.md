@@ -42,6 +42,7 @@ Read these first if you will change or release anything; they cover what no sing
 - [`@sgx4u/codemap-toolkit`](./codemap/README.md) — Turns a TypeScript repository into a drill-down code map, checks its agent-written notes and its docs in CI, and draws it as one HTML file.
 - [`@sgx4u/color-toolkit`](./color/README.md) — Reads, converts, adjusts and mixes CSS colors, makes scales and palettes, finds the main colors of an image, and compares colors, also for color-blind eyes.
 - [`@sgx4u/contrast-toolkit`](./contrast/README.md) — Measures the WCAG 2.2 contrast of two colors, checks it against the AA and AAA thresholds, finds a color that passes, and rates whole palettes.
+- [`@sgx4u/crypto-toolkit`](./crypto/README.md) — Hashes, signs, encrypts, hashes passwords and makes one-time codes with safe defaults, on Web Crypto only.
 - [`@sgx4u/data-format-toolkit`](./data-format/README.md) — Reads and writes CSV, .env, logfmt and subtitle text.
 - [`@sgx4u/date-time-toolkit`](./date-time/README.md) — Dates, durations, intervals, time zones, business time, holidays, cron, recurrence rules and English date phrases, built on Date and Intl.
 - [`@sgx4u/diff-toolkit`](./diff/README.md) — Compares two texts by line, word or character, and writes, reads and applies unified diffs.
@@ -51,7 +52,7 @@ Read these first if you will change or release anything; they cover what no sing
 - [`@sgx4u/git-toolkit`](./git/README.md) — Reads commit messages and repository URLs, and checks ignore rules and branch names.
 - [`@sgx4u/glob-toolkit`](./glob/README.md) — Matches paths against glob patterns, and turns a glob into a regular expression.
 - [`@sgx4u/holiday-toolkit`](./holiday/README.md) — Public holidays of 22 countries by year, with the rules behind them.
-- [`@sgx4u/html-toolkit`](./html/README.md) — Escapes and decodes HTML text, parses HTML into a tree, cleans untrusted HTML by an allowlist and takes its readable text.
+- [`@sgx4u/html-toolkit`](./html/README.md) — Escapes, parses, searches, cleans, shortens and writes HTML, takes its text and page details, and links the addresses in plain text.
 - [`@sgx4u/http-toolkit`](./http/README.md) — Reads and writes HTTP headers, cookies, statuses, media types, errors and CORS.
 - [`@sgx4u/india-toolkit`](./india/README.md) — Reads the parts of a PAN, a GSTIN and an IFSC, and the region of an Indian PIN code.
 - [`@sgx4u/json-toolkit`](./json/README.md) — Repairs and parses JSON from language models and streams, keeps types through it, and queries, patches and hashes it.
