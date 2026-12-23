@@ -85,6 +85,7 @@ Read these first if you will change or release anything; they cover what no sing
 - [`@sgx4u/tree-toolkit`](./tree/README.md) — Builds, edits, sorts, lists, filters, maps, totals and searches trees of plain objects.
 - [`@sgx4u/types-toolkit`](./types/README.md) — Utility types for objects, unions, JSON, arrays, strings and paths, with no runtime code.
 - [`@sgx4u/unicode-toolkit`](./unicode/README.md) — Finds, removes and reveals hidden characters, and spots look-alike and mixed-script text.
+- [`@sgx4u/unit-toolkit`](./unit/README.md) — Converts units of length, area, volume, mass, temperature, speed, pressure, energy, power and fuel use, and splits one measure into several units.
 - [`@sgx4u/url-toolkit`](./url/README.md) — Builds, reads, matches and checks URLs, query strings, path patterns and data URLs, and finds registrable domains.
 - [`@sgx4u/validate-toolkit`](./validate/README.md) — Format checks for text: email, URL, UUID, IP address, IBAN, card number, postal code and more, with Zod's rules where Zod has the format.
 - [`@sgx4u/version-toolkit`](./version/README.md) — Reads and compares versions, tests them against npm ranges and makes the next one.

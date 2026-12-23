@@ -465,6 +465,11 @@
 
 <br />
 
+<h2 id="unit-words">📏 Unit words</h2>
+
+- **Unit name** — the text that names a unit of measure, such as `kilometer` or `fahrenheit`: the identifier `Intl` uses where it has one. See [unit](./brain/modules/unit/README.md).
+- **Kind of measure** — what a unit measures, such as length or mass. Only units of one kind convert into each other.
+
 <h2 id="version-words">🔖 Version words</h2>
 
 - **Version** — three numbers, `major.minor.patch`, with an optional pre-release after `-` and build data after `+`, as SemVer 2.0.0 defines it. Comparing and ranges also take one to four numbers, as app stores and browsers write them. See [version](./brain/modules/version/README.md).
