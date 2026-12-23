@@ -53,12 +53,11 @@ Never load for a coding task: `../project/` (the human manual, which retells thi
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-`done 20 · todo 42 · cancelled 0 · ready 12`
+`done 24 · todo 38 · cancelled 0 · ready 11`
 
 | Task                                                                                                                  | Depends on | Status              |
 | --------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------- |
 | [cache/T-001](./modules/cache/T-001-create-the-package.md): Create the cache package with its stores                  | —          | 🟢 ready · **next** |
-| [embedding/T-001](./modules/embedding/T-001-create-the-package.md): Create the embedding package with vector math     | —          | 🟢 ready            |
 | [error/T-001](./modules/error/T-001-create-the-package.md): Create the error package with normalizing and assertions  | —          | 🟢 ready            |
 | [event/T-001](./modules/event/T-001-create-the-package.md): Create the event package with its emitter                 | —          | 🟢 ready            |
 | [function/T-001](./modules/function/T-001-create-the-package.md): Create the function package with call control       | —          | 🟢 ready            |
@@ -151,12 +150,40 @@ In the order the next-task rule searches them. A module's own tasks come before 
 45. [`event`](./modules/event/README.md) — planned: the `@sgx4u/event-toolkit` package, not built.
 46. [`function`](./modules/function/README.md) — planned: the `@sgx4u/function-toolkit` package, not built.
 47. [`geo`](./modules/geo/README.md) — planned: the `@sgx4u/geo-toolkit` package, not built.
-48. [`locale-data`](./modules/locale-data/README.md) — planned: the `@sgx4u/locale-data-toolkit` package, not built.
-49. [`money`](./modules/money/README.md) — planned: the `@sgx4u/money-toolkit` package, not built.
-50. [`prompt`](./modules/prompt/README.md) — planned: the `@sgx4u/prompt-toolkit` package, not built.
-51. [`sse`](./modules/sse/README.md) — planned: the `@sgx4u/sse-toolkit` package, not built.
-52. [`types`](./modules/types/README.md) — planned: the `@sgx4u/types-toolkit` package, not built.
-53. [`url`](./modules/url/README.md) — planned: the `@sgx4u/url-toolkit` package, not built.
+48. [`india`](./modules/india/README.md) — the `@sgx4u/india-toolkit` package. Its manual is [`../project/india/README.md`](../project/india/README.md).
+49. [`json`](./modules/json/README.md) — the `@sgx4u/json-toolkit` package. Its manual is [`../project/json/README.md`](../project/json/README.md).
+50. [`language`](./modules/language/README.md) — the `@sgx4u/language-toolkit` package. Its manual is [`../project/language/README.md`](../project/language/README.md).
+51. [`llm`](./modules/llm/README.md) — the `@sgx4u/llm-toolkit` package. Its manual is [`../project/llm/README.md`](../project/llm/README.md).
+52. [`markdown`](./modules/markdown/README.md) — the `@sgx4u/markdown-toolkit` package. Its manual is [`../project/markdown/README.md`](../project/markdown/README.md).
+53. [`number`](./modules/number/README.md) — the `@sgx4u/number-toolkit` package. Its manual is [`../project/number/README.md`](../project/number/README.md).
+54. [`object`](./modules/object/README.md) — the `@sgx4u/object-toolkit` package. Its manual is [`../project/object/README.md`](../project/object/README.md).
+55. [`password`](./modules/password/README.md) — the `@sgx4u/password-toolkit` package. Its manual is [`../project/password/README.md`](../project/password/README.md).
+56. [`phone`](./modules/phone/README.md) — the `@sgx4u/phone-toolkit` package. Its manual is [`../project/phone/README.md`](../project/phone/README.md).
+57. [`random`](./modules/random/README.md) — the `@sgx4u/random-toolkit` package. Its manual is [`../project/random/README.md`](../project/random/README.md).
+58. [`redact`](./modules/redact/README.md) — the `@sgx4u/redact-toolkit` package. Its manual is [`../project/redact/README.md`](../project/redact/README.md).
+59. [`search`](./modules/search/README.md) — the `@sgx4u/search-toolkit` package. Its manual is [`../project/search/README.md`](../project/search/README.md).
+60. [`shell`](./modules/shell/README.md) — the `@sgx4u/shell-toolkit` package. Its manual is [`../project/shell/README.md`](../project/shell/README.md).
+61. [`statistics`](./modules/statistics/README.md) — the `@sgx4u/statistics-toolkit` package. Its manual is [`../project/statistics/README.md`](../project/statistics/README.md).
+62. [`string`](./modules/string/README.md) — the `@sgx4u/string-toolkit` package. Its manual is [`../project/string/README.md`](../project/string/README.md).
+63. [`token`](./modules/token/README.md) — the `@sgx4u/token-toolkit` package. Its manual is [`../project/token/README.md`](../project/token/README.md).
+64. [`tree`](./modules/tree/README.md) — the `@sgx4u/tree-toolkit` package. Its manual is [`../project/tree/README.md`](../project/tree/README.md).
+65. [`unicode`](./modules/unicode/README.md) — the `@sgx4u/unicode-toolkit` package. Its manual is [`../project/unicode/README.md`](../project/unicode/README.md).
+66. [`validate`](./modules/validate/README.md) — the `@sgx4u/validate-toolkit` package. Its manual is [`../project/validate/README.md`](../project/validate/README.md).
+67. [`verification`](./modules/verification/README.md) — what "verified" means for a package, and the scripts that check it.
+68. [`cache`](./modules/cache/README.md) — planned: the `@sgx4u/cache-toolkit` package, not built.
+69. [`crypto`](./modules/crypto/README.md) — the `@sgx4u/crypto-toolkit` package. Its manual is [`../project/crypto/README.md`](../project/crypto/README.md).
+70. [`embedding`](./modules/embedding/README.md) — the `@sgx4u/embedding-toolkit` package. Its manual is [`../project/embedding/README.md`](../project/embedding/README.md).
+71. [`error`](./modules/error/README.md) — planned: the `@sgx4u/error-toolkit` package, not built.
+72. [`event`](./modules/event/README.md) — planned: the `@sgx4u/event-toolkit` package, not built.
+73. [`function`](./modules/function/README.md) — planned: the `@sgx4u/function-toolkit` package, not built.
+74. [`geo`](./modules/geo/README.md) — planned: the `@sgx4u/geo-toolkit` package, not built.
+75. [`id`](./modules/id/README.md) — planned: the `@sgx4u/id-toolkit` package, not built.
+76. [`locale-data`](./modules/locale-data/README.md) — planned: the `@sgx4u/locale-data-toolkit` package, not built.
+77. [`money`](./modules/money/README.md) — planned: the `@sgx4u/money-toolkit` package, not built.
+78. [`prompt`](./modules/prompt/README.md) — planned: the `@sgx4u/prompt-toolkit` package, not built.
+79. [`sse`](./modules/sse/README.md) — planned: the `@sgx4u/sse-toolkit` package, not built.
+80. [`types`](./modules/types/README.md) — planned: the `@sgx4u/types-toolkit` package, not built.
+81. [`url`](./modules/url/README.md) — planned: the `@sgx4u/url-toolkit` package, not built.
 
 A new package joins this list when its module is added. A planned package has a module and tasks but no code and no manual; when its first task is done, it moves up into the list of packages. A module whose decision is still `proposed` is shown as ready, but its tasks wait until the Owner accepts it.
 

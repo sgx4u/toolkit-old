@@ -11,15 +11,21 @@ Every function `@sgx4u/json-toolkit` exports. `pnpm functions` writes this file 
 | [`createJsonPatch`](./src/create-json-patch/create-json-patch.ts)                  | Returns an RFC 6902 JSON Patch that turns `before` into `after`.                         |
 | [`createJsonStream`](./src/create-json-stream/create-json-stream.ts)               | Returns a reader for a JSON object or array that a model streams.                        |
 | [`extractJson`](./src/extract-json/extract-json.ts)                                | Returns the first JSON object or array in model text.                                    |
+| [`findJsonError`](./src/find-json-error/find-json-error.ts)                        | Finds the first place where text is not JSON, with its line and column.                  |
 | [`formatJsonPointer`](./src/format-json-pointer/format-json-pointer.ts)            | Joins keys and indexes into an RFC 6901 JSON Pointer.                                    |
 | [`getJsonPointerValue`](./src/get-json-pointer-value/get-json-pointer-value.ts)    | Returns the value a JSON Pointer names in a document.                                    |
 | [`hashJson`](./src/hash-json/hash-json.ts)                                         | Hashes the canonical JSON of a value, for a cache key or a change check.                 |
 | [`isJsonValue`](./src/is-json-value/is-json-value.ts)                              | Reports whether a value is JSON data, so writing and parsing it keeps it.                |
 | [`isValidJsonPatch`](./src/is-valid-json-patch/is-valid-json-patch.ts)             | Reports whether a value is a well-formed RFC 6902 JSON Patch, such as one a model wrote. |
 | [`parseJson`](./src/parse-json/parse-json.ts)                                      | Parses JSON text, and returns `undefined` instead of throwing.                           |
+| [`parseJsonArrayStream`](./src/parse-json-array-stream/parse-json-array-stream.ts) | Yields each item of a JSON array as soon as it has arrived in a stream.                  |
 | [`parseJsonPointer`](./src/parse-json-pointer/parse-json-pointer.ts)               | Splits an RFC 6901 JSON Pointer into its keys and indexes, as strings.                   |
 | [`parseLlmJson`](./src/parse-llm-json/parse-llm-json.ts)                           | Takes the JSON out of a model reply, repairs it, parses it and checks it.                |
 | [`parseNdjsonStream`](./src/parse-ndjson-stream/parse-ndjson-stream.ts)            | Yields the value of each line of a stream of JSON Lines.                                 |
 | [`parsePartialJson`](./src/parse-partial-json/parse-partial-json.ts)               | Parses JSON that may be cut off at any point.                                            |
+| [`parseTypedJson`](./src/parse-typed-json/parse-typed-json.ts)                     | Reads back the text that `serializeTypedJson` wrote.                                     |
+| [`queryJson`](./src/query-json/query-json.ts)                                      | Returns every value a JSONPath query selects in a document, with its pointer.            |
 | [`repairJson`](./src/repair-json/repair-json.ts)                                   | Returns strict, compact JSON text for what a model wrote.                                |
+| [`serializeTypedJson`](./src/serialize-typed-json/serialize-typed-json.ts)         | Writes a value as JSON text that keeps its types, for `parseTypedJson` to read back.     |
 | [`stringifyJson`](./src/stringify-json/stringify-json.ts)                          | Writes a value as JSON text, and returns `undefined` instead of throwing.                |
+| [`toJsonValue`](./src/to-json-value/to-json-value.ts)                              | Copies any value into plain JSON data, for a log, a crash report or a tool result.       |

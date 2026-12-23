@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/language-toolkit` is 20 functions that work with the words of a language: English plurals, articles, ordinals, counts, stems and number words, amounts of money in words, syllables and readability scores, codes for how a word sounds, stop words and keywords in many languages, and a guess of the language of a text. Every function is a named export of one entry point, so a bundler keeps only the ones you import. It depends only on [`@sgx4u/string-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/string#readme), which counts the words and sentences.
+`@sgx4u/language-toolkit` is 22 functions that work with the words of a language: English plurals, articles, ordinals, counts, stems and number words, amounts of money in words, syllables and readability scores, codes for how a word sounds, stop words, keywords and key phrases in many languages, a list of offensive English words to find, and a guess of the language of a text. Every function is a named export of one entry point, so a bundler keeps only the ones you import. It depends only on [`@sgx4u/string-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/string#readme), which counts the words and sentences.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -86,16 +86,17 @@ detectLanguage("Todos los seres humanos nacen libres")?.language;
 
 - **Nothing is mutated, and nothing throws.** No function changes its input, and every list or object it returns is a separate one. When there is no answer, a function gives `undefined`, `false` or `[]`, as its JSDoc says.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.
-- **English, unless it takes a `locale`.** Plurals, articles, ordinals, number words, stems, syllables, readability and phonetic codes follow English. `removeStopWords` and `extractKeywords` use the stop words of `locale`, and `formatCount` writes its number for `locale`. A malformed locale such as `"en_US"` is read as English.
-- **`detectLanguage` guesses.** Read its `confidence`, and give it a whole sentence when you can. Text that is too short gives `undefined`.
-- **Large data only where it is used.** `detectLanguage` brings about 350 kB (compressed) of letter statistics, `countSyllables` and `getReadabilityScore` about 30 kB of words. A bundler leaves them out unless you import those functions.
+- **English, unless it takes a `locale`.** Plurals, articles, ordinals, number words, stems, syllables, readability and phonetic codes follow English. `removeStopWords`, `extractKeywords` and `extractKeyPhrases` use the stop words of `locale`, the built-in list of `findProfanity` is English, and `formatCount` writes its number for `locale`. In an `X of Y` phrase such as `cup of coffee`, the noun before `of` is inflected. A malformed locale such as `"en_US"` is read as English.
+- **`detectLanguage` guesses.** Read its `confidence`, and give it a whole sentence when you can. Text that is too short, or that two languages match equally well, gives `undefined`.
+- **Large data only where it is used.** `detectLanguage` brings about 350 kB (compressed) of letter statistics, `countSyllables` and `getReadabilityScore` about 30 kB of words, and `removeStopWords`, `extractKeywords` and `extractKeyPhrases` about 8 kB of stop words. A bundler leaves them out unless you import those functions.
+- **Third-party data.** The letter statistics of `detectLanguage` are from [Nito-ELD](https://github.com/nitotm/efficient-language-detector), under the Apache License 2.0. The offensive words are from [cuss](https://github.com/words/cuss), under the MIT License, the stop words from [Snowball](https://snowballstem.org/) and Apache Lucene, under the BSD License, and the syllable counts from the CMU Pronouncing Dictionary, under a BSD-style licence. Each data file holds its notice.
 - **Argument shape.** A function whose only required argument is the text or the number takes it bare or as one flat object with options. With two or more required values it takes one flat object.
 
 <br />
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/language-toolkit/v1/packages/language/FUNCTIONS.md) lists all 20 in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/language-toolkit/v1/packages/language/FUNCTIONS.md) lists all 22 in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="word-forms">Word forms</h3>
 
@@ -136,10 +137,12 @@ Compare English words by how they sound.
 
 <h3 id="keywords-and-language">Keywords and language</h3>
 
-Drop stop words, count keywords and guess a language.
+Drop stop words, list keywords and key phrases, find offensive words and guess a language.
 
 - [`removeStopWords`](https://github.com/sgx4u/toolkit/blob/release/language-toolkit/v1/packages/language/src/remove-stop-words/remove-stop-words.ts) — Removes stop words from the text.
 - [`extractKeywords`](https://github.com/sgx4u/toolkit/blob/release/language-toolkit/v1/packages/language/src/extract-keywords/extract-keywords.ts) — Counts keywords in the text, most frequent first.
+- [`extractKeyPhrases`](https://github.com/sgx4u/toolkit/blob/release/language-toolkit/v1/packages/language/src/extract-key-phrases/extract-key-phrases.ts) — Lists the key phrases of the text, best first.
+- [`findProfanity`](https://github.com/sgx4u/toolkit/blob/release/language-toolkit/v1/packages/language/src/find-profanity/find-profanity.ts) — Finds offensive words in the text.
 - [`detectLanguage`](https://github.com/sgx4u/toolkit/blob/release/language-toolkit/v1/packages/language/src/detect-language/detect-language.ts) — Guesses the language of the text.
 
 <br />

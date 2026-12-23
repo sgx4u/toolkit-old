@@ -50,7 +50,6 @@
 - **Batch** — a group of items that fit a token limit, and optionally an item-count limit, for one model request. See [chunk](./brain/modules/chunk/README.md).
 - **Chunk** — one piece of a text that fits a token limit, with its `start` and `end` offsets in the input. See [chunk](./brain/modules/chunk/README.md).
 - **Cue** — one timed subtitle in SRT or WebVTT, with a start time, an end time and the spoken text.
-- **Embedding** — a vector of numbers that stands for a text, from any model. See [chunk](./brain/modules/chunk/README.md).
 - **Heading path** — the titles of the headings a chunk of Markdown starts under, outermost first.
 - **Maximal marginal relevance** — picking items that are close to a query and unlike the items already picked. See [chunk](./brain/modules/chunk/README.md).
 - **Overlap** — the end of one chunk repeated at the start of the next, at most `overlapTokens` tokens.
@@ -133,6 +132,15 @@
 
 <br />
 
+<h2 id="embedding-words">🧭 Embedding words</h2>
+
+- **Binary vector** — a vector stored as one bit for each number, `1` for a number above 0. `toBinaryVector` writes it.
+- **Embedding** — the list of numbers a model gives for a text, so that texts with a like meaning get like lists. Also called an embedding vector. See [embedding](./brain/modules/embedding/README.md).
+- **Quantization** — storing each number of a vector with fewer bits, such as an 8-bit integer. `quantizeVector` does this.
+- **Zero vector** — a vector whose numbers are all 0. It has no direction, so the embedding package gives it a cosine similarity of `0` with everything.
+
+<br />
+
 <h2 id="emoji-words">😀 Emoji words</h2>
 
 - **Shortcode** — a name between colons, such as `:smile:`, that chat apps and GitHub show as an emoji. See [emoji](./brain/modules/emoji/README.md).
@@ -155,7 +163,7 @@
 
 <h2 id="glob-words">✳️ Glob words</h2>
 
-- **Glob** — a path pattern with `*`, `?`, `**`, character classes and `{a,b}` alternatives. `matchesGlob` tests a path against a glob. See [glob](./brain/modules/glob/README.md).
+- **Glob** — a path pattern with `*`, `?`, `**`, character classes, `{a,b}` alternatives, `{1..5}` ranges and extended groups such as `!(a)`. `matchesGlob` tests a path against a glob. See [glob](./brain/modules/glob/README.md).
 
 <br />
 
@@ -213,10 +221,11 @@
 
 <h2 id="language-words">🗣️ Language words</h2>
 
+- **Key phrase** — a run of words with no stop word, punctuation or line break inside it, such as `machine learning`. `extractKeyPhrases` ranks them. See [language](./brain/modules/language/README.md).
 - **Minor unit** — the fraction of a currency, such as a cent or a paisa.
 - **Phonetic code** — a short code for how an English word sounds, so words that sound alike share one. `getSoundex`, `getMetaphone` and `getDoubleMetaphone` return one. See [language](./brain/modules/language/README.md).
 - **Stem** — the part of a word its forms share, such as `run` for `running`. `stemWord` returns the Porter2 stem, which is not always a word.
-- **Stop word** — a word so common that it says little about the subject of a text, such as `the`. `removeStopWords` and `extractKeywords` drop these words.
+- **Stop word** — a word so common that it says little about the subject of a text, such as `the`. `removeStopWords` and `extractKeywords` drop these words, and `extractKeyPhrases` ends a phrase at one.
 
 <br />
 
@@ -284,6 +293,8 @@
 - **BM25** — a formula that ranks texts for a query by how often its words appear and how rare they are. `rankTexts` uses it.
 - **Cosine similarity** — the cosine of the angle between two vectors, from `-1` (opposite) through `0` (orthogonal) to `1` (the same direction). See [search](./brain/modules/search/README.md).
 - **Fuzzy match** — a candidate whose characters contain a query in order, ranked for a command palette. `findFuzzyMatches` returns these matches.
+- **Search query** — what a person types in a search box: words, `"phrases"`, `-exclusions` and `field:value`. `parseSearchQuery` reads it into terms.
+- **Typo** — a missing, extra, wrong or swapped character. `searchItems` allows a few in longer words.
 - **Reciprocal rank fusion** — combining ranked lists by scoring each item as the sum of `weight / (constant + rank)` over the lists that hold it.
 
 <br />
@@ -342,8 +353,8 @@
 - **Safe redirect** — a redirect target that keeps a browser on the same site, or on a site that is allowed.
 - **Zod-backed check** — a format check whose answer is the one the matching Zod schema gives, with no rule added or removed.
 - **Card brand** — the payment network `getCreditCardBrand` names from the issuer prefix, such as `visa` or `mastercard`.
-- **Parcel carrier** — the carrier `getParcelCarrier` names from a tracking number: `ups`, `fedex`, `usps` or `dhl`.
-- **Tracking number** — a parcel identifier whose format and check digit `isTrackingNumber` accepts for UPS, FedEx, USPS or DHL.
+- **Parcel carrier** — the carrier `getParcelCarrier` names from a tracking number: `ups`, `fedex`, `usps`, `dhl`, `amazon` or `postal`, the postal operator of the country an S10 number ends in.
+- **Tracking number** — a parcel identifier whose format, and check digit where it has one, `isTrackingNumber` accepts for a parcel carrier.
 - **Public IP address** — an IPv4 or IPv6 address that `isPublicIp` accepts as globally reachable. A hostname is resolved first, and the connection is made to the checked address.
 - **Bank code** — the national clearing identifier of a bank or branch, such as a UK sort code, an Australian BSB or an Indian IFSC. A valid shape does not say that the code is issued.
 - **Card expiry** — the month and year through which a payment card stays valid, as `isCardExpiry` reads it.

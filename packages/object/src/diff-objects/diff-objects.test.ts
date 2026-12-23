@@ -39,4 +39,38 @@ describe("diffObjects", () => {
 
         expect(diffObjects({ first, second })).toEqual([]);
     });
+
+    it("lists a very long removal", () => {
+        const first = Array.from({ length: 200_000 }, () => 1);
+
+        expect(diffObjects({ first, second: [] })).toHaveLength(200_000);
+    });
+
+    it("lists the changes of a shared object at every path", () => {
+        const before = { n: 1 };
+        const after = { n: 2 };
+
+        expect(
+            diffObjects({
+                first: { a: before, b: before },
+                second: { a: after, b: after },
+            }).map((change) => change.path.join(".")),
+        ).toEqual(["a.n", "b.n"]);
+    });
+
+    it("lists the changes of an object of a loop at one path", () => {
+        const build = (n: number): Record<string, unknown> => {
+            const node: Record<string, unknown> = { n };
+            node["self"] = node;
+            return node;
+        };
+        const [before, after] = [build(1), build(2)];
+
+        expect(
+            diffObjects({
+                first: { a: before, b: before },
+                second: { a: after, b: after },
+            }),
+        ).toEqual([{ path: ["a", "n"], kind: "changed", before: 1, after: 2 }]);
+    });
 });

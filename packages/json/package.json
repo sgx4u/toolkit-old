@@ -1,7 +1,7 @@
 {
     "name": "@sgx4u/json-toolkit",
     "version": "1.0.0",
-    "description": "Repairs and parses JSON from language models and streams, and patches, points into, canonicalizes and hashes JSON.",
+    "description": "Repairs and parses JSON from language models and streams, keeps types through it, and queries, patches and hashes it.",
     "keywords": [
         "json",
         "json-toolkit",

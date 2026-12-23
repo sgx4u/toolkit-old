@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { pluralize } from "../pluralize/pluralize.js";
 import { singularize } from "./singularize.js";
 
 describe("singularize", () => {
@@ -69,5 +70,50 @@ describe("singularize", () => {
         const started = Date.now();
         expect(singularize(text)).toBe("a".repeat(99_999));
         expect(Date.now() - started).toBeLessThan(3000);
+    });
+
+    it("keeps the e of nouns in -che, -oe, -sse, -xe and -ie", () => {
+        for (const word of (
+            "cloche douche ceviche pastiche cartouche gouache microfiche backhoe " +
+            "mistletoe lacrosse bouillabaisse hoagie cabbie overuse"
+        ).split(" ")) {
+            expect(singularize(`${word}s`)).toBe(word);
+            expect(pluralize(word)).toBe(`${word}s`);
+        }
+    });
+
+    it("leaves a possessive as it is", () => {
+        expect(singularize("McDonald's")).toBe("McDonald's");
+        expect(singularize("child’s")).toBe("child’s");
+        expect(singularize("the CHILD'S")).toBe("the CHILD'S");
+    });
+});
+
+describe("singularize with common words", () => {
+    it.each(
+        (
+            "crosses:cross couches:couch annexes:annex marches:march " +
+            "pinches:pinch masses:mass mommies:mommy besties:bestie " +
+            "onesies:onesie softies:softie porkpies:porkpie " +
+            "cayuses:cayuse pekoes:pekoe nemeses:nemesis " +
+            "metastases:metastasis mitoses:mitosis meioses:meiosis " +
+            "stenoses:stenosis scolioses:scoliosis lordoses:lordosis " +
+            "exegeses:exegesis catharses:catharsis apoptoses:apoptosis " +
+            "ketoses:ketosis acidoses:acidosis phagocytoses:phagocytosis " +
+            "halitoses:halitosis silicoses:silicosis " +
+            "mononucleoses:mononucleosis amniocenteses:amniocentesis " +
+            "anastomoses:anastomosis biases:bias cosmoses:cosmos " +
+            "summonses:summons biogases:biogas clitorises:clitoris " +
+            "bases:base doses:dose noses:nose roses:rose closes:close " +
+            "purposes:purpose purchases:purchase spheres:sphere " +
+            "gurus:guru jujus:juju impromptus:impromptu MCUs:MCU " +
+            "TPUs:TPU IMUs:IMU OSes:OS psis:psi addenda:addendum " +
+            "errata:erratum quanta:quantum symposia:symposium foci:focus " +
+            "sheaves:sheaf testes:testis polyhedra:polyhedron " +
+            "superheroes:superhero deliverymen:deliveryman"
+        ).split(" "),
+    )("reads %s", (pair) => {
+        const [plural, singular] = pair.split(":") as [string, string];
+        expect(singularize(plural)).toBe(singular);
     });
 });

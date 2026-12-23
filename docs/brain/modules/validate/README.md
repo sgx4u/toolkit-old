@@ -40,7 +40,7 @@ Callers ask whether a text is in a format and usually get `true` or `false`. For
 
 1. Every check takes text and returns a boolean. The list functions return the countries a country-table check knows, as a separate array on each call. `getCreditCardBrand` returns a brand or `undefined`. `getParcelCarrier` returns a carrier or `undefined`.
 2. A [Zod-backed check](../../../glossary.md#validate-words) returns what the matching Zod schema returns ([D-002](#d-002)): `isEmail`, `isUrl`, `isUuid`, `isUlid`, `isCuid`, `isCuid2`, `isNanoId`, `isKsuid`, `isXid`, `isEmoji`, `isIp`, `isIpRange`, `isMacAddress`, `isBase64`, `isJwt`, `isE164`, `isHash`, `isHexadecimal`, `isIsoDate`, `isIsoTime`, `isIsoDateTime` and `isIsoDuration`.
-3. Every other check follows the rules its JSDoc states: character classes, encodings, hostnames, ports, media types, data and `mailto:` URLs, colors, coordinates, version numbers, check-digit numbers, postal codes, VAT numbers, tax numbers, national identity numbers, passport numbers, license plates, ISO country and currency codes, language tags, JSON, top-level domains, IMEI, ISIN, CUSIP, SEDOL, LEI, ABA routing numbers, national bank codes, the shape of a UPI ID, cryptocurrency addresses, a card brand, a card security code, a card expiry date, a public IP address, membership of a CIDR range, a GTIN, a VIN, a parcel tracking number, a safe redirect, a safe relative path, a reserved username and a file name.
+3. Every other check follows the rules its JSDoc states: character classes, encodings, hostnames, ports, media types, data and `mailto:` URLs, colors, coordinates, version numbers, check-digit numbers, postal codes, VAT numbers, tax numbers, national identity numbers, passport numbers, license plates, ISO country and currency codes, language tags, JSON, top-level domains, IMEI, ISIN, CUSIP, SEDOL, LEI, ABA routing numbers, national bank codes, the shape of a UPI ID, cryptocurrency addresses, a card brand, a card security code, a card expiry date, a public IP address, membership of a CIDR range, a GTIN, a VIN, a parcel tracking number, a safe redirect, a safe relative path, a reserved username and a file name. `isVat` passes a number by the same rule as `isTaxId` ([Rules](#rules)). `isTrackingNumber` reads UPS, FedEx, USPS, DHL, Amazon and the UPU S10 postal form of every country. `isFileName` refuses invisible direction characters. `isCountryCode` accepts Kosovo's `XK` only when asked.
 4. No function throws. Text that is not in the format gives `false`, or `undefined` from a function that returns text.
 5. A check reads the text only. It does not look up a domain, a bank or a live registry, and it does not verify a signature. Country-table checks use the plans and patterns shipped with the package ([D-004](#d-004)).
 6. Nothing mutates its input.
@@ -58,7 +58,7 @@ packages/validate/package.json      name @sgx4u/validate-toolkit, one export "."
 packages/validate/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
 packages/validate/src/utils/        helpers two or more functions share: arguments, ASCII case, checksums, CSS color functions, hexadecimal text, HTTP tokens, IP address parsing, letter scripts, parcel tracking, tax and identity rules
 packages/validate/src/types/        the shared locale type
-packages/validate/src/data/         postal-code patterns, VAT countries, reserved usernames, bank-code countries, tax and identity rules, passport and license-plate patterns, ISO 3166-1, ISO 4217, IANA TLDs and card IIN ranges
+packages/validate/src/data/         postal-code patterns, VAT countries and VAT rules, reserved usernames, bank-code countries, tax and identity rules, passport and license-plate patterns, ISO 3166-1, ISO 4217, IANA TLDs and card IIN ranges
 packages/validate/src/input-sweep.test.ts     the input sweep: every export called with awkward values on frozen input
 packages/validate/src/hostile-input.test.ts   every check finishes a 100,000 character input in time
 packages/validate/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary
@@ -80,6 +80,8 @@ packages/validate/README.md         what it is, install, usage, conventions and 
 - The text argument is `text`. A function whose only required argument is the text takes it bare or as one flat object. A function with no option takes only the bare text. A function with two or more required values takes one flat object.
 - Every regular expression written here for caller text is linear. Prefer `indexOf`, `split` and character loops.
 - No function mutates its input, and every array result is a separate array.
+- A VAT number that `isTaxId` also knows has one rule, in `src/data/vat-rules.data.ts`, so the two checks agree.
+- A country is in a format table only when a source for its format was read; the file names it.
 - Each table is one file in `src/data/`, imported only by the function that needs it and the function that lists its countries. A table taken from elsewhere names its source and license at the top ([D-004](#d-004)).
 - Every option is passed on each call; nothing a caller passes is stored between calls and there are no factories.
 - Every export has one ordinary argument in `src/input-sweep.test.ts`, which calls it with awkward values on frozen input and accepts only a return.

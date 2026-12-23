@@ -12,8 +12,9 @@ const binaryUnits = ["B", "KiB", "MiB", "GiB", "TiB", "PiB", "EiB"];
  *
  * `Intl.NumberFormat` writes the number for the locale and has no way to pick
  * the unit, which this does. A size that rounds up to the next step moves to
- * the next unit. A size that is not finite, a malformed locale or a bad
- * `maximumFractionDigits` gives `undefined`.
+ * the next unit. A size that is not finite, a malformed locale or a
+ * `maximumFractionDigits` that is not a whole number from 0 to 20 gives
+ * `undefined`.
  *
  * @example
  * formatBytes(1_500_000) // "1.5 MB"
@@ -30,7 +31,14 @@ export function formatBytes(
         locale = "en",
         maximumFractionDigits = 2,
     } = typeof input === "number" ? { bytes: input } : input;
-    if (!Number.isFinite(bytes)) return undefined;
+    if (
+        !Number.isFinite(bytes) ||
+        !Number.isInteger(maximumFractionDigits) ||
+        maximumFractionDigits < 0 ||
+        maximumFractionDigits > 20
+    ) {
+        return undefined;
+    }
 
     const step = binary ? 1024 : 1000;
     const units = binary ? binaryUnits : decimalUnits;

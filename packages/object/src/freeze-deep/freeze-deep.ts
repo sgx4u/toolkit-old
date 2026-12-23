@@ -4,7 +4,7 @@ import { isPlainObject } from "../is-plain-object/is-plain-object.js";
  * Freezes a plain object or array and every plain object and array inside it.
  *
  * The value itself is frozen and returned, not a copy. Other values, such as a `Map`, a `Date` or
- * a class instance, are left as they are, and so is what they hold.
+ * a class instance (also one given as `value`), are left as they are, and so is what they hold.
  *
  * @example
  * Object.isFrozen(freezeDeep({ a: { b: 1 } }).a);
