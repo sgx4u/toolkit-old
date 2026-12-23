@@ -136,6 +136,22 @@ describe("calculateTieredAmount", () => {
         ).toThrow("quantity must be");
     });
 
+    it("refuses a bad price of a tier it does not use", () => {
+        for (const [quantity, unitPrice] of [
+            [1, -1],
+            [0, "abc"],
+        ] as const) {
+            expect(() =>
+                calculateTieredAmount({
+                    quantity,
+                    currency: "USD",
+                    mode: "graduated",
+                    tiers: [{ upTo: 5, unitPrice: 1 }, { unitPrice }],
+                }),
+            ).toThrow("unitPrice must be");
+        }
+    });
+
     it("has tiers that add up to the total for random quantities", () => {
         const random = createRandom();
         for (let round = 0; round < 1000; round += 1) {

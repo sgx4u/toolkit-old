@@ -16,7 +16,7 @@ import { toMajorUnits } from "../to-major-units/to-major-units.js";
  * formatMoney({ money: { amount: 123450, currency: "EUR" }, locale: "de-DE" }) // "1.234,50\u00a0€"
  * formatMoney({ money: { amount: 500, currency: "USD" }, currencyDisplay: "name" }) // "5.00 US dollars"
  * @see {@link formatMoneyCompact}
- * @see {@link parseMoney} Reads such text back.
+ * @see {@link parseMoney} Reads such text back; not with the currency name.
  */
 export function formatMoney({
     money,

@@ -1,8 +1,13 @@
 import type { MoneyType } from "../types/money.type.js";
-import { multiplyPrecise } from "@sgx4u/number-toolkit";
 import type { CalculateCompoundInterestArgumentsType } from "./calculate-compound-interest.type.js";
-import { assertRate, roundMoney } from "../utils/finance.util.js";
-import { assertCurrencyOf, assertMoney } from "../utils/money.util.js";
+import {
+    assertRate,
+    getExactGrowth,
+    type GrowthType,
+    roundMoney,
+} from "../utils/finance.util.js";
+import { assertCurrencyOf, assertMoney, toMoney } from "../utils/money.util.js";
+import { divideRounded } from "../utils/decimal.util.js";
 
 /** The most periods: 1000 years of days fit. */
 const maximumPeriods = 1_000_000;
@@ -13,8 +18,9 @@ const maximumPeriods = 1_000_000;
  *
  * The interest of a period is `rate / periodsPerYear` percent, and a deposit is
  * made once in each period, at its end or at its start. It is the `FV` of a
- * spreadsheet. The value is worked out in floating point and rounded once, so
- * a very large one can be some minor units off.
+ * spreadsheet. The value is rounded once. It is exact for a few thousand
+ * periods, such as 100 years of months; beyond that it is worked out in
+ * floating point, so a very large one can be some minor units off.
  *
  * @throws {@link RangeError} When the principal or deposit is not money, the
  * currencies differ, `rate` is negative or not finite, `periodsPerYear` is not
@@ -40,15 +46,21 @@ export function calculateCompoundInterest({
         assertCurrencyOf(deposit, principal.currency, name, "deposit");
     }
     assertRate(rate, periodsPerYear, name, "periodsPerYear");
-    const periods = multiplyPrecise({ first: years, second: periodsPerYear });
-    if (
-        periods === undefined ||
-        !Number.isInteger(periods) ||
-        periods < 0 ||
-        periods > maximumPeriods
-    ) {
-        throw new RangeError(
-            `${name}: years must make a whole number of periods from 0 to ${maximumPeriods}, received ${years}`,
+    const periods = countPeriods(years, periodsPerYear);
+    const exact = getExactGrowth(rate, periodsPerYear, periods);
+    if (exact !== undefined) {
+        const [numerator, denominator] = getExactValue(
+            exact,
+            BigInt(principal.amount),
+            BigInt(deposit?.amount ?? 0),
+            BigInt(periods),
+            isDepositAtStart,
+        );
+
+        return toMoney(
+            divideRounded(numerator, denominator, mode),
+            principal.currency,
+            name,
         );
     }
 
@@ -65,4 +77,42 @@ export function calculateCompoundInterest({
     }
 
     return roundMoney(grown + saved, principal.currency, mode, name);
+}
+
+/**
+ * The whole number of periods in `years`, allowing the float error of a value
+ * such as `4 / 12`.
+ */
+function countPeriods(years: number, periodsPerYear: number): number {
+    const product = years * periodsPerYear;
+    const periods = Math.round(product);
+    if (
+        !(Math.abs(product - periods) <= 1e-9) ||
+        periods < 0 ||
+        periods > maximumPeriods
+    ) {
+        throw new RangeError(
+            `calculateCompoundInterest: years must make a whole number of periods from 0 to ${maximumPeriods}, received ${years}`,
+        );
+    }
+
+    return periods;
+}
+
+/** The future value as an exact numerator and denominator. */
+function getExactValue(
+    { interest, whole, grown, start }: GrowthType,
+    principal: bigint,
+    deposit: bigint,
+    periods: bigint,
+    isDepositAtStart: boolean,
+): [bigint, bigint] {
+    if (interest === 0n) return [principal + deposit * periods, 1n];
+
+    const step = isDepositAtStart ? whole + interest : whole;
+
+    return [
+        principal * grown * interest + deposit * (grown - start) * step,
+        start * interest,
+    ];
 }

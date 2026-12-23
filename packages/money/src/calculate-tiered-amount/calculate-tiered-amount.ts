@@ -76,12 +76,18 @@ export function calculateTieredAmount({
     };
 }
 
-/** Throws unless the tiers increase and reach the quantity. */
+/** Throws unless the tiers have valid prices, increase and reach the quantity. */
 function assertTiers(quantity: number, tiers: readonly PriceTierType[]): void {
     if (tiers.length === 0 || tiers.length > maximumTiers) {
         throw new RangeError(
             `calculateTieredAmount: tiers must be a list of 1 to ${maximumTiers} tiers, received ${tiers.length}`,
         );
+    }
+
+    // Also the prices of tiers that this quantity does not use.
+    for (const { unitPrice, flatFee = 0 } of tiers) {
+        requireRatio(unitPrice, "calculateTieredAmount", "unitPrice");
+        requireRatio(flatFee, "calculateTieredAmount", "flatFee");
     }
 
     let previous = 0;

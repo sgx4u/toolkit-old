@@ -32,14 +32,14 @@ const sizeLimitConfig = [
         name: "parseMoney",
         path: "dist/index.js",
         import: "{ parseMoney }",
-        limit: "1.7 kB",
+        limit: "4.27 kB",
         brotli: true,
     },
     {
         name: "calculateLoanPayment",
         path: "dist/index.js",
         import: "{ calculateLoanPayment }",
-        limit: "1.03 kB",
+        limit: "1.31 kB",
         brotli: true,
     },
     {
@@ -49,7 +49,7 @@ const sizeLimitConfig = [
         limit: "0.83 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "6.74 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "9.31 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

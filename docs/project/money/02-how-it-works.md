@@ -52,7 +52,7 @@ multiplyMoney({ money: { amount: 100, currency: "USD" }, factor: "1.005" });
 // { amount: 101, currency: "USD" }
 ```
 
-Interest, loan payments and rates of return are worked out in floating point and then rounded once, so a very large one can be some minor units off.
+Interest and loan payments are exact for a few thousand periods, such as 100 years of months. Longer ones are worked out in floating point before the one rounding, and a rate of return is a floating-point number that is not rounded.
 
 <br />
 
@@ -74,7 +74,7 @@ allocateMoney({
 
 <h2 id="text">📝 Text in and out</h2>
 
-`formatMoney` shows the digits of the currency, and `parseMoney` reads such text back for the currency you name. It does not check that the currency sign in the text is that currency's.
+`formatMoney` shows the digits of the currency, and `parseMoney` reads such text back for the currency you name. A suffix such as `K` or `lakh` is part of the amount. A sign or code of another currency gives `undefined`; `$`, `kr` and other shared signs count for every currency that uses them, and text with no sign is read as your currency.
 
 ```ts
 import { formatMoney, parseMoney } from "@sgx4u/money-toolkit";
@@ -82,7 +82,10 @@ import { formatMoney, parseMoney } from "@sgx4u/money-toolkit";
 formatMoney({ money: { amount: 123450, currency: "USD" } });
 // "$1,234.50"
 
-parseMoney({ text: "$1.234", currency: "USD" });
+parseMoney({ text: "$1.2K", currency: "USD" });
+// { amount: 120000, currency: "USD" }
+
+parseMoney({ text: "€5", currency: "USD" });
 // undefined
 ```
 

@@ -9,7 +9,10 @@ import { getLoanPayment } from "../utils/finance.util.js";
  * made at the end of each period. It is the `PMT` of a spreadsheet, as a
  * positive amount. With a rate of 0 it is the principal divided by the number
  * of payments. Since it is rounded, the last payment of
- * {@link createAmortizationSchedule} can differ a little.
+ * {@link createAmortizationSchedule} differs from it, usually by little. On a
+ * long loan at a high rate the difference can be large: 1,000.00 at 30% over
+ * 360 months is 25.00 a month, which only covers the interest, so the last
+ * payment is 1,025.00.
  *
  * @throws {@link RangeError} When the principal is not money or is negative,
  * `rate` is negative or not finite, `payments` is not a whole number from 1 to

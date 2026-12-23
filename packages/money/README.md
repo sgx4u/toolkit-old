@@ -76,7 +76,7 @@ calculateLoanPayment({
 - **Minor digits follow ISO 4217**, from a table in the package: 0 for JPY, 2 for USD and HUF, 3 for KWD.
 - **A rate is in percent.** 18 is 18%, for tax, discount and interest.
 - **Rounding happens once**, at the end of a calculation, with a named mode: `"halfExpand"` by default, and `"halfEven"` for conversion. Parts always add up to their total.
-- **A wrong argument throws a `RangeError`** that names the function: mixed currencies, an unsafe result, a negative count. Only `parseMoney` reads outside text, and gives `undefined` for text it cannot read exactly.
+- **A wrong argument throws a `RangeError`** that names the function: mixed currencies, an unsafe result, a negative count. For text it cannot read exactly, `parseMoney` gives `undefined` and `fromMajorUnits` throws.
 - **Nothing is mutated.**
 
 <br />

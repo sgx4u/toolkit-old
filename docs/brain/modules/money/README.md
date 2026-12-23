@@ -45,7 +45,7 @@ Callers add, split, tax, discount and convert money without losing or creating a
 5. `addTax`, `extractTax`, `addTaxes` and `extractTaxes` work out one or several taxes, compound ones included. `applyDiscount`, `applyDiscounts`, `roundToCashIncrement`, `sumLineItems` (with the tax of each rate) and `calculateTieredAmount` (graduated or volume) price a sale.
 6. Each rounds once, at the end, with a named rounding mode: half-even by default for conversion (`convertMoney`), half-up for the rest.
 7. A rate is in percent everywhere: 18 is 18%.
-8. `formatMoney`, `formatMoneyCompact` and `formatMoneyRange` write amounts for a locale with the ISO digits, and `parseMoney` reads such text back, or gives `undefined`.
+8. `formatMoney`, `formatMoneyCompact` and `formatMoneyRange` write amounts for a locale with the ISO digits, and `parseMoney` reads such text back, compact amounts included, or gives `undefined`, also for a mark of another currency.
 9. `calculateCompoundInterest`, `calculateLoanPayment`, `createAmortizationSchedule` and `calculateInternalRateOfReturn` cover interest, loans and the yearly return of dated cash flows.
 
 **Out of scope:** exchange rates, which the caller supplies; accounting ledgers, payment providers, the tax rules of a country, decimals of any precision; an amount in words, which is `spellCurrency` of the [`language`](../language/README.md) package; checking a currency code, which is the [`validate`](../validate/README.md) package's; the split of Indian GST into CGST, SGST and IGST, which is `calculateGst` of the [`india`](../india/README.md) package. No function of its own for a negated or absolute amount, equality, a shared currency, the smallest or largest of a list, a percentage of an amount, simple interest or an effective rate: each is one short expression.
@@ -59,7 +59,7 @@ Callers add, split, tax, discount and convert money without losing or creating a
 packages/money/package.json      name @sgx4u/money-toolkit, one export ".", scripts
 packages/money/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
 packages/money/src/types/        the money, discount, tax and currency display types
-packages/money/src/data/         the minor digits of the currencies that do not have 2
+packages/money/src/data/         the minor digits of the currencies that do not have 2, and the currency marks Intl may not write
 packages/money/src/utils/        exact decimals, money checks, tax, discount, loan and format helpers
 packages/money/src/input-sweep.test.ts     every export called with awkward values on frozen input
 packages/money/src/hostile-input.test.ts   the text readers with very long and odd input

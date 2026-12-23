@@ -25,6 +25,27 @@ describe("calculateLoanPayment", () => {
         ).toEqual(usd(333));
     });
 
+    it("rounds an exact half up", () => {
+        expect(
+            calculateLoanPayment({
+                principal: usd(10),
+                rate: 5,
+                payments: 1,
+                paymentsPerYear: 1,
+            }),
+        ).toEqual(usd(11));
+    });
+
+    it("agrees with floating point for a very long loan", () => {
+        expect(
+            calculateLoanPayment({
+                principal: usd(10_000_000),
+                rate: 6,
+                payments: 12_000,
+            }),
+        ).toEqual(usd(50_000));
+    });
+
     it("refuses", () => {
         for (const bad of [
             { rate: -1, payments: 1 },

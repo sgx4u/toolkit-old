@@ -25,7 +25,17 @@ describe("parseMoney", () => {
     });
 
     it("reads back what formatMoney writes", () => {
-        for (const locale of ["en", "de", "fr", "en-IN", "ar-EG", "ja"]) {
+        for (const locale of [
+            "en",
+            "de",
+            "fr",
+            "en-IN",
+            "ar-EG",
+            "ja",
+            "fr-CH",
+            "de-AT",
+            "en-CH",
+        ]) {
             for (const currency of ["USD", "JPY", "KWD", "HUF", "EUR"]) {
                 const money = { amount: -1234567, currency };
 
@@ -57,5 +67,76 @@ describe("parseMoney", () => {
         expect(() => parseMoney({ text: "1", currency: "$" })).toThrow(
             "parseMoney: currency must be",
         );
+    });
+
+    it("reads a compact amount with its full value", () => {
+        for (const [text, locale, currency, amount] of [
+            ["$1.2K", "en", "USD", 120_000],
+            ["5k", "en", "USD", 500_000],
+            ["$2M", "en", "USD", 200_000_000],
+            ["5 lakh", "en", "INR", 50_000_000],
+            ["₹1.2Cr", "en-IN", "INR", 1_200_000_000],
+            ["1,2 Mio. $", "de", "USD", 120_000_000],
+            ["1.2M€", "en", "EUR", 120_000_000],
+            ["$5MM", "en", "USD", 500_000_000],
+        ] as const) {
+            expect(parseMoney({ text, locale, currency })?.amount).toBe(amount);
+        }
+        expect(parseMoney({ text: "5 items", currency: "USD" })).toBe(
+            undefined,
+        );
+        expect(parseMoney({ text: "$5 mil", currency: "USD" })).toBe(undefined);
+    });
+
+    it("refuses the mark of another currency", () => {
+        for (const [text, currency, locale] of [
+            ["€5", "USD", "en"],
+            ["$5", "EUR", "en"],
+            ["5 GBP", "USD", "en"],
+            ["5 A$", "USD", "en"],
+            ["5 T$", "USD", "en"],
+            ["5 kr", "USD", "en"],
+            ["€5K", "USD", "en"],
+            ["5K €", "USD", "en"],
+            ["500 K", "USD", "de"],
+            ["1$50", "USD", "pt-PT"],
+        ] as const) {
+            expect(parseMoney({ text, currency, locale })).toBeUndefined();
+        }
+    });
+
+    it("counts a shared mark for every currency that has it", () => {
+        for (const [text, currencies] of [
+            ["$5", ["USD", "CAD", "AUD", "MXN"]],
+            ["5 kr", ["SEK", "NOK", "DKK", "ISK"]],
+            ["¥5", ["JPY", "CNY"]],
+            ["Rs. 5", ["INR", "PKR", "LKR", "NPR"]],
+            ["5", ["USD", "EUR", "KWD"]],
+            ["usd 5", ["USD"]],
+            ["US $ 5", ["USD"]],
+        ] as const) {
+            for (const currency of currencies) {
+                expect(parseMoney({ text, currency })).toBeDefined();
+            }
+        }
+    });
+
+    it("refuses more decimals than are written exactly", () => {
+        for (const [text, currency] of [
+            ["19.990000000000000001", "USD"],
+            ["100.0000000000000000001", "JPY"],
+            ["10000000000000.0000001", "USD"],
+        ] as const) {
+            expect(parseMoney({ text, currency })).toBeUndefined();
+        }
+        expect(
+            parseMoney({ text: "19.990000000000000000", currency: "USD" }),
+        ).toEqual(usd(1999));
+    });
+
+    it("refuses a locale that is not a language tag", () => {
+        expect(() =>
+            parseMoney({ text: "€1,5", currency: "EUR", locale: "de_DE" }),
+        ).toThrow("parseMoney: locale must be");
     });
 });

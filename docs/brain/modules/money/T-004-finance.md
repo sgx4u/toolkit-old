@@ -73,6 +73,7 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 - 2026-12-23 — Written; not started.
 - 2026-12-23 — Built with tests and docs; [package](../../../../packages/money/README.md).
+- 2026-12-23 — Interest and loan payments round an exact half right; months and days written as parts of a year are whole periods.
 
 <br />
 

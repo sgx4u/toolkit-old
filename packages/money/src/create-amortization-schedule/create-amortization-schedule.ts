@@ -12,6 +12,8 @@ import { toMoney } from "../utils/money.util.js";
  * rest of the payment repays principal. The last payment takes whatever is
  * left, so the balance ends at exactly 0 and the principal parts add up to the
  * loan. Where rounding makes the loan run out early, the later rows are 0.
+ * Where the rounded payment barely exceeds the interest, as on a long loan at a
+ * high rate, the last payment is large and can be most of the loan.
  *
  * @returns One row for each payment, in order.
  * @throws {@link RangeError} For the arguments {@link calculateLoanPayment}

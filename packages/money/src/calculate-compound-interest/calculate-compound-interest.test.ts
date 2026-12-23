@@ -72,6 +72,43 @@ describe("calculateCompoundInterest", () => {
         ).toEqual(usd(100));
     });
 
+    it("takes months and days written as parts of a year", () => {
+        for (const perYear of [12, 365]) {
+            for (let count = 1; count <= 5 * perYear; count += 1) {
+                expect(() =>
+                    calculateCompoundInterest({
+                        principal: usd(100),
+                        rate: 5,
+                        years: count / perYear,
+                        periodsPerYear: perYear,
+                    }),
+                ).not.toThrow();
+            }
+        }
+    });
+
+    it("rounds an exact half up", () => {
+        expect(
+            calculateCompoundInterest({
+                principal: usd(100010),
+                rate: 15,
+                years: 1,
+            }),
+        ).toEqual(usd(115012));
+    });
+
+    it("works out a very long term in floating point", () => {
+        expect(
+            calculateCompoundInterest({
+                principal: usd(100000),
+                rate: 5,
+                years: 30,
+                periodsPerYear: 365,
+                deposit: usd(100),
+            }).amount,
+        ).toBeGreaterThan(448_000);
+    });
+
     it("refuses", () => {
         const principal = usd(1);
         for (const bad of [

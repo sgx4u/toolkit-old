@@ -1,15 +1,57 @@
 import { roundNumber, type RoundingModeType } from "@sgx4u/number-toolkit";
 import type { CalculateLoanPaymentArgumentsType } from "../calculate-loan-payment/calculate-loan-payment.type.js";
 import type { MoneyType } from "../types/money.type.js";
-import { divideRounded } from "./decimal.util.js";
+import { divideRounded, readRatio } from "./decimal.util.js";
 import { assertMoney, toMoney } from "./money.util.js";
 
 /** The most payments: 1000 years of months fit. */
 const maximumPayments = 12_000;
 
 /**
+ * The longest powers worked out exactly, in decimal digits. Monthly periods of
+ * 100 years at an ordinary rate are far below it.
+ */
+const maximumExactDigits = 20_000;
+
+/**
+ * The interest of one period as the fraction `interest / whole`, and both sides
+ * of `(1 + interest / whole) ** periods`.
+ */
+export type GrowthType = {
+    interest: bigint;
+    whole: bigint;
+    grown: bigint;
+    start: bigint;
+};
+
+/**
+ * The exact growth over `periods` at a yearly percentage, or `undefined` when
+ * its numbers are too long to work with.
+ */
+export function getExactGrowth(
+    rate: number,
+    perYear: number,
+    periods: number,
+): GrowthType | undefined {
+    const percent = readRatio(rate)!;
+    const interest = percent.numerator;
+    const whole = percent.denominator * 100n * BigInt(perYear);
+    if (String(whole + interest).length * periods > maximumExactDigits) {
+        return undefined;
+    }
+    const count = BigInt(periods);
+
+    return {
+        interest,
+        whole,
+        grown: (whole + interest) ** count,
+        start: whole ** count,
+    };
+}
+
+/**
  * A floating-point amount of minor units as money, or a `RangeError` when it
- * is too large.
+ * is too large. A value within float error of a half is read as that half.
  */
 export function roundMoney(
     value: number,
@@ -17,8 +59,12 @@ export function roundMoney(
     mode: RoundingModeType,
     functionName: string,
 ): MoneyType {
+    // Above this, 15 digits no longer hold two decimals.
+    const snapped =
+        Math.abs(value) < 1e13 ? Number(value.toPrecision(15)) : value;
+
     return toMoney(
-        roundNumber({ value, mode }) ?? value,
+        roundNumber({ value: snapped, mode }) ?? snapped,
         currency,
         functionName,
     );
@@ -71,15 +117,28 @@ export function getLoanPayment(
         );
     }
 
-    const interest = rate / 100 / paymentsPerYear;
-    if (interest === 0) {
+    const amount = BigInt(principal.amount);
+    if (rate === 0) {
         return toMoney(
-            divideRounded(BigInt(principal.amount), BigInt(payments), mode),
+            divideRounded(amount, BigInt(payments), mode),
+            principal.currency,
+            functionName,
+        );
+    }
+    const exact = getExactGrowth(rate, paymentsPerYear, payments);
+    if (exact !== undefined) {
+        return toMoney(
+            divideRounded(
+                amount * exact.interest * exact.grown,
+                exact.whole * (exact.grown - exact.start),
+                mode,
+            ),
             principal.currency,
             functionName,
         );
     }
 
+    const interest = rate / 100 / paymentsPerYear;
     const payment =
         (principal.amount * interest) /
         -Math.expm1(-payments * Math.log1p(interest));

@@ -19,8 +19,10 @@ const searchSteps = 2800;
  *
  * Money paid in is negative and money received is positive, in any order. Days
  * are UTC calendar days and a year is 365 of them. The rate is the one that
- * makes the value of all flows 0; when there are several, the one nearest to 0
- * is given. Flows of one sign only, or all on one day, have no rate, and so do
+ * makes the value of all flows 0. When there are several, the search goes out
+ * from 0 both ways in equal ratios of one plus the rate, and gives the first it
+ * meets: of -50% and 80% that is 80%. Flows of one sign only, or all on one
+ * day, have no rate, and so do
  * flows whose rate is below -99.9999% or above about 120000000% a year; those
  * give `undefined`. Rates closer together than the search steps, 1% of one plus
  * the rate, may both be missed.

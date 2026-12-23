@@ -7,8 +7,10 @@ import { getTaxBreakdown } from "../utils/tax.util.js";
  * Takes several taxes out of a price that includes them.
  *
  * Each tax is its exact share of the gross price, rounded once, and the net
- * price is the rest, so the parts always add up to the gross. Compound taxes
- * are read as {@link addTaxes} adds them. No taxes give a tax of 0.
+ * price is the rest, so the parts always add up to the gross. A tax never takes
+ * more than the earlier ones left of the price, so on a tiny amount a later one
+ * can be less than its share. Compound taxes are read as {@link addTaxes} adds
+ * them. No taxes give a tax of 0.
  *
  * @throws {@link RangeError} When `gross` is not money, a rate is negative or
  * not finite, there are more than 100 taxes, or the result is outside the safe
