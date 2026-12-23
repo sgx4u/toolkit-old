@@ -2,7 +2,7 @@
 id: string
 type: module
 code: [packages/string/]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 <div align="center">
@@ -18,7 +18,7 @@ updated: 2026-12-22
 <br />
 
 > [!NOTE]
-> **127 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/string`](../../../project/string/README.md).
+> **132 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/string`](../../../project/string/README.md).
 
 <br />
 
@@ -46,8 +46,10 @@ Callers count, cut, search, compare, reshape, escape and quote text, and get tex
 6. Format checks such as `isEmail`, `isUrl`, `isUuid` and `isIban` are not here: they are the [`validate`](../validate/README.md) package ([D-007](#d-007)). The predicates that stay describe text: its case, whether it is blank, and character width.
 7. A subject with its own rules is its own package ([toolkit D-003](../../product.md#d-003)): [`data-format`](../data-format/README.md), [`diff`](../diff/README.md), [`emoji`](../emoji/README.md), [`encoding`](../encoding/README.md), [`git`](../git/README.md), [`glob`](../glob/README.md), [`html`](../html/README.md), [`http`](../http/README.md), [`language`](../language/README.md), [`markdown`](../markdown/README.md), [`number`](../number/README.md), [`redact`](../redact/README.md), [`search`](../search/README.md), [`shell`](../shell/README.md). This package depends on none of them.
 8. One entry point, `@sgx4u/string-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
+9. `extractUrls`, `extractEmails`, `extractHashtags`, `extractMentions` and `splitByLinks` share one scanner, so they agree on what an address is and read nothing inside a URL.
+10. `iterateLines` and `iterateSentences` take text in chunks and give each line or sentence as it ends, holding only what is unfinished. An error of the source is passed on.
 
-**Out of scope:** copies of a built-in, factories and a config object; format checks ([D-007](#d-007)); the subjects that are packages of their own, listed above; HTML tokenizing, parsing and tag stripping ([D-002](#d-002)).
+**Out of scope:** copies of a built-in, factories and a config object; format checks ([D-007](#d-007)); the subjects that are packages of their own, listed above; HTML escaping, parsing and tag stripping ([D-009](#d-009)).
 **Done when:** the package passes `pnpm check` and its docs match the code.
 
 <br />
@@ -57,11 +59,11 @@ Callers count, cut, search, compare, reshape, escape and quote text, and get tex
 ```text
 packages/string/package.json      name @sgx4u/string-toolkit, one export ".", scripts
 packages/string/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
-packages/string/src/              case, slicing and length, search and replace, comparison, escaping and quoting, padding wrapping and indent, slugs and filenames, extracting, interpolating, smart quotes and text direction
-packages/string/src/utils/        helpers two or more functions share: arguments, counts, locale, units, segmenter, case, words, search, distance, padding, slug, transliteration, display width, lines and ANSI
+packages/string/src/              case, slicing and length, search and replace, comparison, escaping and quoting, padding wrapping and indent, slugs and filenames, extracting and splitting around addresses, reading chunks of text, interpolating, smart quotes and text direction
+packages/string/src/utils/        helpers two or more functions share: addresses, arguments, counts, locale, units, segmenter, case, words, search, distance, padding, slug, transliteration, display width, lines and ANSI
 packages/string/src/types/        shared types: string unit, locale, case name, title-case style, truncation location, quote style, missing part, reading time, similarity
 packages/string/src/constants/    maximumGeneratedLength (1000000) and maximumComparisonCells (16000000)
-packages/string/src/data/         East Asian width, title-case small words, transliteration, Unicode bidi strong ranges, plain punctuation
+packages/string/src/data/         East Asian width, title-case small words, sentence abbreviations, transliteration, Unicode bidi strong ranges, plain punctuation
 packages/string/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
 packages/string/src/hostile-input.test.ts   every export finishes a 100,000 character input in time
 packages/string/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary
@@ -76,13 +78,13 @@ packages/string/README.md         what it is, install, usage, conventions and th
 - Names and types follow [verification/D-001](../verification/README.md#d-001) and [D-002](../verification/README.md#d-002): abbreviations are ordinary words, public shapes are `type`. Size limits are fitted under [verification/D-005](../verification/README.md#d-005).
 - The package is not published. Until its first release a change carries no changeset. Do not bump the version, publish, tag or edit `release.yml`.
 - No function throws. A text function returns text. A predicate (`is…`, `has…`, `includes…`, `starts…`, `ends…`) returns `false`. A list function returns `[]`. `undefined` is only for a real "no answer", such as `atString` past either end, or a comparison past the cell bound.
-- Types are the contract: no run-time check of a typed argument. The places a function looks at the kind of a value are the bare form of a call (`readTextArguments` and `readTextsArguments` in `utils/arguments.util.ts`), a `pattern` that may be a string or a `RegExp`, and a runtime function read as `unknown` (`RegExp.escape`).
+- Types are the contract: no run-time check of a typed argument. The places a function looks at the kind of a value are the bare form of a call (`readTextArguments` and `readTextsArguments` in `utils/arguments.util.ts`), the text-or-list `query` of `highlightMatches`, `splitByMatches` and `getMatchExcerpt`, the chunks-or-object input of `iterateSentences`, a `pattern` that may be a string or a `RegExp`, and a runtime function read as `unknown` (`RegExp.escape`).
 - The text argument is `text`. Two texts are `first` and `second`. A list of texts is `texts`. A function whose only required argument is the text takes it bare or as one flat object. A function with no option takes only the bare text. A function with two or more required values takes one flat object. A function whose only required argument is a list takes the bare list or one flat object.
 - Counts and slice-style indexes go through `toCount` and `toIndex` in `utils/count.util.ts`: `NaN` and a negative count are `0`, a fraction is cut to a whole number, and a negative slice index counts from the end. `atString` reads a negative index from the end and gives `undefined` past either end.
 - A `locale` is read by `readLocale` in `utils/locale.util.ts`. A tag `Intl` refuses, an empty list and an omitted locale all mean the locale-independent rules. Without a locale, case mapping uses `toLowerCase` and `toUpperCase`.
 - Graphemes come from `splitIntoUnits` and `countUnits` in `utils/units.util.ts`, which use `getSegmenter` in `utils/segmenter.util.ts`. Text that is all ASCII and has no carriage return has one grapheme per code unit.
 - A search skips a match that starts or ends inside a grapheme, except between `\r` and `\n` ([D-006](#d-006)). The functions that compare code-unit positions use `createBoundaryTest` in `utils/grapheme-match.util.ts`; `startsWith`, `endsWith`, `indexOfMatch` and `lastIndexOfMatch` use `splitSearchParts` in `utils/search.util.ts`, which gives a `\r\n` grapheme as its two characters and keeps positions and results in units.
-- Text created from a count is limited by `maximumGeneratedLength` (1,000,000 code units) in `constants/limits.constant.ts`: the padding of `pad`, `padStart` and `padEnd`, and the prefixes `indent` adds to all lines together. The limit never cuts the given text, so a function that rewrites its text, such as `wrapText`, returns all of it. Two-text comparisons are limited by `maximumComparisonCells` (16,000,000): `getLevenshteinDistance`, `getDamerauLevenshteinDistance`, `getLongestCommonSubsequence`, `getLongestCommonSubstring` and `getSimilarity` give `undefined` past the bound.
+- Text created from a count is limited by `maximumGeneratedLength` (1,000,000 code units) in `constants/limits.constant.ts`: the padding of `pad`, `padStart` and `padEnd`, the width padding of one `formatSprintf` call, and the prefixes `indent` adds to all lines together. The limit never cuts the given text, so a function that rewrites its text, such as `wrapText`, returns all of it. Two-text comparisons are limited by `maximumComparisonCells` (16,000,000): `getLevenshteinDistance`, `getDamerauLevenshteinDistance`, `getLongestCommonSubsequence`, `getLongestCommonSubstring` and `getSimilarity` give `undefined` past the bound.
 - Each data set is one file in `src/data/`, imported only by the function that needs it or the helper such functions share. A set taken from elsewhere names its source and license at the top ([D-008](#d-008)).
 - Every regular expression on caller text is linear. Prefer `indexOf`, `split`, `trim` and character loops.
 - No function mutates its input, and every array result is a separate array.

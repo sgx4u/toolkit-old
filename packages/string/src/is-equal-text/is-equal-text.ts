@@ -1,6 +1,6 @@
 import { stripDiacritics } from "../utils/diacritics.util.js";
 import { readLocale, toLowerCaseIn } from "../utils/locale.util.js";
-import { normalizeText } from "../utils/normalize.util.js";
+import { limitMarkRuns, normalizeText } from "../utils/normalize.util.js";
 import type { IsEqualTextArgumentsType } from "./is-equal-text.type.js";
 
 /**
@@ -10,6 +10,8 @@ import type { IsEqualTextArgumentsType } from "./is-equal-text.type.js";
  * same letter written with a combining mark. `ignoreCase` then compares
  * with the case rules of `locale`, or with the locale-independent rules
  * when there is none. `ignoreDiacritics` then strips Latin diacritics.
+ * Only the first 30 combining marks of a run are compared, which is more
+ * than any real letter has, so that a long run is read in linear time.
  * Nothing throws and the inputs are not mutated.
  *
  * @example
@@ -26,8 +28,8 @@ export function isEqualText({
     ignoreDiacritics = false,
     locale,
 }: IsEqualTextArgumentsType): boolean {
-    let left = normalizeText(first, "NFC");
-    let right = normalizeText(second, "NFC");
+    let left = normalizeText(limitMarkRuns(first), "NFC");
+    let right = normalizeText(limitMarkRuns(second), "NFC");
     if (ignoreCase) {
         const tags = readLocale(locale);
         left = toLowerCaseIn(left, tags);

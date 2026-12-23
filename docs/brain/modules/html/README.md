@@ -48,7 +48,7 @@ updated: 2026-12-23
 10. Nothing throws and nothing mutates its input.
 11. One entry point, `@sgx4u/html-toolkit`, with tree-shakeable named exports that take their options on each call, and one dependency, `@sgx4u/string-toolkit`, for finding addresses and splitting graphemes.
 
-**Out of scope:** rendering HTML, the full HTML tree construction, the rest of CSS selectors, linking addresses without a scheme, cleaning CSS, SVG or MathML; Markdown and converting HTML to it, which is the [`markdown`](../markdown/README.md) package's; splitting an HTML page into chunks, which is the [`chunk`](../chunk/README.md) package's.
+**Out of scope:** rendering HTML, the full HTML tree construction, the rest of CSS selectors, linking addresses that have neither a scheme nor `www.`, cleaning CSS, SVG or MathML; Markdown and converting HTML to it, which is the [`markdown`](../markdown/README.md) package's; splitting an HTML page into chunks, which is the [`chunk`](../chunk/README.md) package's.
 **Done when:** the package passes `pnpm check` and its docs match the code.
 
 <br />

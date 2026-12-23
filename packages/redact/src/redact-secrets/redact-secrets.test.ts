@@ -211,3 +211,150 @@ describe("redactSecrets", () => {
         ).toBe("https://example.com/[REDACTED]/file");
     });
 });
+
+describe("redactSecrets, more shapes", () => {
+    const hex = "a1".repeat(32);
+
+    it.each([
+        ["huggingface", `h${cut}f_${"a".repeat(34)}`],
+        ["huggingface", `api_${cut}org_${"a".repeat(34)}`],
+        ["groq", `gs${cut}k_${"a".repeat(52)}`],
+        ["xai", `xa${cut}i-${"a".repeat(80)}`],
+        ["openrouter", `sk-or${cut}-v1-${hex}`],
+        ["anthropic", `sk-ant${cut}-oat01-${"a".repeat(90)}`],
+        ["google", `GOC${cut}SPX-${"a".repeat(28)}`],
+        ["google", `ya${cut}29.${"a".repeat(60)}`],
+        ["stripe", `wh${cut}sec_${"a".repeat(32)}`],
+        ["digitalocean", `dop${cut}_v1_${hex}`],
+        ["supabase", `sb_${cut}secret_${"a".repeat(31)}`],
+        ["supabase", `sb${cut}p_${"a".repeat(40)}`],
+        ["linear", `lin_${cut}api_${"a".repeat(40)}`],
+        ["notion", `nt${cut}n_${"1".repeat(11)}${"a".repeat(35)}`],
+        ["notion", `sec${cut}ret_${"a".repeat(43)}`],
+        ["databricks", `da${cut}pi${"a1".repeat(16)}-2`],
+        ["resend", `r${cut}e_${"a".repeat(8)}_${"b".repeat(24)}`],
+        ["telegram", `123456789:A${cut}A${"b".repeat(33)}`],
+        [
+            "discord",
+            `https://discord${cut}.com/api/webhooks/${"1".repeat(18)}/${"a".repeat(68)}`,
+        ],
+    ])("replaces a %s secret", (kind, secret) => {
+        expect(
+            redactSecrets({
+                text: `before ${secret} after`,
+                replacement: (found) => found,
+            }),
+        ).toBe(`before ${kind} after`);
+    });
+
+    it.each([
+        ["Authorization: Bearer abc", "Authorization: Bearer [REDACTED]"],
+        ['"authorization":"Token abc"', '"authorization":"Token [REDACTED]"'],
+        [
+            "Proxy-Authorization: Basic zz",
+            "Proxy-Authorization: Basic [REDACTED]",
+        ],
+        ["sent bearer abc123def456.", "sent bearer [REDACTED]."],
+        ["Bearer\u00a0AbCdEfGhIj", "Bearer\u00a0[REDACTED]"],
+        ["Basic dTpw", "Basic [REDACTED]"],
+        ["https://u:hunter2@h/x", "https://u:[REDACTED]@h/x"],
+        ["db redis://:pw@cache:6379", "db redis://:[REDACTED]@cache:6379"],
+        ["postgres://u:pa/ss@h/db", "postgres://u:[REDACTED]@h/db"],
+    ])("replaces only the value in %s", (text, expected) => {
+        expect(redactSecrets(text)).toBe(expected);
+    });
+
+    it.each([
+        "the bearer of responsibility",
+        "Bearer authentication-based access",
+        "Basic understanding of it",
+        "Basic aGVsbG8=",
+        "Basic abcde",
+        "http://localhost:3000/@user",
+        "http://[::1]:80/a@b",
+        "ssh://git@github.com:22/a",
+        "see http://a.example: ask jane@example.com",
+        "re_export_of_the_module and secret_santa_list",
+        "hf_model, gsk_key, xai-client, dapi_client, whsec_test",
+        "sb_secret_key, lin_api_url, ntn_1 and ya29.x",
+        "at 12345678:AAbb",
+    ])("leaves %s as it is", (text) => {
+        expect(redactSecrets(text)).toBe(text);
+    });
+
+    it.each([
+        "1|AbCdEf0123456789ZyXw",
+        "abc123:s3cretvalue99",
+        "00Dxx0000001gPL!AQ4AQFh0",
+        "abc123%3Ds3cretvalue99",
+    ])("hides the whole Authorization value %s", (token) => {
+        for (const scheme of ["Bearer", "ApiKey"]) {
+            expect(redactSecrets(`Authorization: ${scheme} ${token}`)).toBe(
+                `Authorization: ${scheme} [REDACTED]`,
+            );
+        }
+        expect(redactSecrets(`Bearer ${token}`)).toBe("Bearer [REDACTED]");
+    });
+
+    it("leaves the mark that ends a clause", () => {
+        expect(redactSecrets("Authorization: Bearer abc123: expired")).toBe(
+            "Authorization: Bearer [REDACTED]: expired",
+        );
+        expect(redactSecrets("postgres://u:hunter2!@db/app")).toBe(
+            "postgres://u:[REDACTED]@db/app",
+        );
+    });
+
+    it("reads words joined by a slash as prose without the header name", () => {
+        const text = "Use Bearer authentication/authorization headers.";
+        expect(redactSecrets(text)).toBe(text);
+        expect(
+            redactSecrets("Authorization: Bearer authentication/authorization"),
+        ).toBe("Authorization: Bearer [REDACTED]");
+    });
+
+    it("finds a secret right after an escape of escaped or encoded text", () => {
+        expect(
+            redactSecrets(JSON.stringify({ log: `key:\n${github}\t${aws}` })),
+        ).toBe('{"log":"key:\\n[REDACTED]\\t[REDACTED]"}');
+        for (const escape of ["%3D", "%20", "\\u003d", "\\x3d", "\\r"]) {
+            expect(redactSecrets(`token${escape}${github}`)).toBe(
+                `token${escape}[REDACTED]`,
+            );
+        }
+        expect(redactSecrets(`word${github}`)).toBe(`word${github}`);
+    });
+
+    it("finds a JSON Web Token with a large header", () => {
+        const token = `ey${"J".repeat(4000)}.eyJzdWIiOiIxIn0.abc`;
+        expect(redactSecrets(token)).toBe("[REDACTED]");
+    });
+});
+
+describe("redactSecrets, a port followed by an address", () => {
+    it.each([
+        "GET http://localhost:3000,user=jane@example.com",
+        "jdbc:postgresql://db:5432;user=jane@example.com",
+    ])("leaves %s", (text) => {
+        expect(redactSecrets(text)).toBe(text);
+    });
+
+    it("still hides a password that starts with digits and a comma", () => {
+        expect(redactSecrets("redis://app:2024,Secret@host")).toBe(
+            "redis://app:[REDACTED]@host",
+        );
+    });
+});
+
+describe("redactSecrets, long values", () => {
+    it("replaces a long URL password and a long Bearer value whole", () => {
+        const long = "a1".repeat(6000);
+        expect(redactSecrets(`db://admin:${long}@host`)).toBe(
+            "db://admin:[REDACTED]@host",
+        );
+        expect(redactSecrets(`Bearer ${long}`)).toBe("Bearer [REDACTED]");
+        expect(redactSecrets(`Authorization: Token ${long}`)).toBe(
+            "Authorization: Token [REDACTED]",
+        );
+    });
+});

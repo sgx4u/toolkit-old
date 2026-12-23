@@ -13,7 +13,7 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-`@sgx4u/string-toolkit` is a set of 127 functions for the text work that `String` and `Intl` leave you to write yourself: count what a reader sees as one character, cut a family emoji without splitting it, change case, search without landing inside a [grapheme](../../glossary.md#string-words), measure how far two texts are, wrap lines, or make a slug. It never changes the text you give it, it never throws, and it has no dependencies.
+`@sgx4u/string-toolkit` is a set of 132 functions for the text work that `String` and `Intl` leave you to write yourself: count what a reader sees as one character, cut a family emoji without splitting it, change case, search without landing inside a [grapheme](../../glossary.md#string-words), measure how far two texts are, wrap lines, or make a slug. It never changes the text you give it, it never throws, and it has no dependencies.
 
 <br />
 
@@ -22,7 +22,9 @@
 - Count graphemes, [code points](../../glossary.md#string-words), [code units](../../glossary.md#string-words), bytes, words, sentences, lines and [display width](../../glossary.md#string-words)
 - Take, drop, slice, reverse, pad, wrap, indent and truncate text
 - Change case, slugify, transliterate and build a file name
-- Search, replace, split and extract URLs, emails, hashtags and mentions
+- Search, replace, split and extract URLs, emails, hashtags and mentions, or split text around them to draw links
+- Cut the part of a long text that holds a search, and put digits into a shape such as `123-45-6789`
+- Read lines and sentences from text that arrives in pieces
 - Compare two texts and score their similarity
 - Escape a JavaScript string, a regular expression and a SQL `LIKE` pattern, and quote text
 - Format a card number and an IBAN

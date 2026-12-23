@@ -91,3 +91,51 @@ describe("formatSprintf", () => {
         expect(Date.now() - started).toBeLessThan(3000);
     });
 });
+
+describe("formatSprintf flags, width and precision", () => {
+    it.each([
+        ["%.2f", [3.14159], "3.14"],
+        ["%.0f", [2], "2"],
+        ["%.f", [2.4], "2"],
+        ["%05d", [42], "00042"],
+        ["%05d", [-3], "-0003"],
+        ["%+05d", [3], "+0003"],
+        ["% d", [3], " 3"],
+        ["%+d", [-3], "-3"],
+        ["%-5d|", [42], "42   |"],
+        ["%-05d|", [42], "42   |"],
+        ["%5s", ["ab"], "   ab"],
+        ["%05s", ["ab"], "   ab"],
+        ["%05f", [Number.NaN], "  NaN"],
+        ["%.1s", ["👨‍👩‍👧x"], "👨‍👩‍👧"],
+        ["%3s", ["é"], "  é"],
+        ["%1$06.2f %1$s", [1.5], "001.50 1.5"],
+        ["%2s%%", ["abc"], "abc%"],
+    ])("formats %j", (template, values, expected) => {
+        expect(formatSprintf({ template, values })).toBe(expected);
+    });
+
+    it.each(["%.101f", "%.2d", "%.2j", "%5", "%x", "%0$s", "%*d"])(
+        "refuses %j",
+        (template) => {
+            expect(formatSprintf({ template, values: [1] })).toBeUndefined();
+        },
+    );
+
+    it("limits the padding of one call", () => {
+        const text = formatSprintf({
+            template: "%999999999s%999999999s",
+            values: ["a", "b"],
+        });
+
+        expect(text).toHaveLength(1_000_002);
+    });
+
+    it("reads a long run of zeros quickly", () => {
+        const started = Date.now();
+        const template = `%${"0".repeat(100_000)}x`;
+
+        expect(formatSprintf({ template, values: [1] })).toBeUndefined();
+        expect(Date.now() - started).toBeLessThan(2000);
+    });
+});

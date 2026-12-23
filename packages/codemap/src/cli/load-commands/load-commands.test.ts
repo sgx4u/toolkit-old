@@ -6,6 +6,8 @@ it("loads the commands that read source files", () => {
         "runAckCommand",
         "runBuildCommand",
         "runCheckCommand",
+        "runImpactCommand",
+        "runShowCommand",
         "runUpdateCommand",
     ]);
 });

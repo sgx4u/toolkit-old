@@ -4,11 +4,12 @@ export type HighlightMatchesArgumentsType = {
     /** The text this function reads. */
     text: string;
     /**
-     * The text to wrap. An empty query wraps nothing.
+     * The text to wrap, or a list of texts. At one place the longest one
+     * wins. An empty query wraps nothing.
      *
      * @defaultValue `""`
      */
-    query?: string;
+    query?: string | readonly string[];
     /**
      * Ignore case and keep accents.
      *

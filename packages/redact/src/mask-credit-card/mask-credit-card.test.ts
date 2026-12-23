@@ -15,13 +15,14 @@ describe("maskCreditCard", () => {
         expect(maskCreditCard("e\u0301")).toBeUndefined();
         expect(maskCreditCard("مرحبا")).toBeUndefined();
         expect(maskCreditCard("你好")).toBeUndefined();
-        expect(maskCreditCard("12-34")).toBe("12-34");
+        expect(maskCreditCard("12-34")).toBe("**-**");
+        expect(maskCreditCard("4111")).toBe("****");
         expect(maskCreditCard("1234-5678")).toBe("****-5678");
         expect(maskCreditCard("4\u03012\u200d42 4242 4242 4242")).toBe(
             "**** **** **** 4242",
         );
-        expect(maskCreditCard("a\r\n4242")).toBe("a\r\n4242");
-        expect(maskCreditCard("\uD8004242")).toBe("\uD8004242");
+        expect(maskCreditCard("a\r\n4242")).toBe("a\r\n****");
+        expect(maskCreditCard("\uD8004242")).toBe("\uD800****");
         expect(maskCreditCard("١٢٣٤٥")).toBe("*٢٣٤٥");
     });
 

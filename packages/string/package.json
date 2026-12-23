@@ -6,6 +6,9 @@
         "string",
         "string-toolkit",
         "helpers",
+        "linkify",
+        "excerpt",
+        "sentences",
         "typescript",
         "utility"
     ],
