@@ -214,6 +214,7 @@
 <h2 id="llm-words">🤖 LLM words</h2>
 
 - **Error kind** — what `parseLlmError` says went wrong, such as `rateLimit` or `contextTooLong`. See [llm](./brain/modules/llm/README.md).
+- **Cut-off stream** — a streamed reply that ends with no end marker and no finish reason, so part of it is missing. `readLlmStream` rejects for one.
 - **Schema warning** — one entry of the list `toToolSchema` returns: a change made to a schema, or a provider limit it passes. See [llm](./brain/modules/llm/README.md).
 - **Tool schema** — the JSON Schema of the arguments of a tool, in the form one provider accepts.
 

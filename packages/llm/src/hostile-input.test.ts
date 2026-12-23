@@ -27,7 +27,7 @@ const functionNames = Object.entries(llmPackage)
 describe("hostile input", () => {
     it.each(functionNames)(
         "%s finishes a 100,000 character hostile input",
-        (name) => {
+        async (name) => {
             const call = (
                 llmPackage as unknown as Record<
                     string,
@@ -37,12 +37,33 @@ describe("hostile input", () => {
 
             for (const text of hostileTexts) {
                 const started = performance.now();
-                expect(() => call(argumentFor(name, text))).not.toThrow();
+                await run(call, argumentFor(name, text));
                 expect(performance.now() - started).toBeLessThan(timeLimitMs);
             }
         },
     );
 });
+
+/** Calls an export and reads its stream to the end, when it gives one. */
+async function run(
+    call: (...arguments_: unknown[]) => unknown,
+    argument: unknown,
+): Promise<void> {
+    const result = call(argument);
+    if (
+        typeof result === "object" &&
+        result !== null &&
+        Symbol.asyncIterator in result
+    ) {
+        const parts: unknown[] = [];
+        for await (const part of result as AsyncIterable<unknown>) {
+            parts.push(part);
+        }
+        expect(parts.at(-1)).toMatchObject({ type: "finish" });
+    } else {
+        await result;
+    }
+}
 
 /** Builds a typed argument that carries `text` for `name`. */
 function argumentFor(name: string, text: string): unknown {
@@ -51,6 +72,23 @@ function argumentFor(name: string, text: string): unknown {
         pattern: text,
         properties: { [text]: { $ref: text, description: text } },
     };
+    if (name === "readLlmStream" || name === "collectLlmStream") {
+        const delta = {
+            content: text,
+            tool_calls: [{ index: 0, function: { arguments: text } }],
+        };
+        // Many small events, and one long one.
+        const events = [
+            ...Array.from({ length: 10_000 }, () => ({
+                choices: [{ delta: { content: "a" } }],
+            })),
+            { choices: [{ delta, finish_reason: "stop" }] },
+        ];
+        return {
+            source: events.map((event) => `data: ${JSON.stringify(event)}\n\n`),
+            provider: "openai-chat",
+        };
+    }
     if (name === "parseLlmError") return text;
     if (name === "readLlmResponse") {
         const call = { function: { name: text, arguments: text } };

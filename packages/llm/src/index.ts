@@ -1,3 +1,4 @@
+export { collectLlmStream } from "./collect-llm-stream/collect-llm-stream.js";
 export { getGeminiRetryDelay } from "./get-gemini-retry-delay/get-gemini-retry-delay.js";
 export { parseLlmError } from "./parse-llm-error/parse-llm-error.js";
 export type {
@@ -12,6 +13,12 @@ export type {
     LlmUsageType,
     ReadLlmResponseArgumentsType,
 } from "./read-llm-response/read-llm-response.type.js";
+export { readLlmStream } from "./read-llm-stream/read-llm-stream.js";
+export type {
+    LlmStreamErrorType,
+    LlmStreamPartType,
+    ReadLlmStreamArgumentsType,
+} from "./read-llm-stream/read-llm-stream.type.js";
 export { restoreToolArguments } from "./restore-tool-arguments/restore-tool-arguments.js";
 export type { RestoreToolArgumentsArgumentsType } from "./restore-tool-arguments/restore-tool-arguments.type.js";
 export { toTool } from "./to-tool/to-tool.js";

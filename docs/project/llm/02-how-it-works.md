@@ -13,18 +13,19 @@
 
 <h2 id="table-of-contents">📑 Table of contents</h2>
 
-- [Your input is never changed, and nothing throws](#contract)
+- [Your input is never changed](#contract)
 - [Converting a schema](#converting)
 - [What each provider gets](#providers)
 - [Reading a reply](#replies)
+- [Reading a streamed reply](#streams)
 - [Reading an error](#errors)
 - [What you can import](#import)
 
 <br />
 
-<h2 id="contract">🧊 Your input is never changed, and nothing throws</h2>
+<h2 id="contract">🧊 Your input is never changed</h2>
 
-No function changes a value you pass in, and none throws. A function takes what its types say, and TypeScript tells you about a wrong call.
+No function changes a value you pass in. Only the two stream readers reject, when a reply cannot be read to its end; no other function throws. A function takes what its types say, and TypeScript tells you about a wrong call.
 
 <br />
 
@@ -66,7 +67,7 @@ OpenAI strict mode needs every property to be required, so an optional property 
 
 `toTool` makes OpenAI and Anthropic tools strict. Pass `strict: false` to send your schema as it is, for a record with free keys or past Anthropic's per-request limit on strict tools.
 
-The schema rules were read from each provider's documentation on 2026-12-14 and Anthropic's again on 2026-12-23, and the error and reply shapes on 2026-12-23.
+The schema rules were read from each provider's documentation on 2026-12-14 and Anthropic's again on 2026-12-23, and the error shapes, reply shapes and stream events on 2026-12-23.
 
 <br />
 
@@ -96,6 +97,30 @@ readLlmResponse({
 ```
 
 `toolCalls` lists what your app has to run or answer, also the computer, shell and patch calls of the Responses API and its MCP approval requests. A value that is not a reply of that API gives `undefined`.
+
+<br />
+
+<h2 id="streams">🌊 Reading a streamed reply</h2>
+
+`readLlmStream` takes the response of a streaming request and gives the reply in parts: `text` and `reasoning` as they arrive, `toolCallDelta` pieces of a call's arguments, `toolCall` once a call is complete, then `usage` and `finish`. `collectLlmStream` waits for all of them and gives the value `readLlmResponse` gives for the same reply sent whole.
+
+```ts
+import { collectLlmStream } from "@sgx4u/llm-toolkit";
+
+await collectLlmStream({
+    provider: "gemini",
+    source: [
+        'data: {"candidates":[{"content":{"parts":[{"text":"Hi"}]},"finishReason":"STOP"}]}\n\n',
+    ],
+});
+// { text: "Hi", reasoning: "", toolCalls: [], finishReason: "stop", usage: undefined }
+```
+
+Each provider ends a stream its own way: `[DONE]` for Chat Completions, `message_stop` for Anthropic, `response.completed` for the Responses API, and nothing for Gemini. A stream that ends with no marker and no finish reason was cut off, and the reader rejects with `isCutOff`. An error the provider sends in the stream rejects too, and `parseLlmError` reads it. Events the reader does not know are skipped.
+
+Leaving the loop early cancels the request's body. A request that failed outright is not an event stream: the rejection carries the `response`, so read its body and give that to `parseLlmError`.
+
+Ask Chat Completions for token counts with `stream_options: { include_usage: true }`, and Gemini for an event stream with `alt=sse`. Gemini's Vertex option that streams function call arguments in pieces is not read.
 
 <br />
 

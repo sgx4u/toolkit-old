@@ -1,7 +1,7 @@
 {
     "name": "@sgx4u/llm-toolkit",
     "version": "1.0.0",
-    "description": "Builds tool definitions for OpenAI, Anthropic, Gemini and MCP, and reads the replies and errors of the model providers.",
+    "description": "Builds tool definitions for OpenAI, Anthropic, Gemini and MCP, and reads the plain and streamed replies and the errors of the model providers.",
     "keywords": [
         "llm",
         "llm-toolkit",
@@ -9,6 +9,7 @@
         "anthropic",
         "gemini",
         "tool-calling",
+        "streaming",
         "json-schema",
         "helpers",
         "typescript",
@@ -50,6 +51,9 @@
         "test": "vitest run --coverage",
         "lint": "eslint . --max-warnings 0",
         "check:package": "publint && attw --pack . && node ../../scripts/check-size-budget.mjs"
+    },
+    "dependencies": {
+        "@sgx4u/sse-toolkit": "workspace:^"
     },
     "devDependencies": {
         "@arethetypeswrong/cli": "catalog:",

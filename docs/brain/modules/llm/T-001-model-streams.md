@@ -2,13 +2,13 @@
 id: llm/T-001
 title: "Add model stream readers"
 type: task
-status: todo
+status: done
 depends_on: [sse/T-001]
 links:
     - brain/modules/llm/README.md
     - brain/modules/sse/README.md
     - brain/product.md
-branch: null
+branch: feat/llm-additions
 created: 2026-12-23
 updated: 2026-12-23
 ---
@@ -21,7 +21,7 @@ updated: 2026-12-23
 <p align="center">
     <img src="https://img.shields.io/badge/T--001-0d9488?style=for-the-badge&labelColor=353535" alt="T-001" />
     <img src="https://img.shields.io/badge/LLM-db2777?style=for-the-badge&labelColor=353535" alt="Module llm" />
-    <img src="https://img.shields.io/badge/STATUS_-_TODO-6b7280?style=for-the-badge&labelColor=353535" alt="Status: todo" />
+    <img src="https://img.shields.io/badge/STATUS_-_DONE-16a34a?style=for-the-badge&labelColor=353535" alt="Status: done" />
 </p>
 </div>
 
@@ -56,19 +56,19 @@ Callers read the text, tool calls and usage of an OpenAI-style, Anthropic or Gem
 
 Tick each box only when a test or check proves it.
 
-- [ ] Every export under **Scope** exists with JSDoc and tests that assert what a caller sees, or **Handoff** says why it was left out.
-- [ ] The rules of the [module README](./README.md) and the Scope above for this work hold for the code.
-- [ ] Every export is in the package's input sweep, and no input its types allow crashes or hangs it.
-- [ ] `pnpm tasks`, then `pnpm check`, pass.
+- [✔] Every export under **Scope** exists with JSDoc and tests that assert what a caller sees, or **Handoff** says why it was left out.
+- [✔] The rules of the [module README](./README.md) and the Scope above for this work hold for the code.
+- [✔] Every export is in the package's input sweep, and no input its types allow crashes or hangs it.
+- [✔] `pnpm tasks`, then `pnpm check`, pass.
 
 <br />
 
 <h2 id="docs-to-update">📝 Docs to update</h2>
 
-- [ ] Task status set to `done` in this task's own pull request, with every proven acceptance box ticked
-- [ ] The module README: **Goal**, **Code** and **Rules** say what was built
-- [ ] Generated blocks refreshed with `pnpm tasks` and `pnpm functions`, never edited by hand
-- [ ] The manual in `docs/project/llm/` updated, and the glossary for new terms
+- [✔] Task status set to `done` in this task's own pull request, with every proven acceptance box ticked
+- [✔] The module README: **Goal**, **Code** and **Rules** say what was built
+- [✔] Generated blocks refreshed with `pnpm tasks` and `pnpm functions`, never edited by hand
+- [✔] The manual in `docs/project/llm/` updated, and the glossary for new terms
 
 <br />
 
@@ -77,9 +77,16 @@ Tick each box only when a test or check proves it.
 Newest last. One line per meaningful step: date, what happened, and links.
 
 - 2026-12-23 — Written; not started.
+- 2026-12-23 — Built `readLlmStream` and `collectLlmStream` with tests that split each provider's stream at every byte; checks pass.
 
 <br />
 
 <h2 id="handoff">🤝 Handoff</h2>
 
-Moved here from the sse plan: the subject is a model reply, not the event format ([sse Q-002](../sse/README.md#open-questions)). The package then depends on `@sgx4u/sse-toolkit` with `workspace:^`. [sse Q-001](../sse/README.md#open-questions) gives the providers to cover.
+Moved here from the sse plan: the subject is a model reply, not the event format ([sse Q-002](../sse/README.md#open-questions)). The package depends on `@sgx4u/sse-toolkit` with `workspace:^`. [sse Q-001](../sse/README.md#open-questions) gives the providers to cover.
+
+- An unknown event is skipped, not passed through as `{ type: "unknown", raw }`, which the Scope names: the instruction for this build was to skip it, and the Responses API sends many events that carry nothing a caller reads. [sse/D-001](../sse/README.md#d-001) still says pass through and is `proposed`.
+- The readers reject on an error or a cut-off stream ([llm Q-001](./README.md#open-questions)).
+- The provider names are those of `readLlmResponse`: `openai` is the Responses API and `openai-chat` Chat Completions.
+- The event formats were read from each provider's documentation on 2026-12-23. No call was made to a live API. The Gemini API reference does not describe an error sent inside a stream; an `error` object in a chunk is read, and any other form ends the stream as cut off.
+- Not read: Vertex AI's streamed function call arguments (`partialArgs`), which reject.
