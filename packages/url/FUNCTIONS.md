@@ -11,6 +11,7 @@ Every function `@sgx4u/url-toolkit` exports. `pnpm functions` writes this file f
 | [`formatQueryString`](./src/format-query-string/format-query-string.ts)                      | Writes an object as a query string, without the leading `?`.                    |
 | [`formatUrlForDisplay`](./src/format-url-for-display/format-url-for-display.ts)              | Writes a URL short and readable, such as `example.com/docs`.                    |
 | [`getPathSegments`](./src/get-path-segments/get-path-segments.ts)                            | Lists the decoded segments of the path of a URL.                                |
+| [`getRegistrableDomain`](./src/get-registrable-domain/get-registrable-domain.ts)             | Gives the registrable domain of a URL or a host, such as `example.co.uk`.       |
 | [`isExternalUrl`](./src/is-external-url/is-external-url.ts)                                  | Reports whether a link leaves your own site.                                    |
 | [`isSafeUrlScheme`](./src/is-safe-url-scheme/is-safe-url-scheme.ts)                          | Reports whether the scheme of a URL is safe to put in a link.                   |
 | [`joinUrl`](./src/join-url/join-url.ts)                                                      | Joins a base and path parts with exactly one slash between them.                |

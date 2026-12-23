@@ -50,6 +50,7 @@ const calls: Record<string, (text: string) => unknown> = {
     formatUrlForDisplay: (text) =>
         urlPackage.formatUrlForDisplay({ url: text, maximumLength: 20 }),
     getPathSegments: (text) => urlPackage.getPathSegments(text),
+    getRegistrableDomain: (text) => urlPackage.getRegistrableDomain(text),
     isExternalUrl: (text) =>
         urlPackage.isExternalUrl({ url: text, origin: "https://a.com" }),
     isSafeUrlScheme: (text) => urlPackage.isSafeUrlScheme(text),

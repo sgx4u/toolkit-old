@@ -1,7 +1,7 @@
 <div align="center">
 <h1 align="center">⚙️ @sgx4u/url-toolkit ⚙️</h1>
 
-<h3 align="center">Builds, reads, matches and checks URLs, query strings, path patterns and data URLs.</h3>
+<h3 align="center">Builds, reads, matches and checks URLs, query strings, path patterns and data URLs, and finds registrable domains.</h3>
 
 <p align="center">
     <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/url-toolkit` is 19 functions for the URL work apps repeat: joining a base and a path, reading and changing a query string, matching `/users/:id`, comparing URLs, keeping `javascript:` out of a link and writing a `data:` URL. Every function is a named export of one entry point, so a bundler keeps only the ones you import. It builds on the platform's `URL`, and its one dependency is [`@sgx4u/encoding-toolkit`](https://github.com/sgx4u/toolkit/blob/develop/packages/encoding/README.md), for Base64 and punycode.
+`@sgx4u/url-toolkit` is 20 functions for the URL work apps repeat: joining a base and a path, reading and changing a query string, matching `/users/:id`, comparing URLs, grouping them by site, keeping `javascript:` out of a link and writing a `data:` URL. Every function is a named export of one entry point, so a bundler keeps only the ones you import. It builds on the platform's `URL`, and its one dependency is [`@sgx4u/encoding-toolkit`](https://github.com/sgx4u/toolkit/blob/develop/packages/encoding/README.md), for Base64 and punycode.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover.
 
@@ -42,6 +42,7 @@ Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`req
 ```ts
 import {
     buildUrl,
+    getRegistrableDomain,
     matchPathPattern,
     matchesUrlPattern,
     normalizeUrl,
@@ -73,6 +74,9 @@ normalizeUrl("HTTPS://Example.com:443/a/./b/../c?b=2&a=1");
 sanitizeUrl("JavaScript:alert(1)");
 // "about:blank"
 
+getRegistrableDomain("https://shop.example.co.uk/a");
+// "example.co.uk"
+
 matchesUrlPattern({
     url: "https://evil-example.com/",
     patterns: ["https://*.example.com"],
@@ -84,18 +88,27 @@ matchesUrlPattern({
 
 <h2 id="conventions">📏 Conventions</h2>
 
-- **Relative references work.** `/search?q=1`, `#top` and `//host/path` are read, and written back relative. Only `matchesUrlPattern` and `parseDataUrl` need a full URL.
+- **Relative references work.** `/search?q=1`, `#top` and `//host/path` are read, and written back relative. Only `matchesUrlPattern` and `parseDataUrl` need a full URL, and `getRegistrableDomain` needs a host, so a relative path gives `undefined`.
 - **A host with a port is a host.** `localhost:3000` is not read as the scheme `localhost`, except by the safety checks and `isExternalUrl`, which follow what a browser does with it in a link.
 - **A bad URL does not throw.** A reader gives `undefined`, a check gives `false` and `sanitizeUrl` gives `about:blank`. A function that edits or joins text returns text.
 - **A wrong argument is a clear error.** A bad pattern, a missing path parameter, a limit of 0 or an `origin` that is not a URL throws a `RangeError`.
 - **Editing keeps the rest.** `setQueryParameters` and `removeTrackingParameters` leave the text of every other parameter alone, so `%20` does not turn into `+`.
+- **The public suffix list is a copy.** `getRegistrableDomain` is as current as the version you installed. Its data is about 35 kB compressed, and only its imports carry it.
 - **Inputs are never changed.**
+
+<br />
+
+<h2 id="sources">📚 Data and sources</h2>
+
+`getRegistrableDomain` reads a copy of the [Public Suffix List](https://publicsuffix.org), kept by Mozilla and its contributors under the [Mozilla Public License 2.0](https://mozilla.org/MPL/2.0/), in the version of 22 December 2026. The comments are removed, names are written in punycode and the rules are grouped; the file, [`public-suffixes.data.ts`](https://github.com/sgx4u/toolkit/blob/release/url-toolkit/v1/packages/url/src/data/public-suffixes.data.ts), holds its notice. The rest of the package is MIT.
+
+A suffix added to the list after that date is not known, so two sites under it count as one until the package is updated.
 
 <br />
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/url-toolkit/v1/packages/url/FUNCTIONS.md) lists all 19 in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/url-toolkit/v1/packages/url/FUNCTIONS.md) lists all 20 in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="building">Building</h3>
 
@@ -111,6 +124,7 @@ Take a URL apart and ask where it leads.
 
 - [`getPathSegments`](https://github.com/sgx4u/toolkit/blob/release/url-toolkit/v1/packages/url/src/get-path-segments/get-path-segments.ts) — Lists the decoded segments of the path of a URL.
 - [`isExternalUrl`](https://github.com/sgx4u/toolkit/blob/release/url-toolkit/v1/packages/url/src/is-external-url/is-external-url.ts) — Reports whether a link leaves your own site.
+- [`getRegistrableDomain`](https://github.com/sgx4u/toolkit/blob/release/url-toolkit/v1/packages/url/src/get-registrable-domain/get-registrable-domain.ts) — Gives the registrable domain of a URL or a host, such as `example.co.uk`.
 
 <h3 id="query-strings">Query strings</h3>
 

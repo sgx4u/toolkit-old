@@ -20,6 +20,7 @@ import type { IsExternalUrlArgumentsType } from "./is-external-url.type.js";
  * isExternalUrl({ url: "//evil.com", origin: "https://example.com" }) // true
  * isExternalUrl({ url: "https://docs.example.com", origin: "https://example.com" }) // true
  * @see {@link matchesUrlPattern} Checks a URL against an allowlist with wildcards.
+ * @see {@link getRegistrableDomain} Finds the site a host belongs to.
  */
 export function isExternalUrl(
     isExternalUrlArguments: IsExternalUrlArgumentsType,

@@ -17,6 +17,8 @@ export type {
 export { formatUrlForDisplay } from "./format-url-for-display/format-url-for-display.js";
 export type { FormatUrlForDisplayArgumentsType } from "./format-url-for-display/format-url-for-display.type.js";
 export { getPathSegments } from "./get-path-segments/get-path-segments.js";
+export { getRegistrableDomain } from "./get-registrable-domain/get-registrable-domain.js";
+export type { GetRegistrableDomainArgumentsType } from "./get-registrable-domain/get-registrable-domain.type.js";
 export { isExternalUrl } from "./is-external-url/is-external-url.js";
 export type { IsExternalUrlArgumentsType } from "./is-external-url/is-external-url.type.js";
 export { isSafeUrlScheme } from "./is-safe-url-scheme/is-safe-url-scheme.js";

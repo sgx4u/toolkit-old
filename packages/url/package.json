@@ -1,11 +1,13 @@
 {
     "name": "@sgx4u/url-toolkit",
     "version": "1.0.0",
-    "description": "Builds, reads, matches and checks URLs, query strings, path patterns and data URLs.",
+    "description": "Builds, reads, matches and checks URLs, query strings, path patterns and data URLs, and finds registrable domains.",
     "keywords": [
         "data-url",
         "helpers",
+        "public-suffix-list",
         "query-string",
+        "registrable-domain",
         "typescript",
         "url",
         "url-pattern",

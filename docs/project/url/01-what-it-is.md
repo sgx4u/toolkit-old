@@ -13,7 +13,7 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-`@sgx4u/url-toolkit` is a set of 19 functions for the URL work that apps otherwise do by gluing and splitting text. It works with full URLs and with relative ones such as `/search?q=1`, it does not throw on a bad URL, and it says clearly when an argument is wrong.
+`@sgx4u/url-toolkit` is a set of 20 functions for the URL work that apps otherwise do by gluing and splitting text. It works with full URLs and with relative ones such as `/search?q=1`, it does not throw on a bad URL, and it says clearly when an argument is wrong.
 
 <br />
 
@@ -26,10 +26,11 @@
 - Match `/users/:id` and fill it back in
 - Allow image hosts, webhook targets or CORS origins by pattern
 - Compare URLs that differ only in form, and show a link short and readable
+- Group links by site, such as `example.co.uk`
 - Keep `javascript:` links out of a page
 - Read and write `data:` URLs, and write `mailto:` links
 
-It does not send requests and it is not a router. It does not find the registrable domain, such as `example.co.uk`.
+It does not send requests and it is not a router.
 
 The [Functions section of the package README](../../../packages/url/README.md#functions) lists every function.
 

@@ -23,6 +23,10 @@ const ordinaryArguments: Record<string, unknown> = {
         maximumLength: 10,
     },
     getPathSegments: "https://example.com/a",
+    getRegistrableDomain: {
+        url: "https://shop.example.co.uk/a",
+        ignorePrivateSuffixes: true,
+    },
     isExternalUrl: { url: "/a", origin: "https://example.com" },
     isSafeUrlScheme: "https://example.com",
     joinUrl: ["https://a.com", "b"],

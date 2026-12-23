@@ -31,6 +31,7 @@ type UrlPatternType = {
  * matchesUrlPattern({ url: "http://localhost:5173", patterns: ["http://localhost:*"] }) // true
  * @see {@link matchPathPattern} Reads parameters from a path.
  * @see {@link isExternalUrl} Compares exact origins.
+ * @see {@link getRegistrableDomain} Finds the site a host belongs to.
  */
 export function matchesUrlPattern(
     matchesUrlPatternArguments: MatchesUrlPatternArgumentsType,

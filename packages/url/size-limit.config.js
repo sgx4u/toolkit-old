@@ -29,6 +29,13 @@ const sizeLimitConfig = [
         brotli: true,
     },
     {
+        name: "getRegistrableDomain",
+        path: "dist/index.js",
+        import: "{ getRegistrableDomain }",
+        limit: "34.91 kB",
+        brotli: true,
+    },
+    {
         name: "isExternalUrl",
         path: "dist/index.js",
         import: "{ isExternalUrl }",
@@ -136,7 +143,7 @@ const sizeLimitConfig = [
     {
         name: "root",
         path: "dist/index.js",
-        limit: "8.08 kB",
+        limit: "42.91 kB",
         brotli: true,
     },
 ];

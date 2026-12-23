@@ -8,7 +8,7 @@ updated: 2026-12-23
 <div align="center">
 <h1 align="center">🔗 URL 🔗</h1>
 
-<h3 align="center">Builds, reads, matches and checks URLs, query strings, path patterns and data URLs.</h3>
+<h3 align="center">Builds, reads, matches and checks URLs, query strings, path patterns and data URLs, and finds registrable domains.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
@@ -18,7 +18,7 @@ updated: 2026-12-23
 <br />
 
 > [!NOTE]
-> **19 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/url`](../../../project/url/README.md).
+> **20 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/url`](../../../project/url/README.md).
 
 <br />
 
@@ -50,8 +50,9 @@ Callers build and take apart URLs and query strings without gluing text, compare
 10. `matchesUrlPattern` checks a URL against an allowlist where `*` in a host is one whole label, and a number when the other labels are numbers.
 11. `formatUrlForDisplay` writes a short readable link that never cuts the host and keeps a host that mixes scripts in punycode.
 12. `parseDataUrl` and `formatDataUrl` read and write `data:` URLs as bytes, and `formatMailtoUrl` writes `mailto:` links.
+13. `getRegistrableDomain` gives the public suffix and one label of a URL or a host from the Public Suffix List, with its private part unless the caller leaves it out, and `undefined` when there is none.
 
-**Out of scope:** checking a URL and a redirect target, which are `isUrl` and `isSafeRedirectUrl` of the [`validate`](../validate/README.md) package, as is `isPublicIp`; hiding secrets in a URL, which is `redactUrl` of [`redact`](../redact/README.md); cleaning the addresses in HTML, which [`html`](../html/README.md) does; finding URLs in text, which is `extractUrls` of [`string`](../string/README.md); punycode, which is [`encoding`](../encoding/README.md)'s; parsing or resolving a URL, which `URL.parse` does; telling whether a URL is absolute, which `URL.canParse` does; file names of a URL; comparing two origins; reading one parameter or a `mailto:` URL; ranking path patterns; the registrable domain ([Q-001](#open-questions)); HTTP requests and a router.
+**Out of scope:** checking a URL and a redirect target, which are `isUrl` and `isSafeRedirectUrl` of the [`validate`](../validate/README.md) package, as is `isPublicIp`; hiding secrets in a URL, which is `redactUrl` of [`redact`](../redact/README.md); cleaning the addresses in HTML, which [`html`](../html/README.md) does; finding URLs in text, which is `extractUrls` of [`string`](../string/README.md); punycode, which is [`encoding`](../encoding/README.md)'s; parsing or resolving a URL, which `URL.parse` does; telling whether a URL is absolute, which `URL.canParse` does; file names of a URL; comparing two origins; reading one parameter or a `mailto:` URL; ranking path patterns; HTTP requests and a router.
 **Done when:** the package passes `pnpm check` and its docs match the code.
 
 <br />
@@ -61,6 +62,7 @@ Callers build and take apart URLs and query strings without gluing text, compare
 ```text
 packages/url/package.json      name @sgx4u/url-toolkit, one export ".", depends on @sgx4u/encoding-toolkit
 packages/url/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
+packages/url/src/data/         the Public Suffix List, written by packages/url/scripts/write-data.mjs from the version pinned in sources.json
 packages/url/src/utils/        percent encoding, URL text and path pattern helpers two or more functions share
 packages/url/src/input-sweep.test.ts     every export called with awkward values on frozen input
 packages/url/src/hostile-input.test.ts   every export finishes a 100,000 character input in time
@@ -78,6 +80,7 @@ packages/url/README.md         what it is, install, usage, conventions and the l
 - Parse with the platform's `URL` and `URLSearchParams`; never with a regular expression for the whole URL. Editing a query cuts the text at `?` and `#`, so the rest stays as written.
 - The safety checks decide on the parsed URL, after removing tabs, new lines and leading control characters the way browsers do.
 - A name read from outside never reaches a prototype.
+- The list in `src/data/` is written only by `scripts/write-data.mjs`, keeps its MPL 2.0 notice, and no function but `getRegistrableDomain` imports it.
 - Every regular expression on caller text is linear, and `src/hostile-input.test.ts` times every export on 100,000 characters.
 - Every export has one ordinary argument in `src/input-sweep.test.ts`, which accepts a return or a `RangeError`.
 
@@ -103,13 +106,13 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 **Consequences.**
 
-- The registrable domain, such as `example.co.uk`, is out of scope, because it needs the public suffix list as data. [Q-001](#open-questions) asks whether to build it.
+- The registrable domain, such as `example.co.uk`, cannot be read from a URL alone. `getRegistrableDomain` reads it with the Public Suffix List ([Q-001](#open-questions)).
 
 <br />
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-- ❔ **Q-001 — Should the package have `getRegistrableDomain`?** Raised 2026-12-23. `getRegistrableDomain("https://shop.example.co.uk/a")` would give `"example.co.uk"`, for grouping by company domain, cookie domains and same-site checks, which no short rule can do. [url/D-001](#d-001) leaves it out because it needs the public suffix list. **Recommendation:** build it from that list, kept in its own file under `src/data/`, with an option for private suffixes such as `github.io`. **Default meanwhile:** not built.
+- ✅ **Q-001 — Should the package have `getRegistrableDomain`?** Raised 2026-12-23, answered 2026-12-23: built ([url/T-005](./T-005-registrable-domain.md)). No short rule can find the registrable domain, and the Owner's standing preference is that a large data set is no reason to leave a useful function out. The list is kept in `src/data/` and the private suffixes count unless the caller ignores them. The Owner confirms the choice in the review of the task.
 
 <br />
 
@@ -125,6 +128,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 | [url/T-002](./T-002-query-strings.md): Add query strings                                     | url/T-001  | ✅ done |
 | [url/T-003](./T-003-normalizing-and-patterns.md): Add normalizing and path patterns          | url/T-001  | ✅ done |
 | [url/T-004](./T-004-safety-and-data-urls.md): Add scheme checks and data URLs                | url/T-001  | ✅ done |
+| [url/T-005](./T-005-registrable-domain.md): Add the registrable domain                       | url/T-001  | ✅ done |
 
 <!-- END GENERATED tasks -->
 

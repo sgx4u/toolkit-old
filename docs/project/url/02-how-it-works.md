@@ -16,6 +16,7 @@
 - [Full and relative URLs](#relative)
 - [Query strings](#query)
 - [Patterns](#patterns)
+- [Sites](#sites)
 - [Safety](#safety)
 - [What you can import](#import)
 
@@ -71,6 +72,28 @@ matchesUrlPattern({
 });
 // true
 ```
+
+<br />
+
+<h2 id="sites">🌍 Sites</h2>
+
+The registrable domain is the part of a host that somebody registers: a public suffix such as `co.uk` and one label before it. No short rule finds it, so `getRegistrableDomain` reads a copy of the [Public Suffix List](https://publicsuffix.org) kept in the package.
+
+```ts
+import { getRegistrableDomain } from "@sgx4u/url-toolkit";
+
+getRegistrableDomain("https://shop.example.co.uk/a");
+// "example.co.uk"
+
+getRegistrableDomain("alice.github.io");
+// "alice.github.io"
+```
+
+The list has a private part, where a company says that each name under its domain belongs to someone else. It counts, as in browsers, so two users of `github.io` are two sites. `ignorePrivateSuffixes` gives the domain registered with the registry instead, for a report by company.
+
+A check that two hosts belong to one site compares two results, and both must be there: an IP address, `localhost` and a suffix by itself give `undefined`. A browser also compares the scheme. The result is also the widest domain a cookie may name.
+
+The copy of the list is as old as the installed version.
 
 <br />
 
