@@ -146,6 +146,14 @@
 
 <br />
 
+<h2 id="file-words">📎 File words</h2>
+
+- **Accept list** — the text of the `accept` attribute of a file input, such as `image/*,.pdf`. `matchesFileAccept` judges a file by it. See [file](./brain/modules/file/README.md).
+- **EXIF orientation** — a number from 1 to 8 in a picture that says how to turn and mirror the stored pixels to show it. `getImageDimensions` returns it. See [file](./brain/modules/file/README.md).
+- **File signature** — the fixed bytes near the start of a file that name its format. `detectFileType` reads them. See [file](./brain/modules/file/README.md).
+
+<br />
+
 <h2 id="git-words">🌿 Git words</h2>
 
 - **Conventional commit** — a commit message whose first line is `type(scope)!: description`, with an optional body and footers, as Conventional Commits 1.0.0 defines it. `parseConventionalCommit` reads this form. See [git](./brain/modules/git/README.md).

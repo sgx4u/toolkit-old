@@ -1,0 +1,366 @@
+import { describe, expect, it } from "vitest";
+import { getImageDimensions } from "./get-image-dimensions.js";
+
+/** Bytes from parts: text (one byte a character) and numbers. */
+function bytes(...parts: (string | number[] | Uint8Array)[]): Uint8Array {
+    return Uint8Array.from(
+        parts.flatMap((part) =>
+            typeof part === "string"
+                ? Array.from(part, (character) => character.charCodeAt(0))
+                : Array.from(part),
+        ),
+    );
+}
+
+const zero = (length: number): number[] => new Array<number>(length).fill(0);
+const le = (value: number, length: number): number[] =>
+    Array.from(
+        { length },
+        (_, index) => Math.floor(value / 256 ** index) % 256,
+    );
+const be = (value: number, length: number): number[] =>
+    le(value, length).reverse();
+
+const png = bytes(
+    "\x89PNG\r\n\x1a\n",
+    be(13, 4),
+    "IHDR",
+    be(640, 4),
+    be(480, 4),
+    [8, 6, 0, 0, 0],
+    zero(4),
+);
+
+/** TIFF data with one directory of width, height and orientation. */
+function tiff({
+    width = 640,
+    height = 480,
+    orientation = 1,
+    isLittle = true,
+} = {}): Uint8Array {
+    const write = isLittle ? le : be;
+    const entry = (tag: number, type: number, value: number): number[] => [
+        ...write(tag, 2),
+        ...write(type, 2),
+        ...write(1, 4),
+        ...write(value, type === 3 ? 2 : 4),
+        ...zero(type === 3 ? 2 : 0),
+    ];
+
+    return bytes(
+        isLittle ? "II*\0" : "MM\0*",
+        write(8, 4),
+        write(3, 2),
+        entry(256, 4, width),
+        entry(257, 3, height),
+        entry(274, 3, orientation),
+        zero(4),
+    );
+}
+
+const segment = (marker: number, content: Uint8Array): number[] => [
+    0xff,
+    marker,
+    ...be(content.length + 2, 2),
+    ...content,
+];
+
+/** A JPEG whose frame is 640 by 480, with EXIF when an orientation is given. */
+function jpeg(orientation?: number, marker = 0xc0): Uint8Array {
+    return bytes(
+        [0xff, 0xd8],
+        segment(0xe0, bytes("JFIF\0", zero(9))),
+        orientation === undefined
+            ? []
+            : segment(0xe1, bytes("Exif\0\0", tiff({ orientation }))),
+        segment(0xe1, bytes("http://ns.adobe.com/xap/1.0/\0")),
+        [0xff],
+        segment(0xdb, bytes(zero(4))),
+        [0xff, 0x01],
+        segment(marker, bytes([8], be(480, 2), be(640, 2), [1, 1, 0x11, 0])),
+        [0xff, 0xda, 0, 2],
+    );
+}
+
+const box = (type: string, ...content: (number[] | Uint8Array)[]): number[] => {
+    const all = content.flatMap((part) => Array.from(part));
+    return [...be(all.length + 8, 4), ...bytes(type), ...all];
+};
+
+/** A HEIF file whose main item 2 has these properties. */
+function heif(
+    properties: number[][],
+    { major = "avif", isWide = false, isLongId = false } = {},
+): Uint8Array {
+    const idLength = isLongId ? 4 : 2;
+    const version = isLongId ? 1 : 0;
+    // Item 1 is a thumbnail of the first property alone.
+    const thumbnail = box("ispe", zero(4), be(16, 4), be(12, 4));
+    const numbers = properties.map((_, index) => index + 2);
+    const association = (id: number, list: number[]): number[] => [
+        ...be(id, idLength),
+        list.length,
+        ...list.flatMap((number) =>
+            isWide ? be(number | 0x8000, 2) : [number | 0x80],
+        ),
+    ];
+
+    return bytes(
+        box("ftyp", bytes(major, zero(4), "mif1miaf")),
+        box("free"),
+        box(
+            "meta",
+            zero(4),
+            box("hdlr", zero(24)),
+            box("pitm", [version, 0, 0, 0], be(2, idLength)),
+            box(
+                "iprp",
+                box("ipco", thumbnail, ...properties),
+                box(
+                    "ipma",
+                    [version, 0, 0, isWide ? 1 : 0],
+                    be(2, 4),
+                    association(1, [1]),
+                    association(2, numbers),
+                ),
+            ),
+        ),
+        box("mdat", zero(4)),
+    );
+}
+
+const ispe = box("ispe", zero(4), be(640, 4), be(480, 4));
+const irot = (turns: number): number[] => box("irot", [turns]);
+const imir = (axis: number): number[] => box("imir", [axis]);
+
+const webpLossy = bytes(
+    "RIFF",
+    le(30, 4),
+    "WEBPVP8 ",
+    le(10, 4),
+    [0, 0, 0, 0x9d, 0x01, 0x2a],
+    le(640, 2),
+    le(480, 2),
+);
+const webpLossless = bytes(
+    "RIFF",
+    le(30, 4),
+    "WEBPVP8L",
+    le(5, 4),
+    [0x2f],
+    le(639 + 479 * 0x4000, 4),
+);
+const webpExtended = bytes(
+    "RIFF",
+    le(30, 4),
+    "WEBPVP8X",
+    le(10, 4),
+    zero(4),
+    le(639, 3),
+    le(479, 3),
+);
+const bitmap = bytes(
+    "BM",
+    zero(12),
+    le(40, 4),
+    le(640, 4),
+    le(2 ** 32 - 480, 4),
+);
+const oldBitmap = bytes("BM", zero(12), le(12, 4), le(640, 2), le(480, 2));
+const icon = bytes([0, 0, 1, 0, 2, 0], [16, 16], zero(14), [0, 0], zero(14));
+const svg = bytes(
+    '\xef\xbb\xbf<?xml version="1.0"?>\n<!-- logo -->\n',
+    '<!DOCTYPE svg [<!ENTITY a "b">]>\n<!DOCTYPE svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480px">',
+    "<path/></svg>",
+);
+
+const samples: [string, Uint8Array, number, number][] = [
+    ["PNG", png, 640, 480],
+    ["JPEG", jpeg(), 640, 480],
+    ["progressive JPEG", jpeg(1, 0xc2), 640, 480],
+    ["GIF", bytes("GIF89a", le(640, 2), le(480, 2), zero(3)), 640, 480],
+    ["lossy WebP", webpLossy, 640, 480],
+    ["lossless WebP", webpLossless, 640, 480],
+    ["extended WebP", webpExtended, 640, 480],
+    ["AVIF", heif([ispe]), 640, 480],
+    ["HEIC", heif([ispe], { major: "heic" }), 640, 480],
+    [
+        "HEIF with long ids",
+        heif([ispe], { isWide: true, isLongId: true }),
+        640,
+        480,
+    ],
+    ["BMP", bitmap, 640, 480],
+    ["old BMP", oldBitmap, 640, 480],
+    ["ICO", icon, 256, 256],
+    ["TIFF", tiff(), 640, 480],
+    ["big-endian TIFF", tiff({ isLittle: false }), 640, 480],
+    ["SVG", svg, 640, 480],
+];
+
+const read = (text: string): ReturnType<typeof getImageDimensions> =>
+    getImageDimensions(new TextEncoder().encode(text));
+
+describe("getImageDimensions", () => {
+    it.each(samples)("reads %s", (_, sample, width, height) => {
+        expect(getImageDimensions(sample)).toEqual({
+            width,
+            height,
+            orientation: 1,
+        });
+    });
+
+    it.each([1, 2, 3, 4, 5, 6, 7, 8])(
+        "applies EXIF orientation %i",
+        (orientation) => {
+            const isSideways = orientation >= 5;
+            const expected = {
+                width: isSideways ? 480 : 640,
+                height: isSideways ? 640 : 480,
+                orientation,
+            };
+
+            expect(getImageDimensions(jpeg(orientation))).toEqual(expected);
+            expect(getImageDimensions(tiff({ orientation }))).toEqual(expected);
+        },
+    );
+
+    it("treats an orientation outside 1 to 8 as upright", () => {
+        expect(getImageDimensions(jpeg(9))?.orientation).toBe(1);
+        expect(getImageDimensions(jpeg(0))?.orientation).toBe(1);
+    });
+
+    // The pairs are those that libavif writes for each EXIF orientation.
+    it.each([
+        [[], 1],
+        [[imir(1)], 2],
+        [[irot(2)], 3],
+        [[imir(0)], 4],
+        [[irot(1), imir(0)], 5],
+        [[irot(3)], 6],
+        [[irot(3), imir(0)], 7],
+        [[irot(1)], 8],
+        [[irot(2), imir(0)], 2],
+        [[irot(2), imir(1)], 4],
+        [[irot(1), imir(1)], 7],
+        [[irot(3), imir(1)], 5],
+    ])("turns a HEIF picture, case %#", (transforms, orientation) => {
+        const isSideways = orientation >= 5;
+
+        expect(getImageDimensions(heif([ispe, ...transforms]))).toEqual({
+            width: isSideways ? 480 : 640,
+            height: isSideways ? 640 : 480,
+            orientation,
+        });
+    });
+
+    it("crops a HEIF picture to its clean aperture", () => {
+        const clap = box(
+            "clap",
+            be(638, 4),
+            be(1, 4),
+            be(478, 4),
+            be(1, 4),
+            zero(16),
+        );
+
+        expect(getImageDimensions(heif([ispe, clap]))).toMatchObject({
+            width: 638,
+            height: 478,
+        });
+    });
+
+    it.each([
+        ['<svg width="1in" height="72pt"></svg>', 96, 96],
+        ["<svg width='6pc' height='25.4mm'/>", 96, 96],
+        ['<svg width="2.54cm" height="101.6q"/>', 96, 96],
+        ['<svg viewBox="0 0 24 12"/>', 24, 12],
+        ['<svg viewBox=" 0,0,24.5,12 "/>', 24.5, 12],
+        ['<svg width="100%" height="100%" viewBox="0 0 24 12"/>', 24, 12],
+        ['<svg width="48" viewBox="0 0 24 12"/>', 48, 24],
+        ['<svg height="48" viewBox="0 0 24 12"/>', 96, 48],
+        ['<svg data-a="x>y" width = "3" height="4" >', 3, 4],
+    ])("reads the size of %s", (text, width, height) => {
+        expect(read(text)).toMatchObject({ width, height });
+    });
+
+    it.each([
+        "<svg/>",
+        '<svg width="10"/>',
+        '<svg width="10em" height="10em"/>',
+        '<svg width="0" height="10"/>',
+        '<svg width="-1" height="10"/>',
+        '<svg width="1e999" height="10"/>',
+        '<svg viewBox="0 0 24"/>',
+        '<svg viewBox="0 0 -1 5"/>',
+        '<svg width="1" height="1"',
+        '<svgfoo width="1" height="1"/>',
+        '<html><svg width="1" height="1"/></html>',
+        "<!-- open",
+        '<?xml version="1.0"',
+        "plain text",
+    ])("gives undefined for %s", (text) => {
+        expect(read(text)).toBeUndefined();
+    });
+
+    it.each<[string, Uint8Array]>([
+        ["nothing", bytes()],
+        [
+            "a PNG without its header chunk",
+            bytes("\x89PNG\r\n\x1a\n", zero(20)),
+        ],
+        ["a PNG of no width", bytes(png.subarray(0, 16), zero(4), be(1, 4))],
+        [
+            "a JPEG that ends before a frame",
+            bytes([0xff, 0xd8, 0xff, 0xd9, 0, 0]),
+        ],
+        [
+            "a JPEG with a bad length",
+            bytes([0xff, 0xd8, 0xff, 0xe0, 0, 1, 0, 0]),
+        ],
+        ["another WebP chunk", bytes("RIFF", zero(4), "WEBPALPH", zero(20))],
+        ["an MP4 video", bytes(box("ftyp", bytes("isom")), box("moov"))],
+        ["a HEIF without a size", heif([])],
+        [
+            "a BMP of an unknown header",
+            bytes("BM", zero(12), le(16, 4), zero(8)),
+        ],
+        ["an empty icon", bytes([0, 0, 1, 0, 0, 0])],
+        ["a BigTIFF", bytes("II+\0", zero(20))],
+        ["a TIFF without a size", bytes("II*\0", le(8, 4), zero(6))],
+    ])("gives undefined for %s", (_, sample) => {
+        expect(getImageDimensions(sample)).toBeUndefined();
+    });
+
+    it.each(samples)("never misreads %s cut at any byte", (_, sample) => {
+        const full = getImageDimensions(sample);
+        for (let length = 0; length <= sample.length; length++) {
+            const result = getImageDimensions(sample.subarray(0, length));
+
+            if (result !== undefined) expect(result).toEqual(full);
+        }
+    });
+
+    it.each(samples)("never throws for %s with changed bytes", (_, sample) => {
+        let seed = 1;
+        const random = (limit: number): number => {
+            seed = (seed * 48_271) % 2_147_483_647;
+            return seed % limit;
+        };
+        for (let round = 0; round < 600; round++) {
+            const changed = Uint8Array.from(sample);
+            for (let change = 0; change <= random(5); change++) {
+                changed[random(changed.length)] = [0, 0xff, 1, random(256)][
+                    random(4)
+                ]!;
+            }
+            const result = getImageDimensions(changed);
+
+            if (result !== undefined) {
+                expect(result.width).toBeGreaterThan(0);
+                expect(result.height).toBeGreaterThan(0);
+            }
+        }
+    });
+});

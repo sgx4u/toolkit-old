@@ -48,7 +48,7 @@ name        sgx4u toolkit: typed TypeScript packages for npm, a pnpm workspace
 stack       Node · TypeScript strict, ESM · pnpm + Turborepo · Vitest · tsdown · Prettier · ESLint · lefthook
 layout      libraries under packages/<pkg>, private tooling presets under config/<name>, one docs/ for the repo
 modules     array · astronomy · async · boolean · chunk · codemap · color · contrast · crypto · data-format
-            date-time · diff · email · emoji · encoding · git · glob · holiday · html · http · india · json · language
+            date-time · diff · email · emoji · encoding · file · git · glob · holiday · html · http · india · json · language
             llm · markdown · number · object · password · phone · random · redact · search · shell · statistics
             string · token · tree · unicode · validate · verification → README.md#modules
 planned     cache · embedding · error · event · function · geo · id

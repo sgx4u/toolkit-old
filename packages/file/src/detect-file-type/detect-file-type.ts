@@ -1,0 +1,584 @@
+import {
+    hasText,
+    readBigEndian,
+    readLittleEndian,
+} from "../utils/bytes.util.js";
+import type { DetectedFileType } from "./detect-file-type.type.js";
+
+/** The usual extension of each media type that can be detected. */
+const extensionsByMimeType: ReadonlyMap<string, string> =
+    /* @__PURE__ */ new Map(
+        /* @__PURE__ */ Object.entries({
+            "image/png": "png",
+            "image/jpeg": "jpg",
+            "image/gif": "gif",
+            "image/webp": "webp",
+            "image/avif": "avif",
+            "image/heic": "heic",
+            "image/heif": "heif",
+            "image/jxl": "jxl",
+            "image/tiff": "tif",
+            "image/bmp": "bmp",
+            "image/vnd.microsoft.icon": "ico",
+            "image/vnd.adobe.photoshop": "psd",
+            "application/pdf": "pdf",
+            "application/rtf": "rtf",
+            "application/postscript": "ps",
+            "application/zip": "zip",
+            "application/gzip": "gz",
+            "application/x-bzip2": "bz2",
+            "application/x-xz": "xz",
+            "application/zstd": "zst",
+            "application/x-7z-compressed": "7z",
+            "application/vnd.rar": "rar",
+            "application/x-tar": "tar",
+            "application/wasm": "wasm",
+            "application/epub+zip": "epub",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+                "docx",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
+                "xlsx",
+            "application/vnd.ms-excel.sheet.macroenabled.12": "xlsm",
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation":
+                "pptx",
+            "application/vnd.oasis.opendocument.text": "odt",
+            "application/vnd.oasis.opendocument.spreadsheet": "ods",
+            "application/vnd.oasis.opendocument.presentation": "odp",
+            "audio/mpeg": "mp3",
+            "audio/aac": "aac",
+            "audio/mp4": "m4a",
+            "audio/ogg": "ogg",
+            "audio/wav": "wav",
+            "audio/flac": "flac",
+            "audio/midi": "mid",
+            "audio/amr": "amr",
+            "audio/aiff": "aif",
+            "video/mp4": "mp4",
+            "video/quicktime": "mov",
+            "video/3gpp": "3gp",
+            "video/3gpp2": "3g2",
+            "video/webm": "webm",
+            "video/x-matroska": "mkv",
+            "video/ogg": "ogv",
+            "video/mpeg": "mpeg",
+            "video/x-msvideo": "avi",
+            "video/x-flv": "flv",
+            "font/woff": "woff",
+            "font/woff2": "woff2",
+            "font/ttf": "ttf",
+            "font/otf": "otf",
+            "font/collection": "ttc",
+            "application/vnd.ms-fontobject": "eot",
+        }),
+    );
+
+/** Formats that the first bytes name on their own: bytes, then type. */
+const signatures: readonly (readonly [string, string])[] = [
+    ["\x89PNG\r\n\x1a\n", "image/png"],
+    ["\xff\xd8\xff", "image/jpeg"],
+    ["GIF87a", "image/gif"],
+    ["GIF89a", "image/gif"],
+    ["II*\0", "image/tiff"],
+    ["MM\0*", "image/tiff"],
+    ["II+\0", "image/tiff"],
+    ["MM\0+", "image/tiff"],
+    ["\0\0\0\x0cJXL \r\n\x87\n", "image/jxl"],
+    ["8BPS\0", "image/vnd.adobe.photoshop"],
+    ["%PDF-", "application/pdf"],
+    ["{\\rtf", "application/rtf"],
+    ["%!PS", "application/postscript"],
+    ["\x1f\x8b\x08", "application/gzip"],
+    ["\xfd7zXZ\0", "application/x-xz"],
+    ["\x28\xb5\x2f\xfd", "application/zstd"],
+    ["7z\xbc\xaf\x27\x1c", "application/x-7z-compressed"],
+    ["Rar!\x1a\x07", "application/vnd.rar"],
+    ["\0asm", "application/wasm"],
+    ["wOFF", "font/woff"],
+    ["wOF2", "font/woff2"],
+    ["fLaC", "audio/flac"],
+    ["MThd\0\0\0\x06", "audio/midi"],
+    ["#!AMR", "audio/amr"],
+    ["FLV\x01", "video/x-flv"],
+    ["\0\0\x01\xba", "video/mpeg"],
+    ["\0\0\x01\xb3", "video/mpeg"],
+];
+
+/** Brands of an ISO media file that hold a HEVC picture. */
+const heicBrands = ["heic", "heix", "heim", "heis", "hevc", "hevx"];
+
+/** Brands of an ISO media file that is an MP4 video. */
+const mp4Brands = [
+    "isom",
+    "iso2",
+    "iso3",
+    "iso4",
+    "iso5",
+    "iso6",
+    "mp41",
+    "mp42",
+    "mp71",
+    "avc1",
+    "dash",
+    "mmp4",
+    "MSNV",
+    "XAVC",
+    "M4V ",
+    "M4VH",
+    "M4VP",
+    "f4v ",
+    "F4V ",
+];
+
+/** The `mimetype` entries of a ZIP file that name a format. */
+const zipMimeTypes = [
+    "application/epub+zip",
+    "application/vnd.oasis.opendocument.text",
+    "application/vnd.oasis.opendocument.spreadsheet",
+    "application/vnd.oasis.opendocument.presentation",
+];
+
+/**
+ * Tells what a file is from its content, not from its name.
+ *
+ * Give the first few kilobytes of the file, or all of it. A ZIP or Office file
+ * can need all of it. It knows these:
+ *
+ * - images: PNG, JPEG, GIF, WebP, AVIF, HEIC, HEIF, JPEG XL, TIFF, BMP, ICO
+ *   and PSD
+ * - documents: PDF, RTF, PostScript, DOCX, XLSX, XLSM, PPTX, ODT, ODS, ODP
+ *   and EPUB
+ * - archives: ZIP, gzip, bzip2, xz, Zstandard, 7z, RAR and tar
+ * - audio: MP3, AAC, M4A, Ogg, WAV, FLAC, MIDI, AMR and AIFF
+ * - video: MP4, MOV, 3GP, 3G2, WebM, MKV, Ogg, MPEG, AVI and FLV
+ * - fonts: WOFF, WOFF2, TTF, OTF, TTC and EOT
+ * - WebAssembly
+ *
+ * Anything else gives `undefined`, and so do too few bytes. Plain text, CSV,
+ * JSON, HTML and SVG have no signature. The old Office formats, such as `.doc`
+ * and `.xls`, are not detected.
+ *
+ * DOCX, XLSX, PPTX, ODT, ODS, ODP and EPUB files are ZIP files. They are told
+ * apart by the names inside, so a ZIP file whose names do not show which one
+ * it is gives `application/zip`. So does a Word or PowerPoint file with
+ * macros, and a binary `.xlsb` workbook. Give the whole file to be sure of
+ * this: the start of a file may not yet hold the name that shows a macro. A
+ * template has the names of a document and is reported as one. A WebM or MP4
+ * file is reported as video even when it holds only sound, unless an MP4 file
+ * says it is audio. An animated PNG is `image/png`, and a camera raw file
+ * built on TIFF is `image/tiff`. JPEG XL is known in its boxed form only.
+ *
+ * A signature is not a proof that the file is whole or safe: check the content
+ * with the reader that will use it.
+ *
+ * @example
+ * detectFileType(new TextEncoder().encode("%PDF-1.7"))
+ * // { mimeType: "application/pdf", extension: "pdf" }
+ * detectFileType(new TextEncoder().encode("name,age")) // undefined
+ * @see {@link getImageDimensions} Reads the size of a picture.
+ * @see {@link matchesFileAccept} Checks a file against an `accept` list.
+ */
+export function detectFileType(
+    bytes: Uint8Array,
+): DetectedFileType | undefined {
+    const mimeType = readMimeType(bytes);
+    if (mimeType === undefined) return undefined;
+
+    return { mimeType, extension: extensionsByMimeType.get(mimeType)! };
+}
+
+/** The media type of the content. The stronger signatures are tried first. */
+function readMimeType(bytes: Uint8Array): string | undefined {
+    const signature = signatures.find(([text]) => hasText(bytes, 0, text));
+    if (signature !== undefined) return signature[1];
+    if (hasText(bytes, 0, "PK")) return readZipType(bytes);
+    if (hasText(bytes, 4, "ftyp")) return readIsoMediaType(bytes);
+    if (hasText(bytes, 0, "RIFF")) return readRiffType(bytes);
+    if (hasText(bytes, 0, "OggS")) return readOggType(bytes);
+    if (hasText(bytes, 0, "\x1a\x45\xdf\xa3")) return readMatroskaType(bytes);
+    if (hasText(bytes, 0, "ID3")) return readTaggedAudioType(bytes);
+    if (hasText(bytes, 0, "FORM")) {
+        const isAiff = hasText(bytes, 8, "AIFF") || hasText(bytes, 8, "AIFC");
+        return isAiff ? "audio/aiff" : undefined;
+    }
+    if (hasText(bytes, 257, "ustar")) return "application/x-tar";
+
+    return readShortSignatureType(bytes);
+}
+
+/** The type of a ZIP file, by the names of the files inside. */
+function readZipType(bytes: Uint8Array): string | undefined {
+    const isZip =
+        hasText(bytes, 2, "\x03\x04") ||
+        hasText(bytes, 2, "\x05\x06") ||
+        hasText(bytes, 2, "\x07\x08");
+    if (!isZip) return undefined;
+
+    return (
+        readZipMimeTypeEntry(bytes) ??
+        readOfficeType(readZipMarks(bytes)) ??
+        "application/zip"
+    );
+}
+
+/** The type that an OpenDocument or EPUB file stores as its first file. */
+function readZipMimeTypeEntry(bytes: Uint8Array): string | undefined {
+    const isStored = readLittleEndian(bytes, 8, 2) === 0;
+    const nameLength = readLittleEndian(bytes, 26, 2);
+    if (!isStored || nameLength !== 8 || !hasText(bytes, 30, "mimetype")) {
+        return undefined;
+    }
+
+    const start = 38 + readLittleEndian(bytes, 28, 2);
+    const size = readLittleEndian(bytes, 18, 4);
+
+    return zipMimeTypes.find(
+        (mimeType) =>
+            mimeType.length === size && hasText(bytes, start, mimeType),
+    );
+}
+
+/**
+ * The type of an Office file, from the marks of its names. It needs the list of
+ * content types or the main part of a document: a folder name alone is not
+ * enough.
+ */
+function readOfficeType(marks: ReadonlySet<string>): string | undefined {
+    const isPackage = [
+        "[Content_Types].xml",
+        "word/document.xml",
+        "xl/workbook.xml",
+        "ppt/presentation.xml",
+    ].some((name) => marks.has(name));
+    if (!isPackage) return undefined;
+
+    const prefix = "application/vnd.openxmlformats-officedocument.";
+    if (marks.has("word/")) {
+        return marks.has("word/vbaProject.bin")
+            ? undefined
+            : `${prefix}wordprocessingml.document`;
+    }
+    if (marks.has("xl/")) {
+        if (marks.has("xl/workbook.bin")) return undefined;
+        return marks.has("xl/vbaProject.bin")
+            ? "application/vnd.ms-excel.sheet.macroenabled.12"
+            : `${prefix}spreadsheetml.sheet`;
+    }
+    if (marks.has("ppt/")) {
+        return marks.has("ppt/vbaProject.bin")
+            ? undefined
+            : `${prefix}presentationml.presentation`;
+    }
+
+    return undefined;
+}
+
+/**
+ * The names and folders of a ZIP file that tell Office files apart. The names
+ * come from the list at the end of the file when the bytes reach it, and
+ * otherwise from the headers in front of each file.
+ */
+function readZipMarks(bytes: Uint8Array): Set<string> {
+    const marks = new Set<string>();
+    const end = findZipDirectoryEnd(bytes);
+    if (end === undefined) {
+        addLocalHeaderMarks(bytes, marks);
+        return marks;
+    }
+
+    let position = readLittleEndian(bytes, end + 16, 4);
+    while (position + 46 <= end && hasText(bytes, position, "PK\x01\x02")) {
+        const nameLength = readLittleEndian(bytes, position + 28, 2);
+        addZipMark(bytes, position + 46, nameLength, marks);
+        position +=
+            46 +
+            nameLength +
+            readLittleEndian(bytes, position + 30, 2) +
+            readLittleEndian(bytes, position + 32, 2);
+    }
+
+    return marks;
+}
+
+/**
+ * Where the record that closes a ZIP file starts. It counts only when it ends
+ * the bytes and points at a list that stops right before it.
+ */
+function findZipDirectoryEnd(bytes: Uint8Array): number | undefined {
+    const last = bytes.length - 22;
+    for (let end = last; end >= 0 && end >= last - 0xffff; end--) {
+        if (
+            bytes[end] === 0x50 &&
+            hasText(bytes, end, "PK\x05\x06") &&
+            readLittleEndian(bytes, end + 20, 2) === last - end &&
+            readLittleEndian(bytes, end + 12, 4) +
+                readLittleEndian(bytes, end + 16, 4) ===
+                end
+        ) {
+            return end;
+        }
+    }
+
+    return undefined;
+}
+
+/** Adds the marks of the names in front of each file of a ZIP file. */
+function addLocalHeaderMarks(bytes: Uint8Array, marks: Set<string>): void {
+    let position = 0;
+    while (position + 30 <= bytes.length) {
+        if (!hasText(bytes, position, "PK\x03\x04")) return;
+
+        const nameLength = readLittleEndian(bytes, position + 26, 2);
+        addZipMark(bytes, position + 30, nameLength, marks);
+        const start =
+            position +
+            30 +
+            nameLength +
+            readLittleEndian(bytes, position + 28, 2);
+        const size = readLittleEndian(bytes, position + 18, 4);
+        // A writer that streams puts the size after the file, so look for the
+        // next header instead.
+        const isSizeUnknown =
+            (bytes[position + 6]! & 8) !== 0 || size === 0xffffffff;
+        position = isSizeUnknown ? findLocalHeader(bytes, start) : start + size;
+    }
+}
+
+/** Adds the mark of one name of a ZIP file, when it is one that counts. */
+function addZipMark(
+    bytes: Uint8Array,
+    start: number,
+    length: number,
+    marks: Set<string>,
+): void {
+    if (start + length > bytes.length) return;
+
+    for (const name of [
+        "[Content_Types].xml",
+        "word/document.xml",
+        "word/vbaProject.bin",
+        "xl/workbook.xml",
+        "xl/vbaProject.bin",
+        "xl/workbook.bin",
+        "ppt/presentation.xml",
+        "ppt/vbaProject.bin",
+    ]) {
+        if (length === name.length && hasText(bytes, start, name)) {
+            marks.add(name);
+        }
+    }
+    for (const folder of ["word/", "xl/", "ppt/"]) {
+        if (length >= folder.length && hasText(bytes, start, folder)) {
+            marks.add(folder);
+        }
+    }
+}
+
+/** Where the next file header of a ZIP file starts, or the end of the bytes. */
+function findLocalHeader(bytes: Uint8Array, from: number): number {
+    let position = bytes.indexOf(0x50, from);
+    while (position !== -1 && !hasText(bytes, position, "PK\x03\x04")) {
+        position = bytes.indexOf(0x50, position + 1);
+    }
+
+    return position === -1 ? bytes.length : position;
+}
+
+/** The type of an ISO media file, by the brands of its first box. */
+function readIsoMediaType(bytes: Uint8Array): string | undefined {
+    const size = readBigEndian(bytes, 0, 4);
+    if (size < 12 || size > 4096 || size > bytes.length) return undefined;
+
+    const major = readBrand(bytes, 8);
+    const compatible: string[] = [];
+    for (let offset = 16; offset + 4 <= size; offset += 4) {
+        compatible.push(readBrand(bytes, offset));
+    }
+
+    if (major === "avif" || major === "avis") return "image/avif";
+    if (heicBrands.includes(major)) return "image/heic";
+    if (major === "mif1" || major === "msf1") {
+        if (compatible.includes("avif") || compatible.includes("avis")) {
+            return "image/avif";
+        }
+        const isHeic = compatible.some((brand) => heicBrands.includes(brand));
+        return isHeic ? "image/heic" : "image/heif";
+    }
+    if (major === "qt  ") return "video/quicktime";
+    if (["M4A ", "M4B ", "M4P "].includes(major)) return "audio/mp4";
+    if (major.startsWith("3g2")) return "video/3gpp2";
+    if (major.startsWith("3g")) return "video/3gpp";
+    // Canon raw photos list an MP4 brand as compatible.
+    if (major === "crx ") return undefined;
+
+    const isMp4 = [major, ...compatible].some((brand) =>
+        mp4Brands.includes(brand),
+    );
+
+    return isMp4 ? "video/mp4" : undefined;
+}
+
+/** The four characters of a brand. */
+function readBrand(bytes: Uint8Array, offset: number): string {
+    return String.fromCharCode(...bytes.subarray(offset, offset + 4));
+}
+
+/** The type of a RIFF file: WebP, WAV or AVI. */
+function readRiffType(bytes: Uint8Array): string | undefined {
+    if (hasText(bytes, 8, "WEBP")) return "image/webp";
+    if (hasText(bytes, 8, "WAVE")) return "audio/wav";
+
+    return hasText(bytes, 8, "AVI ") ? "video/x-msvideo" : undefined;
+}
+
+/** The type of an Ogg file, by the codec that its first page names. */
+function readOggType(bytes: Uint8Array): string | undefined {
+    // The page header is 27 bytes and one length byte for each segment.
+    const start = 27 + (bytes[26] ?? 0);
+    if (hasText(bytes, start, "\x80theora")) return "video/ogg";
+    const isAudio = ["\x01vorbis", "OpusHead", "\x7fFLAC", "Speex   "].some(
+        (codec) => hasText(bytes, start, codec),
+    );
+
+    return isAudio ? "audio/ogg" : undefined;
+}
+
+/** WebM or Matroska, by the document type in the header. */
+function readMatroskaType(bytes: Uint8Array): string | undefined {
+    const end = Math.min(bytes.length, 256);
+    for (let offset = 4; offset + 3 < end; offset++) {
+        // The document type element, then its length in one byte.
+        if (bytes[offset] !== 0x42 || bytes[offset + 1] !== 0x82) continue;
+        if (hasText(bytes, offset + 2, "\x84webm")) return "video/webm";
+        if (hasText(bytes, offset + 2, "\x88matroska")) {
+            return "video/x-matroska";
+        }
+    }
+
+    return undefined;
+}
+
+/** The type of the sound after an ID3 tag, which is nearly always MP3. */
+function readTaggedAudioType(bytes: Uint8Array): string | undefined {
+    if (bytes.length < 10 || bytes[3]! === 0xff || bytes[4]! === 0xff) {
+        return undefined;
+    }
+
+    let size = 0;
+    for (let offset = 6; offset < 10; offset++) {
+        if (bytes[offset]! > 0x7f) return undefined;
+        size = size * 128 + bytes[offset]!;
+    }
+    const footer = (bytes[5]! & 0x10) === 0 ? 0 : 10;
+    const start = 10 + size + footer;
+    if (hasText(bytes, start, "fLaC")) return "audio/flac";
+
+    return isAacFrame(bytes, start) ? "audio/aac" : "audio/mpeg";
+}
+
+/** The formats with a short signature, each checked further. */
+function readShortSignatureType(bytes: Uint8Array): string | undefined {
+    if (isBitmap(bytes)) return "image/bmp";
+    if (isIcon(bytes)) return "image/vnd.microsoft.icon";
+    if (isBzip2(bytes)) return "application/x-bzip2";
+    if (hasText(bytes, 0, "OTTO") && isFontDirectory(bytes)) return "font/otf";
+    if (
+        (hasText(bytes, 0, "\0\x01\0\0") || hasText(bytes, 0, "true")) &&
+        isFontDirectory(bytes)
+    ) {
+        return "font/ttf";
+    }
+    if (
+        hasText(bytes, 0, "ttcf\0\x01\0\0") ||
+        hasText(bytes, 0, "ttcf\0\x02\0\0")
+    ) {
+        return "font/collection";
+    }
+    if (isEmbeddedFont(bytes)) return "application/vnd.ms-fontobject";
+    if (isAacFrame(bytes, 0)) return "audio/aac";
+
+    return isMpegAudioFrame(bytes) ? "audio/mpeg" : undefined;
+}
+
+/** `BM`, two empty reserved fields and a known size of the header. */
+function isBitmap(bytes: Uint8Array): boolean {
+    return (
+        hasText(bytes, 0, "BM") &&
+        readLittleEndian(bytes, 6, 4) === 0 &&
+        [12, 40, 52, 56, 64, 108, 124].includes(readLittleEndian(bytes, 14, 4))
+    );
+}
+
+/** An icon header whose first picture lies after the list of pictures. */
+function isIcon(bytes: Uint8Array): boolean {
+    const count = readLittleEndian(bytes, 4, 2);
+
+    return (
+        hasText(bytes, 0, "\0\0\x01\0") &&
+        count > 0 &&
+        bytes[9] === 0 &&
+        readLittleEndian(bytes, 10, 2) <= 1 &&
+        readLittleEndian(bytes, 14, 4) > 0 &&
+        readLittleEndian(bytes, 18, 4) >= 6 + 16 * count
+    );
+}
+
+/** `BZh`, the block size and the mark of the first or the last block. */
+function isBzip2(bytes: Uint8Array): boolean {
+    return (
+        hasText(bytes, 0, "BZh") &&
+        bytes[3]! >= 0x31 &&
+        bytes[3]! <= 0x39 &&
+        (hasText(bytes, 4, "1AY&SY") || hasText(bytes, 4, "\x17rE8P\x90"))
+    );
+}
+
+/** Whether the table count and the search range of a font agree. */
+function isFontDirectory(bytes: Uint8Array): boolean {
+    const tables = readBigEndian(bytes, 4, 2);
+
+    return (
+        tables > 0 &&
+        readBigEndian(bytes, 6, 2) === 16 * 2 ** Math.floor(Math.log2(tables))
+    );
+}
+
+/** The version and the magic number of an Embedded OpenType font. */
+function isEmbeddedFont(bytes: Uint8Array): boolean {
+    return (
+        hasText(bytes, 34, "LP") &&
+        [0x10000, 0x20001, 0x20002].includes(readLittleEndian(bytes, 8, 4))
+    );
+}
+
+/** An AAC frame header (ADTS) with a real sample rate and length. */
+function isAacFrame(bytes: Uint8Array, offset: number): boolean {
+    if (offset + 7 > bytes.length || bytes[offset] !== 0xff) return false;
+
+    const length = (readBigEndian(bytes, offset + 3, 3) >> 5) & 0x1fff;
+
+    return (
+        (bytes[offset + 1]! & 0xf6) === 0xf0 &&
+        ((bytes[offset + 2]! >> 2) & 0x0f) <= 12 &&
+        length >= 7
+    );
+}
+
+/** An MPEG audio frame header of layer II or III with real values. */
+function isMpegAudioFrame(bytes: Uint8Array): boolean {
+    if (bytes.length < 4 || bytes[0] !== 0xff) return false;
+
+    const second = bytes[1]!;
+    const third = bytes[2]!;
+    const layer = (second >> 1) & 3;
+
+    return (
+        (second & 0xe0) === 0xe0 &&
+        ((second >> 3) & 3) !== 1 &&
+        // Layer I is left out: the byte order mark of UTF-16 text looks like it.
+        (layer === 1 || layer === 2) &&
+        third >> 4 !== 0 &&
+        third >> 4 !== 0x0f &&
+        ((third >> 2) & 3) !== 3 &&
+        (bytes[3]! & 3) !== 2
+    );
+}
