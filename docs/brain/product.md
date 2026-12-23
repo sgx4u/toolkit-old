@@ -50,7 +50,7 @@ layout      libraries under packages/<pkg>, private tooling presets under config
 modules     array · astronomy · async · boolean · chunk · codemap · color · contrast · crypto · data-format
             date-time · diff · email · embedding · emoji · encoding · git · glob · holiday · html · http · india · json · language
             llm · markdown · number · object · password · phone · random · redact · search · shell · statistics
-            string · token · tree · unicode · validate · verification → README.md#modules
+            string · token · tree · unicode · unit · validate · verification → README.md#modules
 planned     cache · error · event · function · geo · id
             locale-data · money · prompt · sse · types · url, not built yet
 branches    develop (default, PR only) → beta and production · work on task/<module path with - for />-T-nnn

@@ -356,6 +356,13 @@
 
 <br />
 
+<h2 id="unit-words">📏 Unit words</h2>
+
+- **Unit name** — the text that names a unit of measure, such as `kilometer` or `fahrenheit`: the identifier `Intl` uses where it has one. See [unit](./brain/modules/unit/README.md).
+- **Kind of measure** — what a unit measures, such as length or mass. Only units of one kind convert into each other.
+
+<br />
+
 <h2 id="verification-words">✅ Verification words</h2>
 
 - **Bar** — what [verification D-003](./brain/modules/verification/README.md#d-003) says a review must meet; a review is done when the bar is met.
