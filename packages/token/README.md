@@ -1,7 +1,7 @@
 <div align="center">
 <h1 align="center">⚙️ @sgx4u/token-toolkit ⚙️</h1>
 
-<h3 align="center">Counts the tokens of OpenAI's o200k_base encoding, and estimates a token count from the text length.</h3>
+<h3 align="center">Counts the tokens of OpenAI's o200k_base encoding, and estimates a token count from the characters of a text.</h3>
 
 <p align="center">
     <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
@@ -19,7 +19,7 @@
 
 `@sgx4u/token-toolkit` is 2 functions that say how many tokens a text is for a language model: an exact count for OpenAI's `o200k_base` encoding, and a quick estimate for any model. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
 
-Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
+Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover.
 
 Versions follow [semantic versioning](https://semver.org): a breaking change needs a new major version.
 
@@ -46,16 +46,16 @@ countTokens("Hello, world!");
 // 4
 
 estimateTokenCount("Hello, world!");
-// 4
+// 5
 ```
 
 <br />
 
 <h2 id="conventions">📏 Conventions</h2>
 
-- **Nothing is mutated, and nothing throws.** No function changes its input, and every list or object it makes is a separate one.
+- **Nothing is mutated, and ordinary text never throws.** No function changes its input, and every list or object it makes is a separate one. The one exception: `countTokens` throws a `RangeError` when a text holds a character above U+00FF and an unbroken run of millions of letters or symbols.
 - **Exact for one encoding.** `countTokens` is exact for GPT-4o, GPT-4.1, GPT-5, o1, o3 and the other models of `o200k_base`. Other models count differently.
-- **The estimate is high.** A quarter token for each ASCII character and one for every other character, rounded up. A limit checked with it is safe for English and code.
+- **The estimate is usually high.** Letters and spaces cost little; digits, capitals inside a word and symbols cost more. On its test samples of English, French, German and Spanish prose, JSON, CSV, UUIDs, ISO dates, URLs, Base64, logs, Markdown tables, TypeScript, Python, CSS and HTML it is from the exact `o200k_base` count to 35% over it. On the Chinese and Japanese samples it is about 30% over, and on Russian, Hindi, Arabic, Thai, Greek, Hebrew, Bengali and Tamil text about two to three times the count. Other text can fall outside these ranges: short sentences and capitals can be well over, and columns of numbers padded with spaces and indented JSON arrays of numbers under. It can also be under for some Latin-script languages and for minified code, and far under for random letters and some scripts, such as Ethiopic. Keep a margin below a hard limit.
 - **The vocabulary is large.** `countTokens` adds about 1 MB (compressed) to a bundle and reads it on the first call. `estimateTokenCount` adds almost nothing.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.
 
