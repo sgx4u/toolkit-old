@@ -5,7 +5,7 @@
 
 <p align="center">
     <img src="https://img.shields.io/badge/START_HERE-2563eb?style=for-the-badge&labelColor=353535" alt="Start here" />
-    <img src="https://img.shields.io/badge/38_PACKAGE_MANUALS-16a34a?style=for-the-badge&labelColor=353535" alt="38 package manuals" />
+    <img src="https://img.shields.io/badge/39_PACKAGE_MANUALS-16a34a?style=for-the-badge&labelColor=353535" alt="39 package manuals" />
 </p>
 </div>
 
@@ -70,6 +70,7 @@ Read these first if you will change or release anything; they cover what no sing
 - [`@sgx4u/string-toolkit`](./string/README.md) — Grapheme-safe text helpers: case, slicing, search and replace, comparison, wrapping, slugs and quoting, built on Intl.
 - [`@sgx4u/token-toolkit`](./token/README.md) — Counts the tokens of OpenAI's o200k_base encoding, and estimates a token count from the text length.
 - [`@sgx4u/tree-toolkit`](./tree/README.md) — Builds, flattens, filters, maps and searches trees of plain objects.
+- [`@sgx4u/types-toolkit`](./types/README.md) — Utility types for objects, unions, JSON, arrays, strings and paths, with no runtime code.
 - [`@sgx4u/unicode-toolkit`](./unicode/README.md) — Finds, removes and reveals hidden characters, and spots look-alike and mixed-script text.
 - [`@sgx4u/validate-toolkit`](./validate/README.md) — Format checks for text: email, URL, UUID, IP address, IBAN, card number, postal code and more, with Zod's rules where Zod has the format.
 
