@@ -55,14 +55,16 @@ const reservedDeviceNames: ReadonlySet<string> = new Set([
  *
  * The call takes the text itself or one arguments object. `platform` is
  * `"windows"`, `"macos"` or `"linux"`; without it, the name must work on
- * all three. The name is not empty, not `.` or `..`, and holds no `/` or
- * NUL. Windows also refuses `<>:"\\|?*`, control characters, a trailing
+ * all three. The name is not empty, not `.` or `..`, and holds no `/`, NUL or
+ * invisible direction character: U+061C, U+200E, U+200F, U+202A through
+ * U+202E and U+2066 through U+2069 can make `gpj.exe` look like `exe.jpg`.
+ * No system refuses those, but a name that reads as another name is unsafe
+ * to show. Windows also refuses `<>:"\\|?*`, control characters, a trailing
  * space or dot, and the device names `CON`, `PRN`, `AUX`, `NUL`, `COM1`
  * through `COM9`, `LPT1` through `LPT9` and their superscript-digit forms,
  * also with an extension. It refuses `CONIN$` and `CONOUT$` as well, which
  * Windows opens as the console instead of a file. macOS also refuses `:`. The length is at most
  * 255 UTF-16 code units on Windows and macOS and 255 UTF-8 bytes on Linux.
- * The string package's `toFilename` writes names that pass these rules.
  * Empty text and any other shape give `false`. Nothing throws and no input
  * is mutated.
  *
@@ -101,7 +103,7 @@ function matchesPlatform(
     platform: FileNamePlatformType,
 ): boolean {
     if (text.length === 0 || text === "." || text === "..") return false;
-    if (hasSlashOrNul(text)) return false;
+    if (hasSlashOrNul(text) || hasDirectionControl(text)) return false;
     if (platform === "windows") return isWindowsFileName(text);
     if (platform === "macos") return isMacosFileName(text);
 
@@ -116,6 +118,11 @@ function hasSlashOrNul(text: string): boolean {
     }
 
     return false;
+}
+
+/** Whether `text` holds a Unicode `Bidi_Control` character. */
+function hasDirectionControl(text: string): boolean {
+    return /\p{Bidi_Control}/u.test(text);
 }
 
 /** Windows file-name rules, after the shared checks. */

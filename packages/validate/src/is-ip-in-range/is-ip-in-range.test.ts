@@ -60,6 +60,15 @@ describe("isIpInRange", () => {
         ).toBe(true);
     });
 
+    it("rejects a dotted IPv4 part in front of ::", () => {
+        expect(isIpInRange({ text: "36.0.1.1::", range: "2400::/8" })).toBe(
+            false,
+        );
+        expect(isIpInRange({ text: "102:304::1", range: "1.2.3.4::/16" })).toBe(
+            false,
+        );
+    });
+
     it("returns false for invalid input", () => {
         expect(isIpInRange({ text: "not-an-ip", range: "10.0.0.0/8" })).toBe(
             false,

@@ -45,12 +45,21 @@
 
 <br />
 
+<h2 id="cache-words">🗃️ Cache words</h2>
+
+- **Eviction** — a value leaving a cache: it expired, made room, was replaced or was deleted. See [cache](./brain/modules/cache/README.md).
+- **Least recently used** — the entry that was read or written longest ago, the first to go when a cache is full.
+- **Time to live** — how long a cached value may be used.
+- **Stale value** — a cached value that is past its fresh time and may still be shown while a fresh one loads.
+- **In-flight call** — a call that has started and not settled yet, which later callers can share.
+
+<br />
+
 <h2 id="chunk-words">✂️ Chunk words</h2>
 
 - **Batch** — a group of items that fit a token limit, and optionally an item-count limit, for one model request. See [chunk](./brain/modules/chunk/README.md).
 - **Chunk** — one piece of a text that fits a token limit, with its `start` and `end` offsets in the input. See [chunk](./brain/modules/chunk/README.md).
 - **Cue** — one timed subtitle in SRT or WebVTT, with a start time, an end time and the spoken text.
-- **Embedding** — a vector of numbers that stands for a text, from any model. See [chunk](./brain/modules/chunk/README.md).
 - **Heading path** — the titles of the headings a chunk of Markdown starts under, outermost first.
 - **Maximal marginal relevance** — picking items that are close to a query and unlike the items already picked. See [chunk](./brain/modules/chunk/README.md).
 - **Overlap** — the end of one chunk repeated at the start of the next, at most `overlapTokens` tokens.
@@ -133,6 +142,15 @@
 
 <br />
 
+<h2 id="embedding-words">🧭 Embedding words</h2>
+
+- **Binary vector** — a vector stored as one bit for each number, `1` for a number above 0. `toBinaryVector` writes it.
+- **Embedding** — the list of numbers a model gives for a text, so that texts with a like meaning get like lists. Also called an embedding vector. See [embedding](./brain/modules/embedding/README.md).
+- **Quantization** — storing each number of a vector with fewer bits, such as an 8-bit integer. `quantizeVector` does this.
+- **Zero vector** — a vector whose numbers are all 0. It has no direction, so the embedding package gives it a cosine similarity of `0` with everything.
+
+<br />
+
 <h2 id="emoji-words">😀 Emoji words</h2>
 
 - **Shortcode** — a name between colons, such as `:smile:`, that chat apps and GitHub show as an emoji. See [emoji](./brain/modules/emoji/README.md).
@@ -143,6 +161,21 @@
 <h2 id="encoding-words">🔐 Encoding words</h2>
 
 - **Punycode** — the ASCII form of an international domain name, such as `xn--bcher-kva` for `bücher`. See [encoding](./brain/modules/encoding/README.md).
+
+<br />
+
+<h2 id="error-words">🚨 Error words</h2>
+
+- **Cause chain** — an error, its `cause`, the cause of that one, and so on. See [error](./brain/modules/error/README.md).
+- **Result** — a plain object that says whether a call worked: `{ ok: true, value }` or `{ ok: false, error }`. See [error](./brain/modules/error/README.md).
+- **Serialized error** — an error written as JSON-safe data: its name, message, code, causes and properties. See [error](./brain/modules/error/README.md).
+
+<h2 id="event-words">📣 Event words</h2>
+
+- **Emitter** — an object that calls the listeners of a named event when `emit` is called. `createEventEmitter` makes one. See [event](./brain/modules/event/README.md).
+- **Observable value** — a value that calls its listeners when it changes. See [event](./brain/modules/event/README.md).
+- **State machine** — a fixed set of states and the events that move from one to another. `createStateMachine` makes a flat one, without states inside states. See [event](./brain/modules/event/README.md).
+- **Store** — an object that holds one state object, changes it by merging fields and calls its listeners. See [event](./brain/modules/event/README.md).
 
 <br />
 
@@ -183,6 +216,15 @@
 
 <br />
 
+<h2 id="id-words">🪪 Id words</h2>
+
+- **Check character** — the last character of a readable code, computed from the others, so that a typing mistake is seen. See [id](./brain/modules/id/README.md).
+- **Epoch** — the moment a service's snowflake ids count from. See [id](./brain/modules/id/README.md).
+- **Snowflake id** — a 64-bit id made of a time since an **Epoch**, a worker number and a counter. See [id](./brain/modules/id/README.md).
+- **ULID** — a 26-character id that starts with its creation time and sorts by it. See [id](./brain/modules/id/README.md).
+
+<br />
+
 <h2 id="india-words">🇮🇳 India words</h2>
 
 - **GSTIN** — the 15-character number of a business registered for GST. It holds a state code, a PAN, an entity number and a check character. See [india](./brain/modules/india/README.md).
@@ -204,10 +246,11 @@
 
 <h2 id="language-words">🗣️ Language words</h2>
 
+- **Key phrase** — a run of words with no stop word, punctuation or line break inside it, such as `machine learning`. `extractKeyPhrases` ranks them. See [language](./brain/modules/language/README.md).
 - **Minor unit** — the fraction of a currency, such as a cent or a paisa.
 - **Phonetic code** — a short code for how an English word sounds, so words that sound alike share one. `getSoundex`, `getMetaphone` and `getDoubleMetaphone` return one. See [language](./brain/modules/language/README.md).
 - **Stem** — the part of a word its forms share, such as `run` for `running`. `stemWord` returns the Porter2 stem, which is not always a word.
-- **Stop word** — a word so common that it says little about the subject of a text, such as `the`. `removeStopWords` and `extractKeywords` drop these words.
+- **Stop word** — a word so common that it says little about the subject of a text, such as `the`. `removeStopWords` and `extractKeywords` drop these words, and `extractKeyPhrases` ends a phrase at one.
 
 <br />
 
@@ -221,7 +264,7 @@
 <h2 id="markdown-words">📝 Markdown words</h2>
 
 - **Fenced code block** — a Markdown block opened and closed by a run of at least three backticks or tildes. `extractCodeBlocks` reads these blocks. See [markdown](./brain/modules/markdown/README.md).
-- **Front matter** — the YAML or TOML block at the top of a Markdown file, opened and closed by `---` or `+++`. `splitFrontMatter` separates it from the body, and `extractHeadings` skips the YAML form.
+- **Front matter** — the YAML or TOML block at the top of a Markdown file, opened and closed by `---` or `+++`. `splitFrontMatter` separates it from the body, and `extractHeadings` skips both forms.
 - **Heading anchor** — the GitHub slug of a Markdown heading: lower case, punctuation and images removed, spaces turned to `-`, with `-1`, `-2` and so on when the same slug repeats. `extractHeadings` returns these anchors.
 
 <br />
@@ -275,6 +318,8 @@
 - **BM25** — a formula that ranks texts for a query by how often its words appear and how rare they are. `rankTexts` uses it.
 - **Cosine similarity** — the cosine of the angle between two vectors, from `-1` (opposite) through `0` (orthogonal) to `1` (the same direction). See [search](./brain/modules/search/README.md).
 - **Fuzzy match** — a candidate whose characters contain a query in order, ranked for a command palette. `findFuzzyMatches` returns these matches.
+- **Search query** — what a person types in a search box: words, `"phrases"`, `-exclusions` and `field:value`. `parseSearchQuery` reads it into terms.
+- **Typo** — a missing, extra, wrong or swapped character. `searchItems` allows a few in longer words.
 - **Reciprocal rank fusion** — combining ranked lists by scoring each item as the sum of `weight / (constant + rank)` over the lists that hold it.
 
 <br />
@@ -282,6 +327,14 @@
 <h2 id="shell-words">🐚 Shell words</h2>
 
 - **POSIX shell** — a command shell such as `sh` or `bash` that follows the POSIX quoting rules. See [shell](./brain/modules/shell/README.md).
+
+<br />
+
+<h2 id="sse-words">📡 SSE words</h2>
+
+- **Server-sent events** — the HTML standard for a response that stays open and sends events as `text/event-stream`. See [sse](./brain/modules/sse/README.md).
+- **Keep-alive comment** — a line that starts with `:`, which carries no event and keeps a quiet connection open.
+- **Last event id** — the last `id` a stream has sent. A client that reconnects sends it as `Last-Event-ID`.
 
 <br />
 
@@ -333,8 +386,8 @@
 - **Safe redirect** — a redirect target that keeps a browser on the same site, or on a site that is allowed.
 - **Zod-backed check** — a format check whose answer is the one the matching Zod schema gives, with no rule added or removed.
 - **Card brand** — the payment network `getCreditCardBrand` names from the issuer prefix, such as `visa` or `mastercard`.
-- **Parcel carrier** — the carrier `getParcelCarrier` names from a tracking number: `ups`, `fedex`, `usps` or `dhl`.
-- **Tracking number** — a parcel identifier whose format and check digit `isTrackingNumber` accepts for UPS, FedEx, USPS or DHL.
+- **Parcel carrier** — the carrier `getParcelCarrier` names from a tracking number: `ups`, `fedex`, `usps`, `dhl`, `amazon` or `postal`, the postal operator of the country an S10 number ends in.
+- **Tracking number** — a parcel identifier whose format, and check digit where it has one, `isTrackingNumber` accepts for a parcel carrier.
 - **Public IP address** — an IPv4 or IPv6 address that `isPublicIp` accepts as globally reachable. A hostname is resolved first, and the connection is made to the checked address.
 - **Bank code** — the national clearing identifier of a bank or branch, such as a UK sort code, an Australian BSB or an Indian IFSC. A valid shape does not say that the code is issued.
 - **Card expiry** — the month and year through which a payment card stays valid, as `isCardExpiry` reads it.

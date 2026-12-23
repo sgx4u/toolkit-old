@@ -45,4 +45,59 @@ describe("mergeDeep", () => {
         expect(merged["nested"]).not.toBe(source["nested"]);
         expect(merged["self"]).toBe(merged);
     });
+
+    it("reads the own properties of a class instance in the list", () => {
+        class Settings {
+            port = 80;
+        }
+
+        expect(
+            mergeDeep({ objects: [new Settings(), { a: 1 }] }),
+        ).toStrictEqual({ port: 80, a: 1 });
+    });
+
+    it("merges many objects without changing them, also around a cycle", () => {
+        const objects = [{ a: { b: [1] } }, { a: { b: [2] } }, { a: { c: 3 } }];
+
+        expect(mergeDeep({ objects, arrays: "concat" })).toStrictEqual({
+            a: { b: [1, 2], c: 3 },
+        });
+        expect(objects[0]).toStrictEqual({ a: { b: [1] } });
+
+        const loop: Record<string, unknown> = { n: 1 };
+        loop["self"] = loop;
+        const merged = mergeDeep<{ n: number; self: { n: number } }>({
+            objects: [loop, { self: { n: 2 } }],
+        });
+
+        expect(merged.n).toBe(1);
+        expect(merged.self.n).toBe(2);
+    });
+
+    it("does not write into a copy held in two places", () => {
+        const shared = { n: 1 };
+
+        const result = mergeDeep({
+            objects: [
+                { a: {}, b: {} },
+                { a: shared, b: shared },
+                { a: { extra: true } },
+            ],
+        });
+
+        expect(result).toEqual({ a: { n: 1, extra: true }, b: { n: 1 } });
+    });
+
+    it("merges a shared object into each value it meets", () => {
+        const shared = { n: 1 };
+
+        expect(
+            mergeDeep({
+                objects: [
+                    { a: { x: 1 }, b: { y: 1 } },
+                    { a: shared, b: shared },
+                ],
+            }),
+        ).toEqual({ a: { x: 1, n: 1 }, b: { y: 1, n: 1 } });
+    });
 });

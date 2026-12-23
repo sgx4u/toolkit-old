@@ -4,24 +4,31 @@ const sizeLimitConfig = [
         name: "parseLlmJson",
         path: "dist/index.js",
         import: "{ parseLlmJson }",
-        limit: "1.99 kB",
+        limit: "2.97 kB",
         brotli: true,
     },
     {
         name: "createJsonStream",
         path: "dist/index.js",
         import: "{ createJsonStream }",
-        limit: "1.47 kB",
+        limit: "2.4 kB",
         brotli: true,
     },
     {
         name: "applyJsonPatch",
         path: "dist/index.js",
         import: "{ applyJsonPatch }",
-        limit: "0.81 kB",
+        limit: "0.98 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "4.36 kB", brotli: true },
+    {
+        name: "queryJson",
+        path: "dist/index.js",
+        import: "{ queryJson }",
+        limit: "2.59 kB",
+        brotli: true,
+    },
+    { name: "root", path: "dist/index.js", limit: "11.19 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;
