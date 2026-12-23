@@ -100,10 +100,10 @@ getGeohashRanges({
     unit: "kilometers",
 });
 // [
-//     { start: "u09tg", end: "u09tg~" },
-//     { start: "u09tu", end: "u09tu~" },
-//     { start: "u09w5", end: "u09w5~" },
-//     { start: "u09wh", end: "u09wh~" },
+//     { start: "u09tg", end: "u09tgzzzzzzzzzzzzzzz" },
+//     { start: "u09tu", end: "u09tuzzzzzzzzzzzzzzz" },
+//     { start: "u09w5", end: "u09w5zzzzzzzzzzzzzzz" },
+//     { start: "u09wh", end: "u09whzzzzzzzzzzzzzzz" },
 // ]
 ```
 

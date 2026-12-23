@@ -10,8 +10,8 @@ import type { ExpandBoundingBoxArgumentsType } from "./expand-bounding-box.type.
  * margin round a map view.
  *
  * The longitudes grow by what the distance needs at the latitude of the box
- * farthest from the equator. A box that reaches a pole spans every longitude.
- * The given box is not changed.
+ * farthest from the equator. With a distance above 0, a box that reaches a pole
+ * spans every longitude. The given box is not changed.
  *
  * @throws {RangeError} When the box has a side out of range or `south` above
  * `north`, or `distance` is not a finite number of 0 or more.

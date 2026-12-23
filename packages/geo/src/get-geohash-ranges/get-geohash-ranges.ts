@@ -3,6 +3,7 @@ import { assertLength, readCoordinate } from "../utils/assert.util.js";
 import { getBoxWidth, reachesAntimeridian } from "../utils/box.util.js";
 import {
     getGridSize,
+    longestGeohash,
     readCellIndex,
     writeCell,
 } from "../utils/geohash.util.js";
@@ -28,10 +29,17 @@ const mostCells = 16;
  * within the radius. Cells that follow each other are joined into one range.
  * A circle over the antimeridian or round a pole is covered too.
  *
+ * A byte-order collation is safest for the column: `C` in PostgreSQL, a `_bin`
+ * collation in MySQL, the default in MongoDB and SQLite. The ranges also work
+ * under common language-aware collations, such as the Unicode default, English,
+ * French and German. They miss places where a language reorders or pairs
+ * letters, such as Estonian, Lithuanian, Czech or Hungarian, and where digits
+ * are compared as numbers.
+ *
  * @throws {RangeError} When the centre is not a coordinate or `radius` is not
  * a finite number of 0 or more.
  * @example
- * getGeohashRanges({ center: { latitude: 48.8584, longitude: 2.2945 }, radius: 1, unit: "kilometers" }) // [{ start: "u09tg", end: "u09tg~" }, { start: "u09tu", end: "u09tu~" }, { start: "u09w5", end: "u09w5~" }, { start: "u09wh", end: "u09wh~" }]
+ * getGeohashRanges({ center: { latitude: 48.8584, longitude: 2.2945 }, radius: 1, unit: "kilometers" }) // [{ start: "u09tg", end: "u09tgzzzzzzzzzzzzzzz" }, { start: "u09tu", end: "u09tuzzzzzzzzzzzzzzz" }, { start: "u09w5", end: "u09w5zzzzzzzzzzzzzzz" }, { start: "u09wh", end: "u09whzzzzzzzzzzzzzzz" }]
  * @see {@link sortByDistance} Keeps the results within the radius.
  * @see {@link getBoundingBoxAround} Gives the box of the same circle.
  */
@@ -89,8 +97,10 @@ function joinCells(cells: string[]): GeohashRangeType[] {
     for (const cell of cells.sort()) {
         const index = readCellIndex(cell);
         const range = ranges.at(-1);
-        if (range && index === previous + 1) range.end = `${cell}~`;
-        else ranges.push({ start: cell, end: `${cell}~` });
+        // Padded with the last digit, not a mark that some collations move.
+        const end = cell.padEnd(longestGeohash, "z");
+        if (range && index === previous + 1) range.end = end;
+        else ranges.push({ start: cell, end });
         previous = index;
     }
 

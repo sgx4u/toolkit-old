@@ -87,8 +87,28 @@ describe("getGeohashRanges", () => {
                 center: { latitude: 0, longitude: 0 },
                 radius: Number.MAX_SAFE_INTEGER,
             }),
-        ).toEqual([{ start: "0", end: "z~" }]);
+        ).toEqual([{ start: "0", end: "z".repeat(20) }]);
     });
+
+    it.each(["und", "en-US", "de", "fr", "es", "sv", "tr", "ja", "zh"])(
+        "finds places under the %s collation",
+        (locale) => {
+            const { compare } = new Intl.Collator(locale);
+            const center = { latitude: 48.8584, longitude: 2.2945 };
+            const ranges = getGeohashRanges({ center, radius: 1000 });
+            for (const length of [9, 20]) {
+                const geohash = encodeGeohash({ coordinate: center, length });
+
+                expect(
+                    ranges.some(
+                        ({ start, end }) =>
+                            compare(start, geohash) <= 0 &&
+                            compare(geohash, end) <= 0,
+                    ),
+                ).toBe(true);
+            }
+        },
+    );
 
     it("refuses a negative radius", () => {
         expect(() =>

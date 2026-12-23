@@ -12,7 +12,7 @@ import type { GetMidpointArgumentsType } from "./get-midpoint.type.js";
  * @throws {RangeError} When a latitude is not from -90 to 90 or a longitude is
  * not finite.
  * @example
- * getMidpoint({ from: { latitude: -17, longitude: 178 }, to: { latitude: -14, longitude: -172 } }) // { latitude: -15.556342386418725, longitude: -176.96359755731916 }
+ * getMidpoint({ from: { latitude: -17, longitude: 178 }, to: { latitude: -14, longitude: -172 } }) // { latitude: -15.556342386418715, longitude: -176.96359755731916 }
  * @see {@link getIntermediatePoint} Gives any share of the way.
  * @see {@link getCenter} Gives the centre of many places.
  */

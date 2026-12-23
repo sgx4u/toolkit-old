@@ -85,4 +85,11 @@ describe("getPolygonArea", () => {
             "getPolygonArea: polygon[0].latitude",
         );
     });
+
+    it("skips an empty polygon wherever it is", () => {
+        const corners = square(0, 1);
+
+        expect(getPolygonArea([[], [corners]])).toBe(getPolygonArea(corners));
+        expect(getPolygonArea([[], []])).toBe(0);
+    });
 });

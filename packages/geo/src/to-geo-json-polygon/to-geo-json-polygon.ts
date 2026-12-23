@@ -1,4 +1,8 @@
-import { flattenRing, readPolygons } from "../utils/polygon.util.js";
+import {
+    flattenRing,
+    isPolygonList,
+    readPolygons,
+} from "../utils/polygon.util.js";
 import type {
     GeoJsonPolygonType,
     GeoJsonPositionType,
@@ -29,10 +33,8 @@ export function toGeoJsonPolygon(polygon: PolygonType): GeoJsonPolygonType {
     });
     const [first] = written;
     if (!first) throwNoRing();
-    const [corner] = polygon;
-    const isList = Array.isArray(corner) && Array.isArray(corner[0]);
 
-    return isList
+    return isPolygonList(polygon)
         ? { type: "MultiPolygon", coordinates: written }
         : { type: "Polygon", coordinates: first };
 }

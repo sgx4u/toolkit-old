@@ -10,6 +10,15 @@ describe("readPolygons", () => {
         expect(readPolygons([[corner]], "test")).toEqual([[[corner]]]);
         expect(readPolygons([[[corner]]], "test")).toEqual([[[corner]]]);
     });
+
+    it("reads the shape past empty entries", () => {
+        expect(readPolygons([[], [[corner]]], "test")).toEqual([
+            [],
+            [[corner]],
+        ]);
+        expect(readPolygons([[], [corner]], "test")).toEqual([[[], [corner]]]);
+        expect(readPolygons([[], []], "test")).toEqual([]);
+    });
 });
 
 describe("flattenRing", () => {

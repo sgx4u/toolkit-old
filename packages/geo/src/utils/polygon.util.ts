@@ -16,7 +16,7 @@ export type FlatRingType = {
 
 /**
  * Reads any of the polygon shapes as a list of polygons, each a list of rings,
- * with every corner checked.
+ * with every corner checked. Empty entries do not decide the shape.
  *
  * @throws {RangeError} When a corner is not a coordinate.
  */
@@ -25,21 +25,42 @@ export function readPolygons(
     functionName: string,
 ): CoordinateType[][][] {
     const argument = "polygon";
-    const [first] = polygon;
+    const first = findFilled(polygon);
     if (first === undefined) return [];
     if (!Array.isArray(first)) {
         return [
             [readPath(polygon as CoordinateType[], { functionName, argument })],
         ];
     }
-    const [inner] = first;
-    const polygons = Array.isArray(inner)
-        ? (polygon as CoordinateType[][][])
+    const polygons = isPolygonList(polygon)
+        ? polygon
         : [polygon as CoordinateType[][]];
 
     return polygons.map((rings) =>
         rings.map((ring) => readPath(ring, { functionName, argument })),
     );
+}
+
+/**
+ * Tells whether a shape is a list of polygons, read from its first entry that
+ * is not empty.
+ *
+ * @example
+ * isPolygonList([[], [[{ latitude: 0, longitude: 0 }]]]) // true
+ */
+export function isPolygonList(
+    polygon: PolygonType,
+): polygon is CoordinateType[][][] {
+    const first = findFilled(polygon);
+
+    return Array.isArray(first) && Array.isArray(first[0]);
+}
+
+/** The first corner, ring or polygon of a shape that is not an empty list. */
+function findFilled(
+    polygon: PolygonType,
+): CoordinateType | CoordinateType[] | CoordinateType[][] | undefined {
+    return polygon.find((entry) => !Array.isArray(entry) || entry.length > 0);
 }
 
 /**

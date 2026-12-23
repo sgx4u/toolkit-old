@@ -8,8 +8,8 @@ import type { GetBearingArgumentsType } from "./get-bearing.type.js";
  *
  * The result is in degrees from 0 up to 360, clockwise from north. It is the
  * bearing at the start: along a great circle it changes on the way. The same
- * place twice gives 0. At a pole the bearing is counted from the meridian of
- * the pole's longitude.
+ * coordinate twice gives 0. At a pole the bearing is counted from the meridian
+ * of its longitude, so a pole written with two longitudes need not give 0.
  *
  * @throws {RangeError} When a latitude is not from -90 to 90 or a longitude is
  * not finite.

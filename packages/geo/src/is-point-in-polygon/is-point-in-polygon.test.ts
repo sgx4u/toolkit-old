@@ -99,4 +99,13 @@ describe("isPointInPolygon", () => {
             }
         }
     });
+
+    it("skips an empty polygon wherever it is", () => {
+        const coordinate = at(5, 5);
+
+        expect(isPointInPolygon({ coordinate, polygon: [[], [outline]] })).toBe(
+            true,
+        );
+        expect(isPointInPolygon({ coordinate, polygon: [[], []] })).toBe(false);
+    });
 });

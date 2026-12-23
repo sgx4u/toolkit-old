@@ -67,4 +67,18 @@ describe("clusterCoordinates", () => {
             clusterCoordinates({ ...call, zoom: 1, cellSize: "60" as never }),
         ).toThrow("clusterCoordinates: cellSize");
     });
+
+    it("keeps places past the south edge of the map in the last row", () => {
+        const clusters = clusterCoordinates({
+            items: [-85, -85.06, -90].map((latitude) => ({
+                latitude,
+                longitude: 10,
+            })),
+            getCoordinate: (marker) => marker,
+            zoom: 0,
+            cellSize: 64,
+        });
+
+        expect(clusters).toHaveLength(1);
+    });
 });

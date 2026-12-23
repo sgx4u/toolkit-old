@@ -18,6 +18,6 @@ export type GetGeohashRangesArgumentsType = {
 export type GeohashRangeType = {
     /** Lowest text of the range. */
     start: string;
-    /** Highest text of the range. It ends in `~`, which sorts after `z`. */
+    /** Highest text of the range, filled with `z` to 20 characters. */
     end: string;
 };

@@ -7,7 +7,8 @@ import type { EncodeGeohashArgumentsType } from "./encode-geohash.type.js";
  * their first characters.
  *
  * A geohash names a cell, not a point. A place on the line between two cells
- * takes the northern or eastern one.
+ * takes the northern or eastern one. The antimeridian is the exception:
+ * longitude 180 takes the cell west of it and -180 the cell east of it.
  *
  * @throws {RangeError} When the place is not a coordinate or `length` is not a
  * whole number from 1 to 20.

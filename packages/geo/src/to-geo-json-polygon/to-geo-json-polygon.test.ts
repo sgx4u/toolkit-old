@@ -61,4 +61,13 @@ describe("toGeoJsonPolygon", () => {
             );
         },
     );
+
+    it.each([[[[], [clockwise]]], [[[], []]]])(
+        "says that a ring is missing in %j",
+        (polygon) => {
+            expect(() => toGeoJsonPolygon(polygon)).toThrow(
+                "at least one ring of corners",
+            );
+        },
+    );
 });

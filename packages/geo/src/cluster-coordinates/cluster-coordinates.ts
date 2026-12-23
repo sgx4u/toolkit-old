@@ -54,7 +54,9 @@ export function clusterCoordinates<Item>({
             latitude: coordinate.latitude,
             longitude: longitude === 180 ? -180 : longitude,
         });
-        const key = `${Math.floor(x * perWorld)}:${Math.floor(y * perWorld)}`;
+        // The south edge of the map belongs to the last row.
+        const row = Math.min(Math.ceil(perWorld) - 1, Math.floor(y * perWorld));
+        const key = `${Math.floor(x * perWorld)}:${row}`;
         const cell = cells.get(key);
         if (cell) {
             cell.items.push(item);
@@ -65,7 +67,7 @@ export function clusterCoordinates<Item>({
     }
 
     return Array.from(cells.values(), (cell) => ({
-        // Items of one cell are close together, so they never cancel out.
+        // Places of a very large cell can cancel out: then the first one is used.
         coordinate: getMeanCoordinate(cell.coordinates) ?? cell.coordinates[0]!,
         items: cell.items,
     }));
