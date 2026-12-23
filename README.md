@@ -62,7 +62,7 @@ The root workspace package is `@sgx4u/toolkit`. It is private and has no `versio
 
 <h2 id="packages">📦 Packages</h2>
 
-Libraries live in `packages/<name>`.
+Libraries live in `packages/<name>`. The [package manuals](./docs/project/README.md#package-manuals) list every one with a line on what it does.
 
 - 💠 Run `pnpm exec turbo gen package`. The generator asks for the package name, the kind, the runtime, and the owner, and writes every file the checks expect. Each function is a folder under `src`, and its JSDoc is its documentation ([Function documentation](./CONTRIBUTING.md#function-documentation)). For a library under `packages/`, `pnpm functions` writes `FUNCTIONS.md` from the JSDoc; a config preset's list is written by hand. After the first build, run `pnpm size:fit <name>`. Replace the scaffold, and describe the library in its README, before the first release. The layout and the checks are in [CONTRIBUTING.md](./CONTRIBUTING.md#packages).
 
