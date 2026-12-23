@@ -8,6 +8,7 @@ import type { ConfigFileOutputType } from "../../config/config-schema/config-sch
 export function buildConfig(options: {
     packages: ConfigFileOutputType["packages"];
     root: string;
+    extraFolders?: readonly string[] | undefined;
 }): ConfigFileOutputType {
     return configSchema.parse({
         $schema: "https://unpkg.com/@sgx4u/codemap-toolkit/schema/config.json",
@@ -15,10 +16,9 @@ export function buildConfig(options: {
         root: options.root,
         tsconfig: "tsconfig.json",
         packages: options.packages,
-        include: ["src", "app"].flatMap((folder) => [
-            `${folder}/**/*.ts`,
-            `${folder}/**/*.tsx`,
-        ]),
+        include: ["src", "app", ...(options.extraFolders ?? [])].flatMap(
+            (folder) => [`${folder}/**/*.ts`, `${folder}/**/*.tsx`],
+        ),
         exclude: [
             "**/*.test.ts",
             "**/*.test.tsx",

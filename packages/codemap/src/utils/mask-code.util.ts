@@ -1,11 +1,11 @@
 /**
- * Blanks out the code in Markdown: fenced blocks and inline code spans become
- * spaces, so a search for links or headings never finds one that is only
+ * Blanks out the code in Markdown: fenced blocks, indented blocks outside lists
+ * and inline code spans become spaces, so a search for links or headings never finds one that is only
  * quoted.
  */
 export function maskCode(markdown: string): string {
     // A code span cannot cross a blank line.
-    return maskFences(markdown).replaceAll(
+    return maskIndented(maskFences(markdown)).replaceAll(
         /(?<!`)(`+)(?!`)(?:(?!\n[ \t]*\r?\n)[\s\S])*?(?<!`)\1(?!`)/gu,
         toSpaces,
     );
@@ -30,6 +30,41 @@ function maskFences(markdown: string): string {
                 fence = undefined;
             }
             return toSpaces(line);
+        })
+        .join("");
+}
+
+/** A list item or a footnote, whose indented lines below are its text. */
+const LIST_LINE = /^ {0,3}(?:[-*+]|\d{1,9}[.)]|\[\^[^\]]*\]:)(?:\s|$)/u;
+
+/**
+ * Blanks code blocks made by indenting four spaces or a tab after a blank line
+ * or a heading. Indented text under a list item is left, being part of it.
+ */
+function maskIndented(markdown: string): string {
+    let canStart = true;
+    let isList = false;
+    let isCode = false;
+    return markdown
+        .split(/(?<=\n)/u)
+        .map((line) => {
+            if (line.trim() === "") {
+                canStart = true;
+                return line;
+            }
+            if (/^(?: {4}| {0,3}\t)/u.test(line) && !isList) {
+                isCode ||= canStart;
+                canStart = false;
+                return isCode ? toSpaces(line) : line;
+            }
+            if (LIST_LINE.test(line)) {
+                isList = true;
+            } else if (canStart && !/^\s/u.test(line)) {
+                isList = false;
+            }
+            isCode = false;
+            canStart = /^ {0,3}#{1,6}\s/u.test(line);
+            return line;
         })
         .join("");
 }
