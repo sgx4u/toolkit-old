@@ -143,4 +143,16 @@ describe("findNearestVectors", () => {
             );
         },
     );
+
+    it("finds every exact copy at a minimumScore of 1", () => {
+        for (const vector of randomVectors(384, 200, 7)) {
+            const found = findNearestVectors({
+                items: [vector],
+                getVector: (item) => item,
+                query: [...vector],
+                minimumScore: 1,
+            });
+            expect(found.map((entry) => entry.score)).toEqual([1]);
+        }
+    });
 });

@@ -80,6 +80,7 @@ The runtime dependencies are [`async`](../async/README.md) for retries, [`chunk`
 - Every function accepts `number[]` and `Float32Array`, and the hot loops allocate nothing per item.
 - Vectors of different lengths are a `RangeError` in every function.
 - A zero vector has no direction: its cosine similarity with anything is `0`, and normalizing it gives zeros. No function gives `NaN` for it.
+- A cosine similarity within `1e-7` of 1 is exactly 1, because rounding, also to 32-bit floats, leaves equal vectors just below it. `toSimilarity` in `utils/vector.util.ts` applies this to every score and comparison with a minimum.
 - A search, a grouping, `quantizeVector` and `toBinaryVector` throw a `RangeError` for a `NaN` or `Infinity` component, which would spoil their result. Plain vector math gives what arithmetic gives.
 - Cosine similarity of two vectors is `getCosineSimilarity` of [`search`](../search/README.md), and the package exports no other. The loops that compare many vectors compute it in `utils/vector.util.ts`. Batching by tokens comes from [`chunk`](../chunk/README.md), and the seeded source for clustering from [`random`](../random/README.md).
 

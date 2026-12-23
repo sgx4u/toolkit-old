@@ -142,4 +142,14 @@ describe("createVectorIndex", () => {
             sample().add({ id: "a", vector: [1, Number.POSITIVE_INFINITY] }),
         ).toThrow(RangeError);
     });
+
+    it("finds every stored copy at a minimumScore of 1", () => {
+        for (const vector of randomVectors(384, 200, 7)) {
+            const index = createVectorIndex();
+            index.add({ id: "a", vector });
+            expect(index.search({ query: vector, minimumScore: 1 })).toEqual([
+                { id: "a", score: 1 },
+            ]);
+        }
+    });
 });

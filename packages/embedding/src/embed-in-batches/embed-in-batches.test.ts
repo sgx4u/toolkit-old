@@ -167,4 +167,33 @@ describe("embedInBatches", () => {
             embedInBatches({ texts, embed, ...options }),
         ).rejects.toThrow(RangeError);
     });
+
+    it("names itself when a text is over maxTokens", async () => {
+        await expect(
+            embedInBatches({
+                texts: ["a", "bbb"],
+                embed,
+                maxTokens: 2,
+                countTokens: (text) => text.length,
+            }),
+        ).rejects.toThrow(
+            new RangeError(
+                "embedInBatches: maxTokens must be at least the token count of the item at index 1, received 2",
+            ),
+        );
+    });
+
+    it("passes on an error of countTokens as it is", async () => {
+        const failure = new RangeError("no tokenizer");
+        await expect(
+            embedInBatches({
+                texts: ["a"],
+                embed,
+                maxTokens: 2,
+                countTokens: () => {
+                    throw failure;
+                },
+            }),
+        ).rejects.toBe(failure);
+    });
 });

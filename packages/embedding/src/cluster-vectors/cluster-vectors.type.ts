@@ -28,6 +28,9 @@ export type ClusterVectorsArgumentsType<Item> = {
 export type VectorClusterType<Item> = {
     /** The items of the cluster, in input order. */
     items: Item[];
-    /** The mean direction of their vectors, of length 1. */
+    /**
+     * The mean direction of their vectors, of length 1. It is all zeros when
+     * they have none: all zero vectors, or vectors that cancel out.
+     */
     centroid: number[];
 };

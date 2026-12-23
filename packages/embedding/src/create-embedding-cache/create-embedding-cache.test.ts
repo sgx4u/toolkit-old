@@ -161,4 +161,49 @@ describe("createEmbeddingCache", () => {
             }),
         ).toThrow(RangeError);
     });
+
+    it("rejects on an abort while embed ignores the signal", async () => {
+        const controller = new AbortController();
+        const embed = vi.fn(() => new Promise<number[][]>(() => undefined));
+        const cached = createEmbeddingCache({ embed, model: "m" });
+        const result = cached(["a"], { signal: controller.signal });
+        await vi.waitFor(() => expect(embed).toHaveBeenCalled());
+        controller.abort("stop");
+        await expect(result).rejects.toBe("stop");
+    });
+
+    it("does not call embed after an abort during a read", async () => {
+        const controller = new AbortController();
+        const embed = spyEmbed();
+        const cached = createEmbeddingCache({
+            embed,
+            model: "m",
+            store: {
+                get: async () => {
+                    controller.abort("stop");
+                    return undefined;
+                },
+                set: () => undefined,
+            },
+        });
+        await expect(cached(["a"], { signal: controller.signal })).rejects.toBe(
+            "stop",
+        );
+        expect(embed).not.toHaveBeenCalled();
+    });
+
+    it("rejects on an abort during a write", async () => {
+        const controller = new AbortController();
+        const cached = createEmbeddingCache({
+            embed: spyEmbed(),
+            model: "m",
+            store: {
+                get: () => undefined,
+                set: () => controller.abort("stop"),
+            },
+        });
+        await expect(cached(["a"], { signal: controller.signal })).rejects.toBe(
+            "stop",
+        );
+    });
 });

@@ -1,6 +1,7 @@
 import { createSeededRandom } from "@sgx4u/random-toolkit";
 import { assertCount } from "../utils/assert.util.js";
 import {
+    getUnitDot,
     getUnitSimilarity,
     toUnitVector,
     toUnitVectors,
@@ -10,9 +11,6 @@ import type {
     VectorClusterType,
 } from "./cluster-vectors.type.js";
 
-// Rounding leaves equal unit vectors this far apart at most.
-const sameDistance = 1e-12;
-
 /**
  * Splits items into a chosen number of clusters of alike vectors, by k-means on
  * cosine similarity.
@@ -21,8 +19,9 @@ const sameDistance = 1e-12;
  * apart with a seeded random source, so a call repeats for the same seed; then
  * each item joins its most alike centre and the centres move to the mean of
  * their items, until nothing moves. Every item is in one cluster. There are
- * fewer than `count` clusters when there are fewer different vectors or a
- * cluster empties. The result is a good split, not always the best one, and
+ * fewer than `count` clusters when there are fewer different directions or a
+ * cluster empties; a zero vector starts no cluster of its own and
+ * joins one of the others. The result is a good split, not always the best one, and
  * another seed may give another. The inputs are not mutated.
  *
  * The work grows with items times clusters times rounds.
@@ -100,15 +99,21 @@ function pickCentres(
     count: number,
     random: () => number,
 ): Float64Array[] {
-    const centres = [units[Math.floor(random() * units.length)]!];
+    // A zero vector joins the first centre wherever it is, so it starts none.
+    const isZero = units.map((unit) => unit.every((value) => value === 0));
+    const directions = units.filter((_unit, at) => !isZero[at]);
+    const starts = directions.length > 0 ? directions : units;
+    const centres = [starts[Math.floor(random() * starts.length)]!];
     const distances = new Array<number>(units.length).fill(
         Number.POSITIVE_INFINITY,
     );
-    while (centres.length < count) {
+    const most = Math.min(count, units.length);
+    while (centres.length < most) {
         let total = 0;
         for (let at = 0; at < units.length; at += 1) {
-            let distance = 1 - getUnitSimilarity(units[at]!, centres.at(-1)!);
-            if (distance < sameDistance) distance = 0;
+            const distance = isZero[at]
+                ? 0
+                : 1 - getUnitSimilarity(units[at]!, centres.at(-1)!);
             distances[at] = Math.min(distances[at]!, distance);
             total += distances[at]!;
         }
@@ -137,7 +142,7 @@ function assignToCentres(
         let best = 0;
         let bestScore = Number.NEGATIVE_INFINITY;
         for (let centre = 0; centre < centres.length; centre += 1) {
-            const score = getUnitSimilarity(unit, centres[centre]!);
+            const score = getUnitDot(unit, centres[centre]!);
             if (score > bestScore) {
                 best = centre;
                 bestScore = score;

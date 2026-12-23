@@ -24,7 +24,7 @@ A model can turn a text into a list of numbers, an [embedding](../../glossary.md
 - Join a search by meaning with a search by words
 - Drop near copies, or group feedback and tickets by theme
 - Store vectors in a quarter, or a thirty-second, of the space
-- Embed thousands of texts in batches, without paying twice for one text
+- Embed thousands of texts in batches, and read the ones embedded before from a cache
 
 A search compares every vector, so the answer is exact. Past a few hundred thousand vectors, use a vector database.
 

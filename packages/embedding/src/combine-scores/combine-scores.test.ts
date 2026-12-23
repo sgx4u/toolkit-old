@@ -100,4 +100,14 @@ describe("combineScores", () => {
             }),
         ).toThrow(RangeError);
     });
+
+    it("never scores above 1 after rounding", () => {
+        const list = [{ id: "a", score: 1 }];
+        const [best] = combineScores({
+            lists: [list, list, list],
+            by,
+            weights: [0.1, 0.4, 0.1],
+        });
+        expect(best!.score).toBe(1);
+    });
 });

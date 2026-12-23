@@ -98,4 +98,15 @@ describe("groupBySimilarity", () => {
             groupBySimilarity({ items: [[1]], getVector, ...options }),
         ).toThrow(RangeError);
     });
+
+    it("groups every exact copy at a minimumScore of 1", () => {
+        const vectors = randomVectors(384, 200, 7);
+        const { groups, ungrouped } = groupBySimilarity({
+            items: [...vectors, ...vectors.map((vector) => [...vector])],
+            getVector: (vector) => vector,
+            minimumScore: 1,
+        });
+        expect(groups).toHaveLength(200);
+        expect(ungrouped).toEqual([]);
+    });
 });

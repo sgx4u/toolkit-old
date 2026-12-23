@@ -152,6 +152,12 @@ function listArguments(ordinary: unknown): unknown[] {
     if (typeof ordinary !== "object" || ordinary === null) return [ordinary];
 
     const variants: object[] = [ordinary];
+    if ("items" in ordinary) {
+        variants.push({ ...ordinary, items: [[0, 0], ...items] });
+        for (const count of awkwardNumbers) {
+            variants.push({ ...ordinary, items: [[0, 0]], count });
+        }
+    }
     for (const [field, value] of Object.entries(ordinary)) {
         if (typeof value !== "number") continue;
         for (const awkward of awkwardNumbers) {

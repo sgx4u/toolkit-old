@@ -14,7 +14,7 @@ import type { CombineScoresArgumentsType } from "./combine-scores.type.js";
  * the higher score counts. Results with the same score keep the order they first appear
  * in. The inputs are not mutated.
  *
- * @returns Entries of the first-seen input entry and its combined score, from 0 through 1, best first.
+ * @returns Entries of an input entry and its combined score, from 0 through 1, best first. The entry is the one from the first list that holds the key.
  * @throws {@link RangeError} When a `score` is not finite, or `weights` is not one finite number of at least 0 for each list with a sum above 0.
  * @example
  * combineScores({
@@ -58,9 +58,11 @@ export function combineScores<Entry extends { score: number }>({
         }
     }
 
-    return Array.from(combined.values()).sort(
-        (first, second) => second.score - first.score,
-    );
+    const results = Array.from(combined.values());
+    // The shares of a result in every list can add up to just above 1.
+    for (const result of results) result.score = Math.min(1, result.score);
+
+    return results.sort((first, second) => second.score - first.score);
 }
 
 /** The best entry of each key in a list, with its score scaled to 0 to 1. */

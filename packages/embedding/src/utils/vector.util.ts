@@ -3,6 +3,9 @@ import type { VectorType } from "../types/vector.type.js";
 // Below this a sum of squares loses digits, so the slow path scales first.
 const smallestSafeSum = 1e-200;
 
+// Rounding, also to 32-bit floats, leaves a similarity this far below 1.
+const similarityRounding = 1e-7;
+
 /**
  * Throws when two vectors have different lengths.
  *
@@ -94,7 +97,7 @@ export function toUnitVectors<Item>({
     getVector: (item: Item) => VectorType;
 }): Float64Array[] {
     if (items.length === 0) return [];
-    const vectors = items.map(getVector);
+    const vectors = items.map((item) => getVector(item));
     const size = vectors[0]!.length;
     // One block of memory: comparing every pair reads it far faster than
     // separate arrays.
@@ -109,13 +112,21 @@ export function toUnitVectors<Item>({
 }
 
 /**
- * The cosine similarity of two unit vectors of one length: their dot product,
- * kept from -1 through 1.
+ * The cosine similarity of two unit vectors of one length: their dot product as
+ * {@link toSimilarity} gives it.
  */
 export function getUnitSimilarity(
     first: VectorType,
     second: VectorType,
 ): number {
+    return toSimilarity(getUnitDot(first, second));
+}
+
+/**
+ * The dot product of two vectors of one length, with no rounding rule: enough
+ * to rank, not to compare with a minimum.
+ */
+export function getUnitDot(first: VectorType, second: VectorType): number {
     // Four sums at once: every pair of a list is compared, and one running
     // sum makes each step wait for the one before it.
     let one = 0;
@@ -133,7 +144,7 @@ export function getUnitSimilarity(
         one += first[index]! * second[index]!;
     }
 
-    return Math.max(-1, Math.min(1, one + two + (three + four)));
+    return one + two + (three + four);
 }
 
 /**
@@ -160,5 +171,15 @@ export function getSimilarityToUnit(
         return getUnitSimilarity(unit, toUnitVector(functionName, vector));
     }
 
-    return Math.max(-1, Math.min(1, dot / Math.sqrt(sum)));
+    return toSimilarity(dot / Math.sqrt(sum));
+}
+
+/**
+ * A worked-out cosine similarity kept from -1 through 1, where one within
+ * rounding of 1 is exactly 1, so that equal vectors reach a minimum of 1.
+ */
+function toSimilarity(value: number): number {
+    if (value > 1 - similarityRounding) return 1;
+
+    return Math.max(-1, value);
 }

@@ -1,3 +1,4 @@
+import { randomVectors } from "../utils/random-vectors.util.js";
 import { describe, expect, it } from "vitest";
 import { deduplicateBySimilarity } from "./deduplicate-by-similarity.js";
 
@@ -55,5 +56,16 @@ describe("deduplicateBySimilarity", () => {
         expect(() =>
             deduplicateBySimilarity({ ...options, getVector }),
         ).toThrow(RangeError);
+    });
+
+    it("drops every exact copy at a minimumScore of 1", () => {
+        const vectors = randomVectors(384, 200, 7);
+        expect(
+            deduplicateBySimilarity({
+                items: [...vectors, ...vectors.map((vector) => [...vector])],
+                getVector: (vector) => vector,
+                minimumScore: 1,
+            }),
+        ).toHaveLength(200);
     });
 });

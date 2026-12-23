@@ -103,13 +103,17 @@ function cutBatches(
             );
         }
 
-        return batchByTokens({
-            items: texts,
-            maxTokens,
-            toText: (text) => text,
-            ...(maxItems === Number.POSITIVE_INFINITY ? {} : { maxItems }),
-            ...(countTokens === undefined ? {} : { countTokens }),
-        });
+        try {
+            return batchByTokens({
+                items: texts,
+                maxTokens,
+                toText: (text) => text,
+                ...(maxItems === Number.POSITIVE_INFINITY ? {} : { maxItems }),
+                ...(countTokens === undefined ? {} : { countTokens }),
+            });
+        } catch (error) {
+            throw toOwnError(error);
+        }
     }
 
     const size = Math.min(maxItems, texts.length);
@@ -119,4 +123,17 @@ function cutBatches(
     }
 
     return batches;
+}
+
+/** An error of `batchByTokens` under the name of the function you called. */
+function toOwnError(error: unknown): unknown {
+    const prefix = "batchByTokens: ";
+    if (!(error instanceof RangeError) || !error.message.startsWith(prefix)) {
+        return error;
+    }
+
+    return new RangeError(
+        `embedInBatches: ${error.message.slice(prefix.length)}`,
+        { cause: error },
+    );
 }

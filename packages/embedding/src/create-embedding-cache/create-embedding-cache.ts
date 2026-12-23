@@ -1,3 +1,4 @@
+import { raceWithSignal } from "@sgx4u/async-toolkit";
 import { assertCount } from "../utils/assert.util.js";
 import { assertOneLength, assertVectorCount } from "../utils/embed.util.js";
 import type {
@@ -49,6 +50,7 @@ export function createEmbeddingCache<Vector extends CachedVectorType>({
 
         const entries = Array.from(textsByKey);
         const stored = await Promise.all(entries.map(([key]) => kept.get(key)));
+        signal.throwIfAborted();
         const vectors = new Map<string, Vector>();
         const missing = entries.filter(([key], at) => {
             const vector = stored[at];
@@ -59,7 +61,10 @@ export function createEmbeddingCache<Vector extends CachedVectorType>({
 
         if (missing.length > 0) {
             const asked = missing.map(([, text]) => text);
-            const made = await embed(asked.slice(), { signal });
+            const made = await raceWithSignal({
+                promise: embed(asked.slice(), { signal }),
+                signal,
+            });
             assertVectorCount("createEmbeddingCache", made, asked);
             assertOneLength("createEmbeddingCache", made, dimensions);
             await Promise.all(
@@ -68,6 +73,7 @@ export function createEmbeddingCache<Vector extends CachedVectorType>({
                     await kept.set(key, made[at]!.slice() as Vector);
                 }),
             );
+            signal.throwIfAborted();
         }
 
         const found = keys.map((key) => vectors.get(key)!);

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { randomVectors } from "../utils/random-vectors.util.js";
 import { clusterVectors } from "./cluster-vectors.js";
 
@@ -114,5 +114,36 @@ describe("clusterVectors", () => {
         expect(() =>
             clusterVectors({ items: [[1]], getVector, ...options }),
         ).toThrow(RangeError);
+    });
+
+    it("makes one cluster of zero vectors for a huge count", () => {
+        const items = Array.from({ length: 5_000 }, () => [0, 0]);
+        const clusters = clusterVectors({
+            items,
+            getVector,
+            count: Number.MAX_SAFE_INTEGER,
+        });
+        expect(clusters).toHaveLength(1);
+        expect(clusters[0]!.centroid).toEqual([0, 0]);
+    });
+
+    it("gives no centre of its own to a zero vector", () => {
+        const clusters = clusterVectors({
+            items: [
+                [1, 0],
+                [0, 0],
+                [0, 0],
+                [0, 1],
+            ],
+            getVector,
+            count: Number.MAX_SAFE_INTEGER,
+        });
+        expect(clusters.map((cluster) => cluster.items.length)).toEqual([3, 1]);
+    });
+
+    it("passes only the item to getVector", () => {
+        const read = vi.fn(getVector);
+        clusterVectors({ items: [[1]], getVector: read, count: 1 });
+        expect(read.mock.calls).toEqual([[[1]]]);
     });
 });
