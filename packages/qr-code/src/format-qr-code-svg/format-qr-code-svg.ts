@@ -63,24 +63,6 @@ export function formatQrCodeSvg(
     );
 }
 
-/** Writes each row's runs of dark modules as rectangles of one path. */
-function toPath(modules: boolean[][], margin: number): string {
-    let path = "";
-    for (const [row, line] of modules.entries()) {
-        let start = 0;
-        for (let column = 0; column <= line.length; column += 1) {
-            if (line[column]) continue;
-            const width = column - start;
-            if (width > 0) {
-                path += `M${start + margin} ${row + margin}h${width}v1h-${width}z`;
-            }
-            start = column + 1;
-        }
-    }
-
-    return path;
-}
-
 /**
  * Drops the characters XML 1.0 cannot hold and escapes the rest, for text and
  * for a quoted attribute.
@@ -97,4 +79,22 @@ function escapeXml(text: string): string {
         .replaceAll(">", "&gt;")
         .replaceAll('"', "&quot;")
         .replaceAll("'", "&#39;");
+}
+
+/** Writes each row's runs of dark modules as rectangles of one path. */
+function toPath(modules: boolean[][], margin: number): string {
+    let path = "";
+    for (const [row, line] of modules.entries()) {
+        let start = 0;
+        for (let column = 0; column <= line.length; column += 1) {
+            if (line[column]) continue;
+            const width = column - start;
+            if (width > 0) {
+                path += `M${start + margin} ${row + margin}h${width}v1h-${width}z`;
+            }
+            start = column + 1;
+        }
+    }
+
+    return path;
 }

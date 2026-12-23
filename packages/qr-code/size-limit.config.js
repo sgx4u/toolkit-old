@@ -4,7 +4,7 @@ const sizeLimitConfig = [
         name: "createQrCode",
         path: "dist/index.js",
         import: "{ createQrCode }",
-        limit: "2.36 kB",
+        limit: "2.37 kB",
         brotli: true,
     },
     {
@@ -14,7 +14,7 @@ const sizeLimitConfig = [
         limit: "2.84 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "2.86 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "2.87 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

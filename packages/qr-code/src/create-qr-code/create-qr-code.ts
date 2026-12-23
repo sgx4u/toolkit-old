@@ -203,19 +203,6 @@ function toSegment(text: string): SegmentType {
     return toSegmentOf(0b0100, [8, 16, 16], bytes.length, chunks);
 }
 
-/** Builds a segment and adds up the bit length of its chunks. */
-function toSegmentOf(
-    mode: number,
-    countBits: SegmentType["countBits"],
-    count: number,
-    chunks: [number, number][],
-): SegmentType {
-    let length = 0;
-    for (const [, bits] of chunks) length += bits;
-
-    return { mode, countBits, count, chunks, length };
-}
-
 /** Counts the codewords, data and error correction, a version has room for. */
 function countCodewords(version: number): number {
     let bits = (16 * version + 128) * version + 64;
@@ -301,50 +288,6 @@ function addErrorCorrection(
     return codewords;
 }
 
-/** The Reed–Solomon generator polynomial, without its leading 1. */
-function createGenerator(degree: number): Uint8Array {
-    const coefficients = new Uint8Array(degree);
-    coefficients[degree - 1] = 1;
-
-    let root = 1;
-    for (let factor = 0; factor < degree; factor += 1) {
-        for (let index = 0; index < degree; index += 1) {
-            coefficients[index] =
-                multiply(coefficients[index]!, root) ^
-                (coefficients[index + 1] ?? 0);
-        }
-        root = multiply(root, 2);
-    }
-
-    return coefficients;
-}
-
-/** The error correction codewords of one block. */
-function getRemainder(block: Uint8Array, generator: Uint8Array): Uint8Array {
-    const remainder = new Uint8Array(generator.length);
-    for (const byte of block) {
-        const factor = byte ^ remainder[0]!;
-        remainder.copyWithin(0, 1);
-        remainder[remainder.length - 1] = 0;
-        for (let index = 0; index < generator.length; index += 1) {
-            remainder[index]! ^= multiply(generator[index]!, factor);
-        }
-    }
-
-    return remainder;
-}
-
-/** Multiplies two numbers of GF(2^8) with the polynomial of QR codes. */
-function multiply(left: number, right: number): number {
-    let product = 0;
-    for (let bit = 7; bit >= 0; bit -= 1) {
-        product = (product << 1) ^ ((product >>> 7) * 0x11d);
-        product ^= ((right >>> bit) & 1) * left;
-    }
-
-    return product;
-}
-
 /** Draws the whole code and applies the mask with the lowest penalty. */
 function drawModules(
     version: number,
@@ -377,6 +320,52 @@ function drawModules(
     applyMask(grid, bestMask);
 
     return grid.modules;
+}
+
+/** Builds a segment and adds up the bit length of its chunks. */
+function toSegmentOf(
+    mode: number,
+    countBits: SegmentType["countBits"],
+    count: number,
+    chunks: [number, number][],
+): SegmentType {
+    let length = 0;
+    for (const [, bits] of chunks) length += bits;
+
+    return { mode, countBits, count, chunks, length };
+}
+
+/** The Reed–Solomon generator polynomial, without its leading 1. */
+function createGenerator(degree: number): Uint8Array {
+    const coefficients = new Uint8Array(degree);
+    coefficients[degree - 1] = 1;
+
+    let root = 1;
+    for (let factor = 0; factor < degree; factor += 1) {
+        for (let index = 0; index < degree; index += 1) {
+            coefficients[index] =
+                multiply(coefficients[index]!, root) ^
+                (coefficients[index + 1] ?? 0);
+        }
+        root = multiply(root, 2);
+    }
+
+    return coefficients;
+}
+
+/** The error correction codewords of one block. */
+function getRemainder(block: Uint8Array, generator: Uint8Array): Uint8Array {
+    const remainder = new Uint8Array(generator.length);
+    for (const byte of block) {
+        const factor = byte ^ remainder[0]!;
+        remainder.copyWithin(0, 1);
+        remainder[remainder.length - 1] = 0;
+        for (let index = 0; index < generator.length; index += 1) {
+            remainder[index]! ^= multiply(generator[index]!, factor);
+        }
+    }
+
+    return remainder;
 }
 
 /** A square of `false` values. */
@@ -419,6 +408,119 @@ function drawFunctionPatterns(grid: GridType, version: number): void {
     // Reserves the format areas; each mask writes its own bits later.
     drawFormatBits(grid, 0, 0);
     drawVersionBits(grid, version);
+}
+
+/** Places the bits in two-module columns, going up and down from the right. */
+function drawCodewords(grid: GridType, codewords: number[]): void {
+    const { size, modules, isFunction } = grid;
+    let index = 0;
+    let isUpward = true;
+
+    for (let right = size - 1; right >= 1; right -= 2) {
+        // The vertical timing pattern takes all of column 6.
+        if (right === 6) right = 5;
+        for (let step = 0; step < size; step += 1) {
+            const row = isUpward ? size - 1 - step : step;
+            for (const column of [right, right - 1]) {
+                if (isFunction[row]![column]) continue;
+                // The few modules left after the last codeword stay light.
+                const byte = codewords[index >>> 3] ?? 0;
+                modules[row]![column] =
+                    ((byte >>> (7 - (index & 7))) & 1) === 1;
+                index += 1;
+            }
+        }
+        isUpward = !isUpward;
+    }
+}
+
+/** Writes the level and mask, with their check bits, in both places. */
+function drawFormatBits(grid: GridType, levelBits: number, mask: number): void {
+    const data = (levelBits << 3) | mask;
+    let remainder = data;
+    for (let step = 0; step < 10; step += 1) {
+        remainder = (remainder << 1) ^ ((remainder >>> 9) * 0x537);
+    }
+    const bits = ((data << 10) | remainder) ^ 0x5412;
+    const bitAt = (index: number): boolean => ((bits >>> index) & 1) === 1;
+    const { size } = grid;
+
+    for (let index = 0; index <= 5; index += 1) {
+        setFunction(grid, index, 8, bitAt(index));
+        setFunction(grid, 8, index, bitAt(14 - index));
+    }
+    setFunction(grid, 7, 8, bitAt(6));
+    setFunction(grid, 8, 8, bitAt(7));
+    setFunction(grid, 8, 7, bitAt(8));
+    for (let index = 0; index < 8; index += 1) {
+        setFunction(grid, 8, size - 1 - index, bitAt(index));
+    }
+    for (let index = 8; index < 15; index += 1) {
+        setFunction(grid, size - 15 + index, 8, bitAt(index));
+    }
+    // This module is dark in every code.
+    setFunction(grid, size - 8, 8, true);
+}
+
+/** Turns over every data module that the mask selects. */
+function applyMask(grid: GridType, mask: number): void {
+    const isTurned = maskRules[mask]!;
+    for (let row = 0; row < grid.size; row += 1) {
+        for (let column = 0; column < grid.size; column += 1) {
+            if (grid.isFunction[row]![column]) continue;
+            if (isTurned(row, column)) {
+                grid.modules[row]![column] = !grid.modules[row]![column];
+            }
+        }
+    }
+}
+
+/**
+ * Adds up the four penalty rules of the standard: long runs of one color,
+ * blocks of 2 by 2, shapes that look like a finder pattern, and an uneven
+ * share of dark modules.
+ */
+function scorePenalty(modules: boolean[][]): number {
+    const size = modules.length;
+    let penalty = 0;
+    let darkCount = 0;
+
+    for (let line = 0; line < size; line += 1) {
+        penalty += scoreLine(modules[line]!);
+        penalty += scoreLine(modules.map((row) => row[line]!));
+    }
+
+    for (let row = 0; row < size; row += 1) {
+        for (let column = 0; column < size; column += 1) {
+            const isDark = modules[row]![column]!;
+            if (isDark) darkCount += 1;
+            if (
+                row + 1 < size &&
+                column + 1 < size &&
+                modules[row]![column + 1] === isDark &&
+                modules[row + 1]![column] === isDark &&
+                modules[row + 1]![column + 1] === isDark
+            ) {
+                penalty += 3;
+            }
+        }
+    }
+
+    const total = size * size;
+    penalty += Math.floor(Math.abs(darkCount * 20 - total * 10) / total) * 10;
+
+    return penalty;
+}
+
+/** Multiplies two numbers of GF(2^8) with the polynomial of QR codes. */
+function multiply(left: number, right: number): number {
+    let product = 0;
+    for (let bit = 7; bit >= 0; bit -= 1) {
+        product = (product << 1) ^ ((product >>> 7) * 0x11d);
+        product ^= ((right >>> bit) & 1) * left;
+    }
+
+    return product;
 }
 
 /** Sets a module that data and masks leave alone. */
@@ -474,34 +576,6 @@ function listAlignmentPositions(version: number): number[] {
     return positions;
 }
 
-/** Writes the level and mask, with their check bits, in both places. */
-function drawFormatBits(grid: GridType, levelBits: number, mask: number): void {
-    const data = (levelBits << 3) | mask;
-    let remainder = data;
-    for (let step = 0; step < 10; step += 1) {
-        remainder = (remainder << 1) ^ ((remainder >>> 9) * 0x537);
-    }
-    const bits = ((data << 10) | remainder) ^ 0x5412;
-    const bitAt = (index: number): boolean => ((bits >>> index) & 1) === 1;
-    const { size } = grid;
-
-    for (let index = 0; index <= 5; index += 1) {
-        setFunction(grid, index, 8, bitAt(index));
-        setFunction(grid, 8, index, bitAt(14 - index));
-    }
-    setFunction(grid, 7, 8, bitAt(6));
-    setFunction(grid, 8, 8, bitAt(7));
-    setFunction(grid, 8, 7, bitAt(8));
-    for (let index = 0; index < 8; index += 1) {
-        setFunction(grid, 8, size - 1 - index, bitAt(index));
-    }
-    for (let index = 8; index < 15; index += 1) {
-        setFunction(grid, size - 15 + index, 8, bitAt(index));
-    }
-    // This module is dark in every code.
-    setFunction(grid, size - 8, 8, true);
-}
-
 /** Writes the version, with its check bits, in versions 7 and above. */
 function drawVersionBits(grid: GridType, version: number): void {
     if (version < 7) return;
@@ -519,80 +593,6 @@ function drawVersionBits(grid: GridType, version: number): void {
         setFunction(grid, near, far, isDark);
         setFunction(grid, far, near, isDark);
     }
-}
-
-/** Places the bits in two-module columns, going up and down from the right. */
-function drawCodewords(grid: GridType, codewords: number[]): void {
-    const { size, modules, isFunction } = grid;
-    let index = 0;
-    let isUpward = true;
-
-    for (let right = size - 1; right >= 1; right -= 2) {
-        // The vertical timing pattern takes all of column 6.
-        if (right === 6) right = 5;
-        for (let step = 0; step < size; step += 1) {
-            const row = isUpward ? size - 1 - step : step;
-            for (const column of [right, right - 1]) {
-                if (isFunction[row]![column]) continue;
-                // The few modules left after the last codeword stay light.
-                const byte = codewords[index >>> 3] ?? 0;
-                modules[row]![column] =
-                    ((byte >>> (7 - (index & 7))) & 1) === 1;
-                index += 1;
-            }
-        }
-        isUpward = !isUpward;
-    }
-}
-
-/** Turns over every data module that the mask selects. */
-function applyMask(grid: GridType, mask: number): void {
-    const isTurned = maskRules[mask]!;
-    for (let row = 0; row < grid.size; row += 1) {
-        for (let column = 0; column < grid.size; column += 1) {
-            if (grid.isFunction[row]![column]) continue;
-            if (isTurned(row, column)) {
-                grid.modules[row]![column] = !grid.modules[row]![column];
-            }
-        }
-    }
-}
-
-/**
- * Adds up the four penalty rules of the standard: long runs of one color,
- * blocks of 2 by 2, shapes that look like a finder pattern, and an uneven
- * share of dark modules.
- */
-function scorePenalty(modules: boolean[][]): number {
-    const size = modules.length;
-    let penalty = 0;
-    let darkCount = 0;
-
-    for (let line = 0; line < size; line += 1) {
-        penalty += scoreLine(modules[line]!);
-        penalty += scoreLine(modules.map((row) => row[line]!));
-    }
-
-    for (let row = 0; row < size; row += 1) {
-        for (let column = 0; column < size; column += 1) {
-            const isDark = modules[row]![column]!;
-            if (isDark) darkCount += 1;
-            if (
-                row + 1 < size &&
-                column + 1 < size &&
-                modules[row]![column + 1] === isDark &&
-                modules[row + 1]![column] === isDark &&
-                modules[row + 1]![column + 1] === isDark
-            ) {
-                penalty += 3;
-            }
-        }
-    }
-
-    const total = size * size;
-    penalty += Math.floor(Math.abs(darkCount * 20 - total * 10) / total) * 10;
-
-    return penalty;
 }
 
 /** The penalty of one row or column for long runs and finder-like shapes. */
