@@ -117,3 +117,19 @@ describe("toTool with a schema that says nothing", () => {
         },
     );
 });
+
+describe("toTool with a union at the root", () => {
+    it("does not warn about a type the root keeps", () => {
+        const { tool, warnings } = toTool({
+            name: "a",
+            schema: {
+                type: "object",
+                anyOf: [{ type: "object", properties: { r: {} } }],
+            },
+            provider: "anthropic",
+        });
+        expect(tool?.input_schema.type).toBe("object");
+        expect(warnings.map(({ path }) => path)).not.toContain("/type");
+        expect(warnings.map(({ path }) => path)).toContain("");
+    });
+});

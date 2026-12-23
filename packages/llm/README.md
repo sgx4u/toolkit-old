@@ -128,6 +128,7 @@ parseLlmError({
 - **Strict OpenAI tools.** An optional property accepts `null`, so the original schema may refuse the arguments; `restoreToolArguments` fixes that.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.
 - **`allOf` is merged.** Its branches become one schema, a local `$ref` among them copied in. Of two limits the stricter one stays. Anthropic keeps a plain `allOf` it accepts when a merge would lose a value.
+- **Closed objects stay usable.** OpenAI and Anthropic forbid extra properties, so a `$ref` or `anyOf` beside `properties` is folded into them, and a union of objects stays a bare `anyOf`.
 - **A `$ref` follows its target.** When the conversion moves or removes what a local `$ref` names, that schema is copied in; a recursive one is removed, with a warning.
 - **Records stay empty on strict tools.** OpenAI and Anthropic allow only listed properties, so for a map such as `z.record(z.string(), z.number())` the model can send only `{}`. Use a list of `key` and `value` objects, or `strict: false`.
 - **Strict can be turned off.** `toTool` takes `strict: false` for OpenAI and Anthropic. Anthropic limits strict tools per request; the JSDoc of `toTool` lists the limits.

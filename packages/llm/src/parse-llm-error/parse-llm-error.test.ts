@@ -72,6 +72,13 @@ describe("parseLlmError", () => {
             ),
             "quotaExceeded",
         ],
+        [
+            anthropic(
+                "invalid_request_error",
+                "Your credit balance is too low to access the Anthropic API.",
+            ),
+            "quotaExceeded",
+        ],
         [gemini(429, "RESOURCE_EXHAUSTED"), "rateLimit"],
         [
             gemini(429, "RESOURCE_EXHAUSTED", "m", [

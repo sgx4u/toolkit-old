@@ -34,6 +34,8 @@ A keyword the provider does not read is removed. What it asked for goes into `de
 
 The branches of `allOf` become one schema, and a local `$ref` among them is copied in. Of two limits the stricter one stays; other values that disagree are left out, with a warning.
 
+OpenAI and Anthropic forbid extra properties in every object. So that this never forbids a listed one, a `$ref` beside `properties` is merged into them, an `anyOf` beside `properties` is left out and the properties of its branches are listed as optional ones, and an object described only by its `anyOf` branches keeps the `anyOf` alone.
+
 Merging, renaming and removing can move what a local `$ref` names. The schema is then copied in where the `$ref` was; a recursive one is removed, with a warning.
 
 ```ts

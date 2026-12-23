@@ -112,8 +112,12 @@ export const openaiOversizeWording: readonly [RegExp, LlmErrorKindType][] = [
 
 // https://platform.claude.com/docs/en/build-with-claude/context-windows
 // https://platform.claude.com/docs/en/api/rate-limits
+// An empty credit balance comes as `invalid_request_error`. Not in the
+// documentation; users report the message:
+// https://github.com/anthropics/anthropic-sdk-typescript/issues/618
 export const anthropicWording: readonly [RegExp, LlmErrorKindType][] = [
     [/prompt is too long/i, "contextTooLong"],
+    [/credit balance is too low/i, "quotaExceeded"],
     [
         /reached your (?:specified )?(?:workspace )?API usage limits/i,
         "quotaExceeded",

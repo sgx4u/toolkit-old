@@ -64,13 +64,16 @@ export function toTool<Provider extends ToolSchemaProviderType>({
 
     const tool = buildTool(provider, name, description, converted, strict);
 
+    // A type removed beside `anyOf` is given back to the root.
+    const isTypeKept = "input_schema" in tool && tool.input_schema.type;
+
     return {
         tool: tool as ToolDefinitionByProviderType[Provider],
-        warnings: isTypeGiven
-            ? warnings.filter(
-                  ({ path, keyword }) => path !== "" || keyword !== "type",
-              )
-            : warnings,
+        warnings: warnings.filter(
+            ({ path, keyword }) =>
+                !(isTypeGiven && path === "" && keyword === "type") &&
+                !(isTypeKept === "object" && path === "/type"),
+        ),
     };
 }
 

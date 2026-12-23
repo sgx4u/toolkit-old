@@ -10,6 +10,8 @@ type ApplicableType = {
     all: NodeType[];
     /** Union branches the value may match, one list for each `anyOf`. */
     unions: NodeType[][][];
+    /** Every branch of those unions, also the ones the value does not match. */
+    branches: unknown[];
 };
 
 const depthLimit = 500;
@@ -22,7 +24,9 @@ const depthLimit = 500;
  * schema lets an optional one be `null`. Such a `null` is removed when the
  * original schema does not require the property and does not accept `null`
  * for it. A `null` the schema allows stays, and so does one in a required
- * property or in a property the schema does not list. Objects and arrays are
+ * property or in a property the schema does not list. In a union whose
+ * branches cannot be told apart, a `null` that one of them allows stays.
+ * Objects and arrays are
  * followed through `properties`, `patternProperties`, `items`, `prefixItems`,
  * `allOf`, `anyOf`, `oneOf` and local `$ref`, those to an `$anchor` included,
  * to 500 levels.
@@ -64,7 +68,7 @@ function restoreValue(
     if (typeof value !== "object" || value === null || depth >= depthLimit) {
         return value;
     }
-    const applicable: ApplicableType = { all: [], unions: [] };
+    const applicable: ApplicableType = { all: [], unions: [], branches: [] };
     collectSchemas(schemas, value, root, applicable);
     const nodes = [...applicable.all, ...applicable.unions.flat(2)];
     if (Array.isArray(value)) {
@@ -78,6 +82,8 @@ function restoreValue(
         );
     }
 
+    // OpenAI gets a union beside `properties` as one list of them all.
+    const isFolded = applicable.all.some((node) => isNode(node["properties"]));
     const entries: [string, unknown][] = [];
     for (const [name, item] of Object.entries(value)) {
         const declared = nodes.flatMap((node) => {
@@ -91,9 +97,12 @@ function restoreValue(
         );
         const isAdded =
             item === null &&
-            declared.length > 0 &&
-            !isRequired(name, applicable) &&
-            !declared.some((one) => acceptsNull(one, root, new Map()));
+            (declared.length > 0
+                ? !isRequired(name, applicable) &&
+                  !declared.some((one) => acceptsNull(one, root, new Map()))
+                : isFolded &&
+                  matched.length === 0 &&
+                  isListed(name, applicable.branches, root));
         if (isAdded) continue;
 
         const under = [...declared, ...matched];
@@ -101,6 +110,23 @@ function restoreValue(
     }
 
     return Object.fromEntries(entries);
+}
+
+/** Whether any of the schemas, or one they lead to, lists a property. */
+function isListed(name: string, schemas: unknown[], root: unknown): boolean {
+    const seen = new Set<NodeType>();
+    const pending = [...schemas];
+    for (const schema of pending) {
+        if (!isNode(schema) || seen.has(schema)) continue;
+
+        seen.add(schema);
+        const { properties, anyOf, oneOf } = schema;
+        if (isNode(properties) && Object.hasOwn(properties, name)) return true;
+        pending.push(...listCombined(schema, root));
+        for (const one of [anyOf, oneOf].flat()) pending.push(one);
+    }
+
+    return false;
 }
 
 /** The schemas of the `patternProperties` whose pattern a name matches. */
@@ -147,6 +173,7 @@ function collectSchemas(
         for (const union of [schema["anyOf"], schema["oneOf"]]) {
             if (!Array.isArray(union) || isRepeated(union, lists)) continue;
 
+            for (const branch of union) applicable.branches.push(branch);
             const branches = chooseBranches(union, value, root, matches);
             applicable.unions.push(
                 branches.map((branch) =>
@@ -312,8 +339,10 @@ function readsNull(
     if (type !== undefined && ![type].flat().includes("null")) return false;
     if (Array.isArray(values) && !values.includes(null)) return false;
     if ("const" in schema && schema["const"] !== null) return false;
-    for (const union of [anyOf, oneOf]) {
-        if (Array.isArray(union) && !union.some(accepts)) return false;
+    if (Array.isArray(anyOf) && !anyOf.some(accepts)) return false;
+    // `oneOf` rejects a value that two of its branches take.
+    if (Array.isArray(oneOf) && oneOf.filter(accepts).length !== 1) {
+        return false;
     }
     if (Array.isArray(allOf) && !allOf.every(accepts)) return false;
     const { $ref: reference } = schema;

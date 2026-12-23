@@ -107,6 +107,10 @@ const ruleSentences: Readonly<Record<string, string>> = {
  * two limits the stricter one is kept. Other values that disagree are left
  * out and described, with a warning; of two `anyOf` lists the first is kept.
  * Anthropic keeps an `allOf` it accepts when a merge would lose a value.
+ * OpenAI and Anthropic close every object, so a `$ref` beside `properties` is
+ * merged too, and an `anyOf` beside `properties` is left out, with the
+ * properties of its branches listed beside the others. An object whose
+ * properties are all in the branches of an `anyOf` keeps the `anyOf` alone.
  * A `$ref` to an `$anchor` is written as a path, and for OpenAI a `$ref` into
  * a property is copied in, so that it does not accept the `null` added there.
  * A local `$ref` whose target the conversion moved or removed gets that
@@ -199,11 +203,13 @@ function convertNode(
     const isOwnNullable = node["nullable"] === true;
     delete node["nullable"];
     inlinePropertyReference(node, path, context);
+    mergeReferenceWithProperties(node, context);
     const conflicts = mergeAllOf(node, path, context);
     // A merged `allOf` may bring a `nullable` of its own.
     const nullable = isOwnNullable || node["nullable"] === true;
     delete node["nullable"];
     rewriteKeywords(node, path, context);
+    foldUnion(node, path, context);
     const sentences = [
         ...new Set([...conflicts, ...removeKeywords(node, path, context)]),
     ];
@@ -299,6 +305,25 @@ function copyTarget(
     context.inlined += 1;
 
     return JSON.parse(JSON.stringify(target)) as NodeType;
+}
+
+/**
+ * Has a `$ref` beside `properties` merged like `allOf`: a closed target would
+ * otherwise forbid the properties beside it.
+ */
+function mergeReferenceWithProperties(
+    node: NodeType,
+    context: ContextType,
+): void {
+    const { $ref: reference, properties } = node;
+    if (
+        context.rules.closedObjects &&
+        typeof reference === "string" &&
+        isNode(properties) &&
+        isNode(resolvePointer(reference, context.source))
+    ) {
+        node["allOf"] ??= [];
+    }
 }
 
 /**
@@ -633,6 +658,98 @@ function rewriteTuple(
     warn(context, path, keyword, "rewritten", message);
 }
 
+/**
+ * Replaces an `anyOf` beside `properties` in a closed object. The properties
+ * of its branches are listed beside the others, as optional ones unless every
+ * branch requires them, so that the closed object does not forbid them.
+ */
+function foldUnion(node: NodeType, path: string, context: ContextType): void {
+    const { anyOf, properties, required } = node;
+    if (
+        !context.rules.closedObjects ||
+        !Array.isArray(anyOf) ||
+        !isNode(properties)
+    ) {
+        return;
+    }
+
+    const branches = anyOf.map((branch) => readBranch(branch, context));
+    // Recursive unions would otherwise copy each other without end.
+    context.inlined += branches.reduce((sum, one) => sum + one.followed, 0);
+    const listed = new Map(Object.entries(properties));
+    const found = new Map<string, Map<string, unknown>>();
+    for (const [name, schema] of branches.flatMap((one) => one.properties)) {
+        if (listed.has(name)) continue;
+
+        const schemas = found.get(name) ?? new Map<string, unknown>();
+        found.set(name, schemas.set(JSON.stringify(schema), schema));
+    }
+    const asked = new Set(Array.isArray(required) ? required : []);
+    for (const [name, schemas] of found) {
+        const distinct = [...schemas.keys()].map(
+            (text) => JSON.parse(text) as unknown,
+        );
+        listed.set(
+            name,
+            distinct.length === 1 ? distinct[0] : { anyOf: distinct },
+        );
+        if (branches.every((one) => one.required.has(name))) asked.add(name);
+    }
+    delete node["anyOf"];
+    if (found.size > 0) node["properties"] = Object.fromEntries(listed);
+    if (asked.size > 0) node["required"] = [...asked];
+    warn(
+        context,
+        path,
+        "anyOf",
+        "dropped",
+        "anyOf cannot sit beside properties.",
+    );
+}
+
+/**
+ * The properties one union branch can hold, and those it requires, its `$ref`,
+ * `allOf` and inner unions followed.
+ */
+function readBranch(
+    branch: unknown,
+    context: ContextType,
+): {
+    properties: [string, unknown][];
+    required: Set<unknown>;
+    /** References followed. */
+    followed: number;
+} {
+    const properties: [string, unknown][] = [];
+    const required = new Set<unknown>();
+    const seen = new Set<string>();
+    const pending: [unknown, boolean][] = [[branch, true]];
+    for (const [schema, isAlwaysMet] of pending) {
+        if (!isNode(schema)) continue;
+
+        const { $ref: reference, allOf, anyOf, oneOf } = schema;
+        if (
+            typeof reference === "string" &&
+            !seen.has(reference) &&
+            context.inlined + seen.size < inlineLimit
+        ) {
+            seen.add(reference);
+            const target = resolvePointer(reference, context.source);
+            pending.push([target, isAlwaysMet]);
+        }
+        for (const one of [allOf].flat()) pending.push([one, isAlwaysMet]);
+        for (const one of [anyOf, oneOf].flat()) pending.push([one, false]);
+        if (isNode(schema["properties"])) {
+            properties.push(...Object.entries(schema["properties"]));
+        }
+        if (isAlwaysMet && Array.isArray(schema["required"])) {
+            for (const name of schema["required"]) required.add(name);
+        }
+    }
+
+    return { properties, required, followed: seen.size };
+}
+
 /** Removes what the provider cannot read and returns the rules to describe. */
 function removeKeywords(
     node: NodeType,
@@ -715,7 +832,7 @@ function whyRemoved(
     }
     if (key === "$ref") return whyReferenceRemoved(value, context);
     return rules.anyOfStandsAlone || rules.requireEveryProperty
-        ? whyUnionConflicts(node, key, rules)
+        ? whyUnionConflicts(node, key, context)
         : undefined;
 }
 
@@ -753,30 +870,33 @@ function warnIfRecursive(
     }
 }
 
-/** Chooses between `anyOf` and the keywords beside it when both cannot stay. */
+/**
+ * Says why a keyword beside `anyOf` cannot stay. Anthropic takes none. OpenAI
+ * would close an object whose properties are all in the branches, and so
+ * forbid them.
+ */
 function whyUnionConflicts(
     node: NodeType,
     key: string,
-    rules: ProviderRulesType,
+    context: ContextType,
 ): string | undefined {
     const branches = node["anyOf"];
-    if (!Array.isArray(branches)) return undefined;
-
-    const hasProperties = isNode(node["properties"]);
-    if (key === "anyOf") {
-        const clashes =
-            rules.anyOfStandsAlone ||
-            branches.some(
-                (branch) => isNode(branch) && isNode(branch["properties"]),
-            );
-        return hasProperties && clashes
-            ? "anyOf cannot sit beside properties."
-            : undefined;
+    if (
+        !Array.isArray(branches) ||
+        isNode(node["properties"]) ||
+        key === "anyOf" ||
+        annotationKeys.has(key)
+    ) {
+        return undefined;
     }
+    const isClashing =
+        context.rules.anyOfStandsAlone ||
+        (["type", "required", "additionalProperties"].includes(key) &&
+            branches.some(
+                (branch) => readBranch(branch, context).properties.length > 0,
+            ));
 
-    return rules.anyOfStandsAlone && !hasProperties && !annotationKeys.has(key)
-        ? `${key} cannot sit beside anyOf.`
-        : undefined;
+    return isClashing ? `${key} cannot sit beside anyOf.` : undefined;
 }
 
 /** Converts every schema held by this one. */
@@ -854,6 +974,9 @@ function closeObject(node: NodeType, path: string, context: ContextType): void {
             "Set the root type to object.",
         );
     }
+    // A branch of a kept `allOf` lists only part of the object's properties.
+    if (/\/allOf\/\d+$/.test(path)) return;
+
     const isObject =
         [node["type"]].flat().includes("object") ||
         isNode(node["properties"]) ||

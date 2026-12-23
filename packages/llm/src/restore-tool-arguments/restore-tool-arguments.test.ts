@@ -219,3 +219,29 @@ describe("restoreToolArguments with patterns and repeated unions", () => {
         ).toEqual({});
     });
 });
+
+describe("restoreToolArguments after a union was listed as properties", () => {
+    const tagged = (tag: string, name: string) =>
+        object({ tag: { const: tag }, [name]: text }, ["tag", name]);
+    const schema = {
+        ...object({ id: text }, ["id"]),
+        anyOf: [tagged("a", "r"), tagged("b", "w")],
+    };
+
+    it("removes the null of a property another branch lists", () => {
+        const { schema: sent } = toToolSchema({ schema, provider: "openai" });
+        expect(sent).toMatchObject({ required: ["id", "tag", "r", "w"] });
+        expect(restore(schema, { id: "1", tag: "a", r: "x", w: null })).toEqual(
+            {
+                id: "1",
+                tag: "a",
+                r: "x",
+            },
+        );
+    });
+
+    it("removes a null that both branches of a oneOf would take", () => {
+        const either = { oneOf: [{ minLength: 1 }, { maxLength: 9 }] };
+        expect(restore(object({ a: either }), { a: null })).toEqual({});
+    });
+});

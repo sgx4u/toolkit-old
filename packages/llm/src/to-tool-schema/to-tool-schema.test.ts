@@ -893,3 +893,166 @@ describe("toToolSchema roots and branches", () => {
         );
     });
 });
+
+describe("toToolSchema keeps valid values valid in a closed object", () => {
+    const number = { type: "number" };
+    const branch = (name: string) => ({
+        type: "object",
+        properties: { [name]: number },
+        required: [name],
+    });
+    const closed = (name: string) => ({
+        ...branch(name),
+        additionalProperties: false,
+    });
+    const union = [closed("r"), closed("w")];
+
+    it.each(["openai", "anthropic"] as const)(
+        "leaves a bare anyOf when only the %s branches list properties",
+        (provider) => {
+            for (const schema of [
+                { type: "object", anyOf: [branch("r"), branch("w")] },
+                {
+                    type: "object",
+                    anyOf: [
+                        { properties: { r: number }, required: ["r"] },
+                        { properties: { w: number }, required: ["w"] },
+                    ],
+                },
+            ]) {
+                const value = property(provider, schema);
+                expect(Object.keys(value as object)).toEqual(["anyOf"]);
+                expect(value).toMatchObject({
+                    anyOf: union.map(({ type: _, ...rest }) => rest),
+                });
+            }
+            expect(
+                property(provider, {
+                    type: ["object", "null"],
+                    anyOf: [branch("r"), { type: "null" }],
+                }),
+            ).toEqual({ anyOf: [closed("r"), { type: "null" }] });
+        },
+    );
+
+    it("drops an anyOf of required lists beside properties", () => {
+        const schema = {
+            type: "object",
+            properties: {
+                email: { type: "string" },
+                phone: { type: "string" },
+            },
+            anyOf: [
+                { type: "object", required: ["email"] },
+                { type: "object", required: ["phone"] },
+            ],
+        };
+        expect(property("openai", schema)).toEqual({
+            type: "object",
+            properties: {
+                email: { type: ["string", "null"] },
+                phone: { type: ["string", "null"] },
+            },
+            additionalProperties: false,
+            required: ["email", "phone"],
+        });
+    });
+
+    it("lists the properties of the branches beside the others", () => {
+        const tagged = (tag: string, name: string) => ({
+            type: "object",
+            properties: { tag: { const: tag }, [name]: number },
+            required: ["tag", name],
+        });
+        const schema = {
+            allOf: [
+                {
+                    type: "object",
+                    properties: { id: number },
+                    required: ["id"],
+                },
+                {
+                    anyOf: [tagged("a", "r"), { $ref: "#/$defs/b" }],
+                },
+            ],
+        };
+        const { schema: converted } = toToolSchema({
+            schema: {
+                type: "object",
+                properties: { s: schema },
+                required: ["s"],
+                $defs: { b: tagged("b", "w") },
+            },
+            provider: "anthropic",
+        });
+        expect(converted).toMatchObject({
+            properties: {
+                s: {
+                    properties: {
+                        id: number,
+                        tag: { anyOf: [{ const: "a" }, { const: "b" }] },
+                        r: number,
+                        w: number,
+                    },
+                    required: ["id", "tag"],
+                    additionalProperties: false,
+                },
+            },
+        });
+    });
+
+    it.each(["openai", "anthropic"] as const)(
+        "merges a %s $ref with the properties beside it",
+        (provider) => {
+            const { schema } = toToolSchema({
+                schema: {
+                    type: "object",
+                    properties: {
+                        s: {
+                            $ref: "#/$defs/base",
+                            properties: { extra: number },
+                            required: ["extra"],
+                        },
+                    },
+                    required: ["s"],
+                    $defs: { base: branch("id") },
+                },
+                provider,
+            });
+            expect(schema).toMatchObject({
+                properties: {
+                    s: {
+                        properties: { id: number, extra: number },
+                        additionalProperties: false,
+                    },
+                },
+            });
+        },
+    );
+
+    it("does not close the branches of an allOf it keeps", () => {
+        const allOf = [
+            { type: "object", pattern: "a" },
+            { type: "object", pattern: "b" },
+        ];
+        expect(property("anthropic", { allOf })).toEqual({ allOf });
+    });
+
+    it("finishes unions beside properties that refer to each other", () => {
+        const self = {
+            type: "object",
+            properties: {},
+            anyOf: [{ $ref: "#/$defs/a" }],
+        };
+        const { schema } = toToolSchema({
+            schema: {
+                ...self,
+                $defs: {
+                    a: { type: "object", properties: { x: self, y: self } },
+                },
+            },
+            provider: "openai",
+        });
+        expect(schema).toMatchObject({ required: ["x", "y"] });
+    });
+});
