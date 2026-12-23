@@ -12,6 +12,7 @@ import * as globPackage from "./index.js";
 
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
+    escapeGlob: "app/[id]",
     globToRegExp: "*.ts",
     matchesGlob: { path: "src/a.ts", pattern: "src/*.ts" },
 };
@@ -38,7 +39,7 @@ const awkwardNumbers = [
 ];
 const awkwardLocale = "en_US";
 
-const bareStringFunctions = new Set(["globToRegExp"]);
+const bareStringFunctions = new Set(["escapeGlob", "globToRegExp"]);
 
 const functionNames = Object.entries(globPackage)
     .filter(([, value]) => typeof value === "function")

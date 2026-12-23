@@ -105,4 +105,16 @@ describe("findClosestMatches", () => {
         findClosestMatches({ text, candidates: [text, "b"] });
         expect(Date.now() - started).toBeLessThan(3000);
     });
+
+    it("ignores case unless told not to", () => {
+        const candidates = ["recipe", "Receipt"];
+        const first = (ignoreCase?: boolean): string | undefined =>
+            findClosestMatches({
+                text: "reciept",
+                candidates,
+                ...(ignoreCase !== undefined && { ignoreCase }),
+            })[0]?.text;
+        expect(first()).toBe("Receipt");
+        expect(first(false)).toBe("recipe");
+    });
 });
