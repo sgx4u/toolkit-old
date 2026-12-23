@@ -108,6 +108,43 @@ function compileSequence(
     return entry;
 }
 
+/**
+ * Finds, for every `!(…)`, the indexes from which its options and the rest
+ * of the segment match. One backward pass over the path for each.
+ */
+function blockNegatedGroups(run: RunType): void {
+    // A group only reads groups that were compiled before it.
+    run.program.forEach((instruction, step) => {
+        if (instruction.op !== "unless") return;
+        const { path, program } = run;
+        const before = listEpsilonSources(program);
+        const found = new Uint8Array(path.length + 1);
+        let later: Uint8Array = new Uint8Array(program.length);
+        for (let index = path.length; index >= 0; index -= 1) {
+            const current = reachSegmentEnd(run, before, later, index);
+            found[index] = current[instruction.probe] as number;
+            later = current;
+        }
+        run.blocked.set(step, found);
+    });
+}
+
+/** Runs the automaton forward over the whole path. */
+function simulate(run: RunType, start: number): boolean {
+    let steps = close(run, [start], 0);
+    for (let index = 0; index < run.path.length; index += 1) {
+        const taken: number[] = [];
+        for (const step of steps) {
+            const next = stepAfter(run, step, index);
+            if (next >= 0) taken.push(next);
+        }
+        steps = close(run, taken, index + 1);
+        if (steps.length === 0) return false;
+    }
+
+    return steps.includes(0);
+}
+
 /** Appends the steps for one node followed by `next`. */
 function compileNode(
     program: InstructionType[],
@@ -148,65 +185,6 @@ function compileNode(
     }
 
     return program.push({ op: "take", atom: node, next }) - 1;
-}
-
-/** Appends the steps for an extended group followed by `next`. */
-function compileGroup(
-    program: InstructionType[],
-    node: Extract<GlobNodeType, { kind: "group" }>,
-    next: number,
-    options: GlobOptionsType,
-): number {
-    const { mark } = node;
-    const compileOptions = (after: number): number[] =>
-        node.options.map((nodes) =>
-            compileSequence(program, nodes, after, options),
-        );
-    if (mark === "@" || mark === "?") {
-        const targets = compileOptions(next);
-        if (mark === "?") targets.push(next);
-
-        return program.push({ op: "split", targets }) - 1;
-    }
-    if (mark === "!") {
-        // Like picomatch: any run of characters, unless an option followed
-        // by the rest of the segment matches from here.
-        const targets = compileOptions(next);
-        const probe = program.push({ op: "split", targets }) - 1;
-        const star = program.push({ op: "star", next }) - 1;
-
-        return program.push({ op: "unless", probe, next: star }) - 1;
-    }
-
-    const loop: InstructionType = { op: "split", targets: [] };
-    const loopStep = program.push(loop) - 1;
-    const bodies = compileOptions(loopStep);
-    loop.targets = [...bodies, next];
-
-    return mark === "*"
-        ? loopStep
-        : program.push({ op: "split", targets: bodies }) - 1;
-}
-
-/**
- * Finds, for every `!(…)`, the indexes from which its options and the rest
- * of the segment match. One backward pass over the path for each.
- */
-function blockNegatedGroups(run: RunType): void {
-    // A group only reads groups that were compiled before it.
-    run.program.forEach((instruction, step) => {
-        if (instruction.op !== "unless") return;
-        const { path, program } = run;
-        const before = listEpsilonSources(program);
-        const found = new Uint8Array(path.length + 1);
-        let later: Uint8Array = new Uint8Array(program.length);
-        for (let index = path.length; index >= 0; index -= 1) {
-            const current = reachSegmentEnd(run, before, later, index);
-            found[index] = current[instruction.probe] as number;
-            later = current;
-        }
-        run.blocked.set(step, found);
-    });
 }
 
 /** For each step, the steps that reach it without taking a character. */
@@ -266,31 +244,6 @@ function reachSegmentEnd(
     return reached;
 }
 
-/** Whether a step is where a pattern segment ends. */
-function endsSegment(instruction: InstructionType): boolean {
-    return (
-        instruction.op === "accept" ||
-        instruction.op === "globstar" ||
-        (instruction.op === "take" && instruction.atom.kind === "slash")
-    );
-}
-
-/** Runs the automaton forward over the whole path. */
-function simulate(run: RunType, start: number): boolean {
-    let steps = close(run, [start], 0);
-    for (let index = 0; index < run.path.length; index += 1) {
-        const taken: number[] = [];
-        for (const step of steps) {
-            const next = stepAfter(run, step, index);
-            if (next >= 0) taken.push(next);
-        }
-        steps = close(run, taken, index + 1);
-        if (steps.length === 0) return false;
-    }
-
-    return steps.includes(0);
-}
-
 /** The steps that take a character, reachable from `seeds` at `index`. */
 function close(run: RunType, seeds: number[], index: number): number[] {
     const seen = new Set<number>();
@@ -314,24 +267,6 @@ function close(run: RunType, seeds: number[], index: number): number[] {
     return result;
 }
 
-/** Whether a step may be left at `index` without taking a character. */
-function canPass(run: RunType, step: number, index: number): boolean {
-    const instruction = run.program[step] as InstructionType;
-    if (instruction.op === "star") return !isHidden(run, index);
-    if (instruction.op === "notDots") return !startsDotSegment(run, index);
-    if (instruction.op === "unless") {
-        return run.blocked.get(step)?.[index] !== 1;
-    }
-    if (instruction.op === "globstar") {
-        const isAfterSlash = index === 0 || run.path.charAt(index - 1) === "/";
-        if (instruction.isSlashed) return isAfterSlash;
-
-        return isAfterSlash || index === run.path.length;
-    }
-
-    return instruction.op === "split";
-}
-
 /** The step that follows when `step` takes the character at `index`, or `-1`. */
 function stepAfter(run: RunType, step: number, index: number): number {
     const instruction = run.program[step] as InstructionType;
@@ -349,6 +284,71 @@ function stepAfter(run: RunType, step: number, index: number): number {
     }
 
     return -1;
+}
+
+/** Appends the steps for an extended group followed by `next`. */
+function compileGroup(
+    program: InstructionType[],
+    node: Extract<GlobNodeType, { kind: "group" }>,
+    next: number,
+    options: GlobOptionsType,
+): number {
+    const { mark } = node;
+    const compileOptions = (after: number): number[] =>
+        node.options.map((nodes) =>
+            compileSequence(program, nodes, after, options),
+        );
+    if (mark === "@" || mark === "?") {
+        const targets = compileOptions(next);
+        if (mark === "?") targets.push(next);
+
+        return program.push({ op: "split", targets }) - 1;
+    }
+    if (mark === "!") {
+        // Like picomatch: any run of characters, unless an option followed
+        // by the rest of the segment matches from here.
+        const targets = compileOptions(next);
+        const probe = program.push({ op: "split", targets }) - 1;
+        const star = program.push({ op: "star", next }) - 1;
+
+        return program.push({ op: "unless", probe, next: star }) - 1;
+    }
+
+    const loop: InstructionType = { op: "split", targets: [] };
+    const loopStep = program.push(loop) - 1;
+    const bodies = compileOptions(loopStep);
+    loop.targets = [...bodies, next];
+
+    return mark === "*"
+        ? loopStep
+        : program.push({ op: "split", targets: bodies }) - 1;
+}
+
+/** Whether a step is where a pattern segment ends. */
+function endsSegment(instruction: InstructionType): boolean {
+    return (
+        instruction.op === "accept" ||
+        instruction.op === "globstar" ||
+        (instruction.op === "take" && instruction.atom.kind === "slash")
+    );
+}
+
+/** Whether a step may be left at `index` without taking a character. */
+function canPass(run: RunType, step: number, index: number): boolean {
+    const instruction = run.program[step] as InstructionType;
+    if (instruction.op === "star") return !isHidden(run, index);
+    if (instruction.op === "notDots") return !startsDotSegment(run, index);
+    if (instruction.op === "unless") {
+        return run.blocked.get(step)?.[index] !== 1;
+    }
+    if (instruction.op === "globstar") {
+        const isAfterSlash = index === 0 || run.path.charAt(index - 1) === "/";
+        if (instruction.isSlashed) return isAfterSlash;
+
+        return isAfterSlash || index === run.path.length;
+    }
+
+    return instruction.op === "split";
 }
 
 /** Whether a one-character step takes the character at `index`. */

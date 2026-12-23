@@ -74,15 +74,6 @@ export function compileGlobRegExp(
     return new RegExp(source, options.ignoreCase ? "i" : "");
 }
 
-/** Whether a `!(…)` group is among `nodes`, at any depth. */
-function holdsNegation(nodes: GlobNodeType[]): boolean {
-    return nodes.some(
-        (node) =>
-            node.kind === "group" &&
-            (node.mark === "!" || node.options.some(holdsNegation)),
-    );
-}
-
 /**
  * Whether the expression for these alternatives stays quick on any path.
  * A regular expression tries every way to share the text between
@@ -119,103 +110,13 @@ function isSafeToBacktrack(
     return budget.isSafe;
 }
 
-/**
- * The most open-ended pieces one option of a group adds. Also counts the
- * choices, and refuses a repeated group that can split a text two ways.
- */
-function countOpenPieces(
-    node: GroupNodeType,
-    options: GlobOptionsType,
-    budget: { choices: number; isSafe: boolean },
-): number {
-    const isDistinct = haveDistinctStarts(node.options, options);
-    const isRepeat = node.mark === "*" || node.mark === "+";
-    if (isRepeat && !isDistinct) budget.isSafe = false;
-    if (!isDistinct || node.mark === "?") {
-        budget.choices *= node.options.length + (node.mark === "?" ? 1 : 0);
-        if (budget.choices > maximumChoices) budget.isSafe = false;
-    }
-
-    let most = isRepeat || node.mark === "!" ? 1 : 0;
-    for (const nodes of node.options) {
-        let open = isRepeat || node.mark === "!" ? 1 : 0;
-        for (const piece of nodes) {
-            if (piece.kind === "star" || piece.kind === "starSegment") {
-                open += 1;
-            } else if (piece.kind === "group") {
-                open += countOpenPieces(piece, options, budget);
-            }
-        }
-        most = Math.max(most, open);
-    }
-
-    return most;
-}
-
-/**
- * Whether no option can be the start of another, so at most one of them
- * matches at a place. Only options of one-character pieces are compared.
- */
-function haveDistinctStarts(
-    options: GlobNodeType[][],
-    { ignoreCase }: GlobOptionsType,
-): boolean {
-    if (options.length > maximumChoices) return false;
-    if (options.some((nodes) => !nodes.every(isOneCharacter))) return false;
-    if (options.some((nodes) => nodes.length === 0)) return false;
-
-    const fold = (node: GlobNodeType): string | undefined => {
-        if (node.kind !== "literal") return undefined;
-        return ignoreCase ? foldCase(node.value) : node.value;
-    };
-
-    return options.every((left, index) =>
-        options.slice(index + 1).every((right) =>
-            left.slice(0, right.length).some((node, position) => {
-                const first = fold(node);
-                const second = fold(right[position] as GlobNodeType);
-                return (
-                    first !== undefined &&
-                    second !== undefined &&
-                    first !== second
-                );
-            }),
-        ),
+/** Whether a `!(…)` group is among `nodes`, at any depth. */
+function holdsNegation(nodes: GlobNodeType[]): boolean {
+    return nodes.some(
+        (node) =>
+            node.kind === "group" &&
+            (node.mark === "!" || node.options.some(holdsNegation)),
     );
-}
-
-/** Whether a node takes exactly one character of a segment. */
-function isOneCharacter(node: GlobNodeType): boolean {
-    return (
-        node.kind === "literal" ||
-        node.kind === "question" ||
-        node.kind === "characterClass"
-    );
-}
-
-/**
- * For a star or globstar at `index` that needs no backtracking, the index
- * after its fixed text, else `-1`. That holds when fixed text and then
- * another one of its sort follow: the first place the text fits is always
- * as good as any later one.
- */
-function readLockedEnd(nodes: GlobNodeType[], index: number): number {
-    const isStar = nodes[index]?.kind === "star";
-    if (!isStar && nodes[index]?.kind !== "globstarSlash") return -1;
-
-    let end = index + 1;
-    while (end < nodes.length) {
-        const node = nodes[end] as GlobNodeType;
-        const isFixed = isOneCharacter(node) || node.kind === "notDots";
-        if (!isFixed && (isStar || node.kind !== "slash")) break;
-        end += 1;
-    }
-    const stop = nodes[end]?.kind;
-    if (end === index + 1) return -1;
-    if (isStar) return stop === "star" ? end : -1;
-    if (nodes[end - 1]?.kind !== "slash") return -1;
-
-    return stop === "globstar" || stop === "globstarSlash" ? end : -1;
 }
 
 /**
@@ -264,19 +165,62 @@ function writeSequence(
     return source;
 }
 
-/** What follows the node at `index`, copied only when `!(…)` needs it. */
-function readFollowing(
-    writer: WriterType,
-    nodes: GlobNodeType[],
-    index: number,
-    after: GlobNodeType[],
-): GlobNodeType[] {
-    if (!writer.hasNegation) return after;
+/**
+ * For a star or globstar at `index` that needs no backtracking, the index
+ * after its fixed text, else `-1`. That holds when fixed text and then
+ * another one of its sort follow: the first place the text fits is always
+ * as good as any later one.
+ */
+function readLockedEnd(nodes: GlobNodeType[], index: number): number {
+    const isStar = nodes[index]?.kind === "star";
+    if (!isStar && nodes[index]?.kind !== "globstarSlash") return -1;
 
-    writer.written += nodes.length - index + after.length;
-    if (writer.written > maximumWrittenPieces) return [];
+    let end = index + 1;
+    while (end < nodes.length) {
+        const node = nodes[end] as GlobNodeType;
+        const isFixed = isOneCharacter(node) || node.kind === "notDots";
+        if (!isFixed && (isStar || node.kind !== "slash")) break;
+        end += 1;
+    }
+    const stop = nodes[end]?.kind;
+    if (end === index + 1) return -1;
+    if (isStar) return stop === "star" ? end : -1;
+    if (nodes[end - 1]?.kind !== "slash") return -1;
 
-    return [...nodes.slice(index + 1), ...after];
+    return stop === "globstar" || stop === "globstarSlash" ? end : -1;
+}
+
+/**
+ * The most open-ended pieces one option of a group adds. Also counts the
+ * choices, and refuses a repeated group that can split a text two ways.
+ */
+function countOpenPieces(
+    node: GroupNodeType,
+    options: GlobOptionsType,
+    budget: { choices: number; isSafe: boolean },
+): number {
+    const isDistinct = haveDistinctStarts(node.options, options);
+    const isRepeat = node.mark === "*" || node.mark === "+";
+    if (isRepeat && !isDistinct) budget.isSafe = false;
+    if (!isDistinct || node.mark === "?") {
+        budget.choices *= node.options.length + (node.mark === "?" ? 1 : 0);
+        if (budget.choices > maximumChoices) budget.isSafe = false;
+    }
+
+    let most = isRepeat || node.mark === "!" ? 1 : 0;
+    for (const nodes of node.options) {
+        let open = isRepeat || node.mark === "!" ? 1 : 0;
+        for (const piece of nodes) {
+            if (piece.kind === "star" || piece.kind === "starSegment") {
+                open += 1;
+            } else if (piece.kind === "group") {
+                open += countOpenPieces(piece, options, budget);
+            }
+        }
+        most = Math.max(most, open);
+    }
+
+    return most;
 }
 
 /** Writes a star or globstar with its fixed text as a group that never retries. */
@@ -300,42 +244,6 @@ function writeLocked(
     );
 
     return `${guard}(?=(${open}${text}))(?:\\${number})`;
-}
-
-/** Writes one node that is not a group. */
-function writeNode(
-    writer: WriterType,
-    node: Exclude<GlobNodeType, GroupNodeType>,
-    start: SegmentStartType,
-): string {
-    const guard = writeDotGuard(writer, start);
-    if (node.kind === "literal") return escapeRegExpCharacter(node.value);
-    if (node.kind === "notDots") return `(?!${dotSegmentSource})`;
-    if (node.kind === "slash") return "\\/";
-    if (node.kind === "question") return `${guard}[^/]`;
-    if (node.kind === "star") return `${guard}[^/]*`;
-    if (node.kind === "starSegment") return `${guard}[^/]+`;
-    if (node.kind === "globstarSlash") {
-        return `(?:${writeSegment(writer)}\\/)*`;
-    }
-    if (node.kind === "globstar") {
-        const segment = writeSegment(writer);
-        return `(?:${segment}\\/)*${segment}`;
-    }
-
-    return `${isDotListed(node) ? "" : guard}${writeClassSource(node)}`;
-}
-
-/** The source for any one segment a globstar may cross. */
-function writeSegment(writer: WriterType): string {
-    return writer.options.dot ? `(?!${dotSegmentSource})[^/]*` : "(?!\\.)[^/]*";
-}
-
-/** The lookahead that keeps a wildcard off the dot of a hidden name. */
-function writeDotGuard(writer: WriterType, start: SegmentStartType): string {
-    if (writer.options.dot || start === "never") return "";
-
-    return start === "always" ? "(?!\\.)" : "(?!(?<![^/])\\.)";
 }
 
 /** Writes an extended group. */
@@ -371,6 +279,45 @@ function writeGroup(
     return `(?:${inner})${mark === "@" ? "" : mark}`;
 }
 
+/** What follows the node at `index`, copied only when `!(…)` needs it. */
+function readFollowing(
+    writer: WriterType,
+    nodes: GlobNodeType[],
+    index: number,
+    after: GlobNodeType[],
+): GlobNodeType[] {
+    if (!writer.hasNegation) return after;
+
+    writer.written += nodes.length - index + after.length;
+    if (writer.written > maximumWrittenPieces) return [];
+
+    return [...nodes.slice(index + 1), ...after];
+}
+
+/** Writes one node that is not a group. */
+function writeNode(
+    writer: WriterType,
+    node: Exclude<GlobNodeType, GroupNodeType>,
+    start: SegmentStartType,
+): string {
+    const guard = writeDotGuard(writer, start);
+    if (node.kind === "literal") return escapeRegExpCharacter(node.value);
+    if (node.kind === "notDots") return `(?!${dotSegmentSource})`;
+    if (node.kind === "slash") return "\\/";
+    if (node.kind === "question") return `${guard}[^/]`;
+    if (node.kind === "star") return `${guard}[^/]*`;
+    if (node.kind === "starSegment") return `${guard}[^/]+`;
+    if (node.kind === "globstarSlash") {
+        return `(?:${writeSegment(writer)}\\/)*`;
+    }
+    if (node.kind === "globstar") {
+        const segment = writeSegment(writer);
+        return `(?:${segment}\\/)*${segment}`;
+    }
+
+    return `${isDotListed(node) ? "" : guard}${writeClassSource(node)}`;
+}
+
 /** Where the piece after `node` can sit. */
 function readNextStart(
     node: GlobNodeType,
@@ -385,6 +332,59 @@ function readNextStart(
     if (node.kind === "group") return start === "never" ? "never" : "maybe";
 
     return "never";
+}
+
+/** Whether a node takes exactly one character of a segment. */
+function isOneCharacter(node: GlobNodeType): boolean {
+    return (
+        node.kind === "literal" ||
+        node.kind === "question" ||
+        node.kind === "characterClass"
+    );
+}
+
+/**
+ * Whether no option can be the start of another, so at most one of them
+ * matches at a place. Only options of one-character pieces are compared.
+ */
+function haveDistinctStarts(
+    options: GlobNodeType[][],
+    { ignoreCase }: GlobOptionsType,
+): boolean {
+    if (options.length > maximumChoices) return false;
+    if (options.some((nodes) => !nodes.every(isOneCharacter))) return false;
+    if (options.some((nodes) => nodes.length === 0)) return false;
+
+    const fold = (node: GlobNodeType): string | undefined => {
+        if (node.kind !== "literal") return undefined;
+        return ignoreCase ? foldCase(node.value) : node.value;
+    };
+
+    return options.every((left, index) =>
+        options.slice(index + 1).every((right) =>
+            left.slice(0, right.length).some((node, position) => {
+                const first = fold(node);
+                const second = fold(right[position] as GlobNodeType);
+                return (
+                    first !== undefined &&
+                    second !== undefined &&
+                    first !== second
+                );
+            }),
+        ),
+    );
+}
+
+/** The lookahead that keeps a wildcard off the dot of a hidden name. */
+function writeDotGuard(writer: WriterType, start: SegmentStartType): string {
+    if (writer.options.dot || start === "never") return "";
+
+    return start === "always" ? "(?!\\.)" : "(?!(?<![^/])\\.)";
+}
+
+/** The source for any one segment a globstar may cross. */
+function writeSegment(writer: WriterType): string {
+    return writer.options.dot ? `(?!${dotSegmentSource})[^/]*` : "(?!\\.)[^/]*";
 }
 
 /** Escapes a literal for a regular expression. */
