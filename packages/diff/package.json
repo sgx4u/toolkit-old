@@ -1,12 +1,15 @@
 {
     "name": "@sgx4u/diff-toolkit",
     "version": "1.0.0",
-    "description": "Compares two texts by line, word or character, and writes, reads and applies unified diffs.",
+    "description": "Compares two texts by line, word or character, lists the rows of a diff view, and writes, reads, applies and reverts unified diffs.",
     "keywords": [
         "diff",
         "diff-toolkit",
+        "diff-view",
         "helpers",
+        "patch",
         "typescript",
+        "unified-diff",
         "utility"
     ],
     "license": "MIT",

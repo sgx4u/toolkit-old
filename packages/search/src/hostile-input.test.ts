@@ -17,6 +17,10 @@ const hostileTexts = [
     "![ ".repeat(Math.floor(hostileLength / 3)),
     "[a](".repeat(25_000),
     "[](".repeat(Math.floor(hostileLength / 3)),
+    // Many different words.
+    Array.from({ length: 20_000 }, (_, index) =>
+        index.toString(36).padStart(4, "w"),
+    ).join(" "),
 ];
 
 const functionNames = Object.entries(searchPackage)
@@ -53,8 +57,25 @@ function argumentFor(name: string, text: string): unknown {
     if (name === "findFuzzyMatches") {
         return { query: "a", candidates: [text] };
     }
-    if (name === "fuseRankings") return { rankings: [[text]], by: "length" };
-    if (name === "getCosineSimilarity") return { first: [1], second: [1] };
+    if (name === "findQuote") return { quote: "a b", text };
+    if (name === "matchesSearchQuery") {
+        const term = { text, isPhrase: true, isExcluded: false };
+
+        return { terms: [term], text };
+    }
+    if (name === "searchItems") {
+        return { items: [text], query: text, fields: [String] };
+    }
+    if (name === "fuseRankings") {
+        const ranking = text.split("").map((unit, index) => `${unit}${index}`);
+
+        return { rankings: [ranking, ranking], by: (entry: string) => entry };
+    }
+    if (name === "getCosineSimilarity") {
+        const vector = Array.from(text, (_, index) => index);
+
+        return { first: vector, second: vector };
+    }
 
     return text;
 }
