@@ -1,7 +1,7 @@
 {
     "name": "@sgx4u/holiday-toolkit",
     "version": "1.0.0",
-    "description": "Public holidays of 16 countries by year, with the rules behind them.",
+    "description": "Public holidays of 22 countries by year, with the rules behind them.",
     "keywords": [
         "holiday",
         "holiday-toolkit",

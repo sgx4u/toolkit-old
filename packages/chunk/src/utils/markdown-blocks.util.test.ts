@@ -526,4 +526,16 @@ describe("parseMarkdownBlocks", () => {
             ]);
         });
     });
+
+    it("reads a lone \\r as a line break", () => {
+        expect(
+            parseMarkdownBlocks("# Title\rBody one.\r\rBody two.").map(
+                ({ kind, start }) => [kind, start],
+            ),
+        ).toEqual([
+            ["heading", 0],
+            ["text", 8],
+            ["text", 19],
+        ]);
+    });
 });
