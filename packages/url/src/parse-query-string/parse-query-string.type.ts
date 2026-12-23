@@ -37,7 +37,7 @@ export type ParseQueryStringArgumentsType = {
     parseBooleans?: boolean;
     /**
      * The most keys in brackets after a name, a positive integer or
-     * `Infinity`. Read only with `nested`.
+     * `Infinity`. Read only with `nested`. It counts at most 1,000.
      *
      * @defaultValue 5
      */
