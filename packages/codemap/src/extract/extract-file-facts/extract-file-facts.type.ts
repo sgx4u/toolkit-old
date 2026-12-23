@@ -77,6 +77,9 @@ export type HttpFactType = {
     /** `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `OPTIONS`, `HEAD` or `ALL`. */
     method: string;
 
+    /** The further methods the same declaration answers, as in `export { handler as GET, handler as POST }`. */
+    otherMethods?: string[];
+
     /** The controller prefix and the route path joined with one `/`, such as `/bookmarks/:id`. */
     path: string;
 

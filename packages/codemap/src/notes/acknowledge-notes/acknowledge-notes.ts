@@ -1,6 +1,7 @@
 import { writeFile } from "node:fs/promises";
 import type { CodemapConfigType } from "../../config/load-config/load-config.type.js";
 import { extractProjectFacts } from "../../extract/extract-project-facts/extract-project-facts.js";
+import { findNodeId } from "../../query/find-node-id/find-node-id.js";
 import { compareCodeUnits } from "../../utils/compare-code-units.util.js";
 import { findEditedEntries } from "../find-edited-entries/find-edited-entries.js";
 import {
@@ -29,7 +30,8 @@ type StampTargetType = {
 
 /**
  * Stamps notes as reviewed: sets their `reviewed` hashes to the current code's,
- * which is what stops `check` from calling them stale.
+ * which is what stops `check` from calling them stale. A named id may also be a
+ * path from `cwd`.
  * @throws {CodemapConfigError} When a package's tsconfig cannot be read.
  * @throws {CodemapNotesError} When a notes file is not YAML or not a notes file.
  */
@@ -37,8 +39,9 @@ export async function acknowledgeNotes(options: {
     config: CodemapConfigType;
     configDirectory: string;
     selection: NotesSelectionType;
+    cwd: string;
 }): Promise<AcknowledgeNotesResultType> {
-    const { config, configDirectory, selection } = options;
+    const { config, configDirectory, selection, cwd } = options;
     const notesDirectory = config.out.notes;
     const texts = await readNotesTexts(notesDirectory);
     const notes = parseNotesTexts({ notesDirectory, texts }).filter(
@@ -85,9 +88,13 @@ export async function acknowledgeNotes(options: {
         }
     }
 
+    const noted = new Set(targets.keys());
+    const toId = (name: string): string =>
+        findNodeId({ name, ids: noted, root: config.root, cwd }).id ?? name;
+
     const selected =
         selection.kind === "ids"
-            ? [...new Set(selection.ids)].sort(compareCodeUnits)
+            ? [...new Set(selection.ids.map(toId))].sort(compareCodeUnits)
             : [...(editedIds ?? [])]
                   // An edited note on code that is gone is an orphan; `check` reports it.
                   .filter((id) => targets.has(id))

@@ -104,7 +104,27 @@
                     "type": "array",
                     "items": {
                         "type": "string",
-                        "minLength": 1
+                        "enum": [
+                            "file",
+                            "folder",
+                            "exported",
+                            "internal-function",
+                            "function",
+                            "class",
+                            "method",
+                            "type",
+                            "const",
+                            "react-component",
+                            "hook",
+                            "next-page",
+                            "next-layout",
+                            "next-route-handler",
+                            "nest-module",
+                            "nest-controller",
+                            "nest-provider",
+                            "nest-route",
+                            "nest-dto"
+                        ]
                     }
                 }
             },

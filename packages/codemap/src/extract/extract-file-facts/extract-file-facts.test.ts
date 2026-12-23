@@ -1630,3 +1630,167 @@ describe("extractFileFacts overload lookups", () => {
         }
     });
 });
+
+describe("extractFileFacts on wrapped exports", () => {
+    function extractAt(
+        filePath: string,
+        text: string,
+        others: Readonly<Record<string, string>> = {},
+    ): NodeFactType[] {
+        const [sourceFile] = createInMemorySourceFiles({
+            [`/repo/${filePath}`]: text,
+            "/repo/src/jsx.d.ts":
+                "declare namespace JSX { interface Element {} interface IntrinsicElements { div: {} } }",
+            "/repo/src/wrap.ts": [
+                "export const memo = <T,>(value: T): T => value;",
+                "export const withAuth = <T,>(value: T): T => value;",
+                "export const create = () => ({ GET: (): number => 1, POST: (): number => 2 });",
+            ].join("\n"),
+            ...others,
+        });
+        return withoutHashes(
+            extractFileFacts({
+                root: "/repo",
+                entry: { path: filePath, sourceFile: sourceFile! },
+            }).nodes.slice(1),
+        );
+    }
+
+    const route = "src/app/links/route.ts";
+    const page = "src/app/links/page.tsx";
+
+    it("gives one handler exported under two methods both of them", () => {
+        expect(
+            extractAt(
+                route,
+                "function handler(): number { return 1; }\nexport { handler as GET, handler as POST };",
+            ),
+        ).toMatchObject([
+            {
+                id: `${route}#handler`,
+                kind: "next-route-handler",
+                http: {
+                    method: "GET",
+                    otherMethods: ["POST"],
+                    path: "/links",
+                },
+            },
+        ]);
+    });
+
+    it("reads destructured and wrapped route handlers", () => {
+        const import_ = 'import { create, withAuth } from "../../wrap.js";\n';
+        expect(
+            extractAt(
+                route,
+                `${import_}export const { GET, POST } = create();`,
+            ),
+        ).toMatchObject([
+            {
+                id: `${route}#GET`,
+                kind: "next-route-handler",
+                http: { method: "GET" },
+            },
+            { id: `${route}#POST`, http: { method: "POST" } },
+        ]);
+        expect(
+            extractAt(
+                route,
+                `${import_}export const GET = withAuth(async () => 1);`,
+            ),
+        ).toMatchObject([{ id: `${route}#GET`, kind: "next-route-handler" }]);
+        // Outside a route file a destructured const still has no node.
+        expect(
+            extractAt(
+                "src/app/a.ts",
+                `import { create } from "../wrap.js";\nexport const { GET } = create();`,
+            ),
+        ).toEqual([]);
+    });
+
+    it("keeps the route of a page that wraps its default export", () => {
+        const import_ = 'import { withAuth } from "../../wrap.js";\n';
+        expect(
+            extractAt(
+                page,
+                `${import_}function Page(props: { a: string }) { return <div />; }\nexport default withAuth(Page);`,
+            ),
+        ).toMatchObject([
+            {
+                id: `${page}#Page`,
+                kind: "next-page",
+                route: "/links",
+                exported: true,
+                props: [{ name: "a", type: "string" }],
+            },
+        ]);
+        expect(
+            extractAt(
+                page,
+                `${import_}import { Card } from "./card.js";\nexport default withAuth(Card);`,
+            ),
+        ).toMatchObject([
+            { id: `${page}#default`, kind: "next-page", route: "/links" },
+        ]);
+        expect(
+            extractAt(
+                page,
+                `${import_}export default withAuth(function Inner(props: { b: number }) { return <div />; });`,
+            ),
+        ).toMatchObject([
+            {
+                id: `${page}#default`,
+                kind: "next-page",
+                props: [{ name: "b", type: "number" }],
+            },
+        ]);
+    });
+
+    it("finds a component written inside a default memo, or named inside a const's", () => {
+        expect(
+            extractAt(
+                "src/card.tsx",
+                'import { memo } from "./wrap.js";\nexport default memo(function Card() { return <div />; });',
+            ),
+        ).toMatchObject([
+            { id: "src/card.tsx#default", kind: "react-component" },
+        ]);
+        expect(
+            extractAt(
+                "src/named.tsx",
+                'import { memo } from "./wrap.js";\nfunction CardImpl(props: { c: string }) { return <div />; }\nexport const Card = memo(CardImpl);',
+            ),
+        ).toMatchObject([
+            { id: "src/named.tsx#CardImpl", kind: "react-component" },
+            {
+                id: "src/named.tsx#Card",
+                kind: "react-component",
+                props: [{ name: "c", type: "string" }],
+            },
+        ]);
+    });
+
+    it("calls a component written inside a default memo when its tag is rendered", () => {
+        const [, card, , user] = createInMemorySourceFiles({
+            "/repo/src/jsx.d.ts":
+                "declare namespace JSX { interface Element {} }",
+            "/repo/src/card.tsx":
+                "declare function memo<T>(value: T): T;\nexport default memo(() => <></>);",
+            "/repo/src/wrap.ts": "export {};",
+            "/repo/src/use.tsx":
+                'import Card from "./card.js";\nexport function Use() { return <Card />; }',
+        });
+        expect(card).toBeDefined();
+        expect(
+            extractFileFacts({
+                root: "/repo",
+                entry: { path: "src/use.tsx", sourceFile: user! },
+            }).edges,
+        ).toContainEqual({
+            from: "src/use.tsx#Use",
+            to: "src/card.tsx#default",
+            rel: "calls",
+            confidence: "static",
+        });
+    });
+});

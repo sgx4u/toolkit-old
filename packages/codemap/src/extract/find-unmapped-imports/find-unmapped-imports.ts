@@ -1,4 +1,4 @@
-import { Node } from "ts-morph";
+import { Node, ts } from "ts-morph";
 import type { StringLiteral } from "ts-morph";
 import { compareCodeUnits } from "../../utils/compare-code-units.util.js";
 import type { SourceFileEntryType } from "../list-source-files/list-source-files.type.js";
@@ -7,9 +7,18 @@ import { toMappedFilePath } from "../to-mapped-file-path/to-mapped-file-path.js"
 /** A subpath that ends in an extension of no script, such as `./theme.css`. */
 const ASSET = /\.(?![cm]?[jt]sx?$)\w+$/u;
 
+/** A file an alias import may name that is not code, with any `?query`. */
+const ALIAS_ASSET =
+    /\.(?:css|scss|sass|less|svg|png|jpe?g|gif|webp|avif|ico|json|woff2?|ttf|md|mdx|txt|wasm|graphql|vue|svelte|astro)$|\?/u;
+
+/** How many unresolved alias imports the warning names. */
+const NAMED_ALIAS_COUNT = 3;
+
 /**
  * Warns of each import of a configured package that does not reach a file on
  * the map, once per specifier, because nothing links the two packages there.
+ * One more warning counts the imports that match a tsconfig `paths` alias and
+ * resolve to no file.
  */
 export function findUnmappedImports(options: {
     root: string;
@@ -40,11 +49,79 @@ export function findUnmappedImports(options: {
         }
     }
 
-    return [...importers.keys()].sort(compareCodeUnits).map((specifier) => {
-        const [first, ...others] = importers.get(specifier) as Set<string>;
-        const more = others.length === 0 ? "" : ` and ${others.length} more`;
-        return `the import "${specifier}" does not reach a mapped file, so no use through it is listed (imported by ${first}${more})`;
-    });
+    const warnings = [...importers.keys()]
+        .sort(compareCodeUnits)
+        .map((specifier) => {
+            const [first, ...others] = importers.get(specifier) as Set<string>;
+            const more =
+                others.length === 0 ? "" : ` and ${others.length} more`;
+            return `the import "${specifier}" does not reach a mapped file, so no use through it is listed (imported by ${first}${more})`;
+        });
+    return [...warnings, ...findUnresolvedAliases(entries, packageNames)];
+}
+
+/** One warning for the alias imports that resolve to no file, or none. */
+function findUnresolvedAliases(
+    entries: readonly SourceFileEntryType[],
+    packageNames: readonly string[],
+): string[] {
+    const unresolved = new Set<string>();
+    for (const { sourceFile } of entries) {
+        const options = sourceFile.getProject().compilerOptions.get();
+        // `*` alone matches every import, so it says nothing about an alias.
+        const aliases = Object.keys(options.paths ?? {}).filter(
+            (pattern) => pattern !== "*",
+        );
+        for (const literal of sourceFile.getImportStringLiterals()) {
+            const specifier = literal.getLiteralValue();
+            if (
+                !specifier.startsWith(".") &&
+                !ALIAS_ASSET.test(specifier) &&
+                aliases.some((alias) => matchesAlias(specifier, alias)) &&
+                !packageNames.some(
+                    (name) =>
+                        specifier === name || specifier.startsWith(`${name}/`),
+                ) &&
+                ts.resolveModuleName(
+                    specifier,
+                    sourceFile.getFilePath(),
+                    options,
+                    ts.sys,
+                ).resolvedModule === undefined
+            ) {
+                unresolved.add(specifier);
+            }
+        }
+    }
+    if (unresolved.size === 0) {
+        return [];
+    }
+    const sorted = [...unresolved].sort(compareCodeUnits);
+    const named = sorted
+        .slice(0, NAMED_ALIAS_COUNT)
+        .map((specifier) => `"${specifier}"`)
+        .join(", ");
+    const more =
+        sorted.length > NAMED_ALIAS_COUNT
+            ? ` and ${sorted.length - NAMED_ALIAS_COUNT} more`
+            : "";
+    const count =
+        sorted.length === 1
+            ? "1 import matches"
+            : `${sorted.length} imports match`;
+    return [
+        `${count} a tsconfig path alias but no file, so no use through an alias like this is listed: ${named}${more}`,
+    ];
+}
+
+/** Whether a specifier fits a `paths` pattern, which holds at most one `*`. */
+function matchesAlias(specifier: string, pattern: string): boolean {
+    const [prefix = "", suffix] = pattern.split("*");
+    return suffix === undefined
+        ? specifier === pattern
+        : specifier.length >= prefix.length + suffix.length &&
+              specifier.startsWith(prefix) &&
+              specifier.endsWith(suffix);
 }
 
 function reachesMap(options: {

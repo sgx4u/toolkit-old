@@ -7,12 +7,13 @@ import type { ExitCodeType } from "../run-cli/run-cli.type.js";
 
 /**
  * Runs `codemap ack --all-edited` or `codemap ack <id> …`: stamps notes as
- * reviewed against the current code, and prints what it stamped.
+ * reviewed against the current code, and prints what it stamped. An id may be
+ * written as a path from the working folder, as `show` takes it.
  */
 export async function runAckCommand(
     context: CliCommandContextType,
 ): Promise<ExitCodeType> {
-    const { argv, stdout, stderr, configPath } = context;
+    const { argv, stdout, stderr, cwd, configPath } = context;
     const selection = parseAckArguments(argv);
     if (typeof selection === "string") {
         stderr.write(`codemap ack: ${selection}\n`);
@@ -24,6 +25,7 @@ export async function runAckCommand(
         config,
         configDirectory: path.dirname(configPath),
         selection,
+        cwd,
     });
 
     if (result.kind === "no-repository") {

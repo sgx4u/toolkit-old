@@ -45,4 +45,25 @@ describe("configJsonSchemaText", () => {
 
         expect(result.success).toBe(true);
     });
+
+    it("names a required kind it does not know", () => {
+        const result = configSchema.safeParse({
+            schema: 1,
+            root: ".",
+            tsconfig: "tsconfig.json",
+            packages: [{ id: "pkg:a", name: "a", path: "." }],
+            include: ["src/**/*.ts"],
+            exclude: [],
+            out: { facts: "facts", notes: "notes", view: "view" },
+            require: { summary: ["exported", "Function"] },
+        });
+
+        expect(result.error?.issues).toMatchObject([
+            {
+                path: ["require", "summary", 1],
+                message:
+                    '"Function" is not a node kind, "exported" or "internal-function"',
+            },
+        ]);
+    });
 });

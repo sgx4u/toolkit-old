@@ -14,6 +14,7 @@ import type {
 import { buildNodeId } from "../build-node-id/build-node-id.js";
 import { isMappedDeclaration } from "../is-mapped-declaration/is-mapped-declaration.js";
 import type { EdgeFactType } from "../extract-file-facts/extract-file-facts.type.js";
+import { unwrapComponent } from "../react/unwrap-component/unwrap-component.js";
 import { toMappedFilePath } from "../to-mapped-file-path/to-mapped-file-path.js";
 
 /** A JSX tag that names a component. */
@@ -256,10 +257,12 @@ function findValueDeclaration(
         /(^|\.)(memo|forwardRef)$/u.test(expression.getExpression().getText())
             ? expression.getArguments()[0]
             : undefined;
-    // Any other default export has no node of its own to point at.
-    return Node.isIdentifier(wrapped)
-        ? findValueDeclaration(wrapped, seen)
-        : undefined;
+    if (Node.isIdentifier(wrapped)) {
+        return findValueDeclaration(wrapped, seen);
+    }
+    // A component written inside the wrapper is the default export's node. Any
+    // other default export has none to point at.
+    return unwrapComponent(expression) === undefined ? undefined : declaration;
 }
 
 /**

@@ -83,7 +83,13 @@ function listFileIds({ file, nodes }: FileFactsType): string[] {
         file,
         ...nodes.flatMap((node) =>
             "http" in node && node.http !== undefined
-                ? [node.id, `route:${node.http.method} ${node.http.path}`]
+                ? [
+                      node.id,
+                      ...[
+                          node.http.method,
+                          ...(node.http.otherMethods ?? []),
+                      ].map((method) => `route:${method} ${node.http?.path}`),
+                  ]
                 : [node.id],
         ),
     ];

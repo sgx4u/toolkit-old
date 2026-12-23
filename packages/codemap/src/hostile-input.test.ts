@@ -56,6 +56,8 @@ const hostileFiles: ReadonlyArray<
         "a page with 100000 unclosed comments",
         { "docs/brain/README.md": "<!--".repeat(100_000) },
     ],
+    ["a truncated tsconfig", { "tsconfig.json": '{ "compilerOptions": { ' }],
+    ["a tsconfig that is a list", { "tsconfig.json": "[]" }],
     [
         "a source file with a syntax error",
         { "src/broken.ts": "export function (" },

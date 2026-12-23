@@ -23,8 +23,12 @@ describe("acknowledgeNotes", () => {
                 config,
                 configDirectory,
                 selection: { kind: "ids", ids },
+                cwd: configDirectory,
             });
 
+        expect(await acknowledge(["./src\\a.ts"])).toMatchObject({
+            unedited: ["src/a.ts"],
+        });
         expect(await acknowledge(["src/a.ts", "src/a.ts#b"])).toEqual({
             kind: "unknown",
             ids: ["src/a.ts#b"],

@@ -35,7 +35,7 @@ const sizeLimitConfig = [
         import: "{ runCli }",
         entry: ["index"],
         ignore: ignored,
-        limit: "1.15 kB",
+        limit: "1.17 kB",
         brotli: true,
     },
     {
@@ -44,7 +44,7 @@ const sizeLimitConfig = [
         import: "{ loadConfig }",
         entry: ["index"],
         ignore: ignored,
-        limit: "23.24 kB",
+        limit: "23.35 kB",
         brotli: true,
     },
     {
@@ -52,14 +52,14 @@ const sizeLimitConfig = [
         path: "dist/index.js",
         entry: ["index"],
         ignore: ignored,
-        limit: "25.87 kB",
+        limit: "25.99 kB",
         brotli: true,
     },
     {
         name: "commands",
         path: "dist/index.js",
         ignore: ignored,
-        limit: "66.69 kB",
+        limit: "67.99 kB",
         brotli: true,
     },
 ];

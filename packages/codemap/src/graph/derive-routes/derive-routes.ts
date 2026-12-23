@@ -15,13 +15,16 @@ export function deriveRoutes(
             if (node.kind === "file" || node.http === undefined) {
                 continue;
             }
-            const { http } = node;
-            const id = `${ROUTE_NODE_ID_PREFIX}${http.method} ${http.path}`;
-            const route = routes.get(id);
-            if (route === undefined) {
-                routes.set(id, { id, http, file, handlers: [node.id] });
-            } else {
-                route.handlers.push(node.id);
+            const { otherMethods = [], ...first } = node.http;
+            for (const method of [first.method, ...otherMethods]) {
+                const http = { ...first, method };
+                const id = `${ROUTE_NODE_ID_PREFIX}${method} ${http.path}`;
+                const route = routes.get(id);
+                if (route === undefined) {
+                    routes.set(id, { id, http, file, handlers: [node.id] });
+                } else {
+                    route.handlers.push(node.id);
+                }
             }
         }
     }

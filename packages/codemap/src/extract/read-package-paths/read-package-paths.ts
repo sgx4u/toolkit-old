@@ -83,7 +83,9 @@ function readFolders(sourcePackage: ResolvedPackageType): FoldersType {
         return {};
     }
     const { rootDir, outDir } = ts.parseJsonConfigFileContent(
-        ts.readConfigFile(tsconfig, ts.sys.readFile).config ?? {},
+        // TypeScript asserts, rather than reports, when the path has `\`.
+        ts.readConfigFile(tsconfig.split(path.sep).join("/"), ts.sys.readFile)
+            .config ?? {},
         // Only the options are needed, so no folder is listed.
         { ...ts.sys, readDirectory: () => [] },
         path.dirname(tsconfig),

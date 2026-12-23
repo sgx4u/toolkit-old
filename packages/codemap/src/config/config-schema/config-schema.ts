@@ -13,6 +13,35 @@ const severitySchema = z.enum(["error", "warning"], {
     error: 'must be "error" or "warning"',
 });
 
+/** What `require.summary` can list: the node kinds, and two words for groups of them. */
+const requiredKindSchema = z.enum(
+    [
+        "file",
+        "folder",
+        "exported",
+        "internal-function",
+        "function",
+        "class",
+        "method",
+        "type",
+        "const",
+        "react-component",
+        "hook",
+        "next-page",
+        "next-layout",
+        "next-route-handler",
+        "nest-module",
+        "nest-controller",
+        "nest-provider",
+        "nest-route",
+        "nest-dto",
+    ],
+    {
+        error: (issue) =>
+            `${JSON.stringify(issue.input)} is not a node kind, "exported" or "internal-function"`,
+    },
+);
+
 const nonEmptyStringSchema = z.string().min(1, "must not be empty");
 
 const packageSchema = z.strictObject({
@@ -83,8 +112,8 @@ export const configSchema: z.ZodType<
         require: z
             .strictObject({
                 summary: z
-                    .array(nonEmptyStringSchema)
-                    .default(() => [
+                    .array(requiredKindSchema)
+                    .default((): z.infer<typeof requiredKindSchema>[] => [
                         "exported",
                         "nest-route",
                         "react-component",

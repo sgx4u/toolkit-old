@@ -29,3 +29,24 @@ describe("deriveRoutes", () => {
         ]);
     });
 });
+
+describe("deriveRoutes on a handler of several methods", () => {
+    it("lists each of its methods", () => {
+        const facts = [
+            createFacts("src/a.ts", {
+                handler: {
+                    http: {
+                        method: "GET",
+                        otherMethods: ["POST"],
+                        path: "/auth",
+                    },
+                },
+            }),
+        ];
+
+        expect(deriveRoutes(facts).map(({ id, http }) => [id, http])).toEqual([
+            ["route:GET /auth", { method: "GET", path: "/auth" }],
+            ["route:POST /auth", { method: "POST", path: "/auth" }],
+        ]);
+    });
+});
