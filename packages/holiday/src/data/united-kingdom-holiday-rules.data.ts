@@ -21,13 +21,15 @@ function day(
  * are observed on Monday and Tuesday, and a Sunday Christmas is observed
  * on Tuesday because Boxing Day keeps Monday.
  *
- * The spring and summer holidays on the last Mondays of May and August start
- * in 1971, New Year's Day in 1974, and the early May holiday in 1978. The one-off changes since then are
- * included: the early May holiday moved to VE Day in 1995 and 2020, the Spring
- * bank holiday moved in 2002, 2012, and 2022, and the extra holidays are the
- * royal weddings of 1981 and 2011, the Millennium (1999), the Golden Jubilee
- * (2002), the Diamond Jubilee (2012), the Platinum Jubilee and the State
- * Funeral of Queen Elizabeth II (2022), and the Coronation (2023).
+ * The spring and summer holidays on the last Mondays of May and August
+ * start in 1971, New Year's Day in 1974, and the early May holiday in 1978.
+ * The one-off changes from 1971 are included: the early May holiday moved to
+ * VE Day in 1995 and 2020, the Spring bank holiday moved in 1977, 2002,
+ * 2012, and 2022, and the extra holidays are the royal weddings of 1973,
+ * 1981, and 2011, the Silver Jubilee (1977), the Millennium (1999), the
+ * Golden Jubilee (2002), the Diamond Jubilee (2012), the Platinum Jubilee
+ * and the State Funeral of Queen Elizabeth II (2022), and the Coronation
+ * (2023). The London Gazette publishes the proclamations.
  */
 export const unitedKingdomHolidayRules: readonly HolidayRuleType[] = [
     {
@@ -80,6 +82,13 @@ export const unitedKingdomHolidayRules: readonly HolidayRuleType[] = [
         type: "bank",
         date: { kind: "nth-weekday", month: 5, weekday: 1, occurrence: -1 },
         activeFromYear: 1971,
+        activeUntilYear: 1976,
+    },
+    {
+        name: "Spring bank holiday",
+        type: "bank",
+        date: { kind: "nth-weekday", month: 5, weekday: 1, occurrence: -1 },
+        activeFromYear: 1978,
         activeUntilYear: 2001,
     },
     {
@@ -95,6 +104,7 @@ export const unitedKingdomHolidayRules: readonly HolidayRuleType[] = [
         date: {
             kind: "year-table",
             dates: {
+                1977: day(1977, 6, 6),
                 2002: day(2002, 6, 4),
                 2012: day(2012, 6, 4),
                 2022: day(2022, 6, 2),
@@ -119,7 +129,19 @@ export const unitedKingdomHolidayRules: readonly HolidayRuleType[] = [
         type: "bank",
         date: {
             kind: "year-table",
-            dates: { 1981: day(1981, 7, 29), 2011: day(2011, 4, 29) },
+            dates: {
+                1973: day(1973, 11, 14),
+                1981: day(1981, 7, 29),
+                2011: day(2011, 4, 29),
+            },
+        },
+    },
+    {
+        name: "Silver Jubilee bank holiday",
+        type: "bank",
+        date: {
+            kind: "year-table",
+            dates: { 1977: day(1977, 6, 7) },
         },
     },
     {
