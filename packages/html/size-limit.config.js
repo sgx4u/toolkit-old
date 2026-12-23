@@ -32,7 +32,7 @@ const sizeLimitConfig = [
         name: "findHtmlElements",
         path: "dist/index.js",
         import: "{ findHtmlElements }",
-        limit: "1.31 kB",
+        limit: "1.3 kB",
         brotli: true,
     },
     {

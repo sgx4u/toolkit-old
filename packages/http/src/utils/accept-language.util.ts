@@ -1,4 +1,5 @@
 import type { AcceptLanguageEntryType } from "../parse-accept-language/parse-accept-language.type.js";
+import { readQuality } from "./header-text.util.js";
 
 /**
  * Reads an `Accept-Language` header. When `keepZero` is `true`, `q=0`
@@ -88,23 +89,6 @@ function indexOfQuality(part: string): number {
     }
 
     return -1;
-}
-
-/** A quality in 0..1 with at most three decimals, or `undefined`. */
-function readQuality(text: string): number | undefined {
-    if (text === "0" || text === "1") return Number(text);
-    if (text.length < 2 || text.charAt(1) !== ".") return undefined;
-    if (text.charAt(0) !== "0" && text.charAt(0) !== "1") return undefined;
-    const fraction = text.slice(2);
-    // RFC 7231 allows `0.` and `1.` with no digits after the dot.
-    if (fraction.length > 3) return undefined;
-    for (let index = 0; index < fraction.length; index += 1) {
-        const character = fraction.charAt(index);
-        if (character < "0" || character > "9") return undefined;
-        if (text.charAt(0) === "1" && character !== "0") return undefined;
-    }
-
-    return Number(fraction.length === 0 ? text.charAt(0) : text);
 }
 
 /** Whether `tag` is `*` or an RFC 7231 language range. */

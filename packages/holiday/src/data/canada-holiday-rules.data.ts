@@ -163,7 +163,9 @@ const victoriaDay: Readonly<Record<number, CalendarDateType>> = {
  * Monday on or before 24 May. Thanksgiving is the second Monday in
  * October. Canada Day is 1 July, or 2 July when 1 July is a Sunday
  * (Holidays Act). Truth and Reconciliation starts in 2021. Provincial
- * holidays are left out. canada.ca lists the same ten days.
+ * holidays are left out. A weekend holiday stays on its date, because the
+ * law does not fix which working day replaces it. canada.ca lists the same
+ * ten days.
  */
 export const canadaHolidayRules: readonly HolidayRuleType[] = [
     {
