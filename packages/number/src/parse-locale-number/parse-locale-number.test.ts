@@ -62,6 +62,27 @@ describe("parseLocaleNumber", () => {
         );
     });
 
+    it.each([
+        ["en", "1,50"],
+        ["en", "1,5"],
+        ["en", "1,2345"],
+        ["en", "1234,567"],
+        ["en", "1,23,45"],
+        ["en", "12,345,67,890"],
+        ["en", "123,45,678"],
+        ["en", "0,500"],
+        ["de", "1.5"],
+        ["fr", "1 50"],
+    ])("refuses groups of the wrong size in %s: %j", (locale, text) => {
+        expect(parseLocaleNumber({ text, locale })).toBeUndefined();
+    });
+
+    it("reads either apostrophe in Swiss groups", () => {
+        for (const text of ["1'000.50", "1’000.50"]) {
+            expect(parseLocaleNumber({ text, locale: "de-CH" })).toBe(1000.5);
+        }
+    });
+
     it("reads every Intl.NumberFormat sample, including bidi marks", () => {
         expect(
             parseLocaleNumber({

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { formatUnifiedDiff } from "../format-unified-diff/format-unified-diff.js";
+import { parseUnifiedDiff } from "../parse-unified-diff/parse-unified-diff.js";
 import { applyUnifiedDiff } from "./apply-unified-diff.js";
+import { revertUnifiedDiff } from "../revert-unified-diff/revert-unified-diff.js";
 
 describe("applyUnifiedDiff", () => {
     it("applies a removed line that starts with two dashes", () => {
@@ -132,3 +134,367 @@ function randomLines(seed: number): string {
 
     return body;
 }
+
+describe("applyUnifiedDiff with a patch that is not clean", () => {
+    const text = "a\nb\nc\nd\n";
+    const apply = (patch: string): unknown => applyUnifiedDiff({ text, patch });
+    const body = " a\n-b\n+B\n-c\n+C\n d\n";
+
+    it("fails on a hunk with more changed lines than its header states", () => {
+        const failed = { applied: false, hunkIndex: 0 };
+        const patch = `@@ -1,2 +1,2 @@\n${body}`;
+        expect(apply(patch)).toEqual(failed);
+        expect(
+            applyUnifiedDiff({ text, patch: parseUnifiedDiff(patch)[0]! }),
+        ).toEqual(failed);
+    });
+
+    it("applies a hunk that understates only its trailing context", () => {
+        expect(apply("@@ -2,1 +2,1 @@\n-b\n+B\n c\n")).toEqual({
+            applied: true,
+            text: "a\nB\nc\nd\n",
+        });
+    });
+
+    it("adds back the empty lines a hunk lost at its end", () => {
+        const patch = "@@ -1,3 +1,3 @@\n-a\n+A\n x\n";
+        const applied = { applied: true, text: "A\nx\n\n" };
+        expect(applyUnifiedDiff({ text: "a\nx\n\n", patch })).toEqual(applied);
+        expect(
+            applyUnifiedDiff({
+                text: "a\nx\n\n",
+                patch: parseUnifiedDiff(patch)[0]!,
+            }),
+        ).toEqual(applied);
+        expect(revertUnifiedDiff({ text: "A\nx\n\n", patch })).toEqual({
+            applied: true,
+            text: "a\nx\n\n",
+        });
+    });
+
+    it("does not apply a hunk that lost a changed pair", () => {
+        // The pair for `c` is gone, and `c` is not an empty line.
+        const patch = "@@ -1,3 +1,3 @@\n-a\n+A\n b\n@@ -4 +4 @@\n-d\n+D\n";
+        expect(apply(patch)).toEqual({ applied: false, hunkIndex: 0 });
+    });
+
+    it("builds no lines for a huge count", () => {
+        const patch = "@@ -1,999999999 +1,999999999 @@\n-a\n+A\n";
+        expect(apply(patch)).toEqual({ applied: false, hunkIndex: 0 });
+    });
+
+    it("reads a heading with a line separator or a carriage return", () => {
+        const patch = "@@ -1 +1 @@ f\u2028g\rh\u2029\n-a\n+A\n";
+        expect(apply(patch)).toEqual({ applied: true, text: "A\nb\nc\nd\n" });
+        expect(parseUnifiedDiff(patch)[0]?.hunks[0]?.heading).toBe(
+            "f\u2028g\rh\u2029",
+        );
+    });
+
+    it.each([
+        ["one short side", "@@ -1,4 +1,4 @@\n a\n-b\n", 0],
+        ["no changed line", "@@ -1,4 +1,4 @@\n", 0],
+        ["a line without a marker", "@@ -1,3 +1,3 @@\n a\n-b\n+B\nc\n", 0],
+        ["changes after a blank line", "@@ -1 +1 @@\n-a\n+A\n\n-c\n+C\n", 0],
+        ["changes after prose", "@@ -1 +1 @@\n-a\n+A\nnote\n+C\n", 0],
+        ["an unreadable header", "--- a\n+++ b\n@@ @@\n-a\n+A\n", 0],
+        ["a mangled header", "--- a\n+++ b\n@ -1 +1 @@\n-a\n+A\n", 0],
+        ["a second unreadable header", "@@ -1 +1 @@\n-a\n+A\n@@ .. @@\n", 1],
+        ["a binary change", "diff --git a/i b/i\nBinary files differ\n", 0],
+    ])("fails on %s", (_name, patch, hunkIndex) => {
+        expect(apply(patch)).toEqual({ applied: false, hunkIndex });
+    });
+
+    it("fails on a file object with a short hunk", () => {
+        const file = parseUnifiedDiff("@@ -1,3 +1,3 @@\n-a\n+A\n")[0]!;
+        expect(applyUnifiedDiff({ text, patch: file })).toEqual({
+            applied: false,
+            hunkIndex: 0,
+        });
+    });
+
+    it("takes LF and CRLF patches on a CRLF text", () => {
+        const crlf = "a\r\nb\r\n";
+        const patch = "--- x\n+++ x\n@@ -1,2 +1,3 @@\n a\n-b\n+B\n+c\n";
+        for (const form of [patch, patch.replaceAll("\n", "\r\n")]) {
+            expect(applyUnifiedDiff({ text: crlf, patch: form })).toEqual({
+                applied: true,
+                text: "a\r\nB\r\nc\r\n",
+            });
+        }
+        expect(
+            applyUnifiedDiff({ text: crlf, patch: "@@ -1 +1 @@\n-z\n+y\n" }),
+        ).toEqual({ applied: false, hunkIndex: 0 });
+    });
+});
+
+describe("applyUnifiedDiff with a parsed file", () => {
+    const text = "a\nb\nc\n";
+
+    it.each([
+        [
+            "a second mangled header",
+            "@@ -1 +1 @@\n-a\n+A\n@@ -3 +3 @\n-c\n+C\n",
+            1,
+        ],
+        ["a first mangled header", "@@ -1 +1 @\n-a\n+A\n", 0],
+        ["stray added lines", "@@ -1 +1 @@\n-a\n+A\nnote\n+C\n", 0],
+    ])("never applies part of a file with %s", (_name, hunks, hunkIndex) => {
+        const patch = `--- a\n+++ b\n${hunks}`;
+        const [file] = parseUnifiedDiff(patch);
+        const expected = { applied: false, hunkIndex };
+        expect(applyUnifiedDiff({ text, patch })).toEqual(expected);
+        expect(applyUnifiedDiff({ text, patch: file! })).toEqual(expected);
+    });
+});
+
+describe("applyUnifiedDiff on a text that has moved", () => {
+    const lines = Array.from({ length: 100 }, (_, index) => `line ${index}`);
+
+    it("searches the whole text by default", () => {
+        const patch = "@@ -90 +90 @@\n-line 89\n+changed\n";
+        const text = `${lines.slice(60).join("\n")}\n`;
+        expect(applyUnifiedDiff({ text, patch })).toEqual({
+            applied: true,
+            text: text.replace("line 89\n", "changed\n"),
+        });
+    });
+
+    it.each([Number.POSITIVE_INFINITY, Number.MAX_SAFE_INTEGER])(
+        "returns at once with maxOffset %d",
+        (maxOffset) => {
+            for (const start of ["1", "9".repeat(30)]) {
+                const patch = `@@ -${start} +1 @@\n-a\n+b\n`;
+                expect(
+                    applyUnifiedDiff({ text: "zzz\n", patch, maxOffset }),
+                ).toEqual({ applied: false, hunkIndex: 0 });
+            }
+        },
+    );
+
+    it("carries the offset of a hunk to the next one", () => {
+        const block = "x\ny\nz\n";
+        const first = `top\n${block}middle\n-\n-\n-\n-\n${block}`;
+        const second = `TOP\n${block}middle\n-\n-\n-\n-\nx\nY\nz\n`;
+        const added = "1\n2\n3\n4\n5\n6\n7\n8\n";
+        const patch = formatUnifiedDiff({
+            first,
+            second,
+            contextLines: 1,
+        });
+        expect(applyUnifiedDiff({ text: added + first, patch })).toEqual({
+            applied: true,
+            text: added + second,
+        });
+    });
+});
+
+describe("applyUnifiedDiff and the final line break", () => {
+    const patch = "@@ -1,2 +1,2 @@\n-a\n+A\n b\n";
+
+    it("stays as the text had it without a marker", () => {
+        expect(applyUnifiedDiff({ text: "a\nb", patch })).toEqual({
+            applied: true,
+            text: "A\nb",
+        });
+        expect(applyUnifiedDiff({ text: "a\r\nb", patch })).toEqual({
+            applied: true,
+            text: "A\r\nb",
+        });
+        expect(
+            applyUnifiedDiff({
+                text: "a\nb",
+                patch: "@@ -2 +2,2 @@\n b\n+c\n",
+            }),
+        ).toEqual({ applied: true, text: "a\nb\nc" });
+    });
+
+    it("ends a result made from an empty text", () => {
+        expect(
+            applyUnifiedDiff({ text: "", patch: "@@ -0,0 +1 @@\n+a\n" }),
+        ).toEqual({ applied: true, text: "a\n" });
+    });
+});
+
+describe("applyUnifiedDiff with a patch that creates a file", () => {
+    it.each([
+        ["hunks only", "@@ -0,0 +1 @@\n+new\n"],
+        ["/dev/null", "--- /dev/null\n+++ b/x\n@@ -0,0 +1 @@\n+new\n"],
+    ])("fails on a text that is not empty: %s", (_name, patch) => {
+        expect(applyUnifiedDiff({ text: "old\n", patch })).toEqual({
+            applied: false,
+            hunkIndex: 0,
+        });
+    });
+
+    it("still adds a first line to a named file without context", () => {
+        const patch = formatUnifiedDiff({
+            first: "a\n",
+            second: "x\na\n",
+            contextLines: 0,
+        });
+        expect(applyUnifiedDiff({ text: "a\n", patch })).toEqual({
+            applied: true,
+            text: "x\na\n",
+        });
+    });
+});
+
+describe("applyUnifiedDiff with a patch written by hand", () => {
+    it("reads a blank context line without its space", () => {
+        expect(
+            applyUnifiedDiff({
+                text: "a\n\nb\n",
+                patch: "@@ -1,3 +1,3 @@\n a\n\n-b\n+B\n",
+            }),
+        ).toEqual({ applied: true, text: "a\n\nB\n" });
+    });
+
+    it("fails on a short hunk whose lost lines are not empty in the text", () => {
+        expect(
+            applyUnifiedDiff({
+                text: "a\nx\nb\n",
+                patch: "@@ -1,3 +1,3 @@\n-a\n+A\n x\n",
+            }),
+        ).toEqual({ applied: false, hunkIndex: 0 });
+    });
+
+    it("applies a git format-patch mail with dashes in its message", () => {
+        const mail = [
+            "Subject: [PATCH] change",
+            "",
+            "--- notes",
+            "- a point",
+            "---",
+            " x | 2 +-",
+            "",
+            "diff --git a/x b/x",
+            "--- a/x",
+            "+++ b/x",
+            "@@ -1 +1 @@",
+            "-a",
+            "+b",
+            "-- ",
+            "2.43.0",
+            "",
+            "",
+        ].join("\n");
+        expect(applyUnifiedDiff({ text: "a\n", patch: mail })).toEqual({
+            applied: true,
+            text: "b\n",
+        });
+        const series = parseUnifiedDiff(mail + mail);
+        expect(series.map((file) => file.oldPath)).toEqual(["x", "x"]);
+        expect(series.map((file) => file.brokenHunkIndex)).toEqual([
+            undefined,
+            undefined,
+        ]);
+    });
+});
+
+describe("applyUnifiedDiff with text it cannot use", () => {
+    it.each([
+        [
+            "a context diff",
+            "*** first\n--- second\n***************\n*** 1,2 ****\n  a\n! b\n--- 1,2 ----\n  a\n! c\n",
+        ],
+        ["a note that starts with dashes", "--- notes\nhello\n"],
+        ["one header line", "--- a/x\n"],
+        ["headers only", "--- a/x\n+++ b/x\n"],
+        ["a broken hunk header", "--- a/x\n+++ b/x\n@ -1 +1 @@\n a\n"],
+        ["a git header only", "diff --git a/x b/x\nindex 1..2 100644\n"],
+    ])("fails on %s", (_name, patch) => {
+        const failed = { applied: false, hunkIndex: 0 };
+        expect(applyUnifiedDiff({ text: "a\nb\n", patch })).toEqual(failed);
+        expect(revertUnifiedDiff({ text: "a\nb\n", patch })).toEqual(failed);
+    });
+
+    it.each([
+        ["new", "new file mode 100644\n"],
+        ["deleted", "deleted file mode 100644\n"],
+    ])("fails on an empty %s file and a text with content", (_name, lines) => {
+        const patch = `diff --git a/x b/x\n${lines}`;
+        const failed = { applied: false, hunkIndex: 0 };
+        expect(applyUnifiedDiff({ text: "a\n", patch })).toEqual(failed);
+        expect(revertUnifiedDiff({ text: "a\n", patch })).toEqual(failed);
+    });
+
+    it("fails on a deletion that would leave text", () => {
+        const patch = "--- a/x\n+++ /dev/null\n@@ -1 +0,0 @@\n-a\n";
+        const failed = { applied: false, hunkIndex: 0 };
+        expect(applyUnifiedDiff({ text: "a\nb\n", patch })).toEqual(failed);
+        const creation = "--- /dev/null\n+++ b/x\n@@ -0,0 +1 @@\n+a\n";
+        expect(revertUnifiedDiff({ text: "a\nb\n", patch: creation })).toEqual(
+            failed,
+        );
+        expect(applyUnifiedDiff({ text: "a\n", patch })).toEqual({
+            applied: true,
+            text: "",
+        });
+    });
+
+    it.each([
+        ["a mode change", "old mode 100644\nnew mode 100755\n"],
+        ["a rename", "rename from x\nrename to x\n"],
+        ["a copy", "copy from x\ncopy to x\n"],
+        ["an empty new file", "new file mode 100644\n"],
+        ["an empty deleted file", "deleted file mode 100644\n"],
+    ])("accepts %s with no hunk", (_name, lines) => {
+        const patch = `diff --git a/x b/x\n${lines}`;
+        expect(applyUnifiedDiff({ text: "", patch })).toEqual({
+            applied: true,
+            text: "",
+        });
+    });
+
+    it("fails on a diff of several files with binary ones", () => {
+        const patch =
+            "Binary files old/0.bin and new/0.bin differ\n--- old/a\n+++ new/a\n@@ -1 +1 @@\n-a\n+b\n";
+        expect(applyUnifiedDiff({ text: "a\n", patch })).toEqual({
+            applied: false,
+            hunkIndex: 0,
+        });
+    });
+});
+
+describe("applyUnifiedDiff with lines it only adds", () => {
+    it("fails past the end of the text", () => {
+        const patch = "@@ -50,0 +51 @@\n+z\n";
+        expect(applyUnifiedDiff({ text: "a\n", patch })).toEqual({
+            applied: false,
+            hunkIndex: 0,
+        });
+    });
+
+    it("adds at the end when the hunk before moved as far", () => {
+        const patch = "@@ -4 +4 @@\n-d\n+D\n@@ -6,0 +7 @@\n+z\n";
+        expect(applyUnifiedDiff({ text: "c\nd\ne\nf\n", patch })).toEqual({
+            applied: true,
+            text: "c\nD\ne\nf\nz\n",
+        });
+    });
+
+    it("writes LF when a patch has no line break to compare", () => {
+        const patch = formatUnifiedDiff({
+            first: "a\nb",
+            second: "a\nb\nc",
+            contextLines: 0,
+        });
+        expect(applyUnifiedDiff({ text: "a\r\nb", patch })).toEqual({
+            applied: true,
+            text: "a\r\nb\nc",
+        });
+    });
+
+    it("applies many hunks to a long text in time", () => {
+        const first = "a\nb\n".repeat(100_000);
+        const patch = Array.from(
+            { length: 10_000 },
+            (_value, index) =>
+                `@@ -${String(index * 20 + 1)} +${String(index * 20 + 1)} @@\n-a\n+c\n`,
+        ).join("");
+        const started = performance.now();
+        expect(applyUnifiedDiff({ text: first, patch }).applied).toBe(true);
+        expect(performance.now() - started).toBeLessThan(2000);
+    });
+});
