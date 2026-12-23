@@ -91,7 +91,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-- 🟠 **Q-001 — May the stream readers reject?** Raised 2026-12-23. The other functions never throw, but a stream that reports an error or is cut off has no whole reply to give, and a part or `undefined` would be easy to miss. Default applied: yes, `readLlmStream` and `collectLlmStream` reject, with an error `parseLlmError` reads.
+- ✅ **Q-001 — May the stream readers reject?** Raised 2026-12-23. The other functions never throw, but a stream that reports an error or is cut off has no whole reply to give, and a part or `undefined` would be easy to miss. Answered by the Owner on 2026-12-23, on the recommendation to keep it: "Update the docs with the recommendations that you gave". Applied: `readLlmStream` and `collectLlmStream` reject, and `parseLlmError` reads the error a provider reported.
 
 <br />
 
