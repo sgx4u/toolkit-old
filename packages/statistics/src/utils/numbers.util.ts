@@ -12,7 +12,10 @@ import { resolveIteratee } from "./iteratee.util.js";
  * readNumbers({ array: [{ n: 1 }, { n: 2 }], by: "n" }) // [1, 2]
  */
 export function readNumbers<Item>(source: NumberSourceType<Item>): number[] {
-    if (source.by === undefined) return [...source.array];
+    // A key type over `Item` can not narrow the union, so each side is named.
+    if (source.by === undefined) {
+        return [...(source.array as readonly number[])];
+    }
 
-    return source.array.map(resolveIteratee(source.by));
+    return (source.array as readonly Item[]).map(resolveIteratee(source.by));
 }

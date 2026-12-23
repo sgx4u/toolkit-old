@@ -42,7 +42,7 @@ updated: 2026-12-23
 4. Nothing throws and nothing mutates its input. Bad bounds give `undefined`.
 5. One entry point, `@sgx4u/random-toolkit`, with tree-shakeable named exports and no dependencies.
 
-**Out of scope:** identifiers, passwords and tokens, which are the [`token`](../token/README.md) and [`password`](../password/README.md) packages'; shuffling and sampling arrays, which are the [`array`](../array/README.md) package's.
+**Out of scope:** identifiers, which are the [`id`](../id/README.md) package's; keys, secrets and signed tokens, which are the [`crypto`](../crypto/README.md) package's; making passwords, which no package does; shuffling and sampling arrays, which are the [`array`](../array/README.md) package's.
 **Done when:** the package passes `pnpm check` and its docs match the code.
 
 <br />
