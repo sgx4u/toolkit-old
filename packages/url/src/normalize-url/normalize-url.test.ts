@@ -74,4 +74,32 @@ describe("normalizeUrl", () => {
     ])("keeps a second ? or # of %s", (url) => {
         expect(normalizeUrl(url)).toBe(url);
     });
+
+    it.each([
+        ["redis://LocalHost:6379/0", "redis://localhost:6379/0"],
+        [
+            "postgres://User@DB.Example.COM:5432/App",
+            "postgres://User@db.example.com:5432/App",
+        ],
+        ["ssh://git@GitHub.com/A", "ssh://git@github.com/A"],
+        ["git://B%c3%9c.de/a", "git://b%C3%9C.de/a"],
+        ["myapp:/Path", "myapp:/Path"],
+    ])("lower-cases the host of %s", (url, expected) => {
+        expect(normalizeUrl(url)).toBe(expected);
+    });
+
+    it("removes www of a host of any scheme in any case", () => {
+        expect(
+            normalizeUrl({ url: "git://WWW.Example.com/a", removeWww: true }),
+        ).toBe("git://example.com/a");
+    });
+
+    it.each([
+        ["https://a.com/x|y?k=|", "https://a.com/x%7Cy?k=|"],
+        ["//a.com/x|y", "//a.com/x%7Cy"],
+        ["/x|y", "/x%7Cy"],
+        ["x|y/z", "x%7Cy/z"],
+    ])("writes | in the path of %s as a browser does", (url, expected) => {
+        expect(normalizeUrl(url)).toBe(expected);
+    });
 });

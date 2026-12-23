@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { matchesUrlPattern } from "./matches-url-pattern.js";
 
 describe("matchesUrlPattern", () => {
@@ -72,6 +72,8 @@ describe("matchesUrlPattern", () => {
         "https://a.com:x",
         "https://a.com:99999",
         "https://a b.com",
+        "https://api-*.example.com",
+        "https://a%20b.com",
     ])("refuses the pattern %j", (pattern) => {
         expect(() =>
             matchesUrlPattern({
@@ -92,4 +94,43 @@ describe("matchesUrlPattern", () => {
             ).toBe(false);
         },
     );
+
+    describe("where URL writes * in a host as %2A, as Chromium does", () => {
+        afterEach(() => {
+            vi.unstubAllGlobals();
+        });
+
+        function stubUrl(): void {
+            const Platform = URL;
+            vi.stubGlobal(
+                "URL",
+                class extends Platform {
+                    override get hostname(): string {
+                        return super.hostname.replaceAll("*", "%2A");
+                    }
+                },
+            );
+        }
+
+        it.each([
+            ["https://*.example.com/files/**", "https://a.example.com/files/b"],
+            ["https://a.*.com", "https://a.example.com"],
+            ["https://*", "https://localhost"],
+        ])("allows by %s the URL %s", (pattern, url) => {
+            stubUrl();
+
+            expect(matchesUrlPattern({ url, patterns: [pattern] })).toBe(true);
+        });
+
+        it("refuses a * inside a label", () => {
+            stubUrl();
+
+            expect(() =>
+                matchesUrlPattern({
+                    url: "https://a.com",
+                    patterns: ["https://api-*.example.com"],
+                }),
+            ).toThrow(RangeError);
+        });
+    });
 });

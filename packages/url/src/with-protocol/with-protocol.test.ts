@@ -14,6 +14,7 @@ describe("withProtocol", () => {
         ["HTTPS://A.com", "HTTPS://A.com"],
         ["mailto:a@b.com", "mailto:a@b.com"],
         ["tel:5551234", "tel:5551234"],
+        ["sip:1001", "sip:1001"],
         ["/docs", "/docs"],
         ["./docs", "./docs"],
         ["?q=1", "?q=1"],

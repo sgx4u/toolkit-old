@@ -23,6 +23,9 @@ describe("joinUrl", () => {
         [["/a", "?b=1"], "/a?b=1"],
         [["/a?", "b#c"], "/a/b#c"],
         [["https://a.com"], "https://a.com"],
+        [["https://", "a.com", "b"], "https://a.com/b"],
+        [["WSS://", "/a.com"], "WSS://a.com"],
+        [["//", "a.com"], "/a.com"],
         [[], ""],
     ])("joins %j", (parts, expected) => {
         expect(joinUrl(parts)).toBe(expected);

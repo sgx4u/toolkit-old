@@ -30,6 +30,8 @@ describe("parseDataUrl", () => {
             "a/b",
             { x: "1", ["__proto__"]: "3" },
         ],
+        ['data:a/b;name="a;b";x=1,a', "a/b", { name: "a;b", x: "1" }],
+        ['data:a/b;name="a;b,a', "a/b", { name: '"a' }],
     ])("reads the type of %j", (url, mediaType, parameters) => {
         const result = parseDataUrl(url);
 

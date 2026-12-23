@@ -19,7 +19,8 @@ type NormalizeSettingsType = Required<Omit<NormalizeUrlArgumentsType, "url">>;
  * removed, `.` and `..` segments are resolved and the query is sorted by name,
  * with repeated names kept in their order. Escapes of letters, digits, `-`,
  * `.`, `_` and `~` are decoded, the others are written in upper case and a `%`
- * that starts no escape is written as `%25`. An empty
+ * that starts no escape is written as `%25`. A `|` in a path is written as
+ * `%7C`, so a browser and Node agree. An empty
  * query, an empty fragment and empty `&&` pairs are removed. A relative
  * reference stays relative, and `localhost:3000` and `//host` are hosts
  * without a scheme. A URL without a path, such as `mailto:`, is only read by
@@ -69,6 +70,9 @@ function normalizeAbsolute(
     if (url === undefined) return undefined;
     if (url.host === "" && !url.pathname.startsWith("/")) return url.href;
 
+    // A scheme such as `redis:` keeps the capitals of a host, so they are
+    // lowered here. An empty host is left alone: setting it would add `//`.
+    if (url.hostname !== "") url.hostname = lowerHost(url.hostname);
     url.pathname = writeSlash(normalizeEscapes(url.pathname), settings);
     // The setters drop one leading `?` or `#`, so each gets one of its own.
     url.search = withMark("?", normalizeQuery(url.search.slice(1)));
@@ -78,6 +82,11 @@ function normalizeAbsolute(
     if (settings.removeWww) url.hostname = removeWwwPrefix(url.hostname);
 
     return url.href;
+}
+
+/** Lower-cases a host and keeps its escapes in upper case. */
+function lowerHost(host: string): string {
+    return normalizeEscapes(normalizeEscapes(host).toLowerCase());
 }
 
 /** Writes the escapes of a text one way, and a stray `%` as `%25`. */
@@ -104,11 +113,15 @@ function normalizeQuery(query: string): string {
         .join("&");
 }
 
-/** Removes, adds or keeps the slash at the end of a path. */
+/**
+ * Removes, adds or keeps the slash at the end of a path, and writes `|` as a
+ * browser does.
+ */
 function writeSlash(
-    path: string,
+    text: string,
     { trailingSlash }: NormalizeSettingsType,
 ): string {
+    const path = text.replaceAll("|", "%7C");
     if (trailingSlash === "add") {
         return path.endsWith("/") ? path : `${path}/`;
     }

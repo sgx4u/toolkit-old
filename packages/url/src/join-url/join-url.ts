@@ -8,6 +8,7 @@ import { cleanUrlText, splitUrl } from "../utils/url-text.util.js";
  * removed, so after a base a later part cannot name the host. After an empty
  * base, leading slashes become one slash, but a part with a scheme, such as
  * `https://`, is kept as written. A trailing slash of the last path stays.
+ * A base that is only a web scheme, such as `https://`, keeps both slashes.
  * Empty parts are skipped. The queries of all parts are kept in order, after
  * the path, and so is the last fragment. Tabs and line breaks are removed, as
  * a browser does, and so are spaces around the base. The parts are not encoded and `..` is not
@@ -59,6 +60,7 @@ function appendPath({ path, next }: { path: string; next: string }): string {
     while (end > 0 && "/\\".includes(path[end - 1]!)) end -= 1;
 
     const rest = next.slice(start);
+    if (/^(?:https?|wss?|ftp):\/\/$/i.test(path)) return `${path}${rest}`;
     if (path === "") return /^[/\\]/.test(next) ? `/${rest}` : rest;
 
     return `${path.slice(0, end)}/${rest}`;

@@ -59,7 +59,8 @@ export function splitUrl(url: string): {
  * Whether the text starts with a host and a port, such as `localhost:3000`,
  * which the URL standard would read as the scheme `localhost`.
  *
- * `tel:`, `sms:`, `fax:` and `callto:` before a number stay schemes.
+ * `tel:`, `sms:`, `fax:`, `callto:`, `sip:` and `sips:` before a number stay
+ * schemes.
  *
  * @example
  * isHostWithPort("localhost:3000/a") // true
@@ -69,5 +70,7 @@ export function isHostWithPort(text: string): boolean {
     const match = /^([^/?#:@\\]+):(\d{1,5})(?=$|[/?#\\])/.exec(text);
     if (match === null || Number(match[2]) > 65_535) return false;
 
-    return !["tel", "sms", "fax", "callto"].includes(match[1]!.toLowerCase());
+    return !["tel", "sms", "fax", "callto", "sip", "sips"].includes(
+        match[1]!.toLowerCase(),
+    );
 }

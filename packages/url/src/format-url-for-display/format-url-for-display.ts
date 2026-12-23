@@ -50,7 +50,10 @@ const lookalikeScripts: readonly RegExp[] = [
  * a label with a dotless `ı`. Accented Latin letters can still look like plain
  * ones. `mailto:` and `tel:` give the address. Another URL with a host keeps
  * its scheme, host and port and loses the user name and password. A relative
- * reference stays relative. A cut result ends in `…`, and the host, or the
+ * reference stays relative, and only `//host` and `host:port` are hosts
+ * without a scheme: `example.com` is a relative path, so it can be cut and
+ * punycode is not checked. Add a scheme with {@link withProtocol} first for a
+ * host a person typed. A cut result ends in `…`, and the host, or the
  * address of a scheme such as `mailto:` or `sms:`, stays whole. A URL with a
  * scheme that the platform cannot read gives `undefined`. The result is for
  * people, not for a link.

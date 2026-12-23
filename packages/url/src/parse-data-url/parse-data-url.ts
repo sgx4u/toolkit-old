@@ -72,7 +72,11 @@ function decodeBytes(body: string): Uint8Array<ArrayBuffer> {
 function readMediaType(
     head: string,
 ): Pick<DataUrlType, "mediaType" | "parameters"> {
-    const [first = "", ...rest] = head.split(";");
+    // A `;` inside a quoted value does not end the parameter.
+    const [first = "", ...rest] = Array.from(
+        `;${head}`.matchAll(/;((?:="[^"]*"|[^;])*)/g),
+        (match) => match[1]!,
+    );
     const type = first.trim().toLowerCase();
     if (head === "" || (type !== "" && !/^[^\s/]+\/[^\s/]+$/.test(type))) {
         return {

@@ -34,6 +34,8 @@ describe("URL text helpers", () => {
         ["127.0.0.1:80", true],
         ["tel:5551234", false],
         ["SMS:12345", false],
+        ["sip:1001", false],
+        ["sips:1001", false],
         ["mailto:a@b.com", false],
         ["http://a.com", false],
         ["a.com:999999", false],

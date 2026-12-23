@@ -69,18 +69,20 @@ function readPattern(pattern: string): UrlPatternType {
             pattern,
         );
     const [, scheme = "", host = "", port, path] = match ?? [];
+    const written = host.split(".");
+    // `URL` never sees a `*`: a browser writes it as `%2A` in a host, so a
+    // plain label stands in for it while the host is read.
     const probe =
-        match === null
+        match === null || written.some(isBadLabel)
             ? undefined
             : readUrl(
-                  `${scheme}://${host}${port === undefined || port === "*" ? "" : `:${port}`}`,
+                  `${scheme}://${written.map((label) => (label === "*" ? "any" : label)).join(".")}${port === undefined || port === "*" ? "" : `:${port}`}`,
               );
-    const labels = probe?.hostname.toLowerCase().split(".");
-    if (
-        probe === undefined ||
-        labels === undefined ||
-        labels.some((label) => label !== "*" && label.includes("*"))
-    ) {
+    const labels = probe?.hostname
+        .toLowerCase()
+        .split(".")
+        .map((label, index) => (written[index] === "*" ? "*" : label));
+    if (probe === undefined || labels === undefined) {
         throw new RangeError(
             `matchesUrlPattern: patterns must be such as https://*.example.com/files/**, received ${pattern}`,
         );
@@ -95,6 +97,14 @@ function readPattern(pattern: string): UrlPatternType {
                 ? undefined
                 : readSegments(new URL(`${placeholderOrigin}${path}`).pathname),
     };
+}
+
+/**
+ * Whether a label of a pattern has a `*` that is not the whole label, or a
+ * `%` or a space, which a browser accepts in a host and Node does not.
+ */
+function isBadLabel(label: string): boolean {
+    return label !== "*" && /[*%\s]/.test(label);
 }
 
 /** The segments of a path, without the one a trailing slash makes. */
