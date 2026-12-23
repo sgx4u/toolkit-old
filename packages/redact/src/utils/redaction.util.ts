@@ -169,7 +169,7 @@ export function createSpanWriter({
 }
 
 /**
- * Whether an `name@host` match is the end of the user information of a URL,
+ * Whether a `name@host` match is the end of the user information of a URL,
  * as in `scheme://user:password@host`.
  */
 function isUrlUserInformation(
@@ -179,7 +179,11 @@ function isUrlUserInformation(
 ): boolean {
     // The longest scheme separator, user name and colon before a password.
     const before = text.slice(Math.max(0, start - 520), start);
-    if (!/:\/\/[^\s/?#"'<>]*$/.test(before)) return false;
+    // A user name holds no list or query separator, so an address after a URL
+    // is not taken for part of it. A password may hold one.
+    if (!/:\/\/[^\s/?#"'<>:,;|()[\]{}&=]*(?::[^\s/?#"'<>]*)?$/.test(before)) {
+        return false;
+    }
 
     // A later `@` means the match is the user name, which may be an address.
     return !/^[^\s/?#"'<>]{0,512}@/.test(text.slice(end, end + 513));

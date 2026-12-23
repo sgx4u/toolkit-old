@@ -89,13 +89,13 @@ anonymizeIpAddress("203.0.113.42");
 <h2 id="conventions">📏 Conventions</h2>
 
 - **Nothing is mutated, and nothing throws.** No function changes its input. An error thrown by your own `find` or `replacement` is not caught.
-- **A mask keeps the shape.** Spaces, hyphens and brackets stay, so a reader still sees a card number or a phone number.
+- **A mask keeps the shape.** Spaces, hyphens and brackets stay, so a reader still sees a card number or a phone number. A number no longer than the part to show is masked whole.
 - **Masking does not check.** A mask reshapes text. Check the format first with `@sgx4u/validate-toolkit` when it matters.
 - **Only secrets with a known shape or place.** `redactSecrets` finds a known prefix, a fixed length, a PEM block, a URL password and a `Bearer` or `Basic` value. A password in plain words is not found. `redactObject` and `redactUrl` also hide what sits under a secret name such as `password` or `token`.
 - **Finding is not a guarantee.** `redactText` finds values with a known shape, not names or street addresses. A phone number without `+` is found only for the countries in `phoneCountries`, and any `name@word` without a dot after the `@` counts as a UPI ID.
 - **Streams hold back a little.** `createRedactionStream` keeps the last 256 characters until more text arrives, and up to 8,192 for a long token or a private key block. A longer value may pass.
 - **A vault holds the private values.** Store it as carefully as the original text.
-- **No answer is `undefined`.** `maskEmail` gives `undefined` for text without an address, the two number masks for text without a digit, and `anonymizeIpAddress` for text that is not an address. Do not print the original instead.
+- **`undefined` means there is no answer.** `maskEmail` gives `undefined` for text without an address, the two number masks for text without a digit, and `anonymizeIpAddress` for text that is not an address. Do not print the original instead.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.
 
 <br />

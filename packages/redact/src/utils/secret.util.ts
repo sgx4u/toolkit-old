@@ -100,8 +100,12 @@ function findPatternMatches(text: string): SecretMatchType[] {
         pattern.expression.lastIndex = 0;
         let match = pattern.expression.exec(text);
         while (match !== null) {
-            // A captured value may run into the dot that ends a sentence.
-            const matched = match[1]?.replace(/(?<!\.)\.+$/, "") ?? match[0];
+            const captured =
+                pattern.kind === "authorization"
+                    ? // It may run into the mark that ends a clause.
+                      match[1]?.replace(/(?<![.:!])[.:!]+$/, "")
+                    : match[1];
+            const matched = captured ?? match[0];
             const start = match.indices?.[1]?.[0] ?? match.index;
             if (matched !== "" && (pattern.isSecret?.(matched) ?? true)) {
                 matches.push({

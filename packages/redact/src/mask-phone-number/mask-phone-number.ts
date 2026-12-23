@@ -9,12 +9,14 @@ import type { MaskPhoneNumberArgumentsType } from "./mask-phone-number.type.js";
  *
  * The call takes the bare text or one arguments object. Spaces, hyphens,
  * plus signs and brackets stay. Any other non-digit stays as it is. The
- * last `unmaskedEndLength` digits stay visible. A value with no digits
- * returns `undefined`. `NaN` and a negative length are `0`. Nothing throws
+ * last `unmaskedEndLength` digits stay visible; a value with no more digits
+ * than that is masked whole. A value with no digits returns `undefined`.
+ * `NaN` and a negative length are `0`. Nothing throws
  * and no input is mutated.
  *
  * @example
  * maskPhoneNumber("+1 202-555-0147") // "+* ***-***-0147"
+ * maskPhoneNumber("1234") // "****"
  * maskPhoneNumber("no digits") // undefined
  * maskPhoneNumber({ text: "555-0147", unmaskedEndLength: 2 }) // "***-**47"
  * @see {@link maskCreditCard} Masks the digits of a card number.
@@ -40,8 +42,10 @@ export function maskPhoneNumber(
 
     if (digitIndexes.length === 0) return undefined;
 
+    // A visible part as long as the value would show all of it.
+    const shown = digitIndexes.length > visibleCount ? visibleCount : 0;
     const visibleDigits = new Set(
-        digitIndexes.slice(Math.max(0, digitIndexes.length - visibleCount)),
+        digitIndexes.slice(digitIndexes.length - shown),
     );
     let masked = "";
     for (let index = 0; index < graphemes.length; index += 1) {

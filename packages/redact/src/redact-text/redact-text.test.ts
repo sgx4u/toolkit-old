@@ -163,4 +163,15 @@ describe("redactText, more kinds", () => {
             redactText({ text: "x://u:pw@host.com", kinds: ["email"] }).text,
         ).toBe("x://u:[EMAIL_1]");
     });
+
+    it.each([
+        ["http://acme.com,jane@acme.com", "http://acme.com,[EMAIL_1]"],
+        ["http://acme.com|jane@acme.com", "http://acme.com|[EMAIL_1]"],
+        ["(http://acme.com);jane@acme.com", "(http://acme.com);[EMAIL_1]"],
+        ["http://a.com,bob@okaxis", "http://a.com,[UPI_ID_1]"],
+        ["u=http://a.com&to=jane@acme.com", "u=http://a.com&to=[EMAIL_1]"],
+        ["ftp://jane:pa,ss@acme.com", "ftp://jane:[SECRET_1]@acme.com"],
+    ])("reads the address after a URL in %s", (text, expected) => {
+        expect(redactText(text).text).toBe(expected);
+    });
 });

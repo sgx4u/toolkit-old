@@ -11,10 +11,11 @@ import type { RedactUrlArgumentsType } from "./redact-url.type.js";
  * query and the fragment, and every secret `redactSecrets` finds. Everything
  * else stays character for character, and a URL without secrets comes back
  * unchanged. A parameter is secret when its name is `code`, `key`, `sig`,
- * `sid`, `pass`, `pwd`, `passcode`, `otp`, `auth`, `jwt`, `session`,
+ * `sid`, `pass`, `pwd`, `passcode`, `password2`, `password_confirmation`,
+ * `password_hash`, `pin`, `cvv`, `cvc`, `otp`, `auth`, `jwt`, `session`,
  * `session_id` or an access key id or signed-URL credential, or ends in
- * `token`, `secret`, `password`, `passwd`, `api_key`, `signature`,
- * `secret_key`, `access_key`, `private_key`, `credential`, `cookie` or
+ * `token`, `secret`, `password`, `passwd`, `passphrase`, `api_key`,
+ * `signature`, `secret_key`, `access_key`, `private_key`, `credential`, `cookie` or
  * `authorization`. Case, `-`, `_` and `.` do not count. An encoded value that
  * holds such a parameter or a known secret, such as a return address, is
  * replaced whole. A user name without a password stays unless it is a known
@@ -27,8 +28,8 @@ import type { RedactUrlArgumentsType } from "./redact-url.type.js";
  * redactUrl("postgres://admin:hunter2@db.example.com/app")
  * // "postgres://admin:[REDACTED]@db.example.com/app"
  * redactUrl("/callback?code=abc123&page=2") // "/callback?code=[REDACTED]&page=2"
- * redactUrl({ url: "/a?pin=4821", parameters: ["pin"], replacement: "***" })
- * // "/a?pin=***"
+ * redactUrl({ url: "/a?invite=x42", parameters: ["invite"], replacement: "***" })
+ * // "/a?invite=***"
  * @see {@link redactSecrets} Removes keys and tokens from any text.
  * @see {@link redactObject} Redacts an object, URLs in its strings included.
  */

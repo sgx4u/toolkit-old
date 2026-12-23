@@ -31,7 +31,10 @@ export type RedactObjectArgumentsType = Omit<
 export type RedactObjectFindingType = {
     /** `"sensitiveKey"`, a built-in kind, or the `kind` of a detector. */
     kind: string;
-    /** The keys and indexes that lead to the value in the copy. */
+    /**
+     * The keys and indexes that lead to the value in the copy. For a value
+     * found in a key, they lead to the object that holds the key.
+     */
     path: (string | number)[];
     /** The text written in place of the value. */
     replacement: string;

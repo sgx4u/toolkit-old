@@ -32,7 +32,7 @@ No function changes a value you pass in, and none throws on its own. An error fr
 
 <h2 id="how-much">👁️ How much stays visible</h2>
 
-Each mask has a safe default and takes a length. The mask character is yours to choose.
+Each mask has a safe default and takes a length. The mask character is yours to choose. A card number, a phone number or the local part of an address that is no longer than the part to show is masked whole.
 
 ```ts
 import { maskEmail, maskPhoneNumber } from "@sgx4u/redact-toolkit";

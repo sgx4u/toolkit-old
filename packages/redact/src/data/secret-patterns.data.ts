@@ -262,13 +262,16 @@ export const secretPatterns: readonly SecretPatternType[] = [
     {
         kind: "authorization",
         expression:
-            /authorization["']?[ \t]{0,8}[:=][ \t]{0,8}["']?(?:bearer|basic|token|apikey)\s{1,8}([\w.~+/=-]{1,8192})/dgi,
+            /authorization["']?[ \t]{0,8}[:=][ \t]{0,8}["']?(?:bearer|basic|token|apikey)\s{1,8}([\w.~+/=|:!%-]{1,8192})/dgi,
     },
     // `Bearer` without the header name, when the value looks like a token.
     {
         kind: "authorization",
-        expression: /(?<![A-Za-z0-9])bearer\s{1,8}([\w.~+/=-]{8,8192})/dgi,
-        isSecret: (value) => /\d|[a-z][A-Z]|[_+/=~]/.test(value),
+        expression: /(?<![A-Za-z0-9])bearer\s{1,8}([\w.~+/=|:!%-]{8,8192})/dgi,
+        // Words such as `authentication/authorization` are prose.
+        isSecret: (value) =>
+            !/^[a-z]+(?:\/[a-z]+)*$/.test(value) &&
+            /\d|[a-z][A-Z]|[_+/=~]/.test(value),
     },
     // `Basic` without the header name, when the value is `user:password`.
     {

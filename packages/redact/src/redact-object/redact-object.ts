@@ -29,9 +29,9 @@ const unreadable = "[Unreadable]";
  * personal data hidden, before it is logged or sent to a model.
  *
  * The whole value under a secret key is hidden: a name such as `password`,
- * `authorization`, `cookie`, `apiKey` or `client_secret`, or one that ends in
- * `token`, `secret`, `signature` or `credential`, compared without case, `-`,
- * `_` or `.`. `null`, `undefined`, `""` and booleans stay. The same holds for
+ * `authorization`, `cookie`, `apiKey`, `client_secret`, `passphrase`, `pin`,
+ * `cvv` or `passwordHash`, or one that ends in `token`, `secret`, `signature`
+ * or `credential`, compared without case, `-`, `_` or `.`. `null`, `undefined`, `""` and booleans stay. The same holds for
  * the value of a `[name, value]` pair in a list, of a `rawHeaders` list and
  * of a `{ name, value }` or `{ key, value }` object whose name is secret.
  * Every other string, and every key, is searched as `redactText` does. With
@@ -42,7 +42,8 @@ const unreadable = "[Unreadable]";
  * `FormData` becomes an object, a repeated name a list. A `Set` becomes a
  * list, a `Date` its ISO text and an `Error` an object with its `name`,
  * `message`, `stack`, `cause` and own properties. An object with `toJSON` is
- * copied from its result. Binary data becomes `[Binary]`, a function
+ * copied from its result; an `Error` with one keeps its `name` and `stack`
+ * too. Binary data, a `Blob` or `File` included, becomes `[Binary]`, a function
  * `[Function]`, a symbol `[Symbol]`, a reference back to a parent
  * `[Circular]`, data more than 100 levels deep `[Too deep]`, and what cannot
  * be read `[Unreadable]`. Nothing is mutated and nothing throws, except an
@@ -53,8 +54,8 @@ const unreadable = "[Unreadable]";
  * // { password: "[REDACTED]", mail: "[EMAIL_1]" }
  * redactObject({ value: { url: "/cb?code=abc", retries: 2 } }).value
  * // { url: "/cb?code=[SECRET_1]", retries: 2 }
- * redactObject({ value: { pin: "4821" }, keys: ["pin"], replacement: "***" }).value
- * // { pin: "***" }
+ * redactObject({ value: { licence: "X42" }, keys: ["licence"], replacement: "***" }).value
+ * // { licence: "***" }
  * @see {@link redactText} Redacts one string, with the same options.
  * @see {@link redactUrl} Redacts one URL.
  * @see {@link restoreText} Puts the values of a string back.
@@ -175,12 +176,17 @@ export function redactObject(
                 (key === "name" || key === "key") && isSecretName(item),
         );
         const copied = new Map<string, unknown>();
+        // The last number given to a text that hides more than one key.
+        const lastCounts = new Map<string, number>();
         for (const [key, item] of entries) {
-            let written = redactString(key, [...path]);
-            // Two keys may be hidden by the same text.
-            for (let count = 2; copied.has(written); count += 1) {
-                written = `${redactString(key, [...path])} ${count}`;
+            const hiddenKey = redactString(key, [...path]);
+            let written = hiddenKey;
+            let count = lastCounts.get(hiddenKey) ?? 1;
+            while (copied.has(written)) {
+                count += 1;
+                written = `${hiddenKey} ${count}`;
             }
+            lastCounts.set(hiddenKey, count);
             const itemPath = [...path, written];
             const isHidden =
                 isSensitiveName(key, moreNames) ||
@@ -232,7 +238,7 @@ function readContent(source: object): ContentType {
     }
 }
 
-/** Reads the built-in shapes, then `toJSON`, then own properties. */
+/** Reads the built-in shapes, then `toJSON`, errors and own properties. */
 function readKnownContent(source: object): ContentType {
     if (Array.isArray(source)) {
         return {
@@ -242,7 +248,9 @@ function readKnownContent(source: object): ContentType {
             ),
         };
     }
-    if (ArrayBuffer.isView(source) || source instanceof ArrayBuffer) {
+    const tag = Object.prototype.toString.call(source).slice(8, -1);
+    const binaryTags = ["ArrayBuffer", "SharedArrayBuffer", "Blob", "File"];
+    if (ArrayBuffer.isView(source) || binaryTags.includes(tag)) {
         return { type: "value", value: "[Binary]" };
     }
     if (source instanceof Date) {
@@ -260,7 +268,6 @@ function readKnownContent(source: object): ContentType {
         return { type: "list", items: [...(source as Set<unknown>)] };
     }
 
-    const tag = Object.prototype.toString.call(source).slice(8, -1);
     if (["Map", "Headers", "URLSearchParams", "FormData"].includes(tag)) {
         return {
             type: "record",
@@ -270,34 +277,19 @@ function readKnownContent(source: object): ContentType {
     if (tag === "String" || tag === "Number" || tag === "Boolean") {
         return { type: "value", value: source.valueOf() };
     }
-    if (source instanceof Error) {
-        const names = new Set([
-            "name",
-            "message",
-            "stack",
-            "cause",
-            "errors",
-            ...Object.keys(source),
-        ]);
-
-        return {
-            type: "record",
-            entries: [...names]
-                .filter((name) => name in source)
-                .map((name) => [name, readProperty(source, name)]),
-        };
-    }
-
     const toJson: unknown = (source as { toJSON?: unknown }).toJSON;
     if (typeof toJson === "function") {
         const plain: unknown = toJson.call(source);
         if (plain !== source) {
+            if (source instanceof Error) return readErrorJson(source, plain);
+
             // Its result is read as it is, so `toJSON` cannot chain forever.
             return typeof plain === "object" && plain !== null
                 ? readProperties(plain)
                 : { type: "value", value: plain };
         }
     }
+    if (source instanceof Error) return readError(source);
 
     const content = readProperties(source);
     const isOpaque =
@@ -306,6 +298,48 @@ function readKnownContent(source: object): ContentType {
         content.entries.length === 0;
 
     return isOpaque ? { type: "value", value: unreadable } : content;
+}
+
+/** The name, message, stack, causes and own properties of an error. */
+function readError(error: Error): ContentType {
+    const names = new Set([
+        "name",
+        "message",
+        "stack",
+        "cause",
+        "errors",
+        ...Object.keys(error),
+    ]);
+
+    return {
+        type: "record",
+        entries: [...names]
+            .filter((name) => name in error)
+            .map((name) => [name, readProperty(error, name)]),
+    };
+}
+
+/**
+ * What the `toJSON` of an error gives, with the error's `name` and `stack`. A
+ * result that is not a plain set of properties stands for the message.
+ */
+function readErrorJson(error: Error, plain: unknown): ContentType {
+    const given: [string, unknown][] =
+        typeof plain === "object" && plain !== null && !Array.isArray(plain)
+            ? Object.keys(plain).map((name) => [
+                  name,
+                  readProperty(plain, name),
+              ])
+            : [["message", plain]];
+    const entries = new Map<string, unknown>([
+        ["name", readProperty(error, "name")],
+        ...given,
+    ]);
+    if (!entries.has("stack")) {
+        entries.set("stack", readProperty(error, "stack"));
+    }
+
+    return { type: "record", entries: [...entries] };
 }
 
 /** The own enumerable properties, or the items of a list. */

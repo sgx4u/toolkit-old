@@ -281,4 +281,35 @@ describe("redactSecrets, more shapes", () => {
     ])("leaves %s as it is", (text) => {
         expect(redactSecrets(text)).toBe(text);
     });
+
+    it.each([
+        "1|AbCdEf0123456789ZyXw",
+        "abc123:s3cretvalue99",
+        "00Dxx0000001gPL!AQ4AQFh0",
+        "abc123%3Ds3cretvalue99",
+    ])("hides the whole Authorization value %s", (token) => {
+        for (const scheme of ["Bearer", "ApiKey"]) {
+            expect(redactSecrets(`Authorization: ${scheme} ${token}`)).toBe(
+                `Authorization: ${scheme} [REDACTED]`,
+            );
+        }
+        expect(redactSecrets(`Bearer ${token}`)).toBe("Bearer [REDACTED]");
+    });
+
+    it("leaves the mark that ends a clause", () => {
+        expect(redactSecrets("Authorization: Bearer abc123: expired")).toBe(
+            "Authorization: Bearer [REDACTED]: expired",
+        );
+        expect(redactSecrets("postgres://u:hunter2!@db/app")).toBe(
+            "postgres://u:[REDACTED]@db/app",
+        );
+    });
+
+    it("reads words joined by a slash as prose without the header name", () => {
+        const text = "Use Bearer authentication/authorization headers.";
+        expect(redactSecrets(text)).toBe(text);
+        expect(
+            redactSecrets("Authorization: Bearer authentication/authorization"),
+        ).toBe("Authorization: Bearer [REDACTED]");
+    });
 });

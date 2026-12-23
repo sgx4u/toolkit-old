@@ -9,12 +9,14 @@ import type { MaskCreditCardArgumentsType } from "./mask-credit-card.type.js";
  *
  * The call takes the bare text or one arguments object. Spaces and hyphens
  * stay. Any other non-digit stays as it is. The last `unmaskedEndLength`
- * digits stay visible. A value with no digits returns `undefined`. `NaN`
- * and a negative length are `0`. Nothing throws and no input is mutated.
+ * digits stay visible; a value with no more digits than that is masked
+ * whole. A value with no digits returns `undefined`. `NaN` and a negative
+ * length are `0`. Nothing throws and no input is mutated.
  *
  * @example
  * maskCreditCard("4111 1111 1111 1111") // "**** **** **** 1111"
  * maskCreditCard("4242 4242 4242 4242") // "**** **** **** 4242"
+ * maskCreditCard("4111") // "****"
  * maskCreditCard("no digits") // undefined
  * @see {@link maskString} Masks the middle of text.
  * @see {@link maskEmail} Masks the local part of an email address.
@@ -40,8 +42,10 @@ export function maskCreditCard(
 
     if (digitIndexes.length === 0) return undefined;
 
+    // A visible part as long as the value would show all of it.
+    const shown = digitIndexes.length > visibleCount ? visibleCount : 0;
     const visibleDigits = new Set(
-        digitIndexes.slice(Math.max(0, digitIndexes.length - visibleCount)),
+        digitIndexes.slice(digitIndexes.length - shown),
     );
     let masked = "";
     for (let index = 0; index < graphemes.length; index += 1) {

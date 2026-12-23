@@ -240,4 +240,73 @@ describe("redactObject", () => {
             expect(performance.now() - started).toBeLessThan(3000);
         }
     });
+
+    it("redacts each key once when keys are hidden by one text", () => {
+        let calls = 0;
+        const { value, findings } = redactObject({
+            value: { "a@x.com": 1, "b@x.com": 2, "c@x.com": 3 },
+            replacement: () => {
+                calls += 1;
+
+                return "***";
+            },
+        });
+        expect(value).toEqual({ "***": 1, "*** 2": 2, "*** 3": 3 });
+        expect(findings).toHaveLength(3);
+        expect(calls).toBe(3);
+    });
+
+    it("finishes many keys hidden by one text quickly", () => {
+        const many = Object.fromEntries(
+            Array.from({ length: 5000 }, (_, i) => [`u${i}@x.com`, i]),
+        );
+        const started = Date.now();
+        const { findings } = redactObject({ value: many, replacement: "***" });
+        expect(findings).toHaveLength(5000);
+        expect(Date.now() - started).toBeLessThan(3000);
+    });
+
+    it("marks files and shared memory as binary", () => {
+        const value = [
+            new Blob(["a"]),
+            new File(["abc"], "a.txt"),
+            new SharedArrayBuffer(2),
+        ];
+        expect(redactObject({ value }).value).toEqual([
+            "[Binary]",
+            "[Binary]",
+            "[Binary]",
+        ]);
+    });
+
+    it("copies an error from its own toJSON, with its name and stack", () => {
+        class RequestError extends Error {
+            request = { internal: true };
+
+            toJSON(): unknown {
+                return { message: this.message, password: "hunter2" };
+            }
+        }
+        const error = new RequestError("failed for a@b.co");
+        const { value } = redactObject({ value: error });
+        expect(Object.keys(value as object)).toEqual([
+            "name",
+            "message",
+            "password",
+            "stack",
+        ]);
+        expect(value).toMatchObject({
+            name: "Error",
+            message: "failed for [EMAIL_1]",
+            password: "[REDACTED]",
+        });
+
+        const short = Object.assign(new Error("long"), {
+            toJSON: () => "short",
+        });
+        expect(redactObject({ value: short }).value).toMatchObject({
+            name: "Error",
+            message: "short",
+        });
+    });
 });
