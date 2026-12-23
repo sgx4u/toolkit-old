@@ -17,6 +17,8 @@
 - [Which pair to use](#which-pair)
 - [Escaping is not cleaning](#safety)
 - [Reading HTML](#reading)
+- [Changing and shortening HTML](#changing)
+- [Plain text with links](#links)
 - [What you can import](#import)
 
 <br />
@@ -83,9 +85,51 @@ stripHtml("a<br>b<script>x()</script>");
 
 <br />
 
+<h2 id="changing">✂️ Changing and shortening HTML</h2>
+
+`findHtmlElements` gives the elements of the tree itself, so a change to them shows when `stringifyHtml` writes the tree. It knows tag names, ids, classes, attributes, descendants, children and lists. Another selector gives `undefined`, not an empty list.
+
+```ts
+import {
+    findHtmlElements,
+    parseHtml,
+    stringifyHtml,
+    truncateHtml,
+} from "@sgx4u/html-toolkit";
+
+const nodes = parseHtml('<img src="/a.png">');
+for (const image of findHtmlElements({ nodes, selector: "img" }) ?? []) {
+    image.attributes.loading = "lazy";
+}
+stringifyHtml(nodes);
+// '<img src="/a.png" loading="lazy">'
+
+truncateHtml({ html: "<p>Fish <b>and chips</b></p>", maximumLength: 9 });
+// "<p>Fish <b>and…</b></p>"
+```
+
+Neither writing nor shortening cleans. Use `sanitizeHtml` on HTML that is not yours.
+
+`extractHtmlMetadata` reads what a page says about itself. The values come from the page, so escape them before you show them.
+
+<br />
+
+<h2 id="links">🔗 Plain text with links</h2>
+
+`linkifyText` escapes the whole text and links only `http`, `https` and email addresses, so the result is safe to put into a page. An address without a scheme, such as `www.example.com`, stays text, and so does an email address with an international domain.
+
+```ts
+import { linkifyText } from "@sgx4u/html-toolkit";
+
+linkifyText("<b> https://example.com.");
+// '&lt;b&gt; <a href="https://example.com">https://example.com</a>.'
+```
+
+<br />
+
 <h2 id="import">📦 What you can import</h2>
 
-One entry point, `@sgx4u/html-toolkit`. Every function is a named export, and the package has no side effects, so a bundler keeps only what you import. The package has no dependencies. The JSDoc above each function documents it, and the arguments are described on the fields of its `.type.ts`.
+One entry point, `@sgx4u/html-toolkit`. Every function is a named export, and the package has no side effects, so a bundler keeps only what you import. The package depends only on `@sgx4u/string-toolkit`. The JSDoc above each function documents it, and the arguments are described on the fields of its `.type.ts`.
 
 <br />
 

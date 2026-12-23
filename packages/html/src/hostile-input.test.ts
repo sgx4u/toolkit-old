@@ -8,6 +8,8 @@ import * as htmlPackage from "./index.js";
  */
 const timeLimitMs = 2000;
 const hostileLength = 100_000;
+/** For a whole test, which makes many calls and each has `timeLimitMs`. */
+const testTimeoutMs = 60_000;
 
 const hostileTexts = [
     "a".repeat(hostileLength),
@@ -30,7 +32,29 @@ const hostileTexts = [
     "&a".repeat(hostileLength / 2),
     `${"<ul><li>".repeat(300)}${"<li>a".repeat(15_000)}`,
     `${"<p> <br> ".repeat(10_000)}`,
+    "a@".repeat(hostileLength / 2),
+    `${"a".repeat(hostileLength)}@a.co`,
+    `http://a.com/${")".repeat(hostileLength)}`,
+    "http://,".repeat(hostileLength / 8),
+    "a@a.co,".repeat(hostileLength / 7),
+    "<pre><div>".repeat(hostileLength / 10),
+    `<pre>${" \n".repeat(hostileLength / 2)}x`,
+    "<svg>" + "<a/>".repeat(hostileLength / 4),
+    "<meta property=og:image content=x>".repeat(3000),
+    `<!${"-".repeat(hostileLength)}`,
+    `http://a.com/${"）".repeat(hostileLength)}`,
+    "</br>".repeat(hostileLength / 5),
 ];
+
+/** The argument for the exports that do not take a text. */
+const toArgument: Record<string, (text: string) => unknown> = {
+    findHtmlElements: (text) => ({
+        nodes: htmlPackage.parseHtml(text),
+        selector: "div div > a[href], .b p",
+    }),
+    stringifyHtml: (text) => htmlPackage.parseHtml(text),
+    truncateHtml: (text) => ({ html: text, maximumLength: hostileLength }),
+};
 
 const functionNames = Object.entries(htmlPackage)
     .filter(([, value]) => typeof value === "function")
@@ -38,8 +62,22 @@ const functionNames = Object.entries(htmlPackage)
     .sort();
 
 describe("hostile input", () => {
+    it("reads a long selector in time", { timeout: testTimeoutMs }, () => {
+        for (const selector of [
+            "a ".repeat(hostileLength / 2),
+            `[a="${"x".repeat(hostileLength)}`,
+            `a${" ".repeat(hostileLength)}!`,
+            "[".repeat(hostileLength),
+        ]) {
+            const started = performance.now();
+            htmlPackage.findHtmlElements({ nodes: [], selector });
+            expect(performance.now() - started).toBeLessThan(timeLimitMs);
+        }
+    });
+
     it.each(functionNames)(
         "%s finishes a 100,000 character hostile input",
+        { timeout: testTimeoutMs },
         (name) => {
             const call = (
                 htmlPackage as unknown as Record<
@@ -49,8 +87,9 @@ describe("hostile input", () => {
             )[name]!;
 
             for (const text of hostileTexts) {
+                const argument = toArgument[name]?.(text) ?? text;
                 const started = performance.now();
-                expect(() => call(text)).not.toThrow();
+                expect(() => call(argument)).not.toThrow();
                 expect(performance.now() - started).toBeLessThan(timeLimitMs);
             }
         },
