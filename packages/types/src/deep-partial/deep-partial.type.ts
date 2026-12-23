@@ -1,0 +1,49 @@
+import type { IsBuiltInType } from "../types/built-in.type.js";
+
+/**
+ * Makes every nested property optional.
+ *
+ * It goes through objects, arrays, tuples, maps and sets, down to 20 levels;
+ * deeper values stay as they are. Array items are made partial but not
+ * optional. Map keys stay. Primitives, functions, dates and other built-ins
+ * stay as they are. A union is changed member by member.
+ *
+ * @example
+ * type Patch = DeepPartial<{ server: { port: number; tags: string[] } }>;
+ * // { server?: { port?: number; tags?: string[] } }
+ *
+ * @see {@link DeepReadonly}
+ * @see {@link PartialBy}
+ */
+export type DeepPartial<Shape> = DeepPartialLevelType<Shape, []>;
+
+/** One level of `DeepPartial`. */
+type DeepPartialLevelType<Shape, Depth extends 0[]> = 0 extends 1 & Shape
+    ? Shape
+    : Depth["length"] extends 20
+      ? Shape
+      : Shape extends Map<infer Key, infer Value>
+        ? Map<Key, DeepPartialLevelType<Value, [...Depth, 0]>>
+        : Shape extends ReadonlyMap<infer Key, infer Value>
+          ? ReadonlyMap<Key, DeepPartialLevelType<Value, [...Depth, 0]>>
+          : Shape extends Set<infer Item>
+            ? Set<DeepPartialLevelType<Item, [...Depth, 0]>>
+            : Shape extends ReadonlySet<infer Item>
+              ? ReadonlySet<DeepPartialLevelType<Item, [...Depth, 0]>>
+              : IsBuiltInType<Shape> extends true
+                ? Shape
+                : Shape extends readonly unknown[]
+                  ? {
+                        [Index in keyof Shape]: DeepPartialLevelType<
+                            Shape[Index],
+                            [...Depth, 0]
+                        >;
+                    }
+                  : Shape extends object
+                    ? {
+                          [Key in keyof Shape]?: DeepPartialLevelType<
+                              Shape[Key],
+                              [...Depth, 0]
+                          >;
+                      }
+                    : Shape;

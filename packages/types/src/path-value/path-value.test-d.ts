@@ -1,0 +1,59 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- tested with any */
+import { describe, expectTypeOf, it } from "vitest";
+import type { PathOf, PathValue } from "../index.js";
+
+describe("PathValue", () => {
+    type Data = {
+        users: { readonly name: string; nick?: string }[];
+        pair: [1, 2?];
+        tags: Record<string, number>;
+        at: Date;
+    };
+
+    it("reads both array forms", () => {
+        expectTypeOf<PathValue<Data, "users[0].name">>().toEqualTypeOf<
+            string | undefined
+        >();
+        expectTypeOf<PathValue<Data, "users.0.name">>().toEqualTypeOf<
+            string | undefined
+        >();
+        expectTypeOf<PathValue<Data, "users">>().toEqualTypeOf<Data["users"]>();
+        expectTypeOf<PathValue<Data, "users.length">>().toEqualTypeOf<number>();
+    });
+
+    it("reads tuples, records and missing paths", () => {
+        expectTypeOf<PathValue<Data, "pair[0]">>().toEqualTypeOf<1>();
+        expectTypeOf<PathValue<Data, "pair[1]">>().toEqualTypeOf<
+            2 | undefined
+        >();
+        expectTypeOf<PathValue<Data, "pair[5]">>().toBeUndefined();
+        expectTypeOf<PathValue<Data, "tags.any">>().toEqualTypeOf<
+            number | undefined
+        >();
+        expectTypeOf<PathValue<Data, "missing.deeper">>().toBeUndefined();
+        expectTypeOf<PathValue<Data, "at.getTime">>().toBeUndefined();
+        expectTypeOf<PathValue<Data, "">>().toBeUndefined();
+    });
+
+    it("reads every path PathOf gives", () => {
+        expectTypeOf<
+            PathValue<{ a: { b: 1 } }, PathOf<{ a: { b: 1 } }>>
+        >().toEqualTypeOf<{ b: 1 } | 1>();
+        expectTypeOf<
+            PathValue<{ rows: { id: 1 }[] }, `rows[${number}].id`>
+        >().toEqualTypeOf<1 | undefined>();
+    });
+
+    it("handles optional parents, unions, any, never and unknown", () => {
+        expectTypeOf<PathValue<{ a?: { b: 1 } }, "a.b">>().toEqualTypeOf<
+            1 | undefined
+        >();
+        expectTypeOf<PathValue<{ a: 1 } | { b: 2 }, "a">>().toEqualTypeOf<
+            1 | undefined
+        >();
+        expectTypeOf<PathValue<any, "a.b">>().toBeAny();
+        expectTypeOf<PathValue<{ a: unknown }, "a.b">>().toBeUnknown();
+        expectTypeOf<PathValue<Data, string>>().toBeUnknown();
+        expectTypeOf<PathValue<Data, never>>().toBeNever();
+    });
+});

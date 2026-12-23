@@ -1,0 +1,66 @@
+import type { AtomType, CollectionType } from "../types/built-in.type.js";
+
+/** Objects that hold their data outside their own properties. */
+type ClosedType = AtomType | CollectionType;
+
+/** A key that path text cannot write, because it splits or vanishes. */
+type UnwritableKeyType =
+    "" | `${string}.${string}` | `${string}[${string}` | `${string}]${string}`;
+
+/** What follows a key: an index in brackets, or a dot and a key. */
+type NextPathType<Value, Depth extends 0[]> =
+    PathsType<Value, Depth> extends infer Path
+        ? Path extends `[${string}`
+            ? Path
+            : Path extends string
+              ? `.${Path}`
+              : never
+        : never;
+
+/** The paths of one value, down to 6 keys. */
+type PathsType<Value, Depth extends 0[]> = 0 extends 1 & Value
+    ? string
+    : Depth["length"] extends 6
+      ? never
+      : Value extends ClosedType
+        ? never
+        : Value extends readonly unknown[]
+          ? number extends Value["length"]
+              ? | `[${number}]`
+                | `[${number}]${NextPathType<Value[number], [...Depth, 0]>}`
+              : {
+                    [Index in keyof Value]: Index extends `${number}`
+                        ? | `[${Index}]`
+                          | `[${Index}]${NextPathType<Value[Index], [...Depth, 0]>}`
+                        : never;
+                }[number]
+          : Value extends object
+            ? {
+                  [Key in keyof Value]-?: Key extends string | number
+                      ? `${Key}` extends UnwritableKeyType
+                          ? never
+                          : | `${Key}`
+                            | `${Key}${NextPathType<Value[Key], [...Depth, 0]>}`
+                      : never;
+              }[keyof Value]
+            : never;
+
+/**
+ * The paths that `getPath` of `@sgx4u/object-toolkit` can read in an object,
+ * such as `"user.tags[0]"`.
+ *
+ * Array items are written in brackets, as `formatObjectPath` writes them. A
+ * path has at most 6 keys. A key that holds `.`, `[` or `]`, an empty key and
+ * a symbol key have no path. Functions, dates, maps and sets have no paths
+ * inside them. An index signature accepts any text. A union gives the paths of
+ * every member. A type cannot tell a class instance from a plain object, so a
+ * method or a getter of a class has a path, though `getPath` reads only own
+ * properties.
+ *
+ * @example
+ * type Path = PathOf<{ user: { name: string; tags: string[] } }>;
+ * // "user" | "user.name" | "user.tags" | `user.tags[${number}]`
+ *
+ * @see {@link PathValue}
+ */
+export type PathOf<Shape> = PathsType<Shape, []>;
