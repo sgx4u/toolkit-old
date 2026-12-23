@@ -27,6 +27,11 @@ export type {
     ChunkMarkdownArgumentsType,
     MarkdownChunkType,
 } from "./chunk-markdown/chunk-markdown.type.js";
+export { chunkSegments } from "./chunk-segments/chunk-segments.js";
+export type {
+    ChunkSegmentsArgumentsType,
+    SegmentChunkType,
+} from "./chunk-segments/chunk-segments.type.js";
 export { chunkTable } from "./chunk-table/chunk-table.js";
 export type {
     ChunkTableArgumentsType,

@@ -26,6 +26,7 @@
 - [Splitting JSON](#json)
 - [Splitting a table](#table)
 - [Splitting a transcript](#transcript)
+- [Splitting pages and other segments](#segments)
 - [Splitting a chat history](#chunk-messages)
 - [Splitting by similarity](#similarity)
 - [Joining chunks](#merge)
@@ -70,7 +71,7 @@ The same error tells you when `maxTokens` is too small to hold a single characte
 <h2 id="arguments">🧾 How you pass arguments</h2>
 
 - `chunkText`, `chunkMarkdown`, `chunkCode` and `chunkHtml` take the bare text, or one flat object when you set an option: `chunkText(text)` and `chunkText({ text, maxTokens: 400 })`.
-- `batchByTokens`, `chunkBySimilarity`, `chunkJson`, `chunkMessages`, `chunkTable`, `chunkTranscript`, `mergeChunks`, `selectDiverseChunks`, `selectWithinTokenBudget`, `truncateJsonToTokens`, `truncateMarkdownToTokens`, `truncateMessagesToTokens` and `truncateTextToTokens` take one flat object. `chunkJson` always takes `{ value }`, because a JSON object could not be told apart from the arguments.
+- `batchByTokens`, `chunkBySimilarity`, `chunkJson`, `chunkMessages`, `chunkSegments`, `chunkTable`, `chunkTranscript`, `mergeChunks`, `selectDiverseChunks`, `selectWithinTokenBudget`, `truncateJsonToTokens`, `truncateMarkdownToTokens`, `truncateMessagesToTokens` and `truncateTextToTokens` take one flat object. `chunkJson` always takes `{ value }`, because a JSON object could not be told apart from the arguments.
 
 <br />
 
@@ -147,7 +148,7 @@ chunkMarkdown({
 
 A code fence or a table too big for one chunk becomes chunks of its own. Each part of a fence is written as a complete fence, and each part of a table starts with the header rows, so every chunk can be read alone. For these chunks `text` is longer than `input.slice(start, end)`; `start` and `end` mark the lines or rows the chunk holds. The headings right before such a block are a chunk of their own.
 
-A code fence or a table inside a list item or a quote is not treated as a block: it is part of that item's text.
+A code fence or a table inside a quote, or indented four spaces or more (as in a nested list item), is not treated as a block: it is part of the text around it. One indented up to three spaces is a block of its own, also under a list item.
 
 <br />
 
@@ -183,9 +184,27 @@ One character or one tag that does not fit with the open elements around it thro
 
 <br />
 
+<h2 id="segments">📄 Splitting pages and other segments</h2>
+
+`chunkSegments` takes texts you already have as a list, such as the pages of a PDF or the turns of a meeting. Short ones share a chunk and a long one is cut. Each chunk has the index range of its segments, so an answer can name its page.
+
+```ts
+import { chunkSegments } from "@sgx4u/chunk-toolkit";
+
+const pages = [
+    { page: 7, text: "One two." },
+    { page: 8, text: "Three four." },
+];
+const [chunk] = chunkSegments({ segments: pages });
+pages.slice(chunk?.start, chunk?.end).map(({ page }) => page);
+// [7, 8]
+```
+
+<br />
+
 <h2 id="chunk-messages">💬 Splitting a chat history</h2>
 
-`chunkMessages` cuts a long chat into consecutive chunks of at most `maxTokens`, between messages. A tool result stays with the call it answers. `overlapMessages` repeats that many messages at the start of the next chunk, fewer when they would not fit. A message, or a call with its results, that does not fit alone throws `RangeError`. Each chunk has the messages, their start and end index, and `tokenCount`.
+`chunkMessages` cuts a long chat into consecutive chunks of at most `maxTokens`, between messages. A tool result stays with the call it answers, whether it is a `tool` or `function` message, a `tool_result` block, a `functionResponse` part or a `function_call_output` item. A `reasoning` item stays with the item after it. A message counts as its string `content` with its `tool_calls` and `function_call`, and any other message or item as its whole JSON. `overlapMessages` repeats that many messages at the start of the next chunk, fewer when they would not fit. A message, or a call with its results, that does not fit alone throws `RangeError`. Each chunk has the messages, their start and end index, and `tokenCount`.
 
 <br />
 
@@ -245,7 +264,7 @@ With the default `keep: "start"`, the result is the kept part, a blank line, the
 
 <h2 id="messages">💬 Fitting a chat history</h2>
 
-`truncateMessagesToTokens` keeps the leading system messages and the newest messages that fit, as one run up to the last message. Pass `canStartRun` so a tool result stays with the call it answers. If the system messages or the last group do not fit, the call throws `RangeError`.
+`truncateMessagesToTokens` keeps the leading system messages and the newest messages that fit, as one run up to the last message. The run does not start at a tool result (a `tool` or `function` message, a `tool_result` block, a `functionResponse` part or a `function_call_output` item), so a result stays with the call it answers. Nor does it start at the item after a `reasoning` item. Messages are counted as in `chunkMessages`; pass `canStartRun` to choose differently. If the system messages or the last group do not fit, the call throws `RangeError`.
 
 <br />
 

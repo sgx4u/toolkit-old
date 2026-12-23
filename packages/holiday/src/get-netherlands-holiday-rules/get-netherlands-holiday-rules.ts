@@ -4,11 +4,11 @@ import type { HolidayRuleType } from "@sgx4u/date-time-toolkit";
 /**
  * Returns the rules for the holidays that `netherlandsHolidays` lists.
  *
- * Each rule gives one holiday for any year, with its observed day where the
- * country moves a holiday off a weekend. Pass the list as `rules` to
- * `getHoliday` or `getHolidaysInYear` of `@sgx4u/date-time-toolkit`, alone or
- * spread into a longer list with rules of your own. Every call returns the same
- * read-only list.
+ * Each rule gives one holiday for any year in which it applies. King's Day is
+ * 26 April when 27 April is a Sunday; no other holiday moves off a weekend.
+ * Pass the list as `rules` to `getHoliday` or `getHolidaysInYear` of
+ * `@sgx4u/date-time-toolkit`, alone or spread into a longer list with rules of
+ * your own. Every call returns the same read-only list.
  *
  * @example
  * getHolidaysInYear({ year: 2026, rules: getNetherlandsHolidayRules() })?.length; // 11
