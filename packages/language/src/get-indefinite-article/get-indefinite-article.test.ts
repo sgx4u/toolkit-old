@@ -74,4 +74,49 @@ describe("getIndefiniteArticle", () => {
         expect(getIndefiniteArticle(text)).toBe("an");
         expect(Date.now() - started).toBeLessThan(3000);
     });
+
+    it.each(["NASA", "NATO", "RAM", "SIM card", "LASER", "SIMs"])(
+        "reads %s as a word",
+        (text) => {
+            expect(getIndefiniteArticle(text)).toBe("a");
+        },
+    );
+
+    it.each(["SWAT", "HIPAA", "SARS", "HEPA", "SPAM"])(
+        "says %s as a word",
+        (word) => {
+            expect(getIndefiniteArticle(word)).toBe("a");
+        },
+    );
+
+    it("reads a word in capitals letter by letter", () => {
+        expect(getIndefiniteArticle("SALE")).toBe("an");
+        expect(getIndefiniteArticle("sale")).toBe("a");
+    });
+
+    it("gives both accent forms one article", () => {
+        expect(getIndefiniteArticle("über".normalize("NFD"))).toBe("an");
+    });
+});
+
+describe("getIndefiniteArticle with common words", () => {
+    it.each(
+        (
+            "unary unipolar unimodal uniaxial uvula uni uniform unit url " +
+            "usb uuid uint8 ufo ui using user usurp ukulele ouija onetime " +
+            "EULA URL US hero"
+        ).split(" "),
+    )("takes a before %s", (word) => {
+        expect(getIndefiniteArticle(word)).toBe("a");
+    });
+
+    it.each(
+        (
+            "unimportant unidentified uninformed unironed unitemized " +
+            "unarmed ubuntu uncle utter urn hour html http Euler EU " +
+            "HTML FBI"
+        ).split(" "),
+    )("takes an before %s", (word) => {
+        expect(getIndefiniteArticle(word)).toBe("an");
+    });
 });

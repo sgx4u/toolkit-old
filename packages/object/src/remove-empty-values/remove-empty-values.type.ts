@@ -1,5 +1,5 @@
-/** The arguments of `removeEmptyValues`. */
-export type RemoveEmptyValuesArgumentsType<Source extends object> = {
+/** The arguments of `removeEmptyValues` for the top level only. */
+export type RemoveEmptyValuesShallowArgumentsType<Source extends object> = {
     /** The object to copy. */
     object: Source;
     /**
@@ -7,5 +7,18 @@ export type RemoveEmptyValuesArgumentsType<Source extends object> = {
      *
      * @defaultValue `false`
      */
-    deep?: boolean;
+    deep?: false;
 };
+
+/** The arguments of `removeEmptyValues` with `deep`. */
+export type RemoveEmptyValuesDeepArgumentsType<Source extends object> = {
+    /** The object to copy. */
+    object: Source;
+    /** Whether nested plain objects and arrays are cleaned too. */
+    deep: boolean;
+};
+
+/** The arguments of `removeEmptyValues`. */
+export type RemoveEmptyValuesArgumentsType<Source extends object> =
+    | RemoveEmptyValuesShallowArgumentsType<Source>
+    | RemoveEmptyValuesDeepArgumentsType<Source>;

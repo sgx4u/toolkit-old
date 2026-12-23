@@ -47,4 +47,24 @@ describe("maskCode", () => {
     it("blanks to the end when a fence is never closed", () => {
         expect(maskCode("```\na\n").trim()).toBe("");
     });
+
+    it("blanks an indented block after a blank line or a heading", () => {
+        expect(shown("a\n\n    [x](x.md)\n\n\t[y](y.md)\nb")).toEqual([
+            "a",
+            "b",
+        ]);
+        expect(shown("## H\n    [x](x.md)")).toEqual(["## H"]);
+    });
+
+    it("keeps indented text of a paragraph, a list item or a footnote", () => {
+        for (const text of [
+            "a\n    [x](x.md)",
+            "- a\n\n    [x](x.md)",
+            "1. a\n\n    - b\n\n        [x](x.md)",
+            "[^1]: a\n\n    [x](x.md)",
+        ]) {
+            expect(maskCode(text)).toBe(text);
+        }
+        expect(shown("- a\n\nb\n\n    [x](x.md)")).toEqual(["- a", "b"]);
+    });
 });

@@ -3,6 +3,7 @@ import path from "node:path";
 import { loadConfig } from "../../config/load-config/load-config.js";
 import type { FileFactsType } from "../../extract/extract-file-facts/extract-file-facts.type.js";
 import { listFactsFiles } from "../../facts/list-facts-files/list-facts-files.js";
+import { buildRouteId } from "../../utils/route-id.util.js";
 import { listFolders } from "../../notes/list-folders/list-folders.js";
 import {
     parseNotesTexts,
@@ -45,7 +46,9 @@ export async function readGraphIds(configPath: string): Promise<GraphIdsType> {
             ...listFolders(files.map(({ file }) => file)).map(
                 (folder) => `dir:${folder}`,
             ),
-            ...files.flatMap(listFileIds),
+            ...files.flatMap((facts) =>
+                listFileIds(facts, config?.packages ?? []),
+            ),
             ...notes.flatMap(listNoteIds),
         ]),
         factsDirectory,
@@ -78,12 +81,28 @@ async function readFactsFiles(
     );
 }
 
-function listFileIds({ file, nodes }: FileFactsType): string[] {
+function listFileIds(
+    { file, nodes }: FileFactsType,
+    packages: ReadonlyArray<{ id: string; path: string }>,
+): string[] {
     return [
         file,
         ...nodes.flatMap((node) =>
             "http" in node && node.http !== undefined
-                ? [node.id, `route:${node.http.method} ${node.http.path}`]
+                ? [
+                      node.id,
+                      ...[
+                          node.http.method,
+                          ...(node.http.otherMethods ?? []),
+                      ].map((method) =>
+                          buildRouteId({
+                              method,
+                              path: node.http?.path,
+                              file,
+                              packages,
+                          }),
+                      ),
+                  ]
                 : [node.id],
         ),
     ];

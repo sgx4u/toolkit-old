@@ -53,6 +53,7 @@ async function loadError(
 }
 
 const defaults = {
+    cycles: "warning",
     require: {
         summary: [
             "exported",
@@ -408,5 +409,23 @@ describe("loadConfig", () => {
                 vi.restoreAllMocks();
             }
         });
+    });
+
+    it("rejects two packages with one id", async () => {
+        const config = readFixture("shelf.codemap.config.json");
+        config.packages = [
+            { id: "pkg:x", name: "one", path: "one" },
+            { id: "pkg:x", name: "two", path: "two" },
+        ];
+        const error = await loadError({
+            configPath: writeRepositoryConfig("same-id", config),
+        });
+
+        expect(error.issues).toEqual([
+            {
+                path: "packages[1].id",
+                message: 'must be unique, "pkg:x" is already used',
+            },
+        ]);
     });
 });

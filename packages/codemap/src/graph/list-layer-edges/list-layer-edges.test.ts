@@ -7,7 +7,7 @@ import { deriveRoutes } from "../derive-routes/derive-routes.js";
 import { listLayerEdges } from "./list-layer-edges.js";
 
 function listEdges(facts: FileFactsType[]): Record<string, string[]> {
-    const routes = deriveRoutes(facts);
+    const routes = deriveRoutes(facts, []);
     const tree = buildTree({
         facts,
         packages: [{ id: "pkg:app", path: "." }],

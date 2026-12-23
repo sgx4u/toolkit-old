@@ -20,3 +20,9 @@ describe("isJsonValue", () => {
         expect(isJsonValue(value)).toBe(expected);
     });
 });
+
+it("refuses an array with a hole or an extra property", () => {
+    expect(isJsonValue(new Array(2))).toBe(false);
+    expect(isJsonValue(Object.assign([1], { a: 1 }))).toBe(false);
+    expect(isJsonValue(Object.assign(new Array(1), { a: 1 }))).toBe(false);
+});

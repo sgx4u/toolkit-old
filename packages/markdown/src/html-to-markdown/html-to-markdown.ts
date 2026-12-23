@@ -4,9 +4,16 @@ import {
     type HtmlNodeType,
 } from "@sgx4u/html-toolkit";
 import type { TextTableAlignType } from "@sgx4u/string-toolkit";
+import { formatCodeBlock } from "../format-code-block/format-code-block.js";
 import type { HtmlToMarkdownArgumentsType } from "./html-to-markdown.type.js";
 import type { RenderContextType } from "./render-context.js";
-import { blockElements, readText, renderInline } from "./render-inline.js";
+import { blockElements, readText } from "./read-inline.js";
+import { renderCell, renderLine, renderParagraphs } from "./render-inline.js";
+
+type TableCellType = {
+    text: string;
+    align: TextTableAlignType | undefined;
+};
 
 /** Elements that hold nothing to read. */
 const unreadableElements =
@@ -27,6 +34,30 @@ const maximumSpan = 100;
  * emphasis, strikethrough, code, fenced code with its language, links,
  * images, ordered, unordered and task lists, quotes, tables, `hr` and `br`
  * are written as GitHub reads them; any other element gives its content.
+ * A code block takes its language from a `language-` or `lang-` class, or
+ * from the `highlight-source-` class GitHub puts around it. A `br` in a
+ * table cell is written as `<br>`, and the columns a `colspan` or `rowspan`
+ * takes up are left as empty cells. A list right after a list of its kind
+ * gets the other marker. Code spans that touch are written as one, and an
+ * empty comment `<!---->` keeps apart what would otherwise be read as one run
+ * of backticks, `*` or `~`, or as a character reference.
+ *
+ * A bare `http`, `https` or email address in text is written between `<` and
+ * `>`, so that CommonMark and GitHub both link to it as it is. A `www.`
+ * address stays as it is, or is written as a link when it needs an escape. A
+ * nested list whose markers would read as a rule starts on the line below.
+ *
+ * Some things are lost on purpose, since Markdown cannot write them.
+ * Punctuation at the edge of bold, italic or strikethrough stays outside when
+ * a letter follows on the other side, as in `**Note**:text`. The mark is left
+ * out where code, a link, an image or another mark stands at that edge. Bold
+ * and italic around whole blocks, and marks inside code, are left out. A
+ * heading is one line, and so is a table cell, apart from its `<br>`; blocks
+ * inside a link or a cell are joined. A table has at most 100 columns, lists
+ * and quotes are not indented past 20 levels, and a link with no content is
+ * left out. Code in a link that could turn it into a link definition, as in
+ * `a]:`, is written as text. Bold and italic that start or end inside words within each other
+ * may be read another way, since CommonMark pairs `*` by its neighbours.
  * The content of `script`, `style`, `noscript`, `template`, `title`, `svg`,
  * `math`, `iframe`, `object`, `embed` and `canvas` is left out, as are
  * comments. Text is escaped only where it would read as Markdown. A
@@ -37,10 +68,13 @@ const maximumSpan = 100;
  *
  * @example
  * htmlToMarkdown("<h1>Hi</h1><p>A <b>bold</b> move.</p>") // "# Hi\n\nA **bold** move."
+ * htmlToMarkdown("<p>See https://x.io/_a</p>") // "See <https://x.io/_a>"
  * htmlToMarkdown("<ul><li>One<ul><li>Two</li></ul></li></ul>") // "- One\n  - Two"
+ * htmlToMarkdown("<p><b>Title<br><br>Body</b></p>") // "**Title**\n\n**Body**"
  * htmlToMarkdown({ html: '<a href="/docs">Docs</a>', baseUrl: "https://example.com" }) // "[Docs](https://example.com/docs)"
  * @see {@link stripMarkdown} Returns the plain text of Markdown.
  * @see {@link formatMarkdownTable} Writes rows as a table.
+ * @see {@link formatCodeBlock} Writes code as a fenced block.
  */
 export function htmlToMarkdown(
     input: string | HtmlToMarkdownArgumentsType,
@@ -73,7 +107,7 @@ function renderBlocks(
     const blocks: string[] = [];
     let run: HtmlNodeType[] = [];
     const endRun = (): void => {
-        blocks.push(...formatParagraphs(renderInline(run, context)));
+        append(blocks, renderParagraphs(run, context));
         run = [];
     };
     for (const node of nodes) {
@@ -83,12 +117,34 @@ function renderBlocks(
         }
         endRun();
         if (!context.ignoredTags.has(node.name)) {
-            blocks.push(...renderBlock(node, context));
+            append(blocks, renderBlock(node, context));
         }
     }
     endRun();
 
     return blocks;
+}
+
+/**
+ * Adds `items` to `list`. A list right after a list of its kind takes the
+ * other marker, or the two would be read as one and numbered as one.
+ */
+function append(list: string[], items: readonly string[]): void {
+    // A loop, since a spread overflows the stack on a long list.
+    for (const item of items) list.push(separateList(list.at(-1), item));
+}
+
+/** `block` with the other list marker when `previous` ends in the same one. */
+function separateList(previous: string | undefined, block: string): string {
+    if (previous === undefined) return block;
+    const isDashed = /^-(?=[ \n]|$)/;
+    if (isDashed.test(block) && isDashed.test(previous)) {
+        return block.replaceAll(/^-(?= |$)/gm, "+");
+    }
+    const isNumbered = /^\d{1,9}\. /;
+    return isNumbered.test(block) && isNumbered.test(previous)
+        ? block.replaceAll(/^(\d{1,9})\. /gm, "$1) ")
+        : block;
 }
 
 /** Whether an element is a block or wraps one. A link stays in its line. */
@@ -103,30 +159,6 @@ function isBlock(node: HtmlNodeType, context: RenderContextType): boolean {
     }
 
     return holds;
-}
-
-/**
- * Turns inline Markdown into paragraphs: one `br` is a hard break and two end
- * the paragraph.
- */
-function formatParagraphs(text: string): string[] {
-    const paragraphs: string[][] = [[]];
-    for (const line of text.split("\n")) {
-        const clean = line.replaceAll(/ {2,}/g, " ").trim();
-        if (clean === "") paragraphs.push([]);
-        else paragraphs.at(-1)!.push(escapeLineStart(clean));
-    }
-
-    return paragraphs
-        .filter((lines) => lines.length > 0)
-        .map((lines) => lines.join("\\\n"));
-}
-
-/** Escapes a line that would read as a heading, quote, list or rule. */
-function escapeLineStart(line: string): string {
-    return /^(#{1,6}( |$)|>|[-+]( |$)|-{3,}$|=+$)/.test(line)
-        ? `\\${line}`
-        : line.replace(/^(\d{1,9})([.)])(?= |$)/, "$1\\$2");
 }
 
 /** Writes one block element. */
@@ -150,15 +182,12 @@ function renderBlock(
     }
     if (name === "table") return renderTable(element, context);
 
-    return renderBlocks(children, context);
-}
+    const language = /(?:^|\s)highlight-(?:source|text)-([a-z0-9+#]+)/.exec(
+        element.attributes.class ?? "",
+    )?.[1];
+    if (language === undefined) return renderBlocks(children, context);
 
-/** Inline content on one line. */
-function renderLine(nodes: HtmlNodeType[], context: RenderContextType): string {
-    return renderInline(nodes, context)
-        .replaceAll("\n", " ")
-        .replaceAll(/ {2,}/g, " ")
-        .trim();
+    return renderBlocks(children, { ...context, codeLanguage: language });
 }
 
 /** Writes `pre` as a fenced code block, with the language of its class. */
@@ -173,14 +202,10 @@ function renderCodeBlock(
     ) as HtmlElementNodeType | undefined;
     const classes = `${element.attributes.class ?? ""} ${child?.attributes.class ?? ""}`;
     const language =
-        /(?:^|\s)(?:language|lang)-([\w+#.-]+)/.exec(classes)?.[1] ?? "";
-    let longest = 2;
-    for (const run of code.match(/`{3,}/g) ?? []) {
-        longest = Math.max(longest, run.length);
-    }
-    const fence = "`".repeat(longest + 1);
+        /(?:^|\s)(?:language|lang)-([\w+#.-]+)/.exec(classes)?.[1] ??
+        context.codeLanguage;
 
-    return [`${fence}${language}\n${code}\n${fence}`];
+    return [formatCodeBlock({ code, language: language ?? "" })];
 }
 
 /** Writes a quote with `>` in front of each line. */
@@ -245,16 +270,25 @@ function renderItem(
     let body = "";
     for (const block of renderBlocks(element.children, context)) {
         // A nested list follows its text without an empty line.
-        const gap = /^(- |\d+\. )/.test(block) ? "\n" : "\n\n";
+        // Only a list that starts at 1 can follow a line without one.
+        // An empty item there would make the text above it a heading.
+        const gap = /^(?:[-+] |1[.)] )[^\n]/.test(block) ? "\n" : "\n\n";
         body += body === "" ? block : `${gap}${block}`;
     }
+    // `- ---` is a rule of its own, not an item that holds one.
+    if (marker === "- ") body = body.replace(/^---(?=\n|$)/, "***");
     const box = findCheckbox(element);
     if (box !== undefined) {
         const tick = box.attributes.checked === undefined ? " " : "x";
         body = `[${tick}] ${body}`;
     }
 
-    return `${marker}${indent(body, marker.length, context).trimStart()}`;
+    const indented = indent(body, marker.length, context);
+    const item = `${marker}${indented.trimStart()}`;
+    // Three markers in a row would be read as a rule.
+    if (!/^(?:- *){3,}(?=\n|$)/.test(item)) return item;
+
+    return `${marker.trimEnd()}\n${indented}`;
 }
 
 /** The checkbox that starts an item, also inside its `p` or `label`. */
@@ -296,7 +330,9 @@ function renderTable(
     const rows: HtmlElementNodeType[] = [];
     const captions: string[] = [];
     collectRows(element, context, rows, captions);
-    const cells = rows.map((row) => readCells(row, context));
+    // For each column, how many more rows a cell above it reaches into.
+    const spanned: number[] = [];
+    const cells = rows.map((row) => readCells(row, context, spanned));
     if (cells.every((row) => row.every((cell) => cell.text === ""))) {
         return captions;
     }
@@ -314,7 +350,11 @@ function renderTable(
                 formatAlign(header[i]?.align),
             ),
         ),
-        ...cells.slice(1).map((row) => formatRow(row.map((cell) => cell.text))),
+        ...cells
+            .slice(1)
+            .map((row) =>
+                formatRow(row.slice(0, width).map((cell) => cell.text)),
+            ),
     ];
 
     return [...captions, lines.join("\n")];
@@ -333,28 +373,55 @@ function collectRows(
         }
         if (node.name === "tr") rows.push(node);
         else if (node.name === "caption") {
-            captions.push(...renderBlocks(node.children, context));
+            append(captions, renderBlocks(node.children, context));
         } else collectRows(node, context, rows, captions);
     }
 }
 
-/** The cells of a row as one line each, with `colspan` as empty cells. */
+/**
+ * The cells of a row as one line each, with an empty cell for each column
+ * that a `colspan`, or a `rowspan` from a row above, takes up. `spanned` is
+ * changed for the next row.
+ */
 function readCells(
     row: HtmlElementNodeType,
     context: RenderContextType,
-): { text: string; align: TextTableAlignType | undefined }[] {
-    const cells: ReturnType<typeof readCells> = [];
+    spanned: number[],
+): TableCellType[] {
+    const cells: TableCellType[] = [];
+    const skipSpanned = (): void => {
+        while ((spanned[cells.length] ?? 0) > 0) {
+            spanned[cells.length]! -= 1;
+            cells.push({ text: "", align: undefined });
+        }
+    };
     for (const node of row.children) {
         if (node.type !== "element") continue;
         if (node.name !== "td" && node.name !== "th") continue;
+        skipSpanned();
+        const columns = Number(node.attributes.colspan ?? 1);
+        const below = Number(node.attributes.rowspan ?? 1) - 1;
+        const first = cells.length;
         cells.push({
-            text: renderLine(node.children, context).replaceAll("|", "\\|"),
+            text: renderCell(node.children, context),
             align: readAlign(node),
         });
-        const span = Number(node.attributes.colspan ?? 1);
-        for (let i = 1; i < Math.min(span, maximumSpan); i += 1) {
+        for (let i = 1; i < Math.min(columns, maximumSpan); i += 1) {
             cells.push({ text: "", align: undefined });
         }
+        if (below > 0 && first < maximumSpan) {
+            for (let column = first; column < cells.length; column += 1) {
+                spanned[column] = below;
+            }
+        }
+    }
+    // Columns after the last cell that are still taken up.
+    for (let column = cells.length; column < spanned.length; column += 1) {
+        if ((spanned[column] ?? 0) === 0) continue;
+        while (cells.length < column) {
+            cells.push({ text: "", align: undefined });
+        }
+        skipSpanned();
     }
 
     return cells;
