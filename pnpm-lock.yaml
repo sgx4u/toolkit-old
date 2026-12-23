@@ -1084,6 +1084,13 @@ importers:
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/http:
+    dependencies:
+      '@sgx4u/date-time-toolkit':
+        specifier: workspace:^
+        version: link:../date-time
+      '@sgx4u/encoding-toolkit':
+        specifier: workspace:^
+        version: link:../encoding
     devDependencies:
       '@arethetypeswrong/cli':
         specifier: 'catalog:'

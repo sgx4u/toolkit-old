@@ -167,6 +167,8 @@
 
 <h2 id="http-words">🌐 HTTP words</h2>
 
+- **Media type** — the `type/subtype` text that says what a body is, such as `application/json`, with optional parameters. `parseContentType` reads one. See [http](./brain/modules/http/README.md).
+- **Problem details** — the RFC 9457 JSON body that describes a failed request. `toProblemDetails` writes it and `parseProblemDetails` reads it. See [http](./brain/modules/http/README.md).
 - **Link header** — an HTTP `Link` header of `<url>` values and parameters such as `rel`, as RFC 8288 defines it. `parseLinkHeader` reads this header. See [http](./brain/modules/http/README.md).
 
 <br />
