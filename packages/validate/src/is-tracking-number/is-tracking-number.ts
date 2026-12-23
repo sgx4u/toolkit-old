@@ -46,7 +46,9 @@ function namedParcelCarrier(carrier: string): ParcelCarrierType | undefined {
         name === "ups" ||
         name === "fedex" ||
         name === "usps" ||
-        name === "dhl"
+        name === "dhl" ||
+        name === "amazon" ||
+        name === "postal"
     ) {
         return name;
     }

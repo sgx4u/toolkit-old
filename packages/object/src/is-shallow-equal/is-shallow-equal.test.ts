@@ -13,4 +13,11 @@ describe("isShallowEqual", () => {
     ])("compares %o with %o", (first, second, expected) => {
         expect(isShallowEqual({ first, second })).toBe(expected);
     });
+
+    it("compares the length of arrays with empty slots", () => {
+        expect(isShallowEqual({ first: new Array(3), second: [] })).toBe(false);
+        expect(
+            isShallowEqual({ first: new Array(3), second: new Array(3) }),
+        ).toBe(true);
+    });
 });

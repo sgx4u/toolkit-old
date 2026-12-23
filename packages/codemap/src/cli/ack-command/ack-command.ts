@@ -7,12 +7,13 @@ import type { ExitCodeType } from "../run-cli/run-cli.type.js";
 
 /**
  * Runs `codemap ack --all-edited` or `codemap ack <id> …`: stamps notes as
- * reviewed against the current code, and prints what it stamped.
+ * reviewed against the current code, and prints what it stamped. An id may be
+ * written as a path from the working folder, as `show` takes it.
  */
 export async function runAckCommand(
     context: CliCommandContextType,
 ): Promise<ExitCodeType> {
-    const { argv, stdout, stderr, configPath } = context;
+    const { argv, stdout, stderr, cwd, configPath } = context;
     const selection = parseAckArguments(argv);
     if (typeof selection === "string") {
         stderr.write(`codemap ack: ${selection}\n`);
@@ -24,6 +25,7 @@ export async function runAckCommand(
         config,
         configDirectory: path.dirname(configPath),
         selection,
+        cwd,
     });
 
     if (result.kind === "no-repository") {
@@ -43,13 +45,16 @@ export async function runAckCommand(
         return 2;
     }
 
-    const { edited, unedited, empty } = result;
+    const { edited, unedited, empty, skipped } = result;
     stdout.write(
         [
-            `codemap ack: ${edited.length + unedited.length} acknowledged, ${empty.length} not stamped.\n`,
+            `codemap ack: ${edited.length + unedited.length} acknowledged, ${empty.length + skipped.length} not stamped.\n`,
             ...edited.map((id) => `    ${id} (acknowledged)\n`),
             ...unedited.map((id) => `    ${id} (acknowledged without edit)\n`),
             ...empty.map((id) => `    ${id} (empty summary, not stamped)\n`),
+            ...skipped.map(
+                (id) => `    ${id} (code changed, note did not, not stamped)\n`,
+            ),
         ].join(""),
     );
     return selection.kind === "ids" && empty.length > 0 ? 1 : 0;

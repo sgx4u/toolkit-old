@@ -4,13 +4,13 @@ export type FormatUnifiedDiffArgumentsType = {
     /** The text on the right of the comparison. */
     second: string;
     /**
-     * Name written on the `---` line.
+     * Name written on the `---` line, as given.
      *
      * @defaultValue `"first"`
      */
     firstName?: string;
     /**
-     * Name written on the `+++` line.
+     * Name written on the `+++` line, as given.
      *
      * @defaultValue `"second"`
      */

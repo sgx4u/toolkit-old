@@ -205,12 +205,12 @@ describe("chunkJson", () => {
     );
 
     it("throws a RangeError for an empty string that does not fit", () => {
-        expect(() => chunkJson({ value: { a: "" }, maxTokens: 1 })).toThrow(
+        expect(() => chunkJson({ value: { a: "" }, maxTokens: 2 })).toThrow(
             new RangeError(
-                "chunkJson: maxTokens must be at least the token count of a value with its path, received 1",
+                "chunkJson: maxTokens must be at least the token count of a value with its path, received 2",
             ),
         );
-        expect(chunkJson({ value: { a: "" }, maxTokens: 2 })).toHaveLength(1);
+        expect(chunkJson({ value: { a: "" }, maxTokens: 3 })).toHaveLength(1);
     });
 
     it("accepts a value typed as an interface, with an undefined key", () => {

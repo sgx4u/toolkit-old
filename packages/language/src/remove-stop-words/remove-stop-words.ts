@@ -16,8 +16,9 @@ import type { RemoveStopWordsArgumentsType } from "./remove-stop-words.type.js";
  * @example
  * removeStopWords("the cat and the hat") // "cat hat"
  * removeStopWords({ text: "le chat", locale: "fr" }) // "chat"
- * removeStopWords({ text: "l'eau est froide", locale: "fr" }) // "eau froide"
+ * removeStopWords({ text: "l'eau et le feu", locale: "fr" }) // "eau feu"
  * removeStopWords({ text: "the cat", locale: "xx" }) // "the cat"
+ * @see {@link findProfanity} Finds offensive words in a text.
  * @see {@link extractKeywords} Counts the words that remain after this filter.
  */
 export function removeStopWords(

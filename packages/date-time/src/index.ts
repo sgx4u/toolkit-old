@@ -310,6 +310,7 @@ export type { GetTimeZoneDifferenceArgumentsType } from "./get-time-zone-differe
 export { getTimeZoneTransitions } from "./get-time-zone-transitions/get-time-zone-transitions.js";
 export type { GetTimeZoneTransitionsArgumentsType } from "./get-time-zone-transitions/get-time-zone-transitions.type.js";
 export { getTimeZonesOfCountry } from "./get-time-zones-of-country/get-time-zones-of-country.js";
+export { getTimeZoneOfWindowsName } from "./get-time-zone-of-windows-name/get-time-zone-of-windows-name.js";
 export { getUtcOffset } from "./get-utc-offset/get-utc-offset.js";
 export type { GetUtcOffsetArgumentsType } from "./get-utc-offset/get-utc-offset.type.js";
 export { getWallTimeStatus } from "./get-wall-time-status/get-wall-time-status.js";
@@ -369,6 +370,11 @@ export { isYesterday } from "./is-yesterday/is-yesterday.js";
 export type { IsYesterdayArgumentsType } from "./is-yesterday/is-yesterday.type.js";
 export { listBusinessDaysInInterval } from "./list-business-days-in-interval/list-business-days-in-interval.js";
 export type { ListBusinessDaysInIntervalArgumentsType } from "./list-business-days-in-interval/list-business-days-in-interval.type.js";
+export { listCalendarEventOccurrences } from "./list-calendar-event-occurrences/list-calendar-event-occurrences.js";
+export type {
+    IcsCalendarOccurrenceType,
+    ListCalendarEventOccurrencesArgumentsType,
+} from "./list-calendar-event-occurrences/list-calendar-event-occurrences.type.js";
 export { listDatesInInterval } from "./list-dates-in-interval/list-dates-in-interval.js";
 export type {
     ListDatesInIntervalOptionsType,
@@ -411,6 +417,8 @@ export { parseNaturalDate } from "./parse-natural-date/parse-natural-date.js";
 export type { ParseNaturalDateArgumentsType } from "./parse-natural-date/parse-natural-date.type.js";
 export { parseNaturalDateRange } from "./parse-natural-date-range/parse-natural-date-range.js";
 export type { ParseNaturalDateRangeArgumentsType } from "./parse-natural-date-range/parse-natural-date-range.type.js";
+export { parseNaturalRecurrence } from "./parse-natural-recurrence/parse-natural-recurrence.js";
+export type { ParseNaturalRecurrenceArgumentsType } from "./parse-natural-recurrence/parse-natural-recurrence.type.js";
 export { parseRecurrenceRule } from "./parse-recurrence-rule/parse-recurrence-rule.js";
 export { parseRfc2822Date } from "./parse-rfc2822-date/parse-rfc2822-date.js";
 export { parseTimeOfDay } from "./parse-time-of-day/parse-time-of-day.js";

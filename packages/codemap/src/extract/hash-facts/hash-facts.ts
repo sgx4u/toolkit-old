@@ -14,7 +14,13 @@ export function hashFacts(options: {
     bodies: readonly (Node | undefined)[];
 }): string {
     const { fact, owners, bodies } = options;
-    const { id: _id, line: _line, ...signatureFacts } = fact;
+    // The declared name is in the signature's tokens already.
+    const {
+        id: _id,
+        line: _line,
+        declaredName: _declaredName,
+        ...signatureFacts
+    } = fact;
     const signature = readTokens({ nodes: owners, exclude: bodies });
     return shortHash(toStableJson({ facts: signatureFacts, signature }));
 }

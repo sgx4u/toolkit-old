@@ -28,7 +28,13 @@ export async function runCheckCommand(
     }
 
     const config = await loadConfig({ configPath });
-    const findings = await checkMap({ config, strict: parsed.strict });
+    const findings = await checkMap({
+        config,
+        strict: parsed.strict,
+        warn: (message) => {
+            stderr.write(`codemap check: warning: ${message}\n`);
+        },
+    });
 
     if (parsed.format === "markdown") {
         const markdown = formatFindingsMarkdown(findings);

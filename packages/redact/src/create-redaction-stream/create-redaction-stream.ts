@@ -10,7 +10,7 @@ const holdBack = 256;
 const longestHeld = 8192;
 // Characters already written that the next scan still reads, so that a value
 // is not seen to start in the middle of a word.
-const contextLength = 16;
+const contextLength = 64;
 
 /**
  * Creates a `TransformStream` that redacts text as it flows, also a value
@@ -46,9 +46,10 @@ export function createRedactionStream(
         let cut = isLast ? buffer.length : findCut(buffer);
         if (cut <= offset) return "";
 
-        const spans = findSpans(buffer, input).filter(
-            (span) => span.start >= offset,
-        );
+        // A value that began in written text is hidden from here on.
+        const spans = findSpans(buffer, input)
+            .filter((span) => span.end > offset)
+            .map((span) => ({ ...span, start: Math.max(span.start, offset) }));
         cut =
             spans.find((span) => span.start < cut && span.end > cut)?.start ??
             cut;

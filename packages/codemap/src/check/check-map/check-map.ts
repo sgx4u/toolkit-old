@@ -13,6 +13,7 @@ import {
 } from "../../notes/read-notes-directory/read-notes-directory.js";
 import { compareCodeUnits } from "../../utils/compare-code-units.util.js";
 import { findDrift } from "../find-drift/find-drift.js";
+import { findImportCycles } from "../find-import-cycles/find-import-cycles.js";
 import { findProseIssues } from "../find-prose-issues/find-prose-issues.js";
 import { findViewDrift } from "../find-view-drift/find-view-drift.js";
 import { suggestRenames } from "../suggest-renames/suggest-renames.js";
@@ -30,6 +31,7 @@ const KIND_ORDER: readonly FindingKindType[] = [
     "orphan",
     "prose",
     "view",
+    "cycle",
 ];
 
 /**
@@ -40,10 +42,12 @@ const KIND_ORDER: readonly FindingKindType[] = [
 export async function checkMap(options: {
     config: CodemapConfigType;
     strict: boolean;
+    warn?: ((message: string) => void) | undefined;
 }): Promise<CheckFindingType[]> {
-    const { config, strict } = options;
+    const { config, strict, warn } = options;
+    const { cycles } = config;
 
-    const facts = extractProjectFacts(config);
+    const facts = extractProjectFacts(config, warn);
     const drift = await findDrift({ factsDirectory: config.out.facts, facts });
 
     const notesTexts = await readNotesTexts(config.out.notes);
@@ -65,6 +69,7 @@ export async function checkMap(options: {
         facts,
         notes,
         requiredKinds: config.require.summary,
+        packagePaths: config.packages.map(({ path }) => path),
     });
     const { renames, missing, orphan } = suggestRenames({
         missing: report.missing,
@@ -119,6 +124,17 @@ export async function checkMap(options: {
                 ...issue,
             }),
         ),
+        // Not raised by `strict`: only `cycles: "error"` makes a cycle fail.
+        ...(cycles === "off"
+            ? []
+            : findImportCycles(facts).map(
+                  ({ id, reason }): CheckFindingType => ({
+                      kind: "cycle",
+                      severity: cycles,
+                      id,
+                      reason,
+                  }),
+              )),
         ...(viewDrift === undefined
             ? []
             : [

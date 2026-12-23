@@ -11,12 +11,13 @@ import type { InvertByArgumentsType } from "./invert-by.type.js";
  *
  * @see {@link invert}
  */
-export function invertBy<Value>({
+export function invertBy<Source extends object>({
     object,
     toKey = String,
-}: InvertByArgumentsType<Value>): Record<string, string[]> {
+}: InvertByArgumentsType<Source>): Record<string, string[]> {
     const groups = new Map<string, string[]>();
-    for (const [key, value] of Object.entries(object)) {
+    const entries = Object.entries(object) as [string, Source[keyof Source]][];
+    for (const [key, value] of entries) {
         const group = toKey(value);
         const keys = groups.get(group);
         if (keys === undefined) groups.set(group, [key]);

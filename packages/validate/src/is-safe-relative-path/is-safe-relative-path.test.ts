@@ -47,6 +47,19 @@ describe("isSafeRelativePath", () => {
         expect(isSafeRelativePath("docs/a:b")).toBe(false);
     });
 
+    it("decodes nested escapes that only appear after decoding", () => {
+        expect(isSafeRelativePath("%25252e")).toBe(false);
+        expect(isSafeRelativePath("%%32%65")).toBe(false);
+        expect(isSafeRelativePath("%%35c")).toBe(false);
+        expect(isSafeRelativePath("%2541%25")).toBe(true);
+    });
+
+    it("finishes a long chain of nested escapes quickly", () => {
+        const start = performance.now();
+        expect(isSafeRelativePath(`%${"25".repeat(50_000)}`)).toBe(false);
+        expect(performance.now() - start).toBeLessThan(2000);
+    });
+
     it("agrees with a slow segment walk on short paths", () => {
         const samples = [
             "a",

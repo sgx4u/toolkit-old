@@ -16,7 +16,20 @@ export type SecretKindType =
     | "shopify"
     | "discord"
     | "jwt"
-    | "privateKey";
+    | "privateKey"
+    | "huggingface"
+    | "groq"
+    | "xai"
+    | "openrouter"
+    | "digitalocean"
+    | "supabase"
+    | "linear"
+    | "notion"
+    | "databricks"
+    | "resend"
+    | "telegram"
+    | "authorization"
+    | "urlPassword";
 
 /** Writes the replacement for one matched secret. */
 export type SecretReplacementType = (

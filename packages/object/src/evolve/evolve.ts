@@ -1,5 +1,6 @@
 import { maxDepth } from "../constants/limit.constant.js";
 import { isPlainObject } from "../is-plain-object/is-plain-object.js";
+import type { KeyedCopyType } from "../types/keyed-copy.type.js";
 import type { EvolveArgumentsType } from "./evolve.type.js";
 
 /**
@@ -20,8 +21,8 @@ import type { EvolveArgumentsType } from "./evolve.type.js";
 export function evolve<Source extends object>({
     object,
     rules,
-}: EvolveArgumentsType<Source>): Source {
-    return applyRules(object, rules, 0) as Source;
+}: EvolveArgumentsType<Source>): KeyedCopyType<Source, Source> {
+    return applyRules(object, rules, 0) as KeyedCopyType<Source, Source>;
 }
 
 /** Applies one level of rules to one level of the object. */
