@@ -50,9 +50,9 @@ layout      libraries under packages/<pkg>, private tooling presets under config
 modules     array · astronomy · async · boolean · cache · chunk · codemap · color · contrast · crypto
             data-format · date-time · diff · email · embedding · emoji · encoding · error · event · file
             function · geo · git · glob · holiday · html · http · id · india · json · language · llm
-            locale-data · markdown · money · number · object · password · phone · prompt · random · redact
-            search · shell · sse · statistics · string · token · tree · types · unicode · unit · url · validate
-            version · xml · verification → README.md#modules
+            locale-data · markdown · money · number · object · password · phone · prompt · qr-code · random
+            redact · search · shell · sse · statistics · string · token · tree · types · unicode · unit · url
+            validate · version · xml · verification → README.md#modules
 branches    develop (default, PR only) → beta and production · work on task/<module path with - for />-T-nnn
 commands    pnpm check (what CI runs) · pnpm tasks (task board) · full list in AGENTS.md
 ```

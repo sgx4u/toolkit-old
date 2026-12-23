@@ -336,6 +336,15 @@
 
 <br />
 
+<h2 id="qr-code-words">🔳 QR code words</h2>
+
+- **Error correction level** — how much of a QR code can be damaged and still be read, one of low, medium, quartile and high. See [qr-code](./brain/modules/qr-code/README.md).
+- **Mask** — one of 8 patterns that turn over data modules of a QR code, so that no large plain areas are left. `createQrCode` picks the one with the lowest penalty.
+- **Module** — one dark or light square of a QR code.
+- **QR code** — a square barcode of ISO/IEC 18004 that a phone camera reads. See [qr-code](./brain/modules/qr-code/README.md).
+- **Quiet zone** — the light margin around a QR code, 4 modules wide.
+- **Version** — the size step of a QR code, from 1 (21 modules a side) to 40 (177).
+
 <h2 id="prompt-words">💬 Prompt words</h2>
 
 - **Neutral message list** — the chat in one shape that no provider owns, which the prompt package converts to each provider's shape.
