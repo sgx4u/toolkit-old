@@ -22,6 +22,8 @@
 - See a repository as a map, from packages down to functions
 - Know which notes are missing or out of date
 - Fail a pull request that forgot the notes
+- Ask what a function uses, and what a change to it can break
+- Find files that import each other
 - Keep task lists in a docs folder without editing them by hand
 - Check the links, ids and frontmatter of a docs folder
 

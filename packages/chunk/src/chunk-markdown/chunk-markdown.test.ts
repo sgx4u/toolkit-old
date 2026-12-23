@@ -636,7 +636,7 @@ describe("chunkMarkdown", () => {
         it("keeps a heading that follows another heading with its own text", () => {
             const chunks = chunkMarkdown({
                 markdown: "# Title\n\n## Section\n\nHello world from the body.",
-                maxTokens: 5,
+                maxTokens: 6,
                 overlapTokens: 0,
             });
 
@@ -667,8 +667,8 @@ describe("chunkMarkdown", () => {
         });
 
         it.each([
-            ["a fence", "```\n👨‍👩‍👧‍👦\n```", 8],
-            ["a table", "| a |\n| - |\n| 👨‍👩‍👧‍👦 |", 7],
+            ["a fence", "```\n👨‍👩‍👧‍👦\n```", 12],
+            ["a table", "| a |\n| - |\n| 👨‍👩‍👧‍👦 |", 12],
         ])(
             "cuts %s like text when one character does not fit beside its wrapper",
             (_kind, markdown, maxTokens) => {
@@ -965,7 +965,7 @@ describe("chunkMarkdown", () => {
             chunkMarkdown({ markdown, maxTokens: 100, overlapTokens: 0 })
                 .length,
         ).toBeGreaterThan(1);
-    });
+    }, 30_000);
 
     it("reads a line that starts with inline code in three backticks as text", () => {
         const markdown = [

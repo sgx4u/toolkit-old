@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { textWidth } from "./text-width.util.js";
+import { textWidth } from "./text-width.js";
 
 describe("textWidth", () => {
     it.each<[string, number]>([

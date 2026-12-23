@@ -11,6 +11,9 @@ describe("canonicalizeJson", () => {
         [{ a: Number.POSITIVE_INFINITY }, undefined],
         [1n, undefined],
         [undefined, undefined],
+        ["👍", '"👍"'],
+        [{ a: "👍".slice(0, 1) }, undefined],
+        [{ ["👍".slice(1)]: 1 }, undefined],
     ])("writes %#", (value, expected) => {
         expect(canonicalizeJson(value)).toBe(expected);
     });

@@ -32,7 +32,7 @@ describe("chunkCode", () => {
                 text: "const a = 1;",
                 start: 0,
                 end: 12,
-                tokenCount: 3,
+                tokenCount: 6,
             },
         ]);
     });

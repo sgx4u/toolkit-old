@@ -3,7 +3,7 @@ import type { BlockNameType } from "./replace-block.type.js";
 
 /** The first line inside every block. */
 const WARNING =
-    "> 🤖 Generated from the task files by `pnpm codemap`. Do not edit by hand.";
+    "> 🤖 Generated from the task files by `codemap tasks`. Do not edit by hand.";
 
 /** Puts new content between the markers of a generated block. */
 export function replaceBlock(options: {
