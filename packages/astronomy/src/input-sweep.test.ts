@@ -14,6 +14,17 @@ const date = "2026-11-26T12:00:00Z";
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
     getMoonPhase: date,
+    getNextMoonPhase: { date, phase: "full-moon" },
+    getSunPosition: {
+        date,
+        location: Object.freeze({ latitude: 51.5, longitude: -0.12 }),
+    },
+    getSunTimesAtAltitude: {
+        date,
+        location: Object.freeze({ latitude: 51.5, longitude: -0.12 }),
+        altitude: 6,
+        timeZone: "UTC",
+    },
     getSunTimes: {
         date,
         location: Object.freeze({ latitude: 51.5, longitude: -0.12 }),
@@ -28,6 +39,9 @@ const awkwardDates = [
     "2024-02-30",
     8.64e15,
     -8.64e15,
+    // Microseconds passed for milliseconds: a real date, far away.
+    1.7e15,
+    -6e14,
     8.64e15 + 1,
 ];
 
@@ -42,6 +56,8 @@ const awkwardFields: Record<string, readonly unknown[]> = {
         { latitude: Number.NaN, longitude: 0 },
         { latitude: 0, longitude: Number.POSITIVE_INFINITY },
     ],
+    altitude: [0, 90, -90, 91, Number.NaN, Number.POSITIVE_INFINITY],
+    phase: [undefined],
     timeZone: ["", "Not/AZone", "Pacific/Apia", undefined],
 };
 

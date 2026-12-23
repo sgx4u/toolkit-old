@@ -36,7 +36,7 @@
 - Expand a recurrence rule
 - Read English dates, date ranges and repeat phrases such as `every weekday at 9am`
 
-Each area has its own list in the [Functions section of the package README](../../../packages/date-time/README.md#functions). The public holidays of 16 countries are in [`@sgx4u/holiday-toolkit`](../holiday/README.md), and the sun and the moon in [`@sgx4u/astronomy-toolkit`](../astronomy/README.md).
+Each area has its own list in the [Functions section of the package README](../../../packages/date-time/README.md#functions). The public holidays of 22 countries are in [`@sgx4u/holiday-toolkit`](../holiday/README.md), and the sun and the moon in [`@sgx4u/astronomy-toolkit`](../astronomy/README.md).
 
 <br />
 

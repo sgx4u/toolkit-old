@@ -1,4 +1,4 @@
-import type { ChunkType, CountTokensType } from "../types/chunk.type.js";
+import type { ChunkType } from "../types/chunk.type.js";
 import {
     type AtomType,
     keepTogetherRank,
@@ -7,7 +7,12 @@ import {
     paragraphRank,
 } from "../utils/atoms.util.js";
 import { readChunkOptions } from "../utils/chunk-options.util.js";
-import { createFits, type RangeType, trimRange } from "../utils/range.util.js";
+import {
+    createChunk,
+    createFits,
+    type RangeType,
+    trimRange,
+} from "../utils/range.util.js";
 import type { ChunkCodeArgumentsType } from "./chunk-code.type.js";
 
 /** The rank of a piece that starts at a line, as `listAtoms` gives it. */
@@ -45,7 +50,7 @@ type CodeLineType = {
  * @throws {@link RangeError} When one character alone counts more than `maxTokens`.
  * @throws {@link RangeError} The engine's own error, when `locale` is not a language tag it accepts and the text has to be cut into sentences, words or characters.
  * @example
- * chunkCode({ code: "function a() {\n    return 1;\n}\n\nfunction b() {\n    return 2;\n}", maxTokens: 12, overlapTokens: 0, countTokens: (text) => text.split(/\s+/).filter(Boolean).length })
+ * chunkCode({ code: "function a() {\n    return 1;\n}\n\nfunction b() {\n    return 2;\n}", maxTokens: 11, overlapTokens: 0, countTokens: (text) => text.split(/\s+/).filter(Boolean).length })
  * // [
  * //     { text: "function a() {\n    return 1;\n}", start: 0, end: 30, tokenCount: 6 },
  * //     { text: "function b() {\n    return 2;\n}", start: 32, end: 62, tokenCount: 6 },
@@ -84,18 +89,6 @@ export function chunkCode(input: string | ChunkCodeArgumentsType): ChunkType[] {
     return ranges.map((span) => createChunk(code, countTokens, span));
 }
 
-/** Makes the chunk of a span, trimmed. */
-function createChunk(
-    text: string,
-    countTokens: CountTokensType,
-    span: RangeType,
-): ChunkType {
-    const { start, end } = trimRange(text, span);
-    const chunk = text.slice(start, end);
-
-    return { text: chunk, start, end, tokenCount: countTokens(chunk) };
-}
-
 /**
  * Splits source into atoms that each fit, cutting at code boundaries first
  * and then as `listAtoms` cuts text.
@@ -113,36 +106,45 @@ function listCodeAtoms({
     locale: string;
     maxTokens: number;
 }): AtomType[] {
-    return splitCode(range, 6);
+    return splitCode(range, 6, 6);
 
-    /** Splits one span at the next code boundary, or as text when none is left. */
-    function splitCode(piece: RangeType, rank: number): AtomType[] {
+    /**
+     * Splits one span at the next code boundary, or as text when none is
+     * left. `level` is the rank of the boundary to try, and `rank` that of
+     * the span's own start, which its first atom keeps.
+     */
+    function splitCode(
+        piece: RangeType,
+        level: number,
+        rank: number,
+    ): AtomType[] {
         if (fits(piece)) return [{ ...piece, rank }];
 
         const parts =
-            rank === 6
+            level === 6
                 ? splitBeforeUnindented(text, piece)
-                : rank === 5
+                : level === 5
                   ? splitAtIndentReturn(text, piece)
                   : undefined;
         if (parts !== undefined && parts.length > 1) {
             const atoms: AtomType[] = [];
             for (const [index, part] of parts.entries()) {
-                atoms.push(
-                    ...splitCode(part, index === 0 ? rank : rank === 6 ? 6 : 5),
-                );
+                const partRank = index === 0 ? rank : level;
+                for (const atom of splitCode(part, level, partRank)) {
+                    atoms.push(atom);
+                }
             }
 
             return atoms;
         }
-        if (rank > 4) return splitCode(piece, rank - 1);
+        if (level > 4) return splitCode(piece, level - 1, rank);
 
         return keepClosingLines(
             text,
             listAtoms({
                 text,
                 range: piece,
-                rank: paragraphRank,
+                rank,
                 fits,
                 locale,
                 functionName: "chunkCode",
@@ -227,11 +229,11 @@ function startsAtClosingLine(text: string, index: number): boolean {
     let start = index;
     while (/\s/.test(text.charAt(start))) start += 1;
     let before = start - 1;
-    while (/[^\S\n]/.test(text.charAt(before))) before -= 1;
-    if (before >= 0 && text.charAt(before) !== "\n") return false;
+    while (/[^\S\r\n]/.test(text.charAt(before))) before -= 1;
+    if (before >= 0 && !/[\r\n]/.test(text.charAt(before))) return false;
 
-    const newline = text.indexOf("\n", start);
-    const end = newline === -1 ? text.length : newline;
+    let end = start;
+    while (end < text.length && !/[\r\n]/.test(text.charAt(end))) end += 1;
 
     return isClosingLine(text.slice(start, end).trim());
 }
@@ -300,11 +302,14 @@ function splitAtCuts(range: RangeType, cuts: number[]): RangeType[] {
 /** Lists the lines of a span, with their indentation and whether they close a block. */
 function listCodeLines(text: string, range: RangeType): CodeLineType[] {
     const lines: CodeLineType[] = [];
+    const lineBreak = /\r\n|\r|\n/g;
     let start = range.start;
     while (start < range.end) {
-        const newline = text.indexOf("\n", start);
-        const end =
-            newline === -1 || newline >= range.end ? range.end : newline + 1;
+        lineBreak.lastIndex = start;
+        const end = Math.min(
+            lineBreak.exec(text) === null ? range.end : lineBreak.lastIndex,
+            range.end,
+        );
         const line = text.slice(start, end);
         const trimmed = line.trim();
         lines.push({

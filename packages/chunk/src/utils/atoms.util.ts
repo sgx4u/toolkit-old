@@ -1,3 +1,4 @@
+import { findLastFit } from "./last-fit.util.js";
 import type { RangeType } from "./range.util.js";
 
 /**
@@ -32,8 +33,13 @@ type SplitterType = (
  * rank of a piece is `paragraphRank` minus its position here.
  */
 const splitters: SplitterType[] = [
-    (text, range) => splitAtPattern(text, range, /\r?\n(?:[ \t]*\r?\n)+/g),
-    (text, range) => splitAtPattern(text, range, /\r?\n/g),
+    (text, range) =>
+        splitAtPattern(
+            text,
+            range,
+            /(?:\r\n|\r(?!\n)|\n)(?:[ \t]*(?:\r\n|\r(?!\n)|\n))+/g,
+        ),
+    (text, range) => splitAtPattern(text, range, /\r\n|\r|\n/g),
     (text, range, locale) =>
         splitWithSegmenter(text, range, locale, "sentence"),
     (text, range, locale) => splitWithSegmenter(text, range, locale, "word"),
@@ -122,7 +128,8 @@ export function findAtoms({
                 index === 0 ? pieceRank : paragraphRank - level,
             );
             if (partAtoms === undefined) return undefined;
-            atoms.push(...partAtoms);
+            // A push of a whole list overflows the stack when the list is long.
+            for (const atom of partAtoms) atoms.push(atom);
         }
 
         return atoms;
@@ -157,14 +164,12 @@ export function findFittingStart({
     for (const [level, splitter] of splitters.entries()) {
         const isCharacterLevel = level === splitters.length - 1;
         if (isCharacterLevel && (wholeWords || keptEnd > 0)) break;
-        let firstTooLong: RangeType | undefined;
-        for (const piece of splitter(text, range, locale)) {
-            if (!fits(piece.end)) {
-                firstTooLong = piece;
-                break;
-            }
-            keptEnd = piece.end;
-        }
+        const pieces = splitter(text, range, locale);
+        const count = findLastFit(0, pieces.length, (candidate) =>
+            fits(pieces[candidate - 1]!.end),
+        );
+        keptEnd = pieces[count - 1]?.end ?? keptEnd;
+        const firstTooLong = pieces[count];
         if (firstTooLong === undefined) break;
         range = firstTooLong;
     }
@@ -200,16 +205,12 @@ export function findFittingEnd({
     for (const [level, splitter] of splitters.entries()) {
         const isCharacterLevel = level === splitters.length - 1;
         if (isCharacterLevel && (wholeWords || keptStart < text.length)) break;
-        let firstTooLong: RangeType | undefined;
         const pieces = splitter(text, range, locale);
-        for (let index = pieces.length - 1; index >= 0; index -= 1) {
-            const piece = pieces[index]!;
-            if (!fits(piece.start)) {
-                firstTooLong = piece;
-                break;
-            }
-            keptStart = piece.start;
-        }
+        const count = findLastFit(0, pieces.length, (candidate) =>
+            fits(pieces[pieces.length - candidate]!.start),
+        );
+        keptStart = pieces[pieces.length - count]?.start ?? keptStart;
+        const firstTooLong = pieces[pieces.length - count - 1];
         if (firstTooLong === undefined) break;
         range = firstTooLong;
     }
@@ -379,4 +380,15 @@ function findOverlapStart(
     }
 
     return overlapStart;
+}
+
+/** Lists every character of a text as an atom, whitespace too. */
+export function listCharacters(text: string, locale: string): AtomType[] {
+    const segmenter = new Intl.Segmenter(locale, { granularity: "grapheme" });
+
+    return Array.from(segmenter.segment(text), ({ segment, index }) => ({
+        start: index,
+        end: index + segment.length,
+        rank: 0,
+    }));
 }

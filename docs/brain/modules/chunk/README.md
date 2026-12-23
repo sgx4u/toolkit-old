@@ -2,7 +2,7 @@
 id: chunk
 type: module
 code: [packages/chunk/]
-updated: 2026-12-21
+updated: 2026-12-23
 ---
 
 <div align="center">
@@ -18,7 +18,7 @@ updated: 2026-12-21
 <br />
 
 > [!NOTE]
-> **17 functions, published on npm.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/chunk`](../../../project/chunk/README.md).
+> **18 functions.** The package is on npm, where the 1.x releases hold 4 of them. The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/chunk`](../../../project/chunk/README.md).
 
 <br />
 
@@ -36,10 +36,10 @@ updated: 2026-12-21
 
 <h2 id="goal">🎯 Goal</h2>
 
-Callers fit text into the token limit of a language model: they split plain text, Markdown, source code, HTML, JSON, a table, a subtitle transcript or a chat history into chunks, split embedded sentences or paragraphs where neighbouring embeddings diverge, join retrieved chunks of one document, group items into batches, keep the start, the end or both ends of a text, keep the start of a Markdown document, fit a chat history, shorten JSON, pick ranked passages, or pick passages that match a query and differ from each other, and trust that no result is above the limit they passed.
+Callers fit text into the token limit of a language model: they split plain text, Markdown, source code, HTML, JSON, a table, a subtitle transcript, pages or other segments, or a chat history into chunks, split embedded sentences or paragraphs where neighbouring embeddings diverge, join retrieved chunks of one document, group items into batches, keep the start, the end or both ends of a text, keep the start of a Markdown document, fit a chat history, shorten JSON, pick ranked passages, or pick passages that match a query and differ from each other, and trust that no result is above the limit they passed.
 
 1. `chunkText`, `chunkMarkdown`, `chunkCode`, `chunkHtml` and `chunkJson` return chunks in order, each with at most `maxTokens` tokens by the caller's `countTokens`. Every part of the input that is not whitespace is in at least one chunk.
-2. A chunk ends at the largest natural boundary that fits: a blank line, a line break, the end of a sentence, a word, then a single character.
+2. A chunk ends at the largest natural boundary that fits: a blank line, a line break, the end of a sentence, a word, then a single character. A line break is `\n`, `\r\n` or a lone `\r`.
 3. With `overlapTokens` above 0, a chunk starts by repeating the end of the chunk before it: at most `overlapTokens` tokens, from the start of a sentence or a larger piece, and less when the chunk would not fit. Nothing is repeated into or out of the chunks of a split fence or table, and in HTML the repeated text and the chunk are in the same element.
 4. `chunkMarkdown` tells four kinds of top-level block apart: a heading, a fenced code block, a table, and text up to the next blank line ([D-002](#d-002)). It prefers to start a chunk at a heading, keeps a heading with the block after it by cutting text so its first piece fits beside the heading, never cuts a fence or a table that fits, so a heading can stand alone before one, and gives every chunk the titles of the headings it starts under.
 5. A fence or a table too big for one chunk becomes chunks of its own, each written as a complete fence, with its blank lines, or with the table's header rows. The headings right before it are a chunk of their own.
@@ -51,16 +51,17 @@ Callers fit text into the token limit of a language model: they split plain text
 11. `chunkJson` writes each chunk as valid JSON that keeps the path from the root. Objects split between keys, arrays between items, and a string only as a last resort. Array indices are not written.
 12. `chunkTable` splits rows or delimited text into chunks that each repeat the header, as Markdown or CSV. `start` and `end` are data-row indexes. A row that does not fit with the header is written as several rows with the same columns; a header that leaves no room for one character throws `RangeError`.
 13. `chunkTranscript` splits SRT or WebVTT on cue boundaries. `start` and `end` are times in milliseconds. Overlap repeats whole cues. A cue over the limit is split as `chunkText` splits text, and a chunk holding a part of it has that cue's times.
-14. `truncateMessagesToTokens` keeps leading system messages and the newest unbroken run that fits. `canStartRun` can keep a tool result with the call it answers. System messages or the last group that do not fit throw `RangeError`.
+14. `truncateMessagesToTokens` keeps leading system messages and the newest unbroken run that fits. The run does not start at a tool result unless `canStartRun` allows it, so a result stays with the call it answers. A tool result is a message with the role `tool` or `function`, a message with a `tool_result` block or a `functionResponse` part, or a `_call_output` item, calls made together stay together, and so do a `reasoning` item and the item after it. A message counts as its string `content` with its `tool_calls` and `function_call`, and any other message or item as its whole JSON. System messages or the last group that do not fit throw `RangeError`.
 15. `selectWithinTokenBudget` walks ranked items best first, keeps those that fit, and skips one that does not so a later smaller item can still be kept.
 16. `truncateJsonToTokens` returns valid JSON text within `maxTokens`, cutting long strings and long arrays together and saying how much was left out. When the smallest form does not fit, the call throws `RangeError`.
 17. `mergeChunks` joins chunks of one document that overlap or touch. With the document text, chunks with only whitespace between them also join, and that whitespace is kept. Each result lists the input indexes that went into it.
-18. `chunkMessages` splits a chat history into consecutive chunks of at most `maxTokens`, cut between messages. A tool result stays with the call it answers. A message or a call with its results that does not fit alone throws `RangeError`.
+18. `chunkMessages` splits a chat history into consecutive chunks of at most `maxTokens`, cut between messages. Messages stay together and are counted as in Goal 14. A message or a call with its results that does not fit alone throws `RangeError`.
 19. `batchByTokens` groups items into batches that keep the input order and hold every item once. An item goes into the current batch when the batch's token total and item count stay within `maxTokens` and `maxItems`; otherwise a new batch starts. The tokens of a batch are the sum of its items' counts. An item whose own count is above `maxTokens` throws `RangeError`.
-20. No function mutates an input. A size a function cannot use throws `RangeError` as `<functionName>: <argument> must be <requirement>, received <value>`.
-21. One entry point, `@sgx4u/chunk-toolkit`, with tree-shakeable named exports that take their options on each call, and one dependency, `@sgx4u/token-toolkit`, for the default token count.
-22. `chunkBySimilarity` splits embedded sentences or paragraphs at a similarity breakpoint: every neighbour pair below `threshold`, or every pair whose distance is above the `percentile` of neighbour distances. With `maxTokens`, a chunk that would pass the limit is cut between segments, as late as possible. A segment over the limit alone throws `RangeError`. Embeddings of different lengths throw `RangeError`.
-23. `selectDiverseChunks` picks up to `limit` items by maximal marginal relevance, earliest item on a tie, and returns them in pick order. `limit` that is not a non-negative integer, `relevanceWeight` outside 0–1, or embeddings of different lengths throw `RangeError`.
+20. `chunkSegments` groups segments, such as the pages of a document, into chunks joined with a line break, and gives the index range of the segments in `start` and `end`. A segment is cut only when it does not fit alone, and one without text is skipped.
+21. No function mutates an input. A size a function cannot use throws `RangeError` as `<functionName>: <argument> must be <requirement>, received <value>`.
+22. One entry point, `@sgx4u/chunk-toolkit`, with tree-shakeable named exports that take their options on each call, and one dependency, `@sgx4u/token-toolkit`, for the default token count.
+23. `chunkBySimilarity` splits embedded sentences or paragraphs at a similarity breakpoint: every neighbour pair below `threshold`, or every pair whose distance is above the `percentile` of neighbour distances. With `maxTokens`, a chunk that would pass the limit is cut between segments, as late as possible. A segment over the limit alone throws `RangeError`. Embeddings of different lengths throw `RangeError`.
+24. `selectDiverseChunks` picks up to `limit` items by maximal marginal relevance, earliest item on a tie, and returns them in pick order. `limit` that is not a non-negative integer, `relevanceWeight` outside 0–1, or embeddings of different lengths throw `RangeError`.
 
 **Out of scope:** counting tokens, which is the [`token`](../token/README.md) package's; structure nested inside a list item or a quote ([D-002](#d-002)); partial fences and tables in a truncated document ([D-003](#d-003)); size presets and a configuration factory ([D-004](#d-004)).
 **Done when:** the package passes `pnpm check` and its docs match the code.
@@ -73,11 +74,14 @@ Callers fit text into the token limit of a language model: they split plain text
 packages/chunk/package.json      name @sgx4u/chunk-toolkit, one export ".", scripts
 packages/chunk/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
 packages/chunk/src/types/        ChunkType, ChunkOptionsType, CountTokensType
-packages/chunk/src/utils/atoms.util.ts            listAtoms splits a span into pieces that fit (findAtoms does the same without the error); packAtoms groups them into chunks; findFittingStart and findFittingEnd find the longest start or end of a text that fits, for truncateTextToTokens
+packages/chunk/src/utils/atoms.util.ts            listAtoms splits a span into pieces that fit (findAtoms does the same without the error, and listCharacters lists every character); packAtoms groups them into chunks; findFittingStart and findFittingEnd find the longest start or end of a text that fits, for truncateTextToTokens
 packages/chunk/src/utils/markdown-blocks.util.ts  parseMarkdownBlocks reads the top-level blocks
 packages/chunk/src/utils/chunk-options.util.ts    the defaults and the two size checks
 packages/chunk/src/utils/cosine-similarity.util.ts  cosineSimilarity of two vectors of the same length
-packages/chunk/src/utils/range.util.ts            trimRange narrows a span to its text; createFits checks a span against a token limit
+packages/chunk/src/utils/last-fit.util.ts         findLastFit finds the longest start of a list of pieces that fits, with few counts
+packages/chunk/src/utils/messages.util.ts         the text of a message and where kept or chunked messages may start, for chunkMessages and truncateMessagesToTokens
+packages/chunk/src/utils/segments.util.ts         chunkTexts groups texts into chunks, for chunkSegments and chunkTranscript
+packages/chunk/src/utils/range.util.ts            trimRange narrows a span to its text; createFits checks a span against a token limit; createChunk makes and counts the chunk of a span
 packages/chunk/src/input-sweep.test.ts   the input sweep: every export called with awkward in-type values
 packages/chunk/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary
 packages/chunk/README.md         what it is, install, usage, conventions and the list of exports

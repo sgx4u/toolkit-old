@@ -1,7 +1,7 @@
 <div align="center">
 <h1 align="center">🌙 What @sgx4u/astronomy-toolkit Is 🌙</h1>
 
-<h3 align="center">Sunrise, sunset, solar noon and civil twilight for a place and a day, and the phase of the Moon.</h3>
+<h3 align="center">Sunrise, sunset, twilight and the position of the sun for a place, and the phases of the Moon.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/CHAPTER_1/2-2563eb?style=for-the-badge&labelColor=353535" alt="Chapter 1 of 2" />
@@ -13,7 +13,7 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-`@sgx4u/astronomy-toolkit` is a set of 2 functions about the sun and the moon. It calculates everything itself and needs no network. It never changes what you give it, it never throws, and it has one dependency, `@sgx4u/date-time-toolkit`.
+`@sgx4u/astronomy-toolkit` is a set of 5 functions about the sun and the moon. It calculates everything itself and needs no network. It never changes what you give it, it never throws, and it has one dependency, `@sgx4u/date-time-toolkit`.
 
 <br />
 
@@ -21,7 +21,9 @@
 
 - Show when the sun rises and sets at a place
 - Switch a dark theme on at dusk
-- Show the phase of the moon
+- Find the golden hour, or the start of full darkness
+- Point a solar panel, a shadow or a map's light at the sun
+- Show the phase of the moon, and when the next full moon is
 
 The [Functions section of the package README](../../../packages/astronomy/README.md#functions) lists every function.
 
