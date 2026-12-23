@@ -1,9 +1,11 @@
 {
     "name": "@sgx4u/email-toolkit",
     "version": "1.0.0",
-    "description": "Normalizes email addresses, suggests fixes for typos, and spots disposable, free and role addresses.",
+    "description": "Reads and writes email addresses and replies, suggests fixes for typos, and spots disposable, free and role addresses.",
     "keywords": [
         "email",
+        "email-address",
+        "email-reply",
         "email-toolkit",
         "helpers",
         "typescript",

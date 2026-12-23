@@ -307,4 +307,68 @@ describe("truncateMarkdownToTokens", () => {
             }),
         ).toThrowError(RangeError);
     });
+
+    it.each(["\n", "\r\n", "\r"])(
+        "does not cut a paragraph at a wrapped line (%j)",
+        (lineBreak) => {
+            const markdown = [
+                "Before you upgrade, make sure that you do not",
+                "delete the old data directory until the new",
+                "version has started. Then remove it.",
+            ].join(lineBreak);
+            const truncate = (maxTokens: number): string =>
+                truncateMarkdownToTokens({
+                    markdown,
+                    maxTokens,
+                    countTokens: countWords,
+                    marker: cut,
+                }).markdown;
+
+            expect(truncate(12)).toBe("[cut]");
+            expect(truncate(22)).toMatch(/version has started\.\n\n\[cut\]$/);
+        },
+    );
+
+    it.each([
+        ["- One two\n- Three four five", "- One two"],
+        ["1. One two.\n2. Three four five.", "1. One two."],
+        ["One two\n> Three four five", "One two"],
+        ["One two  \nthree four five", "One two"],
+        ["One two\\\nthree four five", "One two\\"],
+        ["> One two.\n>\n> Three four five", "> One two.\n>"],
+        ["    one two\n    three four five", "    one two"],
+    ])("keeps the line break that ends a part of %j", (markdown, kept) => {
+        const result = truncateMarkdownToTokens({
+            markdown,
+            maxTokens: countWords(kept) + 1,
+            countTokens: countWords,
+            marker: cut,
+        });
+
+        expect(result.markdown).toBe(`${kept}\n\n[cut]`);
+    });
+
+    it.each(["> One two\n> three four five", "- One two\n  three four five"])(
+        "does not cut the wrapped line of %j",
+        (markdown) => {
+            const result = truncateMarkdownToTokens({
+                markdown,
+                maxTokens: 5,
+                countTokens: countWords,
+                marker: cut,
+            });
+
+            expect(result.markdown).toBe("[cut]");
+        },
+    );
+
+    it("writes 1 block in the default marker", () => {
+        const result = truncateMarkdownToTokens({
+            markdown: "A b.\n\nC d e f g h i j k l m n.",
+            maxTokens: 12,
+            countTokens: countWords,
+        });
+
+        expect(result.markdown).toContain("truncated: 1 block, ~");
+    });
 });

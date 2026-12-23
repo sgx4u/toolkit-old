@@ -33,4 +33,9 @@ describe("cosineSimilarity", () => {
             ),
         );
     });
+
+    it("returns 0 when it cannot be worked out", () => {
+        expect(cosineSimilarity("probe", [Number.NaN], [1])).toBe(0);
+        expect(cosineSimilarity("probe", [1e200], [1e200])).toBe(0);
+    });
 });

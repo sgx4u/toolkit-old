@@ -1,11 +1,13 @@
 import {
     findFittingStart,
+    listCharacters,
     packAtoms,
     paragraphRank,
     sentenceRank,
     type AtomType,
 } from "../utils/atoms.util.js";
 import { readChunkOptions } from "../utils/chunk-options.util.js";
+import { findLastFit } from "../utils/last-fit.util.js";
 import type { RangeType } from "../utils/range.util.js";
 import type {
     ChunkTableArgumentsType,
@@ -240,14 +242,25 @@ function splitRow({
                 part.map((written, index) =>
                     index === column ? text.slice(0, end) : written,
                 );
-            const end = rowFits(place(text.length))
+            let end = rowFits(place(text.length))
                 ? text.length
                 : findFittingStart({
                       text,
                       locale,
+                      // A word that does not fit here may fit whole in the next row.
+                      wholeWords: !isEmpty,
                       fits: (index) => rowFits(place(index)),
                   });
-            if (end === 0 && isEmpty) throw createSizeError();
+            // A long run of whitespace has no word to cut at, so it is cut by
+            // characters.
+            if (end === 0 && isEmpty) {
+                const characters = listCharacters(text, locale);
+                const count = findLastFit(0, characters.length, (candidate) =>
+                    rowFits(place(characters[candidate - 1]!.end)),
+                );
+                end = characters[count - 1]?.end ?? 0;
+                if (end === 0) throw createSizeError();
+            }
             if (end > 0) {
                 part = place(end);
                 isEmpty = false;
@@ -275,7 +288,10 @@ function splitRow({
 
 /** Escapes a Markdown cell so a pipe or a line break does not split the row. */
 function writeMarkdownCell(cell: string): string {
-    return cell.replaceAll("|", "\\|").replaceAll(/\r\n|\r|\n/g, " ");
+    // The backslashes before a `|` are doubled, so they stay part of the cell.
+    return cell
+        .replaceAll(/(\\*)\|/g, "$1$1\\|")
+        .replaceAll(/\r\n|\r|\n/g, " ");
 }
 
 /** Writes one CSV cell, quoted when it holds the delimiter, a quote or a line break. */

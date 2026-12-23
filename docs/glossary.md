@@ -68,7 +68,10 @@
 <h2 id="color-words">🎨 Color words</h2>
 
 - **CIEDE2000** — the CIE color-difference formula ΔE00. A value near 1 is a just-noticeable difference under controlled viewing. See [color](./brain/modules/color/README.md).
+- **Chroma** — how colorful a color is, apart from its lightness. A gray has none. See [color](./brain/modules/color/README.md).
 - **Color blindness** — a color vision deficiency: protanopia, deuteranopia, tritanopia or achromatopsia.
+- **Gamut** — the colors a screen or color space can show. A color outside the sRGB gamut is brought in by lowering its chroma.
+- **OKLCH** — a color space of lightness, chroma and hue, in which equal steps look equal. OKLab is the same space as two color axes.
 
 <br />
 
@@ -87,6 +90,7 @@
 <h2 id="data-format-words">🗂️ Data format words</h2>
 
 - **Logfmt** — one line of `key=value` fields, with quoted values and bare keys. `parseLogfmt` reads a line and `formatLogfmt` writes one. See [data-format](./brain/modules/data-format/README.md).
+- **Cue** — one timed piece of subtitle text in an SRT or WebVTT file, with a start and an end in milliseconds. `parseSubtitles` reads cues and `formatSubtitles` writes them.
 
 <br />
 
@@ -122,6 +126,7 @@
 <h2 id="emoji-words">😀 Emoji words</h2>
 
 - **Shortcode** — a name between colons, such as `:smile:`, that chat apps and GitHub show as an emoji. See [emoji](./brain/modules/emoji/README.md).
+- **Skin tone** — one of five modifiers, light to dark, that changes the color of the people in an emoji. See [emoji](./brain/modules/emoji/README.md).
 
 <br />
 
@@ -134,6 +139,7 @@
 <h2 id="git-words">🌿 Git words</h2>
 
 - **Conventional commit** — a commit message whose first line is `type(scope)!: description`, with an optional body and footers, as Conventional Commits 1.0.0 defines it. `parseConventionalCommit` reads this form. See [git](./brain/modules/git/README.md).
+- **Remote URL** — the address git fetches a repository from, such as `https://host/owner/name.git` or the scp form `user@host:owner/name.git`. `parseGitUrl` reads it. See [git](./brain/modules/git/README.md).
 
 <br />
 
@@ -154,12 +160,15 @@
 
 - **Allowlist** — the elements, attributes and schemes `sanitizeHtml` keeps. Everything else is removed.
 - **Character reference** — a way to write a character in HTML by name or number, such as `&amp;` or `&#38;`. Also called an entity. See [html](./brain/modules/html/README.md).
+- **Selector** — a short CSS pattern such as `div > a[href]` that says which elements are meant.
 - **Sanitize** — to rewrite untrusted HTML so that it cannot run a script.
 
 <br />
 
 <h2 id="http-words">🌐 HTTP words</h2>
 
+- **Media type** — the `type/subtype` text that says what a body is, such as `application/json`, with optional parameters. `parseContentType` reads one. See [http](./brain/modules/http/README.md).
+- **Problem details** — the RFC 9457 JSON body that describes a failed request. `toProblemDetails` writes it and `parseProblemDetails` reads it. See [http](./brain/modules/http/README.md).
 - **Link header** — an HTTP `Link` header of `<url>` values and parameters such as `rel`, as RFC 8288 defines it. `parseLinkHeader` reads this header. See [http](./brain/modules/http/README.md).
 
 <br />

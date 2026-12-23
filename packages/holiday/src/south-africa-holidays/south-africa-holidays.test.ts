@@ -11,6 +11,24 @@ describe("southAfricaHolidays", () => {
         ).toEqual({ date: "2026-08-10", name: "National Women's Day" });
     });
 
+    it("lists the whole of 1995, with the election of 1 November", () => {
+        expect(southAfricaHolidays(1995)).toEqual([
+            { date: "1995-01-02", name: "New Year's Day" },
+            { date: "1995-03-21", name: "Human Rights Day" },
+            { date: "1995-04-14", name: "Good Friday" },
+            { date: "1995-04-17", name: "Family Day" },
+            { date: "1995-04-27", name: "Freedom Day" },
+            { date: "1995-05-01", name: "Workers' Day" },
+            { date: "1995-06-16", name: "Youth Day" },
+            { date: "1995-08-09", name: "National Women's Day" },
+            { date: "1995-09-25", name: "Heritage Day" },
+            { date: "1995-11-01", name: "Election Day" },
+            { date: "1995-12-16", name: "Day of Reconciliation" },
+            { date: "1995-12-25", name: "Christmas Day" },
+            { date: "1995-12-26", name: "Day of Goodwill" },
+        ]);
+    });
+
     it("lists the days declared for one year", () => {
         expect(southAfricaHolidays(2024)).toContainEqual({
             date: "2024-05-29",
