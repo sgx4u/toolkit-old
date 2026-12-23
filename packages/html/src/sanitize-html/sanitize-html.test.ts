@@ -122,6 +122,12 @@ function canRun(nodes: HtmlNodeType[]): boolean {
 }
 
 describe("sanitizeHtml", () => {
+    it("keeps a telephone link", () => {
+        expect(sanitizeHtml('<a href="tel:+123">c</a>')).toBe(
+            '<a href="tel:+123">c</a>',
+        );
+    });
+
     it.each([...attacks, ...quoting])("cleans %j", (html, expected) => {
         const output = sanitizeHtml(html);
 
@@ -242,5 +248,16 @@ describe("sanitizeHtml", () => {
         expect(
             sanitizeHtml({ html: "<p>a <b>b</b></p>", allowedTags: ["b"] }),
         ).toBe("a <b>b</b>");
+    });
+
+    it("matches the element keys of the attributes in any case", () => {
+        const html = '<a href="/x" title="t">x</a>';
+
+        expect(
+            sanitizeHtml({
+                html,
+                allowedAttributes: { A: ["HREF"], a: ["title"] },
+            }),
+        ).toBe(html);
     });
 });

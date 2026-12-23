@@ -17,6 +17,12 @@ describe("parseAcceptLanguage", () => {
         ]);
     });
 
+    it("reads a quality with no leading 0, as parseAcceptHeader does", () => {
+        expect(parseAcceptLanguage("en;q=.5, fr;q=.")).toEqual([
+            { tag: "en", quality: 0.5 },
+        ]);
+    });
+
     it("sorts by quality and keeps header order on ties", () => {
         expect(parseAcceptLanguage("en-US,en;q=0.9,fr;q=0.8")).toEqual([
             { tag: "en-US", quality: 1 },
