@@ -112,11 +112,12 @@ function splitAmount(
 
     const end =
         characters.length - [...characters].reverse().findIndex(isDigit);
-    // `.5` starts with its decimal sign, but the dot of `Rs.5` ends a word.
+    // `.5` starts with its decimal sign, but the dot of `Rs.5` or `B/.5` ends a
+    // symbol.
     if (
         (characters[start - 1] === rules.decimal ||
             characters[start - 1] === ".") &&
-        !/\p{L}/u.test(characters[start - 2] ?? "")
+        !/[\p{L}/]/u.test(characters[start - 2] ?? "")
     ) {
         start -= 1;
     }

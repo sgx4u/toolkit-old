@@ -74,6 +74,8 @@ describe("parseCurrency", () => {
         ["en-BE", "€1.234M", 1_234_000],
         ["pt-CV", "1234$50 \u200b", 1234.5],
         ["es-PE", "S/ 1,234.00", 1234],
+        ["es-PA", "B/. 1,234.50", 1234.5],
+        ["es-PA", "B/.5", 5],
     ])("reads the %s form", (locale, text, value) => {
         expect(parseCurrency({ text, locale })).toBe(value);
     });
