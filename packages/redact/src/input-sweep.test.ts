@@ -12,14 +12,17 @@ import * as redactPackage from "./index.js";
 
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
+    anonymizeIpAddress: "Hello",
     createRedactionStream: { phoneCountries: ["IN"] },
     createRestorationStream: { vault: {} },
     maskCreditCard: "Hello",
     maskEmail: "Hello",
     maskPhoneNumber: "Hello",
     maskString: "Hello",
+    redactObject: { value: "Hello", keys: ["pin"] },
     redactSecrets: "Hello",
     redactText: "Hello",
+    redactUrl: "Hello",
     restoreText: { text: "Hello", vault: {} },
 };
 
@@ -46,12 +49,14 @@ const awkwardNumbers = [
 const awkwardLocale = "en_US";
 
 const bareStringFunctions = new Set([
+    "anonymizeIpAddress",
     "maskCreditCard",
     "maskEmail",
     "maskPhoneNumber",
     "maskString",
     "redactSecrets",
     "redactText",
+    "redactUrl",
 ]);
 
 const functionNames = Object.entries(redactPackage)

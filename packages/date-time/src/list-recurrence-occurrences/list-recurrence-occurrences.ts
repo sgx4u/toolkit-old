@@ -54,6 +54,8 @@ import type { ListRecurrenceOccurrencesArgumentsType } from "./list-recurrence-o
  * @see {@link getPreviousRecurrenceOccurrence} Returns the previous occurrence of a rule.
  * @see {@link isValidRecurrenceRule} Reports whether text is a supported rule.
  * @see {@link describeRecurrenceRule} Describes a recurrence rule in English.
+ * @see {@link listCalendarEventOccurrences} Expands calendar events.
+ * @see {@link parseNaturalRecurrence} Reads a rule from English.
  */
 export function listRecurrenceOccurrences(
     listRecurrenceOccurrencesArguments: ListRecurrenceOccurrencesArgumentsType,

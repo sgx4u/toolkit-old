@@ -11,13 +11,23 @@ import type { FindHiddenCharactersArgumentsType } from "./find-hidden-characters
 const candidatePattern =
     /(\u{1F3F4}\u{E0067}\u{E0062}(?:\u{E0065}\u{E006E}\u{E0067}|\u{E0073}\u{E0063}\u{E0074}|\u{E0077}\u{E006C}\u{E0073})\u{E007F})|[\p{Default_Ignorable_Code_Point}\p{Cc}\u2800\uFFF9-\uFFFB]/gu;
 
-/** A letter of a script that is written from right to left. */
-const rightToLeftPattern =
-    /(?=\p{L})[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}\p{Script=Adlam}]/u;
+/** The scripts that are written from right to left. */
+const rightToLeftScripts =
+    "Adlam Arabic Avestan Chorasmian Cypriot Elymaic Garay Hanifi_Rohingya Hatran Hebrew Imperial_Aramaic Inscriptional_Pahlavi Inscriptional_Parthian Kharoshthi Lydian Mandaic Manichaean Mende_Kikakui Meroitic_Cursive Meroitic_Hieroglyphs Nabataean Nko Old_Hungarian Old_North_Arabian Old_Sogdian Old_South_Arabian Old_Turkic Old_Uyghur Palmyrene Phoenician Psalter_Pahlavi Samaritan Sidetic Sogdian Syriac Thaana Yezidi";
 
-/** A letter or mark of a script that uses joiners. */
-const joiningPattern =
-    /(?=[\p{L}\p{M}])[\p{scx=Arabic}\p{scx=Syriac}\p{scx=Nko}\p{scx=Adlam}\p{scx=Mongolian}\p{scx=Devanagari}\p{scx=Bengali}\p{scx=Gurmukhi}\p{scx=Gujarati}\p{scx=Oriya}\p{scx=Tamil}\p{scx=Telugu}\p{scx=Kannada}\p{scx=Malayalam}\p{scx=Sinhala}\p{scx=Myanmar}\p{scx=Khmer}]/u;
+/** The scripts that use joiners: letters that connect, or a virama. */
+const joiningScripts =
+    "Adlam Arabic Chorasmian Hanifi_Rohingya Mandaic Manichaean Mongolian Nko Old_Uyghur Phags_Pa Psalter_Pahlavi Sogdian Syriac Ahom Balinese Batak Bengali Bhaiksuki Brahmi Buginese Chakma Devanagari Dives_Akuru Dogra Grantha Gujarati Gunjala_Gondi Gurmukhi Gurung_Khema Hanunoo Javanese Kaithi Kannada Kawi Kharoshthi Khmer Khojki Khudawadi Kirat_Rai Malayalam Masaram_Gondi Meetei_Mayek Modi Myanmar Nandinagari Newa Oriya Rejang Saurashtra Sharada Siddham Sinhala Soyombo Sundanese Syloti_Nagri Tagalog Tai_Tham Takri Tamil Telugu Tibetan Tifinagh Tirhuta Tulu_Tigalari Zanabazar_Square";
+
+type ScriptPatternsType = { rightToLeft: RegExp; joining: RegExp };
+
+let scriptPatterns: ScriptPatternsType | undefined;
+
+/** A letter of the Arabic script. */
+const arabicLetterPattern = /(?=\p{L})\p{Script=Arabic}/u;
+
+/** A letter of the Mongolian script. */
+const mongolianLetterPattern = /(?=\p{L})\p{Script=Mongolian}/u;
 
 const characterNames: Record<number, string> = {
     0x00: "NULL",
@@ -69,11 +79,15 @@ const characterNames: Record<number, string> = {
  * the soft hyphen and a byte order mark.
  *
  * Ordinary uses are not listed: a zero width joiner inside an emoji sequence, a
- * variation selector after an emoji, a symbol or a Chinese character, a joiner
- * between letters of a script that needs it (Arabic and the Indic scripts, for
- * example), the direction marks in a text that has right-to-left letters, and
- * the flags of England, Scotland and Wales. The list is in text order and is
- * empty when nothing is hidden.
+ * variation selector after an emoji, a symbol or a Chinese character, U+FE00 or
+ * U+FE01 after a curly quote or a full-width punctuation mark, a joiner between
+ * letters of a script that needs it (Arabic and the Indic scripts, for
+ * example), a zero width joiner directly after an Arabic letter, as Persian
+ * writes its year mark, a zero width non-joiner between a letter or digit and
+ * an Arabic letter, the Mongolian vowel separator between Mongolian letters,
+ * the direction marks in a text that has right-to-left letters, and the flags
+ * of England, Scotland and Wales. A hidden character never makes the one next
+ * to it ordinary. The list is in text order and is empty when nothing is hidden.
  *
  * @example
  * findHiddenCharacters("pay\u200Bpal");
@@ -89,17 +103,30 @@ export function findHiddenCharacters(
 ): HiddenCharacterType[] {
     const { text, kinds } =
         typeof input === "string" ? { text: input, kinds: undefined } : input;
-    const isRightToLeft = rightToLeftPattern.test(text);
+    const isRightToLeft = readScriptPatterns().rightToLeft.test(text);
     const found: HiddenCharacterType[] = [];
+    // Where the last hidden character ends, whatever its kind.
+    let hiddenEnd = -1;
 
     for (const match of text.matchAll(candidatePattern)) {
         const [character, flag] = match;
         if (flag !== undefined || "\t\n\r".includes(character)) continue;
 
+        const isAfterHidden = hiddenEnd === match.index;
+        if (
+            isOrdinaryUse(
+                text,
+                match.index,
+                character,
+                isRightToLeft,
+                isAfterHidden,
+            )
+        )
+            continue;
+
+        hiddenEnd = match.index + character.length;
         const kind = getKind(character);
         if (kinds !== undefined && !kinds.includes(kind)) continue;
-        if (isOrdinaryUse(text, match.index, character, isRightToLeft))
-            continue;
 
         const codePoint = character.codePointAt(0)!;
         const name = characterNames[codePoint];
@@ -113,6 +140,41 @@ export function findHiddenCharacters(
     }
 
     return found;
+}
+
+/** Builds the patterns of the two groups of scripts, once. */
+function readScriptPatterns(): ScriptPatternsType {
+    scriptPatterns ??= {
+        rightToLeft: new RegExp(
+            `(?=\\p{L})[${toClass("Script", rightToLeftScripts)}]`,
+            "u",
+        ),
+        joining: new RegExp(
+            `(?=[\\p{L}\\p{M}])[${toClass("scx", joiningScripts)}]`,
+            "u",
+        ),
+    };
+
+    return scriptPatterns;
+}
+
+/** Writes the inside of a character class for the scripts the runtime knows. */
+function toClass(property: "Script" | "scx", names: string): string {
+    return names
+        .split(" ")
+        .map((name) => `\\p{${property}=${name}}`)
+        .filter(isKnownPattern)
+        .join("");
+}
+
+/** Tells whether the runtime accepts a pattern, so knows its script. */
+function isKnownPattern(source: string): boolean {
+    try {
+        new RegExp(source, "u");
+        return true;
+    } catch {
+        return false;
+    }
 }
 
 /** Sorts one hidden character into its kind. */
@@ -132,20 +194,30 @@ function isOrdinaryUse(
     index: number,
     character: string,
     isRightToLeft: boolean,
+    isAfterHidden: boolean,
 ): boolean {
     if (/[\u061C\u200E\u200F]/u.test(character)) return isRightToLeft;
 
     // Long enough for an emoji with a skin tone and a selector. The neighbours
     // are tested one by one, because V8 misreads some classes before `$`.
     const before = [...text.slice(Math.max(0, index - 5), index)];
-    const previous = before.at(-1) ?? "";
-    const [next = ""] = text.slice(
+    const [following = ""] = text.slice(
         index + character.length,
         index + character.length + 2,
     );
+    // A hidden neighbour does not count: removing it would expose this one.
+    const previous = isAfterHidden ? "" : (before.at(-1) ?? "");
+    const next = /[\p{Default_Ignorable_Code_Point}\u2800]/u.test(following)
+        ? ""
+        : following;
 
     if (/\p{Variation_Selector}/u.test(character))
         return isSelectorInPlace(character, previous, next);
+    if (character === "\u180E")
+        return (
+            /\p{Script=Mongolian}/u.test(previous) &&
+            mongolianLetterPattern.test(next)
+        );
     if (character !== "\u200C" && character !== "\u200D") return false;
 
     const emoji = before.filter(
@@ -156,11 +228,24 @@ function isOrdinaryUse(
         /\p{Extended_Pictographic}/u.test(emoji.at(-1) ?? "") &&
         /\p{Extended_Pictographic}/u.test(next);
 
+    // Persian and Urdu put one after a number or a Latin word too.
+    const endsWord =
+        character === "\u200C" &&
+        /[\p{L}\p{Nd}]/u.test(previous) &&
+        arabicLetterPattern.test(next);
+
+    // Persian writes one after the letter of its solar year mark.
+    const keepsShape =
+        character === "\u200D" && arabicLetterPattern.test(previous);
+
+    const { joining } = readScriptPatterns();
     // After a mark, such as a virama, a joiner may also end a word.
     return (
         joinsEmoji ||
-        (joiningPattern.test(previous) &&
-            (/\p{M}/u.test(previous) || joiningPattern.test(next)))
+        endsWord ||
+        keepsShape ||
+        (joining.test(previous) &&
+            (/\p{M}/u.test(previous) || joining.test(next)))
     );
 }
 
@@ -177,7 +262,15 @@ function isSelectorInPlace(
         return /[\p{Emoji}\p{S}\p{Ideographic}]/u.test(previous);
     }
     if (/[\u180B-\u180F]/u.test(selector))
-        return /\p{Script=Mongolian}/u.test(previous);
+        return mongolianLetterPattern.test(previous);
+    // Chinese text picks the place of these marks with a selector.
+    if (
+        /[\uFE00\uFE01]/u.test(selector) &&
+        /[\u2018\u2019\u201C\u201D\u3001\u3002\uFF01\uFF0C\uFF0E\uFF1A\uFF1B\uFF1F]/u.test(
+            previous,
+        )
+    )
+        return true;
     if (/[\uFE00-\uFE0D]/u.test(selector))
         return /[\p{S}\p{Ideographic}]/u.test(previous);
 

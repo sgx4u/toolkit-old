@@ -18,7 +18,7 @@ updated: 2026-12-23
 <br />
 
 > [!NOTE]
-> **20 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/language`](../../../project/language/README.md).
+> **22 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/language`](../../../project/language/README.md).
 
 <br />
 
@@ -38,14 +38,15 @@ updated: 2026-12-23
 
 Callers write correct English around a word or a number, measure and compare words, and find out what a text is about and which language it is in.
 
-1. `pluralize`, `singularize`, `isPlural`, `isSingular` and `getIndefiniteArticle` follow English spelling and its irregular words. `stemWord` is the Porter2 stemmer.
-2. `formatCount`, `getOrdinal` and `spellNumber` write a number with its noun, as an ordinal and in words. `spellCurrency` writes an amount of money, and `parseNumberWords` reads number words back. Both directions know the international scales and lakh and crore.
+1. `pluralize`, `singularize`, `isPlural`, `isSingular` and `getIndefiniteArticle` follow English spelling and its irregular words. In a phrase the last word is inflected, or the noun before `of`. `stemWord` is the Porter2 stemmer.
+2. `formatCount`, `getOrdinal` and `spellNumber` write a number with its noun, as an ordinal and in words. `spellCurrency` writes an amount of money, with the ISO 4217 decimal places of each currency it names, and `parseNumberWords` reads number words back. Both directions know the international scales and lakh and crore.
 3. `countSyllables` uses a spelling rule and the words that rule gets wrong. `getReadabilityScore` uses it for the Flesch scores.
 4. `getSoundex`, `getMetaphone` and `getDoubleMetaphone` give a [phonetic code](../../../glossary.md#language-words), and `soundsAlike` compares two words by one of them.
-5. `removeStopWords` and `extractKeywords` drop the [stop words](../../../glossary.md#language-words) of `locale`. A language without a list keeps every word.
-6. `detectLanguage` returns a language and a confidence, or `undefined` when the text is too short to tell.
-7. Nothing throws and nothing mutates its input. A malformed `locale` is read as English.
-8. One entry point, `@sgx4u/language-toolkit`, with tree-shakeable named exports that take their options on each call. Its one dependency is the [`string`](../string/README.md) package.
+5. `removeStopWords` and `extractKeywords` drop the [stop words](../../../glossary.md#language-words) of `locale`. A language without a list keeps every word. `extractKeyPhrases` ranks runs of words between stop words, punctuation and line breaks, as RAKE does.
+6. `detectLanguage` returns a language and a confidence above 0, or `undefined` when the text is too short to tell or two languages tie.
+7. `findProfanity` finds whole words of its English list, chosen to be offensive in nearly every use, and of the caller's own words.
+8. Nothing throws and nothing mutates its input. A malformed `locale` is read as English.
+9. One entry point, `@sgx4u/language-toolkit`, with tree-shakeable named exports that take their options on each call. Its one dependency is the [`string`](../string/README.md) package.
 
 **Out of scope:** translation, and anything that needs a trained model; splitting text into words and sentences, letter case, transliteration and text direction, which are the [`string`](../string/README.md) package's; dates and durations in words, which are the [`date-time`](../date-time/README.md) package's.
 **Done when:** the package passes `pnpm check` and its docs match the code.
@@ -57,8 +58,8 @@ Callers write correct English around a word or a number, measure and compare wor
 ```text
 packages/language/package.json      name @sgx4u/language-toolkit, one export ".", scripts
 packages/language/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
-packages/language/src/data/         inflection, number words, stop words, syllable exceptions and language letter sequences
-packages/language/src/utils/        helpers two or more functions share: arguments, counts, locale, inflection, English counts, number words, phonetic letters and content words
+packages/language/src/data/         inflection, number words, offensive words, stop words, syllable exceptions and language letter sequences
+packages/language/src/utils/        helpers two or more functions share: arguments, counts, locale, inflection, text folding, English counts, number words, phonetic letters and content words
 packages/language/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
 packages/language/src/hostile-input.test.ts   every export finishes a 100,000 character input in time
 packages/language/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary
@@ -75,6 +76,7 @@ packages/language/README.md         what it is, install, usage, conventions and 
 - Types are the contract: no run-time check of a typed argument, no function throws, and no function mutates its input.
 - Each data set is one file in `src/data/`, imported only by the function that needs it or the helper such functions share. A set taken from elsewhere names its source and license at the top ([D-001](#d-001)).
 - Words and sentences are counted with `countWords` and `countSentences` of `@sgx4u/string-toolkit`, and accents are removed with its `removeDiacritics`. Do not copy them here.
+- Text is compared in the form `foldText` of `utils/folding.util.ts` gives: NFC, with a straight apostrophe. What the caller reads back is their own text.
 - A `locale` is read by `readLocale` in `utils/locale.util.ts`. A tag `Intl` refuses, an empty list and an omitted locale all mean English.
 - Text of a language is split into words with `Intl.Segmenter`, and never with a list of separators.
 - Every regular expression on caller text is linear, and `src/hostile-input.test.ts` times every export on 100,000 characters.

@@ -28,4 +28,10 @@ describe("unflattenObject", () => {
             a: { x: 1, y: 2 },
         });
     });
+
+    it("skips the length of an array", () => {
+        expect(unflattenObject({ "a[0]": 1, "a.length": -1 })).toEqual({
+            a: [1],
+        });
+    });
 });

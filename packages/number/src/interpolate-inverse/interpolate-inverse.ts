@@ -6,7 +6,7 @@ import { toFinite } from "../utils/interpolation.util.js";
  *
  * `start` gives 0 and `end` gives 1, so this also normalizes a value. A value
  * outside them gives an amount below 0 or above 1. Equal `start` and `end`, or
- * a number that is not finite, give `undefined`.
+ * a result that is not finite, give `undefined`.
  *
  * @example
  * interpolateInverse({ start: 10, end: 20, value: 12.5 }) // 0.25

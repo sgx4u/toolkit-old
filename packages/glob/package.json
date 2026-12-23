@@ -1,8 +1,10 @@
 {
     "name": "@sgx4u/glob-toolkit",
     "version": "1.0.0",
-    "description": "Matches paths against glob patterns, and turns a glob into a regular expression.",
+    "description": "Matches paths against glob patterns, turns a glob into a regular expression, and escapes names.",
     "keywords": [
+        "escape",
+        "extglob",
         "glob",
         "glob-toolkit",
         "helpers",

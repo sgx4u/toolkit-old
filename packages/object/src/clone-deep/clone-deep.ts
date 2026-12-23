@@ -7,8 +7,10 @@ import { defineKey } from "../utils/safe-key.util.js";
  *
  * Plain objects, arrays, `Date`, `RegExp`, `Map`, `Set` and typed arrays are copied, and
  * references that repeat, including a value inside itself, stay repeated in the copy. Functions,
- * class instances, every other object and anything below 500 levels are taken by reference. Symbol
- * keys are not copied.
+ * class instances (also one given as `value`), every other object and anything below 500 levels are
+ * taken by reference. A
+ * subclass of `Date`, `RegExp`, `Map`, `Set` or `Array` is copied as the built-in it extends, and a
+ * typed array keeps its class, such as a Node `Buffer`. Symbol keys are not copied.
  *
  * @example
  * cloneDeep({ a: [new Date(0)] });
@@ -63,7 +65,15 @@ function createCopy(value: object): object | undefined {
     if (value instanceof Map) return new Map();
     if (value instanceof Set) return new Set();
     if (ArrayBuffer.isView(value) && !(value instanceof DataView)) {
-        return (value as Uint8Array).slice();
+        // `slice` on a Node `Buffer` shares its memory, so bytes are copied by the constructor.
+        if (value instanceof Uint8Array) {
+            return Object.setPrototypeOf(
+                new Uint8Array(value),
+                Object.getPrototypeOf(value) as object,
+            ) as object;
+        }
+
+        return (value as Float64Array).slice();
     }
 
     return undefined;

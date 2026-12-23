@@ -1,4 +1,5 @@
 import type { CodemapScriptsType } from "./write-scripts.type.js";
+import { removeBom } from "../../utils/remove-bom.util.js";
 
 /** The two scripts a repository adds to its root `package.json`. */
 export function createScripts(options: {
@@ -51,7 +52,8 @@ export function writeScripts(
     scripts: CodemapScriptsType,
     isForced = false,
 ): string {
-    const packageJson = parsePackageJson(text);
+    const content = removeBom(text);
+    const packageJson = parsePackageJson(content);
     const existing = (packageJson["scripts"] ?? {}) as Record<string, unknown>;
     const differing = (Object.keys(scripts) as (keyof CodemapScriptsType)[])
         .filter((name) => name in existing && existing[name] !== scripts[name])
@@ -61,7 +63,7 @@ export function writeScripts(
             `package.json already has a different ${differing.join(" and ")} script. Run it with --force to replace ${differing.length === 1 ? "it" : "them"}.`,
         );
     }
-    const indentation = /^[{]\r?\n([ \t]+)/u.exec(text)?.[1] ?? "    ";
+    const indentation = /^[{]\r?\n([ \t]+)/u.exec(content)?.[1] ?? "    ";
 
     const json = JSON.stringify(
         { ...packageJson, scripts: { ...existing, ...scripts } },
@@ -70,7 +72,8 @@ export function writeScripts(
     );
 
     const finalNewline = /\r?\n$/u.exec(text)?.[0] ?? "";
-    return `${text.includes("\r\n") ? json.replaceAll("\n", "\r\n") : json}${finalNewline}`;
+    const mark = content === text ? "" : "\uFEFF";
+    return `${mark}${text.includes("\r\n") ? json.replaceAll("\n", "\r\n") : json}${finalNewline}`;
 }
 
 function parsePackageJson(text: string): Record<string, unknown> {

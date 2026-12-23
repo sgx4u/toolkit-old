@@ -16,7 +16,7 @@ describe("maskString", () => {
                 unmaskedStartLength: 1,
                 unmaskedEndLength: 1,
             }),
-        ).toBe("ab");
+        ).toBe("**");
         expect(maskString("")).toBe("");
         expect(maskString("ab")).toBe("**");
         expect(
@@ -32,14 +32,14 @@ describe("maskString", () => {
                 unmaskedStartLength: 1,
                 unmaskedEndLength: 1,
             }),
-        ).toBe("👨‍👩‍👧");
+        ).toBe("*");
         expect(
             maskString({
                 text: "e\u0301",
                 unmaskedStartLength: 1,
                 unmaskedEndLength: 1,
             }),
-        ).toBe("e\u0301");
+        ).toBe("*");
         expect(
             maskString({
                 text: "مرحبا",
@@ -53,7 +53,7 @@ describe("maskString", () => {
                 unmaskedStartLength: 1,
                 unmaskedEndLength: 1,
             }),
-        ).toBe("你好");
+        ).toBe("**");
         expect(
             maskString({
                 text: "secret",
@@ -121,5 +121,9 @@ describe("maskString", () => {
         expect(maskString(text).length).toBe(100_000);
         expect(maskString("a".repeat(1_000_010)).length).toBe(1_000_010);
         expect(Date.now() - started).toBeLessThan(3000);
+    });
+
+    it("masks a short value whole", () => {
+        expect(maskString({ text: "1234", unmaskedEndLength: 4 })).toBe("****");
     });
 });

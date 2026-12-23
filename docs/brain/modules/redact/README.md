@@ -8,7 +8,7 @@ updated: 2026-12-23
 <div align="center">
 <h1 align="center">⚙️ Redact ⚙️</h1>
 
-<h3 align="center">Masks and redacts personal data and secrets in text, and puts redacted values back.</h3>
+<h3 align="center">Masks and redacts personal data and secrets in text, objects and URLs, and puts redacted values back.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
@@ -18,7 +18,7 @@ updated: 2026-12-23
 <br />
 
 > [!NOTE]
-> **9 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/redact`](../../../project/redact/README.md).
+> **12 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/redact`](../../../project/redact/README.md).
 
 <br />
 
@@ -37,11 +37,13 @@ updated: 2026-12-23
 <h2 id="goal">🎯 Goal</h2>
 
 1. `maskString`, `maskEmail`, `maskCreditCard` and `maskPhoneNumber` hide a value and keep enough for a person to recognise it. How much stays visible is an option.
-2. `redactSecrets` replaces API keys, tokens and private keys that have a shape of their own, and leaves ordinary text as it is.
-3. `redactText` replaces personal data and secrets with numbered placeholders and returns a vault, a plain record that `restoreText` reads. The same value gets the same placeholder.
+2. `redactSecrets` replaces API keys, tokens, private keys, URL passwords and `Bearer` or `Basic` values, which have a shape or a place of their own, and leaves ordinary text as it is.
+3. `redactText` replaces personal data and secrets with numbered placeholders and returns a vault, a plain record that `restoreText` reads. The same value gets the same placeholder. A phone number without `+` is not looked for in dates, times, versions, IP addresses, decimals, amounts or reference numbers.
 4. `createRedactionStream` and `createRestorationStream` do the same for text in chunks, holding back only a bounded tail.
-5. Nothing throws and nothing mutates its input.
-6. One entry point, `@sgx4u/redact-toolkit`, with tree-shakeable named exports that take their options on each call, and the dependencies `@sgx4u/string-toolkit`, which splits text into the characters a reader sees, and `@sgx4u/validate-toolkit` and `@sgx4u/phone-toolkit`, which confirm what a search finds.
+5. `redactObject` copies an object with the values under secret names hidden and every string searched, a form body as a query, and `redactUrl` hides the password and the secret parameters of a URL. What cannot be read is replaced by a marker, never copied.
+6. `anonymizeIpAddress` cuts an IP address down to its network.
+7. Nothing throws and nothing mutates its input.
+8. One entry point, `@sgx4u/redact-toolkit`, with tree-shakeable named exports that take their options on each call, and the dependencies `@sgx4u/string-toolkit`, which splits text into the characters a reader sees, and `@sgx4u/validate-toolkit` and `@sgx4u/phone-toolkit`, which confirm what a search finds.
 
 **Out of scope:** encryption and hashing; finding names and addresses in free text; checking a format, which is the [`validate`](../validate/README.md) package's.
 **Done when:** the package passes `pnpm check` and its docs match the code.
@@ -53,11 +55,12 @@ updated: 2026-12-23
 ```text
 packages/redact/package.json      name @sgx4u/redact-toolkit, one export ".", scripts
 packages/redact/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
-packages/redact/src/data/         the shapes of the known secrets
+packages/redact/src/data/         the shapes of the known secrets and where each comes from
 packages/redact/src/types/        the types the redaction functions share
-packages/redact/src/utils/        toCount, masking, the secret and value finders and the placeholder writer
+packages/redact/src/utils/        toCount, masking, the start of a match, the secret, value and URL finders, the rule for ranges that overlap, secret names, the machine text a phone search skips and the placeholder writer
 packages/redact/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
 packages/redact/src/hostile-input.test.ts   every export finishes a 100,000 character input in time
+packages/redact/src/hostile-shapes.test.ts   every expression finishes inputs made from its own pieces
 packages/redact/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary
 packages/redact/README.md         what it is, install, usage, conventions and the list of exports
 ```

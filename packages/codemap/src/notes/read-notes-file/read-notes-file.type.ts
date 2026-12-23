@@ -1,8 +1,11 @@
-/** The hashes `ack` stamped on a note, taken from the facts when the note was reviewed. */
+/** The hashes `ack` stamped on a note when the note was reviewed. */
 export type ReviewedHashesType = {
     facts?: string;
     body?: string;
     file?: string;
+
+    /** The hash of the note's own words, not of the code. */
+    text?: string;
 };
 
 /** One note on a file or a declaration. */

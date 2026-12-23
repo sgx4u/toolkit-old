@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { findDatesInText } from "../find-dates-in-text/find-dates-in-text.js";
 import { parseNaturalDate } from "./parse-natural-date.js";
 
 const now = { now: "2026-11-26T12:00:00Z", timeZone: "UTC" };
@@ -452,5 +453,47 @@ describe("parseNaturalDate boolean options", () => {
             }),
         ).toBeUndefined();
         expect(Date.now() - started).toBeLessThan(3_000);
+    });
+});
+
+describe("parseNaturalDate hours, minutes, and periods", () => {
+    const read = (text: string) =>
+        parseNaturalDate({ text, ...now })?.toISOString();
+
+    it.each([
+        ["in 2 hours", "2026-11-26T14:00:00.000Z"],
+        ["in an hour", "2026-11-26T13:00:00.000Z"],
+        ["2 hrs from now", "2026-11-26T14:00:00.000Z"],
+        ["30 minutes ago", "2026-11-26T11:30:00.000Z"],
+        ["in 5 mins", "2026-11-26T12:05:00.000Z"],
+        ["half an hour ago", "2026-11-26T11:30:00.000Z"],
+        ["in half an hour", "2026-11-26T12:30:00.000Z"],
+        ["next month", "2026-12-01T00:00:00.000Z"],
+        ["last month", "2026-10-01T00:00:00.000Z"],
+        ["next year", "2027-01-01T00:00:00.000Z"],
+        ["last quarter", "2026-07-01T00:00:00.000Z"],
+    ])("reads %s", (text, expected) => {
+        expect(read(text)).toBe(expected);
+    });
+
+    it.each([
+        "half an day ago",
+        "half an hour",
+        "in 2 hours at 5pm",
+        "30 minutes ago at noon",
+        "2025",
+        "december 2026",
+        "last 7 days",
+    ])("returns undefined for %s", (text) => {
+        expect(read(text)).toBeUndefined();
+    });
+
+    it("is found in a longer text", () => {
+        expect(
+            findDatesInText({
+                text: "Ping me half an hour from now, 2025 units",
+                ...now,
+            }).map((found) => found.text),
+        ).toEqual(["half an hour from now"]);
     });
 });

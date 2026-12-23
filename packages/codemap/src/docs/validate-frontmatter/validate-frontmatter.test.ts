@@ -111,4 +111,9 @@ describe("validateFrontmatter", () => {
             }),
         ).toEqual([{ key: undefined, message: "m" }]);
     });
+
+    it("lets a page leave out graph and pr", () => {
+        const { graph: _graph, pr: _pr, ...bare } = task;
+        expect(validate(bare)).toEqual([]);
+    });
 });
