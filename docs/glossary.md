@@ -136,6 +136,14 @@
 
 <br />
 
+<h2 id="error-words">🚨 Error words</h2>
+
+- **Cause chain** — an error, its `cause`, the cause of that one, and so on. See [error](./brain/modules/error/README.md).
+- **Result** — a plain object that says whether a call worked: `{ ok: true, value }` or `{ ok: false, error }`. See [error](./brain/modules/error/README.md).
+- **Serialized error** — an error written as JSON-safe data: its name, message, code, causes and properties. See [error](./brain/modules/error/README.md).
+
+<br />
+
 <h2 id="git-words">🌿 Git words</h2>
 
 - **Conventional commit** — a commit message whose first line is `type(scope)!: description`, with an optional body and footers, as Conventional Commits 1.0.0 defines it. `parseConventionalCommit` reads this form. See [git](./brain/modules/git/README.md).
