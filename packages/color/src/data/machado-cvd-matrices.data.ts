@@ -13,19 +13,6 @@
  * dichromacy.
  */
 
-/** One 3×3 matrix as nine numbers in row-major order. */
-export type MachadoMatrixType = readonly [
-    number,
-    number,
-    number,
-    number,
-    number,
-    number,
-    number,
-    number,
-    number,
-];
-
 /** Protanomaly matrices, severity 0.0 to 1.0. */
 export const protanomalyMatrices: readonly MachadoMatrixType[] = [
     [1, 0, 0, 0, 1, 0, 0, 0, 1],
@@ -159,4 +146,17 @@ export const tritanomalyMatrices: readonly MachadoMatrixType[] = [
         1.255528, -0.076749, -0.178779, -0.078411, 0.930809, 0.147602, 0.004733,
         0.691367, 0.3039,
     ],
+];
+
+/** One 3×3 matrix as nine numbers in row-major order. */
+export type MachadoMatrixType = readonly [
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
 ];

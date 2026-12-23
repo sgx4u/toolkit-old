@@ -52,6 +52,15 @@ import { atStart } from "../utils/boundary.util.js";
  * information RFC 3986.
  */
 
+/**
+ * Patterns in match order. `findSecrets` settles matches that overlap.
+ *
+ * Each expression is global and linear: a prefix, a run, or a delimiter
+ * pair. A run that can start again inside itself has a longest length, so a JSON Web Token header over 4,096 characters is not found.
+ */
+export const secretPatterns: readonly SecretPatternType[] =
+    /* @__PURE__ */ listSecretPatterns();
+
 /** One secret kind and the linear expression that finds it. */
 export type SecretPatternType = {
     kind: string;
@@ -63,15 +72,6 @@ export type SecretPatternType = {
     /** Says whether a match is a secret, when the shape alone cannot. */
     isSecret?: (secret: string) => boolean;
 };
-
-/**
- * Patterns in match order. `findSecrets` settles matches that overlap.
- *
- * Each expression is global and linear: a prefix, a run, or a delimiter
- * pair. A run that can start again inside itself has a longest length, so a JSON Web Token header over 4,096 characters is not found.
- */
-export const secretPatterns: readonly SecretPatternType[] =
-    /* @__PURE__ */ listSecretPatterns();
 
 /** Builds the patterns, in the order they are tried. */
 function listSecretPatterns(): SecretPatternType[] {
