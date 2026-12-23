@@ -226,6 +226,7 @@ export function extraEsDni(value: string): boolean {
 
 /** Spanish NIE check letter. */
 export function extraEsNie(value: string): boolean {
+    if (!/^\d{7}$/.test(value.slice(1, 8))) return false;
     const mapped = `${"XYZ".indexOf(value[0] ?? "")}${value.slice(1, 8)}`;
     return dniLetters[Number.parseInt(mapped, 10) % 23] === value[8];
 }

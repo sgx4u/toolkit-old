@@ -110,4 +110,41 @@ describe("findClosestMatch", () => {
         findClosestMatch({ text, candidates: [text, "b"] });
         expect(Date.now() - started).toBeLessThan(3000);
     });
+
+    it("ignores case unless told not to", () => {
+        const candidates = ["NEWARK", "new york"];
+        expect(findClosestMatch({ text: "NEW YORK", candidates })).toEqual({
+            text: "new york",
+            index: 1,
+            score: 1,
+        });
+        expect(
+            findClosestMatch({
+                text: "NEW YORK",
+                candidates,
+                ignoreCase: false,
+            })?.text,
+        ).toBe("NEWARK");
+    });
+
+    it("reads a final sigma as a sigma", () => {
+        expect(
+            findClosestMatch({ text: "ΟΔΟΣ", candidates: ["οδοσ"] })?.score,
+        ).toBe(1);
+    });
+
+    it.each([
+        ["Zoë", "Zoë".normalize("NFD")],
+        ["한글", "한글".normalize("NFD")],
+    ])("matches %s written as letters and marks", (text, candidate) => {
+        expect(
+            findClosestMatch({ text, candidates: ["Zoe", candidate] }),
+        ).toEqual({ text: candidate, index: 1, score: 1 });
+    });
+
+    it("reads full-width letters and digits as ordinary ones", () => {
+        expect(
+            findClosestMatch({ text: "abc1", candidates: ["ＡＢＣ１"] })?.score,
+        ).toBe(1);
+    });
 });

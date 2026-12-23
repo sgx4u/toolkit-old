@@ -34,6 +34,8 @@ import type { ParseIcsCalendarArgumentsType } from "./parse-ics-calendar.type.js
  * )?.[0]?.title // "Stand-up"
  * @see {@link formatIcsCalendar} Writes events as this text.
  * @see {@link parseRecurrenceRule} Reads a recurrence rule.
+ * @see {@link listCalendarEventOccurrences} Expands the events into occurrences.
+ * @see {@link getTimeZoneOfWindowsName} Reads a Windows zone name.
  */
 export function parseIcsCalendar(
     input: string | ParseIcsCalendarArgumentsType,
