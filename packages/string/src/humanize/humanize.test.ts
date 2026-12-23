@@ -7,6 +7,11 @@ describe("humanize", () => {
         expect(humanize("don't_stop")).toBe("Don't stop");
     });
 
+    it("drops a soft hyphen", () => {
+        expect(humanize("co\u00adoperate")).toBe("Cooperate");
+        expect(humanize("\u00ad")).toBe("");
+    });
+
     it("turns a code name into a phrase", () => {
         expect(humanize("")).toBe("");
         expect(humanize("XMLHttpRequest")).toBe("Xml http request");

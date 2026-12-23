@@ -116,7 +116,7 @@ Neither writing nor shortening cleans. Use `sanitizeHtml` on HTML that is not yo
 
 <h2 id="links">🔗 Plain text with links</h2>
 
-`linkifyText` escapes the whole text and links only `http`, `https` and email addresses, so the result is safe to put into a page. An address without a scheme, such as `www.example.com`, stays text, and so does an email address with an international domain.
+`linkifyText` escapes the whole text and links only web and email addresses, so the result is safe to put into a page. It finds them with `splitByLinks` of the string package, and links `www.example.com` with `https://` before it. A bare domain such as `example.com` stays text, and so does an email address with an international domain.
 
 ```ts
 import { linkifyText } from "@sgx4u/html-toolkit";

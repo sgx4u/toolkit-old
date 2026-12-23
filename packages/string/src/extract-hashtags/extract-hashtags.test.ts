@@ -22,3 +22,11 @@ describe("extractHashtags", () => {
         expect(Date.now() - started).toBeLessThan(3000);
     });
 });
+
+describe("extractHashtags and addresses", () => {
+    it("reads none inside a URL", () => {
+        expect(extractHashtags("https://x.com/docs#install #go")).toEqual([
+            "#go",
+        ]);
+    });
+});
