@@ -12,11 +12,13 @@ import type { MaskEmailArgumentsType } from "./mask-email.type.js";
  * address is split on the last `@`, because a quoted local part may hold
  * one. When there is no `@`, or the local part or the domain is empty, the
  * result is `undefined`. A local part no longer than `unmaskedLocalLength`
- * stays visible. Nothing throws and no input is mutated.
+ * is masked whole, so an address is never shown as it is. Nothing throws and
+ * no input is mutated.
  *
  * @example
  * maskEmail("jane@example.com") // "j***@example.com"
  * maskEmail("no-at") // undefined
+ * maskEmail("a@b.co") // "*@b.co"
  * maskEmail({ text: "jane@example.com", unmaskedDomain: false }) // "j***@*******.***"
  * @see {@link maskString} Masks the middle of text.
  * @see {@link maskCreditCard} Masks the digits of a card number.
@@ -42,14 +44,14 @@ export function maskEmail(
     return `${maskLocal(local, mask, visible)}@${maskDomain(domain, mask, unmaskedDomain)}`;
 }
 
-/** Masks the local part when it is long enough. */
+/** Masks the local part after `visible` graphemes, or all of a shorter one. */
 function maskLocal(local: string, mask: string, visible: number): string {
     const graphemes = splitGraphemes(local);
-    if (graphemes.length <= visible) return local;
+    const shown = graphemes.length > visible ? visible : 0;
 
     return (
-        graphemes.slice(0, visible).join("") +
-        repeatMask(mask, graphemes.length - visible)
+        graphemes.slice(0, shown).join("") +
+        repeatMask(mask, graphemes.length - shown)
     );
 }
 

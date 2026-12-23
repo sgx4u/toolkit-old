@@ -7,6 +7,9 @@ export type RedactionKindType =
     | "aadhaar"
     | "pan"
     | "upiId"
+    | "iban"
+    | "ssn"
+    | "macAddress"
     | "secret";
 
 /** Where one value sits in a text, as `text.slice(start, end)`. */

@@ -1,18 +1,15 @@
+import { normalizeLinkLabel } from "../utils/link-label.util.js";
 import {
-    definitionExpression,
-    ruleExpression,
-} from "../utils/markdown-block.util.js";
-import {
-    normalizeLabel,
-    stripInlineMarkdown,
-} from "./strip-inline-markdown.js";
+    readMarkdownBlocks,
+    type MarkdownBlockType,
+} from "../utils/markdown-blocks.util.js";
+import { stripInlineMarkdown } from "./strip-inline-markdown.js";
 
-const fenceExpression = /^([ \t]*)(`{3,}|~{3,})([^\n]*)$/;
-const setextExpression = /^\s{0,3}(?:=+|-+)\s*$/;
+/** The box of a GitHub task, at the start of a list item. */
+const taskBoxExpression = /^\[[ xX]\](?:[ \t]+|$)/;
 
-/** A quote, list, task, heading or footnote marker at the start of a line. */
-const blockMarkerExpression =
-    /^\s*(?:>|[-*+](?=\s|$)|\d{1,9}[.)](?=\s|$)|#{1,6}(?=\s|$)|\[\^[^\]\s]+\]:)[ \t]*(?:\[[ xX]\](?=\s))?/;
+/** The marker that starts a footnote of GitHub. */
+const footnoteExpression = /^\[\^[^\]\s]+\]:[ \t]*/;
 
 /**
  * Returns the plain text of a Markdown document, for a preview or a search
@@ -22,9 +19,12 @@ const blockMarkerExpression =
  * boxes, tables and rules lose their markers. A link keeps its label, an
  * image its alternative text and code its content. The cells of a table row
  * are joined with a space. Emphasis follows the CommonMark rules, so
- * `snake_case` and `2 * 3 * 4` stay. A link definition is removed. HTML tags
- * and entities stay, and code that is only indented is read as text. Blank
- * lines between blocks become one. Nothing throws and no input is mutated.
+ * `snake_case` and `2 * 3 * 4` stay. The blocks are those CommonMark reads, so
+ * code in a quote or a list, fenced or indented, keeps its content. A link
+ * definition is removed. HTML tags and entities stay, and an HTML block stays
+ * as written. YAML or TOML front matter at the start is left out, as
+ * {@link splitFrontMatter} reads it. Blank lines between blocks become one.
+ * Nothing throws and no input is mutated.
  *
  * @example
  * stripMarkdown("# Hello **world**") // "Hello world"
@@ -34,142 +34,66 @@ const blockMarkerExpression =
  * @see {@link extractCodeBlocks} Returns the fenced code blocks of Markdown.
  * @see {@link extractHeadings} Returns the ATX and setext headings of Markdown.
  * @see {@link splitFrontMatter} Separates Markdown front matter from the body.
+ * @see {@link extractMarkdownTables} Returns the cells of each table.
+ * @see {@link closePartialMarkdown} Closes what a cut-off reply leaves open.
  */
 export function stripMarkdown(text: string): string {
-    const lines = text.split(/\r\n?|\n/);
-    const references = readReferences(lines);
-    const blocks: string[] = [];
-    let paragraph: string[] = [];
-    const endParagraph = (): void => {
-        if (paragraph.length === 0) return;
-        blocks.push(stripInlineMarkdown(paragraph.join("\n"), references));
-        paragraph = [];
-    };
-
-    let index = 0;
-    while (index < lines.length) {
-        const line = lines[index]!;
-        const next = lines[index + 1] ?? "";
-        const fence = readFence(line);
-        if (fence !== undefined) {
-            endParagraph();
-            const end = findFenceEnd(lines, index + 1, fence.marker);
-            for (const code of lines.slice(index + 1, end)) {
-                blocks.push(removeIndent(code, fence.indent));
-            }
-            index = end + 1;
-            continue;
-        }
-        if (line.includes("|") && isTableRule(next)) {
-            endParagraph();
-            blocks.push(stripTableRow(line, references));
-            index += 2;
-            while (lines[index]?.includes("|") === true) {
-                blocks.push(stripTableRow(lines[index]!, references));
-                index += 1;
-            }
-            continue;
-        }
-
-        index += 1;
-        const isUnderline = paragraph.length > 0 && setextExpression.test(line);
-        if (isUnderline || ruleExpression.test(line)) {
-            endParagraph();
-            continue;
-        }
-        if (definitionExpression.test(line) && paragraph.length === 0) continue;
-
-        const content = stripBlockMarkers(line);
-        if (content !== line || content.trim() === "") endParagraph();
-        if (content.trim() === "") blocks.push("");
-        else paragraph.push(content.trim());
-        if (/^\s*#{1,6}\s/.test(line)) endParagraph();
+    const { blocks, definitions } = readMarkdownBlocks(text);
+    const references = new Set(
+        definitions.map(({ label }) => normalizeLinkLabel(label)),
+    );
+    const parts: string[] = [];
+    for (const block of blocks) {
+        if (block.isAfterBlank) parts.push("");
+        for (const part of stripBlock(block, references)) parts.push(part);
     }
-    endParagraph();
 
-    return blocks
+    return parts
         .join("\n")
         .replace(/\n{3,}/g, "\n\n")
         .trim();
 }
 
-/** The labels of the link definitions in `lines`. */
-function readReferences(lines: string[]): Set<string> {
-    const references = new Set<string>();
+/** The plain lines of one block. */
+function stripBlock(
+    block: MarkdownBlockType,
+    references: ReadonlySet<string>,
+): string[] {
+    if (block.kind === "table") {
+        return [block.header, ...block.rows].map((row) =>
+            row
+                .map((cell) =>
+                    stripInlineMarkdown(
+                        cell.text.replaceAll("\\|", "|"),
+                        references,
+                    ),
+                )
+                .filter((cell) => cell !== "")
+                .join(" "),
+        );
+    }
+    if (block.kind !== "paragraph" && block.kind !== "heading") {
+        return block.segments.map((segment) => segment.text);
+    }
+
+    const lines = block.segments.map((segment) => segment.text.trim());
+    if (block.isItemStart && lines.length > 0) {
+        lines[0] = lines[0]!.replace(taskBoxExpression, "");
+    }
+
+    return splitFootnotes(lines).map((part) =>
+        stripInlineMarkdown(part, references),
+    );
+}
+
+/** The lines joined, cut before each footnote and without its marker. */
+function splitFootnotes(lines: readonly string[]): string[] {
+    const parts: string[][] = [];
     for (const line of lines) {
-        const label = definitionExpression.exec(line)?.[1];
-        if (label !== undefined) references.add(normalizeLabel(label));
+        const content = line.replace(footnoteExpression, "");
+        if (parts.length === 0 || content !== line) parts.push([content]);
+        else parts.at(-1)!.push(content);
     }
 
-    return references;
-}
-
-/** Reads the start of a code block, or `undefined` for another line. */
-function readFence(
-    line: string,
-): { indent: number; marker: string } | undefined {
-    const match = fenceExpression.exec(line);
-    if (match === null) return undefined;
-    const marker = match[2]!;
-    if (marker.startsWith("`") && match[3]!.includes("`")) return undefined;
-
-    return { indent: match[1]!.length, marker };
-}
-
-/** Index of the line that closes a code block, or the number of lines. */
-function findFenceEnd(lines: string[], from: number, marker: string): number {
-    for (let index = from; index < lines.length; index += 1) {
-        const line = lines[index]!.trim();
-        const isFence =
-            line.startsWith(marker) &&
-            line === marker.charAt(0).repeat(line.length);
-        if (isFence) return index;
-    }
-
-    return lines.length;
-}
-
-/** Removes at most `size` spaces from the start of `line`. */
-function removeIndent(line: string, size: number): string {
-    let start = 0;
-    while (start < size && /[ \t]/.test(line.charAt(start))) start += 1;
-
-    return line.slice(start);
-}
-
-/** Whether `line` is the rule under the head of a table. */
-function isTableRule(line: string): boolean {
-    if (!line.includes("-")) return false;
-
-    return line
-        .trim()
-        .replace(/^\||\|$/g, "")
-        .split("|")
-        .every((cell) => /^:?-+:?$/.test(cell.trim()));
-}
-
-/** The cells of a table row, joined with a space. */
-function stripTableRow(line: string, references: Set<string>): string {
-    return line
-        .trim()
-        .replace(/^\||(?<!\\)\|$/g, "")
-        .split(/(?<!\\)\|/)
-        .map((cell) =>
-            stripInlineMarkdown(cell.trim().replaceAll("\\|", "|"), references),
-        )
-        .filter((cell) => cell !== "")
-        .join(" ");
-}
-
-/** Removes the block markers and the closing `#` of a heading from `line`. */
-function stripBlockMarkers(line: string): string {
-    let content = line;
-    let marker = blockMarkerExpression.exec(content)?.[0];
-    while (marker !== undefined) {
-        content = content.slice(marker.length);
-        if (marker.includes("#")) return content.replace(/(?:^|\s)#+\s*$/, "");
-        marker = blockMarkerExpression.exec(content)?.[0];
-    }
-
-    return content;
+    return parts.map((part) => part.join("\n"));
 }

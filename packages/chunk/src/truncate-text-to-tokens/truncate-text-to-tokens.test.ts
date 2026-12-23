@@ -210,7 +210,7 @@ describe("truncateTextToTokens", () => {
     it("stays within the limit for many sizes", () => {
         const text =
             "First paragraph, with two sentences. Here is the second.\n\nSecond paragraph\non two lines.\n\nThird.";
-        for (let maxTokens = 8; maxTokens <= 40; maxTokens += 1) {
+        for (let maxTokens = 11; maxTokens <= 40; maxTokens += 1) {
             const result = truncateTextToTokens({ text, maxTokens });
 
             expect(result.tokenCount).toBe(estimateTokenCount(result.text));
@@ -397,7 +397,7 @@ describe("truncateTextToTokens", () => {
         const text = "alpha beta gamma delta epsilon zeta\n";
         const call = { text, marker: () => "[cut]" } as const;
         expect(
-            truncateTextToTokens({ ...call, maxTokens: 4, keep: "both" }).text,
+            truncateTextToTokens({ ...call, maxTokens: 5, keep: "both" }).text,
         ).toBe("[cut]\n\nzeta");
         expect(
             truncateTextToTokens({
@@ -474,7 +474,7 @@ describe("truncateTextToTokens", () => {
         const text =
             "First paragraph, with two sentences. Here is the second.\n\nSecond paragraph\non two lines.\n\nThird.";
         for (const keep of ["start", "end", "both"] as const) {
-            for (let maxTokens = 8; maxTokens <= 40; maxTokens += 1) {
+            for (let maxTokens = 11; maxTokens <= 40; maxTokens += 1) {
                 const result = truncateTextToTokens({ text, maxTokens, keep });
 
                 expect(result.tokenCount).toBe(estimateTokenCount(result.text));

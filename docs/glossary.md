@@ -45,6 +45,16 @@
 
 <br />
 
+<h2 id="cache-words">🗃️ Cache words</h2>
+
+- **Eviction** — a value leaving a cache: it expired, made room, was replaced or was deleted. See [cache](./brain/modules/cache/README.md).
+- **Least recently used** — the entry that was read or written longest ago, the first to go when a cache is full.
+- **Time to live** — how long a cached value may be used.
+- **Stale value** — a cached value that is past its fresh time and may still be shown while a fresh one loads.
+- **In-flight call** — a call that has started and not settled yet, which later callers can share.
+
+<br />
+
 <h2 id="chunk-words">✂️ Chunk words</h2>
 
 - **Batch** — a group of items that fit a token limit, and optionally an item-count limit, for one model request. See [chunk](./brain/modules/chunk/README.md).
@@ -154,6 +164,44 @@
 
 <br />
 
+<h2 id="file-words">📎 File words</h2>
+
+- **Accept list** — the text of the `accept` attribute of a file input, such as `image/*,.pdf`. `matchesFileAccept` judges a file by it. See [file](./brain/modules/file/README.md).
+- **EXIF orientation** — a number from 1 to 8 in a picture that says how to turn and mirror the stored pixels to show it. `getImageDimensions` returns it. See [file](./brain/modules/file/README.md).
+- **File signature** — the fixed bytes near the start of a file that name its format. `detectFileType` reads them. See [file](./brain/modules/file/README.md).
+
+<h2 id="geo-words">🌍 Geo words</h2>
+
+- **Antimeridian** — the meridian of 180 degrees, opposite Greenwich, where the longitude jumps from 180 to -180.
+- **Bearing** — a direction in degrees clockwise from north.
+- **Bounding box** — the area between two latitudes and two longitudes. `west` greater than `east` means it crosses the antimeridian. See [geo](./brain/modules/geo/README.md).
+- **Geohash** — a short text that names a cell of the earth; a longer one names a smaller cell.
+- **GeoJSON** — the JSON format of places and areas (RFC 7946), which writes longitude first.
+- **Great circle** — the shortest line between two places on a sphere.
+- **Polyline** — the compact text form of a path that Google Maps defines.
+- **Tile** — a square of a Web Mercator map, named by its zoom level, column and row.
+
+<h2 id="function-words">🎛️ Function words</h2>
+
+- **Debounce** — to run only after the calls stop for a while. See [function](./brain/modules/function/README.md).
+- **Memoize** — to keep what a function returned and give it again for the same input, without a second run. See [function](./brain/modules/function/README.md).
+- **Throttle** — to run at most once in each stretch of time, however often the calls come. See [function](./brain/modules/function/README.md).
+
+<h2 id="error-words">🚨 Error words</h2>
+
+- **Cause chain** — an error, its `cause`, the cause of that one, and so on. See [error](./brain/modules/error/README.md).
+- **Result** — a plain object that says whether a call worked: `{ ok: true, value }` or `{ ok: false, error }`. See [error](./brain/modules/error/README.md).
+- **Serialized error** — an error written as JSON-safe data: its name, message, code, causes and properties. See [error](./brain/modules/error/README.md).
+
+<h2 id="event-words">📣 Event words</h2>
+
+- **Emitter** — an object that calls the listeners of a named event when `emit` is called. `createEventEmitter` makes one. See [event](./brain/modules/event/README.md).
+- **Observable value** — a value that calls its listeners when it changes. See [event](./brain/modules/event/README.md).
+- **State machine** — a fixed set of states and the events that move from one to another. `createStateMachine` makes a flat one, without states inside states. See [event](./brain/modules/event/README.md).
+- **Store** — an object that holds one state object, changes it by merging fields and calls its listeners. See [event](./brain/modules/event/README.md).
+
+<br />
+
 <h2 id="git-words">🌿 Git words</h2>
 
 - **Conventional commit** — a commit message whose first line is `type(scope)!: description`, with an optional body and footers, as Conventional Commits 1.0.0 defines it. `parseConventionalCommit` reads this form. See [git](./brain/modules/git/README.md).
@@ -191,6 +239,15 @@
 
 <br />
 
+<h2 id="id-words">🪪 Id words</h2>
+
+- **Check character** — the last character of a readable code, computed from the others, so that a typing mistake is seen. See [id](./brain/modules/id/README.md).
+- **Epoch** — the moment a service's snowflake ids count from. See [id](./brain/modules/id/README.md).
+- **Snowflake id** — a 64-bit id made of a time since an **Epoch**, a worker number and a counter. See [id](./brain/modules/id/README.md).
+- **ULID** — a 26-character id that starts with its creation time and sorts by it. See [id](./brain/modules/id/README.md).
+
+<br />
+
 <h2 id="india-words">🇮🇳 India words</h2>
 
 - **GSTIN** — the 15-character number of a business registered for GST. It holds a state code, a PAN, an entity number and a check character. See [india](./brain/modules/india/README.md).
@@ -212,10 +269,11 @@
 
 <h2 id="language-words">🗣️ Language words</h2>
 
+- **Key phrase** — a run of words with no stop word, punctuation or line break inside it, such as `machine learning`. `extractKeyPhrases` ranks them. See [language](./brain/modules/language/README.md).
 - **Minor unit** — the fraction of a currency, such as a cent or a paisa.
 - **Phonetic code** — a short code for how an English word sounds, so words that sound alike share one. `getSoundex`, `getMetaphone` and `getDoubleMetaphone` return one. See [language](./brain/modules/language/README.md).
 - **Stem** — the part of a word its forms share, such as `run` for `running`. `stemWord` returns the Porter2 stem, which is not always a word.
-- **Stop word** — a word so common that it says little about the subject of a text, such as `the`. `removeStopWords` and `extractKeywords` drop these words.
+- **Stop word** — a word so common that it says little about the subject of a text, such as `the`. `removeStopWords` and `extractKeywords` drop these words, and `extractKeyPhrases` ends a phrase at one.
 
 <br />
 
@@ -226,11 +284,27 @@
 
 <br />
 
+<h2 id="locale-data-words">🗺️ Locale data words</h2>
+
+- **Calling code** — the digits that start an international telephone number of a country, such as `91`. Several countries can share one. See [locale-data](./brain/modules/locale-data/README.md).
+- **Minor digits** — how many digits ISO 4217 puts after the decimal point of a currency, such as `2` for `HUF` and `0` for `JPY`.
+- **Subdivision** — a state, province or other part of a country with an ISO 3166-2 code, such as `US-CA`.
+- **User-assigned code** — a code ISO 3166-1 leaves free for anyone to give a meaning, such as `XK`, which stands for Kosovo.
+
+<br />
+
 <h2 id="markdown-words">📝 Markdown words</h2>
 
 - **Fenced code block** — a Markdown block opened and closed by a run of at least three backticks or tildes. `extractCodeBlocks` reads these blocks. See [markdown](./brain/modules/markdown/README.md).
-- **Front matter** — the YAML or TOML block at the top of a Markdown file, opened and closed by `---` or `+++`. `splitFrontMatter` separates it from the body, and `extractHeadings` skips the YAML form.
+- **Front matter** — the YAML or TOML block at the top of a Markdown file, opened and closed by `---` or `+++`. `splitFrontMatter` separates it from the body, and `extractHeadings` skips both forms.
 - **Heading anchor** — the GitHub slug of a Markdown heading: lower case, punctuation and images removed, spaces turned to `-`, with `-1`, `-2` and so on when the same slug repeats. `extractHeadings` returns these anchors.
+
+<br />
+
+<h2 id="money-words">💰 Money words</h2>
+
+- **Minor unit** — the smallest unit a currency counts in, such as a cent or a yen. A money amount is a whole number of them. See [money](./brain/modules/money/README.md).
+- **Money value** — a plain `{ amount, currency }`: minor units and an ISO 4217 code.
 
 <br />
 
@@ -304,6 +378,14 @@
 
 <br />
 
+<h2 id="sse-words">📡 SSE words</h2>
+
+- **Server-sent events** — the HTML standard for a response that stays open and sends events as `text/event-stream`. See [sse](./brain/modules/sse/README.md).
+- **Keep-alive comment** — a line that starts with `:`, which carries no event and keeps a quiet connection open.
+- **Last event id** — the last `id` a stream has sent. A client that reconnects sends it as `Last-Event-ID`.
+
+<br />
+
 <h2 id="statistics-words">📊 Statistics words</h2>
 
 - **Geometric mean** — the `n`th root of the product of `n` numbers, equal to the exponential of the mean of their logarithms. See [statistics](./brain/modules/statistics/README.md).
@@ -337,12 +419,30 @@
 
 <br />
 
+<h2 id="types-words">🧬 Types words</h2>
+
+- **Branded type** — a base type with a tag, so two values of the same base type cannot be mixed up. `Brand` makes one. See [types](./brain/modules/types/README.md).
+- **Built-in** — a function, date, regular expression, promise, error or other object of the runtime, which the types of this package leave as it is.
+
+<br />
+
 <h2 id="unicode-words">🕵️ Unicode words</h2>
 
 - **Confusable skeleton** — the form that two look-alike texts share, such as `paypal` in Latin letters and with a Cyrillic `а`. See [unicode](./brain/modules/unicode/README.md).
 - **Hidden character** — a character a reader cannot see, or that looks like a blank.
 - **Mixed script** — letters of writing systems that ordinary writing does not mix, such as Latin with Cyrillic.
 - **Tag character** — an invisible copy of an ASCII character, which can carry hidden text.
+
+<br />
+
+<h2 id="url-words">🔗 URL words</h2>
+
+- **Data URL** — a `data:` URL that carries its content in itself. See [url](./brain/modules/url/README.md).
+- **Path pattern** — a path with placeholders, such as `/users/:id/*`. `matchPathPattern` reads it and `formatPathPattern` fills it.
+- **Public suffix** — an ending under which names are registered, such as `com`, `co.uk` or `github.io`, as the [Public Suffix List](https://publicsuffix.org) names them.
+- **Registrable domain** — a public suffix and the one label before it, such as `example.co.uk`: the part of a host that somebody registers. See [url](./brain/modules/url/README.md).
+- **Relative reference** — a URL without a scheme, such as `/a?b=1`, `#top` or `//host/path`, that a browser resolves against the current page.
+- **Tracking parameter** — a query parameter that records where a visit came from, such as `utm_source` or `gclid`.
 
 <br />
 
@@ -362,6 +462,14 @@
 - **SEDOL** — a 7-character identifier of a security on the London Stock Exchange, checked by `isSedol`.
 - **LEI** — a 20-character Legal Entity Identifier under ISO 17442, checked by `isLei`.
 - **UPI ID** — a payment address of the form `name@handle`.
+
+<br />
+
+<h2 id="version-words">🔖 Version words</h2>
+
+- **Version** — three numbers, `major.minor.patch`, with an optional pre-release after `-` and build data after `+`, as SemVer 2.0.0 defines it. Comparing and ranges also take one to four numbers, as app stores and browsers write them. See [version](./brain/modules/version/README.md).
+- **Pre-release** — a version that comes before its release, such as `2.0.0-rc.1`.
+- **Version range** — the versions a `package.json` accepts, such as `^1.2.0 || >=3`. `satisfiesVersionRange` tests a version against it.
 
 <br />
 

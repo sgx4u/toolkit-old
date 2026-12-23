@@ -1,3 +1,5 @@
+export { anonymizeIpAddress } from "./anonymize-ip-address/anonymize-ip-address.js";
+export type { AnonymizeIpAddressArgumentsType } from "./anonymize-ip-address/anonymize-ip-address.type.js";
 export { createRedactionStream } from "./create-redaction-stream/create-redaction-stream.js";
 export type {
     CreateRedactionStreamArgumentsType,
@@ -13,6 +15,12 @@ export { maskPhoneNumber } from "./mask-phone-number/mask-phone-number.js";
 export type { MaskPhoneNumberArgumentsType } from "./mask-phone-number/mask-phone-number.type.js";
 export { maskString } from "./mask-string/mask-string.js";
 export type { MaskStringArgumentsType } from "./mask-string/mask-string.type.js";
+export { redactObject } from "./redact-object/redact-object.js";
+export type {
+    RedactObjectArgumentsType,
+    RedactObjectFindingType,
+    RedactObjectResultType,
+} from "./redact-object/redact-object.type.js";
 export { redactSecrets } from "./redact-secrets/redact-secrets.js";
 export type {
     RedactSecretsArgumentsType,
@@ -24,6 +32,8 @@ export type {
     RedactTextArgumentsType,
     RedactTextResultType,
 } from "./redact-text/redact-text.type.js";
+export { redactUrl } from "./redact-url/redact-url.js";
+export type { RedactUrlArgumentsType } from "./redact-url/redact-url.type.js";
 export { restoreText } from "./restore-text/restore-text.js";
 export type { RestoreTextArgumentsType } from "./restore-text/restore-text.type.js";
 export type {
