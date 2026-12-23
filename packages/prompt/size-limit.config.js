@@ -109,7 +109,7 @@ const sizeLimitConfig = [
         name: "parseChoice",
         path: "dist/index.js",
         import: "{ parseChoice }",
-        limit: "2.38 kB",
+        limit: "2.39 kB",
         brotli: true,
     },
     {
@@ -171,7 +171,7 @@ const sizeLimitConfig = [
     {
         name: "root",
         path: "dist/index.js",
-        limit: "10.49 kB",
+        limit: "10.53 kB",
         brotli: true,
     },
 ];

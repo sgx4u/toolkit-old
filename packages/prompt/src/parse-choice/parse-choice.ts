@@ -28,9 +28,9 @@ const labelEndPattern =
 const secondOptionPattern =
     /\n[ \t*_([]*(?:(?:[Oo]ption|[Cc]hoice)\s+)?B[*_]*[).:\]]/;
 
-/** A later change of mind. */
+/** A later change of mind. The gaps are bounded, so long blank runs stay fast. */
 const correctionPattern =
-    /(?:^|[.!?\n])[\s*_]*(?:no[,.!]?\s+)?(?:actually|wait|correction|on second thought|scratch that)\b/i;
+    /(?:^|[.!?\n])[\s*_]{0,20}(?:no[,.!]?\s{1,20})?(?:actually|wait|correction|on second thought|scratch that)\b/i;
 
 /** Words that announce the pick, such as `answer is` or `I choose option`. */
 const announcementPattern =

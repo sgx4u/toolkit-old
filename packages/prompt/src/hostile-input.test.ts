@@ -38,4 +38,18 @@ describe("hostile input", () => {
             expect(Date.now() - started).toBeLessThan(5000);
         },
     );
+
+    // Long enough that a pattern in square time takes well over the limit.
+    it.each(["A) x%", "B%", "Answer: B.%", "x%B)", "I choose B%"])(
+        "parseChoice stays fast on a blank run in %j",
+        (shape) => {
+            for (const gap of ["\n", "\n ", " ", "\n*", "_", "("]) {
+                const text = `${shape.replace("%", gap.repeat(60_000))}end`;
+                const started = Date.now();
+                parseChoice({ text, choices: ["Paris", "London"] });
+
+                expect(Date.now() - started).toBeLessThan(1000);
+            }
+        },
+    );
 });
