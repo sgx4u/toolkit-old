@@ -1,7 +1,7 @@
 <div align="center">
 <h1 align="center">🎉 What @sgx4u/holiday-toolkit Is 🎉</h1>
 
-<h3 align="center">Public holidays of 16 countries by year, with the rules behind them.</h3>
+<h3 align="center">Public holidays of 22 countries by year, with the rules behind them.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/CHAPTER_1/2-2563eb?style=for-the-badge&labelColor=353535" alt="Chapter 1 of 2" />
@@ -13,13 +13,13 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-`@sgx4u/holiday-toolkit` is a set of 32 functions, two for each of 16 countries: Australia, Brazil, Canada, France, Germany, India, Ireland, Italy, Japan, Mexico, the Netherlands, New Zealand, South Africa, Spain, the United Kingdom and the United States. It never changes what you give it, it never throws, and it has one dependency, `@sgx4u/date-time-toolkit`.
+`@sgx4u/holiday-toolkit` is a set of 44 functions, two for each of 22 countries: Australia, Austria, Belgium, Brazil, Canada, Denmark, France, Germany, India, Ireland, Italy, Japan, Mexico, the Netherlands, New Zealand, Norway, Poland, Portugal, South Africa, Spain, the United Kingdom (England and Wales) and the United States. It never changes what you give it, it never throws, and it has one dependency, `@sgx4u/date-time-toolkit`.
 
 <br />
 
 <h2 id="what-you-can-do">🧩 What you can do with it</h2>
 
-- List the public holidays of a year for 16 countries
+- List the public holidays of a year for 22 countries
 - Pass a country's holidays to the business-day functions
 - Take a country's rules and add your own
 
