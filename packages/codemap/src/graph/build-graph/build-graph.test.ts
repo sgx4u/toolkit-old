@@ -9,6 +9,8 @@ import { extractProjectFacts } from "../../extract/extract-project-facts/extract
 import type { NotesFileType } from "../../notes/read-notes-file/read-notes-file.type.js";
 import { layoutGraph } from "../layout-graph/layout-graph.js";
 import { toStableJson } from "../../utils/stable-json.util.js";
+import { indexMembers } from "../../viewer/index-members/index-members.js";
+import { listUses } from "../../viewer/list-uses/list-uses.js";
 import { buildGraph } from "./build-graph.js";
 import type { GraphLayerType, GraphType } from "./build-graph.type.js";
 
@@ -160,15 +162,50 @@ describe("buildGraph on Shelf", () => {
         expect(graph.layers).not.toHaveProperty([id]);
     });
 
-    it("gives constants and types no layer", () => {
+    it("gives a constant or type with no line no layer", () => {
         const leaves = facts
             .flatMap(({ nodes }) => nodes)
-            .filter(({ kind }) => kind === "const" || kind === "type");
+            .filter(({ kind }) => kind === "type");
         expect(leaves.length).toBeGreaterThan(0);
 
         for (const { id } of leaves) {
             expect(graph.layers).not.toHaveProperty([id]);
         }
+    });
+
+    it("gives a called constant a layer of its own, so the page lists its uses", () => {
+        const app = createFacts(
+            "src/app.ts",
+            {
+                save: {},
+                soon: { kind: "const" },
+                a: {},
+                idle: { kind: "const" },
+            },
+            [
+                ["src/app.ts#soon", "calls", "src/app.ts#save"],
+                ["src/app.ts#a", "calls", "src/app.ts#soon"],
+                ["src/use.ts#b", "calls", "src/app.ts#soon"],
+            ],
+        );
+        const other = createFacts("src/use.ts", { b: {} });
+        const built = buildGraph({
+            config,
+            facts: [app, other],
+            notes: [],
+        });
+        const uses = listUses({
+            graph: built,
+            members: indexMembers(built),
+            id: "src/app.ts#soon",
+        });
+
+        expect(uses.uses.map(({ id }) => id)).toEqual(["src/app.ts#save"]);
+        expect(uses.usedBy.map(({ id }) => id)).toEqual([
+            "src/app.ts#a",
+            "src/use.ts#b",
+        ]);
+        expect(built.layers).not.toHaveProperty(["src/app.ts#idle"]);
     });
 
     it("folds a layer over the limit into a layer of its own", () => {

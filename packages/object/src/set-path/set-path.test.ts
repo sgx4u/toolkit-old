@@ -57,4 +57,14 @@ describe("setPath", () => {
             setPath({ object: { a: [1, 2] }, path: "a.1", value: 3 }),
         ).toEqual({ a: [1, 3] });
     });
+
+    it.each([-1, 4e9, "abc", 0])(
+        "does not write the length of an array (%s)",
+        (value) => {
+            const object = { a: [1] };
+
+            expect(setPath({ object, path: "a.length", value })).toBe(object);
+            expect(setPath({ object, path: "a.length.b", value })).toBe(object);
+        },
+    );
 });

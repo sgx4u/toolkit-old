@@ -70,10 +70,10 @@ isMixedScript("p\u0430ypal");
 
 - **Nothing is mutated, and nothing throws.** No function changes its input, and every list it returns is a separate one.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.
-- **Ordinary text stays whole.** Emoji sequences, the flags of England, Scotland and Wales, the joiners that Arabic and Indic scripts need, and the direction marks of right-to-left text are not reported.
+- **Ordinary text stays whole.** Emoji sequences, the flags of England, Scotland and Wales, the joiners that scripts such as Arabic and the Indic ones need, and the direction marks of right-to-left text are not reported.
 - **A guard, not a proof.** These functions catch hidden and look-alike characters. They do not tell whether a text is safe, and a model or a page still has to treat it as untrusted.
 - **Unicode data.** Scripts and properties come from your runtime. The look-alike table is Unicode 18.0.0, under the [Unicode License v3](https://www.unicode.org/license.txt), whose notice is in the data file.
-- **Argument shape.** A function with no option takes the bare text. The four hidden-character functions take the bare text or one flat object with `text` and `kinds`. `areConfusable` takes one flat object.
+- **Argument shape.** A function with no option takes the bare text. `findHiddenCharacters`, `hasHiddenCharacters`, `stripHiddenCharacters` and `escapeHiddenCharacters` take the bare text or one flat object with `text` and `kinds`. `areConfusable` takes one flat object.
 
 <br />
 
@@ -89,7 +89,7 @@ See what a text hides, and take it out.
 - [`hasHiddenCharacters`](https://github.com/sgx4u/toolkit/blob/release/unicode-toolkit/v1/packages/unicode/src/has-hidden-characters/has-hidden-characters.ts) — Tells whether a text holds a hidden character.
 - [`stripHiddenCharacters`](https://github.com/sgx4u/toolkit/blob/release/unicode-toolkit/v1/packages/unicode/src/strip-hidden-characters/strip-hidden-characters.ts) — Removes the hidden characters from a text.
 - [`escapeHiddenCharacters`](https://github.com/sgx4u/toolkit/blob/release/unicode-toolkit/v1/packages/unicode/src/escape-hidden-characters/escape-hidden-characters.ts) — Writes each hidden character as `<U+200B>`, so a person can see it.
-- [`revealHiddenText`](https://github.com/sgx4u/toolkit/blob/release/unicode-toolkit/v1/packages/unicode/src/reveal-hidden-text/reveal-hidden-text.ts) — Reads the ASCII text smuggled into a text as invisible tag characters.
+- [`revealHiddenText`](https://github.com/sgx4u/toolkit/blob/release/unicode-toolkit/v1/packages/unicode/src/reveal-hidden-text/reveal-hidden-text.ts) — Reads the text smuggled into a text as invisible tag characters or variation selectors.
 
 <h3 id="look-alikes-and-scripts">Look-alikes and scripts</h3>
 

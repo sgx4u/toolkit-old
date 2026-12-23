@@ -36,7 +36,8 @@ function readDeclarationPath(node: Node): string | undefined {
         Node.isInterfaceDeclaration(node) ||
         Node.isTypeAliasDeclaration(node) ||
         Node.isEnumDeclaration(node) ||
-        Node.isVariableDeclaration(node)
+        Node.isVariableDeclaration(node) ||
+        Node.isBindingElement(node)
     ) {
         return isDefaultExport(node) ? "default" : node.getName();
     }

@@ -23,8 +23,9 @@ export function classifyNotes(options: {
     facts: readonly FileFactsType[];
     notes: readonly NotesFileType[];
     requiredKinds: readonly string[];
+    packagePaths?: readonly string[];
 }): NotesReportType {
-    const { facts, notes, requiredKinds } = options;
+    const { facts, notes, requiredKinds, packagePaths = [] } = options;
     const report: NotesReportType = { missing: [], stale: [], orphan: [] };
     const sourceNotes = new Map<string, SourceNotesType>();
     const folderNotes = new Map<string, FolderNotesType>();
@@ -58,7 +59,7 @@ export function classifyNotes(options: {
 
     const folders = listFolders(files);
     if (requiredKinds.includes("folder")) {
-        for (const folder of folders) {
+        for (const folder of listFolders(files, packagePaths)) {
             addMissing(
                 report,
                 `${FOLDER_NODE_ID_PREFIX}${folder}`,
