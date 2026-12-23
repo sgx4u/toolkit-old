@@ -5,7 +5,7 @@ import type {
 } from "./read-zip.type.js";
 
 import { getCrc32 } from "../utils/crc32.util.js";
-import { isSafePath } from "../utils/path.util.js";
+import { findFileFolderPath, isSafePath } from "../utils/path.util.js";
 
 /** The characters of the bytes 128 to 255 in code page 437. */
 const cp437 =
@@ -45,13 +45,20 @@ class Refusal extends Error {
  *
  * The result holds every file asked for or none. Each file is checked against
  * its size and checksum, and unpacking stops as soon as `maximumSize` is
- * passed, whatever the archive claims. A path that is absolute or has a `.`,
- * `..` or empty part, a backslash, a drive letter or a null character refuses
- * the whole archive, also when the filter leaves that file out. So do two
- * entries with one path or with overlapping data. Folders are not listed. A
- * name is read as UTF-8, and as code page 437 when it is not marked as UTF-8
- * and is not valid as such. A path is not checked for names a system reserves,
- * and two paths may differ in case only.
+ * passed, whatever the archive claims.
+ *
+ * A `\` in a name is read as `/` and a leading `./` is dropped, as Windows
+ * PowerShell and `tar` write them. A path that is then absolute or has a `.`,
+ * `..` or empty part, a drive letter or a null character refuses the whole
+ * archive, also when the filter leaves that file out. So do two entries with
+ * one path, a file that is also a folder of another entry, and overlapping
+ * data. Folders are not listed.
+ *
+ * A name comes from the Unicode Path field when the entry has one that matches
+ * its name. It is otherwise read as UTF-8, and as code page 437 when it is not
+ * marked as UTF-8 and is not valid as such. A path is not checked for names a
+ * system reserves, and two paths may differ in case only, though such files
+ * overwrite each other on Windows and macOS.
  *
  * @returns `isValid: true` with the files, or `isValid: false` with a reason.
  * @throws {@link RangeError} When `maximumSize` or `maximumFiles` is not a
@@ -212,9 +219,21 @@ function readEntry(
     const host = view.getUint8(position + 5);
     const mode = view.getUint32(position + 38, true) >>> 16;
 
+    const unicodeName = findUnicodeName(
+        view,
+        bytes,
+        name,
+        nameEnd,
+        nameEnd + view.getUint16(position + 30, true),
+    );
+
     return {
         name,
-        path: decodeName(name, (flags & 0x0800) !== 0),
+        path: toPath(
+            unicodeName === undefined
+                ? decodeName(name, (flags & 0x0800) !== 0)
+                : decodeName(unicodeName, true),
+        ),
         flags,
         method: view.getUint16(position + 10, true),
         time: view.getUint16(position + 12, true),
@@ -226,6 +245,36 @@ function readEntry(
         isSymbolicLink:
             (host === 3 || host === 19) && (mode & 0xf000) === 0xa000,
     };
+}
+
+/**
+ * The UTF-8 name in the Unicode Path field among the extra fields of an entry,
+ * when that field was written for the name the entry has.
+ */
+function findUnicodeName(
+    view: DataView,
+    bytes: Uint8Array,
+    name: Uint8Array,
+    start: number,
+    end: number,
+): Uint8Array | undefined {
+    let at = start;
+    while (at + 4 <= end) {
+        const next = at + 4 + view.getUint16(at + 2, true);
+        // Version 1, then the checksum of the name the field replaces.
+        if (
+            view.getUint16(at, true) === 0x7075 &&
+            next >= at + 9 &&
+            next <= end &&
+            view.getUint8(at + 4) === 1 &&
+            view.getUint32(at + 5, true) === getCrc32(name)
+        ) {
+            return bytes.subarray(at + 9, next);
+        }
+        at = next;
+    }
+
+    return undefined;
 }
 
 /** The text of a name, from UTF-8 or from code page 437. */
@@ -247,6 +296,14 @@ function decodeName(name: Uint8Array, isMarkedUtf8: boolean): string {
 }
 
 /**
+ * A name as a path: `\` is read as `/` and a leading `./` is dropped. The name
+ * `./` alone, the folder that was packed, is kept as it is.
+ */
+function toPath(name: string): string {
+    return name.replaceAll("\\", "/").replace(/^\.\/(?=.)/s, "");
+}
+
+/**
  * Checks every path, finds the data of every entry through its local header
  * and refuses entries that overlap.
  */
@@ -258,19 +315,23 @@ function locateEntries(
 ): LocatedEntryType[] {
     const paths = new Set<string>();
     for (const { path } of entries) {
-        if (!isSafePath(path.endsWith("/") ? path.slice(0, -1) : path)) {
-            throw new Refusal("unsafePath");
-        }
+        // "./" is the folder that was packed, which holds the other paths.
+        const isSafe =
+            path === "./" ||
+            isSafePath(path.endsWith("/") ? path.slice(0, -1) : path);
+        if (!isSafe) throw new Refusal("unsafePath");
         if (paths.has(path)) throw new Refusal("damaged");
         paths.add(path);
     }
+    if (findFileFolderPath(paths) !== undefined) throw new Refusal("damaged");
 
     const located = entries.map((entry) => {
         const { offset, name } = entry;
         const nameLength = view.getUint16(offset + 26, true);
         const start =
             offset + 30 + nameLength + view.getUint16(offset + 28, true);
-        // The two headers must agree, or two readers could see two files.
+        // Both headers must hold one name, or two readers could see two
+        // different files.
         if (
             view.getUint32(offset, true) !== 0x04034b50 ||
             nameLength !== name.length ||

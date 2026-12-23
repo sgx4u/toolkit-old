@@ -22,7 +22,7 @@
 
 <h2 id="writing">📤 Writing</h2>
 
-Each file is compressed, or stored as it is when that is not smaller. A path that another tool could not unpack safely, or one used twice, throws a `RangeError`, and so does anything that needs ZIP64.
+Each file is compressed, or stored as it is when that is not smaller. A path that another tool could not unpack safely, one used twice, or one that is also a folder of another (`a` and `a/b`) throws a `RangeError`, and so does anything that needs ZIP64.
 
 ```ts
 import { createZip } from "@sgx4u/zip-toolkit";
@@ -66,13 +66,17 @@ A `filter` picks files by path. A file it leaves out is not unpacked, counts aga
 | `"encrypted"`   | A file needs a password                                      |
 | `"unsupported"` | ZIP64, several disks, another compression or a symbolic link |
 
-Windows PowerShell 5.1's `Compress-Archive` writes `\` between folders, so an archive it made of folders is `"unsafePath"`.
+Two entries with one path, or a file that is also a folder of another entry, make an archive `"damaged"`.
 
 <br />
 
 <h2 id="names">📁 Names, folders and dates</h2>
 
-Names are written as UTF-8. A name without the UTF-8 mark is read as UTF-8 when it is valid UTF-8, and as code page 437, the format's old default, when it is not. A name in another old code page reads as the wrong letters.
+Windows PowerShell 5.1's `Compress-Archive` writes `\` between folders, and `tar` can start every path with `./`. `readZip` reads `\` as `/` and drops a leading `./`, then checks the path, so `..` stays refused.
+
+Paths that differ in case only, such as `A.txt` and `a.txt`, are accepted, though such files overwrite each other on Windows and macOS.
+
+Names are written as UTF-8. Some tools keep a name in an old code page and put the UTF-8 name in a Unicode Path field, which is read when its checksum matches the stored name. Otherwise a name without the UTF-8 mark is read as UTF-8 when it is valid UTF-8, and as code page 437, the format's old default, when it is not. A name in another old code page reads as the wrong letters.
 
 Folders are part of each path and are not listed. Archives from macOS also hold `__MACOSX/` files, which a filter can leave out. A ZIP date has no time zone: it is the local time of the writer, in steps of two seconds.
 

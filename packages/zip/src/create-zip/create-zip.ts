@@ -4,7 +4,7 @@ import type {
 } from "./create-zip.type.js";
 
 import { getCrc32 } from "../utils/crc32.util.js";
-import { isSafePath } from "../utils/path.util.js";
+import { findFileFolderPath, isSafePath } from "../utils/path.util.js";
 
 /** The largest size or position a ZIP archive holds without ZIP64. */
 const largestSize = 0xfffffffe;
@@ -38,8 +38,9 @@ type PackedFileType = {
  * @returns The bytes of the archive.
  * @throws {@link RangeError} When a path is empty, absolute, ends in `/` or
  * has a `.`, `..` or empty part, a backslash, a drive letter or a null
- * character; when two files have one path; when a path is longer than 65,535
- * bytes; when `modifiedAt` is not a date from 1980 to 2107; and when there are
+ * character or half of a two-part character; when two files have one path; when
+ * a file is also a folder of another, as `a` and `a/b`; when a path is longer
+ * than 65,535 bytes; when `modifiedAt` is not a date from 1980 to 2107; and when there are
  * more than 65,535 files or the archive would reach 4 GB, which needs ZIP64.
  *
  * @example
@@ -107,6 +108,12 @@ function assertFiles(files: readonly CreateZipFileType[]): void {
                 `createZip: modifiedAt must be a date from 1980 to 2107, received ${String(modifiedAt)}`,
             );
         }
+    }
+    const fileFolder = findFileFolderPath(paths);
+    if (fileFolder !== undefined) {
+        throw new RangeError(
+            `createZip: path must not be both a file and a folder, received ${JSON.stringify(fileFolder)}`,
+        );
     }
 }
 

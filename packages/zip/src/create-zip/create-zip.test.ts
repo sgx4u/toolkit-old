@@ -103,6 +103,55 @@ describe("createZip", () => {
         );
     });
 
+    it.each([
+        ["a", "a/b"],
+        ["a/b/c", "a/b"],
+    ])("refuses %j and %j, a file that is also a folder", async (a, b) => {
+        const files = [a, b].map((path) => ({ path, content: "" }));
+
+        await expect(createZip({ files })).rejects.toThrow(
+            /^createZip: path must not be both a file and a folder, received "a(\/b)?"$/,
+        );
+    });
+
+    it("refuses half of a two-part character", async () => {
+        await expect(
+            createZip({
+                files: [{ path: "📄".slice(0, 1) + ".txt", content: "" }],
+            }),
+        ).rejects.toThrow('received "\\ud83d.txt"');
+    });
+
+    it("writes the most files and the longest path there can be", async () => {
+        const files = Array.from({ length: 65_535 }, (_, index) => ({
+            path: index === 0 ? "a".repeat(65_535) : String(index),
+            content: "",
+        }));
+
+        const result = await readZip({
+            bytes: await createZip({ files }),
+            maximumSize: 1,
+            maximumFiles: 65_535,
+        });
+
+        expect(result.isValid && result.files.length).toBe(65_535);
+        expect(result.isValid && result.files[0]!.path).toBe(files[0]!.path);
+    }, 60_000);
+
+    it("writes a date in 2107, the last year there is", async () => {
+        const modifiedAt = new Date(2107, 11, 31, 23, 59, 58);
+        const result = await readZip({
+            bytes: await createZip({
+                files: [{ path: "a", content: "", modifiedAt }],
+            }),
+            ...limits,
+        });
+
+        expect(result.isValid && result.files[0]!.modifiedAt).toEqual(
+            modifiedAt,
+        );
+    });
+
     it("refuses a path longer than 65,535 bytes", async () => {
         await expect(
             createZip({ files: [{ path: "a".repeat(65_536), content: "" }] }),

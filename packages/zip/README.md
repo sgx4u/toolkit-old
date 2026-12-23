@@ -79,7 +79,8 @@ await readZip({
 
 - **All or nothing.** `readZip` gives every file asked for, or a reason and no file.
 - **Headers are not trusted.** The bytes that come out are counted, and each file is checked against its size and checksum.
-- **Paths are relative.** `..`, `.`, a leading slash, a drive letter and a backslash are refused, both ways. Windows PowerShell 5.1's `Compress-Archive` writes backslashes for files in folders, so such an archive is refused.
+- **Paths are relative.** `..`, `.`, a leading slash and a drive letter are refused, both ways. `readZip` first reads `\` as `/` and drops a leading `./`, so archives from Windows PowerShell and `tar` open; `createZip` refuses both.
+- **One path, one thing.** A path cannot be used twice, or be a file and also a folder. Paths that differ in case only are accepted, though such files overwrite each other on Windows and macOS.
 - **Files only.** Folders are not listed, and a symbolic link is refused.
 - **In memory.** The archive and its files are held whole, so it suits archives that fit in memory.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.

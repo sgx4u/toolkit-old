@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createZip } from "../create-zip/create-zip.js";
+import { getCrc32 } from "../utils/crc32.util.js";
 import { readZip } from "./read-zip.js";
 
 /** Python's `zipfile`: two deflated files and a folder entry. */
@@ -26,9 +27,20 @@ const pythonLink =
 const compressArchive =
     "UEsDBBQAAAAIACE9l11HgGbmDQAAAB8AAAAHAAAAdG9wLnR4dMvPS1UoKc9XyMdOAwBQSwECFAAUAAAACAAhPZddR4Bm5g0AAAAfAAAABwAAAAAAAAAAAAAAAAAAAAAAdG9wLnR4dFBLBQYAAAAAAQABADUAAAAyAAAAAAA=";
 
-/** The same of a folder, which writes `sub\\a.txt`. */
+/**
+ * The same of a folder `docs` with `a.txt`, `sub/b.txt` and an empty folder,
+ * which writes `\\` between folders.
+ */
 const compressArchiveFolder =
-    "UEsDBBQAAAAIACE9l12sKpPYBAAAAAIAAAAJAAAAc3ViXGEudHh0y8gEAFBLAQIUABQAAAAIACE9l12sKpPYBAAAAAIAAAAJAAAAAAAAAAAAAAAAAAAAAABzdWJcYS50eHRQSwUGAAAAAAEAAQA3AAAAKwAAAAAA";
+    "UEsDBBQAAAAAAO8+l10AAAAAAAAAAAAAAAALAAAAZG9jc1xlbXB0eVxQSwMEFAAAAAgA7z6XXfGGbHoFAAAAAwAAAAoAAABkb2NzXGEudHh0y89LBQBQSwMEFAAAAAgA7z6XXWaKyhEFAAAAAwAAAA4AAABkb2NzXHN1YlxiLnR4dCspzwcAUEsBAhQAFAAAAAAA7z6XXQAAAAAAAAAAAAAAAAsAAAAAAAAAAAAAAAAAAAAAAGRvY3NcZW1wdHlcUEsBAhQAFAAAAAgA7z6XXfGGbHoFAAAAAwAAAAoAAAAAAAAAAAAAAAAAKQAAAGRvY3NcYS50eHRQSwECFAAUAAAACADvPpddZorKEQUAAAADAAAADgAAAAAAAAAAAAAAAABWAAAAZG9jc1xzdWJcYi50eHRQSwUGAAAAAAMAAwCtAAAAhwAAAAAA";
+
+/** Windows `tar -a -cf tar.zip -C src docs`, of the same folder. */
+const tarFolder =
+    "UEsDBBQAAAAAAO8+l10AAAAAAAAAAAAAAAAFACAAZG9jcy91eAsAAQQAAAAABAAAAABVVA0ABxsxK2sbMStrGzEra1BLAwQUAAgACADvPpddAAAAAAAAAAAAAAAACgAgAGRvY3MvYS50eHR1eAsAAQQAAAAABAAAAABVVA0ABxsxK2sbMStrGzEra8vPSwUAUEsHCPGGbHoFAAAAAwAAAFBLAwQUAAAAAADvPpddAAAAAAAAAAAAAAAACwAgAGRvY3MvZW1wdHkvdXgLAAEEAAAAAAQAAAAAVVQNAAcbMStrGzEraxsxK2tQSwMEFAAAAAAA7z6XXQAAAAAAAAAAAAAAAAkAIABkb2NzL3N1Yi91eAsAAQQAAAAABAAAAABVVA0ABxsxK2sbMStrGzEra1BLAwQUAAgACADvPpddAAAAAAAAAAAAAAAADgAgAGRvY3Mvc3ViL2IudHh0dXgLAAEEAAAAAAQAAAAAVVQNAAcbMStrGzEraxsxK2srKc8HAFBLBwhmisoRBQAAAAMAAABQSwECFAMUAAAAAADvPpddAAAAAAAAAAAAAAAABQAYAAAAAAAAAAAA/0EAAAAAZG9jcy91eAsAAQQAAAAABAAAAABVVAUAARsxK2tQSwECFAMUAAgACADvPpdd8YZsegUAAAADAAAACgAYAAAAAAAAAAAAtoFDAAAAZG9jcy9hLnR4dHV4CwABBAAAAAAEAAAAAFVUBQABGzEra1BLAQIUAxQAAAAAAO8+l10AAAAAAAAAAAAAAAALABgAAAAAAAAAAAD/QaAAAABkb2NzL2VtcHR5L3V4CwABBAAAAAAEAAAAAFVUBQABGzEra1BLAQIUAxQAAAAAAO8+l10AAAAAAAAAAAAAAAAJABgAAAAAAAAAAAD/QekAAABkb2NzL3N1Yi91eAsAAQQAAAAABAAAAABVVAUAARsxK2tQSwECFAMUAAgACADvPpddZorKEQUAAAADAAAADgAYAAAAAAAAAAAAtoEwAQAAZG9jcy9zdWIvYi50eHR1eAsAAQQAAAAABAAAAABVVAUAARsxK2tQSwUGAAAAAAUABQCPAQAAkQEAAAAA";
+
+/** Windows `tar -a -cf tar.zip -C src/docs .`, whose paths start with `./`. */
+const tarDot =
+    "UEsDBBQAAAAAAO8+l10AAAAAAAAAAAAAAAACACAALi91eAsAAQQAAAAABAAAAABVVA0ABxsxK2sbMStrGzEra1BLAwQUAAgACADvPpddAAAAAAAAAAAAAAAABwAgAC4vYS50eHR1eAsAAQQAAAAABAAAAABVVA0ABxsxK2sbMStrGzEra8vPSwUAUEsHCPGGbHoFAAAAAwAAAFBLAwQUAAAAAADvPpddAAAAAAAAAAAAAAAACAAgAC4vZW1wdHkvdXgLAAEEAAAAAAQAAAAAVVQNAAcbMStrGzEraxsxK2tQSwMEFAAAAAAA7z6XXQAAAAAAAAAAAAAAAAYAIAAuL3N1Yi91eAsAAQQAAAAABAAAAABVVA0ABxsxK2sbMStrGzEra1BLAwQUAAgACADvPpddAAAAAAAAAAAAAAAACwAgAC4vc3ViL2IudHh0dXgLAAEEAAAAAAQAAAAAVVQNAAcbMStrGzEraxsxK2srKc8HAFBLBwhmisoRBQAAAAMAAABQSwECFAMUAAAAAADvPpddAAAAAAAAAAAAAAAAAgAYAAAAAAAAAAAA/0EAAAAALi91eAsAAQQAAAAABAAAAABVVAUAARsxK2tQSwECFAMUAAgACADvPpdd8YZsegUAAAADAAAABwAYAAAAAAAAAAAAtoFAAAAALi9hLnR4dHV4CwABBAAAAAAEAAAAAFVUBQABGzEra1BLAQIUAxQAAAAAAO8+l10AAAAAAAAAAAAAAAAIABgAAAAAAAAAAAD/QZoAAAAuL2VtcHR5L3V4CwABBAAAAAAEAAAAAFVUBQABGzEra1BLAQIUAxQAAAAAAO8+l10AAAAAAAAAAAAAAAAGABgAAAAAAAAAAAD/QeAAAAAuL3N1Yi91eAsAAQQAAAAABAAAAABVVAUAARsxK2tQSwECFAMUAAgACADvPpddZorKEQUAAAADAAAACwAYAAAAAAAAAAAAtoEkAQAALi9zdWIvYi50eHR1eAsAAQQAAAAABAAAAABVVAUAARsxK2tQSwUGAAAAAAUABQCAAQAAggEAAAAA";
 
 const limits = { maximumSize: 100_000, maximumFiles: 100 };
 const sentence = "hello ".repeat(50);
@@ -56,8 +68,128 @@ describe("readZip", () => {
         );
     });
 
-    it("refuses the backslashes of Windows PowerShell 5.1", async () => {
-        await expectReason(toBytes(compressArchiveFolder), "unsafePath");
+    it.each([
+        ["Compress-Archive of a folder", compressArchiveFolder, "docs/"],
+        ["tar of a folder", tarFolder, "docs/"],
+        ["tar of the folder it is in", tarDot, ""],
+    ])("reads every file of %s", async (_, fixture, folder) => {
+        const result = await readZip({ bytes: toBytes(fixture), ...limits });
+
+        expect(
+            result.isValid &&
+                result.files.map((file) => [file.path, readText(file.content)]),
+        ).toEqual([
+            [`${folder}a.txt`, "one"],
+            [`${folder}sub/b.txt`, "two"],
+        ]);
+    });
+
+    it.each([
+        ["a\\b.txt", "a/b.txt"],
+        ["./b.txt", "b.txt"],
+        [".\\b.txt", "b.txt"],
+    ])("reads the path %j as %j", async (name, path) => {
+        const bytes = await rename(name);
+        const seen: string[] = [];
+        const result = await readZip({
+            bytes,
+            ...limits,
+            filter: (value) => seen.push(value) > 0,
+        });
+
+        expect(result.isValid && result.files[0]!.path).toBe(path);
+        expect(seen).toEqual([path]);
+    });
+
+    it.each([
+        "..\\a",
+        "a\\..\\b",
+        "\\a",
+        "\\\\host\\a",
+        "C:\\a",
+        "./../a",
+        "./C:/a",
+        ".//a",
+        "././a",
+        "./.",
+        ".",
+    ])("refuses %j after it is read as a path", async (name) => {
+        await expectReason(await rename(name), "unsafePath");
+    });
+
+    it.each([
+        ["a\\b", "a/b"],
+        ["./a", "a"],
+        ["a", "a/b"],
+        ["a/", "a"],
+        ["a", "a/b/"],
+        ["a/b/c", "a/b"],
+    ])("refuses the entries %j and %j together", async (first, second) => {
+        const names = [first, second];
+        const bytes = await build(
+            names.map((name, index) => ({
+                path: String(index).repeat(name.length),
+                content: "",
+            })),
+        );
+        for (const [index, name] of names.entries()) {
+            const placeholder = String(index).repeat(name.length);
+            const encoded = new TextEncoder().encode(name);
+            for (const at of findAll(bytes, placeholder))
+                bytes.set(encoded, at);
+        }
+
+        await expectReason(bytes, "damaged");
+        await expect(
+            readZip({ bytes, ...limits, filter: () => false }),
+        ).resolves.toEqual({ isValid: false, reason: "damaged" });
+    });
+
+    it("takes a folder entry for a parent folder, and case as different", async () => {
+        const bytes = await build([
+            { path: "a_", content: "" },
+            { path: "a/b", content: "1" },
+            { path: "A/B", content: "2" },
+        ]);
+        for (const at of findAll(bytes, "a_")) bytes[at + 1] = 47;
+        const result = await readZip({ bytes, ...limits });
+
+        expect(result.isValid && result.files.map((file) => file.path)).toEqual(
+            ["a/b", "A/B"],
+        );
+    });
+
+    it("reads the name in a Unicode Path field", async () => {
+        const bytes = await addUnicodePath("ab", "отчёт.txt");
+        const result = await readZip({ bytes, ...limits });
+
+        expect(result.isValid && result.files[0]!.path).toBe("отчёт.txt");
+    });
+
+    it.each([
+        ["a checksum of another name", { crc: 1 }],
+        ["another version", { version: 2 }],
+    ])("ignores a Unicode Path field with %s", async (_, change) => {
+        const bytes = await addUnicodePath("ab", "cd", change);
+        const result = await readZip({ bytes, ...limits });
+
+        expect(result.isValid && result.files[0]!.path).toBe("ab");
+    });
+
+    it.each([
+        ["../a", "unsafePath"],
+        ["", "unsafePath"],
+        [new Uint8Array([0xff]), "damaged"],
+    ])("checks the Unicode Path %j as a name", async (path, reason) => {
+        await expectReason(await addUnicodePath("ab", path), reason);
+    });
+
+    it("refuses a symbolic link written by macOS", async () => {
+        const bytes = await build([{ path: "link", content: "/etc/passwd" }]);
+        setCentral(bytes, 0, 5, 19, 1);
+        setCentral(bytes, 0, 38, 0xa1ff0000, 4);
+
+        await expectReason(bytes, "unsupported");
     });
 
     it("refuses a symbolic link and reads the rest when it is left out", async () => {
@@ -138,7 +270,7 @@ describe("readZip", () => {
         await expectReason(bytes, "damaged");
     });
 
-    it.each(["../a", "/abc", "c:ab", "a\\bc", "a/.."])(
+    it.each(["../a", "/abc", "c:ab", "..\\a", "a/.."])(
         "refuses the path %j, also when the filter leaves it out",
         async (path) => {
             const bytes = await build([{ path: "abcd", content: "x" }]);
@@ -356,6 +488,50 @@ describe("readZip", () => {
         ).resolves.toMatchObject({ isValid: true });
     });
 });
+
+/** An archive of one file whose name is replaced by one of the same size. */
+async function rename(name: string): Promise<Uint8Array> {
+    const placeholder = "_".repeat(name.length);
+    const bytes = await build([{ path: placeholder, content: "x" }]);
+    const encoded = new TextEncoder().encode(name);
+    for (const at of findAll(bytes, placeholder)) bytes.set(encoded, at);
+
+    return bytes;
+}
+
+/** An archive of one file with a Unicode Path field in its list entry. */
+async function addUnicodePath(
+    name: string,
+    path: string | Uint8Array,
+    { crc, version = 1 }: { crc?: number; version?: number } = {},
+): Promise<Uint8Array> {
+    const bytes = await build([{ path: name, content: "x" }]);
+    const unicode =
+        typeof path === "string" ? new TextEncoder().encode(path) : path;
+    const field = new Uint8Array(9 + unicode.length);
+    const view = new DataView(field.buffer);
+    view.setUint16(0, 0x7075, true);
+    view.setUint16(2, 5 + unicode.length, true);
+    view.setUint8(4, version);
+    view.setUint32(5, crc ?? getCrc32(new TextEncoder().encode(name)), true);
+    field.set(unicode, 9);
+    setCentral(bytes, 0, 30, field.length, 2);
+    const end = bytes.length - 22;
+    const result = new Uint8Array([
+        ...bytes.subarray(0, end),
+        ...field,
+        ...bytes.subarray(end),
+    ]);
+    const endView = new DataView(result.buffer);
+    const listSize = end + field.length + 12;
+    endView.setUint32(
+        listSize,
+        endView.getUint32(listSize, true) + field.length,
+        true,
+    );
+
+    return result;
+}
 
 /** Decodes a fixture. */
 function toBytes(base64: string): Uint8Array {

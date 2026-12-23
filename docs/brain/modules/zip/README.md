@@ -39,7 +39,7 @@ updated: 2026-12-23
 Apps offer several files as one download and take an archive as an upload, in a browser, a Worker or Node.
 
 1. `createZip` writes files (text, bytes or a `Blob`) into an archive that common tools open, with UTF-8 names, deflating each file or storing it when that is not smaller.
-2. `readZip` gives every file asked for, or says why it refuses the archive: `"damaged"`, `"tooLarge"`, `"unsafePath"`, `"encrypted"` or `"unsupported"`.
+2. `readZip` gives every file asked for, or says why it refuses the archive: `"damaged"`, `"tooLarge"`, `"unsafePath"`, `"encrypted"` or `"unsupported"`. It opens archives from common tools, Windows PowerShell and `tar` among them, and reads the name in a Unicode Path field that matches the stored name.
 3. `readZip` can be told to read only some files, and does not unpack the others.
 4. One entry point, `@sgx4u/zip-toolkit`, with no dependencies.
 
@@ -69,7 +69,8 @@ packages/zip/README.md             what it is, install, usage, conventions and t
 - The package is not published. Until its first release a change carries no changeset. Do not bump the version, publish, tag or edit `release.yml`.
 - A size in a header is never trusted: unpacking counts the bytes that come out and stops.
 - `readZip` never gives part of an archive as if it were whole, and never rejects for bytes it cannot read.
-- One path rule, `utils/path.util.ts`, holds for reading and writing.
+- One path rule, `utils/path.util.ts`, holds for reading and writing. `readZip` reads `\` as `/` and drops a leading `./` before it applies the rule.
+- Neither function accepts a path used twice, or a file that is also a folder of another path. Paths that differ in case only are accepted.
 - The compression is the runtime's `CompressionStream` and `DecompressionStream` with `"deflate-raw"`; the package has no compression code of its own.
 
 <br />
@@ -82,7 +83,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-- 🟠 **Q-001 — Should `readZip` read a backslash as `/`?** Windows PowerShell 5.1's `Compress-Archive` and old .NET Framework tools write it for files in folders. Raised by `zip/T-001` on 2026-12-23. Default applied: refused as `"unsafePath"`.
+- 🟠 **Q-001 — Should `readZip` read a backslash as `/`?** Windows PowerShell 5.1's `Compress-Archive` and old .NET Framework tools write it for files in folders. Raised by `zip/T-001` on 2026-12-23. Answered by the default applied, for the Owner to confirm: `\` is read as `/` and a leading `./`, as `tar` writes it, is dropped, both before the path is checked.
 
 <br />
 

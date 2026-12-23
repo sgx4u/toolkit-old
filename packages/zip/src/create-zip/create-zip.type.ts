@@ -2,7 +2,8 @@
 export type CreateZipFileType = {
     /**
      * Where the file sits in the archive, with `/` between folders, such as
-     * `"invoices/2026-01.pdf"`. No two files may have the same path.
+     * `"invoices/2026-01.pdf"`. No two files may have the same path, and no
+     * path may also be the folder of another.
      */
     path: string;
     /** The bytes of the file. A string is written as UTF-8. */

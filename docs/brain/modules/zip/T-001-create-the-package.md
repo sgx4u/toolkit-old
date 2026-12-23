@@ -50,7 +50,7 @@ Create the package with `createZip` and `readZip`, so that they do what the modu
 
 Tick each box only when a test or check proves it.
 
-- [✔] Both exports exist with JSDoc and tests that assert what a caller sees, including archives written by Python, `jszip`, `fflate` and `Compress-Archive`.
+- [✔] Both exports exist with JSDoc and tests that assert what a caller sees, including archives written by Python, `jszip`, `fflate`, `Compress-Archive` and Windows `tar`.
 - [✔] The rules of the [module README](./README.md) for this work hold for the code.
 - [✔] Every export is in the package's input sweep, and no input its types allow crashes or hangs it.
 - [✔] `pnpm tasks`, then `pnpm check`, pass.
@@ -71,9 +71,10 @@ Tick each box only when a test or check proves it.
 Newest last. One line per meaningful step: date, what happened, and links.
 
 - 2026-12-23 — Built `createZip` and `readZip`.
+- 2026-12-23 — Settled the review: Windows PowerShell and `tar` archives and Unicode Path names are read, and a file that is also a folder is refused both ways.
 
 <br />
 
 <h2 id="handoff">🤝 Handoff</h2>
 
-Windows PowerShell 5.1's `Compress-Archive` writes backslashes for files in folders, so `readZip` refuses those archives ([Q-001](./README.md#open-questions)). A name without the UTF-8 mark is read as UTF-8 when it is valid UTF-8, because macOS tools write such names, and as code page 437 otherwise.
+Windows PowerShell 5.1's `Compress-Archive` writes backslashes for files in folders, so `readZip` reads them as `/` ([Q-001](./README.md#open-questions), for the Owner to confirm). `tar -C folder .` writes a `./` entry for the folder itself, which `readZip` leaves out like any folder. A name without the UTF-8 mark is read as UTF-8 when it is valid UTF-8, because macOS tools write such names, and as code page 437 otherwise.

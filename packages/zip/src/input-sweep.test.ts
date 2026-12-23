@@ -29,6 +29,14 @@ const awkwardNumbers = [
     Number.MAX_SAFE_INTEGER,
 ];
 const limits = { maximumSize: 100, maximumFiles: 10 };
+const awkwardPathLists = [
+    ["a", "a/b"],
+    ["a/b/c", "a/b"],
+    ["a\uD800.txt", "a\uDC00.txt"],
+    ["a", "A"],
+    ["a/b", "a/c", "a.b"],
+    ["é", "e\u0301"],
+];
 
 /** The arguments each export is called with. */
 const argumentsByName: Record<string, object[]> = {
@@ -38,6 +46,9 @@ const argumentsByName: Record<string, object[]> = {
         ...awkwardTexts.map((path) => ({ files: [{ path, content: path }] })),
         ...awkwardNumbers.map((value) => ({
             files: [{ path: "a", content: "", modifiedAt: new Date(value) }],
+        })),
+        ...awkwardPathLists.map((paths) => ({
+            files: paths.map((path) => ({ path, content: path })),
         })),
     ],
     readZip: [
@@ -63,6 +74,23 @@ const functionNames = Object.entries(zipPackage)
 describe("input sweep", () => {
     it("has arguments for every export", () => {
         expect(Object.keys(argumentsByName).sort()).toEqual(functionNames);
+    });
+
+    it("reads back every archive createZip gives", async () => {
+        for (const argument of argumentsByName.createZip!) {
+            const { files } = argument as zipPackage.CreateZipArgumentsType;
+            const bytes = await zipPackage.createZip({ files }).catch(() => {});
+            if (bytes === undefined) continue;
+
+            const result = await zipPackage.readZip({
+                bytes,
+                maximumSize: Number.POSITIVE_INFINITY,
+                maximumFiles: Number.POSITIVE_INFINITY,
+            });
+            expect(
+                result.isValid && result.files.map((file) => file.path),
+            ).toEqual(files.map((file) => file.path));
+        }
     });
 
     it.each(functionNames)(
