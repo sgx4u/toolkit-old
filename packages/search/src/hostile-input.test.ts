@@ -66,8 +66,16 @@ function argumentFor(name: string, text: string): unknown {
     if (name === "searchItems") {
         return { items: [text], query: text, fields: [String] };
     }
-    if (name === "fuseRankings") return { rankings: [[text]], by: "length" };
-    if (name === "getCosineSimilarity") return { first: [1], second: [1] };
+    if (name === "fuseRankings") {
+        const ranking = text.split("").map((unit, index) => `${unit}${index}`);
+
+        return { rankings: [ranking, ranking], by: (entry: string) => entry };
+    }
+    if (name === "getCosineSimilarity") {
+        const vector = Array.from(text, (_, index) => index);
+
+        return { first: vector, second: vector };
+    }
 
     return text;
 }

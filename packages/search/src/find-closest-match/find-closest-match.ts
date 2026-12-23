@@ -9,7 +9,9 @@ import type { FindClosestMatchArgumentsType } from "./find-closest-match.type.js
  * wins. An empty candidate list returns `undefined`. A score below
  * `minimumScore` is skipped. A candidate whose comparison with `text` is
  * over the comparison bound is skipped. Both texts are compared by
- * graphemes, without case unless `ignoreCase` is `false`. The candidate list
+ * graphemes, without case unless `ignoreCase` is `false`. Composed and
+ * decomposed accented letters are equal, and so are full-width and ordinary
+ * letters and digits. The candidate list
  * is not changed. Nothing throws.
  *
  * @example

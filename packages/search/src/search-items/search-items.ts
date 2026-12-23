@@ -65,7 +65,9 @@ const mostQueryWords = 64;
  * start of a longer word, so a half-typed word matches. A word of digits
  * only, or of more than 64 characters, has no typos. In Chinese, Japanese,
  * Thai and other scripts written without spaces, a query word also matches
- * inside a word. Only the first 64 different words of a query are used; the
+ * inside a word, and a word of another script ends where such a script
+ * begins, so `iphone` is found in `"新しいiPhoneを買う"`. Full-width letters
+ * and digits are ordinary ones. Only the first 64 different words of a query are used; the
  * rest are ignored.
  *
  * The best match comes first. An equal word counts more than a start of a
@@ -307,7 +309,10 @@ function listRanges(
         if (spans.length === 0) continue;
 
         for (const { start, end } of locateSpans(written, spans)) {
-            ranges.push({ start: index + start, end: index + end });
+            const last = ranges[ranges.length - 1];
+            // Two words touch where a script without spaces meets another.
+            if (last?.end === index + start) last.end = index + end;
+            else ranges.push({ start: index + start, end: index + end });
         }
     }
 

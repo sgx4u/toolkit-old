@@ -1,6 +1,10 @@
 import { removeDiacritics, splitGraphemes } from "@sgx4u/string-toolkit";
 import { toCount } from "../utils/count.util.js";
-import { foldCase } from "../utils/search-words.util.js";
+import {
+    foldCase,
+    foldWidth,
+    isUnspacedWord,
+} from "../utils/search-words.util.js";
 import type {
     FindFuzzyMatchesArgumentsType,
     FuzzyMatchRangeType,
@@ -19,7 +23,9 @@ const unreachable = -1e9;
  * Finds candidates whose characters contain the query in order, best first.
  *
  * The score prefers characters at a word start or at a capital in camelCase,
- * characters in a row, an early match and a short candidate. Compare scores of
+ * characters in a row, an early match and a short candidate. A word also
+ * starts where a script written without spaces, such as Japanese, meets
+ * another. Full-width letters and digits are ordinary ones. Compare scores of
  * one query only. The characters are matched where they give the highest
  * score; a candidate whose length times the length of the query passes
  * 1,000,000 takes the first place of each character instead. `ranges` are
@@ -67,7 +73,7 @@ function foldFuzzyUnits(
 
     return splitGraphemes(text).map((unit) => {
         // Composed, so Korean written in parts equals its syllables.
-        const composed = unit.normalize("NFC");
+        const composed = foldWidth(unit).normalize("NFC");
         const plain = ignoreDiacritics ? removeDiacritics(composed) : composed;
 
         return ignoreCase ? foldCase(plain) : plain;
@@ -132,7 +138,14 @@ function readUnitBonus(units: readonly string[], position: number): number {
     const current = units[position] as string;
     const previous = units[position - 1];
     if (previous === undefined) return 28;
-    if (!letterOrDigitExpression.test(previous)) return 26;
+    // A word starts after a separator, and where a script without spaces
+    // meets another.
+    if (
+        !letterOrDigitExpression.test(previous) ||
+        isUnspacedWord(previous) !== isUnspacedWord(current)
+    ) {
+        return 26;
+    }
 
     const startsCapital =
         previous === previous.toLowerCase() &&

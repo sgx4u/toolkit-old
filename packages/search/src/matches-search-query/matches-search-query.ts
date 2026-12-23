@@ -11,9 +11,11 @@ import type { MatchesSearchQueryArgumentsType } from "./matches-search-query.typ
  * Every term that is not excluded must be there, and no excluded one. A term
  * is there when one value holds all its words, whole and in a row, so
  * `help` is in `"help wanted"` and not in `"helpful"`. Case, Latin accents
- * and apostrophes are ignored, and punctuation is not compared. In Chinese,
- * Japanese, Thai and other scripts written without spaces, a term may be a
- * part of a word. A term of a field that `fields` does not have is not there.
+ * and apostrophes are ignored, full-width letters and digits are ordinary
+ * ones, and punctuation is not compared. In Chinese, Japanese, Thai and other
+ * scripts written without spaces, a term may be a part of a word, and a word
+ * of another script ends where such a script begins, so `iphone` is in
+ * `"新しいiPhoneを買う"`. A term of a field that `fields` does not have is not there.
  * A term with no letter or digit is ignored, and no terms give `true`. Give
  * `parseSearchQuery` the names of `fields`, so that any other word with a
  * colon stays a word. Nothing throws and no input is mutated.
@@ -44,18 +46,28 @@ export function matchesSearchQuery({
     ];
 
     return terms.every((term) => {
-        const wanted = joinWords(term.text);
-        if (wanted.trim() === "") return true;
+        const words = listSearchWords(term.text);
+        if (words.length === 0) return true;
 
         const lines =
             term.field === undefined
                 ? everywhere
                 : (byName.get(term.field.toLowerCase()) ?? []);
-        // Without the outer spaces, a part of a word is found too.
-        const needle = isUnspacedWord(wanted) ? wanted.trim() : wanted;
+        const needle = toNeedle(words);
 
         return lines.some((line) => line.includes(needle)) !== term.isExcluded;
     });
+}
+
+/**
+ * The words of a term as they are looked for. A space at an end asks for a
+ * word boundary there, which a script written without spaces does not need.
+ */
+function toNeedle(words: readonly string[]): string {
+    const start = isUnspacedWord(words[0]!) ? "" : " ";
+    const end = isUnspacedWord(words[words.length - 1]!) ? "" : " ";
+
+    return `${start}${words.join(" ")}${end}`;
 }
 
 /** The words of `text` with one space between and around them. */

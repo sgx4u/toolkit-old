@@ -132,4 +132,19 @@ describe("findClosestMatch", () => {
             findClosestMatch({ text: "ΟΔΟΣ", candidates: ["οδοσ"] })?.score,
         ).toBe(1);
     });
+
+    it.each([
+        ["Zoë", "Zoë".normalize("NFD")],
+        ["한글", "한글".normalize("NFD")],
+    ])("matches %s written as letters and marks", (text, candidate) => {
+        expect(
+            findClosestMatch({ text, candidates: ["Zoe", candidate] }),
+        ).toEqual({ text: candidate, index: 1, score: 1 });
+    });
+
+    it("reads full-width letters and digits as ordinary ones", () => {
+        expect(
+            findClosestMatch({ text: "abc1", candidates: ["ＡＢＣ１"] })?.score,
+        ).toBe(1);
+    });
 });

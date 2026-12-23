@@ -69,4 +69,21 @@ describe("matchesSearchQuery", () => {
     it("ignores a term of an emoji", () => {
         expect(passes("crash \u2764\uFE0F")).toBe(true);
     });
+
+    it.each([
+        ["iphone", "新しいiPhoneを買う", true],
+        ["excel", "使用Excel表格", true],
+        ["3", "第3章", true],
+        ["line", "ติดต่อLINEได้", true],
+        ["phone", "新しいiPhoneを買う", false],
+        ['"cat 東"', "cat 東京", true],
+        ['"cat 東"', "bobcat 東京", false],
+        ['"京 cat"', "東京 cats", false],
+        ['"京 cat"', "東京 cat", true],
+        ["abc", "ＡＢＣ", true],
+    ])("applies %s to %s", (query, text, expected) => {
+        expect(
+            matchesSearchQuery({ terms: parseSearchQuery(query), text }),
+        ).toBe(expected);
+    });
 });

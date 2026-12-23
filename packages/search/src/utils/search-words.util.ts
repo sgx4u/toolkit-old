@@ -2,26 +2,48 @@ import { removeDiacritics } from "@sgx4u/string-toolkit";
 import type { SearchFieldValueType } from "../types/search-field.type.js";
 
 /**
- * One word: a letter or a digit, then letters, marks and digits, with any
- * apostrophes between them. Marks on their own, such as the invisible one in
- * some emoji, are no word.
- */
-export const searchWordExpression: RegExp =
-    /[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:['\u2018\u2019\u02BC][\p{L}\p{N}][\p{L}\p{M}\p{N}]*)*/gu;
-
-/**
  * One character with what is read as part of it: its marks and, for Korean
  * written in parts, the vowel and final consonant of the syllable. Marks on
  * their own are one too.
  */
 export const clusterExpression: RegExp = /\P{M}[\p{M}\u1160-\u11FF]*|\p{M}+/gu;
 
-/** A letter of a script that does not put spaces between words. */
-const unspacedExpression =
-    /[\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}\p{scx=Thai}\p{scx=Lao}\p{scx=Khmer}\p{scx=Myanmar}]/u;
+/** A character of a script that does not put spaces between words. */
+const unspacedScripts =
+    "[\\p{scx=Han}\\p{scx=Hiragana}\\p{scx=Katakana}\\p{scx=Thai}\\p{scx=Lao}\\p{scx=Khmer}\\p{scx=Myanmar}]";
 
 /**
- * Lists the words of `text` without case, Latin accents and apostrophes.
+ * A letter or a digit. The modifier apostrophe U+02BC is a letter to Unicode
+ * and is read as an apostrophe here.
+ */
+const wordCharacter = "(?!\\u02BC)[\\p{L}\\p{N}]";
+
+const unspacedExpression = new RegExp(`(?!\\u02BC)${unspacedScripts}`, "u");
+
+/**
+ * One word, and the one place that says where a word ends for every function
+ * that splits words itself. A word is letters, marks and digits. It also ends
+ * where a script written without spaces meets another, so `iPhone` is a word
+ * of its own inside Japanese. A word of another script may hold apostrophes.
+ */
+export const searchWordExpression: RegExp = createWordExpression();
+
+/** Builds the expression of one word. */
+function createWordExpression(): RegExp {
+    // ASCII is named first, as most text is and the check is much faster.
+    const spaced = `(?:[0-9A-Za-z]|(?!${unspacedScripts})${wordCharacter})`;
+    const unspaced = `(?=${unspacedScripts})${wordCharacter}`;
+    const run = `${spaced}(?:${spaced}|\\p{M})*`;
+
+    return new RegExp(
+        `${run}(?:['\\u2018\\u2019\\u02BC]${run})*|${unspaced}(?:${unspaced}|\\p{M})*`,
+        "gu",
+    );
+}
+
+/**
+ * Lists the words of `text` without case, Latin accents and apostrophes, with
+ * full-width letters and digits as ordinary ones.
  *
  * @example
  * listSearchWords("O'Brien, Café-2") // ["obrien", "cafe", "2"]
@@ -33,7 +55,8 @@ export function listSearchWords(text: string): string[] {
 }
 
 /**
- * Writes `text` without case and Latin accents.
+ * Writes `text` without case and Latin accents, with full-width letters and
+ * digits as ordinary ones.
  *
  * @example
  * foldSearchText("Éric") // "eric"
@@ -41,7 +64,20 @@ export function listSearchWords(text: string): string[] {
 export function foldSearchText(text: string): string {
     if (!/\P{ASCII}/u.test(text)) return text.toLowerCase();
 
-    return foldCase(removeDiacritics(text.normalize("NFC")));
+    return foldCase(removeDiacritics(foldWidth(text).normalize("NFC")));
+}
+
+/**
+ * Writes the full-width letters and digits of `text`, as East Asian keyboards
+ * type them, as ordinary ones. The length stays the same.
+ *
+ * @example
+ * foldWidth("ＡＢＣ１") // "ABC1"
+ */
+export function foldWidth(text: string): string {
+    return text.replace(/[\uFF10-\uFF19\uFF21-\uFF3A\uFF41-\uFF5A]/g, (wide) =>
+        wide.normalize("NFKC"),
+    );
 }
 
 /**

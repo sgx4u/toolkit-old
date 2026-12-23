@@ -22,6 +22,16 @@ describe("search words", () => {
         expect(listSearchWords(" - ")).toEqual([]);
     });
 
+    it("ends a word where a script without spaces meets another", () => {
+        expect(listSearchWords("新しいiPhone13を")).toEqual([
+            "新しい",
+            "iphone13",
+            "を",
+        ]);
+        expect(listSearchWords("ʼ aʼb ＡＢ１")).toEqual(["ab", "ab1"]);
+        expect(isUnspacedWord("ʼ")).toBe(false);
+    });
+
     it("knows a script without spaces", () => {
         expect(isUnspacedWord("東京")).toBe(true);
         expect(isUnspacedWord("tokyo")).toBe(false);

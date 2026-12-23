@@ -3,8 +3,9 @@ import * as searchPackage from "./index.js";
 
 /**
  * The input sweep: every export is called with one ordinary argument and
- * with the awkward values its types allow. A call may only return. Any
- * throw fails, and every argument is frozen so a mutation fails too.
+ * with the awkward values its types allow. A call may only return, or throw
+ * a `RangeError` of its own. Every argument is frozen, so a mutation fails
+ * too.
  *
  * A new export needs one entry in `ordinaryArguments`; the first test fails
  * until it has one.
@@ -12,9 +13,28 @@ import * as searchPackage from "./index.js";
 
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
-    findClosestMatch: { text: "hello", candidates: ["hallo", "help"] },
-    findClosestMatches: { text: "hello", candidates: ["hallo", "help"] },
-    findFuzzyMatches: { query: "hl", candidates: ["hello", "help"] },
+    findClosestMatch: {
+        text: "hello",
+        candidates: ["hallo", "help"],
+        algorithm: "dice",
+        minimumScore: 0.5,
+        ignoreCase: true,
+    },
+    findClosestMatches: {
+        text: "hello",
+        candidates: ["hallo", "help"],
+        algorithm: "dice",
+        minimumScore: 0.5,
+        ignoreCase: true,
+        limit: 2,
+    },
+    findFuzzyMatches: {
+        query: "hl",
+        candidates: ["hello", "help"],
+        limit: 2,
+        ignoreCase: true,
+        ignoreDiacritics: true,
+    },
     findQuote: { quote: "hello", text: "Hello there" },
     matchesSearchQuery: {
         terms: [{ text: "hello", isPhrase: false, isExcluded: false }],
@@ -27,14 +47,23 @@ const ordinaryArguments: Record<string, unknown> = {
             [{ id: 2 }, { id: 3 }],
         ],
         by: "id",
+        constant: 60,
+        weights: [2, 1],
     },
     getCosineSimilarity: { first: [1, 0], second: [0, 1] },
     parseSearchQuery: "Hello",
-    rankTexts: { texts: ["Hello"], query: "Hello" },
+    rankTexts: {
+        texts: ["Hello"],
+        query: "Hello",
+        limit: 1,
+        ignoreDiacritics: true,
+    },
     searchItems: {
         items: [{ name: "Hello" }],
         query: "helo",
         fields: ["name"],
+        limit: 1,
+        minimumScore: 0.5,
     },
 };
 
@@ -86,7 +115,14 @@ describe("input sweep", () => {
                 name,
                 ordinaryArguments[name],
             )) {
-                call(argument);
+                try {
+                    call(argument);
+                } catch (error) {
+                    expect(error).toBeInstanceOf(RangeError);
+                    expect((error as RangeError).message).toMatch(
+                        new RegExp(`^${name}: `),
+                    );
+                }
             }
         },
     );
@@ -124,6 +160,10 @@ function listArguments(name: string, ordinary: unknown): unknown[] {
 function listAwkwardValues(value: unknown, field: string): unknown[] {
     // Terms are objects, so a list of texts is not a value the type allows.
     if (field === "terms") return [[]];
+    // A union of names, so another text is not a value the type allows.
+    if (field === "algorithm") return ["jaro-winkler"];
+    if (field === "weights") return [[], [0, -1], [Number.NaN, Infinity]];
+    if (typeof value === "boolean") return [false];
     if (field === "locale") return [awkwardLocale, "", "en_US"];
     if (typeof value === "string") return awkwardTexts;
     if (typeof value === "number") return awkwardNumbers;

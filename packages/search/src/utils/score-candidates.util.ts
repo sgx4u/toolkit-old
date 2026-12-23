@@ -3,10 +3,14 @@ import {
     type SimilarityAlgorithmType,
 } from "@sgx4u/string-toolkit";
 import type { ClosestMatchType } from "../types/closest-match.type.js";
-import { foldCase } from "./search-words.util.js";
+import { foldCase, foldWidth } from "./search-words.util.js";
 
 /**
  * Scores each candidate against `text`, in list order.
+ *
+ * Composed and decomposed accented letters are equal, and so are full-width
+ * and ordinary letters and digits. A match keeps the candidate as it was
+ * given.
  *
  * A candidate that `getSimilarity` finds too long to compare with `text` is
  * skipped.
@@ -24,8 +28,11 @@ export function scoreCandidates({
     candidates: readonly string[];
     ignoreCase: boolean;
 }): ClosestMatchType[] {
-    const fold = (value: string): string =>
-        ignoreCase ? foldCase(value) : value;
+    const fold = (value: string): string => {
+        const composed = foldWidth(value).normalize("NFC");
+
+        return ignoreCase ? foldCase(composed) : composed;
+    };
     const first = fold(text);
     const matches: ClosestMatchType[] = [];
     for (const [index, candidate] of candidates.entries()) {

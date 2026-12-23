@@ -92,4 +92,22 @@ describe("findQuote", () => {
         expect(found("a".repeat(50_000), text)).toBeUndefined();
         expect(performance.now() - started).toBeLessThan(2000);
     });
+
+    it("reads the modifier apostrophe as an apostrophe", () => {
+        expect(findQuote({ quote: "пам", text: "памʼять" })).toBeUndefined();
+        expect(findQuote({ quote: "can", text: "canʼt" })).toBeUndefined();
+        expect(findQuote({ quote: "it's", text: "itʼs" })).toEqual({
+            start: 0,
+            end: 4,
+        });
+    });
+
+    it("reads full-width letters and digits as ordinary ones", () => {
+        expect(
+            findQuote({ quote: "abc 12", text: "型番ＡＢＣ　１２" }),
+        ).toEqual({
+            start: 2,
+            end: 8,
+        });
+    });
 });

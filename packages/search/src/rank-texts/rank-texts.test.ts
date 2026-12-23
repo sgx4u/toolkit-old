@@ -71,4 +71,15 @@ describe("rankTexts", () => {
         expect(count("οδοσ", "ΟΔΟΣ")).toBe(1);
         expect(count("한글".normalize("NFD"), "한글")).toBe(1);
     });
+
+    it("finds a Latin word or a number inside a script without spaces", () => {
+        for (const [query, text] of [
+            ["iphone", "新しいiPhoneを買う"],
+            ["excel", "使用Excel表格"],
+            ["3", "第3章"],
+            ["abc", "ＡＢＣ"],
+        ] as const) {
+            expect(rankTexts({ texts: [text], query })).toHaveLength(1);
+        }
+    });
 });

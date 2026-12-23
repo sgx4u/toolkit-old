@@ -193,4 +193,24 @@ describe("findFuzzyMatches in other scripts", () => {
         expect(matched("한글", "한글".normalize("NFD"))).toBe(1);
         expect(matched("한글".normalize("NFD"), "한글")).toBe(1);
     });
+
+    it("starts a word where a script without spaces meets another", () => {
+        const matches = findFuzzyMatches({
+            query: "p",
+            candidates: ["ああxp", "ああpx"],
+        });
+
+        expect(matches.map((match) => match.text)).toEqual([
+            "ああpx",
+            "ああxp",
+        ]);
+        expect(matches[0]?.score).toBeGreaterThan(matches[1]!.score + 5);
+    });
+
+    it("reads full-width letters as ordinary ones", () => {
+        expect(
+            findFuzzyMatches({ query: "abc", candidates: ["ＡＢＣ"] })[0]
+                ?.ranges,
+        ).toEqual([{ start: 0, end: 3 }]);
+    });
 });

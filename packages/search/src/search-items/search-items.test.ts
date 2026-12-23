@@ -257,4 +257,55 @@ describe("searchItems", () => {
         expect(highlighted(item, "あ".repeat(50_000))).toEqual([item]);
         expect(performance.now() - started).toBeLessThan(2000);
     });
+
+    it.each([
+        ["iphone", "新しいiPhoneを買う", { start: 3, end: 9 }],
+        ["excel", "使用Excel表格", { start: 2, end: 7 }],
+        ["3", "第3章", { start: 1, end: 2 }],
+        ["line", "ติดต่อLINEได้", { start: 6, end: 10 }],
+    ])("finds %s inside a script without spaces", (query, text, range) => {
+        const [result] = searchItems({
+            items: [text],
+            query,
+            fields: [String],
+        });
+
+        expect(result?.matches[0]?.ranges).toEqual([range]);
+    });
+
+    it("does not start inside a Latin word there", () => {
+        expect(
+            searchItems({
+                items: ["新しいiPhone"],
+                query: "hone",
+                fields: [String],
+            }),
+        ).toEqual([]);
+    });
+
+    it("joins the ranges on both sides of a change of script", () => {
+        const [result] = searchItems({
+            items: ["Tシャツ"],
+            query: "tシャツ",
+            fields: [String],
+        });
+
+        expect(result?.matches[0]?.ranges).toEqual([{ start: 0, end: 4 }]);
+    });
+
+    it("reads a lone modifier apostrophe as no word", () => {
+        expect(
+            searchItems({ items: ["a"], query: "ʼ", fields: [String] }),
+        ).toEqual([{ item: "a", index: 0, score: 0, matches: [] }]);
+    });
+
+    it("reads full-width letters and digits as ordinary ones", () => {
+        const [result] = searchItems({
+            items: ["型番 ＡＢＣ１２"],
+            query: "abc12",
+            fields: [String],
+        });
+
+        expect(result?.matches[0]?.ranges).toEqual([{ start: 3, end: 8 }]);
+    });
 });

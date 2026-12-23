@@ -31,7 +31,7 @@ No function changes a value you pass in. A function takes what its types say, an
 
 <h2 id="items">🔎 Searching a list of objects</h2>
 
-`searchItems` is for one search box over several fields. Each word of the query must match a word of some field, in any order. A word may be the start of a longer one, and a word of 4 characters or more may have a typo. A field can weigh more than another. Only the first 64 different words of a query are used. The `ranges` of each match say what to highlight.
+`searchItems` is for one search box over several fields. Each word of the query must match a word of some field, in any order. A word may be the start of a longer one, and a word of 4 characters or more may have a typo. A field can weigh more than another. Only the first 64 different words of a query are used. In Japanese, Chinese or Thai text a word may be found inside a longer run, and a Latin word or a number there is a word of its own. Full-width letters and digits are read as ordinary ones, here and in the other search and match functions. The `ranges` of each match say what to highlight.
 
 ```ts
 import { searchItems } from "@sgx4u/search-toolkit";
