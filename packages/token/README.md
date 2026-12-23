@@ -1,7 +1,7 @@
 <div align="center">
 <h1 align="center">⚙️ @sgx4u/token-toolkit ⚙️</h1>
 
-<h3 align="center">Counts the tokens of OpenAI's o200k_base encoding, and estimates a token count from the text length.</h3>
+<h3 align="center">Counts the tokens of OpenAI's o200k_base encoding, and estimates a token count from the characters of a text.</h3>
 
 <p align="center">
     <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
@@ -46,7 +46,7 @@ countTokens("Hello, world!");
 // 4
 
 estimateTokenCount("Hello, world!");
-// 4
+// 5
 ```
 
 <br />
@@ -55,7 +55,7 @@ estimateTokenCount("Hello, world!");
 
 - **Nothing is mutated, and nothing throws.** No function changes its input, and every list or object it makes is a separate one.
 - **Exact for one encoding.** `countTokens` is exact for GPT-4o, GPT-4.1, GPT-5, o1, o3 and the other models of `o200k_base`. Other models count differently.
-- **The estimate is high.** A quarter token for each ASCII character and one for every other character, rounded up. A limit checked with it is safe for English and code.
+- **The estimate is usually high.** Letters and spaces cost little; digits, capitals inside a word and symbols cost more. On samples of English, French, German and Spanish prose, JSON, CSV, UUIDs, ISO dates, URLs, Base64, logs, Markdown tables, TypeScript, Python, CSS and HTML it is from the exact `o200k_base` count to 35% over it. It is about three times the count for Russian, Hindi and Arabic, and about 30% over for Chinese and Japanese. It can be under: a little for some Latin-script languages, far for minified code, random letters and some scripts, such as Ethiopic. Keep a margin below a hard limit.
 - **The vocabulary is large.** `countTokens` adds about 1 MB (compressed) to a bundle and reads it on the first call. `estimateTokenCount` adds almost nothing.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.
 

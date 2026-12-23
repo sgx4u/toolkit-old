@@ -43,7 +43,7 @@ describe("chunkText", () => {
 
     it("takes the bare text, with every default", () => {
         expect(chunkText("Hello world.")).toEqual([
-            { text: "Hello world.", start: 0, end: 12, tokenCount: 3 },
+            { text: "Hello world.", start: 0, end: 12, tokenCount: 4 },
         ]);
     });
 

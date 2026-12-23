@@ -1,7 +1,7 @@
 <div align="center">
 <h1 align="center">🎟️ What @sgx4u/token-toolkit Is 🎟️</h1>
 
-<h3 align="center">Counts the tokens of OpenAI's o200k_base encoding, and estimates a token count from the text length.</h3>
+<h3 align="center">Counts the tokens of OpenAI's o200k_base encoding, and estimates a token count from the characters of a text.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/CHAPTER_1/2-2563eb?style=for-the-badge&labelColor=353535" alt="Chapter 1 of 2" />

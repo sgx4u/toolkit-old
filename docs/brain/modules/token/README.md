@@ -2,13 +2,13 @@
 id: token
 type: module
 code: [packages/token/]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 <div align="center">
 <h1 align="center">⚙️ Token ⚙️</h1>
 
-<h3 align="center">Counts the tokens of OpenAI's o200k_base encoding, and estimates a token count from the text length.</h3>
+<h3 align="center">Counts the tokens of OpenAI's o200k_base encoding, and estimates a token count from the characters of a text.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
@@ -37,7 +37,7 @@ updated: 2026-12-22
 <h2 id="goal">🎯 Goal</h2>
 
 1. `countTokens` counts the exact [tokens](../../../glossary.md#token-words) of the `o200k_base` encoding. The vocabulary is decoded on the first call.
-2. `estimateTokenCount` counts a quarter token for each ASCII character and one for every other character, rounded up.
+2. `estimateTokenCount` gives each character a part of a token by its kind and the character before it, and rounds the sum up: letters and spaces little, digits, capitals inside a word and symbols more. The costs are fitted to `countTokens`; its test holds the samples. A text never counts fewer than a text it starts or ends with.
 3. Nothing throws and nothing mutates its input.
 4. One entry point, `@sgx4u/token-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
 

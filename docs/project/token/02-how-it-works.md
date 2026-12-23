@@ -27,7 +27,7 @@ No function changes a value you pass in, and none throws. A function takes what 
 
 <h2 id="which">⚖️ Count or estimate</h2>
 
-Use `countTokens` when you pay per token or fill a prompt to its limit, and your model uses `o200k_base`. Use `estimateTokenCount` in a browser, or for another model, when a little unused space does not matter.
+Use `countTokens` when you pay per token or fill a prompt to its limit, and your model uses `o200k_base`. Use `estimateTokenCount` in a browser, or for another model, when a rough count is enough.
 
 ```ts
 import { countTokens, estimateTokenCount } from "@sgx4u/token-toolkit";
@@ -38,8 +38,10 @@ countTokens(text);
 // 6
 
 estimateTokenCount(text);
-// 7
+// 8
 ```
+
+The estimate reads each character once. Letters and spaces cost a part of a token, and digits, symbols and capitals inside a word cost more, so JSON, tables and IDs are not counted far too low. It is usually on the high side, but not for every text: minified code, random letters and some scripts can count well under. Keep a margin below a hard limit. The JSDoc of `estimateTokenCount` says what was measured.
 
 <br />
 
