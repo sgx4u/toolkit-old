@@ -45,7 +45,7 @@ Read these first if you will change or release anything; they cover what no sing
 - [`@sgx4u/crypto-toolkit`](./crypto/README.md) — Hashes, signs, encrypts, hashes passwords and makes one-time codes with safe defaults, on Web Crypto only.
 - [`@sgx4u/data-format-toolkit`](./data-format/README.md) — Reads and writes CSV, .env, logfmt and subtitle text.
 - [`@sgx4u/date-time-toolkit`](./date-time/README.md) — Dates, durations, intervals, time zones, business time, holidays, cron, recurrence rules and English date phrases, built on Date and Intl.
-- [`@sgx4u/diff-toolkit`](./diff/README.md) — Compares two texts by line, word or character, and writes, reads and applies unified diffs.
+- [`@sgx4u/diff-toolkit`](./diff/README.md) — Compares two texts by line, word or character, lists the rows of a diff view, and writes, reads, applies and reverts unified diffs.
 - [`@sgx4u/email-toolkit`](./email/README.md) — Reads and writes email addresses and replies, suggests fixes for typos, and spots disposable, free and role addresses.
 - [`@sgx4u/emoji-toolkit`](./emoji/README.md) — Finds, names and searches emoji, sets their skin tone, and turns them into shortcodes such as :smile: and back.
 - [`@sgx4u/encoding-toolkit`](./encoding/README.md) — Encodes and decodes Base64, URL-safe Base64, Base32, hex and Punycode, for text and bytes.
@@ -60,7 +60,7 @@ Read these first if you will change or release anything; they cover what no sing
 - [`@sgx4u/llm-toolkit`](./llm/README.md) — Turns a JSON Schema into the tool definition OpenAI, Anthropic, Gemini or MCP accepts, lists what was lost, and reads a Gemini retry delay.
 - [`@sgx4u/locale-data-toolkit`](./locale-data/README.md) — Countries, currencies, calling codes, languages and subdivisions as typed data, with names in any locale.
 - [`@sgx4u/markdown-toolkit`](./markdown/README.md) — Reads headings, links, code blocks and front matter from Markdown, strips it to plain text, escapes text for it, writes tables, and converts HTML to Markdown.
-- [`@sgx4u/number-toolkit`](./number/README.md) — Decimal arithmetic, rounding, interpolation and percentages, numbers read from text, Roman numerals, and a total split by weights.
+- [`@sgx4u/number-toolkit`](./number/README.md) — Decimal arithmetic, rounding and interpolation, numbers and arithmetic read from text, ranges, axis ticks, Roman numerals, and a total split by weights.
 - [`@sgx4u/object-toolkit`](./object/README.md) — Reads, writes, merges, compares and reshapes plain objects by key or by path, without changing them.
 - [`@sgx4u/password-toolkit`](./password/README.md) — Checks passwords against a policy and a list of common passwords, and scores how hard they are to guess.
 - [`@sgx4u/phone-toolkit`](./phone/README.md) — Checks, splits, formats and finds phone numbers of 245 countries and regions.
