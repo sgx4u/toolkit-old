@@ -90,6 +90,37 @@ describe("isPhoneNumber", () => {
         expect(input).toEqual({ text: "2015550123", country: "US" });
     });
 
+    it.each([
+        "+1\u00a0201\u00a0555\u00a00123",
+        "+1\u202f201\u202f555\u202f0123",
+        "+1\t201\t555\t0123",
+        "(201) 555\u20110123",
+        "201\u2010555\u20130123",
+        "\uff0b\uff11 \uff12\uff10\uff11 \uff15\uff15\uff15 \uff10\uff11\uff12\uff13",
+        "\u202a+1 201 555 0123\u202c",
+    ])("reads the pasted number %j", (text) => {
+        expect(isPhoneNumber({ text, country: "US" })).toBe(true);
+    });
+
+    it("reads the digits of other scripts", () => {
+        expect(
+            isPhoneNumber(
+                "+\u096a\u096a \u096d\u096a\u0966\u0966 \u0967\u0968\u0969\u096a\u096b\u096c",
+            ),
+        ).toBe(true);
+        expect(
+            isPhoneNumber({
+                text: "\u0660\u0661\u0660\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667",
+                country: "EG",
+            }),
+        ).toBe(true);
+    });
+
+    it("does not ignore a line break or a second plus", () => {
+        expect(isPhoneNumber("+1 201 555\n0123")).toBe(false);
+        expect(isPhoneNumber("++1 201 555 0123")).toBe(false);
+    });
+
     it("reads text of up to 250 characters", () => {
         const pad = (length: number): string =>
             `201${" ".repeat(length - 10)}5550123`;
