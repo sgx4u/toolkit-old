@@ -98,7 +98,8 @@ export function allocateByWeights({
         parts[winner.index] = (parts[winner.index] as number) + 1;
     }
 
-    return sign === 1 ? parts : parts.map((part) => -part);
+    // `0 - part`, so a part of 0 is not `-0`.
+    return sign === 1 ? parts : parts.map((part) => 0 - part);
 }
 
 /** A finite non-negative IEEE-754 number as `mantissa * 2 ** exponent`. */

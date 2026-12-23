@@ -26,6 +26,12 @@ describe("allocateByWeights", () => {
         ]);
     });
 
+    it("never gives a part of -0", () => {
+        expect(allocateByWeights({ total: -5, weights: [0, 1] })).toEqual([
+            0, -5,
+        ]);
+    });
+
     it("gives 0 to a zero weight", () => {
         expect(allocateByWeights({ total: 100, weights: [1, 0, 1] })).toEqual([
             50, 0, 50,
