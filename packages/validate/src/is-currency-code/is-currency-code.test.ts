@@ -9,6 +9,7 @@ describe("isCurrencyCode", () => {
         expect(isCurrencyCode("XXX")).toBe(true);
         expect(isCurrencyCode("XTS")).toBe(true);
         expect(isCurrencyCode("ZWG")).toBe(true);
+        expect(isCurrencyCode("SVC")).toBe(true);
     });
 
     it("rejects withdrawn, unofficial and empty codes", () => {
