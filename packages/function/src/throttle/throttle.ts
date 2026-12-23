@@ -1,4 +1,5 @@
-import type { RateLimitedType } from "../types/rate-limited.type.js";
+import type { AnyFunctionType } from "../types/any-function.type.js";
+import type { RateLimitedRunType } from "../types/rate-limited.type.js";
 import { assertWait, toTimerDelay } from "../utils/wait.util.js";
 import type { ThrottleArgumentsType } from "./throttle.type.js";
 
@@ -26,16 +27,12 @@ import type { ThrottleArgumentsType } from "./throttle.type.js";
  * @see {@link debounce} Waits until the calls stop.
  * @see {@link throttleByAnimationFrame} Runs once per frame of the screen.
  */
-export function throttle<This, Arguments extends unknown[], Result>({
+export function throttle<Run extends AnyFunctionType>({
     run,
     interval,
     leading = true,
     trailing = true,
-}: ThrottleArgumentsType<This, Arguments, Result>): RateLimitedType<
-    This,
-    Arguments,
-    Result
-> {
+}: ThrottleArgumentsType<Run>): RateLimitedRunType<Run> {
     assertWait({
         functionName: "throttle",
         name: "interval",
@@ -47,6 +44,13 @@ export function throttle<This, Arguments extends unknown[], Result>({
         );
     }
 
+    type This = ThisParameterType<Run>;
+    type Arguments = Parameters<Run>;
+    type Result = ReturnType<Run>;
+    const call = run as unknown as (
+        this: This,
+        ...arguments_: Arguments
+    ) => Result;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let waiting: { context: This; arguments_: Arguments } | undefined;
     let result: Result | undefined;
@@ -65,12 +69,12 @@ export function throttle<This, Arguments extends unknown[], Result>({
 
     /** Runs the waiting call, if there is one, in a new interval. */
     function runWaiting(): void {
-        const call = waiting;
-        if (call === undefined) return;
+        const next = waiting;
+        if (next === undefined) return;
 
         waiting = undefined;
         startInterval();
-        result = run.apply(call.context, call.arguments_);
+        result = call.apply(next.context, next.arguments_);
     }
 
     /** Runs this call at once, or keeps it for the end of the interval. */
@@ -83,7 +87,7 @@ export function throttle<This, Arguments extends unknown[], Result>({
 
         if (!isHeld && leading) {
             waiting = undefined;
-            result = run.apply(this, arguments_);
+            result = call.apply(this, arguments_);
         } else if (trailing) {
             waiting = { context: this, arguments_ };
         }

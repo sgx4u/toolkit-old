@@ -114,4 +114,14 @@ describe("memoizeLatest", () => {
         expectTypeOf(getSize).toEqualTypeOf<(list: number[]) => number>();
         expect([getSize([1]), getSize([1])]).toEqual([1, 1]);
     });
+
+    it("keeps a thenable that is not a Promise", () => {
+        const then = vi.fn();
+        const run = vi.fn((id: number) => ({ id, then }));
+        const load = memoizeLatest(run);
+
+        expect(load(1)).toBe(load(1));
+        expect(run).toHaveBeenCalledOnce();
+        expect(then).not.toHaveBeenCalled();
+    });
 });

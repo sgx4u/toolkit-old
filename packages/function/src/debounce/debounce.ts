@@ -1,4 +1,5 @@
-import type { RateLimitedType } from "../types/rate-limited.type.js";
+import type { AnyFunctionType } from "../types/any-function.type.js";
+import type { RateLimitedRunType } from "../types/rate-limited.type.js";
 import { createDebounced } from "../utils/debounce.util.js";
 import { assertWait } from "../utils/wait.util.js";
 import type { DebounceArgumentsType } from "./debounce.type.js";
@@ -28,17 +29,13 @@ import type { DebounceArgumentsType } from "./debounce.type.js";
  * @see {@link debounceAsync} Gives every caller the result of an async run.
  * @see {@link debounceByKey} Has a timer for each key.
  */
-export function debounce<This, Arguments extends unknown[], Result>({
+export function debounce<Run extends AnyFunctionType>({
     run,
     wait,
     leading = false,
     trailing = true,
     maximumWait = Number.POSITIVE_INFINITY,
-}: DebounceArgumentsType<This, Arguments, Result>): RateLimitedType<
-    This,
-    Arguments,
-    Result
-> {
+}: DebounceArgumentsType<Run>): RateLimitedRunType<Run> {
     assertWait({ functionName: "debounce", name: "wait", value: wait });
     assertWait({
         functionName: "debounce",
@@ -53,7 +50,10 @@ export function debounce<This, Arguments extends unknown[], Result>({
     }
 
     return createDebounced({
-        run,
+        run: run as unknown as (
+            this: ThisParameterType<Run>,
+            ...arguments_: Parameters<Run>
+        ) => ReturnType<Run>,
         wait,
         isLeading: leading,
         isTrailing: trailing,

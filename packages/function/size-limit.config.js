@@ -4,7 +4,7 @@ const sizeLimitConfig = [
         name: "memoize",
         path: "dist/index.js",
         import: "{ memoize }",
-        limit: "0.31 kB",
+        limit: "0.36 kB",
         brotli: true,
     },
     {
@@ -49,7 +49,7 @@ const sizeLimitConfig = [
         limit: "0.07 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "1.77 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "1.83 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

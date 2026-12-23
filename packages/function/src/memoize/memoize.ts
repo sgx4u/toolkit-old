@@ -1,12 +1,20 @@
 import type { AnyFunctionType } from "../types/any-function.type.js";
 import { forgetOnReject } from "../utils/forget.util.js";
-import type { MemoizeArgumentsType, MemoizedType } from "./memoize.type.js";
+import type {
+    MemoizeArgumentsType,
+    MemoizedType,
+    SingleArgumentType,
+} from "./memoize.type.js";
 
 /**
  * Returns a function that keeps its results, so that the same key runs once.
  *
- * `memoize(run)` is for a function of at most one argument, which is the key;
- * any further argument, such as the index `map` adds, is not passed on.
+ * `memoize(run)` is for a function of at most one argument, which is the key.
+ * A function with a second parameter, an optional or defaulted one too, or a
+ * rest parameter needs a `getKey`. The function you get back can still be given
+ * to a method of an array, such as `map`: the index and the list it adds are
+ * not passed on. Any other call with a second argument throws, so `Array.from`,
+ * which passes an index without a list, needs `(item) => kept(item)`.
  * `memoize({ run, getKey })` takes a function of any number of arguments and
  * the key `getKey` gives. The key does not include `this`, so give a `getKey`
  * that reads it when one memoized method serves several objects. A call that
@@ -16,11 +24,13 @@ import type { MemoizeArgumentsType, MemoizedType } from "./memoize.type.js";
  *
  * The type is that of `run`, so generics and overloads stay. Properties set on
  * `run` are not copied, and `cache` holds what `run` returns for any argument.
+ * A promise comes back as a second promise, so properties added to the first
+ * one, such as an `abort` method, are not on it.
  *
  * Every result stays until `clear` or a delete from `cache`, so use it where
  * the keys are few.
  *
- * @throws {@link RangeError} When `getKey` is not given and `run` declares more than one parameter.
+ * @throws {@link RangeError} When `getKey` is not given and `run.length` is over 1, or a call has a second argument that no array method added.
  * @example
  * const square = memoize((value: number) => value * value);
  * square(3) // 9
@@ -34,11 +44,12 @@ import type { MemoizeArgumentsType, MemoizedType } from "./memoize.type.js";
  * @see {@link memoizeLatest} Keeps only the last call, so it cannot grow.
  * @see {@link once} Runs one time, whatever the arguments.
  */
-export function memoize<
-    Run extends
-        | ((this: never) => unknown)
-        | ((this: never, argument: never) => unknown),
->(run: Run): MemoizedType<Run, Parameters<Run>[0]>;
+export function memoize<Run extends AnyFunctionType>(
+    run: Run,
+    ...refused: SingleArgumentType<Parameters<Run>> extends never
+        ? [getKeyIsNeeded: never]
+        : []
+): MemoizedType<Run, Parameters<Run>[0]>;
 export function memoize<Run extends AnyFunctionType, Key>(
     memoizeArguments: MemoizeArgumentsType<Run, Key>,
 ): MemoizedType<Run, Key>;
@@ -63,8 +74,15 @@ export function memoize(
     function memoized(this: unknown, ...arguments_: unknown[]): unknown {
         // Without a `getKey` only the key is passed on, so no other argument
         // can change the result that is kept for it.
-        const passed =
-            getKey === undefined ? arguments_.slice(0, 1) : arguments_;
+        let passed = arguments_;
+        if (getKey === undefined && arguments_.length > 1) {
+            if (!isArrayCallback(arguments_)) {
+                throw new RangeError(
+                    `memoize: arguments.length must be at most 1 without getKey, received ${arguments_.length}`,
+                );
+            }
+            passed = arguments_.slice(0, 1);
+        }
         const key =
             getKey === undefined ? passed[0] : getKey.apply(this, passed);
         if (cache.has(key)) return cache.get(key);
@@ -78,4 +96,24 @@ export function memoize(
     }
 
     return Object.assign(memoized, { cache, clear: () => cache.clear() });
+}
+
+/**
+ * Says whether the arguments are those a method of an array gives its callback:
+ * an item, its index and the list that holds it there.
+ *
+ * @example
+ * isArrayCallback(["b", 1, ["a", "b"]]) // true
+ * isArrayCallback([1, 4]) // false
+ */
+function isArrayCallback(arguments_: unknown[]): boolean {
+    const [item, index, list] = arguments_;
+
+    return (
+        arguments_.length === 3 &&
+        typeof index === "number" &&
+        typeof list === "object" &&
+        list !== null &&
+        Object.is((list as ArrayLike<unknown>)[index], item)
+    );
 }

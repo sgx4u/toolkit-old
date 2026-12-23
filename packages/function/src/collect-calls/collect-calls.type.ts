@@ -1,6 +1,9 @@
 export type CollectCallsArgumentsType<Item, Result> = {
-    /** Handles the items collected since the last run, in their order. */
-    run: (items: Item[]) => Result;
+    /**
+     * Handles the items collected since the last run, in their order. It is
+     * called with no `this`.
+     */
+    run: (this: void, items: Item[]) => Result;
     /**
      * How many milliseconds to collect, from the first item of a group. 0 or
      * more.

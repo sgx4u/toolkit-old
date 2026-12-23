@@ -1,16 +1,16 @@
-export type DebounceByKeyArgumentsType<
-    This,
-    Arguments extends unknown[],
-    Result,
-    Key,
-> = {
+import type { AnyFunctionType } from "../types/any-function.type.js";
+
+export type DebounceByKeyArgumentsType<Run extends AnyFunctionType, Key> = {
     /** The function to delay. It gets the arguments of the newest call of a key. */
-    run: (this: This, ...arguments_: Arguments) => Result;
+    run: Run;
     /**
      * Gives the key of a call. Calls with the same key share one timer. Keys
      * are compared as the keys of a `Map`.
      */
-    getKey: (this: This, ...arguments_: Arguments) => Key;
+    getKey: (
+        this: ThisParameterType<Run>,
+        ...arguments_: Parameters<Run>
+    ) => Key;
     /**
      * How many milliseconds without a call of a key must pass before it runs. 0
      * or more.

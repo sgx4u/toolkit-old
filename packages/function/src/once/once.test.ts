@@ -92,4 +92,27 @@ describe("once", () => {
         expectTypeOf(identity<string>).returns.toEqualTypeOf<string>();
         expectTypeOf(identity.reset).toEqualTypeOf<() => void>();
     });
+
+    it("keeps a thenable that is not a Promise", () => {
+        const then = vi.fn();
+        const run = vi.fn(() => ({ then }));
+        const query = once(run);
+
+        expect(query()).toBe(query());
+        expect(run).toHaveBeenCalledOnce();
+        expect(then).not.toHaveBeenCalled();
+    });
+
+    it("runs again for a call that run makes before it returns", () => {
+        let count = 0;
+        const start: () => number = once((): number => {
+            count += 1;
+
+            return count === 1 ? start() + 10 : count;
+        });
+
+        expect(start()).toBe(12);
+        expect(start()).toBe(12);
+        expect(count).toBe(2);
+    });
 });

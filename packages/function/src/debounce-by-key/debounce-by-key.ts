@@ -1,3 +1,4 @@
+import type { AnyFunctionType } from "../types/any-function.type.js";
 import type { RateLimitedType } from "../types/rate-limited.type.js";
 import { createDebounced } from "../utils/debounce.util.js";
 import { assertWait } from "../utils/wait.util.js";
@@ -30,17 +31,17 @@ import type {
  * save(1, "c");
  * save.flush() // ["1:c", "2:b"]
  */
-export function debounceByKey<This, Arguments extends unknown[], Result, Key>({
+export function debounceByKey<Run extends AnyFunctionType, Key>({
     run,
     getKey,
     wait,
     maximumWait = Number.POSITIVE_INFINITY,
-}: DebounceByKeyArgumentsType<
-    This,
-    Arguments,
-    Result,
+}: DebounceByKeyArgumentsType<Run, Key>): DebouncedByKeyType<
+    ThisParameterType<Run>,
+    Parameters<Run>,
+    ReturnType<Run>,
     Key
->): DebouncedByKeyType<This, Arguments, Result, Key> {
+> {
     assertWait({ functionName: "debounceByKey", name: "wait", value: wait });
     assertWait({
         functionName: "debounceByKey",
@@ -49,15 +50,25 @@ export function debounceByKey<This, Arguments extends unknown[], Result, Key>({
         minimum: wait,
     });
 
+    type This = ThisParameterType<Run>;
+    type Arguments = Parameters<Run>;
+    type Result = ReturnType<Run>;
+    const call = run as unknown as (
+        this: This,
+        ...arguments_: Arguments
+    ) => Result;
     const waiting = new Map<Key, RateLimitedType<This, Arguments, Result>>();
 
     /** Makes the timer of a key, which forgets the key before it runs. */
     function createTimer(key: Key): RateLimitedType<This, Arguments, Result> {
         const timer = createDebounced({
             run: function (this: This, ...arguments_: Arguments): Result {
+                // A run at `maximumWait` leaves the `wait` timer of the key,
+                // which nothing could end once the key is forgotten.
+                waiting.get(key)?.cancel();
                 waiting.delete(key);
 
-                return run.apply(this, arguments_);
+                return call.apply(this, arguments_);
             },
             wait,
             isLeading: false,

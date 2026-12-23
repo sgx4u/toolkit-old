@@ -40,9 +40,9 @@ Callers control when and how often a function runs, keep its results, and pass a
 
 1. `debounce` and `throttle` return a function with `cancel`, `flush` and `isPending`, honour `leading` and `trailing`, and keep the parameter types of the wrapped function; `debounce` also has `maximumWait`. `throttleByAnimationFrame` has the same three methods and runs once per frame.
 2. `debounceAsync` settles every waiting call with the result of the run that serves it, `debounceByKey` has a timer for each key, and `collectCalls` hands the items of many calls to one run.
-3. `memoize` keeps a result by the only argument, or by `getKey`, in a `Map` the caller can read and clear; `memoizeLatest` keeps the last call only; `once` returns the first result on every later call. None of them keeps a throw or a rejected promise. These three and `debounceAsync` return the type of the function they are given, so generics and overloads stay; the wrappers that return something else keep its parameter types.
+3. `memoize` keeps a result by the only argument, or by `getKey`, in a `Map` the caller can read and clear; `memoizeLatest` keeps the last call only; `once` returns the first result on every later call. None of them keeps a throw or a rejected promise. These three and `debounceAsync` return the type of the function they are given, so generics and overloads stay; `debounce`, `throttle`, `throttleByAnimationFrame` and `debounceByKey` return something else and keep its parameter types; `collectCalls` takes one item of the list.
 4. `pipe` types each step against the step before it, and `pipeAsync` accepts async steps.
-5. An argument that would give a wrong result, such as a negative `wait` or a two-parameter function given to `memoize` without `getKey`, is a `RangeError`.
+5. An argument that would give a wrong result, such as a negative `wait`, is a `RangeError`. So is, for `memoize` without `getKey`, a function whose `length` is over 1, or a call with a second argument that no array method added; its types also refuse an optional, defaulted or rest parameter.
 6. One entry point, `@sgx4u/function-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
 
 **Out of scope:** `tap`, `callAfter`, `callBefore`, `callAtMost`, `compose`, `partialRight`, `curry`, `flipArguments`, `limitArguments` and `spreadArguments`, each of which is a short expression or rarely needed ([Q-001](#open-questions)); caches with a size limit or an expiry, which are planned for [`cache`](../cache/README.md); waiting, retries, queues, locks, batched loading of values by key and calling off older calls, which are the [`async`](../async/README.md) package's; combining predicates, which is the [`boolean`](../boolean/README.md) package's; `partial`, because `bind` does it.
@@ -69,7 +69,7 @@ packages/function/README.md         what it is, install, usage, conventions and 
 - Follow the toolkit's package rules in [AGENTS.md](../../../../AGENTS.md#project-rules) and the `sgx4u-package-development` skill.
 - Names and types follow [verification/D-001](../verification/README.md#d-001) and [D-002](../verification/README.md#d-002): abbreviations are ordinary words, public shapes are `type`.
 - The package is not published. Until its first release a change carries no changeset. Do not bump the version, publish, tag or edit `release.yml`.
-- No runtime dependency. A wrapper keeps `this`, the parameter types and the return type of the function it wraps.
+- No runtime dependency. A wrapper is typed from the function it wraps. `once`, `memoize`, `memoizeLatest` and `debounceAsync` have its type; `debounce`, `throttle`, `throttleByAnimationFrame` and `debounceByKey` keep its `this` and parameter types; `collectCalls` takes one item of its list and calls it with no `this`.
 - Timers go through `setTimeout` and `clearTimeout` only, so fake timers drive every test. The one exception is `throttleByAnimationFrame`, which uses `requestAnimationFrame` where there is one, with `setTimeout` as the fallback.
 - Every export has one ordinary argument in `src/input-sweep.test.ts`.
 

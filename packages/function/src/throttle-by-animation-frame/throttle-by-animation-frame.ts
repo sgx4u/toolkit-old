@@ -1,4 +1,5 @@
-import type { RateLimitedType } from "../types/rate-limited.type.js";
+import type { AnyFunctionType } from "../types/any-function.type.js";
+import type { RateLimitedRunType } from "../types/rate-limited.type.js";
 
 /** The milliseconds of one frame at 60 frames a second. */
 const frameDuration = 16;
@@ -30,13 +31,16 @@ type FrameHostType = {
  * showPosition.flush() // 20
  * @see {@link throttle} Runs at most once per interval of your choice.
  */
-export function throttleByAnimationFrame<
-    This,
-    Arguments extends unknown[],
-    Result,
->(
-    run: (this: This, ...arguments_: Arguments) => Result,
-): RateLimitedType<This, Arguments, Result> {
+export function throttleByAnimationFrame<Run extends AnyFunctionType>(
+    run: Run,
+): RateLimitedRunType<Run> {
+    type This = ThisParameterType<Run>;
+    type Arguments = Parameters<Run>;
+    type Result = ReturnType<Run>;
+    const call = run as unknown as (
+        this: This,
+        ...arguments_: Arguments
+    ) => Result;
     let cancelFrame: (() => void) | undefined;
     let waiting: { context: This; arguments_: Arguments } | undefined;
     let result: Result | undefined;
@@ -44,10 +48,10 @@ export function throttleByAnimationFrame<
     /** Runs the waiting call. */
     function runWaiting(): void {
         cancelFrame = undefined;
-        const call = waiting;
+        const next = waiting;
         waiting = undefined;
-        if (call !== undefined) {
-            result = run.apply(call.context, call.arguments_);
+        if (next !== undefined) {
+            result = call.apply(next.context, next.arguments_);
         }
     }
 

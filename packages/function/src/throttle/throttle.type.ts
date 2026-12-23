@@ -1,6 +1,8 @@
-export type ThrottleArgumentsType<This, Arguments extends unknown[], Result> = {
+import type { AnyFunctionType } from "../types/any-function.type.js";
+
+export type ThrottleArgumentsType<Run extends AnyFunctionType> = {
     /** The function to limit. A delayed run gets the newest arguments. */
-    run: (this: This, ...arguments_: Arguments) => Result;
+    run: Run;
     /** The milliseconds between two runs, at least. 0 or more. */
     interval: number;
     /**

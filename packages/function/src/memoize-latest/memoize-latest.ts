@@ -21,7 +21,9 @@ type LatestCallType = {
  * call that throws is not kept, and neither is a promise that rejects. A
  * thenable that is not a `Promise` is kept like any other value, even when it
  * rejects. The type is that of `run`, so generics and overloads stay;
- * properties set on `run` are not copied.
+ * properties set on `run` are not copied. A promise comes back as a second
+ * promise, so properties added to the first one, such as an `abort` method, are
+ * not on it.
  *
  * @example
  * const getEven = memoizeLatest((list: number[]) =>

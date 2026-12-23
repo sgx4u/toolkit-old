@@ -41,7 +41,7 @@ type BatchType<Value> = {
  * @see {@link debounce} Delays a function whose result nobody awaits.
  */
 export function debounceAsync<
-    Run extends (this: never, ...arguments_: never[]) => Promise<unknown>,
+    Run extends (...arguments_: never[]) => Promise<unknown>,
 >({
     run,
     wait,

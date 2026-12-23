@@ -14,6 +14,19 @@ export type MemoizeArgumentsType<Run extends AnyFunctionType, Key> = {
     ) => Key;
 };
 
+/**
+ * `never` when a function with these parameters can take more than one argument,
+ * which `memoize` without `getKey` refuses.
+ */
+export type SingleArgumentType<Arguments> = Arguments extends [] | [unknown?]
+    ? Arguments
+    : // The constraint itself, which a generic `run` is first checked against.
+      never[] extends Arguments
+      ? Arguments extends never[]
+          ? Arguments
+          : never
+      : never;
+
 /** The function itself, typed as given, with the results it keeps. */
 export type MemoizedType<Run extends AnyFunctionType, Key> = Run & {
     /** The kept results by key. Read it, or delete one to have it run again. */

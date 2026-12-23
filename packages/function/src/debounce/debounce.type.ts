@@ -1,6 +1,8 @@
-export type DebounceArgumentsType<This, Arguments extends unknown[], Result> = {
+import type { AnyFunctionType } from "../types/any-function.type.js";
+
+export type DebounceArgumentsType<Run extends AnyFunctionType> = {
     /** The function to delay. It gets the arguments of the newest call. */
-    run: (this: This, ...arguments_: Arguments) => Result;
+    run: Run;
     /**
      * How many milliseconds without a call must pass before `run` runs. 0 or
      * more.

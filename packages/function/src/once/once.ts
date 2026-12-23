@@ -14,7 +14,9 @@ import type { OnceType } from "./once.type.js";
  *
  * The type is that of `run`, so generics and overloads stay. A later call of a
  * generic `run` is typed by its own arguments but gets the first result.
- * Properties set on `run` are not copied. A thenable that is not a `Promise` is
+ * Properties set on `run` are not copied. A promise comes back as a second
+ * promise, so properties added to the first one, such as an `abort` method, are
+ * not on it. A thenable that is not a `Promise` is
  * kept like any other value, even when it rejects.
  *
  * @example

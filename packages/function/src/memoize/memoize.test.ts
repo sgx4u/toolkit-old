@@ -135,4 +135,44 @@ describe("memoize", () => {
             Map<undefined, string>
         >();
     });
+
+    it("throws for a second argument that no array method added", () => {
+        // The types refuse both; `length` does not count the second parameter.
+        const format = memoize(
+            // @ts-expect-error -- a second parameter needs a getKey
+            (value: number, digits: number = 2) => value.toFixed(digits),
+        ) as (value: number, digits?: number) => string;
+        const total = memoize(
+            // @ts-expect-error -- rest parameters need a getKey
+            (...values: number[]) => values.length,
+        ) as (...values: number[]) => number;
+        format(1);
+
+        expect(() => format(1, 4)).toThrow(
+            "memoize: arguments.length must be at most 1 without getKey, received 2",
+        );
+        expect(() => total(1, 2)).toThrow(RangeError);
+        expect(() => total(1, 0, 2)).toThrow("received 3");
+        expect(() => total(1, 1, 2)).toThrow(RangeError);
+    });
+
+    it("can be given to the methods of arrays", () => {
+        const run = vi.fn((value: number = 0) => value * 2);
+        const double = memoize(run);
+
+        expect([1, Number.NaN, 1].map(double)).toEqual([2, Number.NaN, 2]);
+        expect(Array.from(new Uint8Array([3]).map(double))).toEqual([6]);
+        expect(Array.prototype.map.call("4", double)).toEqual([8]);
+        expect(run.mock.calls).toEqual([[1], [Number.NaN], [3], ["4"]]);
+    });
+
+    it("keeps a thenable that is not a Promise", () => {
+        const then = vi.fn();
+        const run = vi.fn((id: number) => ({ id, then }));
+        const load = memoize(run);
+
+        expect(load(1)).toBe(load(1));
+        expect(run).toHaveBeenCalledOnce();
+        expect(then).not.toHaveBeenCalled();
+    });
 });

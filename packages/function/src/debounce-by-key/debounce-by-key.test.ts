@@ -132,4 +132,21 @@ describe("debounceByKey", () => {
             debounceByKey({ run: () => 1, getKey: () => 1, ...options }),
         ).toThrow(`debounceByKey: ${message}`);
     });
+
+    it("leaves no timer behind after a run at maximumWait", () => {
+        const run = vi.fn((id: number) => id);
+        const save = debounceByKey({
+            run,
+            getKey: (id) => id,
+            wait: 100,
+            maximumWait: 150,
+        });
+        save(1);
+        vi.advanceTimersByTime(90);
+        save(1);
+        vi.advanceTimersByTime(60);
+
+        expect(run).toHaveBeenCalledOnce();
+        expect(vi.getTimerCount()).toBe(0);
+    });
 });

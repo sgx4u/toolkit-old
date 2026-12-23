@@ -37,11 +37,11 @@ add(1, 2);
 // 3
 ```
 
-Without `getKey`, `memoize` takes a function of one argument at most. A second argument would not be part of the key, and the answer for other arguments would come back.
+Without `getKey`, `memoize` takes a function of one argument at most. A second argument would not be part of the key, and the answer for other arguments would come back. So the types refuse a second parameter, an optional or defaulted one too, and a rest parameter, and a call with a second argument throws a `RangeError`. The one call let through is the one a method of an array makes, so `list.map(square)` works; the index and the list are not passed on.
 
 `memoize` keeps every result until `clear`, so use it where the keys are few.
 
-The function you get back from `once`, `memoize`, `memoizeLatest` or `debounceAsync` has the type of yours, so a generic function stays generic. The delayed and grouping functions return something else than yours does, so they keep the parameter types only.
+The function you get back from `once`, `memoize`, `memoizeLatest` or `debounceAsync` has the type of yours, so a generic function stays generic. `debounce`, `throttle`, `throttleByAnimationFrame` and `debounceByKey` return something else than yours does, so they keep its parameter types only. `collectCalls` takes one item of your list and calls `run` with no `this`.
 
 <br />
 

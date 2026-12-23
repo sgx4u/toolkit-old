@@ -156,4 +156,17 @@ describe("debounce", () => {
             `debounce: ${message}`,
         );
     });
+
+    it("lets a throw of a delayed run come out of the timer", () => {
+        const save = debounce({
+            run: (text: string) => {
+                throw new Error(`no ${text}`);
+            },
+            wait: 10,
+        });
+
+        expect(() => save("a")).not.toThrow();
+        expect(() => vi.advanceTimersByTime(10)).toThrow("no a");
+        expect(save.isPending()).toBe(false);
+    });
 });

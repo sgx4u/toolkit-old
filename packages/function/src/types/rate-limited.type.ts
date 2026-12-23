@@ -1,3 +1,5 @@
+import type { AnyFunctionType } from "./any-function.type.js";
+
 /**
  * A function whose runs are delayed or limited, with the methods that control
  * the run that waits.
@@ -15,3 +17,10 @@ export type RateLimitedType<This, Arguments extends unknown[], Result> = {
     /** Says whether a run is waiting. */
     isPending: () => boolean;
 };
+
+/** The delayed or limited form of a function. */
+export type RateLimitedRunType<Run extends AnyFunctionType> = RateLimitedType<
+    ThisParameterType<Run>,
+    Parameters<Run>,
+    ReturnType<Run>
+>;
