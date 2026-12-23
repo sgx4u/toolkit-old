@@ -18,7 +18,7 @@ import { createSkip, skipValue } from "../utils/skip-value.util.js";
  * {@link repairJson}. A value that the text ends inside is returned up to the
  * end. Text with no object or array returns `undefined`.
  *
- * A part of a broken value is never returned. A bracket has clearly started as
+ * No part of a broken value of JSON is returned. A bracket has clearly started as
  * JSON when `{` is followed by a quoted key and then a colon, or anything but a
  * word, or `[` has an object or array as its first item. When such a value
  * cannot be read, the search goes on after its matching bracket, and finds

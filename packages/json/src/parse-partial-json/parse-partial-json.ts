@@ -34,8 +34,11 @@ export function parsePartialJson(text: string): PartialJsonType | undefined {
 
 /** Reports whether `text` holds only space and comments. */
 function isBlank(text: string): boolean {
-    // Each part has one way to match, so a long text cannot backtrack.
-    return /^(?:\s|\/\/[^\n]*(?![^\n])|\/\*(?:(?!\*\/)[\s\S])*(?:\*\/|$))*$/.test(
-        text,
-    );
+    // One piece at a time: a repeated group overflows on a very long text.
+    const blank = /\s+|\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/y;
+    while (blank.lastIndex < text.length) {
+        if (!blank.test(text)) return false;
+    }
+
+    return true;
 }

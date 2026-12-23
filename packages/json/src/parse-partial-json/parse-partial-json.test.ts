@@ -41,5 +41,7 @@ it("accepts comments after the value", () => {
     }
 
     expect(parsePartialJson('{"a": 1} // done\nx')).toBeUndefined();
+    const long = `{} /*${"x".repeat(20_000_000)}*/`;
+    expect(parsePartialJson(long)?.complete).toBe(true);
     expect(parsePartialJson(`{} ${"/".repeat(100_000)}\nx`)).toBeUndefined();
 });

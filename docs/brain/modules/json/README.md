@@ -38,7 +38,7 @@ updated: 2026-12-23
 
 Callers get usable JSON out of a language model or a stream, and work with JSON data without a throw.
 
-1. `extractJson`, `repairJson` and `parseLlmJson` take the JSON out of a reply and repair the ordinary mistakes, and never answer with a part of a broken value. `parseLlmJson` checks it with an optional Standard Schema and returns `success` with a value or a reason, and `complete: false` for a reply that was cut off.
+1. `extractJson`, `repairJson` and `parseLlmJson` take the JSON out of a reply and repair the ordinary mistakes, and never answer with a part of a value that clearly started as JSON and cannot be read. `parseLlmJson` checks it with an optional Standard Schema and returns `success` with a value or a reason, and `complete: false` for a reply that was cut off.
 2. `parsePartialJson` and `createJsonStream` read JSON that is still arriving. `parseNdjsonStream` reads JSON Lines, and `parseJsonArrayStream` yields the items of an array one at a time.
 3. `parseJson`, `stringifyJson`, `isJsonValue`, `canonicalizeJson` (RFC 8785) and `hashJson` parse, write, check and hash. `findJsonError` says where text stops being JSON, `toJsonValue` copies any value into JSON data, and `serializeTypedJson` and `parseTypedJson` keep types such as `Date` and `Map`.
 4. The pointer functions follow RFC 6901, the patch functions RFC 6902 and the merge patch functions RFC 7396. `queryJson` follows RFC 9535 without `match` and `search`, so a query takes no regular expression.
