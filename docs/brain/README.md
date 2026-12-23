@@ -53,7 +53,7 @@ Never load for a coding task: `../project/` (the human manual, which retells thi
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-`done 17 · todo 45 · cancelled 0 · ready 13`
+`done 20 · todo 42 · cancelled 0 · ready 12`
 
 | Task                                                                                                                  | Depends on | Status              |
 | --------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------- |
@@ -62,7 +62,6 @@ Never load for a coding task: `../project/` (the human manual, which retells thi
 | [error/T-001](./modules/error/T-001-create-the-package.md): Create the error package with normalizing and assertions  | —          | 🟢 ready            |
 | [event/T-001](./modules/event/T-001-create-the-package.md): Create the event package with its emitter                 | —          | 🟢 ready            |
 | [function/T-001](./modules/function/T-001-create-the-package.md): Create the function package with call control       | —          | 🟢 ready            |
-| [geo/T-001](./modules/geo/T-001-create-the-package.md): Create the geo package with coordinates and distances         | —          | 🟢 ready            |
 | [id/T-001](./modules/id/T-001-create-the-package.md): Create the id package with UUIDs, short ids and tokens          | —          | 🟢 ready            |
 | [locale-data/T-001](./modules/locale-data/T-001-create-the-package.md): Create the locale-data package with countries | —          | 🟢 ready            |
 | [money/T-001](./modules/money/T-001-create-the-package.md): Create the money package with values and arithmetic       | —          | 🟢 ready            |
@@ -150,7 +149,7 @@ In the order the next-task rule searches them. A module's own tasks come before 
 43. [`error`](./modules/error/README.md) — planned: the `@sgx4u/error-toolkit` package, not built.
 44. [`event`](./modules/event/README.md) — planned: the `@sgx4u/event-toolkit` package, not built.
 45. [`function`](./modules/function/README.md) — planned: the `@sgx4u/function-toolkit` package, not built.
-46. [`geo`](./modules/geo/README.md) — planned: the `@sgx4u/geo-toolkit` package, not built.
+46. [`geo`](./modules/geo/README.md) — the `@sgx4u/geo-toolkit` package. Its manual is [`../project/geo/README.md`](../project/geo/README.md).
 47. [`id`](./modules/id/README.md) — planned: the `@sgx4u/id-toolkit` package, not built.
 48. [`locale-data`](./modules/locale-data/README.md) — planned: the `@sgx4u/locale-data-toolkit` package, not built.
 49. [`money`](./modules/money/README.md) — planned: the `@sgx4u/money-toolkit` package, not built.

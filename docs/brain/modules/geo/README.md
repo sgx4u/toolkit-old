@@ -12,21 +12,19 @@ updated: 2026-12-23
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
-    <img src="https://img.shields.io/badge/PLANNED-6b7280?style=for-the-badge&labelColor=353535" alt="Planned" />
 </p>
 </div>
 
 <br />
 
 > [!NOTE]
-> **Planned, not built.** `packages/geo` does not exist. This page is the plan for `@sgx4u/geo-toolkit`: what it must do, its 40 planned exports, its rules and the tasks that build it. A name or a signature may change while a task builds it; the Goal may not, without the Owner.
+> **37 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/geo`](../../../project/geo/README.md).
 
 <br />
 
 <h2 id="table-of-contents">📑 Table of contents</h2>
 
 - [Goal](#goal)
-- [Planned exports](#planned-exports)
 - [Code](#code)
 - [Rules](#rules)
 - [Decisions](#decisions)
@@ -40,122 +38,56 @@ updated: 2026-12-23
 
 Callers measure and compare places on the earth: how far, in which direction, inside which area, which one is nearest, and how to store a point or a path compactly.
 
-1. `getDistance` returns the great-circle distance by the haversine formula, and with `accurate: true` the ellipsoid distance, within the tolerance of published reference pairs.
-2. `getBearing`, `getDestinationPoint` and `getMidpoint` agree: travelling the distance along the bearing arrives at the destination.
+1. `getDistance` returns the great-circle distance by the haversine formula, and with `accurate: true` the ellipsoid distance, within the tolerance of published reference pairs. `getPathLength` adds it up along a path.
+2. `getBearing`, `getDestinationPoint` and `getMidpoint` agree: travelling the distance along the bearing arrives at the destination. `getIntermediatePoint` gives any share of the way and `getCompassDirection` names a bearing.
 3. Every function is correct across the antimeridian and at the poles. A latitude outside -90 to 90 is a clear error, never a wrong distance.
-4. `isPointInPolygon` handles holes and points on an edge, and `getBoundingBox` returns the smallest box, also for points on both sides of the antimeridian.
-5. `findNearest`, `sortByDistance` and `filterWithinRadius` work on any items through a `getCoordinate` function.
-6. The geohash and polyline functions come back to the same point within their precision and match the reference encodings.
+4. `isPointInPolygon` handles holes and points on an edge, and `getBoundingBox` returns the smallest box, also for points on both sides of the antimeridian. `getBoundingBoxAround`, `expandBoundingBox`, `isInBoundingBox`, `doBoundingBoxesIntersect`, `getCenter` and `getPolygonArea` work on the same areas.
+5. `findNearest` and `sortByDistance` work on any items through a `getCoordinate` function, and `sortByDistance` keeps only the items within a `maximumDistance` when one is given. `clusterCoordinates` groups them for map markers.
+6. The geohash and polyline functions come back to the same point within their precision and match the reference encodings. `getGeohashRanges` gives the database ranges that cover a circle.
 7. `parseCoordinate` reads decimal degrees and degrees-minutes-seconds with hemisphere letters, and `formatCoordinate` writes both.
+8. A route is worked on with `getNearestPointOnPath`, `getPointAlongPath` and `simplifyPath`.
+9. `toGeoJsonPolygon` and `toGeoJsonFeatureCollection` write GeoJSON, `fromGeoJsonGeometry` reads points, lines, polygons and multi polygons, `coordinateToTile` and `tileToBoundingBox` number map tiles, and `createMapLink` opens a place in a map service.
+10. `isValidCoordinate` checks a value from outside and `convertDistance` converts lengths.
+11. One entry point, `@sgx4u/geo-toolkit`, with tree-shakeable named exports that take their options on each call.
 
-**Out of scope:** geocoding, routing, map rendering, finding the time zone of a place, projections other than Web Mercator tiles, borders and other geographic data; checking a `latitude, longitude` text, which is `isLatLong` of the [`validate`](../validate/README.md) package.
+**Out of scope:** geocoding, routing, map rendering, finding the time zone of a place, projections other than Web Mercator tiles, borders and other geographic data; polygon overlap, union and buffer; plus codes, GPX files, reading a map link, and the zoom or tile list of a box; checking a `latitude, longitude` text, which is `isLatLong` of the [`validate`](../validate/README.md) package. One-line helpers are left out: a single latitude or longitude is `isInRange` and a wrapped longitude `wrapNumber` of [`number`](../number/README.md), a circle test is `getDistance(...) <= radius`, a filter by radius is `maximumDistance`, a speed is a division, and a GeoJSON point or line is one expression.
 **Done when:** every task below is `done`, the package passes `pnpm check` and its docs match the code.
-
-<br />
-
-<h2 id="planned-exports">🧰 Planned exports</h2>
-
-40 exports. A function that takes one value takes it directly; one that takes several takes one flat object. The task that builds an export decides its exact signature.
-
-- An export that only copies a built-in, or that another package has by then, is left out ([array/D-002](../array/README.md#d-002), [product D-003](../../product.md#d-003)).
-- An export covers the general use case, and an argument that would give a wrong result is a clear error ([product D-004](../../product.md#d-004) and [D-005](../../product.md#d-005)).
-
-<h3 id="coordinates-and-units">🔹 Coordinates and units</h3>
-
-Built by [T-001](./T-001-create-the-package.md).
-
-| Export               | What it does                                                                |
-| -------------------- | --------------------------------------------------------------------------- |
-| `isValidLatitude`    | True from -90 to 90.                                                        |
-| `isValidLongitude`   | True from -180 to 180.                                                      |
-| `isValidCoordinate`  | True for a well-formed `{ latitude, longitude }`.                           |
-| `normalizeLongitude` | Wraps a longitude into -180 to 180.                                         |
-| `parseCoordinate`    | Reads decimal or degrees-minutes-seconds text.                              |
-| `formatCoordinate`   | Writes a coordinate as decimal or degrees-minutes-seconds.                  |
-| `convertDistance`    | Converts between metres, kilometres, miles, nautical miles, feet and yards. |
-
-<h3 id="distance-and-direction">🔹 Distance and direction</h3>
-
-Built by [T-001](./T-001-create-the-package.md).
-
-| Export                 | What it does                                                            |
-| ---------------------- | ----------------------------------------------------------------------- |
-| `getDistance`          | Returns the distance between two points; options `unit` and `accurate`. |
-| `getBearing`           | Returns the initial compass bearing from one point to another.          |
-| `getCompassDirection`  | Returns the compass point of a bearing, such as `NNE`.                  |
-| `getDestinationPoint`  | Returns the point reached from a start, a bearing and a distance.       |
-| `getMidpoint`          | Returns the halfway point on the great circle.                          |
-| `getIntermediatePoint` | Returns the point a fraction of the way along.                          |
-| `getPathLength`        | Returns the total length of a list of points.                           |
-| `getSpeed`             | Returns the speed between two timed points.                             |
-
-<h3 id="areas">🔹 Areas</h3>
-
-Built by [T-002](./T-002-areas-and-search.md).
-
-| Export                 | What it does                                          |
-| ---------------------- | ----------------------------------------------------- |
-| `getBoundingBox`       | Returns the smallest box around points.               |
-| `getBoundingBoxAround` | Returns the box around a centre and a radius.         |
-| `isInBoundingBox`      | True when a point is inside a box.                    |
-| `expandBoundingBox`    | Grows a box by a distance.                            |
-| `getCenter`            | Returns the centre of a list of points.               |
-| `getPolygonArea`       | Returns the area of a polygon on the sphere.          |
-| `isPointInPolygon`     | True when a point is inside a polygon, with holes.    |
-| `isPointInCircle`      | True when a point is within a radius of a centre.     |
-| `getDistanceToLine`    | Returns the shortest distance from a point to a path. |
-
-<h3 id="search">🔹 Search</h3>
-
-Built by [T-002](./T-002-areas-and-search.md).
-
-| Export               | What it does                                                     |
-| -------------------- | ---------------------------------------------------------------- |
-| `findNearest`        | Returns the nearest item to a point, with its distance.          |
-| `sortByDistance`     | Sorts items by distance from a point.                            |
-| `filterWithinRadius` | Keeps the items within a radius.                                 |
-| `clusterCoordinates` | Groups nearby points on a grid, for map markers.                 |
-| `simplifyPath`       | Removes points from a path within a tolerance (Douglas-Peucker). |
-
-<h3 id="encoding">🔹 Encoding</h3>
-
-Built by [T-003](./T-003-encoding.md).
-
-| Export                | What it does                                                    |
-| --------------------- | --------------------------------------------------------------- |
-| `encodeGeohash`       | Writes a point as a geohash of a chosen length.                 |
-| `decodeGeohash`       | Returns the centre and the box of a geohash.                    |
-| `getGeohashNeighbors` | Returns the eight geohashes around one.                         |
-| `encodePolyline`      | Writes a path in the encoded polyline format.                   |
-| `decodePolyline`      | Reads an encoded polyline.                                      |
-| `toGeoJsonPoint`      | Writes a point as a GeoJSON geometry.                           |
-| `toGeoJsonLineString` | Writes a path as a GeoJSON geometry.                            |
-| `toGeoJsonPolygon`    | Writes a polygon as a GeoJSON geometry, with the right winding. |
-| `fromGeoJsonGeometry` | Reads the coordinates of a GeoJSON point, line or polygon.      |
-| `coordinateToTile`    | Returns the map tile of a point at a zoom level.                |
-| `tileToBoundingBox`   | Returns the box a map tile covers.                              |
 
 <br />
 
 <h2 id="code">🧩 Code</h2>
 
 ```text
-packages/geo/    not created yet; geo/T-001 creates it with `pnpm exec turbo gen package`
+packages/geo/package.json      name @sgx4u/geo-toolkit, one export ".", scripts
+packages/geo/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
+packages/geo/src/types/        the coordinate, box, unit, polygon and GeoJSON types the functions share
+packages/geo/src/utils/        argument checks and the sphere, ellipsoid, polygon, geohash and Mercator math
+packages/geo/src/constants/    the radius and flattening of the earth
+packages/geo/src/input-sweep.test.ts     every export called with awkward values on frozen input
+packages/geo/src/hostile-input.test.ts   every reader of outside text finishes a long input in time
+packages/geo/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary
+packages/geo/README.md         what it is, install, usage, conventions and the list of exports
 ```
 
-One entry point, `@sgx4u/geo-toolkit`, with tree-shakeable named exports that take their options on each call. A large data set is a file of its own in `src/data/`, imported only by the functions that need it.
+The one runtime dependency is [`number`](../number/README.md).
 
 <br />
 
 <h2 id="rules">📏 Rules</h2>
 
 - Follow the toolkit's package rules in [AGENTS.md](../../../../AGENTS.md#project-rules) and the `sgx4u-package-development` skill.
-- Names and types follow [verification/D-001](../verification/README.md#d-001) and [D-002](../verification/README.md#d-002): abbreviations are ordinary words, public shapes are `type`.
+- Names and types follow [verification/D-001](../verification/README.md#d-001) and [D-002](../verification/README.md#d-002): abbreviations are ordinary words, public shapes are `type`. Size limits are fitted under [verification/D-005](../verification/README.md#d-005).
 - The package is not published. Until its first release a change carries no changeset. Do not bump the version, publish, tag or edit `release.yml`.
-- A coordinate is `{ latitude, longitude }` in degrees. GeoJSON order, longitude first, appears only in the GeoJSON functions.
-- Distances are metres unless a `unit` is given. The earth radius is the mean radius, 6,371,008.8 m.
-- Every function is tested at the poles and across the antimeridian.
-- `toRadians` and `toDegrees` come from the [`number`](../number/README.md) package.
+- A coordinate is `{ latitude, longitude }` in degrees. GeoJSON order, longitude first, appears only in the GeoJSON shapes.
+- Distances are meters unless a `unit` is given. The earth radius is the mean radius, 6,371,008.8 m.
+- A box is `{ south, west, north, east }`. A box over the antimeridian has `west` greater than `east`.
+- A latitude outside -90 to 90, a value that is not finite or a length below 0 throws a `RangeError`, `<function>: <argument> must be <requirement>, received <value>`. A longitude outside -180 to 180 is wrapped, except in a box.
+- A reader of text or GeoJSON from outside gives `undefined` for what it cannot read.
+- The edges of a polygon test are straight lines in latitude and longitude; areas and paths use great-circle arcs. Every edge takes the shorter way round.
+- The ellipsoid distance uses Karney's method with a bracketed root search, so it ends for opposite places.
+- Every function that takes a place is tested at the poles and across the antimeridian.
+- `toRadians`, `toDegrees` and `wrapNumber` come from the [`number`](../number/README.md) package.
+- Every export has one ordinary argument in `src/input-sweep.test.ts`.
 
 <br />
 
@@ -185,7 +117,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-- 🟠 **Q-001 — Does the first version include the ellipsoid distance?** Raised 2026-12-23. Default applied: yes, behind `accurate: true`; the default stays haversine.
+- 🟠 **Q-001 — Does the first version include the ellipsoid distance?** Raised 2026-12-23. Default applied: yes, behind `accurate: true` by Karney's method; the default stays haversine.
 
 <br />
 
@@ -195,11 +127,11 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-| Task                                                                                              | Depends on | Status   |
-| ------------------------------------------------------------------------------------------------- | ---------- | -------- |
-| [geo/T-001](./T-001-create-the-package.md): Create the geo package with coordinates and distances | —          | 🟢 ready |
-| [geo/T-002](./T-002-areas-and-search.md): Add areas and search by distance                        | geo/T-001  | ⬜ todo  |
-| [geo/T-003](./T-003-encoding.md): Add geohash, polyline, GeoJSON and map tiles                    | geo/T-001  | ⬜ todo  |
+| Task                                                                                              | Depends on | Status  |
+| ------------------------------------------------------------------------------------------------- | ---------- | ------- |
+| [geo/T-001](./T-001-create-the-package.md): Create the geo package with coordinates and distances | —          | ✅ done |
+| [geo/T-002](./T-002-areas-and-search.md): Add areas and search by distance                        | geo/T-001  | ✅ done |
+| [geo/T-003](./T-003-encoding.md): Add geohash, polyline, GeoJSON and map tiles                    | geo/T-001  | ✅ done |
 
 <!-- END GENERATED tasks -->
 
@@ -208,4 +140,4 @@ The repo-wide decisions that govern this package live in [product](../../product
 <h2 id="zoom">🔭 Zoom</h2>
 
 - Up: [brain](../../README.md) · [product](../../product.md)
-- Manual: none yet; geo/T-001 writes `docs/project/geo/`
+- Manual: the chapters of [`project/geo`](../../../project/geo/README.md) that describe this module
