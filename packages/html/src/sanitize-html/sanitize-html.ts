@@ -5,6 +5,7 @@ import type {
     HtmlElementNodeType,
     HtmlNodeType,
 } from "../parse-html/parse-html.type.js";
+import { readUrlScheme } from "../utils/url-scheme.util.js";
 import type { SanitizeHtmlArgumentsType } from "./sanitize-html.type.js";
 
 const defaultTags =
@@ -49,7 +50,7 @@ const urlAttributes: ReadonlySet<string> = new Set(
 /** What is kept, as lookup sets. */
 type PolicyType = {
     tags: ReadonlySet<string>;
-    attributes: Readonly<Record<string, readonly string[]>>;
+    attributes: ReadonlyMap<string, readonly string[]>;
     schemes: ReadonlySet<string>;
 };
 
@@ -69,7 +70,8 @@ type PolicyType = {
  *
  * By default the text, list, table, link and image elements stay, with
  * `title`, `lang` and `dir`, `href` on links, `src`, `alt`, `width` and
- * `height` on images, and `http`, `https`, `mailto` and relative addresses.
+ * `height` on images, and `http`, `https`, `mailto`, `tel` and relative
+ * addresses.
  * `class`, `id` and forms are left out: an `id` or `name` from a stranger can
  * shadow a property of the page, and a form can ask for a password. Limit the
  * size of the input before the call.
@@ -79,7 +81,10 @@ type PolicyType = {
  * sanitizeHtml('<a href="javascript:alert(1)" title="t">x</a>') // '<a title="t">x</a>'
  * sanitizeHtml({ html: "<p>a <b>b</b></p>", allowedTags: ["b"] }) // "a <b>b</b>"
  * @see {@link stripHtml} Returns the readable text.
+ * @see {@link stringifyHtml} Writes a parsed tree back without cleaning it.
  * @see {@link escapeHtml} Shows HTML as text instead of rendering it.
+ * @see {@link linkifyText} Makes safe HTML from plain text.
+ * @see {@link truncateHtml} Shortens HTML and keeps its formatting.
  */
 export function sanitizeHtml(
     input: string | SanitizeHtmlArgumentsType,
@@ -88,7 +93,7 @@ export function sanitizeHtml(
         html,
         allowedTags = defaultTags,
         allowedAttributes = defaultAttributes,
-        allowedSchemes = ["http", "https", "mailto"],
+        allowedSchemes = ["http", "https", "mailto", "tel"],
     } = typeof input === "string" ? { html: input } : input;
     const policy: PolicyType = {
         tags: new Set(
@@ -96,7 +101,7 @@ export function sanitizeHtml(
                 .map((tag) => tag.toLowerCase())
                 .filter((tag) => !forbiddenTags.has(tag)),
         ),
-        attributes: allowedAttributes,
+        attributes: readAllowedAttributes(allowedAttributes),
         schemes: new Set(allowedSchemes.map((scheme) => scheme.toLowerCase())),
     };
 
@@ -105,6 +110,20 @@ export function sanitizeHtml(
     const first = writeNodes(parseHtml(html), policy);
 
     return writeNodes(parseHtml(first), policy);
+}
+
+/** The listed attributes by element name, all in lowercase. */
+function readAllowedAttributes(
+    allowedAttributes: Readonly<Record<string, readonly string[]>>,
+): Map<string, string[]> {
+    const attributes = new Map<string, string[]>();
+    for (const [element, names] of Object.entries(allowedAttributes)) {
+        const key = element.toLowerCase();
+        const listed = names.map((name) => name.toLowerCase());
+        attributes.set(key, [...(attributes.get(key) ?? []), ...listed]);
+    }
+
+    return attributes;
 }
 
 /** Writes the allowed part of the tree. */
@@ -145,8 +164,8 @@ function writeAttributes(
     policy: PolicyType,
 ): string {
     const allowed = new Set([
-        ...listAllowed(policy, "*"),
-        ...listAllowed(policy, element.name),
+        ...(policy.attributes.get("*") ?? []),
+        ...(policy.attributes.get(element.name) ?? []),
     ]);
     const kept = new Map(
         Object.entries(element.attributes).filter(
@@ -163,13 +182,6 @@ function writeAttributes(
     return [...kept]
         .map(([name, value]) => ` ${name}="${escapeHtml(value)}"`)
         .join("");
-}
-
-/** The attribute names listed for an element, in lowercase. */
-function listAllowed(policy: PolicyType, name: string): string[] {
-    return Object.hasOwn(policy.attributes, name)
-        ? policy.attributes[name]!.map((attribute) => attribute.toLowerCase())
-        : [];
 }
 
 /** Whether a listed attribute may be written with this value. */
@@ -193,16 +205,9 @@ function isSafeAttribute(
     return urls.every((url) => isSafeUrl(url, policy.schemes));
 }
 
-/**
- * Whether an address is relative or has an allowed scheme. It is read as a
- * browser reads it: leading control characters and spaces are skipped, and
- * tabs and line breaks are removed.
- */
+/** Whether an address is relative or has an allowed scheme. */
 function isSafeUrl(url: string, schemes: ReadonlySet<string>): boolean {
-    let start = 0;
-    while (start < url.length && url.charCodeAt(start) <= 0x20) start += 1;
-    const text = url.slice(start).replaceAll(/[\t\n\r]/g, "");
-    const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(text)?.[1]?.toLowerCase();
+    const scheme = readUrlScheme(url);
     if (scheme === undefined) return true;
 
     return (

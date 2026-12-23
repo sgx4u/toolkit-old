@@ -87,6 +87,16 @@
 
 <br />
 
+<h2 id="crypto-words">🔐 Crypto words</h2>
+
+- **Constant-time comparison** — a comparison whose time does not show where two secrets differ. See [crypto](./brain/modules/crypto/README.md).
+- **HMAC** — a signature made with a shared secret (RFC 2104). Whoever has the secret can make it and check it.
+- **Nonce** — a number used once. Each encryption here draws a random 96-bit one.
+- **One-time code** — a short code from a shared secret and a counter (HOTP) or the time (TOTP), as an authenticator app shows.
+- **PBKDF2** — a slow function that turns a password and a salt into a hash, repeated for a set number of iterations.
+
+<br />
+
 <h2 id="data-format-words">🗂️ Data format words</h2>
 
 - **Logfmt** — one line of `key=value` fields, with quoted values and bare keys. `parseLogfmt` reads a line and `formatLogfmt` writes one. See [data-format](./brain/modules/data-format/README.md).
@@ -168,6 +178,7 @@
 
 - **Allowlist** — the elements, attributes and schemes `sanitizeHtml` keeps. Everything else is removed.
 - **Character reference** — a way to write a character in HTML by name or number, such as `&amp;` or `&#38;`. Also called an entity. See [html](./brain/modules/html/README.md).
+- **Selector** — a short CSS pattern such as `div > a[href]` that says which elements are meant.
 - **Sanitize** — to rewrite untrusted HTML so that it cannot run a script.
 
 <br />
@@ -185,7 +196,8 @@
 - **GSTIN** — the 15-character number of a business registered for GST. It holds a state code, a PAN, an entity number and a check character. See [india](./brain/modules/india/README.md).
 - **IFSC** — the 11-character code of a bank branch: four letters for the bank, a zero and six characters for the branch.
 - **PAN** — the 10-character tax number of a person or a firm. Its fourth letter says what kind of holder it is.
-- **Postal circle** — the India Post area that the first two digits of a PIN code name.
+- **Postal circle** — the India Post area that the first two digits of a PIN code name. It is not a state.
+- **CIN** — the 21-character Corporate Identification Number of a company in India. It holds the listing status, industry, state, year, kind of company and registration number.
 
 <br />
 
@@ -285,8 +297,10 @@
 
 - **Geometric mean** — the `n`th root of the product of `n` numbers, equal to the exponential of the mean of their logarithms. See [statistics](./brain/modules/statistics/README.md).
 - **Harmonic mean** — the count of numbers divided by the sum of their reciprocals. See [statistics](./brain/modules/statistics/README.md).
+- **Largest triangle three buckets** — a way to thin a series for a chart: split the points into buckets and keep from each the one that makes the largest triangle with its neighbours. See [statistics](./brain/modules/statistics/README.md).
 - **Outlier** — an item whose value sits outside Tukey fences, or whose sample z-score is above a threshold. See [statistics](./brain/modules/statistics/README.md).
 - **Spearman correlation** — the Pearson correlation of the ranks of two values, with tied values given their average rank. See [statistics](./brain/modules/statistics/README.md).
+- **Wilson score interval** — a range for a proportion that stays inside 0 through 1 and is honest for few trials. See [statistics](./brain/modules/statistics/README.md).
 
 <br />
 
@@ -308,7 +322,7 @@
 
 <h2 id="tree-words">🌳 Tree words</h2>
 
-- **Forest** — a list of trees. Every function of the tree package takes one, because a menu or a comment list has several roots. See [tree](./brain/modules/tree/README.md).
+- **Forest** — a list of trees. The tree package takes and returns forests, because a menu or a comment list has several roots; `buildTree` makes one from flat items and `buildTreeFromPaths` from paths. See [tree](./brain/modules/tree/README.md).
 
 <br />
 
