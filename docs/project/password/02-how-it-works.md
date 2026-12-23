@@ -47,7 +47,7 @@ isStrongPassword({
 
 <h2 id="strength">🧮 The strength</h2>
 
-The estimate covers the password with the parts that are cheapest to guess: common passwords, dates, keyboard rows, repeats. Pass what you know about the person, so their name does not count as strong.
+The estimate covers the password with the parts that are cheapest to guess: common passwords, dates, keyboard rows, repeats. Pass what you know about the person, so their name does not count as strong. Each text and each word of it with 3 characters or more is looked for, ignoring capitals; 2 are enough in Chinese, Japanese, Korean, Thai, Lao, Khmer and Burmese writing. Only the first 100 characters of a password are read, counted as `text.length` counts them.
 
 ```ts
 import { getPasswordStrength } from "@sgx4u/password-toolkit";

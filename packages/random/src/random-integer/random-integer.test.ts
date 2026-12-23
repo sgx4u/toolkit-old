@@ -29,6 +29,7 @@ describe("randomInteger", () => {
         [0, Infinity],
         [Number.NaN, 1],
         [-Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER],
+        [0, Number.MAX_SAFE_INTEGER],
     ])("has no answer from %s to %s", (lower, upper) => {
         expect(randomInteger({ lower, upper })).toBeUndefined();
     });
