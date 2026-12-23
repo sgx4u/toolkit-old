@@ -14,6 +14,13 @@ describe("createSeededRandom", () => {
         expect(draw(42)).toEqual(draw("42"));
     });
 
+    it.each([
+        [1, [0.8317172497045249, 0.12300889613106847, 0.8262572751846164]],
+        ["level-1", [0.864232927095145, 0.13979023671709, 0.331050613662228]],
+    ])("gives the same values for the seed %s every time", (seed, values) => {
+        expect(draw(seed).slice(0, 3)).toEqual(values);
+    });
+
     it("differs between seeds", () => {
         expect(draw(1)).not.toEqual(draw(2));
         expect(draw("")).not.toEqual(draw("a"));

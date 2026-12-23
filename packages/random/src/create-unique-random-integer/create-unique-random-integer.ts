@@ -6,8 +6,9 @@ import { countIntegers } from "../utils/span.util.js";
  * and then starts again.
  *
  * It shuffles as it goes and remembers only what it has drawn, so a huge range
- * costs nothing up front. Bounds that are not safe integers, or a `lower` above
- * `upper`, give `undefined` in place of the function.
+ * costs nothing up front. Bounds that are not safe integers, a `lower` above
+ * `upper`, or a range of more than `Number.MAX_SAFE_INTEGER` integers give
+ * `undefined` in place of the function.
  *
  * @example
  * createUniqueRandomInteger({ lower: 1, upper: 3, random: () => 0 })?.() // 1
