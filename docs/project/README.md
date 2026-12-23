@@ -5,7 +5,7 @@
 
 <p align="center">
     <img src="https://img.shields.io/badge/START_HERE-2563eb?style=for-the-badge&labelColor=353535" alt="Start here" />
-    <img src="https://img.shields.io/badge/38_PACKAGE_MANUALS-16a34a?style=for-the-badge&labelColor=353535" alt="38 package manuals" />
+    <img src="https://img.shields.io/badge/40_PACKAGE_MANUALS-16a34a?style=for-the-badge&labelColor=353535" alt="40 package manuals" />
 </p>
 </div>
 
@@ -47,6 +47,7 @@ Read these first if you will change or release anything; they cover what no sing
 - [`@sgx4u/date-time-toolkit`](./date-time/README.md) — Dates, durations, intervals, time zones, business time, holidays, cron, recurrence rules and English date phrases, built on Date and Intl.
 - [`@sgx4u/diff-toolkit`](./diff/README.md) — Compares two texts by line, word or character, lists the rows of a diff view, and writes, reads, applies and reverts unified diffs.
 - [`@sgx4u/email-toolkit`](./email/README.md) — Reads and writes email addresses and replies, suggests fixes for typos, and spots disposable, free and role addresses.
+- [`@sgx4u/embedding-toolkit`](./embedding/README.md) — Compares, searches, shrinks and groups embedding vectors in memory, and embeds texts in batches with your own model call.
 - [`@sgx4u/emoji-toolkit`](./emoji/README.md) — Finds, names and searches emoji, sets their skin tone, and turns them into shortcodes such as :smile: and back.
 - [`@sgx4u/encoding-toolkit`](./encoding/README.md) — Encodes and decodes Base64, URL-safe Base64, Base32, hex and Punycode, for text and bytes.
 - [`@sgx4u/git-toolkit`](./git/README.md) — Reads commit messages and repository URLs, and checks ignore rules and branch names.
