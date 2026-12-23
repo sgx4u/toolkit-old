@@ -58,47 +58,37 @@ function hasDrivePrefix(text: string): boolean {
 /**
  * Whether a `%` escape, including nested encoding, decodes to `.`, `/` or
  * `\`.
+ *
+ * The text is read once. A decoded character stays at the end of `kept`,
+ * so it can complete another escape there, such as `%2525` to `%25` to
+ * `%`.
  */
 function hasForbiddenPercentEscape(text: string): boolean {
-    let current = text;
-    while (true) {
-        const decoded = decodePercentEscapes(current);
-        if (decoded.forbidden) return true;
-        if (decoded.text === current) return false;
+    const kept: number[] = [];
+    for (let index = 0; index < text.length; index += 1) {
+        kept.push(text.charCodeAt(index));
+        while (endsWithPercentEscape(kept)) {
+            const low = hexDigit(kept.pop()!);
+            const value = (hexDigit(kept.pop()!) << 4) | low;
+            if (value === 46 || value === 47 || value === 92) return true;
 
-        current = decoded.text;
+            kept[kept.length - 1] = value;
+        }
     }
+
+    return false;
 }
 
-/** Decodes one layer of `%HH` escapes. */
-function decodePercentEscapes(text: string): {
-    text: string;
-    forbidden: boolean;
-} {
-    let decoded = "";
-    let changed = false;
-    for (let index = 0; index < text.length; index += 1) {
-        if (
-            text.charCodeAt(index) === 37 &&
-            index + 2 < text.length &&
-            isHexDigit(text.charCodeAt(index + 1)) &&
-            isHexDigit(text.charCodeAt(index + 2))
-        ) {
-            const value = hexValue(text, index + 1);
-            if (value === 46 || value === 47 || value === 92) {
-                return { text, forbidden: true };
-            }
+/** Whether the last three codes are `%` and two hexadecimal digits. */
+function endsWithPercentEscape(codes: number[]): boolean {
+    const length = codes.length;
 
-            decoded += String.fromCharCode(value);
-            index += 2;
-            changed = true;
-            continue;
-        }
-
-        decoded += text.charAt(index);
-    }
-
-    return { text: changed ? decoded : text, forbidden: false };
+    return (
+        length >= 3 &&
+        codes[length - 3] === 37 &&
+        isHexDigit(codes[length - 2]!) &&
+        isHexDigit(codes[length - 1]!)
+    );
 }
 
 /** Splits on `/` and `\`, dropping one trailing empty segment. */
@@ -135,14 +125,6 @@ function isHexDigit(code: number): boolean {
         (code >= 48 && code <= 57) ||
         (code >= 65 && code <= 70) ||
         (code >= 97 && code <= 102)
-    );
-}
-
-/** The value of two hexadecimal digits starting at `index`. */
-function hexValue(text: string, index: number): number {
-    return (
-        (hexDigit(text.charCodeAt(index)) << 4) |
-        hexDigit(text.charCodeAt(index + 1))
     );
 }
 

@@ -12,7 +12,7 @@ import {
  * - Visa starts with `4` and has length 13, 16, or 19.
  * - Mastercard is `51`–`55` or `2221`–`2720` and has length 16.
  * - American Express starts with `34` or `37` and has length 15.
- * - Discover starts with `6011`, `65`, or `644`–`649` and has length 16.
+ * - Discover starts with `6011`, `65`, or `644`–`649` and has length 16 through 19.
  * - UnionPay starts with `62` and has length 16 through 19.
  * - Any other 13 through 19 digit Luhn number is accepted as a generic card.
  *
@@ -49,7 +49,7 @@ function issuerLengthMatches(digits: string): boolean {
     }
 
     if (isMastercardRange(digits)) return length === 16;
-    if (isDiscoverRange(digits)) return length === 16;
+    if (isDiscoverRange(digits)) return length >= 16;
     if (digits.startsWith("62")) return length >= 16 && length <= 19;
 
     return true;
@@ -64,7 +64,13 @@ function isMastercardRange(digits: string): boolean {
     return firstFour >= 2221 && firstFour <= 2720;
 }
 
-/** Whether `digits` begins with a Discover issuer range. */
+/**
+ * Whether `digits` begins with a Discover issuer range.
+ *
+ * Numbers of these ranges are 16 to 19 digits long, by Discover Global
+ * Network's "IIN Range Summary" of 2026, retrieved 2026-12-23:
+ * https://www.discoverglobalnetwork.com/content/dam/discover/en_us/dgn/docs/IPP-VAR-Enabler-Compliance.pdf
+ */
 function isDiscoverRange(digits: string): boolean {
     if (digits.startsWith("6011") || digits.startsWith("65")) return true;
 

@@ -1,75 +1,89 @@
 /**
- * VAT number shapes for EU member states plus the United Kingdom.
- *
- * Greece uses the prefix `EL`. Northern Ireland uses `XI`.
- *
- * Checksums:
- * - `be`: Belgium. The last two digits are `97 - (first eight digits mod 97)`.
- *   A nine-digit body is padded with a leading zero before that check.
- * - `gb`: United Kingdom, nine-digit form only. The weighted sum of the first
- *   seven digits, weights 8, 7, 6, 5, 4, 3, 2, plus the last two digits
- *   leaves 0 or 42 modulo 97. A 12-digit number and the `GD` / `HA` forms are
- *   pattern checks.
- * - `nl`: Netherlands. The ninth digit is the weighted sum of the first
- *   eight digits modulo 11, weights 9 through 2, or the whole number passes
- *   modulus 97. The body is nine digits, `B`, and two digits.
- * - `pattern`: the body only has to match `body`.
+ * The VAT prefixes: the EU member states, Switzerland, Norway, the United
+ * Kingdom and Northern Ireland. Greece uses `EL` and Northern Ireland `XI`.
+ * Each rule is the one `isTaxId` uses for the same number.
  */
-export type VatChecksumType = "be" | "gb" | "nl" | "pattern";
+
+import type { IdRuleType } from "./id-rule.type.js";
+import {
+    atUidRule,
+    beVatRule,
+    bgVatRule,
+    chVatRule,
+    cyVatRule,
+    czDicRule,
+    deVatRule,
+    dkCvrRule,
+    eeKmkrRule,
+    grVatRule,
+    esNifRule,
+    fiAlvRule,
+    frTvaRule,
+    gbVatRule,
+    hrOibRule,
+    huAnumRule,
+    ieVatRule,
+    itIvaRule,
+    ltPvmRule,
+    luTvaRule,
+    lvPvnRule,
+    mtVatRule,
+    nlBtwRule,
+    noMvaRule,
+    plNipRule,
+    ptNifRule,
+    roCifRule,
+    seVatRule,
+    siDdvRule,
+    skDphRule,
+} from "./vat-rules.data.js";
 
 /** One VAT prefix. */
 export type VatCountryRuleType = {
     /** The two-letter prefix stored on the number. */
     code: string;
-    /** Pattern for the body after the prefix. */
-    body: RegExp;
-    /** Which checksum applies after the pattern matches. */
-    checksum: VatChecksumType;
+    /** The rule the number passes. */
+    rule: IdRuleType;
+    /**
+     * What the rule reads in front of the part after the prefix, when it is
+     * not the prefix itself.
+     */
+    lead?: string;
 };
 
 /**
  * Country rules in prefix order. `listVatCountries` sorts the codes.
  */
 export const vatCountryRules: readonly VatCountryRuleType[] = [
-    { code: "AT", body: /^U\d{8}$/u, checksum: "pattern" },
-    { code: "BE", body: /^(?:[01]\d{9}|\d{9})$/u, checksum: "be" },
-    { code: "BG", body: /^\d{9,10}$/u, checksum: "pattern" },
-    { code: "CY", body: /^\d{8}[A-Z]$/u, checksum: "pattern" },
-    { code: "CZ", body: /^\d{8,10}$/u, checksum: "pattern" },
-    { code: "DE", body: /^\d{9}$/u, checksum: "pattern" },
-    { code: "DK", body: /^\d{8}$/u, checksum: "pattern" },
-    { code: "EE", body: /^\d{9}$/u, checksum: "pattern" },
-    { code: "EL", body: /^\d{9}$/u, checksum: "pattern" },
-    { code: "ES", body: /^[A-Z0-9]\d{7}[A-Z0-9]$/u, checksum: "pattern" },
-    { code: "FI", body: /^\d{8}$/u, checksum: "pattern" },
-    { code: "FR", body: /^[A-Z0-9]{2}\d{9}$/u, checksum: "pattern" },
-    {
-        code: "GB",
-        body: /^(?:\d{9}|\d{12}|GD\d{3}|HA\d{3})$/u,
-        checksum: "gb",
-    },
-    { code: "HR", body: /^\d{11}$/u, checksum: "pattern" },
-    { code: "HU", body: /^\d{8}$/u, checksum: "pattern" },
-    {
-        code: "IE",
-        body: /^(?:\d{7}[A-Z]{1,2}|\d[A-Z]\d{5}[A-Z])$/u,
-        checksum: "pattern",
-    },
-    { code: "IT", body: /^\d{11}$/u, checksum: "pattern" },
-    { code: "LT", body: /^(?:\d{9}|\d{12})$/u, checksum: "pattern" },
-    { code: "LU", body: /^\d{8}$/u, checksum: "pattern" },
-    { code: "LV", body: /^\d{11}$/u, checksum: "pattern" },
-    { code: "MT", body: /^\d{8}$/u, checksum: "pattern" },
-    { code: "NL", body: /^\d{9}B\d{2}$/u, checksum: "nl" },
-    { code: "PL", body: /^\d{10}$/u, checksum: "pattern" },
-    { code: "PT", body: /^\d{9}$/u, checksum: "pattern" },
-    { code: "RO", body: /^\d{2,10}$/u, checksum: "pattern" },
-    { code: "SE", body: /^\d{12}$/u, checksum: "pattern" },
-    { code: "SI", body: /^\d{8}$/u, checksum: "pattern" },
-    { code: "SK", body: /^\d{10}$/u, checksum: "pattern" },
-    {
-        code: "XI",
-        body: /^(?:\d{9}|\d{12}|GD\d{3}|HA\d{3})$/u,
-        checksum: "pattern",
-    },
+    { code: "AT", rule: atUidRule },
+    { code: "BE", rule: beVatRule },
+    { code: "BG", rule: bgVatRule },
+    { code: "CH", rule: chVatRule },
+    { code: "CY", rule: cyVatRule },
+    { code: "CZ", rule: czDicRule },
+    { code: "DE", rule: deVatRule },
+    { code: "DK", rule: dkCvrRule },
+    { code: "EE", rule: eeKmkrRule },
+    { code: "EL", rule: grVatRule },
+    { code: "ES", rule: esNifRule },
+    { code: "FI", rule: fiAlvRule },
+    { code: "FR", rule: frTvaRule },
+    { code: "GB", rule: gbVatRule },
+    { code: "HR", rule: hrOibRule },
+    { code: "HU", rule: huAnumRule },
+    { code: "IE", rule: ieVatRule },
+    { code: "IT", rule: itIvaRule },
+    { code: "LT", rule: ltPvmRule },
+    { code: "LU", rule: luTvaRule },
+    { code: "LV", rule: lvPvnRule },
+    { code: "MT", rule: mtVatRule },
+    { code: "NL", rule: nlBtwRule },
+    { code: "NO", rule: noMvaRule },
+    { code: "PL", rule: plNipRule },
+    { code: "PT", rule: ptNifRule },
+    { code: "RO", rule: roCifRule },
+    { code: "SE", rule: seVatRule },
+    { code: "SI", rule: siDdvRule },
+    { code: "SK", rule: skDphRule },
+    { code: "XI", rule: gbVatRule, lead: "GB" },
 ];

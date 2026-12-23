@@ -2,6 +2,22 @@ export { findClosestMatch } from "./find-closest-match/find-closest-match.js";
 export type { FindClosestMatchArgumentsType } from "./find-closest-match/find-closest-match.type.js";
 export { findClosestMatches } from "./find-closest-matches/find-closest-matches.js";
 export type { FindClosestMatchesArgumentsType } from "./find-closest-matches/find-closest-matches.type.js";
+export { findQuote } from "./find-quote/find-quote.js";
+export type {
+    FindQuoteArgumentsType,
+    QuoteRangeType,
+} from "./find-quote/find-quote.type.js";
+export { matchesSearchQuery } from "./matches-search-query/matches-search-query.js";
+export type { MatchesSearchQueryArgumentsType } from "./matches-search-query/matches-search-query.type.js";
+export { searchItems } from "./search-items/search-items.js";
+export type {
+    SearchFieldSourceType,
+    SearchFieldType,
+    SearchItemMatchType,
+    SearchItemsArgumentsType,
+    SearchedItemType,
+} from "./search-items/search-items.type.js";
+export type { SearchFieldValueType } from "./types/search-field.type.js";
 export { findFuzzyMatches } from "./find-fuzzy-matches/find-fuzzy-matches.js";
 export type {
     FindFuzzyMatchesArgumentsType,
