@@ -37,6 +37,12 @@ const hostileTexts = [
     "[a](/b) ".repeat(12_500),
     `${"a|".repeat(10_000)}\n${"-|".repeat(10_000)}\n${"b\n".repeat(30_000)}`,
     "a\n|-|\n".repeat(14_000),
+    `[${" ".repeat(hostileLength)}a](x)`,
+    `${"[".repeat(50_000)}${"[a](b)".repeat(8000)}`,
+    "> ".repeat(50_000),
+    `${"- ".repeat(50)}a\n${"\n".repeat(hostileLength)}`,
+    "[a]: b\n".repeat(14_000),
+    "<td rowspan=999 colspan=999>a".repeat(3000),
 ];
 
 const functionNames = Object.entries(markdownPackage)

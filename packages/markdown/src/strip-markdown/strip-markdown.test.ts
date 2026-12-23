@@ -120,3 +120,23 @@ describe("stripMarkdown front matter", () => {
         expect(stripMarkdown("```a``` **b**")).toBe("a b");
     });
 });
+
+describe("stripMarkdown blocks", () => {
+    it.each([
+        ["1. ```sh\n   npm i\n   ```\n\nDone.\n", "npm i\n\nDone."],
+        ["- ```sh\n  npm i\n  ```\n\n**a**", "npm i\n\na"],
+        ["> ```js\n> const a = **b**;\n> ```", "const a = **b**;"],
+        ["a\n\n    const b = **c**;", "a\n\nconst b = **c**;"],
+        [
+            "[Note]: Remember to save your work.",
+            "[Note]: Remember to save your work.",
+        ],
+        ["[INFO]: server started", "[INFO]: server started"],
+        ["```\n[r]: /x\n```\n\n[r]", "[r]: /x\n\n[r]"],
+        ["<!-- [m](/m) -->", "<!-- [m](/m) -->"],
+        ["a <!-- [m](/m) --> b", "a <!-- [m](/m) --> b"],
+        ["[^1]: One\n[^2]: *Two*", "One\nTwo"],
+    ])("reads the blocks of %j", (markdown, text) => {
+        expect(stripMarkdown(markdown)).toBe(text);
+    });
+});

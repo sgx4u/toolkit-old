@@ -102,3 +102,24 @@ describe("replaceMarkdownLinks", () => {
         ).toThrow("no");
     });
 });
+
+describe("replaceMarkdownLinks blocks", () => {
+    it.each([
+        [
+            "- ```bash\n  npm i\n  ```\n\nSee [docs](/d)",
+            "- ```bash\n  npm i\n  ```\n\nSee [docs](/x)",
+        ],
+        ["> ~~~\n> [a](/b)\n> ~~~", "> ~~~\n> [a](/b)\n> ~~~"],
+        ["> - a\n>\n>   [b](/c)\r\n", "> - a\n>\n>   [b](/x)\r\n"],
+        ["> [a](\n>\t/b)", "> [a](\n>\t/x)"],
+        [
+            "- a\n\n    |  b  | [c](/d) |\n    |-----|---------|",
+            "- a\n\n    |  b  | [c](/x) |\n    |-----|---------|",
+        ],
+        ["> [r]\n>\n> [r]: /u", "> [r]\n>\n> [r]: /x"],
+    ])("rewrites %j in place", (markdown, expected) => {
+        expect(replaceMarkdownLinks({ markdown, replace: () => "/x" })).toBe(
+            expected,
+        );
+    });
+});

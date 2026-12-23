@@ -7,10 +7,11 @@ import type { MarkdownLinkType } from "./extract-markdown-links.type.js";
  * Each result is `{ kind, text, url, title }`. `title` is `undefined` when
  * absent. Inline links and images, reference links and images, and
  * autolinks `<https://...>` and `<user@example.com>` are read. Reference
- * labels are matched without case, with whitespace collapsed. Code spans,
- * fenced code, indented code, HTML comments, HTML blocks, inline HTML
- * tags and YAML front matter are skipped, as {@link extractHeadings}
- * does. A link cannot contain a link: in
+ * labels are matched without case, with whitespace collapsed. The blocks are
+ * those CommonMark reads, also in quotes and list items, and each cell of a
+ * table is read on its own. Code spans, fenced code, indented code, HTML
+ * comments, HTML blocks, inline HTML tags and YAML or TOML front matter are
+ * skipped, as {@link extractHeadings} does. A link cannot contain a link: in
  * `[foo [bar](/inner)](/outer)` only the inner link is kept. An image may
  * contain a link, and a link may contain an image. A link may span the
  * lines of one paragraph; `text` keeps the line break, as a Markdown
@@ -33,11 +34,9 @@ import type { MarkdownLinkType } from "./extract-markdown-links.type.js";
  * with whitespace collapsed.
  *
  * markdown-it still reads a link inside an HTML comment or an HTML block;
- * this function skips those, as CommonMark does. A line that starts a
- * block quote or a list is scanned as paragraph text, so a `[` on one
- * line and a `]` after a `>` marker can form a link that markdown-it
- * splits across containers, and a definition inside a quote or a list is
- * not read. A space in an angle-bracket destination is kept as `%20`.
+ * this function skips those, as CommonMark does. A definition whose label
+ * starts with `^` is a footnote of GitHub and is not read. A space in an
+ * angle-bracket destination is kept as `%20`.
  * A tab may separate a destination from its title, as the spec allows;
  * commonmark.js does not treat that tab as whitespace. A backslash
  * escapes only ASCII punctuation. An angle-bracket destination cannot

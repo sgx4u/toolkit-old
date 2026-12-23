@@ -105,7 +105,9 @@ export function closePartialMarkdown(text: string): string {
             blockStart = lineStart;
         }
 
-        const opening = fenceExpression.exec(line);
+        const isIndented: boolean =
+            !isList && (isFresh || isCode) && /^(?: {4}|\t)/.test(line);
+        const opening = isIndented ? null : fenceExpression.exec(line);
         if (opening !== null && !isBacktickInfo(opening[3]!, opening[4]!)) {
             const [, quote = "", indent = "", marker = ""] = opening;
             fence = { quote, indent: indent.length, marker };
@@ -120,7 +122,7 @@ export function closePartialMarkdown(text: string): string {
 
         const isItem = listExpression.test(line);
         const isQuoted = line.trimStart().startsWith(">");
-        isCode = !isList && (isFresh || isCode) && /^(?: {4}|\t)/.test(line);
+        isCode = isIndented;
         const isHeading = /^ {0,3}#{1,6}(?:\s|$)/.test(line);
         const isRow = line.trimStart().startsWith("|");
         const isStart = isItem || isHeading || isRow || isQuoted !== isQuote;

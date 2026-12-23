@@ -1,50 +1,19 @@
 import { unescapeHtmlEntities } from "@sgx4u/html-toolkit";
-import { splitLines } from "@sgx4u/string-toolkit";
 import { splitLinesKeepingBreaks } from "./lines.util.js";
+import { isAsciiPunctuation } from "./markdown-block.util.js";
 import {
-    expandMarkdownTabs,
-    findYamlFrontMatterEnd,
-    ruleExpression,
-} from "./markdown-block.util.js";
+    readMarkdownBlocks,
+    type MarkdownSegmentType,
+} from "./markdown-blocks.util.js";
 import type { MarkdownLinkType } from "../extract-markdown-links/extract-markdown-links.type.js";
 
-const fenceExpression = /^ {0,3}(`{3,}(?=[^`]*$)|~{3,})/;
-const atxExpression = /^ {0,3}#{1,6}(?: |$)/;
-const setextExpression = /^ {0,3}(?:=+|-+) *$/;
 /** The shape of a CommonMark entity or numeric character reference. */
 const entityExpression =
     /^&(?:[A-Za-z][A-Za-z0-9]*|#[0-9]{1,7}|#[Xx][0-9A-Fa-f]{1,6});$/;
 
-/** The start of an HTML block that ends at a blank line. */
-const htmlBlockExpression =
-    /^<\/?(?:address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h1|h2|h3|h4|h5|h6|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul)(?:\s|\/?>|$)/i;
-
-/** A whole tag alone on its line, as CommonMark defines a tag. */
-const htmlTagLineExpression =
-    /^<(?:[a-z][a-z0-9-]*(?:\s+[a-z_:][a-z0-9:._-]*(?:\s*=\s*(?:[^\s"'=<>`]+|'[^']*'|"[^"]*"))?)*\s*\/?|\/[a-z][a-z0-9-]*\s*)>\s*$/i;
-
-/**
- * The start of each HTML block that ends at its own marker, and the test
- * for the line that ends it. CommonMark ends a comment block at `-->`.
- */
-const htmlMarkers: readonly (readonly [RegExp, HtmlBlockEndType])[] = [
-    [
-        /^<(?:script|pre|style|textarea)(?:\s|>|$)/i,
-        (line) => /<\/(?:script|pre|style|textarea)>/i.test(line),
-    ],
-    [/^<!--/, (line) => line.includes("-->")],
-    [/^<\?/, (line) => line.includes("?>")],
-    [/^<![a-z]/i, (line) => line.includes(">")],
-    [/^<!\[CDATA\[/, (line) => line.includes("]]>")],
-];
-
-/** Whether a line ends the HTML block it is in. */
-type HtmlBlockEndType = (line: string) => boolean;
-
 type LinkOpenerType = {
     index: number;
     image: boolean;
-    active: boolean;
     nested: number;
 };
 
@@ -70,18 +39,6 @@ type ScanStateType = {
     searches: Map<string, { from: number; at: number }>;
 };
 
-type DefinitionCursorType = {
-    lines: readonly string[];
-    line: number;
-    column: number;
-};
-
-type DefinitionScanStateType = {
-    noClosingLabel: boolean;
-    noClosingAngle: boolean;
-    unclosedTitles: Set<string>;
-};
-
 /** Where an address is written in the document, and how. */
 export type MarkdownLinkPlaceType = {
     /** `definition` for a reference link, whose address its definition holds. */
@@ -99,7 +56,7 @@ export type LocatedMarkdownLinkType = {
 };
 
 /** A position in the lines of a document. */
-type PositionType = { line: number; column: number };
+type PositionType = { row: number; column: number };
 
 /** What a link definition gives a reference link. */
 type DefinitionType = {
@@ -108,9 +65,6 @@ type DefinitionType = {
     start: PositionType;
     end: PositionType;
 };
-
-/** The lines of one paragraph or heading, joined. */
-type ProseType = { text: string; line: number };
 
 /**
  * The links and images of a document in document order, each with the place
@@ -123,38 +77,57 @@ export function locateMarkdownLinks(
     markdown: string,
 ): LocatedMarkdownLinkType[] {
     const bom = markdown.startsWith("\uFEFF") ? 1 : 0;
-    const source = markdown.slice(bom);
-    const written = splitLines(source);
-    const lines = written.map(expandMarkdownTabs);
+    const written = splitLinesKeepingBreaks(markdown.slice(bom));
+    const {
+        blocks,
+        definitions: defined,
+        lines,
+    } = readMarkdownBlocks(markdown);
     const lineStarts = [bom];
-    for (const line of splitLinesKeepingBreaks(source)) {
+    for (const line of written) {
         lineStarts.push(lineStarts.at(-1)! + line.length);
     }
-    const bodyStart = findYamlFrontMatterEnd(lines);
-    const body = lines.slice(bodyStart);
-    const definitions = new Map<string, DefinitionType>();
-    const prose: ProseType[] = [];
-    collectBlocks(body, definitions, prose, {
-        noClosingLabel: false,
-        noClosingAngle: false,
-        unclosedTitles: new Set<string>(),
-    });
 
     // Tabs are widened only before the text, so the difference in length
     // moves a column of the text back to where it is written.
-    const offsetOf = ({ line, column }: PositionType): number => {
-        const index = line + bodyStart;
-        const widened = lines[index]!.length - written[index]!.length;
+    const offsetOf = ({ row, column }: PositionType): number => {
+        const source = written[row]!.replace(/[\r\n]+$/, "");
+        const widened = lines[row]!.length - source.length;
 
-        return lineStarts[index]! + Math.max(0, column - widened);
+        return lineStarts[row]! + Math.max(0, column - widened);
     };
 
+    const definitions = new Map<string, DefinitionType>();
+    for (const { label, url, isAngled, title, start, end } of defined) {
+        const key = normalizeLinkLabel(label);
+        if (definitions.has(key)) continue;
+        const address = decodeMarkdown(url);
+        definitions.set(key, {
+            url: isAngled ? address.replaceAll(" ", "%20") : address,
+            title: title === undefined ? undefined : decodeMarkdown(title),
+            start,
+            end,
+        });
+    }
+
+    const prose: (readonly MarkdownSegmentType[])[] = [];
+    for (const block of blocks) {
+        if (block.kind === "paragraph" || block.kind === "heading") {
+            prose.push(block.segments);
+        } else if (block.kind === "table") {
+            for (const row of [block.header, ...block.rows]) {
+                for (const cell of row) prose.push([cell]);
+            }
+        }
+    }
+
     const result: LocatedMarkdownLinkType[] = [];
-    for (const block of prose) {
+    for (const segments of prose) {
+        const text = segments.map((segment) => segment.text).join("\n");
         const found: FoundLinkType[] = [];
-        scanInline(block.text, definitions, found);
+        scanInline(text, definitions, found);
         found.sort((first, second) => first.start - second.start);
-        const blockLines = findLineOffsets(block.text);
+        const blockLines = findLineOffsets(text);
         for (const { link, target } of found) {
             const place =
                 "definition" in target
@@ -166,14 +139,10 @@ export function locateMarkdownLinks(
                     : {
                           form: target.form,
                           start: offsetOf(
-                              findPosition(
-                                  blockLines,
-                                  block.line,
-                                  target.start,
-                              ),
+                              findPosition(blockLines, segments, target.start),
                           ),
                           end: offsetOf(
-                              findPosition(blockLines, block.line, target.end),
+                              findPosition(blockLines, segments, target.end),
                           ),
                       };
             result.push({ link, place });
@@ -195,10 +164,10 @@ function findLineOffsets(text: string): number[] {
     return offsets;
 }
 
-/** The line and column of an offset in the block that starts at `first`. */
+/** The row and column of an offset in the joined text of a block. */
 function findPosition(
     offsets: readonly number[],
-    first: number,
+    segments: readonly MarkdownSegmentType[],
     offset: number,
 ): PositionType {
     let low = 0;
@@ -208,447 +177,9 @@ function findPosition(
         if (offsets[middle]! <= offset) low = middle;
         else high = middle - 1;
     }
+    const { row, column } = segments[low]!;
 
-    return { line: first + low, column: offset - offsets[low]! };
-}
-
-/** Collects reference definitions and the prose that may hold links. */
-function collectBlocks(
-    lines: readonly string[],
-    definitions: Map<string, DefinitionType>,
-    prose: ProseType[],
-    state: DefinitionScanStateType,
-): void {
-    let index = 0;
-    let paragraph: string[] = [];
-    const flush = (): void => {
-        if (paragraph.length === 0) return;
-        const line = index - paragraph.length;
-        prose.push({ text: paragraph.join("\n"), line });
-        paragraph = [];
-    };
-
-    while (index < lines.length) {
-        const line = lines[index] as string;
-        const paragraphOpen = paragraph.length > 0;
-        const fence = fenceExpression.exec(line)?.[1];
-        if (fence !== undefined) {
-            flush();
-            index = findFenceEnd(lines, index + 1, fence);
-            continue;
-        }
-        const htmlEnd = line.startsWith("    ")
-            ? undefined
-            : findHtmlEnd(line.trim(), paragraphOpen);
-        if (htmlEnd !== undefined) {
-            flush();
-            index = findHtmlBlockEnd(lines, index, htmlEnd);
-            continue;
-        }
-        if (line.startsWith("    ") && !paragraphOpen) {
-            index += 1;
-            continue;
-        }
-        if (line.trim() === "") {
-            flush();
-            index += 1;
-            continue;
-        }
-        if (atxExpression.test(line)) {
-            flush();
-            prose.push({ text: line, line: index });
-            index += 1;
-            continue;
-        }
-        if (
-            (paragraphOpen && setextExpression.test(line)) ||
-            (!paragraphOpen && ruleExpression.test(line))
-        ) {
-            flush();
-            index += 1;
-            continue;
-        }
-
-        const definition = paragraphOpen
-            ? undefined
-            : readDefinition(lines, index, state);
-        if (definition !== undefined) {
-            if (!definitions.has(definition.label)) {
-                definitions.set(definition.label, {
-                    url: definition.url,
-                    title: definition.title,
-                    start: definition.start,
-                    end: definition.end,
-                });
-            }
-            index = definition.next;
-            continue;
-        }
-
-        paragraph.push(line);
-        index += 1;
-    }
-
-    flush();
-}
-
-/** Index of the first line after a fence. */
-function findFenceEnd(
-    lines: readonly string[],
-    from: number,
-    fence: string,
-): number {
-    for (let index = from; index < lines.length; index += 1) {
-        const close = fenceExpression.exec(lines[index] as string)?.[1];
-        if (
-            close !== undefined &&
-            close.startsWith(fence[0] as string) &&
-            close.length >= fence.length &&
-            (lines[index] as string).trim() === close
-        ) {
-            return index + 1;
-        }
-    }
-
-    return lines.length;
-}
-
-/**
- * The expression that ends the HTML block that `text` starts, or `undefined`
- * when it starts none. A tag of any other name cannot end a paragraph.
- */
-function findHtmlEnd(
-    text: string,
-    isParagraphOpen: boolean,
-): HtmlBlockEndType | undefined {
-    if (!text.startsWith("<")) return undefined;
-    const marker = htmlMarkers.find(([start]) => start.test(text));
-    if (marker !== undefined) return marker[1];
-
-    const isBlock =
-        htmlBlockExpression.test(text) ||
-        (!isParagraphOpen && htmlTagLineExpression.test(text));
-
-    return isBlock ? (line) => line.trim() === "" : undefined;
-}
-
-/** Index of the first line after the HTML block that starts at `from`. */
-function findHtmlBlockEnd(
-    lines: readonly string[],
-    from: number,
-    end: HtmlBlockEndType,
-): number {
-    let index = from;
-    while (index < lines.length && !end(lines[index] as string)) {
-        index += 1;
-    }
-
-    return index + 1;
-}
-
-/** A link definition that starts at `start`, or `undefined`. */
-function readDefinition(
-    lines: readonly string[],
-    start: number,
-    state: DefinitionScanStateType,
-): (DefinitionType & { label: string; next: number }) | undefined {
-    const cursor: DefinitionCursorType = {
-        lines,
-        line: start,
-        column: 0,
-    };
-    let indent = 0;
-    while (indent < 3 && definitionChar(cursor) === " ") {
-        advanceDefinition(cursor);
-        indent += 1;
-    }
-    if (definitionChar(cursor) !== "[") return undefined;
-    const label = readDefinitionLabel(cursor, state);
-    if (label === undefined) return undefined;
-    if (definitionChar(cursor) !== ":") return undefined;
-    advanceDefinition(cursor);
-    skipDefinitionSpace(cursor);
-    const urlStart = { line: cursor.line, column: cursor.column };
-    const destination = readDefinitionDestination(cursor, state);
-    if (destination === undefined) return undefined;
-    const urlEnd = { line: cursor.line, column: cursor.column };
-    const beforeTitle = copyDefinitionCursor(cursor);
-    skipDefinitionSpace(cursor);
-    let title: string | undefined;
-    if (!sameDefinitionCursor(cursor, beforeTitle)) {
-        title = readDefinitionTitle(cursor, state);
-    }
-    if (title === undefined) restoreDefinitionCursor(cursor, beforeTitle);
-    if (!atDefinitionLineEnd(cursor)) {
-        if (title === undefined) return undefined;
-        title = undefined;
-        restoreDefinitionCursor(cursor, beforeTitle);
-        if (!atDefinitionLineEnd(cursor)) return undefined;
-    }
-
-    return {
-        label: normalizeLinkLabel(label),
-        url: destination,
-        title,
-        start: urlStart,
-        end: urlEnd,
-        next: nextDefinitionLine(cursor),
-    };
-}
-
-/** Spaces or tabs, and at most one line ending, as a definition allows. */
-function skipDefinitionSpace(cursor: DefinitionCursorType): void {
-    skipDefinitionSpacesAndTabs(cursor);
-    if (definitionChar(cursor) !== "\n") return;
-    advanceDefinition(cursor);
-    skipDefinitionSpacesAndTabs(cursor);
-}
-
-/** The label of a definition, or `undefined`. */
-function readDefinitionLabel(
-    cursor: DefinitionCursorType,
-    state: DefinitionScanStateType,
-): string | undefined {
-    if (state.noClosingLabel) return undefined;
-    if (definitionChar(cursor) !== "[") return undefined;
-    advanceDefinition(cursor);
-    let label = "";
-    let lineBlank = false;
-    while (definitionChar(cursor) !== "") {
-        const character = definitionChar(cursor);
-        if (character === "\n") {
-            // A blank line ends the paragraph, so the label cannot cross it.
-            if (lineBlank) return undefined;
-            lineBlank = true;
-        } else if (character !== " " && character !== "\t") {
-            lineBlank = false;
-        }
-        if (character === "\\" && isAsciiPunctuation(peekDefinition(cursor))) {
-            if (label.length + 2 > 999) return undefined;
-            label += character + peekDefinition(cursor);
-            advanceDefinition(cursor);
-            advanceDefinition(cursor);
-            continue;
-        }
-        if (character === "]") {
-            advanceDefinition(cursor);
-            if (normalizeLinkLabel(label) === "") return undefined;
-
-            return label;
-        }
-        if (character === "[") return undefined;
-        if (label.length + 1 > 999) return undefined;
-        label += character;
-        advanceDefinition(cursor);
-    }
-
-    state.noClosingLabel = true;
-
-    return undefined;
-}
-
-/** A definition destination at the cursor, or `undefined`. */
-function readDefinitionDestination(
-    cursor: DefinitionCursorType,
-    state: DefinitionScanStateType,
-): string | undefined {
-    if (definitionChar(cursor) === "<") {
-        if (state.noClosingAngle) return undefined;
-        advanceDefinition(cursor);
-        let url = "";
-        while (
-            definitionChar(cursor) !== "" &&
-            definitionChar(cursor) !== ">"
-        ) {
-            const character = definitionChar(cursor);
-            if (character === "\n" || character === "<") return undefined;
-            if (
-                character === "\\" &&
-                isAsciiPunctuation(peekDefinition(cursor))
-            ) {
-                url += character + peekDefinition(cursor);
-                advanceDefinition(cursor);
-                advanceDefinition(cursor);
-                continue;
-            }
-            url += character;
-            advanceDefinition(cursor);
-        }
-        if (definitionChar(cursor) !== ">") {
-            if (definitionChar(cursor) === "") state.noClosingAngle = true;
-
-            return undefined;
-        }
-        advanceDefinition(cursor);
-
-        return decodeMarkdown(url).replaceAll(" ", "%20");
-    }
-
-    let depth = 0;
-    let url = "";
-    const start = copyDefinitionCursor(cursor);
-    while (definitionChar(cursor) !== "") {
-        const character = definitionChar(cursor);
-        if (character === "\\" && isAsciiPunctuation(peekDefinition(cursor))) {
-            url += character + peekDefinition(cursor);
-            advanceDefinition(cursor);
-            advanceDefinition(cursor);
-            continue;
-        }
-        if (character === "(") depth += 1;
-        if (character === ")") {
-            if (depth === 0) break;
-            depth -= 1;
-        }
-        if (
-            character === " " ||
-            character === "\t" ||
-            character === "\n" ||
-            character.charCodeAt(0) < 32 ||
-            character.charCodeAt(0) === 127
-        ) {
-            break;
-        }
-        url += character;
-        advanceDefinition(cursor);
-    }
-    if (url.length === 0 || depth !== 0) {
-        restoreDefinitionCursor(cursor, start);
-
-        return undefined;
-    }
-
-    return decodeMarkdown(url);
-}
-
-/** A definition title at the cursor, or `undefined`. */
-function readDefinitionTitle(
-    cursor: DefinitionCursorType,
-    state: DefinitionScanStateType,
-): string | undefined {
-    const opener = definitionChar(cursor);
-    const closer = opener === "(" ? ")" : opener;
-    if (opener !== '"' && opener !== "'" && opener !== "(") return undefined;
-    if (state.unclosedTitles.has(opener)) return undefined;
-    const start = copyDefinitionCursor(cursor);
-    advanceDefinition(cursor);
-    let title = "";
-    while (definitionChar(cursor) !== "") {
-        const character = definitionChar(cursor);
-        if (character === "\\" && isAsciiPunctuation(peekDefinition(cursor))) {
-            title += character + peekDefinition(cursor);
-            advanceDefinition(cursor);
-            advanceDefinition(cursor);
-            continue;
-        }
-        if (character === closer) {
-            advanceDefinition(cursor);
-
-            return decodeMarkdown(title);
-        }
-        if (character === "\n") {
-            title += character;
-            advanceDefinition(cursor);
-            const afterBreak = copyDefinitionCursor(cursor);
-            skipDefinitionSpacesAndTabs(cursor);
-            if (
-                definitionChar(cursor) === "\n" ||
-                definitionChar(cursor) === ""
-            ) {
-                restoreDefinitionCursor(cursor, start);
-
-                return undefined;
-            }
-            restoreDefinitionCursor(cursor, afterBreak);
-            continue;
-        }
-        title += character;
-        advanceDefinition(cursor);
-    }
-
-    state.unclosedTitles.add(opener);
-    restoreDefinitionCursor(cursor, start);
-
-    return undefined;
-}
-
-/** Whether the cursor sits at the end of its line, after spaces or tabs. */
-function atDefinitionLineEnd(cursor: DefinitionCursorType): boolean {
-    skipDefinitionSpacesAndTabs(cursor);
-
-    return definitionChar(cursor) === "\n" || definitionChar(cursor) === "";
-}
-
-/** The line after the definition that ends at `cursor`. */
-function nextDefinitionLine(cursor: DefinitionCursorType): number {
-    skipDefinitionSpacesAndTabs(cursor);
-    if (definitionChar(cursor) === "\n") return cursor.line + 1;
-
-    return cursor.lines.length;
-}
-
-/** The character at `cursor`, a newline between lines, or `""` at the end. */
-function definitionChar(cursor: DefinitionCursorType): string {
-    const line = cursor.lines[cursor.line];
-    if (line === undefined) return "";
-    if (cursor.column < line.length) return line.charAt(cursor.column);
-    if (cursor.line + 1 < cursor.lines.length) return "\n";
-
-    return "";
-}
-
-/** The character after `cursor`, or `""`. */
-function peekDefinition(cursor: DefinitionCursorType): string {
-    const next = copyDefinitionCursor(cursor);
-    advanceDefinition(next);
-
-    return definitionChar(next);
-}
-
-/** Moves `cursor` one character, or onto the next line. */
-function advanceDefinition(cursor: DefinitionCursorType): void {
-    const line = cursor.lines[cursor.line];
-    if (line === undefined) return;
-    if (cursor.column < line.length) {
-        cursor.column += 1;
-
-        return;
-    }
-    if (cursor.line + 1 < cursor.lines.length) {
-        cursor.line += 1;
-        cursor.column = 0;
-    }
-}
-
-/** Skips spaces and tabs on the current line. */
-function skipDefinitionSpacesAndTabs(cursor: DefinitionCursorType): void {
-    while (definitionChar(cursor) === " " || definitionChar(cursor) === "\t") {
-        advanceDefinition(cursor);
-    }
-}
-
-/** A copy of `cursor`. */
-function copyDefinitionCursor(
-    cursor: DefinitionCursorType,
-): DefinitionCursorType {
-    return { lines: cursor.lines, line: cursor.line, column: cursor.column };
-}
-
-/** Puts `cursor` back at `saved`. */
-function restoreDefinitionCursor(
-    cursor: DefinitionCursorType,
-    saved: DefinitionCursorType,
-): void {
-    cursor.line = saved.line;
-    cursor.column = saved.column;
-}
-
-/** Whether two cursors point at the same place. */
-function sameDefinitionCursor(
-    first: DefinitionCursorType,
-    second: DefinitionCursorType,
-): boolean {
-    return first.line === second.line && first.column === second.column;
+    return { row, column: column + offset - offsets[low]! };
 }
 
 /** Finds links in one paragraph with a delimiter stack. */
@@ -658,6 +189,9 @@ function scanInline(
     found: FoundLinkType[],
 ): void {
     const openers: LinkOpenerType[] = [];
+    // A link ends what the links open before it can become. Those below this
+    // depth are such openers; an image is not ended.
+    let endedBelow = 0;
     const state: ScanStateType = {
         noClosingParen: false,
         noClosingAngle: false,
@@ -703,7 +237,8 @@ function scanInline(
         }
         const image = text.startsWith("![", index);
         if (text.charAt(index) === "[" || image) {
-            openers.push({ index, image, active: true, nested: 0 });
+            endedBelow = Math.min(endedBelow, openers.length);
+            openers.push({ index, image, nested: 0 });
             index += image ? 2 : 1;
             continue;
         }
@@ -714,7 +249,8 @@ function scanInline(
             }
             const openerIndex = openers.length - 1;
             const opener = openers[openerIndex] as LinkOpenerType;
-            if (!opener.active) {
+            endedBelow = Math.min(endedBelow, openers.length);
+            if (!opener.image && openerIndex < endedBelow) {
                 openers.pop();
                 markNested(openers, opener.nested);
                 index += 1;
@@ -732,11 +268,7 @@ function scanInline(
                 found.push({ link, start: opener.index, target });
                 openers.length = openerIndex;
                 markNested(openers, opener.nested + 1);
-                if (!opener.image) {
-                    for (const earlier of openers) {
-                        if (!earlier.image) earlier.active = false;
-                    }
-                }
+                if (!opener.image) endedBelow = openers.length;
                 index = parsed.next;
                 continue;
             }
@@ -1342,6 +874,9 @@ function decodeLinkText(text: string): string {
                 index = spaces + 1;
                 continue;
             }
+            prepared += text.slice(index, spaces);
+            index = spaces;
+            continue;
         }
         prepared += text.charAt(index);
         index += 1;
@@ -1420,17 +955,6 @@ function skipMarkdownSpace(text: string, start: number): number {
     }
 
     return index;
-}
-
-/** Whether `character` is ASCII punctuation. */
-function isAsciiPunctuation(character: string): boolean {
-    const code = character.charCodeAt(0);
-    return (
-        (code >= 33 && code <= 47) ||
-        (code >= 58 && code <= 64) ||
-        (code >= 91 && code <= 96) ||
-        (code >= 123 && code <= 126)
-    );
 }
 
 /** Whether `character` is an ASCII letter. */

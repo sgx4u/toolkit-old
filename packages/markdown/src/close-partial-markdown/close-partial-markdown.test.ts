@@ -93,3 +93,16 @@ describe("closePartialMarkdown", () => {
         expect(closePartialMarkdown(reply)).toBe(reply);
     });
 });
+
+describe("closePartialMarkdown indented code", () => {
+    it("does not close backticks in finished indented code", () => {
+        const text = "Intro:\n\n    ```\n\nDone.";
+        expect(closePartialMarkdown(text)).toBe(text);
+    });
+
+    it("closes a fence indented in a list item", () => {
+        expect(closePartialMarkdown("- a\n\n    ```\n    b")).toBe(
+            "- a\n\n    ```\n    b\n    ```",
+        );
+    });
+});

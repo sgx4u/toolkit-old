@@ -57,7 +57,7 @@ Callers read the parts of a Markdown document, change its links, turn it into pl
 ```text
 packages/markdown/package.json      name @sgx4u/markdown-toolkit, one export ".", scripts
 packages/markdown/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
-packages/markdown/src/utils/        the block rules functions share (front matter, rules, link definitions, tabs), GitHub heading anchors, the walk over blocks that finds headings and tables, the link scanner with the place of each address, and lines that keep their break
+packages/markdown/src/utils/        the block rules functions share (front matter, rules, link definitions, tabs), GitHub heading anchors, the block reader that headings, sections, links, code blocks, tables and plain text share, the link scanner with the place of each address, and lines that keep their break
 packages/markdown/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
 packages/markdown/src/hostile-input.test.ts   every export finishes a 100,000 character input in time
 packages/markdown/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary

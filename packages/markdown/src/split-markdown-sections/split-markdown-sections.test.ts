@@ -57,3 +57,12 @@ describe("splitMarkdownSections", () => {
         expect(splitMarkdownSections("")).toEqual([]);
     });
 });
+
+describe("splitMarkdownSections front matter", () => {
+    it("does not cut inside TOML front matter", () => {
+        const markdown = "+++\n# Site settings\n+++\n# Real\n";
+        expect(
+            splitMarkdownSections(markdown).map(({ content }) => content),
+        ).toEqual(["+++\n# Site settings\n+++\n", "# Real\n"]);
+    });
+});

@@ -27,70 +27,188 @@ const codeElements: ReadonlySet<string> = new Set([
     "tt",
 ]);
 
+const wordStartExpression = /^[^\s\p{P}\p{S}]/u;
+const wordEndExpression = /[^\s\p{P}\p{S}]$/u;
+const punctuationStartExpression = /^[\p{P}\p{S}]/u;
+const punctuationEndExpression = /[\p{P}\p{S}]$/u;
+
+/** A run of elements with one mark, or a single node without a mark. */
+type InlinePartType = { mark: string | undefined; nodes: HtmlNodeType[] };
+
 /**
  * Writes nodes as the inside of one block. A line break in the result stands
- * for `br`; text holds none.
+ * for `br`; text holds none. `before` and `after` are what stands around the
+ * nodes, when they are inside a mark.
  */
 export function renderInline(
     nodes: HtmlNodeType[],
     context: RenderContextType,
     openMarks: readonly string[] = [],
+    before = "",
+    after = "",
 ): string {
+    const parts = groupByMark(nodes, context, openMarks);
     let output = "";
-    for (const node of nodes) {
-        let part = "";
-        if (node.type === "text") {
-            part = escapeText(node.text.replaceAll(/[\t\n\f\r ]+/g, " "));
-        } else if (node.type === "element") {
-            part = renderInlineElement(node, context, openMarks);
+    for (const [index, { mark, nodes: group }] of parts.entries()) {
+        let part: string;
+        if (mark === undefined) {
+            part = renderNode(group[0]!, context, openMarks);
+        } else {
+            const left = output === "" ? before : output.slice(-8);
+            const next = parts[index + 1];
+            const right = next === undefined ? after : peek(next);
+            const inner = [...openMarks, mark];
+            const text = renderInline(group, context, inner, left, right);
+            part = wrap(text, mark, left, right);
         }
         // `!` in front of a link would make it an image.
         if (part.startsWith("[") && output.endsWith("!")) {
             output = `${output.slice(0, -1)}\\!`;
         }
-        // Two bold or struck runs side by side are one: `**a****b**` is not.
-        const joined = ["**", "~~"].find(
-            (mark) => output.endsWith(mark) && part.startsWith(mark),
-        );
-        output = joined ? output.slice(0, -2) + part.slice(2) : output + part;
+        // A literal `~` would join the marks of the struck text after it.
+        if (part.startsWith("~~") && /(?<!\\)~$/.test(output)) {
+            output = `${output.slice(0, -1)}\\~`;
+        } else if (part.startsWith("~") && /(?<!\\)~~$/.test(output)) {
+            if (!part.startsWith("~~")) part = `\\${part}`;
+        }
+        output += part;
     }
 
     return output;
 }
 
-/** Writes one element that sits in a line of text. */
-function renderInlineElement(
-    element: HtmlElementNodeType,
+/**
+ * The nodes of one line: elements without a form of their own give their
+ * children, and neighbours with the same mark are one run, since
+ * `**a****b**` is not two bold words.
+ */
+function groupByMark(
+    nodes: HtmlNodeType[],
+    context: RenderContextType,
+    openMarks: readonly string[],
+    parts: InlinePartType[] = [],
+): InlinePartType[] {
+    for (const node of nodes) {
+        if (node.type === "comment") continue;
+        if (node.type !== "element") {
+            parts.push({ mark: undefined, nodes: [node] });
+            continue;
+        }
+        const { name, children } = node;
+        if (context.ignoredTags.has(name)) continue;
+        const mark = marks.get(name);
+        const isOwnForm =
+            name === "br" ||
+            name === "img" ||
+            name === "a" ||
+            codeElements.has(name) ||
+            blockElements.has(name);
+        if (mark !== undefined && !openMarks.includes(mark)) {
+            const last = parts.at(-1);
+            if (last?.mark === mark) {
+                for (const child of children) last.nodes.push(child);
+            } else parts.push({ mark, nodes: [...children] });
+        } else if (isOwnForm) {
+            parts.push({ mark: undefined, nodes: [node] });
+        } else groupByMark(children, context, openMarks, parts);
+    }
+
+    return parts;
+}
+
+/** How the Markdown of a part starts, as far as a mark before it cares. */
+function peek({ mark, nodes }: InlinePartType): string {
+    // An element with a mark may hold nothing.
+    const node = nodes[0];
+    if (mark !== undefined) {
+        return node?.type === "text" ? mark + node.text.slice(0, 2) : mark;
+    }
+    if (node === undefined) return "";
+    if (node.type === "text") return node.text.slice(0, 2);
+    if (node.type === "element" && node.name === "br") return "\n";
+
+    // A link, an image and code start with punctuation.
+    return "[";
+}
+
+/** Writes one node that has no mark. */
+function renderNode(
+    node: HtmlNodeType,
     context: RenderContextType,
     openMarks: readonly string[],
 ): string {
-    const { name, children } = element;
-    if (context.ignoredTags.has(name)) return "";
+    if (node.type === "text") {
+        return escapeText(node.text.replaceAll(/[\t\n\f\r ]+/g, " "));
+    }
+    if (node.type !== "element") return "";
+    const { name, children } = node;
     if (name === "br") return "\n";
-    if (name === "img") return renderImage(element, context);
-    if (name === "a") return renderLink(element, context, openMarks);
+    if (name === "img") return renderImage(node, context);
+    if (name === "a") return renderLink(node, context, openMarks);
     if (codeElements.has(name)) return renderCode(readText(children, context));
 
-    const mark = marks.get(name);
-    if (mark !== undefined && !openMarks.includes(mark)) {
-        const inside = renderInline(children, context, [...openMarks, mark]);
-        return wrap(inside, mark);
-    }
-
-    const inside = renderInline(children, context, openMarks);
-
     // A block that ends up in a line, such as in a table cell, is set apart.
-    return blockElements.has(name) ? ` ${inside} ` : inside;
+    return ` ${renderInline(children, context, openMarks)} `;
 }
 
-/** Puts a mark around text, keeping the spaces at its ends outside. */
-function wrap(text: string, mark: string): string {
-    const inside = text.trim();
+/**
+ * Puts a mark around text, between what comes before and after it. Spaces at
+ * the ends stay outside. So does punctuation that would stop the mark from
+ * opening or closing next to a letter, as in `**Note:**text`; where Markdown
+ * syntax stands there, the mark is left out.
+ */
+function wrap(
+    text: string,
+    mark: string,
+    before: string,
+    after: string,
+): string {
+    let inside = text.trim();
     if (inside === "") return text;
-    const start = text.slice(0, text.length - text.trimStart().length);
-    const end = text.slice(text.trimEnd().length);
+    let start = text.slice(0, text.length - text.trimStart().length);
+    let end = text.slice(text.trimEnd().length);
+    // `~~~` would not strike anything through.
+    if (mark === "~~") {
+        inside = inside.replace(/^~/, "\\~").replace(/(?<!\\)~$/, "\\~");
+    }
 
-    return `${start}${mark}${inside}${mark}${end}`;
+    // Marks of the same character beside these make one run with them, so
+    // what matters is the character on the far side of the run.
+    const run = mark.startsWith("*") ? /(?<!\\)\*+$/ : /(?<!\\)~+$/;
+    const previous = before.replace(run, "");
+    const following = after.replace(mark.startsWith("*") ? /^\*+/ : /^~+/, "");
+    if (start === "" && wordEndExpression.test(previous)) {
+        const marked = /^(?:\*|~~)*/.exec(inside)![0];
+        const rest = inside.slice(marked.length);
+        // Another mark between the letter and the text is punctuation too.
+        if (marked !== "" && marked[0] !== mark[0]) return text;
+        if (punctuationStartExpression.test(rest)) {
+            const moved = /^(?:\\.|!(?!\[)|[^\\`![<])/u.exec(rest)?.[0];
+            if (marked !== "" || moved === undefined) return text;
+            start = moved;
+            inside = inside.slice(moved.length);
+        }
+    }
+    if (end === "" && wordStartExpression.test(following)) {
+        const escaped = /(?<!\\)(?:\\\\)*(\\.)$/u.exec(inside)?.[1];
+        const marked =
+            escaped === undefined ? /(?:\*|~~)*$/.exec(inside)![0] : "";
+        const rest = inside.slice(0, inside.length - marked.length);
+        if (marked !== "" && marked[0] !== mark[0]) return text;
+        if (punctuationEndExpression.test(rest)) {
+            const moved = escaped ?? /[^)`>\]]$/u.exec(rest)?.[0];
+            if (marked !== "" || moved === undefined) return text;
+            end = moved;
+            inside = inside.slice(0, -moved.length);
+        }
+    }
+
+    const core = inside.trim();
+    if (core === "") return `${start}${inside}${end}`;
+    start += inside.slice(0, inside.length - inside.trimStart().length);
+    end = inside.slice(inside.trimEnd().length) + end;
+
+    return `${start}${mark}${core}${mark}${end}`;
 }
 
 /** Writes a code span whose fence is not in the code. */

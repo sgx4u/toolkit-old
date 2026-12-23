@@ -31,7 +31,7 @@ No function changes a value you pass in, and none throws. A function takes what 
 
 <h2 id="reading">📖 Reading a document</h2>
 
-The functions follow CommonMark and what GitHub adds to it. A `#` inside a code block is not a heading, and a repeated heading gets the anchor GitHub gives it.
+The functions follow CommonMark and what GitHub adds to it. Headings, sections, links, code blocks, tables and plain text come from one reading of the blocks, so they agree: code in a list or a quote is code, indented text that belongs to a list item is text, and YAML or TOML front matter is left out. A `#` inside a code block is not a heading, and a repeated heading gets the anchor GitHub gives it. `extractCodeBlocks` returns the fenced blocks outside quotes.
 
 ````ts
 import {
@@ -92,7 +92,7 @@ escapeMarkdown("2 * 3 * 4");
 
 <h2 id="converting">🔁 Converting HTML</h2>
 
-`htmlToMarkdown` keeps headings, lists, links, images, quotes, code and tables, and leaves out scripts and styles. `ignoreTags` leaves out more, such as a menu.
+`htmlToMarkdown` keeps headings, lists, links, images, quotes, code and tables, and leaves out scripts and styles. A cell that spans rows or columns leaves empty cells, and punctuation moves outside bold or italic where Markdown cannot write the mark beside a letter. `ignoreTags` leaves out more, such as a menu.
 
 ```ts
 import { htmlToMarkdown } from "@sgx4u/markdown-toolkit";

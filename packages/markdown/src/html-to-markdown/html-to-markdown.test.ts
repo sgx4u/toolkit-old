@@ -154,3 +154,37 @@ describe("htmlToMarkdown line breaks and GitHub code", () => {
         expect(htmlToMarkdown(html)).toBe("```ts\na\n```\n\n```\nb\n```");
     });
 });
+
+describe("htmlToMarkdown tables and marks", () => {
+    it("leaves a cell empty under a rowspan", () => {
+        const html =
+            "<table><tr><th>Name</th><th>Year</th><th>Win</th></tr>" +
+            "<tr><td rowspan=2>Ann</td><td>2020</td><td rowspan=2>no</td></tr>" +
+            "<tr><td>2021</td></tr></table>";
+        expect(htmlToMarkdown(html)).toBe(
+            "| Name | Year | Win |\n| --- | --- | --- |\n| Ann | 2020 | no |\n|  | 2021 |  |",
+        );
+    });
+
+    it.each([
+        ["<p><strong>Note:</strong>text</p>", "**Note**:text"],
+        ["<p><strong>100%</strong>sure</p>", "**100**%sure"],
+        ["<p>ab<strong>.cd</strong></p>", "ab.**cd**"],
+        ["<p><i>a</i><i>b</i></p>", "*ab*"],
+        ["<p><b>a</b><span><b>b</b></span></p>", "**ab**"],
+        ["<p><b><i>Note:</i></b>text</p>", "***Note***:text"],
+        ["<p><span><b>Name:</b></span><span>Ada</span></p>", "**Name**:Ada"],
+        ["<p><i>x y</i><b>[</b></p>", "*x y*\\["],
+        ["<p><b>(see)</b> below</p>", "**(see)** below"],
+        ["<p><b><a href=/u>a</a></b>s</p>", "[a](/u)s"],
+        ["<p>~<s>a</s></p>", "\\~~~a~~"],
+    ])("writes marks that Markdown reads in %j", (html, markdown) => {
+        expect(htmlToMarkdown(html)).toBe(markdown);
+    });
+
+    it("sets a nested list that does not start at 1 apart", () => {
+        expect(
+            htmlToMarkdown("<ol><li>a<ol start=5><li>b</li></ol></li></ol>"),
+        ).toBe("1. a\n\n   5. b");
+    });
+});

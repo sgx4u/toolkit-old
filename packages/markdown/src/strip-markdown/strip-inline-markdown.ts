@@ -88,8 +88,12 @@ export function stripInlineMarkdown(
         }
         if (character === "<") {
             const address = matchAt(autolinkExpression, text, index);
-            parts.push(address?.[1] ?? character);
-            index += address?.[0].length ?? 1;
+            // A tag or a comment stays as written, with what is in it.
+            const written = address
+                ? address[0]
+                : (matchAt(htmlExpression, text, index)?.[0] ?? character);
+            parts.push(address?.[1] ?? written);
+            index += written.length;
             continue;
         }
         if (character === "[" || text.startsWith("![", index)) {

@@ -9,6 +9,11 @@ import type { HtmlToMarkdownArgumentsType } from "./html-to-markdown.type.js";
 import type { RenderContextType } from "./render-context.js";
 import { blockElements, readText, renderInline } from "./render-inline.js";
 
+type TableCellType = {
+    text: string;
+    align: TextTableAlignType | undefined;
+};
+
 /** Elements that hold nothing to read. */
 const unreadableElements =
     "script style noscript template title svg math iframe object embed canvas".split(
@@ -30,7 +35,10 @@ const maximumSpan = 100;
  * are written as GitHub reads them; any other element gives its content.
  * A code block takes its language from a `language-` or `lang-` class, or
  * from the `highlight-source-` class GitHub puts around it. A `br` in a
- * table cell is written as `<br>`.
+ * table cell is written as `<br>`, and the columns a `colspan` or `rowspan`
+ * takes up are left as empty cells. Bold, italic and strikethrough keep
+ * punctuation at their edge outside when a letter follows on the other side,
+ * since Markdown cannot write them otherwise.
  * The content of `script`, `style`, `noscript`, `template`, `title`, `svg`,
  * `math`, `iframe`, `object`, `embed` and `canvas` is left out, as are
  * comments. Text is escaped only where it would read as Markdown. A
@@ -251,7 +259,8 @@ function renderItem(
     let body = "";
     for (const block of renderBlocks(element.children, context)) {
         // A nested list follows its text without an empty line.
-        const gap = /^(- |\d+\. )/.test(block) ? "\n" : "\n\n";
+        // Only a list that starts at 1 can follow a line without one.
+        const gap = /^(- |1\. )/.test(block) ? "\n" : "\n\n";
         body += body === "" ? block : `${gap}${block}`;
     }
     const box = findCheckbox(element);
@@ -302,7 +311,9 @@ function renderTable(
     const rows: HtmlElementNodeType[] = [];
     const captions: string[] = [];
     collectRows(element, context, rows, captions);
-    const cells = rows.map((row) => readCells(row, context));
+    // For each column, how many more rows a cell above it reaches into.
+    const spanned: number[] = [];
+    const cells = rows.map((row) => readCells(row, context, spanned));
     if (cells.every((row) => row.every((cell) => cell.text === ""))) {
         return captions;
     }
@@ -344,23 +355,50 @@ function collectRows(
     }
 }
 
-/** The cells of a row as one line each, with `colspan` as empty cells. */
+/**
+ * The cells of a row as one line each, with an empty cell for each column
+ * that a `colspan`, or a `rowspan` from a row above, takes up. `spanned` is
+ * changed for the next row.
+ */
 function readCells(
     row: HtmlElementNodeType,
     context: RenderContextType,
-): { text: string; align: TextTableAlignType | undefined }[] {
-    const cells: ReturnType<typeof readCells> = [];
+    spanned: number[],
+): TableCellType[] {
+    const cells: TableCellType[] = [];
+    const skipSpanned = (): void => {
+        while ((spanned[cells.length] ?? 0) > 0) {
+            spanned[cells.length]! -= 1;
+            cells.push({ text: "", align: undefined });
+        }
+    };
     for (const node of row.children) {
         if (node.type !== "element") continue;
         if (node.name !== "td" && node.name !== "th") continue;
+        skipSpanned();
+        const columns = Number(node.attributes.colspan ?? 1);
+        const below = Number(node.attributes.rowspan ?? 1) - 1;
+        const first = cells.length;
         cells.push({
             text: renderCell(node.children, context),
             align: readAlign(node),
         });
-        const span = Number(node.attributes.colspan ?? 1);
-        for (let i = 1; i < Math.min(span, maximumSpan); i += 1) {
+        for (let i = 1; i < Math.min(columns, maximumSpan); i += 1) {
             cells.push({ text: "", align: undefined });
         }
+        if (below > 0 && first < maximumSpan) {
+            for (let column = first; column < cells.length; column += 1) {
+                spanned[column] = below;
+            }
+        }
+    }
+    // Columns after the last cell that are still taken up.
+    for (let column = cells.length; column < spanned.length; column += 1) {
+        if ((spanned[column] ?? 0) === 0) continue;
+        while (cells.length < column) {
+            cells.push({ text: "", align: undefined });
+        }
+        skipSpanned();
     }
 
     return cells;

@@ -1,4 +1,7 @@
-import { readMarkdownBlocks } from "../utils/markdown-blocks.util.js";
+import {
+    readMarkdownBlocks,
+    type MarkdownSegmentType,
+} from "../utils/markdown-blocks.util.js";
 import type { MarkdownTableType } from "./extract-markdown-tables.type.js";
 
 /**
@@ -11,7 +14,7 @@ import type { MarkdownTableType } from "./extract-markdown-tables.type.js";
  * row is filled with empty cells and a long one is cut to the header. A column
  * with no colon is `"left"`. A cell keeps its inline Markdown and `<br>`, and
  * `\|` becomes `|`; {@link stripMarkdown} gives the plain text of a cell.
- * Tables in code, HTML blocks, comments and YAML front matter are skipped,
+ * Tables in code, HTML blocks, comments and front matter are skipped,
  * and a table in a quote or a list is read. A table stops before its short
  * rows need more than 500,000 filled cells. A document without a table gives
  * `[]`. Nothing throws and no input is mutated.
@@ -25,5 +28,18 @@ import type { MarkdownTableType } from "./extract-markdown-tables.type.js";
  * @see {@link formatMarkdownTable} Writes rows as a table.
  */
 export function extractMarkdownTables(markdown: string): MarkdownTableType[] {
-    return readMarkdownBlocks(markdown).tables;
+    return readMarkdownBlocks(markdown).blocks.flatMap((block) => {
+        if (block.kind !== "table") return [];
+        const header = block.header.map(readCell);
+        const rows = block.rows.map((row) =>
+            header.map((_, column) => readCell(row[column])),
+        );
+
+        return [{ header, rows, align: block.align }];
+    });
+}
+
+/** The text of a cell, with `\\|` read as `|`. An absent cell is empty. */
+function readCell(cell: MarkdownSegmentType | undefined): string {
+    return cell?.text.replaceAll("\\|", "|") ?? "";
 }
