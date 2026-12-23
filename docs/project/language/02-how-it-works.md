@@ -16,6 +16,7 @@
 - [Your input is never changed, and nothing throws](#contract)
 - [English, unless it takes a locale](#english)
 - [Numbers in words](#numbers)
+- [Key phrases and offensive words](#phrases)
 - [The data comes with the function](#data)
 - [What is a guess](#guesses)
 - [What you can import](#import)
@@ -30,7 +31,11 @@ No function changes a value you pass in, and none throws. A function takes what 
 
 <h2 id="english">🔤 English, unless it takes a locale</h2>
 
-The word forms, number words, syllables, readability scores and phonetic codes follow English. `removeStopWords` and `extractKeywords` take a `locale` for the list of [stop words](../../glossary.md#language-words), and `formatCount` takes one for its number. A language without a list keeps every word, and a malformed locale such as `"en_US"` is read as English.
+The word forms, number words, syllables, readability scores and phonetic codes follow English. `removeStopWords`, `extractKeywords` and `extractKeyPhrases` take a `locale` for the list of [stop words](../../glossary.md#language-words), and `formatCount` takes one for its number. A language without a list keeps every word, and a malformed locale such as `"en_US"` is read as English.
+
+`pluralize`, `singularize` and `formatCount` inflect the last word of a phrase, and in an `X of Y` phrase the noun before `of`, so `cup of coffee` becomes `cups of coffee`. Spaces and punctuation after the noun are kept, and a possessive such as `child's` stays as it is.
+
+Where words are compared, `’` counts as `'` and an accent typed as a separate mark counts as the composed letter. A `stemWord` stem is written that way; other text you get back is as you wrote it. `getIndefiniteArticle` reads a word in capitals letter by letter, so give a shouted word in lower case.
 
 ```ts
 import {
@@ -57,7 +62,7 @@ removeStopWords("the cat and the hat");
 
 <h2 id="numbers">🔢 Numbers in words</h2>
 
-Large numbers follow millions unless you ask for `system: "indian"`, which groups by lakh and crore. `parseNumberWords` reads both, and gives `undefined` for text that is not one number.
+Large numbers follow millions unless you ask for `system: "indian"`, which groups by lakh and crore. `parseNumberWords` reads both, and gives `undefined` for text that is not one number. `spellCurrency` rounds to the ISO 4217 decimal places of each currency it names, on every runtime, with a half going away from zero as the number is written.
 
 ```ts
 import {
@@ -74,6 +79,24 @@ spellCurrency({ amount: -2.5, currency: "GBP" });
 
 parseNumberWords("minus one point five");
 // -1.5
+```
+
+<br />
+
+<h2 id="phrases">🔎 Key phrases and offensive words</h2>
+
+`extractKeyPhrases` treats each run of words between stop words, punctuation and line breaks as one phrase. Long and repeated phrases score highest.
+
+`findProfanity` finds whole words only, so `class` passes. It reads simple disguises such as `sh1t` and `f*ck`, but not letters spaced apart or words joined together. Text written without spaces, such as Japanese or Thai, is split into words first. Its list is English, with about 140 swear words and slurs chosen from [`cuss`](https://github.com/words/cuss) (MIT license). It leaves out mild words and words with a common innocent meaning, so add your own with `extraWords` and let one through with `allowedWords`.
+
+```ts
+import { extractKeyPhrases, findProfanity } from "@sgx4u/language-toolkit";
+
+extractKeyPhrases({ text: "red apples and a red apple", limit: 1 });
+// [{ phrase: "red apples", score: 8 }]
+
+findProfanity("What the f*ck");
+// [{ word: "fuck", start: 9, end: 13 }]
 ```
 
 <br />

@@ -212,10 +212,11 @@
 
 <h2 id="language-words">🗣️ Language words</h2>
 
+- **Key phrase** — a run of words with no stop word, punctuation or line break inside it, such as `machine learning`. `extractKeyPhrases` ranks them. See [language](./brain/modules/language/README.md).
 - **Minor unit** — the fraction of a currency, such as a cent or a paisa.
 - **Phonetic code** — a short code for how an English word sounds, so words that sound alike share one. `getSoundex`, `getMetaphone` and `getDoubleMetaphone` return one. See [language](./brain/modules/language/README.md).
 - **Stem** — the part of a word its forms share, such as `run` for `running`. `stemWord` returns the Porter2 stem, which is not always a word.
-- **Stop word** — a word so common that it says little about the subject of a text, such as `the`. `removeStopWords` and `extractKeywords` drop these words.
+- **Stop word** — a word so common that it says little about the subject of a text, such as `the`. `removeStopWords` and `extractKeywords` drop these words, and `extractKeyPhrases` ends a phrase at one.
 
 <br />
 

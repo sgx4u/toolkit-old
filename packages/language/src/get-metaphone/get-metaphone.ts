@@ -8,8 +8,8 @@ import { readPhoneticLetters } from "../utils/phonetic.util.js";
  * first, so it is `K`. A leading `KN`, `GN`, `PN`,
  * `AE`, or `WR` drops the first letter. `B` is dropped after a final `M`.
  * `C` becomes `X` before `IA` or `H`, except `SCH`, which becomes `K`.
- * Otherwise `C` becomes `S` before `I`, `E`, or `Y`, and `K` in other
- * cases. `D` becomes `J` before `GE`, `GY`, or `GI`, and `T` otherwise.
+ * Otherwise `C` is dropped in `SCI`, `SCE` and `SCY`, becomes `S` before
+ * `I`, `E`, or `Y`, and `K` in other cases. `D` becomes `J` before `GE`, `GY`, or `GI`, and `T` otherwise.
  * `G` is dropped before `H` when that `H` is not at the end and is not
  * before a vowel, before a final `N`, and before a final `NED`. `G`
  * becomes `J` before `I`, `E`, or `Y` unless the pair is `GG`, and `K`
@@ -29,6 +29,7 @@ import { readPhoneticLetters } from "../utils/phonetic.util.js";
  * getMetaphone("Smith") // "SM0"
  * getMetaphone("Robert") // "RBRT"
  * getMetaphone("Knight") // "NT"
+ * getMetaphone("science") // "SNS"
  * getMetaphone("") // undefined
  * @see {@link getSoundex} Encodes an English name as a four-character code.
  * @see {@link getDoubleMetaphone} Returns two codes, for a second pronunciation.
@@ -225,7 +226,8 @@ function encodeC({
     }
 
     if (next === "I" || next === "E" || next === "Y") {
-        return { text: "S", advance: 1 };
+        // The `S` before it already gives the sound, as in `scene`.
+        return { text: previous === "S" ? "" : "S", advance: 1 };
     }
 
     return { text: "K", advance: 1 };

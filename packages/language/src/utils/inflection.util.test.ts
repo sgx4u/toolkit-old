@@ -8,7 +8,7 @@ describe("pluralForm", () => {
         expect(pluralForm("CAT")).toBe("CATS");
         expect(pluralForm("iPhone")).toBe("iPhones");
         expect(pluralForm("cacti")).toBe("cacti");
-        expect(pluralForm("")).toBe("s");
+        expect(pluralForm("")).toBe("");
     });
 });
 

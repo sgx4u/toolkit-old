@@ -11,6 +11,7 @@ import type { GetJsonPointerValueArgumentsType } from "./get-json-pointer-value.
  * @example
  * getJsonPointerValue({ document: { a: [5, 6] }, pointer: "/a/1" }); // 6
  * getJsonPointerValue({ document: {}, pointer: "/a" }); // undefined
+ * @see {@link queryJson}
  */
 export function getJsonPointerValue({
     document,
