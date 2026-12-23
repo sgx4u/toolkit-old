@@ -14,8 +14,8 @@ import { toAsciiLowerCase } from "../utils/ascii-case.util.js";
  * is written as `gmail.com`, and `pm.me`, `protonmail.com` and
  * `protonmail.ch` as `proton.me`.
  *
- * An address keeps its local part when leaving a part out would give an address
- * that `isEmail` does not accept, such as `aaa.+news@outlook.com`.
+ * An address is only written in lower case when leaving a part out would give
+ * one that `isEmail` does not accept, such as `aaa.+news@outlook.com`.
  *
  * Every other domain keeps its whole address, also when the provider hosts
  * it, because the text does not show who hosts a domain.
