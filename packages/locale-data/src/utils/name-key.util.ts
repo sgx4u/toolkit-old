@@ -12,19 +12,34 @@ const plainLetters: Readonly<Record<string, string>> = {
     ß: "ss",
 };
 
+/** The marks written as an apostrophe. */
+const apostrophes = /['’‘ʼʻ]/g;
+
+/**
+ * The keys of a name: one with its apostrophes left out and one with them read
+ * as a space, so "Cote dIvoire" and "Cote d Ivoire" both meet
+ * "Côte d’Ivoire". Two spellings are of one name when they share a key. A name
+ * without an apostrophe has one key.
+ */
+export function toNameKeys(name: string): string[] {
+    const joined = toNameKey(name.replace(apostrophes, ""));
+    const spaced = toNameKey(name.replace(apostrophes, " "));
+
+    return joined === spaced ? [joined] : [joined, spaced];
+}
+
 /**
  * The form two spellings of a name share: without case, accents and
  * punctuation, with `&` read as "and", a leading "the" dropped and "St" read
  * as "Saint". Letters such as `ł` and `ø` read as their plain letters, and
- * dotted initials such as "U.K." as one word.
+ * dotted initials such as "U.K." or "U. K." as one word.
  */
-export function toNameKey(name: string): string {
+function toNameKey(name: string): string {
     return name
         .normalize("NFKD")
         .replace(/\p{M}+/gu, "")
-        .replace(/(?<!\p{L})(\p{L})\.(?=\p{L}(?!\p{L}))/gu, "$1")
+        .replace(/(?<!\p{L})(\p{L})\.\s*(?=\p{L}(?!\p{L}))/gu, "$1")
         .toLowerCase()
-        .replace(/[ʻʼ]/g, "")
         .replace(/[ıłđøæœðþħß]/g, (letter) => plainLetters[letter] ?? letter)
         .replaceAll("&", " and ")
         .replace(/[^\p{L}\p{N}]+/gu, " ")

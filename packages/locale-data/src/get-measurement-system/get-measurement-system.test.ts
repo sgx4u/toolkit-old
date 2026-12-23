@@ -20,4 +20,13 @@ describe("getMeasurementSystem", () => {
     it("returns undefined for an unknown country", () => {
         expect(getMeasurementSystem("ZZ")).toBeUndefined();
     });
+
+    it.each(["AS", "GU", "MP", "PR", "VI"])(
+        "gives the United States territory %s the units of the United States",
+        (territory) => {
+            expect(getMeasurementSystem(territory)).toEqual(
+                getMeasurementSystem("US"),
+            );
+        },
+    );
 });

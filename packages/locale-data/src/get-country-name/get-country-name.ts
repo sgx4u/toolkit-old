@@ -23,14 +23,12 @@ export function getCountryName(
     const { country: code, locale }: GetCountryNameArgumentsType =
         typeof input === "string" ? { country: input } : input;
     const record = getCountry(code);
-    if (record === undefined) return undefined;
+    const localized = findDisplayName({
+        functionName: "getCountryName",
+        type: "region",
+        code: record?.alpha2,
+        locale,
+    });
 
-    return (
-        findDisplayName({
-            functionName: "getCountryName",
-            type: "region",
-            code: record.alpha2,
-            locale,
-        }) ?? record.name
-    );
+    return record && (localized ?? record.name);
 }

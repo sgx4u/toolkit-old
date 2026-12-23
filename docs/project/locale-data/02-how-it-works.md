@@ -61,11 +61,11 @@ listCountries({ locale: "de" })[1]?.alpha2;
 // "EG", second in the German order
 ```
 
-`findCountryByName` reads a name without case, accents or punctuation, so "U.K." reads as "UK". It knows the everyday names and the short names of ISO 3166-1, but not most official long names such as "Republic of India".
+`findCountryByName` reads a name without case, accents or punctuation, so "U.K." reads as "UK". An apostrophe may be typed either way or left out, so "Cote dIvoire" is found. It knows the everyday names and the short names of ISO 3166-1, but not most official long names such as "Republic of India".
 
 `Intl` names Tagalog as Filipino and Twi as Akan, so `getLanguageName` and the order of `listLanguages` use the English name of the data for those two.
 
-The `languages` of a country are those official in the whole country, such as the languages of South Africa and Romansh in Switzerland. One official only in a part, such as those of the states of India or Spain, is not listed, and neither is one without an ISO 639-1 code.
+The `languages` of a country are those official in the whole country, such as the languages of South Africa and Romansh in Switzerland. One official only in a part, such as those of the states of India or Spain, is not listed, and neither is one without an ISO 639-1 code. So French, a working language in Burkina Faso, Mali and Niger, is not listed for them. Where CLDR differs from the Wikipedia list of official languages, the list decides.
 
 <br />
 
@@ -93,7 +93,7 @@ getSubdivisions("GB").filter((part) => part.parent === undefined).length;
 // 4
 ```
 
-Names are the English ones of Unicode CLDR, so a local name that differs is not found. Where CLDR has an outdated or missing name, or one of another part, the English label of Wikidata replaces it.
+Names are the English ones of Unicode CLDR, so a local name that differs is not found. Where CLDR has an outdated or missing name, one of another part, one that is cut or one that is not in English, the English label of Wikidata replaces it.
 
 <br />
 
@@ -101,7 +101,7 @@ Names are the English ones of Unicode CLDR, so a local name that differs is not 
 
 `isCountryInGroup` and `getCountryGroups` know the European Union, the European Economic Area, the eurozone, the Schengen area, SEPA, EFTA, the Gulf Cooperation Council and ASEAN, as of 23 December 2026. SEPA holds the territories the European Payments Council lists; the other groups hold states only. This is not legal or tax advice.
 
-`getMeasurementSystem` gives the distance unit, temperature unit and paper size of a country.
+`getMeasurementSystem` gives the distance unit, temperature unit and paper size of a country. The territories of the United States, such as Guam and Puerto Rico, have its units, because people there use miles, degrees Fahrenheit and US Letter paper.
 
 <br />
 

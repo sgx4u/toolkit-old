@@ -46,6 +46,37 @@ describe("getCountry", () => {
         expect(getCountry("ES")?.languages).toEqual(["es"]);
     });
 
+    it.each([
+        ["AF", "fa ps"],
+        ["UA", "uk"],
+        ["IL", "he"],
+        ["MG", "fr mg"],
+        ["NG", "en"],
+        ["DZ", "ar"],
+        ["TN", "ar"],
+        ["MA", "ar"],
+        ["SN", "fr"],
+        ["BF", "ff"],
+        ["ML", "bm ff"],
+        ["NE", "ha"],
+        ["BW", "en"],
+        ["MW", "en"],
+        ["EC", "es"],
+        ["PE", "es"],
+        ["ER", "ti"],
+        ["ET", "aa am om so ti"],
+        ["FJ", "en fj hi"],
+        ["NO", "nb nn no se"],
+        ["VA", "it la"],
+        ["FO", "da fo"],
+        ["CW", "en nl"],
+        ["MP", "ch en"],
+    ])("lists the corrected languages of %s", (code, languages) => {
+        expect([...(getCountry(code)?.languages ?? [])].sort()).toEqual(
+            languages.split(" "),
+        );
+    });
+
     it("returns undefined for an unknown code", () => {
         for (const code of ["", "UK", "ZZ", "0000", " IN", "constructor"]) {
             expect(getCountry(code)).toBeUndefined();

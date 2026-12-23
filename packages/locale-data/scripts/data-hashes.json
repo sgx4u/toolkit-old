@@ -1,11 +1,11 @@
 {
     "calling-codes.data.ts": "6ec97aee6bbeb4167b2cb572954d2cf1c77929037c8fd2779e3e11bca5491155",
     "codes.type.ts": "df2dbf237b8fc86196a6d57629ee80a6b82acd468b8e0240ec2303b7f830104d",
-    "countries.data.ts": "2301f77d62ed043d70fc8862773501044857e624d93dab720dd37a1e8f8992f9",
-    "country-aliases.data.ts": "4e6f6021c5da3d6942bd7b68bbe5e0d79cb0b858084d1aec77dc9c185cceefda",
+    "countries.data.ts": "664310781b53ad5db5efedb89cd0f0874f6a6a0f205b9fcf93de0231616458ad",
+    "country-aliases.data.ts": "328f6c18faa499f31de7afdfff2f42755a8a0485947add7f138ce49208a8e1b8",
     "country-groups.data.ts": "37e1595f0d1564418265a891c4292a542a2872469cd4407b4d7dea5be2977015",
     "currencies.data.ts": "d852f0f5c8493038e4469ea549c0bc74f504dcf44bcac5991209d3578e9831ec",
     "languages.data.ts": "73efc02d533c7667e715e60e0b2ee41b38f454d8d26ac03da50b9505c9f0dd81",
-    "measurement.data.ts": "d034d09af0525d6791f92c7030acf1ec89ae791d8aef9474f60281105be537e3",
-    "subdivisions.data.ts": "08b7cae23cb54cb668ee98db97742dbc0f0b1ab96bff0dd057ed6abf1255a775"
+    "measurement.data.ts": "415ae18e13a442772ea59ea39e4f471745fc2fe5da41b7e8e9c6a1813aedbd2c",
+    "subdivisions.data.ts": "3c7b6d502d52f01ff0fe8191e8b382a0bda75677ee7f29006531c35b7dcfc892"
 }

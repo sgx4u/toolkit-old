@@ -11,7 +11,8 @@ import type { MeasurementSystemType } from "./get-measurement-system.type.js";
  *
  * It is for the defaults of a new account; let people change them. The country
  * is any code `getCountry` reads, and an unknown one gives `undefined`. The
- * values are those of Unicode CLDR.
+ * values are those of Unicode CLDR, and the territories of the United States
+ * have the units of the United States.
  *
  * @example
  * getMeasurementSystem("US") // { distance: "mile", temperature: "fahrenheit", paperSize: "letter" }

@@ -24,14 +24,12 @@ export function getCurrencyName(
     const { currency: code, locale }: GetCurrencyNameArgumentsType =
         typeof input === "string" ? { currency: input } : input;
     const record = getCurrency(code);
-    if (record === undefined) return undefined;
+    const localized = findDisplayName({
+        functionName: "getCurrencyName",
+        type: "currency",
+        code: record?.code,
+        locale,
+    });
 
-    return (
-        findDisplayName({
-            functionName: "getCurrencyName",
-            type: "currency",
-            code: record.code,
-            locale,
-        }) ?? record.name
-    );
+    return record && (localized ?? record.name);
 }

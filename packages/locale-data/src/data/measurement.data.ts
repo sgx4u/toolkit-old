@@ -35,9 +35,12 @@
  *
  * SPDX-License-Identifier: Unicode-3.0
  *
+ * - The territories of the United States listed in scripts/sources.json use its
+ *   units.
+ *
  * Written by scripts/write-data.mjs. Do not edit by hand.
  */
-export const mileCountries: string = "GB LR MM US";
-export const fahrenheitCountries: string = "BS BZ KY PR PW US";
+export const mileCountries: string = "AS GB GU LR MM MP PR US VI";
+export const fahrenheitCountries: string = "AS BS BZ GU KY MP PR PW US VI";
 export const letterPaperCountries: string =
-    "BZ CA CL CO CR GT MX NI PA PH PR SV US VE";
+    "AS BZ CA CL CO CR GT GU MP MX NI PA PH PR SV US VE VI";

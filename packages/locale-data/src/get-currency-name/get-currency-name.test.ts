@@ -27,4 +27,10 @@ describe("getCurrencyName", () => {
             "getCurrencyName: locale must be a BCP 47 locale, received !",
         );
     });
+
+    it("rejects a malformed locale for an unknown code too", () => {
+        expect(() =>
+            getCurrencyName({ currency: "ZZZ", locale: "!!" }),
+        ).toThrow(RangeError);
+    });
 });

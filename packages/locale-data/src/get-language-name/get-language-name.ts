@@ -25,14 +25,12 @@ export function getLanguageName(
     const { language: code, locale }: GetLanguageNameArgumentsType =
         typeof input === "string" ? { language: input } : input;
     const record = getLanguage(code);
-    if (record === undefined) return undefined;
+    const localized = findDisplayName({
+        functionName: "getLanguageName",
+        type: "language",
+        code: record?.code,
+        locale,
+    });
 
-    return (
-        findDisplayName({
-            functionName: "getLanguageName",
-            type: "language",
-            code: record.code,
-            locale,
-        }) ?? record.name
-    );
+    return record && (localized ?? record.name);
 }

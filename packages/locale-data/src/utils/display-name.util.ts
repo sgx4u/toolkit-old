@@ -4,8 +4,8 @@ export type DisplayNameArgumentsType = {
     functionName: string;
     /** The kind of code. */
     type: "region" | "currency" | "language";
-    /** A code `Intl.DisplayNames` reads. */
-    code: string;
+    /** A code `Intl.DisplayNames` reads, or `undefined` for an unknown one. */
+    code: string | undefined;
     /** A BCP 47 locale, or `undefined` for the English name of the data. */
     locale: string | undefined;
 };
@@ -15,8 +15,11 @@ const readAsAnother: ReadonlySet<string> = new Set(["tl", "tw"]);
 
 /**
  * The name of a code in a locale from `Intl.DisplayNames`, or `undefined`
- * when there is no locale, the runtime has no name in it, or it names the code
- * as another language.
+ * when there is no code or locale, the runtime has no name in the locale, or it
+ * names the code as another language.
+ *
+ * @throws {RangeError} When `locale` is not a BCP 47 locale, with or without a
+ * code.
  */
 export function findDisplayName(
     displayNameArguments: DisplayNameArgumentsType,
@@ -26,6 +29,7 @@ export function findDisplayName(
         return undefined;
     }
 
+    if (code === undefined) return undefined;
     if (type === "language" && readAsAnother.has(code)) return undefined;
 
     return new Intl.DisplayNames(locale, { type, fallback: "none" }).of(code);

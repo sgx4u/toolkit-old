@@ -280,7 +280,14 @@ const officialLanguages = (code) => {
         .map((tag) => (tag === "fil" ? "tl" : tag))
         .filter((tag) => languageCodes.has(tag));
 
-    return [...new Set(codes)];
+    const removed = sources.removedOfficialLanguages.codes[code] ?? [];
+    for (const tag of removed) {
+        if (!codes.includes(tag)) {
+            throw new Error(`Not an official language of ${code}: ${tag}`);
+        }
+    }
+
+    return [...new Set(codes)].filter((tag) => !removed.includes(tag));
 };
 const callingCodeByCountry = new Map(
     Object.entries(phoneCallingCodes).flatMap(([callingCode, regions]) =>
@@ -327,7 +334,8 @@ Checked ${sources.checked}. Sources:
 
 - Calling codes: ${phoneNotice}
 
-- Capitals and official languages the sources above do not give are listed in
+- Capitals that are corrected, and official languages that are added or
+  removed after the Wikipedia lists and articles, are listed in
   scripts/sources.json.`,
     `import type { CountryType } from "../get-country/get-country.type.js";
 
@@ -535,16 +543,24 @@ ${Object.entries(sources.groupSources.pages)
 const measurement = (await supplemental("measurementData")).measurementData;
 const temperature = (await supplemental("unitPreferenceData"))
     .unitPreferenceData.temperature.weather;
+// The territories of the United States follow it whatever CLDR says.
+const { codes: usTerritories } = sources.usTerritories;
 const listOf = (entries, test) =>
     sorted(
-        Object.keys(entries).filter(
-            (code) => countryCodes.has(code) && test(entries[code]),
-        ),
+        new Set([
+            ...Object.keys(entries).filter(
+                (code) => countryCodes.has(code) && test(entries[code]),
+            ),
+            ...usTerritories,
+        ]),
     );
 writeData(
     "measurement.data.ts",
     `The countries that differ from kilometre, Celsius and A4 paper. Checked
-${sources.checked}. Source: ${unicodeNotice}`,
+${sources.checked}. Source: ${unicodeNotice}
+
+- The territories of the United States listed in scripts/sources.json use its
+  units.`,
     `export const mileCountries: string = ${json(listOf(measurement.measurementSystem, (value) => value !== "metric"))};
 export const fahrenheitCountries: string = ${json(listOf(temperature, (value) => value[0].unit === "fahrenheit"))};
 export const letterPaperCountries: string = ${json(listOf(measurement.paperSize, (value) => value === "US-Letter"))};`,

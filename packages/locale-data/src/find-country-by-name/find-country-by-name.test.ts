@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { COUNTRIES } from "../data/countries.data.js";
 import { countryAliases } from "../data/country-aliases.data.js";
-import { toNameKey } from "../utils/name-key.util.js";
+import { toNameKeys } from "../utils/name-key.util.js";
 import { findCountryByName } from "./find-country-by-name.js";
 
 describe("findCountryByName", () => {
@@ -42,8 +42,39 @@ describe("findCountryByName", () => {
         ["Holy See (Vatican City State)", "VA"],
         ["Virgin Islands, British", "VG"],
         ["Virgin Islands, U.S.", "VI"],
+        ["Macau", "MO"],
+        ["Democratic Republic of Congo", "CD"],
+        ["Republic of Congo", "CG"],
+        ["Lao PDR", "LA"],
+        ["Slovak Republic", "SK"],
+        ["State of Palestine", "PS"],
+        ["U. S. A.", "US"],
+        ["Cote dIvoire", "CI"],
+        ["Cote d Ivoire", "CI"],
     ])("reads %s as %s", (name, code) => {
         expect(findCountryByName(name)?.alpha2).toBe(code);
+    });
+
+    it("finds every name with an apostrophe however it is typed", () => {
+        const named = COUNTRIES.flatMap((country) =>
+            [
+                country.name,
+                ...(countryAliases[country.alpha2]?.split("|") ?? []),
+            ]
+                .filter((name) => /['’ʻ]/.test(name))
+                .map((name) => ({ name, code: country.alpha2 })),
+        );
+
+        expect(named.length).toBeGreaterThan(0);
+        for (const { name, code } of named) {
+            for (const mark of ["'", "’", "", " "]) {
+                const typed = name.replace(/['’ʻ]/g, mark);
+                expect([typed, findCountryByName(typed)?.alpha2]).toEqual([
+                    typed,
+                    code,
+                ]);
+            }
+        }
     });
 
     it("returns undefined for a name it does not know", () => {
@@ -57,12 +88,13 @@ describe("findCountryByName", () => {
         for (const country of COUNTRIES) {
             const aliases = countryAliases[country.alpha2]?.split("|") ?? [];
             for (const name of [country.name, ...aliases]) {
-                const key = toNameKey(name);
-                expect([name, owners.get(key) ?? country.alpha2]).toEqual([
-                    name,
-                    country.alpha2,
-                ]);
-                owners.set(key, country.alpha2);
+                for (const key of toNameKeys(name)) {
+                    expect([name, owners.get(key) ?? country.alpha2]).toEqual([
+                        name,
+                        country.alpha2,
+                    ]);
+                    owners.set(key, country.alpha2);
+                }
             }
         }
     });

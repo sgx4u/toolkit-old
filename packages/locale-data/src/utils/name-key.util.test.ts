@@ -1,25 +1,38 @@
 import { describe, expect, it } from "vitest";
-import { toNameKey } from "./name-key.util.js";
+import { toNameKeys } from "./name-key.util.js";
 
-describe("toNameKey", () => {
+describe("toNameKeys", () => {
     it("drops case, accents and punctuation", () => {
-        expect(toNameKey("  CÔTE d’Ivoire ")).toBe("cote d ivoire");
-        expect(toNameKey("St. Kitts & Nevis")).toBe("saint kitts and nevis");
-        expect(toNameKey("The Gambia")).toBe("gambia");
-        expect(toNameKey(" .-")).toBe("");
+        expect(toNameKeys("  CÔTE-divoire ")).toEqual(["cote divoire"]);
+        expect(toNameKeys("St. Kitts & Nevis")).toEqual([
+            "saint kitts and nevis",
+        ]);
+        expect(toNameKeys("The Gambia")).toEqual(["gambia"]);
+        expect(toNameKeys(" .-")).toEqual([""]);
     });
 
+    it.each(["'", "’", "‘", "ʼ", "ʻ"])(
+        "reads the apostrophe %s as nothing and as a space",
+        (mark) => {
+            expect(toNameKeys(`Cote d${mark}Ivoire`)).toEqual([
+                "cote divoire",
+                "cote d ivoire",
+            ]);
+        },
+    );
+
     it("reads letters NFKD leaves whole as plain ones", () => {
-        expect(toNameKey("Adıyaman Łódź Đồng Trøndelag")).toBe(
+        expect(toNameKeys("Adıyaman Łódź Đồng Trøndelag")).toEqual([
             "adiyaman lodz dong trondelag",
-        );
-        expect(toNameKey("Hawaiʻi Æ ð þ ħ œ ß")).toBe("hawaii ae d th h oe ss");
+        ]);
+        expect(toNameKeys("Æ ð þ ħ œ ß")).toEqual(["ae d th h oe ss"]);
     });
 
     it("joins dotted initials", () => {
-        expect(toNameKey("U.K.")).toBe("uk");
-        expect(toNameKey("U.A.E")).toBe("uae");
-        expect(toNameKey("Washington D.C.")).toBe("washington dc");
-        expect(toNameKey("St.Lucia")).toBe("saint lucia");
+        expect(toNameKeys("U.K.")).toEqual(["uk"]);
+        expect(toNameKeys("U. S. A.")).toEqual(["usa"]);
+        expect(toNameKeys("U.A.E")).toEqual(["uae"]);
+        expect(toNameKeys("Washington D.C.")).toEqual(["washington dc"]);
+        expect(toNameKeys("St.Lucia")).toEqual(["saint lucia"]);
     });
 });

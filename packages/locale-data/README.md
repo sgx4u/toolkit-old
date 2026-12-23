@@ -180,3 +180,5 @@ Owner: `@sgx4u`
 <h2 id="license">📄 License</h2>
 
 [MIT](https://github.com/sgx4u/toolkit/blob/develop/LICENSE) © 2026 Subhajit Ghosh
+
+The MIT licence covers the code. The data keep the terms of their sources: the Unicode License v3, CC BY 4.0, CC0 1.0 and Apache 2.0, as listed under [Data and sources](#sources). The ISO 4217 list published by SIX states no open licence.

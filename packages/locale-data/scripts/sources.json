@@ -56,9 +56,10 @@
             "DR Congo",
             "DRC",
             "Democratic Republic of the Congo",
-            "Congo, The Democratic Republic of the"
+            "Congo, The Democratic Republic of the",
+            "Democratic Republic of Congo"
         ],
-        "CG": ["Republic of the Congo", "Congo"],
+        "CG": ["Republic of the Congo", "Republic of Congo", "Congo"],
         "CN": ["PRC", "People's Republic of China"],
         "CV": ["Cape Verde"],
         "GB": [
@@ -74,7 +75,7 @@
             "Korea, Democratic People's Republic of"
         ],
         "KR": ["Republic of Korea", "Korea, Republic of"],
-        "LA": ["Lao People's Democratic Republic", "Lao"],
+        "LA": ["Lao People's Democratic Republic", "Lao", "Lao PDR"],
         "MD": ["Republic of Moldova", "Moldova, Republic of"],
         "MK": ["Macedonia"],
         "MM": ["Burma"],
@@ -104,11 +105,13 @@
             "Micronesia, Federated States of"
         ],
         "MF": ["Saint Martin (French part)"],
-        "PS": ["Palestine, State of"],
+        "PS": ["Palestine, State of", "State of Palestine"],
         "SX": ["Sint Maarten (Dutch part)"],
         "TW": ["Taiwan, Province of China"],
         "VG": ["Virgin Islands, British"],
-        "VI": ["Virgin Islands, U.S."]
+        "VI": ["Virgin Islands, U.S."],
+        "MO": ["Macau"],
+        "SK": ["Slovak Republic"]
     },
     "subdivisionNames": [
         {
@@ -244,6 +247,100 @@
                 "UG-331": "Omoro",
                 "VE-X": "La Guaira"
             }
+        },
+        {
+            "note": "Kazakhstan, Czechia, Russia, Belarus, Latvia: CLDR has names in the local language, bare adjectives or a typo. Wikidata, English label of the item with this P300 code (CC0), checked 2026-12-23.",
+            "names": {
+                "KZ-10": "Abai Region",
+                "KZ-11": "Akmola Region",
+                "KZ-15": "Aktöbe Region",
+                "KZ-19": "Almaty Region",
+                "KZ-23": "Atyrau Region",
+                "KZ-27": "West Kazakhstan Region",
+                "KZ-31": "Jambyl Region",
+                "KZ-33": "Zhetisu Region",
+                "KZ-35": "Karaganda Region",
+                "KZ-39": "Kostanay Region",
+                "KZ-43": "Kyzylorda Region",
+                "KZ-47": "Mangystau Region",
+                "KZ-55": "Pavlodar Region",
+                "KZ-59": "North Kazakhstan Region",
+                "KZ-61": "Turkistan Region",
+                "KZ-62": "Ulytau Region",
+                "KZ-63": "East Kazakhstan Region",
+                "CZ-10": "Prague",
+                "CZ-20": "Central Bohemian Region",
+                "CZ-31": "South Bohemian Region",
+                "CZ-32": "Plzeň Region",
+                "CZ-41": "Karlovy Vary Region",
+                "CZ-42": "Ústí nad Labem Region",
+                "CZ-51": "Liberec Region",
+                "CZ-52": "Hradec Králové Region",
+                "CZ-53": "Pardubice Region",
+                "CZ-63": "Vysočina Region",
+                "CZ-64": "South Moravian Region",
+                "CZ-71": "Olomouc Region",
+                "CZ-72": "Zlín Region",
+                "CZ-80": "Moravian-Silesian Region",
+                "RU-BU": "Buryatia",
+                "RU-CE": "Chechnya",
+                "RU-CU": "Chuvashia",
+                "RU-KB": "Kabardino-Balkaria",
+                "RU-KC": "Karachay-Cherkessia",
+                "RU-KHM": "Khanty-Mansi Autonomous Okrug",
+                "RU-NEN": "Nenets Autonomous Okrug",
+                "RU-UD": "Udmurtia",
+                "RU-YEV": "Jewish Autonomous Oblast",
+                "BY-HO": "Gomel Region",
+                "BY-HR": "Grodno Region",
+                "BY-MA": "Mogilev Region",
+                "LV-111": "Augšdaugava Municipality",
+                "LV-112": "South Kurzeme Municipality",
+                "LV-113": "Valmiera Municipality"
+            }
+        },
+        {
+            "note": "Cut, not English or with a note in the name in CLDR. Wikidata, English label of the item with this P300 code (CC0), checked 2026-12-23.",
+            "names": {
+                "TJ-RA": "Districts under Central Government Jurisdiction",
+                "MX-CMX": "Mexico City",
+                "FR-20R": "Corsica",
+                "FR-973": "French Guiana",
+                "FR-974": "Réunion",
+                "FR-NOR": "Normandy",
+                "ID-PD": "Southwest Papua",
+                "ID-PE": "Highland Papua",
+                "ID-PS": "South Papua",
+                "ID-PT": "Central Papua",
+                "GL-AV": "Avannaata",
+                "GL-QT": "Qeqertalik",
+                "KR-29": "Gwangju",
+                "AZ-NX": "Nakhchivan Autonomous Republic",
+                "LT-15": "Kaunas City Municipality",
+                "LT-20": "Klaipėda City Municipality",
+                "LT-32": "Panevėžys City Municipality",
+                "LT-43": "Šiauliai City Municipality",
+                "LT-57": "Vilnius City Municipality",
+                "CO-DC": "Bogotá"
+            }
+        },
+        {
+            "note": "The same source, written like the other names of the country, without the word for the kind of part: \"District\", \"Province\", \"City of\", \"City\" or \"County\". Checked 2026-12-23.",
+            "names": {
+                "NZ-MBH": "Marlborough",
+                "GB-PTE": "Peterborough",
+                "CZ-642": "Brno-City",
+                "CZ-643": "Brno-Country",
+                "IT-SU": "South Sardinia",
+                "MA-TAF": "Tarfaya",
+                "PE-CAL": "Callao",
+                "RS-00": "Belgrade",
+                "SO-BY": "Bay",
+                "YE-AD": "Aden",
+                "YE-SU": "Socotra Archipelago",
+                "KE-30": "Nairobi",
+                "ES-M": "Madrid"
+            }
         }
     ],
     "unnamedSubdivisions": ["CN-HK", "CN-MO", "CN-TW"],
@@ -257,15 +354,46 @@
         }
     },
     "officialLanguages": {
-        "note": "Languages CLDR does not mark as official that the constitution or law makes official in the whole country; checked 2026-12-23.",
+        "note": "Languages CLDR does not mark as official in the whole country that are, by the Wikipedia list of official languages by country and territory, and for a territory by its Wikipedia article; checked 2026-12-23.",
         "codes": {
+            "BF": ["ff"],
             "BO": ["gn"],
             "CH": ["rm"],
+            "CW": ["en"],
+            "ET": ["om", "so", "ti", "aa"],
+            "FJ": ["hi"],
+            "FO": ["da"],
             "IQ": ["ku"],
             "MK": ["sq"],
+            "ML": ["bm", "ff"],
+            "MP": ["ch"],
+            "NE": ["ha"],
+            "NO": ["se"],
             "RW": ["sw"],
+            "VA": ["la"],
             "ZA": ["af", "nr", "ss", "st", "tn", "ts", "ve", "xh", "zu"],
             "ZW": ["ny", "st", "tn", "ts", "ve", "xh"]
+        }
+    },
+    "removedOfficialLanguages": {
+        "note": "Languages CLDR marks as official that are not official in the whole country, by the same list; checked 2026-12-23. BF, ML, NE: French is a working language since the constitutions of 2023 to 2025. Montenegrin has no ISO 639-1 code, so ME keeps sr.",
+        "codes": {
+            "BF": ["fr"],
+            "BW": ["tn"],
+            "DZ": ["fr"],
+            "EC": ["qu"],
+            "ER": ["ar", "en"],
+            "IL": ["ar"],
+            "MA": ["fr"],
+            "MG": ["en"],
+            "ML": ["fr"],
+            "MW": ["ny"],
+            "NE": ["fr"],
+            "NG": ["yo"],
+            "PE": ["qu"],
+            "SN": ["wo"],
+            "TN": ["fr"],
+            "UA": ["ru"]
         }
     },
     "groupSources": {
@@ -285,5 +413,9 @@
         "geoNames": "f0693bb94cbc5492d0b68fceb54b04b2addd0a710fb2f34e6e19268d61479512",
         "six": "0a02b74bc807b11dccfb6402d9e9d39b3b0fd0d02d20306172c1b5c69d9cbe36",
         "libraryOfCongress": "bcda74e0c2bfd302f4431bd6367a4de129b8b0d22877c1b57a2d50f3f0434789"
+    },
+    "usTerritories": {
+        "note": "CLDR gives these territories of the United States the metric defaults. People there use miles, degrees Fahrenheit and US Letter paper, as in the United States; checked 2026-12-23.",
+        "codes": ["AS", "GU", "MP", "PR", "VI"]
     }
 }

@@ -27,4 +27,10 @@ describe("getCountryName", () => {
             "getCountryName: locale must be a BCP 47 locale, received !",
         );
     });
+
+    it("rejects a malformed locale for an unknown code too", () => {
+        expect(() => getCountryName({ country: "ZZ", locale: "!!" })).toThrow(
+            RangeError,
+        );
+    });
 });
