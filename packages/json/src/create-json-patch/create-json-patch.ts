@@ -18,7 +18,8 @@ import type { CreateJsonPatchArgumentsType } from "./create-json-patch.type.js";
  *
  * Both values must be JSON data: a `Date`, `Map` or `Set` is compared as an
  * object with no keys, so a change in it is lost. Pass such values through
- * {@link toJsonValue} first.
+ * {@link toJsonValue} first, with `maximumItems: Infinity`: by default it cuts
+ * a large value, and changes past the cut are lost.
  *
  * @example
  * createJsonPatch({ before: { a: 1, b: 2 }, after: { a: 3 } });

@@ -164,3 +164,20 @@ describe("parseJsonArrayStream", () => {
         expect(performance.now() - started).toBeLessThan(2000);
     });
 });
+
+it("cancels the source when the pointer is bad", async () => {
+    let isCancelled = false;
+    const source = new ReadableStream<string>({
+        cancel() {
+            isCancelled = true;
+        },
+    });
+    for await (const item of parseJsonArrayStream({
+        source,
+        pointer: "items",
+    })) {
+        void item;
+    }
+
+    expect(isCancelled).toBe(true);
+});

@@ -129,3 +129,23 @@ describe("toJsonValue", () => {
         expect(Object.keys(toJsonValue({ value }) as object)).toEqual([]);
     });
 });
+
+it("writes the entries of headers, a query and a form", () => {
+    const form = new FormData();
+    form.append("tag", "a");
+    form.append("tag", "b");
+    form.append("photo", new Blob(["x"]), "cat.png");
+    expect(
+        toJsonValue({
+            value: {
+                headers: new Headers({ Accept: "text/html" }),
+                query: new URLSearchParams("q=1&q=2&__proto__=3"),
+                form,
+            },
+        }),
+    ).toEqual({
+        headers: { accept: "text/html" },
+        query: { q: ["1", "2"] },
+        form: { tag: ["a", "b"], photo: "cat.png" },
+    });
+});

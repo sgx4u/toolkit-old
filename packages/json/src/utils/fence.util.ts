@@ -23,7 +23,8 @@ export function listFencedBlocks(text: string): FencedBlockType[] {
         const close = closing.exec(text);
         blocks.push({
             language,
-            content: text.slice(start, close?.index ?? text.length),
+            // The line break before the closing fence ends a last number.
+            content: text.slice(start, close ? close.index + 1 : text.length),
         });
         fence.lastIndex = close ? closing.lastIndex : text.length;
     }

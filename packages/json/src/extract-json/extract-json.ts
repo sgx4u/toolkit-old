@@ -5,6 +5,7 @@ import {
     createReader,
     finishReader,
     readText,
+    type JsonReaderType,
 } from "../utils/json-reader.util.js";
 
 /**
@@ -16,8 +17,13 @@ import {
  * end. Text with no object or array returns `undefined`.
  *
  * Brackets that look like a part of the prose are returned only when no object
- * or other array is found: one number such as the citation `[1]`, an empty
- * array, and an array directly after a word, such as `data["name"]`.
+ * or other array is found: one number such as the citation `[1]`, a list of up
+ * to five whole numbers such as `[1, 2]`, an empty array, an array directly
+ * after a word, such as `data["name"]`, and a single-quoted text that never
+ * ends, such as `[’90s]`.
+ *
+ * A quote in the prose can take a later bracket into a string. The search goes
+ * back for that bracket, reading at most the length of the text a second time.
  *
  * @example
  * extractJson('Sure: {"a": 1} Done.'); // '{"a": 1}'
@@ -39,11 +45,15 @@ export function extractJson(text: string): string | undefined {
 
 /**
  * Returns the first object or array that the tolerant reader accepts. An aside
- * of the prose counts only when nothing else does, and a citation last.
+ * of the prose counts only when nothing else does: a list of numbers first,
+ * then another aside, and one number in brackets last.
  */
 function findValue(text: string): string | undefined {
+    let numbers: string | undefined;
     let aside: string | undefined;
     let citation: string | undefined;
+    // The most that may be read again, so hostile text stays fast.
+    let rereadLeft = text.length;
     const bracket = /[[{]/g;
     for (let match = bracket.exec(text); match; match = bracket.exec(text)) {
         const { index } = match;
@@ -52,21 +62,50 @@ function findValue(text: string): string | undefined {
 
         const reader = createReader();
         const end = readText(reader, text, index);
-        if (!reader.isDone) finishReader(reader, true);
+        const isProse = isQuoteOfProse(reader);
+        if (!reader.isDone) finishReader(reader);
         if (!reader.isFailed) {
-            const value = text.slice(index, end).trimEnd();
-            const kind = readAside(reader, text.charAt(index - 1));
+            const value = text.slice(index, end);
+            const kind = isProse
+                ? "other"
+                : readAside(reader, text.charAt(index - 1));
             if (kind === undefined) return value;
 
             if (kind === "citation") citation ??= value;
+            else if (kind === "numbers") numbers ??= value;
             else aside ??= value;
         } else if (reader.frames.length >= maximumDepth) {
             // Searching on would return a part of a value that is too deep.
             break;
         }
 
-        bracket.lastIndex = Math.max(end, index + 1);
+        let next = Math.max(end, index + 1);
+        const lost = reader.lostBracket ?? reader.string?.bracket;
+        if ((reader.isFailed || isProse) && lost !== undefined) {
+            if (end - lost <= rereadLeft) {
+                rereadLeft -= end - lost;
+                next = lost;
+            }
+        }
+
+        bracket.lastIndex = next;
     }
 
-    return aside ?? citation;
+    return numbers ?? aside ?? citation;
+}
+
+/**
+ * Reports whether the text ended inside a single-quoted string before any item
+ * or key was read, as after the apostrophe of `[’90s]`.
+ */
+function isQuoteOfProse({ isDone, frames, string }: JsonReaderType): boolean {
+    const [frame] = frames;
+
+    return (
+        !isDone &&
+        frames.length === 1 &&
+        string?.closers.includes("'") === true &&
+        Object.keys(frame!.value).length === 0 &&
+        frame!.key === ""
+    );
 }

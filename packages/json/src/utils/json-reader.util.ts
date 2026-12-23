@@ -1,11 +1,17 @@
 import { maximumDepth } from "../constants/depth.constant.js";
 
-/** A string being read. `quote` is a closing quote that may be part of the text. */
+/**
+ * A string being read. `quote` is a closing quote that may be part of the text,
+ * and `isLoose` tells that one was. `bracket` is where the first `{` or `[`
+ * inside the string is.
+ */
 type StringType = {
     closers: string;
     text: string;
     escape: string;
     quote: string;
+    isLoose?: boolean;
+    bracket?: number;
 };
 
 /** An object or array that is still open. */
@@ -25,6 +31,8 @@ export type JsonReaderType = {
     string: StringType | undefined;
     word: string;
     comment: "" | "start" | "line" | "block" | "star";
+    /** A bracket that a string with a loose quote may have swallowed. */
+    lostBracket?: number;
 };
 
 /** The words a model writes for a value, and what each one means. */
@@ -87,20 +95,23 @@ export function readText(
 ): number {
     let index = from;
     while (index < text.length && !reader.isDone && !reader.isFailed) {
-        if (readCharacter(reader, text.charAt(index))) index += 1;
+        const character = text.charAt(index);
+        if (reader.string && (character === "{" || character === "[")) {
+            reader.string.bracket ??= index;
+        }
+
+        if (readCharacter(reader, character)) index += 1;
     }
 
     return index;
 }
 
 /**
- * Ends the text: keeps a cut-off string, and a number or literal that is whole.
- * A number at the end of an open object or array is kept only when asked.
+ * Ends the text: keeps a cut-off string, a literal, and a number that is the
+ * whole text. A number at the very end of an open object or array is left out,
+ * because it may have been cut.
  */
-export function finishReader(
-    reader: JsonReaderType,
-    keepTrailingNumber: boolean,
-): void {
+export function finishReader(reader: JsonReaderType): void {
     const frame = reader.frames.at(-1);
     const takesValue =
         frame === undefined ? !reader.hasRoot : frame.expects === "value";
@@ -120,7 +131,7 @@ export function finishReader(
         return;
     }
 
-    if (frame && !keepTrailingNumber && !literals.has(word)) return;
+    if (frame && !literals.has(word)) return;
 
     addValue(reader, read.value);
     reader.isDone = frame === undefined;
@@ -228,6 +239,7 @@ function readAfterQuote(reader: JsonReaderType, character: string): boolean {
     } else {
         string.text += string.quote;
         string.quote = "";
+        string.isLoose = true;
     }
 
     return false;
@@ -235,7 +247,8 @@ function readAfterQuote(reader: JsonReaderType, character: string): boolean {
 
 /** Ends the string, which is a key or a value. */
 function endString(reader: JsonReaderType): void {
-    const { text } = reader.string!;
+    const { text, isLoose, bracket } = reader.string!;
+    if (isLoose && bracket !== undefined) reader.lostBracket ??= bracket;
     reader.string = undefined;
     const frame = reader.frames.at(-1);
     if (frame?.expects === "key") {

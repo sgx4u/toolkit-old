@@ -9,7 +9,9 @@ describe("readAside", () => {
         ['["name"]', "a", "other"],
         ['["name"]', "]", "other"],
         ['["name"]', " ", undefined],
-        ["[1, 2]", ":", undefined],
+        ["[1, 2]", ":", "numbers"],
+        ["[1, 2, 3, 4, 5, 6]", " ", undefined],
+        ["[1, -2]", " ", undefined],
         ["{}", "a", undefined],
         ["[1", " ", undefined],
     ])("reads %j after %j", (text, before, expected) => {

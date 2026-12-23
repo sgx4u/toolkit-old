@@ -2,6 +2,13 @@ import { maximumDepth as deepestLevel } from "../constants/depth.constant.js";
 import type { JsonValueType } from "../types/json-value.type.js";
 import type { ToJsonValueArgumentsType } from "./to-json-value.type.js";
 
+/** What `toString` calls the built-ins that hold named entries. */
+const entryLists = new Set([
+    "[object Headers]",
+    "[object URLSearchParams]",
+    "[object FormData]",
+]);
+
 /** The limits of one copy, and the objects that are being copied. */
 type CopyType = {
     maximumDepth: number;
@@ -17,7 +24,9 @@ type CopyType = {
  * an infinity, a symbol and a `RegExp` as text; a `Map` as an object when every
  * key is a string, else as `[key, value]` pairs; a `Set` and a typed array as
  * an array; an `ArrayBuffer` as the array of its bytes; an `Error` as its name, message, stack, cause and own properties,
- * with `errors` for an `AggregateError`. `toJSON` is called, so a `Date`
+ * with `errors` for an `AggregateError`; `Headers`, `URLSearchParams` and
+ * `FormData` as an object of their entries, with an array for a repeated name
+ * and the name of a file. `toJSON` is called, so a `Date`
  * becomes its ISO text. As in `JSON.stringify`, `undefined` and functions are
  * left out of an object and are `null` elsewhere. `__proto__` keys are dropped.
  *
@@ -111,6 +120,10 @@ function copyObject(copy: CopyType, value: object): JsonValueType {
     try {
         if (value instanceof Map) return copyMap(copy, value);
         if (value instanceof Set) return copyList(copy, value);
+        if (entryLists.has(Object.prototype.toString.call(value))) {
+            const entries = value as Iterable<[string, unknown]>;
+            return copyMap(copy, groupEntries(entries));
+        }
         if (value instanceof Error) return copyError(copy, value);
         if (Array.isArray(value)) return copyList(copy, value);
         if (value instanceof ArrayBuffer) {
@@ -160,6 +173,29 @@ function copyMap(copy: CopyType, map: Map<unknown, unknown>): JsonValueType {
     }
 
     return result;
+}
+
+/** Collects the entries by name; a file is written as its name. */
+function groupEntries(
+    entries: Iterable<[string, unknown]>,
+): Map<string, unknown> {
+    const lists = new Map<string, unknown[]>();
+    for (const [name, value] of entries) {
+        const text =
+            typeof value === "string"
+                ? value
+                : (value as { name: string }).name;
+        const list = lists.get(name);
+        if (list) list.push(text);
+        else lists.set(name, [text]);
+    }
+
+    return new Map(
+        [...lists].map(([name, list]) => [
+            name,
+            list.length === 1 ? list[0] : list,
+        ]),
+    );
 }
 
 /** Copies an error with the fields that are not enumerable. */

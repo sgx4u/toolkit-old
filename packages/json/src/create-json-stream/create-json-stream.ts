@@ -18,10 +18,12 @@ import type { JsonStreamType } from "./create-json-stream.type.js";
  *
  * Brackets that look like a part of the prose show with `complete: false`, and
  * an object or other array that follows replaces them: one number such as the
- * citation `[1]`, an empty array, and an array directly after a word, such as
- * `data["name"]`.
+ * citation `[1]`, a list of up to five whole numbers such as `[1, 2]`, an empty
+ * array, and an array directly after a word, such as `data["name"]`.
  *
- * No text is read again, so small chunks stay cheap. Each read returns a value
+ * No text is read again, so small chunks stay cheap. So a quote in the prose,
+ * such as `[’90s]` or `["a" is required]`, can hide the value after it, where
+ * {@link extractJson} goes back for it. Each read returns a value
  * that later chunks do not change, so it copies the arrays and objects that are
  * still open: on a very long list, do not read after every small chunk.
  *
@@ -31,6 +33,7 @@ import type { JsonStreamType } from "./create-json-stream.type.js";
  * stream.read(); // { value: { name: "Ad" }, complete: false }
  * stream.push('a", "age": 36}');
  * stream.read(); // { value: { name: "Ada", age: 36 }, complete: true }
+ * @see {@link extractJson}
  * @see {@link parsePartialJson}
  * @see {@link parseJsonArrayStream}
  */
@@ -41,6 +44,7 @@ export function createJsonStream(): JsonStreamType {
     let isTooDeep = false;
     let lastCharacter = "";
     let before = "";
+    let numbers: unknown[] | undefined;
     let aside: unknown[] | undefined;
     let citation: unknown[] | undefined;
 
@@ -76,7 +80,9 @@ export function createJsonStream(): JsonStreamType {
                 from = readText(reader, chunk, from);
                 const kind = readAside(reader, before);
                 if (kind === "citation") citation ??= reader.root as unknown[];
-                else if (kind) aside ??= reader.root as unknown[];
+                else if (kind === "numbers") {
+                    numbers ??= reader.root as unknown[];
+                } else if (kind) aside ??= reader.root as unknown[];
 
                 // Searching on would show a part of a value that is too deep.
                 isTooDeep =
@@ -95,7 +101,7 @@ export function createJsonStream(): JsonStreamType {
                 return { value: snapshot.value, complete: reader.isDone };
             }
 
-            const found = aside ?? citation;
+            const found = numbers ?? aside ?? citation;
 
             return found && { value: [...found], complete: false };
         },

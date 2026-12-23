@@ -28,6 +28,8 @@ const hostileTexts = [
     `[1,${"...,".repeat(25_000)}`,
     `["a"${' + "a"'.repeat(16_000)}`,
     `{\\"${"\\".repeat(hostileLength)}`,
+    '["a" x [" '.repeat(9000),
+    "['{".repeat(33_000),
 ];
 
 const functionNames = Object.entries(jsonPackage)
@@ -105,6 +107,35 @@ function streamOf(text: string): ReadableStream<string> {
         },
     });
 }
+
+it("applies a patch of many operations in time", () => {
+    const keys = Array.from({ length: 20_000 }, (_, index) => `k${index}`);
+    const full = Object.fromEntries(keys.map((key) => [key, 1]));
+    const list = keys.map(() => 1);
+    const started = performance.now();
+    const added = jsonPackage.applyJsonPatch({
+        document: { full: {}, list: [] },
+        patch: [
+            ...keys.map((key) => ({
+                op: "add" as const,
+                path: `/full/${key}`,
+                value: 1,
+            })),
+            ...keys.map(() => ({
+                op: "add" as const,
+                path: "/list/-",
+                value: 1,
+            })),
+        ],
+    });
+    expect(added).toEqual({ full, list });
+    const removed = jsonPackage.applyJsonPatch({
+        document: added,
+        patch: keys.map((key) => ({ op: "remove", path: `/full/${key}` })),
+    });
+    expect(removed).toEqual({ full: {}, list });
+    expect(performance.now() - started).toBeLessThan(timeLimitMs);
+});
 
 it("streams 100,000 characters in small chunks in time", () => {
     const text = JSON.stringify(

@@ -9,7 +9,8 @@ import { readLlmValue } from "../utils/llm-value.util.js";
  * `None`, `NaN`, `Infinity`, `undefined` and missing closers. It also reads
  * JSON whose quotes are all escaped, such as `{\"a\":1}`, a value of a key in
  * backticks, texts joined with `+` between spaces, and a `...` or `…` that
- * stands for more items after at least one. A `...` in the place of a value or
+ * stands for more items after at least one. A number at the very end of an open
+ * object or array is left out, because it may have been cut. A `...` in the place of a value or
  * of the first item is not repaired. A number with a leading zero, such as the
  * zip code `02134`, becomes the text `"02134"`, so no digit is lost.
  *

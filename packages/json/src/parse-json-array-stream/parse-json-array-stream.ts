@@ -28,7 +28,8 @@ type ItemReaderType = {
  * Only the text of one item is held, so a file of any size can be read. The
  * array is the whole document, or the one `pointer` names. Reading stops where
  * the array closes, so what follows it is not checked, and the source is
- * cancelled. The JSON is strict. An item is parsed as {@link parseJson} parses
+ * cancelled, as it is for a `pointer` that is not a JSON Pointer. The JSON is
+ * strict. An item is parsed as {@link parseJson} parses
  * it, so an integer beyond the safe range is rounded. An item that is cut off
  * is not yielded. A problem in the text ends the loop and goes to
  * `onInvalidJson`, so pass it to tell a whole array from a part of one.
@@ -68,6 +69,8 @@ export async function* parseJsonArrayStream({
     };
     const target = parseJsonPointer(pointer);
     if (target === undefined) {
+        // Nothing will be read, so a stream such as a `fetch` body is closed.
+        if ("cancel" in source) source.cancel().catch(() => undefined);
         report(describeProblem("The pointer is not a JSON Pointer"));
         return;
     }

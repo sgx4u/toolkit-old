@@ -22,7 +22,8 @@ export function readLlmValue(
 function readValue(
     text: string,
 ): { value: unknown; isComplete: boolean } | undefined {
-    const whole = readWhole(text.trim());
+    // White space at the end shows that a number before it is whole.
+    const whole = readWhole(text.trimStart());
     if (whole?.isComplete) return whole;
 
     const extracted = extractJson(text);
@@ -37,7 +38,7 @@ function readWhole(
 ): { value: unknown; isComplete: boolean } | undefined {
     const reader = createReader();
     const end = readText(reader, text);
-    if (!reader.isDone) finishReader(reader, true);
+    if (!reader.isDone) finishReader(reader);
     if (reader.isFailed || text.slice(end).trim() !== "") return undefined;
 
     if (!reader.hasRoot) return undefined;

@@ -58,3 +58,12 @@ describe("parseTypedJson", () => {
         expect(parseTypedJson(`\ufeff${serializeTypedJson([1])}`)).toEqual([1]);
     });
 });
+
+it.each([
+    '{"typedJson":[["typed","Uint8Array",[300,-1]]]}',
+    '{"typedJson":[["typed","Int8Array",[1.5]]]}',
+    '{"typedJson":[["typed","BigUint64Array",["-1"]]]}',
+    '{"typedJson":[["buffer",[256]]]}',
+])("refuses an item that the array cannot hold in %j", (text) => {
+    expect(parseTypedJson(text)).toBeUndefined();
+});

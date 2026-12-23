@@ -6,7 +6,8 @@ import type { JsonValueType } from "../types/json-value.type.js";
  *
  * `null`, booleans, strings, finite numbers, arrays and plain objects of these
  * pass. `undefined`, a function, a `BigInt`, `NaN`, a class instance such as a
- * `Date`, a cycle and nesting deeper than 500 do not.
+ * `Date`, a cycle and nesting deeper than 500 do not, and neither does an array
+ * with a hole or an extra property.
  *
  * @example
  * isJsonValue({ a: [1, null] }); // true
@@ -30,7 +31,9 @@ function isJsonNode(
     if (checked.has(value)) return true;
     if (ancestors.has(value) || ancestors.size >= maximumDepth) return false;
 
-    if (!Array.isArray(value)) {
+    if (Array.isArray(value)) {
+        if (!hasOnlyItems(value)) return false;
+    } else {
         const prototype: unknown = Object.getPrototypeOf(value);
         if (prototype !== Object.prototype && prototype !== null) return false;
     }
@@ -43,4 +46,17 @@ function isJsonNode(
     if (isValid) checked.add(value);
 
     return isValid;
+}
+
+/**
+ * Reports whether the keys of an array are its indexes and nothing else. Index
+ * keys come first and in order, so the key at the last place tells.
+ */
+function hasOnlyItems(list: unknown[]): boolean {
+    const keys = Object.keys(list);
+
+    return (
+        keys.length === list.length &&
+        (list.length === 0 || keys.at(-1) === String(list.length - 1))
+    );
 }

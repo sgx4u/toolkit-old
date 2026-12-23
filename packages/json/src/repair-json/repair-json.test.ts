@@ -17,7 +17,8 @@ describe("repairJson", () => {
         ["{“a”: ‘b’}", '{"a":"b"}'],
         ['{/* c */ a: 1, // d\n b: "x\ny"}', '{"a":1,"b":"x\\ny"}'],
         ["[False, undefined, NaN, -Infinity]", "[false,null,null,null]"],
-        ['{"a": 12', '{"a":12}'],
+        ['{"a": 12', "{}"],
+        ['{"a": 12\n', '{"a":12}'],
         ['{"a": 1.', "{}"],
         ['{"a": tr', "{}"],
         ['{"a": 1, "ke', '{"a":1}'],
@@ -101,7 +102,7 @@ describe("repairJson", () => {
     it.each([
         ['{"zip": 02134}', '{"zip":"02134"}'],
         ['{"phone": 0091234567}', '{"phone":"0091234567"}'],
-        ["[007.5, -01, 00", '["007.5","-01","00"]'],
+        ["[007.5, -01, 00 ", '["007.5","-01","00"]'],
         ["[0, -0.5, 0e2, 10]", "[0,-0.5,0,10]"],
     ])("keeps the leading zeros of %j", (text, expected) => {
         expect(repairJson(text)).toBe(expected);

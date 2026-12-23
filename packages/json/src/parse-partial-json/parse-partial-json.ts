@@ -24,7 +24,7 @@ export function parsePartialJson(text: string): PartialJsonType | undefined {
     const end = readText(reader, text);
     if (text.slice(end).trim() !== "") return undefined;
 
-    if (!reader.isDone) finishReader(reader, false);
+    if (!reader.isDone) finishReader(reader);
     if (reader.isFailed) return undefined;
 
     return reader.hasRoot

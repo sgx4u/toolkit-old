@@ -84,7 +84,7 @@ function createValue(entry: unknown): unknown {
         case "regexp":
             return createPattern(readString(first), readString(second));
         case "buffer":
-            return Uint8Array.from(readList(first), readNumber).buffer;
+            return createTypedArray("Uint8Array", readList(first)).buffer;
         case "typed":
             return createTypedArray(readString(first), readList(second));
         default:
@@ -175,18 +175,29 @@ function createPattern(source: string, flags: string): RegExp {
     return new RegExp(source, flags);
 }
 
-/** Creates the typed array an entry names. */
-function createTypedArray(name: string, items: unknown[]): unknown {
+/**
+ * Creates the typed array an entry names. An item that the array cannot hold as
+ * written, such as 300 in a `Uint8Array`, is damage.
+ */
+function createTypedArray(name: string, items: unknown[]): ArrayBufferView {
     if (!Object.hasOwn(typedArrays, name)) {
         throw new TypeError("unknown type");
     }
 
     const type = typedArrays[name]!;
-    if (name.startsWith("Big")) {
-        return (type as BigInt64ArrayConstructor).from(items, readBigInt);
+    const read: (item: unknown) => number | bigint = name.startsWith("Big")
+        ? readBigInt
+        : readTypedNumber;
+    const values = items.map((item) => read(item));
+    const array = (type as Uint8ArrayConstructor).from(values as number[]);
+    if (!values.every((value, index) => Object.is(value, array[index]))) {
+        throw new RangeError("the array cannot hold the item");
     }
 
-    return (type as Uint8ArrayConstructor).from(items, (item) =>
-        typeof item === "number" ? item : readSpecialNumber(item),
-    );
+    return array;
+}
+
+/** Reads an item of a typed array of numbers. */
+function readTypedNumber(value: unknown): number {
+    return typeof value === "number" ? value : readSpecialNumber(value);
 }

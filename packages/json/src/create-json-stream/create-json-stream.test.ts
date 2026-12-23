@@ -60,8 +60,8 @@ describe("createJsonStream", () => {
         expect(stream.read()).toEqual({ value: {}, complete: false });
     });
 
-    it("takes a list that is not one whole number", () => {
-        for (const text of ['["1"]', "[1.5]", "[1, 2]"]) {
+    it("takes a list that is not a few whole numbers", () => {
+        for (const text of ['["1"]', "[1.5]", "[1, 2, 3, 4, 5, 6]"]) {
             const stream = createJsonStream();
             stream.push(text);
             expect(stream.read()?.complete).toBe(true);
@@ -110,4 +110,12 @@ describe("createJsonStream", () => {
         stream.push("see [todo] here");
         expect(stream.read()).toBeUndefined();
     });
+});
+
+it("replaces a short list of numbers with the object after it", () => {
+    const stream = createJsonStream();
+    stream.push("As noted [1, 2], ");
+    expect(stream.read()).toEqual({ value: [1, 2], complete: false });
+    stream.push('here: {"a":1}');
+    expect(stream.read()).toEqual({ value: { a: 1 }, complete: true });
 });
