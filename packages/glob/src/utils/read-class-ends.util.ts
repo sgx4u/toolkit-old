@@ -17,9 +17,9 @@ export function readClassEnds(pattern: string): Int32Array {
         else if (character === "\\") {
             closeFrom[index] = closeFrom[index + 2] as number;
         } else {
-            closeFrom[index] = closeFrom[
-                index + readPosixLength(pattern, index)
-            ] as number;
+            const length =
+                character === "[" ? readPosixLength(pattern, index) : 1;
+            closeFrom[index] = closeFrom[index + length] as number;
         }
     }
 
@@ -44,4 +44,95 @@ function readPosixLength(pattern: string, index: number): number {
     posixClassPattern.lastIndex = index;
 
     return posixClassPattern.exec(pattern)?.[0].length ?? 1;
+}
+
+/**
+ * Finds the `)` of every `(`. It stays `-1` when there is none, or when a
+ * `/` is inside, because a group stays within one path segment.
+ */
+export function readGroupEnds(
+    pattern: string,
+    classEnds: Int32Array,
+): Int32Array {
+    const ends = new Int32Array(pattern.length).fill(-1);
+    let open: number[] = [];
+    let index = 0;
+    while (index < pattern.length) {
+        const character = pattern.charAt(index);
+        if (character === "\\") {
+            if (pattern.charAt(index + 1) === "/") open = [];
+            index += 2;
+            continue;
+        }
+        const classEnd = character === "[" ? (classEnds[index] as number) : -1;
+        if (classEnd >= 0) {
+            index = classEnd;
+            continue;
+        }
+        if (character === "(") open.push(index);
+        else if (character === "/") open = [];
+        else if (character === ")") {
+            const start = open.pop();
+            if (start !== undefined) ends[start] = index;
+        }
+        index += 1;
+    }
+
+    return ends;
+}
+
+/** The `)` of the extended group that starts at `index`, or `-1`. */
+export function readGroupEnd(
+    pattern: string,
+    groupEnds: Int32Array,
+    index: number,
+): number {
+    if (!"@?*+!".includes(pattern.charAt(index))) return -1;
+    if (pattern.charAt(index + 1) !== "(") return -1;
+
+    return groupEnds[index + 1] as number;
+}
+
+/**
+ * The start and end of each `|` option between `start` and `end`. With
+ * `isBraceAware`, a `|` inside braces does not split.
+ */
+export function splitOptions(
+    pattern: string,
+    { classEnds, groupEnds }: { classEnds: Int32Array; groupEnds: Int32Array },
+    {
+        start,
+        end,
+        isBraceAware,
+    }: { start: number; end: number; isBraceAware: boolean },
+): [number, number][] {
+    const options: [number, number][] = [];
+    let openBraces = 0;
+    let optionStart = start;
+    let index = start;
+    while (index < end) {
+        const character = pattern.charAt(index);
+        if (character === "\\") {
+            index += 2;
+            continue;
+        }
+        if (character === "[" && (classEnds[index] as number) >= 0) {
+            index = classEnds[index] as number;
+            continue;
+        }
+        if (character === "(" && (groupEnds[index] as number) >= 0) {
+            index = (groupEnds[index] as number) + 1;
+            continue;
+        }
+        if (isBraceAware && character === "{") openBraces += 1;
+        else if (character === "}" && openBraces > 0) openBraces -= 1;
+        else if (character === "|" && openBraces === 0) {
+            options.push([optionStart, index]);
+            optionStart = index + 1;
+        }
+        index += 1;
+    }
+    options.push([optionStart, end]);
+
+    return options;
 }

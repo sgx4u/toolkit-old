@@ -14,12 +14,14 @@ import type { GlobToRegExpArgumentsType } from "./glob-to-reg-exp.type.js";
  * {@link matchesGlob}, when the source would be longer than 30,000
  * characters, or when the expression could backtrack badly. That last one
  * covers a `*(…)` or `+(…)` whose options can start alike, such as
- * `+(a|aa)`; more than two open-ended pieces that can try each other in
+ * `+(a|aa)`; a class or `?` counts as alike with any other option, so
+ * write `+([a-z-])`, one class, in place of `+([a-z]|-)`. It also covers more than two open-ended pieces that can try each other in
  * one segment or across `**`; and optional or overlapping groups that
  * allow more than 256 combinations. Common patterns such as `*-*-*.log`,
  * `src/*.test.*` or `*.@(ts|tsx)` are within it, and {@link matchesGlob}
- * has no such limit. Such a refused pattern gives the `source` `(?!)`, and
- * no other pattern does.
+ * has no such limit. Nothing is thrown: a refused pattern gives the
+ * `source` `(?!)` and no other pattern does, so compare
+ * `globToRegExp(pattern).source` with `"(?!)"` to notice it.
  *
  * @example
  * globToRegExp("*.ts").test("index.ts") // true

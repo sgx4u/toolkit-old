@@ -31,7 +31,7 @@ No function changes a value you pass in, and none throws. A function takes what 
 
 <h2 id="syntax">✳️ The syntax</h2>
 
-`*` stays inside one folder and `**` crosses folders. `{a,b}` is a choice, `{1..5}` a number range and `[abc]` one character of a set, which can be a class such as `[[:digit:]]`. The extended groups `@(a|b)`, `?(a)`, `*(a)`, `+(a)` and `!(a)` work within one folder name. A leading `./` is ignored.
+`*` stays inside one folder and `**` crosses folders. `{a,b}` is a choice, `{1..5}` a number range and `[abc]` one character of a set, which can be a class such as `[[:digit:]]`. The extended groups `@(a|b)`, `?(a)`, `*(a)`, `+(a)` and `!(a)` work within one folder name. Braces inside a group are more options of it, so `!(*.{test,spec}).ts` excludes both kinds of file. A leading `./` is ignored.
 
 ```ts
 import { matchesGlob } from "@sgx4u/glob-toolkit";
@@ -88,7 +88,7 @@ matchesGlob({
 
 <h2 id="regexp">🧵 Regular expressions</h2>
 
-`globToRegExp` takes one pattern and gives an expression that matches the same paths. A regular expression can backtrack for a very long time, so for a pattern where that could happen, such as `+(a|aa)`, it gives an expression that matches nothing. `matchesGlob` runs those patterns safely.
+`globToRegExp` takes one pattern and gives an expression that matches the same paths. A regular expression can backtrack for a very long time, so for a pattern where that could happen, such as `+(a|aa)`, it gives an expression that matches nothing, whose `source` is `(?!)`. `matchesGlob` runs those patterns safely.
 
 <br />
 

@@ -65,11 +65,12 @@ escapeGlob("app/[id]");
 - **Nothing is mutated, and nothing throws.** No function changes its input, and every list or object it makes is a separate one.
 - **Paths use `/`.** Turn a Windows `\` into `/` before the call. In a pattern, `\` escapes the next character.
 - **A list applies in order.** A `!` pattern takes away what earlier ones matched. A list of only `!` patterns starts with every path.
+- **Braces work inside groups.** `!(*.{test,spec}).ts` is `!(*.test|*.spec).ts`.
 - **A leading `./` is ignored**, in the path and in the pattern.
 - **A leading dot is special.** `*` does not match `.env` unless you pass `dot: true`.
 - **`.` and `..` are never matched by a wildcard**, also with `dot: true`.
 - **`matchesGlob` never backtracks.** Its time grows with the length of the pattern, with each brace alternative written out, times the path length.
-- **Limits.** Braces that expand past 256 alternatives or nest deeper than 64, more than 32 `!(…)` groups, groups nested deeper than 64, and a `!(…)` inside `*(…)` or `+(…)` match nothing. `globToRegExp` also gives an expression that matches nothing for a pattern that could backtrack badly.
+- **Limits.** Braces that expand past 256 alternatives, nest deeper than 64 or take more than 1 million characters to expand, a group that braces give more than 256 options, more than 32 `!(…)` groups, groups nested deeper than 64, and a `!(…)` inside `*(…)` or `+(…)` match nothing. `globToRegExp` also gives an expression that matches nothing for a pattern that could backtrack badly; its `source` is then `(?!)`.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.
 
 <br />

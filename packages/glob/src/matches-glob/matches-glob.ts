@@ -17,7 +17,9 @@ import type { MatchesGlobArgumentsType } from "./matches-glob.type.js";
  *
  * `{a,b}` is a choice and braces nest. `{1..5}` is a number range; a
  * leading zero, as in `{01..12}`, pads the numbers, and `{1..9..2}` takes
- * steps. `[abc]`, `[a-z]`, `[!abc]`, `[^abc]` and `[[:digit:]]` match one
+ * steps. Inside a group, the choices of braces are more options of that
+ * group: `!(*.{test,spec}).ts` excludes both, as `!(*.test|*.spec).ts`
+ * does. `[abc]`, `[a-z]`, `[!abc]`, `[^abc]` and `[[:digit:]]` match one
  * character and never `/`. The named classes (`alnum`, `alpha`, `ascii`,
  * `blank`, `cntrl`, `digit`, `graph`, `lower`, `print`, `punct`, `space`,
  * `upper`, `word`, `xdigit`) hold ASCII characters. `@(a|b)` matches one
@@ -45,13 +47,17 @@ import type { MatchesGlobArgumentsType } from "./matches-glob.type.js";
  * nothing.
  *
  * Braces that expand past 256 alternatives or nest deeper than 64, or
- * take more than 4 million characters to expand, more than 32 `!(…)`
+ * take more than 1 million characters to expand, a group that braces give
+ * more than 256 options, more than 32 `!(…)`
  * groups, groups nested deeper than 64, and a `!(…)` inside `*(…)` or
  * `+(…)` are past the limits: such a pattern matches nothing, and a list
  * that excludes with it matches nothing. Each brace alternative is run as
  * an automaton, so it never backtracks: the time grows with the length of
  * the alternatives times the path length, and once more for each `!(…)` in
  * an alternative.
+ *
+ * Each call reads the pattern again. To test many paths against one
+ * pattern, {@link globToRegExp} once and `.test` each path is faster.
  *
  * @example
  * matchesGlob({ path: "src/index.ts", pattern: "src/*.ts" }) // true

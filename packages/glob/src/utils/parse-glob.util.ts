@@ -1,8 +1,11 @@
-import { expandBraces } from "./expand-braces.util.js";
-import { posixClassPattern, readClassEnds } from "./read-class-ends.util.js";
-
-/** Deepest nesting of extended groups such as `@(a|+(b))`. */
-const maximumGroupNesting = 64;
+import { expandBraces, maximumGroupNesting } from "./expand-braces.util.js";
+import {
+    posixClassPattern,
+    readClassEnds,
+    readGroupEnd,
+    readGroupEnds,
+    splitOptions,
+} from "./read-class-ends.util.js";
 
 /** A `.` or `..` that is a whole path segment, read from where it starts. */
 export const dotSegmentSource = "\\.\\.?(?![^/])";
@@ -166,38 +169,6 @@ function guardWildcardSegments(nodes: GlobNodeType[]): GlobNodeType[] {
     return guarded;
 }
 
-/**
- * Finds the `)` of every `(`. It stays `-1` when there is none, or when a
- * `/` is inside, because a group stays within one path segment.
- */
-function readGroupEnds(pattern: string, classEnds: Int32Array): Int32Array {
-    const ends = new Int32Array(pattern.length).fill(-1);
-    let open: number[] = [];
-    let index = 0;
-    while (index < pattern.length) {
-        const character = pattern.charAt(index);
-        if (character === "\\") {
-            if (pattern.charAt(index + 1) === "/") open = [];
-            index += 2;
-            continue;
-        }
-        const classEnd = character === "[" ? (classEnds[index] as number) : -1;
-        if (classEnd >= 0) {
-            index = classEnd;
-            continue;
-        }
-        if (character === "(") open.push(index);
-        else if (character === "/") open = [];
-        else if (character === ")") {
-            const start = open.pop();
-            if (start !== undefined) ends[start] = index;
-        }
-        index += 1;
-    }
-
-    return ends;
-}
-
 /** Parses the pieces from `start` up to `end`. */
 function parseSequence(
     state: ParseStateType,
@@ -209,7 +180,7 @@ function parseSequence(
     const nodes: GlobNodeType[] = [];
     let index = start;
     while (index < end && !state.isOverLimit) {
-        const groupEnd = readGroupEnd(state, index);
+        const groupEnd = readGroupEnd(state.pattern, state.groupEnds, index);
         if (groupEnd >= 0) {
             const mark = state.pattern.charAt(index) as GroupMarkType;
             nodes.push(
@@ -222,15 +193,6 @@ function parseSequence(
     }
 
     return nodes;
-}
-
-/** The `)` of the extended group that starts at `index`, or `-1`. */
-function readGroupEnd(state: ParseStateType, index: number): number {
-    const { pattern, groupEnds } = state;
-    if (!"@?*+!".includes(pattern.charAt(index))) return -1;
-    if (pattern.charAt(index + 1) !== "(") return -1;
-
-    return groupEnds[index + 1] as number;
 }
 
 /** Parses the `|` options of one extended group. */
@@ -255,46 +217,16 @@ function parseGroup(
     }
 
     const isInsideRepeat = isRepeated || mark === "*" || mark === "+";
-    const options = splitOptions(state, start, end).map(([from, to]) =>
+    const { pattern, classEnds, groupEnds } = state;
+    const options = splitOptions(
+        pattern,
+        { classEnds, groupEnds },
+        { start, end, isBraceAware: false },
+    ).map(([from, to]) =>
         parseSequence(state, from, to, depth + 1, isInsideRepeat),
     );
 
     return { kind: "group", mark, options };
-}
-
-/** The start and end of each `|` option between `start` and `end`. */
-function splitOptions(
-    state: ParseStateType,
-    start: number,
-    end: number,
-): [number, number][] {
-    const { pattern, classEnds, groupEnds } = state;
-    const options: [number, number][] = [];
-    let optionStart = start;
-    let index = start;
-    while (index < end) {
-        const character = pattern.charAt(index);
-        if (character === "\\") {
-            index += 2;
-            continue;
-        }
-        if (character === "[" && (classEnds[index] as number) >= 0) {
-            index = classEnds[index] as number;
-            continue;
-        }
-        if (character === "(" && (groupEnds[index] as number) >= 0) {
-            index = (groupEnds[index] as number) + 1;
-            continue;
-        }
-        if (character === "|") {
-            options.push([optionStart, index]);
-            optionStart = index + 1;
-        }
-        index += 1;
-    }
-    options.push([optionStart, end]);
-
-    return options;
 }
 
 /** Parses one piece at `index`, adds it to `nodes` and gives the next index. */
@@ -338,7 +270,10 @@ function parseStar(
 ): number {
     const { pattern } = state;
     let end = index + 1;
-    while (pattern.charAt(end) === "*" && readGroupEnd(state, end) < 0) {
+    while (
+        pattern.charAt(end) === "*" &&
+        readGroupEnd(pattern, state.groupEnds, end) < 0
+    ) {
         end += 1;
     }
     const isWholeSegment =

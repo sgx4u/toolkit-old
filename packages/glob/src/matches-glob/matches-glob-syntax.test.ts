@@ -3,9 +3,10 @@ import { globToRegExp } from "../glob-to-reg-exp/glob-to-reg-exp.js";
 import { matchesGlob } from "./matches-glob.js";
 
 /**
- * Pattern, paths that match and paths that do not. The results are the ones
- * picomatch 4 documents and gives; number ranges with padding or steps are
- * the ones bash and micromatch give.
+ * Pattern, paths that match and paths that do not. Most results are the ones
+ * picomatch 4 gives, and number ranges with padding or steps follow bash and
+ * micromatch. Some are choices of this package that picomatch does not
+ * share, such as `./`, dot names, `@(a/b)` and `.` under `[[:punct:]]`.
  */
 const cases: [string, string[], string[]][] = [
     ["f{1..5}.ts", ["f1.ts", "f3.ts", "f5.ts"], ["f6.ts", "f{1..5}.ts"]],
@@ -42,6 +43,20 @@ const cases: [string, string[], string[]][] = [
     ["*(a).env", [".env", "a.env", "aa.env"], ["b.env"]],
     ["@(.env|x)", [".env", "x"], ["env"]],
     ["!(!(a))", ["a"], ["b"]],
+    ["!(*.{test,spec}).ts", ["a.ts"], ["a.test.ts", "a.spec.ts"]],
+    [
+        "src/!({node_modules,dist})/**",
+        ["src/a/b.js"],
+        ["src/dist/a.js", "src/node_modules/a.js"],
+    ],
+    ["+({a,b})", ["a", "ab", "ba"], ["c", "{a,b}"]],
+    ["*({a,b}c)", ["ac", "acbc"], ["ab"]],
+    ["?(v{1..3})x", ["x", "v2x"], ["v4x"]],
+    ["@(x{a,b{c,d}}|y)", ["xa", "xbc", "xbd", "y"], ["xb"]],
+    ["@({a|b,c})", ["a", "b", "c"], ["a|b"]],
+    ["{a,!(b)}", ["a", "c"], ["b"]],
+    ["{!,x}(a)b", ["cb", "x(a)b"], ["ab"]],
+    ["@({a/b,c})", ["@(a/b)", "c"], ["a/b"]],
     ["@(*.js|*.ts)", ["a.js", "a.ts"], ["a.md"]],
     ["f[[:digit:]].ts", ["f3.ts"], ["fa.ts", "f:.ts"]],
     ["[[:alpha:][:digit:]_]", ["a", "Z", "7", "_"], ["-"]],
@@ -104,6 +119,8 @@ describe("matchesGlob syntax", () => {
         "{1..300}",
         "{1..99999999999999999999}",
         "{1..1}".repeat(2000),
+        "@({1..200}|{1..100})",
+        `${"@(".repeat(65)}{a,b}${")".repeat(65)}`,
         "!(a)".repeat(33),
         `${"@(".repeat(65)}a${")".repeat(65)}`,
         "*(!(a))",
@@ -114,6 +131,15 @@ describe("matchesGlob syntax", () => {
             false,
         );
         expect(globToRegExp(pattern).test("1")).toBe(false);
+    });
+
+    it.each([
+        ["!(a)".repeat(32), "bbb".repeat(11)],
+        [`${"@(".repeat(64)}a${")".repeat(64)}`, "a"],
+        [`${"@(".repeat(64)}{a,b}${")".repeat(64)}`, "b"],
+        ["@({1..200}|{1..56})", "200"],
+    ])("reads a pattern at a limit (%#)", (pattern, path) => {
+        expect(matchesGlob({ path, pattern })).toBe(true);
     });
 
     it("agrees with globToRegExp on many patterns with groups", () => {
@@ -135,6 +161,10 @@ describe("matchesGlob syntax", () => {
             "!(*.b)",
             "@(*a|b)",
             "{a,.b}",
+            "@({a,.b}*)",
+            "!(*.{a,b})",
+            "+({a,b}|1)",
+            "{a,!(b)}",
             "{1..3}",
             "\\/",
             "!",

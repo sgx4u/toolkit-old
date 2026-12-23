@@ -53,7 +53,8 @@ export function compileGlobRegExp(
         options,
         captures: 0,
         written: 0,
-        hasNegation: glob.includes("!("),
+        // Braces can put a `!` in front of a `(`, as in `{!,a}(b)`.
+        hasNegation: glob.includes("!"),
     };
     const sources = alternatives.map((nodes) =>
         writeSequence(writer, nodes, [], "always"),

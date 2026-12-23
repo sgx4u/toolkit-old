@@ -1,13 +1,21 @@
-import { readClassEnds } from "./read-class-ends.util.js";
+import {
+    readClassEnds,
+    readGroupEnd,
+    readGroupEnds,
+    splitOptions,
+} from "./read-class-ends.util.js";
 
 /** Most alternatives the braces of one pattern may expand into. */
 const maximumBraceAlternatives = 256;
 
 /** Most characters read while expanding the braces of one pattern. */
-const maximumCharactersRead = 4_000_000;
+const maximumCharactersRead = 1_000_000;
 
 /** Deepest `{a,b}` nesting a pattern may use. */
 const maximumBraceNesting = 64;
+
+/** Deepest nesting of extended groups such as `@(a|+(b))`. */
+export const maximumGroupNesting = 64;
 
 /** The body of a number range, such as `1..5` or `01..12..2`. */
 const numberRangePattern = /^(-?\d+)\.\.(-?\d+)(?:\.\.(-?\d+))?$/;
@@ -19,24 +27,38 @@ type BraceGroupType = {
     options: string[];
 };
 
+/** How much text one expansion has read so far. */
+type BudgetType = { charactersRead: number };
+
 /**
- * Expands `{a,b}` and `{1..5}` into separate patterns. `undefined` means
- * the pattern passes the alternative limit or the nesting limit.
+ * Expands `{a,b}` and `{1..5}` into separate patterns. Braces inside an
+ * extended group become more `|` options of that group, so `@(x{a,b})` is
+ * `@(xa|xb)`. `undefined` means the pattern passes a limit.
  */
 export function expandBraces(pattern: string): string[] | undefined {
+    return expandText(pattern, { charactersRead: 0 }, 0);
+}
+
+/** Expands `text`, which sits inside `depth` extended groups. */
+function expandText(
+    text: string,
+    budget: BudgetType,
+    depth: number,
+): string[] | undefined {
     const finished: string[] = [];
-    const pending: string[] = [pattern];
-    // A range of one number expands without adding an alternative, so the
-    // text read is bounded as well.
-    let charactersRead = 0;
+    const pending: string[] = [text];
     while (pending.length > 0) {
         const current = pending.pop() as string;
-        charactersRead += current.length;
-        if (charactersRead > maximumCharactersRead) return undefined;
+        // A range of one number expands without adding an alternative, so
+        // the text read is bounded as well.
+        budget.charactersRead += current.length;
+        if (budget.charactersRead > maximumCharactersRead) return undefined;
         const group = findBraceGroup(current);
         if (group === null) return undefined;
         if (group === undefined) {
-            finished.push(current);
+            const written = writeGroupOptions(current, budget, depth);
+            if (written === undefined) return undefined;
+            finished.push(written);
             continue;
         }
         const total = finished.length + pending.length + group.options.length;
@@ -52,13 +74,68 @@ export function expandBraces(pattern: string): string[] | undefined {
 }
 
 /**
- * Finds the first brace group that expands, skipping classes and escapes.
+ * Rewrites the braces inside each extended group of `text` as `|` options.
+ * `undefined` means a limit is passed.
+ */
+function writeGroupOptions(
+    text: string,
+    budget: BudgetType,
+    depth: number,
+): string | undefined {
+    if (!text.includes("{") || !text.includes("(")) return text;
+
+    const classEnds = readClassEnds(text);
+    const groupEnds = readGroupEnds(text, classEnds);
+    let written = "";
+    let copied = 0;
+    let index = 0;
+    while (index < text.length) {
+        const end = readGroupEnd(text, groupEnds, index);
+        if (end < 0) {
+            const character = text.charAt(index);
+            const classEnd =
+                character === "[" ? (classEnds[index] as number) : -1;
+            if (classEnd >= 0) index = classEnd;
+            else index += character === "\\" ? 2 : 1;
+            continue;
+        }
+        if (text.slice(index + 2, end).includes("{")) {
+            if (depth >= maximumGroupNesting) return undefined;
+            const parts = splitOptions(
+                text,
+                { classEnds, groupEnds },
+                { start: index + 2, end, isBraceAware: true },
+            );
+            const options: string[] = [];
+            for (const [from, to] of parts) {
+                const expanded = expandText(
+                    text.slice(from, to),
+                    budget,
+                    depth + 1,
+                );
+                if (expanded === undefined) return undefined;
+                for (const option of expanded) options.push(option);
+                if (options.length > maximumBraceAlternatives) return undefined;
+            }
+            written += `${text.slice(copied, index + 2)}${options.join("|")}`;
+            copied = end;
+        }
+        index = end + 1;
+    }
+
+    return `${written}${text.slice(copied)}`;
+}
+
+/**
+ * Finds the first brace group that expands, skipping classes, escapes and
+ * extended groups.
  * `null` means groups nest deeper than the limit.
  */
 function findBraceGroup(pattern: string): BraceGroupType | null | undefined {
     if (!pattern.includes("{")) return undefined;
 
     const classEnds = readClassEnds(pattern);
+    const groupEnds = readGroupEnds(pattern, classEnds);
     const open: { start: number; commas: number[]; depth: number }[] = [];
     let first: { start: number; end: number; commas: number[] } | undefined;
     let index = 0;
@@ -71,6 +148,11 @@ function findBraceGroup(pattern: string): BraceGroupType | null | undefined {
         const classEnd = character === "[" ? (classEnds[index] as number) : -1;
         if (classEnd >= 0) {
             index = classEnd;
+            continue;
+        }
+        const groupEnd = readGroupEnd(pattern, groupEnds, index);
+        if (groupEnd >= 0) {
+            index = groupEnd + 1;
             continue;
         }
         if (character === "{") {

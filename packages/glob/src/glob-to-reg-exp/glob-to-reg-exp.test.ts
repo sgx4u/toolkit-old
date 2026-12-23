@@ -58,12 +58,17 @@ describe("globToRegExp", () => {
 
     it.each([
         "+(a|aa)",
+        "+([a-z]|-).ts",
         "*(*a)",
         "@(a|a)".repeat(9),
         "*@(a)*@(a)*@(a)b",
         "**/*/**/*/**/b",
     ])("refuses %j, which could backtrack badly", (pattern) => {
         expect(globToRegExp(pattern).source).toBe("(?!)");
+    });
+
+    it("accepts one class where two options could start alike", () => {
+        expect(globToRegExp("+([a-z-]).ts").test("my-file.ts")).toBe(true);
     });
 
     it("stays quick on long paths that almost match", () => {
