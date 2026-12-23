@@ -84,4 +84,4 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 Built with the Owner's word to build the planned package; [geo/D-001](./README.md#d-001) stays `proposed` and waits for acceptance, and the code follows it. [Q-001](./README.md#open-questions) stays open with its default: `accurate: true` measures on the ellipsoid by Karney's method, checked against GeographicLib values.
 
-Left out: `isValidLatitude`, `isValidLongitude` (`isInRange` of `number`), `normalizeLongitude` (`wrapNumber`) and `getSpeed` (a division).
+Left out: `isValidLatitude`, `isValidLongitude` (`isInRange` of `number`), `normalizeLongitude` (`wrapNumber`) and `getSpeed` (a division). `convertDistance` is left out too: `convertUnit` of [`unit`](../unit/README.md) converts a length.

@@ -18,7 +18,7 @@
 
 <h2 id="reading-order">🎋 Reading order</h2>
 
-1. [What @sgx4u/tree-toolkit is](./01-what-it-is.md) — what it is for, and what it leaves out.
+1. [What @sgx4u/tree-toolkit is](./01-what-it-is.md) — what it is for.
 2. [How it works](./02-how-it-works.md) — the rules every function follows, with examples.
 
 <br />

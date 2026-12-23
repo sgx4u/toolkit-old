@@ -62,7 +62,7 @@ updated: 2026-12-23
 - One call that checks name, type and size limits: a composition, and the messages are the app's.
 - Removing photo metadata: image tools do it when they resize.
 - Paths in the browser: `node:path` covers servers, bundlers and tools.
-- Reading and writing ZIP files: a package of its own.
+- Reading and writing ZIP files, which is the [`zip`](../zip/README.md) package's.
 - What is inside an old Office file beyond which program wrote it: a reader of its own.
 
 <br />

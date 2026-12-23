@@ -108,7 +108,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-- 🟠 **Q-001 — Which source and license do the data files come from?** Raised 2026-12-23. Default applied: Unicode CLDR 49, pinned, under the Unicode License v3; for what CLDR lacks, GeoNames (CC BY 4.0), the ISO 639-2 list of the Library of Congress, Wikidata (CC0, also for corrected subdivision names and capitals), the phone package for calling codes, the European Payments Council list for SEPA, and ISO 4217 list one of SIX for currencies, which states no open licence and from which only codes, names and minor digits are taken.
+- 🟠 **Q-001 — Which source and license do the data files come from?** Raised 2026-12-23. Default applied: Unicode CLDR 49, pinned, under the Unicode License v3; for what CLDR lacks, GeoNames (CC BY 4.0), the ISO 639-2 list of the Library of Congress, Wikidata (CC0, also for corrected subdivision names and capitals), Wikipedia's lists and articles on official languages, for the languages added to or removed from those of CLDR, the phone package for calling codes, the European Payments Council list for SEPA, and ISO 4217 list one of SIX for currencies, which states no open licence and from which only codes, names and minor digits are taken.
 - 🟠 **Q-002 — Does the subdivision data cover every country at first?** Raised 2026-12-23. Default applied: yes, one table for every country that CLDR covers, loaded only by the subdivision functions.
 
 <br />

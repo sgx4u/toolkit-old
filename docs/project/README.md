@@ -5,7 +5,7 @@
 
 <p align="center">
     <img src="https://img.shields.io/badge/START_HERE-2563eb?style=for-the-badge&labelColor=353535" alt="Start here" />
-    <img src="https://img.shields.io/badge/41_PACKAGE_MANUALS-16a34a?style=for-the-badge&labelColor=353535" alt="41 package manuals" />
+    <img src="https://img.shields.io/badge/59_PACKAGE_MANUALS-16a34a?style=for-the-badge&labelColor=353535" alt="59 package manuals" />
 </p>
 </div>
 
@@ -22,9 +22,9 @@ The toolkit is a monorepo of small typed packages. Each library under `packages/
 
 <br />
 
-<h2 id="repository">🏗️ The repository</h2>
+<h2 id="reading-order">🔎 Reading order</h2>
 
-Read these first if you will change or release anything; they cover what no single package owns.
+If you will change or release anything, read these repository chapters first, in order; they cover what no single package owns. To use a package, open its manual below and read its chapters in order.
 
 1. [The repository](./01-the-repository.md) — the layout, the runtimes and boundaries, the toolchain, hooks, the package generator and dependency updates.
 2. [Checks and CI](./02-checks-and-ci.md) — the local checks, the CI jobs and which ones block a merge, and the security and protected-files workflows.

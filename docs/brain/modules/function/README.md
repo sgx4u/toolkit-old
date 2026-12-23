@@ -83,7 +83,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <img src="https://img.shields.io/badge/STATUS_-_PROPOSED-6b7280?style=for-the-badge&labelColor=353535" alt="Status: proposed" /> proposed 2026-12-23, waiting for the Owner
 
-**Context.** Debounce, throttle, memoize and compose have no home in the toolkit. A cache with limits is a package of its own.
+**Context.** Debounce, throttle, memoize and compose have no home in the toolkit. A cache with limits is the [`cache`](../cache/README.md) package's.
 
 **Decision.** The package exports function wrappers with no runtime dependency. `memoize` keeps every result in a `Map` the caller can clear; a caller who needs a size limit or an expiry uses the `cache` package.
 

@@ -155,7 +155,7 @@ In the order the next-task rule searches them. A module's own tasks come before 
 59. [`zip`](./modules/zip/README.md) — the `@sgx4u/zip-toolkit` package. Its manual is [`../project/zip/README.md`](../project/zip/README.md).
 60. [`verification`](./modules/verification/README.md) — what "verified" means for a package, and the scripts that check it.
 
-A new package joins this list when its module is added. A planned package has a module and tasks but no code and no manual; when its first task is done, it moves up into the list of packages. A module whose decision is still `proposed` is shown as ready, but its tasks wait until the Owner accepts it.
+A new package joins this list when its module is added. A planned package has a module and tasks but no code and no manual. A module whose decision is still `proposed` is shown as ready, but its tasks wait until the Owner accepts it.
 
 <br />
 

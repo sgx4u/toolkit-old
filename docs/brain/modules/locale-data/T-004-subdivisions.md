@@ -19,7 +19,7 @@ updated: 2026-12-23
 
 <p align="center">
     <img src="https://img.shields.io/badge/T--004-0d9488?style=for-the-badge&labelColor=353535" alt="T-004" />
-    <img src="https://img.shields.io/badge/LOCALE_DATA-db2777?style=for-the-badge&labelColor=353535" alt="Module locale-data" />
+    <img src="https://img.shields.io/badge/LOCALE--DATA-db2777?style=for-the-badge&labelColor=353535" alt="Module locale-data" />
     <img src="https://img.shields.io/badge/STATUS_-_DONE-16a34a?style=for-the-badge&labelColor=353535" alt="Status: done" />
 </p>
 </div>

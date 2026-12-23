@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/date-time-toolkit` is 180 functions for dates, durations, intervals, time zones, business time, holidays, cron, recurrence rules and English date phrases, built on `Date` and `Intl`. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies. The public holidays of 16 countries are in [`@sgx4u/holiday-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/holiday#readme), and sunrise, sunset and the phase of the Moon are in [`@sgx4u/astronomy-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/astronomy#readme).
+`@sgx4u/date-time-toolkit` is 180 functions for dates, durations, intervals, time zones, business time, holidays, cron, recurrence rules and English date phrases, built on `Date` and `Intl`. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies. The public holidays of 22 countries are in [`@sgx4u/holiday-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/holiday#readme), and sunrise, sunset and the phase of the Moon are in [`@sgx4u/astronomy-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/astronomy#readme).
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 

@@ -77,4 +77,4 @@ Newest last. One line per meaningful step: date, what happened, and links.
 <h2 id="handoff">🤝 Handoff</h2>
 
 - Data sizes are left out: `formatBytes` and `parseBytes` of `number` handle them.
-- The planned [`geo`](../geo/README.md) package lists a `convertDistance`, which `convertUnit` covers. Its plan is unchanged.
+- `convertUnit` converts a length, so the [`geo`](../geo/README.md) package has no `convertDistance`.
