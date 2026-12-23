@@ -1,4 +1,5 @@
 import { parseJson } from "../parse-json/parse-json.js";
+import { readChunks } from "../utils/read-chunks.util.js";
 import type { ParseNdjsonStreamArgumentsType } from "./parse-ndjson-stream.type.js";
 
 /**
@@ -7,7 +8,8 @@ import type { ParseNdjsonStreamArgumentsType } from "./parse-ndjson-stream.type.
  * A line may be split across chunks, and the last one needs no line break.
  * Blank lines are skipped. A line that is not JSON, such as a last line that was
  * cut off, goes to `onInvalidLine` and the stream continues. Values are parsed
- * as {@link parseJson} parses them. Leaving the loop early cancels the source.
+ * as {@link parseJson} parses them, so a byte order mark at the start of the
+ * stream is skipped and an integer beyond the safe range is rounded. Leaving the loop early cancels the source.
  *
  * @throws When the source itself fails, with the source's error.
  * @example
@@ -21,6 +23,7 @@ import type { ParseNdjsonStreamArgumentsType } from "./parse-ndjson-stream.type.
  * const values = [];
  * for await (const value of parseNdjsonStream({ source })) values.push(value);
  * values; // [{ a: 1 }, { a: 2 }]
+ * @see {@link parseJsonArrayStream}
  */
 export async function* parseNdjsonStream({
     source,
@@ -38,7 +41,9 @@ export async function* parseNdjsonStream({
         }
 
         try {
-            onInvalidLine?.(line.replace(/\r$/, ""), lineNumber);
+            const report = onInvalidLine?.(line.replace(/\r$/, ""), lineNumber);
+            // An `async` report that rejects must not go unhandled.
+            Promise.resolve(report).catch(() => undefined);
         } catch {
             // A failing report must not end the stream.
         }
@@ -62,27 +67,4 @@ async function* readLines(
     }
 
     if (rest !== "") yield rest;
-}
-
-/** Yields the chunks of an async iterable or a `ReadableStream`. */
-async function* readChunks(
-    source: ParseNdjsonStreamArgumentsType["source"],
-): AsyncGenerator<string, void, undefined> {
-    // Not every browser can iterate a `ReadableStream`, so it is read by hand.
-    if (!("getReader" in source)) {
-        yield* source;
-        return;
-    }
-
-    const reader = source.getReader();
-    try {
-        for (;;) {
-            const step = await reader.read();
-            if (step.done) return;
-
-            yield step.value;
-        }
-    } finally {
-        reader.cancel().catch(() => undefined);
-    }
 }
