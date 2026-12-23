@@ -73,6 +73,7 @@ Read these first if you will change or release anything; they cover what no sing
 - [`@sgx4u/object-toolkit`](./object/README.md) — Reads, writes, merges, compares and reshapes plain objects by key or by path, without changing them.
 - [`@sgx4u/password-toolkit`](./password/README.md) — Checks passwords against a policy and a list of common passwords, and scores how hard they are to guess.
 - [`@sgx4u/phone-toolkit`](./phone/README.md) — Checks, splits, formats and finds phone numbers of 245 countries and regions.
+- [`@sgx4u/prompt-toolkit`](./prompt/README.md) — Builds prompts and message lists for language models, converts them between providers, and reads tagged answers.
 - [`@sgx4u/random-toolkit`](./random/README.md) — Random integers, numbers and normal samples, from a seed, from the system's secure source or from Math.random.
 - [`@sgx4u/redact-toolkit`](./redact/README.md) — Masks and redacts personal data and secrets in text, objects and URLs, and puts redacted values back.
 - [`@sgx4u/search-toolkit`](./search/README.md) — Searches lists of text and objects: typo-tolerant search, query filters, quote finding, fuzzy matches, BM25 ranking and rank fusion.

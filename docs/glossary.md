@@ -336,6 +336,15 @@
 
 <br />
 
+<h2 id="prompt-words">💬 Prompt words</h2>
+
+- **Neutral message list** — the chat in one shape that no provider owns, which the prompt package converts to each provider's shape.
+- **Part** — one piece of a message's content: text, an image, a file, a tool call, reasoning or a provider part.
+- **Provider part** — a part only one provider knows, kept as it came so that a round trip loses nothing.
+- **Untrusted text** — text someone else wrote, such as a web page, that a model must read as data and not as instructions. See [prompt](./brain/modules/prompt/README.md).
+
+<br />
+
 <h2 id="random-words">🎲 Random words</h2>
 
 - **Secure random** — random numbers that nobody can predict, from the system's `crypto` source. `getSecureRandom` returns one. See [random](./brain/modules/random/README.md).
