@@ -18,7 +18,7 @@ const sizeLimitConfig = [
         name: "redactText",
         path: "dist/index.js",
         import: "{ redactText }",
-        limit: "49.42 kB",
+        limit: "49.49 kB",
         brotli: true,
     },
     { name: "root", path: "dist/index.js", limit: "50.65 kB", brotli: true },

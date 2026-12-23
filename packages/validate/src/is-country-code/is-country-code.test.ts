@@ -32,4 +32,18 @@ describe("isCountryCode", () => {
             }),
         ).toBe(false);
     });
+
+    it("accepts Kosovo only when asked", () => {
+        const allowKosovo = true;
+        expect(isCountryCode({ text: "xk", allowKosovo })).toBe(true);
+        expect(isCountryCode({ text: "XKX", allowKosovo })).toBe(true);
+        expect(
+            isCountryCode({ text: "XK", format: "alpha-3", allowKosovo }),
+        ).toBe(false);
+        expect(
+            isCountryCode({ text: "XKX", format: "alpha-2", allowKosovo }),
+        ).toBe(false);
+        expect(isCountryCode({ text: "ZZ", allowKosovo })).toBe(false);
+        expect(isCountryCode({ text: "XK" })).toBe(false);
+    });
 });

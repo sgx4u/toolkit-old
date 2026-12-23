@@ -394,6 +394,18 @@ const ordinaryArguments: Record<string, unknown> = {
     toDate: date,
     toExcelSerialDate: { date, timeZone: "UTC" },
     toJulianDate: date,
+    getTimeZoneOfWindowsName: "India Standard Time",
+    listCalendarEventOccurrences: {
+        events: [{ uid: "a", start: date, recurrence: rule }],
+        start: date,
+        end: later,
+        timeZone: "UTC",
+    },
+    parseNaturalRecurrence: {
+        text: "every weekday at 9am",
+        start: date,
+        timeZone: "UTC",
+    },
 };
 
 const awkwardDates = [

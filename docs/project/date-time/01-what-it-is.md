@@ -13,7 +13,7 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-`@sgx4u/date-time-toolkit` is a set of 177 functions for the date work that `Date` and `Intl` leave you to write yourself: move a date by a month without landing on 31 February, ask whether two [half-open intervals](../../glossary.md#date-time-words) overlap, count [business days](../../glossary.md#date-time-words), work out holiday rules, find the next cron run, expand a [recurrence rule](../../glossary.md#date-time-words), write or read an [iCalendar](../../glossary.md#date-time-words) file, open an add-to-calendar link, or read `tomorrow` from English text. It never changes the date you give it, it never throws, and it has no dependencies.
+`@sgx4u/date-time-toolkit` is a set of 180 functions for the date work that `Date` and `Intl` leave you to write yourself: move a date by a month without landing on 31 February, ask whether two [half-open intervals](../../glossary.md#date-time-words) overlap, count [business days](../../glossary.md#date-time-words), work out holiday rules, find the next cron run, expand a [recurrence rule](../../glossary.md#date-time-words), write or read an [iCalendar](../../glossary.md#date-time-words) file, open an add-to-calendar link, or read `tomorrow` from English text. It never changes the date you give it, it never throws, and it has no dependencies.
 
 <br />
 
@@ -26,13 +26,15 @@
 - Build, split and merge intervals, ask whether one contains another, list overlapping pairs, place events on calendar lanes, find a billing period, measure how much of it has passed, and find who is on duty in a rotation
 - Format a date for a locale, ISO, HTTP or email, write opening hours, write an iCalendar file, and make an add-to-calendar link
 - Parse ISO text, a pattern, a locale date, a header or an iCalendar file, and detect the pattern of a column of dates
+- List the occurrences of calendar events, with repeats expanded
+- Turn a Windows time zone name into an IANA zone
 - Read offsets, clock changes and [wall time](../../glossary.md#date-time-words), and show a time in another zone
 - Ask about weeks, ISO weeks, quarters, fiscal years and calendar grids
 - Count business time, ask when a weekly schedule is open, and find hours when every participant is at work
 - Work out holiday rules and find the [observed date](../../glossary.md#date-time-words)
 - Parse cron and list the next or previous runs
 - Expand a recurrence rule
-- Read English date phrases
+- Read English dates, date ranges and repeat phrases such as `every weekday at 9am`
 
 Each area has its own list in the [Functions section of the package README](../../../packages/date-time/README.md#functions). The public holidays of 22 countries are in [`@sgx4u/holiday-toolkit`](../holiday/README.md), and the sun and the moon in [`@sgx4u/astronomy-toolkit`](../astronomy/README.md).
 
