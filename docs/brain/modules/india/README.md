@@ -42,7 +42,7 @@ Callers take an Indian identifier apart, work out GST and use UPI payment links.
 2. `parseGstin` returns the state, PAN, entity number and check digit of a regular GSTIN, and verifies the check digit.
 3. `parseIfsc` returns the bank and branch codes.
 4. `getPinCodeRegion` returns the postal region and circle of a PIN code, and `getPinCodeStates` the states that its first three digits are in.
-5. `parseCin` returns the parts of a company's CIN.
+5. `parseCin` returns the parts of a company's CIN, with no state name when it does not know the two state letters.
 6. `getIfscBankName` returns the bank name of an IFSC from a dated table.
 7. `calculateGst` splits an amount into its taxable value and central, state, union territory or integrated tax, in whole paise.
 8. `formatUpiLink` writes a `upi://pay` link and `parseUpiLink` reads one.

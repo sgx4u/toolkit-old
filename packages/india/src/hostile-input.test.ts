@@ -41,4 +41,31 @@ describe("hostile input", () => {
             }
         },
     );
+
+    it.each([...objectFunctionNames])(
+        "%s finishes 100,000 characters in every text field",
+        (name) => {
+            const call = indiaPackage[name as keyof typeof indiaPackage] as (
+                fields: unknown,
+            ) => unknown;
+
+            for (const text of hostileTexts) {
+                const started = performance.now();
+                call({
+                    amount: 100,
+                    rate: 18,
+                    supplierStateCode: text,
+                    placeOfSupplyStateCode: text,
+                    isInterState: true,
+                    payeeAddress: text,
+                    payeeName: text,
+                    note: text,
+                    reference: text,
+                    merchantCode: text,
+                });
+                call({ payeeAddress: "shop@okaxis", payeeName: text });
+                expect(performance.now() - started).toBeLessThan(timeLimitMs);
+            }
+        },
+    );
 });

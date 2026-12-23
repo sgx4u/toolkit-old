@@ -109,6 +109,30 @@ describe("calculateGst", () => {
         );
     });
 
+    it("is exact on a very large amount", () => {
+        expect(
+            calculateGst({
+                ...sale,
+                amount: 555555648690.36,
+                placeOfSupplyStateCode: "29",
+            }),
+        ).toMatchObject({
+            integratedTax: 100000016764.26,
+            total: 655555665454.62,
+        });
+    });
+
+    it("takes a rate with decimals", () => {
+        expect(calculateGst({ ...sale, amount: 2, rate: 0.25 })).toMatchObject({
+            centralTax: 0,
+            total: 2,
+        });
+        expect(calculateGst({ ...sale, rate: 0.25 })).toMatchObject({
+            centralTax: 1.25,
+            total: 1002.5,
+        });
+    });
+
     it("keeps the parts equal to the total to the paisa", () => {
         for (let paise = 1; paise <= 3000; paise += 1) {
             for (const isInclusive of [false, true]) {
@@ -149,6 +173,7 @@ describe("calculateGst", () => {
         { amount: 1e13 },
         { rate: -1 },
         { rate: Number.NaN },
+        { rate: Number.MAX_VALUE },
     ])("gives nothing for %j", (change) => {
         expect(calculateGst({ ...sale, ...change })).toBeUndefined();
     });

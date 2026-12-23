@@ -1,6 +1,9 @@
 import { cinStateNameByCode } from "../data/cin-state-names.data.js";
 import type { CinCompanyType, ParsedCinType } from "./parse-cin.type.js";
 
+// Each code was seen in a CIN of the Ministry of Corporate Affairs' company
+// master data on data.gov.in, checked 2026-12-23. The class, category and sub
+// category of those records agree with the meanings in `CinCompanyType`.
 const companyTypes: ReadonlySet<string> = new Set<CinCompanyType>([
     "PLC",
     "PTC",
@@ -8,6 +11,7 @@ const companyTypes: ReadonlySet<string> = new Set<CinCompanyType>([
     "NPL",
     "PLN",
     "FTC",
+    "FLC",
     "GOI",
     "SGC",
     "GAP",
@@ -21,14 +25,16 @@ const companyTypes: ReadonlySet<string> = new Set<CinCompanyType>([
  *
  * Letter case and spaces around the text do not matter. A CIN is `L` or `U`,
  * five digits, two state letters, a year from 1800 to 2099, three letters for
- * the kind of company and six digits. Other text, unknown state letters and
- * an unknown kind of company give `undefined`. A CIN has no check digit, and
- * a result does not show that the company is registered. Nothing throws.
+ * the kind of company and six digits. Other text and an unknown kind of company
+ * give `undefined`. State letters that are not known are still read, with
+ * `stateName` left `undefined`, so a result does not show that the letters are
+ * in use. A CIN has no check digit, and a result does not show that the
+ * company is registered. Nothing throws.
  *
  * @example
  * parseCin("L17110MH1973PLC019786")
  * // { cin: "L17110MH1973PLC019786", isListed: true, industryCode: "17110", stateCode: "MH", stateName: "Maharashtra", incorporationYear: 1973, companyType: "PLC", registrationNumber: "019786" }
- * parseCin("L17110XX1973PLC019786") // undefined
+ * parseCin("L17110MH1973XYZ019786") // undefined
  * @see {@link parsePan} Reads the PAN of a company.
  */
 export function parseCin(text: string): ParsedCinType | undefined {
@@ -41,9 +47,7 @@ export function parseCin(text: string): ParsedCinType | undefined {
     const stateCode = cin.slice(6, 8);
     const stateName = cinStateNameByCode[stateCode];
     const companyType = cin.slice(12, 15);
-    if (stateName === undefined || !isCompanyType(companyType)) {
-        return undefined;
-    }
+    if (!isCompanyType(companyType)) return undefined;
 
     return {
         cin,

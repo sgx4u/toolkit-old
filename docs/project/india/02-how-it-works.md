@@ -42,6 +42,8 @@ parseGstin("27ABCPD1234F1ZD");
 // undefined, because the check digit is wrong
 ```
 
+The state letters of a CIN change over time. `parseCin` still reads a CIN with letters it does not know, and leaves `stateName` `undefined`.
+
 <br />
 
 <h2 id="gst">🧮 Working out GST</h2>

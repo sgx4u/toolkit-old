@@ -7,6 +7,7 @@
  * - `"NPL"`: company not for profit
  * - `"PLN"`: public Nidhi company
  * - `"FTC"`: private company that is a subsidiary of a foreign company
+ * - `"FLC"`: public company that is a subsidiary of a foreign company
  * - `"GOI"`: company of the Government of India
  * - `"SGC"`: company of a state government
  * - `"GAP"`: public company limited by guarantee
@@ -21,6 +22,7 @@ export type CinCompanyType =
     | "NPL"
     | "PLN"
     | "FTC"
+    | "FLC"
     | "GOI"
     | "SGC"
     | "GAP"
@@ -38,8 +40,11 @@ export type ParsedCinType = {
     industryCode: string;
     /** Characters 7 and 8, such as `"MH"`. */
     stateCode: string;
-    /** The English name of the state or union territory. */
-    stateName: string;
+    /**
+     * The English name of the state or union territory, and `undefined` when
+     * the two letters are not known.
+     */
+    stateName: string | undefined;
     /** Characters 9 to 12, the year the company was registered. */
     incorporationYear: number;
     /** Characters 13 to 15, the kind of company. */

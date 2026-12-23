@@ -17,8 +17,17 @@ const ordinaryArguments: Record<string, unknown> = {
         rate: 18,
         supplierStateCode: "27",
         placeOfSupplyStateCode: "29",
+        isInclusive: false,
+        isInterState: false,
     },
-    formatUpiLink: { payeeAddress: "shop@okaxis", payeeName: "Shop" },
+    formatUpiLink: {
+        payeeAddress: "shop@okaxis",
+        payeeName: "Shop",
+        amount: 40,
+        note: "Order 7",
+        reference: "R-7",
+        merchantCode: "5411",
+    },
     getIfscBankName: "SBIN0001234",
     getPinCodeRegion: "110001",
     getPinCodeStates: "110001",
@@ -77,13 +86,19 @@ function listArguments(ordinary: unknown): unknown[] {
         ordinary,
         ...Object.entries(ordinary as Record<string, unknown>).flatMap(
             ([key, value]) =>
-                (typeof value === "number" ? awkwardNumbers : awkwardTexts).map(
-                    (awkward) =>
-                        Object.freeze({
-                            ...(ordinary as object),
-                            [key]: awkward,
-                        }),
+                listAwkwardValues(value).map((awkward) =>
+                    Object.freeze({
+                        ...(ordinary as object),
+                        [key]: awkward,
+                    }),
                 ),
         ),
     ];
+}
+
+/** Lists the awkward values of the type of an ordinary value. */
+function listAwkwardValues(ordinary: unknown): unknown[] {
+    if (typeof ordinary === "boolean") return [true, false];
+
+    return typeof ordinary === "number" ? awkwardNumbers : awkwardTexts;
 }

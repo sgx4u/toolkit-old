@@ -25,28 +25,28 @@ const sizeLimitConfig = [
         name: "calculateGst",
         path: "dist/index.js",
         import: "{ calculateGst }",
-        limit: "0.78 kB",
+        limit: "0.85 kB",
         brotli: true,
     },
     {
         name: "formatUpiLink",
         path: "dist/index.js",
         import: "{ formatUpiLink }",
-        limit: "0.33 kB",
+        limit: "0.39 kB",
         brotli: true,
     },
     {
         name: "parseUpiLink",
         path: "dist/index.js",
         import: "{ parseUpiLink }",
-        limit: "0.49 kB",
+        limit: "0.5 kB",
         brotli: true,
     },
     {
         name: "parseCin",
         path: "dist/index.js",
         import: "{ parseCin }",
-        limit: "0.65 kB",
+        limit: "0.67 kB",
         brotli: true,
     },
     {
@@ -63,7 +63,7 @@ const sizeLimitConfig = [
         limit: "0.95 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "5.21 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "5.31 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

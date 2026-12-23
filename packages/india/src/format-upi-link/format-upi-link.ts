@@ -1,3 +1,4 @@
+import { toPaise } from "../utils/to-paise.util.js";
 import { isUpiAddress } from "../utils/upi-address.util.js";
 import type { FormatUpiLinkArgumentsType } from "./format-upi-link.type.js";
 
@@ -5,7 +6,8 @@ import type { FormatUpiLinkArgumentsType } from "./format-upi-link.type.js";
  * Writes the `upi://pay` link of a payment, to open or to put in a QR code.
  *
  * The names follow NPCI's UPI Linking Specifications 1.6. The amount is
- * written with two decimals, the currency is `INR`, and a space is written as
+ * rounded to the paisa as `calculateGst` rounds it and written with two
+ * decimals, the currency is `INR`, and a space is written as
  * `%20`, not `+`. An empty note or reference is left out.
  *
  * A UPI ID of another shape, a blank payee name, an amount that is not above
@@ -56,7 +58,8 @@ export function formatUpiLink({
 
 /** Writes an amount with two decimals, when it can be paid. */
 function formatAmount(amount: number): string | undefined {
-    if (!(amount >= 0.005 && amount < 1e12)) return undefined;
+    const paise = toPaise(amount);
+    if (!(paise >= 1 && paise < 1e14)) return undefined;
 
-    return amount.toFixed(2);
+    return (paise / 100).toFixed(2);
 }

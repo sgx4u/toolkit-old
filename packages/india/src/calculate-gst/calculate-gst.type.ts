@@ -6,7 +6,10 @@ export type CalculateGstArgumentsType = {
      * note, gives negative parts.
      */
     amount: number;
-    /** The whole GST rate in percent, such as `18`. Zero or more. */
+    /**
+     * The whole GST rate in percent, such as `18`. Zero or more, and used to
+     * six decimals.
+     */
     rate: number;
     /** The two digit GST state code of the supplier, such as `"27"`. */
     supplierStateCode: string;

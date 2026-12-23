@@ -107,6 +107,7 @@ formatUpiLink({
 - **Nothing throws.** Text that is not valid gives `undefined`, and `getPinCodeStates` gives an empty list.
 - **The types are the contract.** A function does not check the types of its arguments at run time.
 - **Case and spaces.** For PAN, GSTIN, CIN and IFSC, letter case and spaces around the text do not matter, and the parts come back in upper case.
+- **CIN state letters.** A CIN with state letters that the table does not have is still read, with `stateName` `undefined`.
 - **Shape, not existence.** No function asks a registry whether a number was issued.
 - **Argument shape.** A function that reads one text takes it bare. `calculateGst` and `formatUpiLink` take one object.
 - **Rates and money.** A rate is in percent, an amount is in rupees, and money is worked out in whole paise.

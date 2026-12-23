@@ -25,6 +25,12 @@ describe("parseCin", () => {
             "Dadra and Nagar Haveli and Daman and Diu",
             "PLN",
         ],
+        ["U22191UT2023PTC016374", "Uttarakhand", "PTC"],
+        ["L64990UW1978PLC249903", "Uttar Pradesh", "PLC"],
+        ["U25990MR2026PTC478614", "Maharashtra", "PTC"],
+        ["U46207ME2026PTC473689", "Maharashtra", "PTC"],
+        ["U46593WR2026PTC293844", "West Bengal", "PTC"],
+        ["U21014TG1998FLC029285", "Telangana", "FLC"],
     ])("reads %j", (text, stateName, companyType) => {
         expect(parseCin(text)).toMatchObject({
             isListed: text.startsWith("L"),
@@ -33,10 +39,17 @@ describe("parseCin", () => {
         });
     });
 
+    it("reads a CIN whose state letters it does not know", () => {
+        expect(parseCin("L17110XX1973PLC019786")).toMatchObject({
+            stateCode: "XX",
+            stateName: undefined,
+            companyType: "PLC",
+        });
+    });
+
     it.each([
         "",
         "X17110MH1973PLC019786",
-        "L17110XX1973PLC019786",
         "L17110MH1973XYZ019786",
         "L17110MH0973PLC019786",
         "L17110MH1973PLC01978",

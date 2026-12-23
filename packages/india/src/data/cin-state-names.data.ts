@@ -1,11 +1,13 @@
 /**
  * State names by the two letters in places 7 and 8 of a CIN. Some states have
- * two codes, one for each Registrar of Companies or for an earlier spelling.
+ * more than one code, such as one for each Registrar of Companies or for an
+ * earlier spelling. New letters can appear, so the table may not have them all.
  *
  * Read from the CINs of the Ministry of Corporate Affairs' company master data
  * on data.gov.in (data set 4dbe5667-7b6b-41d7-82af-211562424d9a), checked
- * 2026-12-23. `CT` and `OR` are from the stock exchange filings of companies
- * of those states, checked the same day.
+ * 2026-12-23. That data lists no company under Chhattisgarh: `CT` is from the
+ * CIN in the filings of Godawari Power and Ispat Limited on the BSE and NSE
+ * stock exchanges, checked the same day.
  */
 export const cinStateNameByCode: Readonly<Record<string, string>> = {
     AN: "Andaman and Nicobar",
@@ -29,10 +31,12 @@ export const cinStateNameByCode: Readonly<Record<string, string>> = {
     KL: "Kerala",
     LD: "Lakshadweep",
     LH: "Ladakh",
+    ME: "Maharashtra",
     MH: "Maharashtra",
     ML: "Meghalaya",
     MN: "Manipur",
     MP: "Madhya Pradesh",
+    MR: "Maharashtra",
     MZ: "Mizoram",
     NL: "Nagaland",
     OD: "Odisha",
@@ -49,5 +53,8 @@ export const cinStateNameByCode: Readonly<Record<string, string>> = {
     TZ: "Tamil Nadu",
     UP: "Uttar Pradesh",
     UR: "Uttarakhand",
+    UT: "Uttarakhand",
+    UW: "Uttar Pradesh",
     WB: "West Bengal",
+    WR: "West Bengal",
 };

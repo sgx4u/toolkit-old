@@ -1,4 +1,5 @@
 import { gstinStateNameByCode } from "../data/gstin-state-names.data.js";
+import { toPaise } from "../utils/to-paise.util.js";
 import type {
     CalculateGstArgumentsType,
     GstBreakdownType,
@@ -17,6 +18,8 @@ const unionTerritoryCodes: ReadonlySet<string> = new Set([
 ]);
 
 const largestPaise = 1e15;
+// A rate is taken to six decimals, as a whole number of millionths.
+const rateScale = 1_000_000;
 
 /**
  * Splits an amount into its taxable value and Indian GST.
@@ -26,7 +29,8 @@ const largestPaise = 1e15;
  * at half the rate. A supply between two of them is charged integrated tax.
  * The codes `25` and `26` are one territory.
  *
- * Money is worked out in whole paise, and half a paisa rounds away from zero.
+ * Money is worked out exactly in whole paise, and half a paisa rounds away
+ * from zero. The rate is used to six decimals.
  * The two halves are always equal, so on a supply inside one state the tax
  * can differ by one paisa from the whole rate rounded once. The taxable amount
  * and the taxes add up to `total` to the paisa. The total is not rounded to
@@ -53,13 +57,14 @@ export function calculateGst({
     const supplier = findStateName(supplierStateCode);
     const place = findStateName(placeOfSupplyStateCode);
     const paise = toPaise(amount);
+    const scaledRate = Math.round(rate * rateScale);
     const isPlaceValid = isInterState
         ? /^\d{2}$/.test(placeOfSupplyStateCode)
         : place !== undefined;
     if (
         supplier === undefined ||
         !isPlaceValid ||
-        !Number.isFinite(rate) ||
+        !Number.isFinite(scaledRate) ||
         rate < 0 ||
         !(Math.abs(paise) < largestPaise)
     ) {
@@ -67,9 +72,14 @@ export function calculateGst({
     }
 
     const isSplit = !isInterState && supplier === place;
-    const share = isSplit ? rate / 2 : rate;
-    const divisor = isInclusive ? 100 + rate : 100;
-    const tax = roundHalfAway((paise * share) / divisor);
+    const units = BigInt(scaledRate);
+    const whole = BigInt(100 * rateScale) + (isInclusive ? units : BigInt(0));
+    const tax = Number(
+        divideRounded(
+            BigInt(paise) * units,
+            isSplit ? whole * BigInt(2) : whole,
+        ),
+    );
     const taxes = isSplit ? tax * 2 : tax;
     const taxable = isInclusive ? paise - taxes : paise;
     const isUnionTerritory =
@@ -92,17 +102,13 @@ function findStateName(code: string): string | undefined {
         : undefined;
 }
 
-/** Turns rupees into whole paise. */
-function toPaise(rupees: number): number {
-    return roundHalfAway(rupees * 100);
-}
-
 /**
- * Rounds to a whole number with a half away from zero, after taking off the
- * error of binary fractions, so that `1.005 * 100` rounds up.
+ * Divides and rounds to a whole number with a half away from zero. The divisor
+ * is above zero.
  */
-function roundHalfAway(value: number): number {
-    const rounded = Math.round(Math.abs(Number(value.toPrecision(15))));
+function divideRounded(dividend: bigint, divisor: bigint): bigint {
+    const size = dividend < 0 ? -dividend : dividend;
+    const rounded = (size * BigInt(2) + divisor) / (divisor * BigInt(2));
 
-    return value < 0 && rounded > 0 ? -rounded : rounded;
+    return dividend < 0 ? -rounded : rounded;
 }

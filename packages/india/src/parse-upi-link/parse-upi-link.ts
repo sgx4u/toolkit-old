@@ -80,15 +80,6 @@ function readFields(query: string): Map<string, string> | undefined {
     return fields;
 }
 
-/** Decodes a percent encoded value, in which `+` is a space. */
-function decodeValue(value: string): string | undefined {
-    try {
-        return decodeURIComponent(value.replaceAll("+", " "));
-    } catch {
-        return undefined;
-    }
-}
-
 /** Reads an amount of rupees that can be paid. */
 function readAmount(text: string): number | undefined {
     if (!/^\d{1,13}(?:\.\d{0,2}0*)?$/.test(text)) return undefined;
@@ -96,4 +87,13 @@ function readAmount(text: string): number | undefined {
     const amount = Number(text);
 
     return amount > 0 ? amount : undefined;
+}
+
+/** Decodes a percent encoded value, in which `+` is a space. */
+function decodeValue(value: string): string | undefined {
+    try {
+        return decodeURIComponent(value.replaceAll("+", " "));
+    } catch {
+        return undefined;
+    }
 }
