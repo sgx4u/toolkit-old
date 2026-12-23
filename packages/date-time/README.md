@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/date-time-toolkit` is 177 functions for dates, durations, intervals, time zones, business time, holidays, cron, recurrence rules and English date phrases, built on `Date` and `Intl`. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies. The public holidays of 16 countries are in [`@sgx4u/holiday-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/holiday#readme), and sunrise, sunset and the phase of the Moon are in [`@sgx4u/astronomy-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/astronomy#readme).
+`@sgx4u/date-time-toolkit` is 180 functions for dates, durations, intervals, time zones, business time, holidays, cron, recurrence rules and English date phrases, built on `Date` and `Intl`. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies. The public holidays of 16 countries are in [`@sgx4u/holiday-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/holiday#readme), and sunrise, sunset and the phase of the Moon are in [`@sgx4u/astronomy-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/astronomy#readme).
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -112,7 +112,7 @@ How it behaves:
 - **Argument shape.** A function with one required value takes it bare. With one required value and optional fields it takes the bare value or one flat object. With two or more required values it takes one flat object.
 - **Nothing is mutated.** No function changes its input, and a result never shares a `Date` object with the input.
 - **Calendar numbers.** Months are 1 to 12. Weekdays are ISO numbers, Monday 1 to Sunday 7. Intervals are half-open, `[start, end)`.
-- **Long calls are bounded.** A call that could run very long gives `undefined` above its bound. `getNextCronRuns` and `getPreviousCronRuns` take `count` from 1 through 1000; their search covers 400 years and returns the runs found in it, which can be fewer than `count`. `listRecurrenceOccurrences` takes `limit` from 1 through 10,000,000 (default 1000); a `bySetPosition` rule that reads more than a million steps gives `undefined`. `getNextRecurrenceOccurrence` and `getPreviousRecurrenceOccurrence` search 400 years, times the interval for a daily or longer rule, and stop a `bySetPosition` rule after a million steps. `listDatesInInterval`, `listBusinessDaysInInterval`, `splitInterval`, `divideInterval`, `findAvailableSlots`, `findIntervalConflicts` and `bucketDatesByUnit` stop at 100,000 results (and 100,000 steps for slots). `addBusinessHours` and `differenceInBusinessHours` stop after 25,000 working days. `getTimeZoneTransitions` refuses an interval longer than 50 years. `getNextOpeningTime` and `getNextClosingTime` search 400 days. `findCommonWorkingHours` refuses a window longer than 366 days and stops at 100,000 stretches. `getNextTimeZoneTransition` and `getPreviousTimeZoneTransition` search two years.
+- **Long calls are bounded.** A call that could run very long gives `undefined` above its bound. `getNextCronRuns` and `getPreviousCronRuns` take `count` from 1 through 1000; their search covers 400 years and returns the runs found in it, which can be fewer than `count`. `listRecurrenceOccurrences` takes `limit` from 1 through 10,000,000 (default 1000); a `bySetPosition` rule that reads more than a million steps gives `undefined`. `getNextRecurrenceOccurrence` and `getPreviousRecurrenceOccurrence` search 400 years, times the interval for a daily or longer rule, and stop a `bySetPosition` rule after a million steps. `listCalendarEventOccurrences` takes the same `limit`. `listDatesInInterval`, `listBusinessDaysInInterval`, `splitInterval`, `divideInterval`, `findAvailableSlots`, `findIntervalConflicts` and `bucketDatesByUnit` stop at 100,000 results (and 100,000 steps for slots). `addBusinessHours` and `differenceInBusinessHours` stop after 25,000 working days. `getTimeZoneTransitions` refuses an interval longer than 50 years. `getNextOpeningTime` and `getNextClosingTime` search 400 days. `findCommonWorkingHours` refuses a window longer than 366 days and stops at 100,000 stretches. `getNextTimeZoneTransition` and `getPreviousTimeZoneTransition` search two years.
 
 ```ts
 toDate("2024-02-30");
@@ -149,7 +149,7 @@ createDate({
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/FUNCTIONS.md) lists all 177 in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/FUNCTIONS.md) lists all 180 in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="dates-and-arithmetic">Dates and arithmetic</h3>
 
@@ -216,7 +216,7 @@ Add, compare, round and write a length of time, and estimate when a job finishes
 - [`normalizeDuration`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/normalize-duration/normalize-duration.ts) — Balances a duration so smaller units do not overflow.
 - [`roundDuration`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/round-duration/round-duration.ts) — Rounds a duration to a unit.
 - [`formatDuration`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/format-duration/format-duration.ts) — Formats a duration as text such as `1 hour, 30 minutes`.
-- [`formatDurationAsClock`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/format-duration-as-clock/format-duration-as-clock.ts) — Formats a duration as `H:mm:ss` for a timer.
+- [`formatDurationAsClock`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/format-duration-as-clock/format-duration-as-clock.ts) — Formats a duration as `HH:mm:ss` for a timer.
 - [`formatDurationCompact`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/format-duration-compact/format-duration-compact.ts) — Formats a duration with compact unit symbols such as `1h 30m`.
 - [`formatIsoDuration`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/format-iso-duration/format-iso-duration.ts) — Formats a duration as an ISO 8601 duration.
 - [`parseDurationText`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/parse-duration-text/parse-duration-text.ts) — Parses English duration text.
@@ -294,6 +294,7 @@ Read a date from ISO text, HTTP and email headers, a pattern, a locale or an iCa
 - [`matchesDatePattern`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/matches-date-pattern/matches-date-pattern.ts) — Reports whether text fits a date pattern and is a real date.
 - [`detectDatePattern`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/detect-date-pattern/detect-date-pattern.ts) — Finds the date patterns that read every non-blank text.
 - [`parseIcsCalendar`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/parse-ics-calendar/parse-ics-calendar.ts) — Reads the events of RFC 5545 iCalendar text.
+- [`listCalendarEventOccurrences`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/list-calendar-event-occurrences/list-calendar-event-occurrences.ts) — Lists the occurrences of calendar events inside a range, with recurring events expanded.
 - [`parseUtcOffset`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/parse-utc-offset/parse-utc-offset.ts) — Parses a UTC offset into minutes.
 - [`reviveIsoDateTimes`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/revive-iso-date-times/revive-iso-date-times.ts) — A `JSON.parse` reviver that turns strict ISO date-times into dates.
 
@@ -305,6 +306,7 @@ Read offsets, clock changes and whether a wall time exists.
 - [`listTimeZones`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/list-time-zones/list-time-zones.ts) — Lists every zone name of the IANA country table, sorted.
 - [`getTimeZonesOfCountry`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-time-zones-of-country/get-time-zones-of-country.ts) — Lists the IANA time zones of a country.
 - [`getCountryOfTimeZone`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-country-of-time-zone/get-country-of-time-zone.ts) — Returns the ISO 3166-1 alpha-2 code of the country an IANA zone belongs to.
+- [`getTimeZoneOfWindowsName`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-time-zone-of-windows-name/get-time-zone-of-windows-name.ts) — Returns the IANA time zone of a Windows zone name, such as the one an Outlook or Exchange invitation carries.
 - [`getUtcOffset`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-utc-offset/get-utc-offset.ts) — Returns the offset from UTC, in minutes, for an instant in a zone.
 - [`getTimeZoneDifference`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-time-zone-difference/get-time-zone-difference.ts) — Returns how many minutes the first zone is ahead of the second.
 - [`getTimeZoneTransitions`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/get-time-zone-transitions/get-time-zone-transitions.ts) — Returns every offset change inside an interval.
@@ -392,11 +394,12 @@ Parse, write and expand an RFC 5545 recurrence rule.
 
 <h3 id="english-date-phrases">English date phrases</h3>
 
-Read `tomorrow`, `next Friday` or `this weekend` from English text.
+Read `tomorrow`, `in 2 hours`, `last month` or `every weekday at 9am` from English text.
 
 - [`parseNaturalDate`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/parse-natural-date/parse-natural-date.ts) — Parses an English date phrase.
 - [`parseNaturalDateRange`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/parse-natural-date-range/parse-natural-date-range.ts) — Parses an English date range.
 - [`findDatesInText`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/find-dates-in-text/find-dates-in-text.ts) — Finds English date phrases in a longer text.
+- [`parseNaturalRecurrence`](https://github.com/sgx4u/toolkit/blob/release/date-time-toolkit/v1/packages/date-time/src/parse-natural-recurrence/parse-natural-recurrence.ts) — Reads an English phrase that says how something repeats into a recurrence rule.
 
 <br />
 
