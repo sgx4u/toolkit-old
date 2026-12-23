@@ -156,7 +156,7 @@ Pushes to `beta`, `production`, and `release/**` run [`.github/workflows/release
 
 <h3 id="first-release-of-a-library">First release of a library</h3>
 
-Only the owner publishes. An AI agent prepares the library and stops at its pull request, then points the owner to these steps. Run them once per library, after its pull request is merged into `develop`, with npm CLI 11.5.1 or newer and `npm login` done.
+Only the owner publishes. An AI agent prepares the library and stops at its pull request, then points the owner to these steps. Run them once per library, after its pull request is merged into `develop`, with npm CLI 11.5.1 or newer and `npm login` done. A library goes after the toolkit libraries it depends on; the [order of the first releases](./docs/project/03-branches-and-releases.md#first-releases) lists them.
 
 1. Start from a clean checkout of `develop` and install: `git switch develop`, `git pull`, then `pnpm install --frozen-lockfile`.
 2. Build the library: `pnpm exec turbo run build --filter=@sgx4u/<name>-toolkit`.

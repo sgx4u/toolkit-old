@@ -93,7 +93,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 **Context.** Server-sent events are a small standard, but each model provider puts a different JSON shape inside the events, and those shapes change more often than the standard.
 
-**Decision.** The parser and the writer know nothing about any provider. Provider shapes are read by functions of their own, where an unknown event is passed through and never an error.
+**Decision.** The parser and the writer know nothing about any provider. Provider shapes are read by functions of their own, where an event of an unknown kind is skipped and never an error: a provider sends many events that carry nothing a caller reads, and adds new kinds without notice. An error inside the stream is not skipped.
 
 **Options.**
 
@@ -104,6 +104,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 **Consequences.**
 
 - A provider reader needs a task whenever that provider changes its stream format.
+- A caller who wants the events a reader skips reads them with this package, which gives every event.
 
 <br />
 

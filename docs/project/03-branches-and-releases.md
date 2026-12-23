@@ -22,6 +22,7 @@
 - [Versions](#versions)
 - [Changesets](#changesets)
 - [How a release publishes](#publishing)
+- [Order of the first releases](#first-releases)
 - [GitHub settings](#github-settings)
 
 <br />
@@ -80,6 +81,23 @@ Rules that keep this safe:
 - **A release branch that follows `production` never versions or publishes, and takes no changeset.** A changeset there would publish the newest major from the wrong branch and split the two, and the next sync would be refused. On such a branch the `select-mode` job selects nothing, and it fails a push that brings a changeset ([D-002](../brain/product.md#d-002)).
 - Versioning and publishing are separate jobs, so the App token and the npm OIDC token never share a job. Release jobs cannot be cancelled by a later push.
 - **The first `1.0.0`** of each library is published from a laptop with npm 11.5.1 or newer, then `npm trust github` attaches the trusted publisher for later versions, and the Owner pushes its tag and its `release/<package>/v1` branch. The steps are in the [README](../../README.md#first-release-of-a-library).
+
+<br />
+
+<h2 id="first-releases">🥇 Order of the first releases</h2>
+
+A library is published after every toolkit library it depends on, or npm cannot install it. Two more facts set the order:
+
+- **A release publishes every library that is not on npm yet**, and the trusted publisher works only for a package that already exists there. So each library has its first `1.0.0` from the laptop before `develop` is promoted to `production`.
+- **The changelogs of the released libraries send readers to new ones**, such as `color`, `holiday`, `statistics`, `token` and `tree`. Those have to be there when the release arrives.
+
+Publish in this order. Within a step the order is free.
+
+1. **Libraries that need no unpublished one:** `astronomy`, `async`, `cache`, `codemap`, `color`, `data-format`, `diff`, `encoding`, `error`, `event`, `function`, `git`, `glob`, `india`, `json`, `locale-data`, `number`, `object`, `password`, `phone`, `qr-code`, `random`, `shell`, `statistics`, `string`, `token`, `tree`, `types`, `unicode`, `validate`, `version`, `xml`, `yaml` and `zip`.
+2. **Libraries that need step 1:** `crypto`, `email`, `emoji`, `geo`, `html`, `http`, `id`, `language`, `money`, `prompt`, `redact`, `search`, `sse`, `unit` and `url`.
+3. **Libraries that need step 2:** `file` (after `http`), `llm` (after `sse`) and `markdown` (after `html`).
+4. **`holiday` and `embedding`, last and right before the promotion.** They use parts of `date-time` and `chunk` that are only in the next release of those two. Until it is out, `embedding` 1.0.0 does not load and `holiday` 1.0.0 gives `undefined` for Canada, Japan and South Africa.
+5. **Promote `develop`.** The Version Packages pull request brings the next versions of `array`, `boolean`, `chunk`, `contrast` and `date-time`, and a `1.0.1` of the libraries that depend on `chunk` or `date-time`, `holiday` and `embedding` among them. After that publish, mark the two early versions: `npm deprecate @sgx4u/holiday-toolkit@1.0.0 "Use 1.0.1 or newer"`, and the same for `embedding`.
 
 <br />
 
