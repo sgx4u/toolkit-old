@@ -50,7 +50,7 @@ Read these first if you will change or release anything; they cover what no sing
 - [`@sgx4u/emoji-toolkit`](./emoji/README.md) — Finds, names and searches emoji, sets their skin tone, and turns them into shortcodes such as :smile: and back.
 - [`@sgx4u/encoding-toolkit`](./encoding/README.md) — Encodes and decodes Base64, URL-safe Base64, Base32, hex and Punycode, for text and bytes.
 - [`@sgx4u/git-toolkit`](./git/README.md) — Reads commit messages and repository URLs, and checks ignore rules and branch names.
-- [`@sgx4u/glob-toolkit`](./glob/README.md) — Matches paths against glob patterns, and turns a glob into a regular expression.
+- [`@sgx4u/glob-toolkit`](./glob/README.md) — Matches paths against glob patterns, turns a glob into a regular expression, and escapes names.
 - [`@sgx4u/holiday-toolkit`](./holiday/README.md) — Public holidays of 22 countries by year, with the rules behind them.
 - [`@sgx4u/html-toolkit`](./html/README.md) — Escapes, parses, searches, cleans, shortens and writes HTML, takes its text and page details, and links the addresses in plain text.
 - [`@sgx4u/http-toolkit`](./http/README.md) — Reads and writes HTTP headers, cookies, statuses, media types, errors and CORS.
@@ -59,14 +59,14 @@ Read these first if you will change or release anything; they cover what no sing
 - [`@sgx4u/language-toolkit`](./language/README.md) — English word forms, numbers in words, syllables, readability and phonetic codes, plus stop words, keywords and language detection.
 - [`@sgx4u/llm-toolkit`](./llm/README.md) — Turns a JSON Schema into the tool definition OpenAI, Anthropic, Gemini or MCP accepts, lists what was lost, and reads a Gemini retry delay.
 - [`@sgx4u/markdown-toolkit`](./markdown/README.md) — Reads headings, links, code blocks and front matter from Markdown, strips it to plain text, escapes text for it, writes tables, and converts HTML to Markdown.
-- [`@sgx4u/number-toolkit`](./number/README.md) — Decimal arithmetic, rounding, interpolation and percentages, numbers read from text, Roman numerals, and a total split by weights.
+- [`@sgx4u/number-toolkit`](./number/README.md) — Decimal arithmetic, rounding and interpolation, numbers and arithmetic read from text, ranges, axis ticks, Roman numerals, and a total split by weights.
 - [`@sgx4u/object-toolkit`](./object/README.md) — Reads, writes, merges, compares and reshapes plain objects by key or by path, without changing them.
 - [`@sgx4u/password-toolkit`](./password/README.md) — Checks passwords against a policy and a list of common passwords, and scores how hard they are to guess.
-- [`@sgx4u/phone-toolkit`](./phone/README.md) — Checks and formats phone numbers of 245 countries and regions.
+- [`@sgx4u/phone-toolkit`](./phone/README.md) — Checks, splits, formats and finds phone numbers of 245 countries and regions.
 - [`@sgx4u/random-toolkit`](./random/README.md) — Random integers, numbers and normal samples, from a seed, from the system's secure source or from Math.random.
 - [`@sgx4u/redact-toolkit`](./redact/README.md) — Masks and redacts personal data and secrets in text, and puts redacted values back.
 - [`@sgx4u/search-toolkit`](./search/README.md) — Searches lists of text: closest and fuzzy matches, BM25 ranking, search query parsing, rank fusion and cosine similarity.
-- [`@sgx4u/shell-toolkit`](./shell/README.md) — Splits a POSIX shell command into arguments, and quotes an argument for one.
+- [`@sgx4u/shell-toolkit`](./shell/README.md) — Reads a POSIX shell command line into its commands and arguments, and quotes an argument for one.
 - [`@sgx4u/statistics-toolkit`](./statistics/README.md) — Statistics for lists of numbers: averages, spread, percentiles, histograms, outliers, correlation, regression and chart downsampling.
 - [`@sgx4u/string-toolkit`](./string/README.md) — Grapheme-safe text helpers: case, slicing, search and replace, comparison, wrapping, slugs and quoting, built on Intl.
 - [`@sgx4u/token-toolkit`](./token/README.md) — Counts the tokens of OpenAI's o200k_base encoding, and estimates a token count from the text length.
