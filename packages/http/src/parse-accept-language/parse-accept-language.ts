@@ -9,8 +9,8 @@ import type { AcceptLanguageEntryType } from "./parse-accept-language.type.js";
  * their case as written. `*` is kept. A missing `q` is 1. An entry with
  * `q=0`, a bad `q` or a bad tag is left out. A tag is `*` or an RFC 7231
  * language range: one to eight letters, then zero or more `-` parts of
- * one to eight letters or digits. `q` is `0` or `1` with at most three
- * decimal digits. Unlike `negotiator`, `en_US`, `123` and `q=1.5` are
+ * one to eight letters or digits. `q` is from 0 to 1 with at most three
+ * decimal digits, and `.5` is read as `0.5`. Unlike `negotiator`, `en_US`, `123` and `q=1.5` are
  * left out. Empty text returns `[]`. Nothing throws and no input is
  * mutated.
  *

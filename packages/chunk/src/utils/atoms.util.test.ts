@@ -9,6 +9,7 @@ import {
     sentenceRank,
     type AtomType,
     type FitsType,
+    listCharacters,
 } from "./atoms.util.js";
 
 function countWords(text: string): number {
@@ -532,5 +533,15 @@ describe("findFittingEnd", () => {
 
         expect(plain.slice(findPlain(2))).toBe("ee");
         expect(plain.slice(findPlain(5))).toBe("three");
+    });
+});
+
+describe("listCharacters", () => {
+    it("lists every character, spaces and pairs of code units too", () => {
+        expect(listCharacters("a 👍", "en")).toEqual([
+            { start: 0, end: 1, rank: 0 },
+            { start: 1, end: 2, rank: 0 },
+            { start: 2, end: 4, rank: 0 },
+        ]);
     });
 });
