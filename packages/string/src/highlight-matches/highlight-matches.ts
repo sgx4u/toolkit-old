@@ -17,7 +17,8 @@ const htmlEscapes: Readonly<Record<string, string>> = {
  * The call takes the bare text or one arguments object. The query is matched
  * against the original text. When `escapeValue` is true, each text segment is
  * escaped after the match, so the result can be inserted into HTML. The
- * prefix and suffix are inserted as given. An empty query wraps nothing. A
+ * prefix and suffix are inserted as given. `query` is a text or a list of
+ * texts; matches never overlap. An empty query wraps nothing. A
  * match that starts or ends inside a grapheme is skipped. The point between
  * `\r` and `\n` still counts as a boundary. `ignoreCase` defaults to `true`.
  * A malformed `locale` is ignored. Nothing throws and no input is mutated.
@@ -25,6 +26,7 @@ const htmlEscapes: Readonly<Record<string, string>> = {
  * @example
  * highlightMatches({ text: "Hello", query: "ell" }) // "H<mark>ell</mark>o"
  * highlightMatches({ text: "<b>", query: "b" }) // "&lt;<mark>b</mark>&gt;"
+ * highlightMatches({ text: "red fox", query: ["red", "fox"] }) // "<mark>red</mark> <mark>fox</mark>"
  * highlightMatches("a<b") // "a&lt;b"
  * highlightMatches({ text: "Hello", query: "h", ignoreCase: false }) // "Hello"
  * @see {@link includes} Reports whether the text contains a search.
@@ -68,7 +70,7 @@ function wrapMatches({
     escapeValue,
 }: {
     source: string;
-    query: string;
+    query: string | readonly string[];
     prefix: string;
     suffix: string;
     ignoreCase: boolean;
@@ -77,11 +79,9 @@ function wrapMatches({
 }): string {
     const render = (text: string): string =>
         escapeValue ? escapeHtmlMarkup(text) : text;
-    if (query.length === 0) return render(source);
-
     const matches = findLiteralMatches({
         text: source,
-        queries: [query],
+        queries: typeof query === "string" ? [query] : query,
         ignoreCase,
         locale,
     });

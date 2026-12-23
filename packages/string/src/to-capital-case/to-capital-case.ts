@@ -9,12 +9,15 @@ import type { ToCapitalCaseArgumentsType } from "./to-capital-case.type.js";
  *
  * The call takes the text itself or one arguments object. Words come from
  * the same split as `splitWords`, with apostrophes kept, and each word is
- * capitalized. An empty string stays empty. Nothing throws and no input is
+ * capitalized. With `keepCapitals`, only spaces and punctuation split words,
+ * and a word with a capital after its first letter stays as written. An
+ * empty string stays empty. Nothing throws and no input is
  * mutated.
  *
  * @example
  * toCapitalCase("fooBar") // "Foo Bar"
  * toCapitalCase("don't stop") // "Don't Stop"
+ * toCapitalCase({ text: "new iPhone", keepCapitals: true }) // "New iPhone"
  * toCapitalCase({ text: "hello world", locale: "en" }) // "Hello World"
  * @see {@link toTitleCase} Converts to title case, with optional small words.
  * @see {@link toSentenceCase} Capitalizes only the first grapheme.
@@ -26,14 +29,21 @@ import type { ToCapitalCaseArgumentsType } from "./to-capital-case.type.js";
 export function toCapitalCase(
     input: string | ToCapitalCaseArgumentsType,
 ): string {
-    const { text, locale } =
-        readTextArguments<ToCapitalCaseArgumentsType>(input);
-    const words = splitIntoWords(text, { keepApostrophes: true });
+    const {
+        text,
+        locale,
+        keepCapitals = false,
+    } = readTextArguments<ToCapitalCaseArgumentsType>(input);
+    const words = splitIntoWords(text, {
+        keepApostrophes: true,
+        keepCapitals,
+    });
 
     return joinCaseWords({
         words,
         caseName: "capital",
         locale: readLocale(locale),
         keepConsecutiveUppercase: false,
+        keepCapitals,
     });
 }

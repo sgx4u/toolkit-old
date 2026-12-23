@@ -55,6 +55,9 @@ const reservedCharacters: ReadonlySet<string> = new Set([
     "*",
 ]);
 
+// Invisible marks that reorder what is shown, so a name can hide its ending.
+const directionCharacterExpression = /\p{Bidi_Control}/gu;
+
 /**
  * Turns text into one safe file name.
  *
@@ -62,7 +65,9 @@ const reservedCharacters: ReadonlySet<string> = new Set([
  * be a base name, not a path. `\` and `/` are replaced; they are not
  * treated as directories. Reserved characters `<>:"/\\|?*` and control
  * characters (`U+0000`–`U+001F` and `U+007F`–`U+009F`) are replaced. A run
- * of those characters becomes one replacement. Trailing ASCII spaces and
+ * of those characters becomes one replacement. Invisible direction
+ * characters such as `U+202E` are removed, so a name cannot show another
+ * ending than it has. Trailing ASCII spaces and
  * periods are removed. An empty result becomes `_`. `CON`, `PRN`, `AUX`,
  * `NUL`, `COM1`–`COM9`, and `LPT1`–`LPT9` (also with a superscript digit),
  * `CONIN$`, and `CONOUT$` get `_` appended to the stem, including names
@@ -73,6 +78,7 @@ const reservedCharacters: ReadonlySet<string> = new Set([
  * @example
  * toFilename("CON.txt") // "CON_.txt"
  * toFilename("a<b>c") // "a-b-c"
+ * toFilename("photo\u202Egpj.exe") // "photogpj.exe"
  * toFilename("") // "_"
  * @see {@link slugify} Builds a slug from letters and digits.
  * @see {@link getUniqueName} Returns a free name when this one is taken.
@@ -85,8 +91,10 @@ export function toFilename(input: string | ToFilenameArgumentsType): string {
     } = readTextArguments<ToFilenameArgumentsType>(input);
 
     return buildFilename(
-        text,
-        sanitizeReplacement(replacement),
+        text.replace(directionCharacterExpression, ""),
+        sanitizeReplacement(
+            replacement.replace(directionCharacterExpression, ""),
+        ),
         Math.max(1, toCount(maximumBytes)),
     );
 }

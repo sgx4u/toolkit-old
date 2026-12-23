@@ -26,6 +26,11 @@ export type WordSplitOptionsType = {
      * apostrophe (`its`).
      */
     keepApostrophes?: boolean;
+    /**
+     * When `true`, only separators end a word, so `iPhone` and `MP3` stay
+     * whole.
+     */
+    keepCapitals?: boolean;
 };
 
 /**
@@ -111,6 +116,7 @@ export function splitIntoWords(
         if (
             currentClass !== undefined &&
             !afterApostrophe &&
+            options.keepCapitals !== true &&
             shouldStartWord({
                 previous: currentClass,
                 next: graphemeClass,

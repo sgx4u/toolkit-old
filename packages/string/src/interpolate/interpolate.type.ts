@@ -10,7 +10,8 @@ export type InterpolateArgumentsType = {
     /**
      * Own properties used to fill placeholders.
      *
-     * Keys are matched exactly. Inherited properties are not used.
+     * Keys are matched exactly, and a dotted key such as `user.name` reads
+     * into nested values. Inherited properties are not used.
      */
     values: Record<string, unknown>;
     /**

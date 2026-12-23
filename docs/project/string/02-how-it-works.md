@@ -20,6 +20,8 @@
 - [How you pass arguments](#arguments)
 - [Counts and indexes](#counts)
 - [Long calls are bounded](#bounds)
+- [Addresses](#addresses)
+- [Sentences and streams](#streams)
 - [What you can import](#import)
 
 <br />
@@ -204,6 +206,42 @@ wrapText({ text: "hello world", maximumWidth: 8 });
 
 getLevenshteinDistance({ first: "kitten", second: "sitting" });
 // 3
+```
+
+<br />
+
+<h2 id="addresses">🔗 Addresses</h2>
+
+One scanner reads addresses, so the functions that find them agree. A URL starts with `http://`, `https://` or `www.` and has a top-level domain. Sentence punctuation stays outside it. A `#` or `@` inside a URL is part of the URL, not a hashtag or a mention.
+
+```ts
+import { extractHashtags, splitByLinks } from "@sgx4u/string-toolkit";
+
+splitByLinks("See www.a.com.");
+// [{ kind: "text", text: "See " }, { kind: "url", text: "www.a.com", href: "https://www.a.com" }, { kind: "text", text: "." }]
+
+extractHashtags("https://a.com/docs#install");
+// []
+```
+
+A bare domain such as `a.com` is not a URL, and an email address with an international domain is not found.
+
+<br />
+
+<h2 id="streams">🌊 Sentences and streams</h2>
+
+`splitSentences` does not end a sentence after `Dr.`, an initial or most other common abbreviations. It knows the usual ones of English, German, Spanish, French, Italian, Dutch and Portuguese. It can still be wrong where only the meaning tells, as in a list of names after `U.S.`.
+
+`iterateLines` and `iterateSentences` take chunks, such as the parts of a model's answer, and give each line or sentence when it has ended.
+
+```ts
+import { iterateSentences } from "@sgx4u/string-toolkit";
+
+for await (const sentence of iterateSentences(["Hi. How ", "are you?"])) {
+    console.log(sentence);
+}
+// "Hi."
+// "How are you?"
 ```
 
 <br />

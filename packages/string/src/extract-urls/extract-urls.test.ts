@@ -200,3 +200,13 @@ describe("extractUrls", () => {
         ]);
     });
 });
+
+describe("extractUrls www addresses", () => {
+    it("finds them as written", () => {
+        expect(extractUrls("see www.example.com/a, or Www.a.org.")).toEqual([
+            "www.example.com/a",
+            "Www.a.org",
+        ]);
+        expect(extractUrls("www.com ftp://www.a.com a@www.a.com")).toEqual([]);
+    });
+});

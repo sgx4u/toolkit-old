@@ -25,20 +25,20 @@ const sizeLimitConfig = [
         name: "slugify",
         path: "dist/index.js",
         import: "{ slugify }",
-        limit: "0.92 kB",
+        limit: "0.95 kB",
         brotli: true,
     },
     {
         name: "extractEmails",
         path: "dist/index.js",
         import: "{ extractEmails }",
-        limit: "1.05 kB",
+        limit: "2.7 kB",
         brotli: true,
     },
     {
         name: "root",
         path: "dist/index.js",
-        limit: "19.43 kB",
+        limit: "22.34 kB",
         brotli: true,
     },
 ];

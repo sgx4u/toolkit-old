@@ -57,6 +57,8 @@ function argumentFor(name: string, text: string): unknown {
     if (name === "convertCase") return { text, case: "camel" };
     if (name === "formatSprintf") return { template: text, values: ["x"] };
     if (name === "interpolate") return { template: text, values: {} };
+    if (name === "getMatchExcerpt") return { text, query: ["a", "("] };
+    if (name === "formatWithPattern") return { text, pattern: text };
     if (name === "wrapText") return { text, maximumWidth: 8 };
     if (name === "truncate") return { text, maximumLength: 8 };
     if (name === "truncateToBytes") return { text, maximumBytes: 8 };

@@ -33,7 +33,11 @@ describe("linkifyText", () => {
         ],
         ["javascript://a.com/%0aalert(1)", "javascript://a.com/%0aalert(1)"],
         ["javascript:https://a.com", `javascript:${link("https://a.com")}`],
-        ["www.example.com and ftp://a.com", "www.example.com and ftp://a.com"],
+        [
+            "www.example.com and ftp://a.com",
+            `${link("https://www.example.com", "www.example.com")} and ftp://a.com`,
+        ],
+        ["ftp://ada@a.com", "ftp://ada@a.com"],
         ["https://bücher.example/ü", link("https://bücher.example/ü")],
         ["ada@bücher.example", "ada@bücher.example"],
         ["ada@web.gr\u00fcn.de", "ada@web.gr\u00fcn.de"],

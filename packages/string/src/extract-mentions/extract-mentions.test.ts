@@ -22,3 +22,11 @@ describe("extractMentions", () => {
         expect(Date.now() - started).toBeLessThan(3000);
     });
 });
+
+describe("extractMentions and addresses", () => {
+    it("reads none inside a URL", () => {
+        expect(extractMentions("https://medium.com/@ada/post @bo")).toEqual([
+            "@bo",
+        ]);
+    });
+});

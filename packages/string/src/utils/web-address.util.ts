@@ -1,0 +1,378 @@
+/** Fields read from a parsed URL. */
+type ParsedUrlType = {
+    protocol: string;
+    username: string;
+    password: string;
+    hostname: string;
+};
+
+type UrlInstanceType = ParsedUrlType;
+
+type UrlConstructorType = {
+    new (text: string): UrlInstanceType;
+    canParse(text: string): boolean;
+};
+
+const asciiHostExpression = /^[ -~]*$/u;
+const letterTopLevelExpression = /^\p{L}{2,63}$/u;
+const punycodeTopLevelExpression = /^xn--[a-z0-9-]{1,58}[a-z0-9]$/u;
+const droppedHostCharacterExpression =
+    /%|(?!\u200c|\u200d)\p{Default_Ignorable_Code_Point}/u;
+const portTailExpression = /:([^\]:]*)$/u;
+const portShapeExpression = /^(?:0|[1-9]\d*)$/u;
+const endingPunctuationExpression = /[。，！？；：、]/u;
+const addressTriggerExpression = /:\/\/|www\./giu;
+const joinedToWordExpression = /[\p{Script=Latin}\p{M}\p{N}_.@/-]$/u;
+const trailingPunctuationExpression = /[.,;:!?…'‘’“”«»‹›]/u;
+const asciiPairs = ["()", "[]"];
+const fullWidthPairs = ["（）", "【】", "「」", "『』", "〈〉", "《》"];
+
+/** A stretch of text that is written like a web address. */
+export type WebRunType = {
+    /** Index of the first code unit. */
+    start: number;
+    /** Index after the last code unit. */
+    end: number;
+    /** Whether it is a web address. Otherwise nothing inside it is read. */
+    isAddress: boolean;
+};
+
+/**
+ * Finds the stretches of `text` that are written like a web address, in
+ * order and without overlap.
+ *
+ * An `http://`, `https://` or `www.` address that passes the URL rules has
+ * `isAddress`. Any other run that holds `://`, such as
+ * `ftp://ada@example.com` or `http://localhost`, is returned without it, so
+ * that no address, hashtag or mention is read inside it.
+ *
+ * @example
+ * findWebRuns("see www.a.com.") // [{ start: 4, end: 13, isAddress: true }]
+ */
+export function findWebRuns(text: string): WebRunType[] {
+    const runs: WebRunType[] = [];
+    const trigger = new RegExp(addressTriggerExpression);
+    // A refused `www.` run is not read again from a `www.` inside it.
+    let refusedUntil = 0;
+    let match = trigger.exec(text);
+    while (match !== null) {
+        const at = match.index;
+        if (match[0] === "://") {
+            const run = readSchemeRun(text, at);
+            runs.push(run.run);
+            trigger.lastIndex = run.bodyEnd;
+        } else if (at >= refusedUntil && !isJoinedToWord(text, at)) {
+            const bodyEnd = findBodyEnd(text, at);
+            const address = withoutTrailingPunctuation(text.slice(at, bodyEnd));
+            if (matchesBareWebAddress(address)) {
+                runs.push({
+                    start: at,
+                    end: at + address.length,
+                    isAddress: true,
+                });
+                trigger.lastIndex = bodyEnd;
+            } else {
+                refusedUntil = bodyEnd;
+            }
+        }
+
+        match = trigger.exec(text);
+    }
+
+    return runs;
+}
+
+/** The run around the `://` at `at`, and where the scan goes on. */
+function readSchemeRun(
+    text: string,
+    at: number,
+): { run: WebRunType; bodyEnd: number } {
+    const start = findProtocolStart(text, at);
+    const bodyEnd = findBodyEnd(text, start ?? at);
+    if (start === undefined) {
+        return { run: { start: at, end: bodyEnd, isAddress: false }, bodyEnd };
+    }
+
+    const address = withoutTrailingPunctuation(text.slice(start, bodyEnd));
+    const isAddress = matchesUrl(address);
+    const end = isAddress ? start + address.length : bodyEnd;
+
+    return { run: { start, end, isAddress }, bodyEnd };
+}
+
+/** Where the `http` or `https` before the `://` at `at` starts. */
+function findProtocolStart(text: string, at: number): number | undefined {
+    if (text.slice(Math.max(0, at - 5), at).toLowerCase() === "https") {
+        return at - 5;
+    }
+    if (text.slice(Math.max(0, at - 4), at).toLowerCase() === "http") {
+        return at - 4;
+    }
+
+    return undefined;
+}
+
+/** Whether the `www.` at `at` continues a word, a host or a path. */
+function isJoinedToWord(text: string, at: number): boolean {
+    return joinedToWordExpression.test(text.slice(Math.max(0, at - 2), at));
+}
+
+/**
+ * Index after the body of the address that starts at `start`. A closing
+ * full-width bracket that the address did not open ends it.
+ */
+function findBodyEnd(text: string, start: number): number {
+    const openCounts = new Map<string, number>();
+    let end = start;
+    for (; end < text.length && isUrlBodyCharacter(text, end); end += 1) {
+        const character = text.charAt(end);
+        const pair = fullWidthPairs.find((each) => each.includes(character));
+        if (pair === undefined) continue;
+
+        const count = openCounts.get(pair) ?? 0;
+        const isOpening = pair.startsWith(character);
+        if (!isOpening && count === 0) break;
+        openCounts.set(pair, isOpening ? count + 1 : count - 1);
+    }
+
+    return end;
+}
+
+/** Whether the character at `index` may continue a URL body. */
+function isUrlBodyCharacter(text: string, index: number): boolean {
+    const character = text.charAt(index);
+    if (
+        (character === "," || character === ";") &&
+        startsAddress(text, index + 1)
+    ) {
+        return false;
+    }
+
+    if (character === "\u200c" || character === "\u200d") return true;
+
+    const code = text.charCodeAt(index);
+    if (code >= 0xd800 && code <= 0xdbff) {
+        const next = text.charCodeAt(index + 1);
+        if (!(next >= 0xdc00 && next <= 0xdfff)) return false;
+    } else if (code >= 0xdc00 && code <= 0xdfff) {
+        const previous = text.charCodeAt(index - 1);
+        if (!(previous >= 0xd800 && previous <= 0xdbff)) return false;
+    }
+
+    if (/\s/u.test(character)) return false;
+    if (/[\p{Cc}\p{Cf}]/u.test(character)) return false;
+    if ('\\<>"`'.includes(character)) return false;
+    if (endingPunctuationExpression.test(character)) return false;
+
+    return true;
+}
+
+/** Whether `http://`, `https://` or `www.` starts at `index`. */
+function startsAddress(text: string, index: number): boolean {
+    return /^(?:https?:\/\/|www\.)/iu.test(text.slice(index, index + 8));
+}
+
+/** Removes sentence marks, quotes and unmatched closing brackets. */
+function withoutTrailingPunctuation(candidate: string): string {
+    const unmatched = new Map(
+        asciiPairs.map((pair) => [
+            pair.charAt(1),
+            countUnmatched(candidate, pair.charAt(0), pair.charAt(1)),
+        ]),
+    );
+    let end = candidate.length;
+    for (; end > 0; end -= 1) {
+        const last = candidate.charAt(end - 1);
+        const surplus = unmatched.get(last) ?? 0;
+        if (surplus > 0) unmatched.set(last, surplus - 1);
+        else if (!trailingPunctuationExpression.test(last)) break;
+    }
+
+    return candidate.slice(0, end);
+}
+
+/** How many more `close` than `open` characters `text` has. */
+function countUnmatched(text: string, open: string, close: string): number {
+    return text.split(close).length - text.split(open).length;
+}
+
+/**
+ * Whether `address`, which starts with `www.`, is a web address once
+ * `https://` is put before it. It has a name between `www` and the top-level
+ * label, so `www.com` is refused.
+ */
+function matchesBareWebAddress(address: string): boolean {
+    const host = address.split(/[/?#]/u, 1)[0] as string;
+
+    return host.split(".").length >= 3 && matchesUrl(`https://${address}`);
+}
+
+/**
+ * Parses `text` as a URL when the platform `URL` parser accepts it.
+ *
+ * A missing parser, a refused string and a constructor throw all give
+ * `undefined`.
+ *
+ * @example
+ * parseUrlText("https://example.com")?.hostname // "example.com"
+ */
+function parseUrlText(text: string): ParsedUrlType | undefined {
+    const UrlConstructor = readUrlConstructor();
+    if (UrlConstructor === undefined) return undefined;
+    if (!canParseUrl(UrlConstructor, text)) return undefined;
+
+    try {
+        const parsed = new UrlConstructor(text);
+        return {
+            protocol: parsed.protocol,
+            username: parsed.username,
+            password: parsed.password,
+            hostname: parsed.hostname,
+        };
+    } catch {
+        return undefined;
+    }
+}
+
+/**
+ * Whether `text` is a complete `http` or `https` URL, written as it should
+ * be, whose host is a domain name with a top-level label. A URL with
+ * credentials, an IP host or `localhost` is refused.
+ *
+ * @example
+ * matchesUrl("https://example.com/path") // true
+ * matchesUrl("https://localhost") // false
+ */
+function matchesUrl(text: string): boolean {
+    const parsed = parseUrl(text);
+    if (parsed === undefined) return false;
+    if (parsed.username.length > 0 || parsed.password.length > 0) {
+        return false;
+    }
+
+    return matchesUrlHost(parsed.hostname);
+}
+
+/** Reads the platform `URL` constructor when it exists. */
+function readUrlConstructor(): UrlConstructorType | undefined {
+    const candidate = (globalThis as { URL?: UrlConstructorType }).URL;
+    if (candidate === undefined) return undefined;
+
+    return candidate;
+}
+
+/** Whether `UrlConstructor` accepts `text`. A throw is treated as a refusal. */
+function canParseUrl(
+    UrlConstructor: UrlConstructorType,
+    text: string,
+): boolean {
+    try {
+        return UrlConstructor.canParse(text);
+    } catch {
+        return false;
+    }
+}
+
+/**
+ * Parses a candidate, which starts with `http://` or `https://` and holds no
+ * whitespace, control, backslash or lone surrogate, because the scan stops
+ * at each of those. The result is `undefined` when the text is not a URL as
+ * written.
+ */
+function parseUrl(candidate: string): ParsedUrlType | undefined {
+    const authorityStart = candidate.indexOf("://") + 3;
+    if (candidate.charAt(authorityStart) === "/") return undefined;
+    const parsed = parseUrlText(candidate);
+    if (parsed === undefined) return undefined;
+
+    let authority = "";
+    for (const part of candidate.slice(authorityStart).split(/[/?#]/u, 1)) {
+        authority = part;
+    }
+
+    return isAuthorityAsWritten({ authority, parsed }) ? parsed : undefined;
+}
+
+/**
+ * Whether the parser kept the credentials, host and port as they stand.
+ *
+ * Case and punycode do not count, because both are the same host. An IPv6
+ * address has several valid spellings, so it is not compared.
+ */
+function isAuthorityAsWritten({
+    authority,
+    parsed,
+}: {
+    authority: string;
+    parsed: ParsedUrlType;
+}): boolean {
+    const hostStart = authority.lastIndexOf("@") + 1;
+    if (
+        hostStart > 0 &&
+        parsed.username.length === 0 &&
+        parsed.password.length === 0
+    ) {
+        return false;
+    }
+
+    const hostAndPort = authority.slice(hostStart);
+    const port = portTailExpression.exec(hostAndPort)?.[1];
+    if (port !== undefined && !portShapeExpression.test(port)) return false;
+
+    const host =
+        port === undefined
+            ? hostAndPort
+            : hostAndPort.slice(0, -port.length - 1);
+    if (host.startsWith("[")) return true;
+    if (asciiHostExpression.test(host)) {
+        return host.toLowerCase() === parsed.hostname.toLowerCase();
+    }
+
+    return !droppedHostCharacterExpression.test(host);
+}
+
+/**
+ * Whether the hostname is a domain name with a top-level label. An IP
+ * address and `localhost` have no such label, so they are refused.
+ */
+function matchesUrlHost(hostname: string): boolean {
+    if (hostname.length === 0 || isOverDnsLimits(hostname)) return false;
+
+    return hasTopLevelDomain(hostname);
+}
+
+/**
+ * Whether `hostname`, which the parser wrote in its ASCII form, is longer
+ * than DNS allows. A trailing dot does not count.
+ */
+function isOverDnsLimits(hostname: string): boolean {
+    const trimmed = hostname.endsWith(".") ? hostname.slice(0, -1) : hostname;
+    if (trimmed.length > 253) return true;
+
+    for (const label of trimmed.split(".")) {
+        if (label.length > 63) return true;
+    }
+
+    return false;
+}
+
+/**
+ * Whether `hostname` has a dot and a top-level label.
+ *
+ * A trailing dot is ignored. The last label may be letters or a punycode
+ * label, because the URL parser rewrites international names to punycode.
+ */
+function hasTopLevelDomain(hostname: string): boolean {
+    const trimmed = hostname.endsWith(".") ? hostname.slice(0, -1) : hostname;
+    const labels = trimmed.split(".");
+    if (labels.length < 2) return false;
+    for (const label of labels) {
+        if (label.length === 0) return false;
+    }
+
+    let topLevel = "";
+    for (const label of labels) topLevel = label;
+    if (letterTopLevelExpression.test(topLevel)) return true;
+
+    return punycodeTopLevelExpression.test(topLevel);
+}

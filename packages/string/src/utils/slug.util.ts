@@ -19,8 +19,13 @@ const diacriticPattern =
     "(?:[\\u0300-\\u036f]|[\\u0591-\\u05bd]|[\\u05bf\\u05c1\\u05c2\\u05c4\\u05c5\\u05c7]|[\\u064b-\\u0652]|\\u0670|[\\u1ab0-\\u1aff]|[\\u1dc0-\\u1dff]|[\\ufe20-\\ufe2f])";
 const diacriticExpression = /* @__PURE__ */ new RegExp(diacriticPattern, "gu");
 
+// An apostrophe inside a word, which a slug drops rather than splits at.
+const innerApostropheExpression = /(?<=[\p{L}\p{M}])['’](?=\p{L})/gu;
+
 /**
  * Splits text into the runs of slug characters that a separator joins.
+ *
+ * An apostrophe between two letters is dropped first, so `don't` is one run.
  *
  * @example
  * splitSlugRuns("hello world") // ["hello", "world"]
@@ -28,7 +33,7 @@ const diacriticExpression = /* @__PURE__ */ new RegExp(diacriticPattern, "gu");
 export function splitSlugRuns(text: string): string[] {
     const runs: string[] = [];
     let current = "";
-    for (const character of text) {
+    for (const character of text.replace(innerApostropheExpression, "")) {
         if (slugCharacterExpression.test(character)) {
             current += character;
             continue;

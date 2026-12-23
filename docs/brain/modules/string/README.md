@@ -2,7 +2,7 @@
 id: string
 type: module
 code: [packages/string/]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 <div align="center">
@@ -18,7 +18,7 @@ updated: 2026-12-22
 <br />
 
 > [!NOTE]
-> **127 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/string`](../../../project/string/README.md).
+> **132 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/string`](../../../project/string/README.md).
 
 <br />
 
@@ -46,6 +46,8 @@ Callers count, cut, search, compare, reshape, escape and quote text, and get tex
 6. Format checks such as `isEmail`, `isUrl`, `isUuid` and `isIban` are not here: they are the [`validate`](../validate/README.md) package ([D-007](#d-007)). The predicates that stay describe text: its case, whether it is blank, and character width.
 7. A subject with its own rules is its own package ([toolkit D-003](../../product.md#d-003)): [`data-format`](../data-format/README.md), [`diff`](../diff/README.md), [`emoji`](../emoji/README.md), [`encoding`](../encoding/README.md), [`git`](../git/README.md), [`glob`](../glob/README.md), [`html`](../html/README.md), [`http`](../http/README.md), [`language`](../language/README.md), [`markdown`](../markdown/README.md), [`number`](../number/README.md), [`redact`](../redact/README.md), [`search`](../search/README.md), [`shell`](../shell/README.md). This package depends on none of them.
 8. One entry point, `@sgx4u/string-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
+9. `extractUrls`, `extractEmails`, `extractHashtags`, `extractMentions` and `splitByLinks` share one scanner, so they agree on what an address is and read nothing inside a URL.
+10. `iterateLines` and `iterateSentences` take text in chunks and give each line or sentence as it ends, holding only what is unfinished. An error of the source is passed on.
 
 **Out of scope:** copies of a built-in, factories and a config object; format checks ([D-007](#d-007)); the subjects that are packages of their own, listed above; HTML tokenizing, parsing and tag stripping ([D-002](#d-002)).
 **Done when:** the package passes `pnpm check` and its docs match the code.
@@ -57,11 +59,11 @@ Callers count, cut, search, compare, reshape, escape and quote text, and get tex
 ```text
 packages/string/package.json      name @sgx4u/string-toolkit, one export ".", scripts
 packages/string/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
-packages/string/src/              case, slicing and length, search and replace, comparison, escaping and quoting, padding wrapping and indent, slugs and filenames, extracting, interpolating, smart quotes and text direction
-packages/string/src/utils/        helpers two or more functions share: arguments, counts, locale, units, segmenter, case, words, search, distance, padding, slug, transliteration, display width, lines and ANSI
+packages/string/src/              case, slicing and length, search and replace, comparison, escaping and quoting, padding wrapping and indent, slugs and filenames, extracting and splitting around addresses, reading chunks of text, interpolating, smart quotes and text direction
+packages/string/src/utils/        helpers two or more functions share: addresses, arguments, counts, locale, units, segmenter, case, words, search, distance, padding, slug, transliteration, display width, lines and ANSI
 packages/string/src/types/        shared types: string unit, locale, case name, title-case style, truncation location, quote style, missing part, reading time, similarity
 packages/string/src/constants/    maximumGeneratedLength (1000000) and maximumComparisonCells (16000000)
-packages/string/src/data/         East Asian width, title-case small words, transliteration, Unicode bidi strong ranges, plain punctuation
+packages/string/src/data/         East Asian width, title-case small words, sentence abbreviations, transliteration, Unicode bidi strong ranges, plain punctuation
 packages/string/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
 packages/string/src/hostile-input.test.ts   every export finishes a 100,000 character input in time
 packages/string/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary

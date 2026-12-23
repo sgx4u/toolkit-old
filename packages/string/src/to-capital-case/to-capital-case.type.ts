@@ -8,4 +8,12 @@ export type ToCapitalCaseArgumentsType = {
      * A malformed tag is ignored and the locale-independent rules apply.
      */
     locale?: LocaleType;
+    /**
+     * When `true`, a word with a capital after its first letter, such as
+     * `iPhone` or `NASA`, stays as written, and words are split at spaces
+     * and punctuation only.
+     *
+     * @defaultValue false
+     */
+    keepCapitals?: boolean;
 };
