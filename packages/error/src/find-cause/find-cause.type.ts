@@ -1,6 +1,6 @@
 /** An error class to look for, or a test of each cause. */
 export type FindCauseMatchType<Match> =
-    | (abstract new (...arguments_: never[]) => Match)
+    | (abstract new (...arguments_: never[]) => Match & Error)
     | ((cause: unknown) => cause is Match)
     | ((cause: unknown) => boolean);
 

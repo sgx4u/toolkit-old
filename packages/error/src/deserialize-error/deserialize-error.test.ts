@@ -107,4 +107,36 @@ describe("deserializeError", () => {
         const data: unknown = JSON.parse(JSON.stringify(serializeError(error)));
         expect(deserializeError(data)).toMatchObject({ errors });
     });
+
+    it("rebuilds 500 levels of causes and keeps the rest as data", () => {
+        let data: Record<string, unknown> = { name: "Error", message: "leaf" };
+        for (let index = 0; index < 502; index += 1) {
+            data = { name: "Error", message: "up", cause: data };
+        }
+        let cause: unknown = deserializeError(data);
+        let count = 0;
+        while (cause instanceof Error) {
+            count += 1;
+            cause = cause.cause;
+        }
+        // The error itself and 500 levels of causes.
+        expect(count).toBe(501);
+        expect(cause).toHaveProperty("name", "Error");
+    });
+
+    it("rebuilds 10,000 errors and keeps the rest as data", () => {
+        const errors = Array.from({ length: 10_001 }, () => ({
+            name: "Error",
+            message: "x",
+        }));
+        const error = deserializeError({
+            name: "AggregateError",
+            message: "all",
+            errors,
+        }) as AggregateError;
+        const rebuilt = error.errors.filter((item) => item instanceof Error);
+        // The outer error is one of the 10,000.
+        expect(rebuilt).toHaveLength(9_999);
+        expect(error.errors).toHaveLength(10_001);
+    });
 });

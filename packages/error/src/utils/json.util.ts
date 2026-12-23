@@ -5,7 +5,7 @@ const maxValues = 100_000;
 
 /** Parts of a key name that mark its value as secret. */
 const secretKeyPattern =
-    /password|passwd|passphrase|passcode|secret|authorization|cookie|credential|privatekey|connectionstring|(?:token|jwt|apikey|accesskey|sessionid|pwd)$|^auth$/;
+    /password|passwd|passphrase|passcode|secret|authorization|cookie|credential|privatekey|connectionstring|(?:token|jwt|apikeys?|accesskey|sessionid|pwd)$|^auth$/;
 
 /** What one copy keeps track of. */
 type CopyStateType = {
@@ -22,7 +22,9 @@ type CopyStateType = {
  * code, cause, aggregated errors and own properties. A `Set` becomes a list, and
  * a `Map` an object, or a list of entries when a key is not text. A cycle becomes
  * `"[Circular]"`, what is too deep or too much becomes `"[Truncated]"`, and a
- * property with a secret-looking key is left out.
+ * property with a secret-looking key is left out. `Headers` become an object.
+ * Without `includeStack`, a text `stack` is left out when it holds a trace or
+ * belongs to an object with a text `message` or `name`.
  *
  * @example
  * toJsonData({ size: 1n, password: "x" }) // { size: "1" }
@@ -79,6 +81,9 @@ function copyObject(
         return copyList(value, depth, state);
     }
     if (value instanceof Map) return copyMap(value, depth, state);
+    if (value instanceof Headers) {
+        return copyMap(new Map(value), depth, state);
+    }
 
     const toJson = readProperty(value, "toJSON");
     if (typeof toJson === "function") {
@@ -169,17 +174,44 @@ function copyKeys(
         const value = readProperty(source, key);
         // Such as the `cause` of an error that has none.
         if (value === undefined) continue;
+        if (key === "stack" && !state.includeStack && isStack(source, value)) {
+            continue;
+        }
         if (state.remaining <= 0) {
             // One mark says that this key and the ones after it are missing.
             setKey(target, key, "[Truncated]");
             break;
         }
         state.remaining -= 1;
-        const copy = copyValue(value, depth + 1, state);
+        // The list of an `AggregateError` is no level of its own: each of its
+        // errors is one level below, as a cause is.
+        const isErrorList =
+            key === "errors" && Array.isArray(value) && isErrorValue(source);
+        const copy = copyValue(value, isErrorList ? depth : depth + 1, state);
         if (copy !== undefined) setKey(target, key, copy);
     }
 
     return target;
+}
+
+/**
+ * Whether a `stack` property is a stack trace: a text next to a text `message`
+ * or `name`, of more than one line, or one frame such as `at run (a.js:1:2)` of
+ * V8 or `run@a.js:1:2` of Firefox and Safari.
+ */
+function isStack(source: object, stack: unknown): boolean {
+    if (typeof stack !== "string") return false;
+    const line = stack.trim();
+
+    return (
+        typeof readProperty(source, "message") === "string" ||
+        typeof readProperty(source, "name") === "string" ||
+        line.includes("\n") ||
+        (/^at |@/.test(line) &&
+            /(?::\d+:\d+|\(<anonymous>|\(native|\[native code\])\)?$/.test(
+                line,
+            ))
+    );
 }
 
 /** Adds a property. A `__proto__` key stays an ordinary property. */

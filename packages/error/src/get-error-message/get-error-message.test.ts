@@ -66,4 +66,9 @@ describe("getErrorMessage", () => {
     ])("reads the body %o", (value, message) => {
         expect(getErrorMessage(value)).toBe(message);
     });
+
+    it("does not print a stack", () => {
+        const stack = "Error: x\n    at run (/srv/app.js:1:2)";
+        expect(getErrorMessage({ stack, status: 500 })).toBe('{"status":500}');
+    });
 });

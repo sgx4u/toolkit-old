@@ -71,4 +71,38 @@ describe("formatError", () => {
             "Error: mail a@b.test\n    at run (a.js:1:1)",
         );
     });
+
+    it("does not print the stack of a plain object", () => {
+        const stack = "Error: Boom\n    at run (/srv/app.js:1:2)";
+        expect(formatError({ message: "Boom", stack })).not.toContain("/srv");
+    });
+
+    it("writes aggregated errors nested six deep", () => {
+        let error: Error = new Error("leaf");
+        for (let index = 0; index < 6; index += 1) {
+            error = new AggregateError([error], `g${index}`);
+        }
+        expect(formatError(error)).toContain("Error: leaf");
+    });
+
+    it("marks aggregated errors past the depth limit", () => {
+        let error: Error = new AggregateError(
+            [new Error("a"), new Error("b")],
+            "all",
+        );
+        for (let index = 0; index < 10; index += 1) {
+            error = new Error("up", { cause: error });
+        }
+        expect(formatError(error)).toContain(
+            "    Error 1 of 2: [Truncated]\n    Error 2 of 2: [Truncated]",
+        );
+    });
+
+    it("marks a list of errors past the value limit", () => {
+        const error = Object.assign(new AggregateError([], "all"), {
+            errors: [new Error("a")],
+        });
+        error.cause = Array.from({ length: 100_000 }, () => 1);
+        expect(formatError(error)).toContain("Errors: [Truncated]");
+    });
 });

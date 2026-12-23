@@ -57,6 +57,9 @@ function writeLines(
             const position = `Error ${index + 1} of ${errors.length}: `;
             writeLines(item, `${indent}    `, position, lines);
         }
+    } else if (errors === "[Truncated]") {
+        // The list itself was past the 100,000 values of a copy.
+        lines.push(`${indent}    Errors: ${errors}`);
     }
 
     const cause = readProperty(data, "cause");

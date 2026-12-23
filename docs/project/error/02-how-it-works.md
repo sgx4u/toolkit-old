@@ -73,13 +73,13 @@ deserializeError(data) instanceof TypeError;
 // true
 ```
 
-The data holds no stack unless `includeStack` is set. A cycle is written as `"[Circular]"`, and what is deeper than `maxDepth` (10) as `"[Truncated]"`. `formatError` writes the same chain as lines of text for a log.
+The data holds no stack unless `includeStack` is set, also not one that a plain object carries in a `stack` property. A cycle is written as `"[Circular]"`, and what is deeper than `maxDepth` (10) as `"[Truncated]"`. `formatError` writes the same chain as lines of text for a log.
 
 <br />
 
 <h2 id="secrets">🔒 Secrets</h2>
 
-A property is left out when its key has `password`, `passwd`, `passphrase`, `passcode`, `secret`, `authorization`, `cookie`, `credential`, `privateKey` or `connectionString` in it, ends in `token`, `jwt`, `apiKey`, `accessKey`, `sessionId` or `pwd`, or is `auth`. Case, `-` and `_` do not matter.
+A property is left out when its key has `password`, `passwd`, `passphrase`, `passcode`, `secret`, `authorization`, `cookie`, `credential`, `privateKey` or `connectionString` in it, ends in `token`, `jwt`, `apiKey`, `apiKeys`, `accessKey`, `sessionId` or `pwd`, or is `auth`. Case, `-` and `_` do not matter.
 
 Only keys are looked at. A message, a stack or a text value is written as it is, and an HTTP client error can carry a whole request, headers included, as text. Pass such text through `redactSecrets` of the [redact](../redact/README.md) package.
 

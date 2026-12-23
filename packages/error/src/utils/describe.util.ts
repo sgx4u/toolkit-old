@@ -5,8 +5,8 @@ const maxLength = 1000;
 
 /**
  * Writes any value as short text for an error message: a string as it is, an
- * object as JSON without its secret-looking keys. A text over 1000 characters
- * is cut and ends in `…`.
+ * object as JSON without its secret-looking keys and stack traces. A text over
+ * 1000 characters is cut and ends in `…`.
  *
  * @example
  * describeValue({ id: 1 }) // '{"id":1}'

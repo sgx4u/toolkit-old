@@ -19,15 +19,16 @@ export type SerializedErrorType = {
 /** The settings of `serializeError`. */
 export type SerializeErrorOptionsType = {
     /**
-     * Whether the stack of each error is kept. A stack names files of the
-     * server, so leave it out of an answer to a client.
+     * Whether the stack of each error is kept, and a `stack` trace in any
+     * other object. A stack names files of the server, so leave it out of an
+     * answer to a client.
      *
      * @defaultValue `false`
      */
     includeStack?: boolean;
     /**
-     * How many levels below the error are kept, from 0 to 500. A cause is one
-     * level below its error.
+     * How many levels below the error are kept, from 0 to 500. A cause and
+     * each aggregated error are one level below their error.
      *
      * @defaultValue `10`
      */

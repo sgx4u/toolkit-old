@@ -178,6 +178,94 @@ describe("serializeError", () => {
         expect(data).toEqual({ name: "Error", message: "x", author: "ann" });
     });
 
+    it.each([
+        "Error: Boom\n    at run (/srv/app.js:1:2)",
+        "run@https://app.test/main.js:1:2\n@https://app.test/main.js:3:4",
+        "first line\nsecond line",
+        "at run (/srv/app.js:1:2)",
+        "at /srv/app.js:1:2",
+        "at new Promise (<anonymous>)",
+        "run@[native code]",
+    ])("leaves the stack %j of a plain object out", (stack) => {
+        const body = { message: "Boom", stack };
+        const inputs = [
+            body,
+            new Error("outer", { cause: body }),
+            Object.assign(new Error("x"), { upstream: { name: "E", stack } }),
+            { stack, status: 500 },
+            new Map([["stack", stack]]),
+        ];
+        for (const input of inputs) {
+            expect(JSON.stringify(serializeError(input))).not.toContain(
+                JSON.stringify(stack).slice(1, -1),
+            );
+        }
+        expect(
+            serializeError(body, { includeStack: true }).cause,
+        ).toStrictEqual(body);
+    });
+
+    it("keeps a `stack` that is no trace", () => {
+        expect(
+            serializeError({ stack: "node", status: 500 }).cause,
+        ).toStrictEqual({ stack: "node", status: 500 });
+        expect(serializeError({ stack: ["a", "b"] }).cause).toStrictEqual({
+            stack: ["a", "b"],
+        });
+    });
+
+    it.each([{ message: "Boom" }, { name: "Boom" }])(
+        "leaves any text `stack` out next to %j",
+        (body) => {
+            const data = serializeError({ ...body, stack: "node" });
+            expect(data.cause).toStrictEqual(body);
+        },
+    );
+
+    it("keeps aggregated errors one level below their error", () => {
+        const error = new AggregateError([new Error("a"), "b"], "all");
+        expect(serializeError(error, { maxDepth: 1 }).errors).toStrictEqual([
+            { name: "Error", message: "a" },
+            "b",
+        ]);
+        expect(serializeError(error, { maxDepth: 0 }).errors).toStrictEqual([
+            "[Truncated]",
+            "b",
+        ]);
+    });
+
+    it("accepts a maxDepth of 500", () => {
+        let error = new Error("leaf");
+        for (let index = 0; index < 500; index += 1) {
+            error = new Error("up", { cause: error });
+        }
+        const text = JSON.stringify(serializeError(error, { maxDepth: 500 }));
+        expect(text).toContain("leaf");
+        expect(text).not.toContain("[Truncated]");
+    });
+
+    it("leaves out `apiKeys`, not `tokens`", () => {
+        const data = serializeError(
+            Object.assign(new Error("x"), {
+                apiKeys: ["k"],
+                "x-api-keys": "k",
+                tokens: 5,
+            }),
+        );
+        expect(data).toEqual({ name: "Error", message: "x", tokens: 5 });
+    });
+
+    it("writes Headers as an object without the secret ones", () => {
+        const headers = new Headers({
+            accept: "json",
+            authorization: "Bearer t",
+            cookie: "a=1",
+            "x-api-key": "k",
+        });
+        const data = serializeError(Object.assign(new Error("x"), { headers }));
+        expect(data.headers).toStrictEqual({ accept: "json" });
+    });
+
     it("writes a Map as an object or a list of entries, a Set as a list", () => {
         const data = serializeError(
             Object.assign(new Error("x"), {

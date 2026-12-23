@@ -9,7 +9,7 @@ import { isErrorValue, readProperty } from "../utils/value.util.js";
  * then `error` as a text, then `error.message`, then `detail` and `title` of
  * problem details, then `errors[0].message` of a GraphQL answer. A text is
  * returned whole. Anything else is written as text, an object as JSON without
- * its secret-looking keys, cut after 1000 characters with `…`. Empty text
+ * its secret-looking keys and stack traces, cut after 1000 characters with `…`. Empty text
  * gives `"Unknown error"`. Nothing throws. A message is not scanned for
  * secrets.
  *

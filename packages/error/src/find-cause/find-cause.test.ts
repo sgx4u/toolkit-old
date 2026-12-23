@@ -40,4 +40,14 @@ describe("findCause", () => {
         expect(findCause({ error: outer, match: DbError })).toBe(inner);
         expect(findCause({ error: outer, match: DbError.is })).toBe(inner);
     });
+
+    it("refuses a class that is no error at compile time", () => {
+        class Other {
+            id = 1;
+        }
+        expect(() =>
+            // @ts-expect-error A class must be `Error` or extend it.
+            findCause({ error: new Error("x"), match: Other }),
+        ).toThrow(TypeError);
+    });
 });
