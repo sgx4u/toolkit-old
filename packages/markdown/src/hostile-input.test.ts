@@ -43,6 +43,7 @@ const hostileTexts = [
     `${"- ".repeat(50)}a\n${"\n".repeat(hostileLength)}`,
     "[a]: b\n".repeat(14_000),
     "<td rowspan=999 colspan=999>a".repeat(3000),
+    "a<s>x</s>".repeat(11_000),
 ];
 
 const functionNames = Object.entries(markdownPackage)

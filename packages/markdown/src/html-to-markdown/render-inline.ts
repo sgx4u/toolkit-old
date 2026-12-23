@@ -66,9 +66,12 @@ export function renderInline(
             output = `${output.slice(0, -1)}\\!`;
         }
         // A literal `~` would join the marks of the struck text after it.
-        if (part.startsWith("~~") && /(?<!\\)~$/.test(output)) {
+        if (part.startsWith("~~") && /(?<!\\)~$/.test(output.slice(-2))) {
             output = `${output.slice(0, -1)}\\~`;
-        } else if (part.startsWith("~") && /(?<!\\)~~$/.test(output)) {
+        } else if (
+            part.startsWith("~") &&
+            /(?<!\\)~~$/.test(output.slice(-3))
+        ) {
             if (!part.startsWith("~~")) part = `\\${part}`;
         }
         output += part;
