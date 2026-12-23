@@ -69,7 +69,7 @@ draw?.();
 
 <h2 id="conventions">📏 Conventions</h2>
 
-- **Nothing is mutated, and nothing throws.** Bounds that are reversed or not finite give `undefined`.
+- **Nothing is mutated, and nothing throws.** Bounds that are reversed, not finite or too far apart give `undefined`.
 - **Bring your own source.** Every draw takes `random`, a function that returns a number from 0 up to 1. The default is `Math.random`.
 - **Secrets need the secure source.** `Math.random` and a seeded source can be predicted. Pass `getSecureRandom` for codes and tokens.
 - **Integers include both ends.** `randomNumber` leaves `upper` out.

@@ -16,6 +16,7 @@
 - [Your input is never changed, and nothing throws](#contract)
 - [Quoting reads back](#round-trip)
 - [A quote that is not closed](#unclosed)
+- [Reading a whole line](#commands)
 - [What you can import](#import)
 
 <br />
@@ -51,6 +52,41 @@ import { splitShellArguments } from "@sgx4u/shell-toolkit";
 splitShellArguments("echo 'hello");
 // undefined
 ```
+
+<br />
+
+<h2 id="commands">🔎 Reading a whole line</h2>
+
+`splitShellArguments` treats `&&` as text, so use `parseShellCommand` to check a line. It gives one entry for each command, with its assignments, arguments, redirections, the operator after it and `hasExpansion`.
+
+```ts
+import { parseShellCommand } from "@sgx4u/shell-toolkit";
+
+const allowed = new Set(["ls", "wc"]);
+
+function isAllowed(line: string): boolean {
+    const commands = parseShellCommand(line);
+    if (commands === undefined) return false;
+
+    return commands.every(
+        (command) =>
+            !command.hasExpansion &&
+            command.assignments.length === 0 &&
+            command.redirections.length === 0 &&
+            allowed.has(command.arguments[0] ?? ""),
+    );
+}
+
+isAllowed("ls -a | wc -l"); // true
+isAllowed("ls; rm -rf /"); // false
+isAllowed("ls $(rm -rf /)"); // false
+```
+
+`hasExpansion` is true when the words that run may differ from the ones given: for a variable, a glob, braces or a tilde, and for a `$'...'` word. Bash decodes `$'--dry-run'` to `--dry-run`, but `dash`, which is `/bin/sh` on Ubuntu and Debian, passes `$--dry-run`. So `isAllowed` above refuses such a line, though its values can still be read.
+
+It reads plain commands only. Command substitutions, subshells, here-documents, `if` and loops, and text with a carriage return give `undefined`. The JSDoc lists every case.
+
+An allowed program can still run others, as `xargs` and `npm test` do. The check covers the text of the line, not what the programs do.
 
 <br />
 

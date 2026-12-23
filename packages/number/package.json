@@ -1,10 +1,14 @@
 {
     "name": "@sgx4u/number-toolkit",
     "version": "1.0.0",
-    "description": "Decimal arithmetic, rounding, interpolation and percentages, numbers read from text, Roman numerals, and a total split by weights.",
+    "description": "Decimal arithmetic, rounding and interpolation, numbers and arithmetic read from text, ranges, axis ticks, Roman numerals, and a total split by weights.",
     "keywords": [
         "number",
         "number-toolkit",
+        "parse",
+        "expression-evaluator",
+        "compact-number",
+        "ticks",
         "helpers",
         "typescript",
         "utility"
