@@ -7,6 +7,8 @@ import { pluralForm, singularForm } from "../utils/inflection.util.js";
  * of a noun that has two, such as `volcanos` and `volcanoes`, are accepted.
  * An empty string is not, nor is a possessive such as `child's`. Comparison ignores case. Nothing throws and the
  * input is not mutated.
+ * The word lists cover common words. A word they do not know follows the
+ * regular rule.
  *
  * @decision The rules are English only, so there is no `locale` option.
  * @example

@@ -173,3 +173,9 @@ describe("findProfanity", () => {
         ).toEqual([{ word: "cabrón", start: 0, end: 6 }]);
     });
 });
+
+describe("findProfanity word list", () => {
+    it("leaves a plural of a word that is left out", () => {
+        expect(findProfanity("pussies and pussy willows")).toEqual([]);
+    });
+});

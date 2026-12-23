@@ -255,3 +255,26 @@ describe("pluralize", () => {
         expect(pluralize("child’s")).toBe("child’s");
     });
 });
+
+describe("pluralize with common words", () => {
+    it.each(
+        (
+            "cross:crosses couch:couches nemesis:nemeses sis:sises " +
+            "deliveryman:deliverymen draftsman:draftsmen " +
+            "longshoreman:longshoremen frontiersman:frontiersmen " +
+            "waterman:watermen garbageman:garbagemen " +
+            "newspaperman:newspapermen sheepman:sheepmen " +
+            "human:humans german:germans talisman:talismans " +
+            "superhero:superheroes addendum:addenda stratum:strata " +
+            "quantum:quanta larva:larvae locus:loci sheaf:sheaves " +
+            "testis:testes MCU:MCUs TPU:TPUs IMU:IMUs OS:OSes " +
+            "subspecies:subspecies police:police cattle:cattle " +
+            "catfish:catfish spyware:spyware spacecraft:spacecraft " +
+            "reindeer:reindeer GHz:GHz biceps:biceps"
+        ).split(" "),
+    )("pluralizes %s once", (pair) => {
+        const [singular, plural] = pair.split(":") as [string, string];
+        expect(pluralize(singular)).toBe(plural);
+        expect(pluralize(plural)).toBe(plural);
+    });
+});

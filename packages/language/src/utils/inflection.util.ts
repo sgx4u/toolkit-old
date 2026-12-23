@@ -51,9 +51,13 @@ const ofExpression = /(?<=\S)\s+of\s+(?=\S)/iu;
 const singularInSExpression =
     /(?:ss|sis|itis|polis|[^aou]us|[ieu]ous|^[^aeiou][aeiou]s)$/u;
 
-/** Plurals of nouns in `-sis`, such as `analyses` and `neuroses`. */
+/**
+ * Plurals of nouns in `-sis`, such as `analyses`, `mitoses` and `nemeses`,
+ * matched by the letters before `ses`. `bases`, `doses` and `noses` are not
+ * matched.
+ */
 const sisPluralExpression =
-    /(?:ly|the|gno|mpha|cri|oa|ellip|synop|cirrho|necro|neuro|fibro|sclero|oporo|psycho|thrombo|symbio|metamorpho|^osmo|hypno|gene|tuberculo)ses$/u;
+    /(?:ly|the|gno|mpha|cri|oa|ia|sta|ecta|enta|phy|sep|stal|lep|skep|ellip|synop|cathar|kathar|exege|sege|neme|mime|cente|ure|uen|uxe|mne|eme|(?<!pe)kine|phore|phere|pare|poie|gene|pede|ecdy|copre|diere|aere|hystere|cye|che|^noe|phthi|(?<!^c)op|cirrho|necro|neuro|fibro|sclero|oporo|psycho|thrombo|symbio|morpho|^osmo|hypno|culo|io|eo|cyto|yto|ico|yco|rco|cco|aco|ido|idro|ydro|rdo|pto|pty|ito|eto|ato|teno|sto|stomo|ymo|emo|imo|smo|mmo|cyano|ano|ono|cino|chino|amino|kalo|kylo|chylo|ypho|spiro|uoro|uro|yro|dero|ntho|cho|myo|ipo|nulo|llo|ilo|loro|cyclo|thro|tero|hyo|phro|etro|ycno|ykno)ses$/u;
 
 /**
  * `caches` and `headaches`, whose singular keeps the `e`. `beaches` has a vowel
@@ -68,15 +72,23 @@ const achePluralExpression = /(?:^|[^aeiou])aches$/u;
 const addedEsExpression =
     /(?:ss|sh|x|tz|zz|ch|itis|polis|[ieu]ous|[^aeou]us|[^aeiou]o)es$/u;
 
-/** Words that start with a vowel letter and a "you" or "w" sound. */
+/**
+ * Words that start with a vowel letter and a "you" or "w" sound, including
+ * lower-case initialisms such as `url`. A word in `uni` is read as `un` and a
+ * word in `i` where its next letters say so, as in `unimportant`.
+ */
 const consonantSoundExpression =
-    /^(?:eu|ewe|ubiq|uk|ugand|uni[bcfloqstvx]|unanim|unidir|unigram|ur[aeiou]|us[aeu]|ut[eio]|utah|once|one(?![a-z])|oneself|oneness)/u;
+    /^(?:eu|ewe|ubiq|ubiet|ufo|uig|uint(?!e)|uk|ugand|ulysses|unanim|unary|unesco|uni(?!de|dio|g(?!ram)|ll|m(?!od|ol)|n(?!om|uc)|ron|ssu|tem)|ur[aeiou]|url|us[aeu]|using|usb|usda|ut[eio]|utah|uu|uv[aeu]|(?:ui|us|uv)(?![a-z])|ouija|once|one(?![a-z])|oneself|oneness|onesie|onetime)/u;
 
 /**
- * Words that start with a consonant letter and a vowel sound: a silent `h`, or
- * `x` read as a letter in `Xbox`.
+ * Words that start with a consonant letter and a vowel sound: a silent `h`,
+ * an initialism such as `html`, or `x` read as a letter in `Xbox`.
  */
-const vowelSoundExpression = /^(?:heir|honest|honor|honour|hour|x[^aeiouy])/u;
+const vowelSoundExpression =
+    /^(?:heir|honest|honor|honour|hour|hors[ -]d|html|http|x[^aeiouy])/u;
+
+/** Words in `eu` that start with a vowel sound. */
+const euVowelSoundExpression = /^euler/u;
 
 /**
  * English indefinite article for `word`.
@@ -100,7 +112,12 @@ export function englishArticle(word: string): string {
     if (isSpelledOut) return /^[AEFHILMNORSX]/iu.test(first) ? "an" : "a";
 
     const lower = spoken.toLowerCase().normalize("NFD");
-    if (vowelSoundExpression.test(lower)) return "an";
+    if (
+        vowelSoundExpression.test(lower) ||
+        euVowelSoundExpression.test(lower)
+    ) {
+        return "an";
+    }
     if (consonantSoundExpression.test(lower)) return "a";
 
     return /^[aeiou]/u.test(lower) ? "an" : "a";
@@ -268,6 +285,11 @@ function toSingularLower(word: string): string {
     if (uncountableSet.has(lower) || singularToPlural.has(lower)) return lower;
     // The `s` of `child's` is not a plural ending.
     if (possessiveExpression.test(lower)) return lower;
+    // The small `s` of `MCUs` or `OSes` marks a plural, whatever precedes it.
+    const acronym = /^([A-Z][A-Z\d]*[A-Z\d])(?:s|(?<=[SXZ])es)$/u.exec(
+        word,
+    )?.[1];
+    if (acronym !== undefined) return acronym.toLowerCase();
 
     const irregular = pluralToSingular.get(lower);
     if (irregular !== undefined) return irregular;
@@ -291,16 +313,15 @@ function toSingularLower(word: string): string {
     }
 
     if (singularInSExpression.test(lower)) return lower;
-    if (sisPluralExpression.test(lower)) return `${lower.slice(0, -2)}is`;
     if (/(?:[^aeiou]|qu)ies$/u.test(lower) && lower.length > 4) {
         return `${lower.slice(0, -3)}y`;
     }
 
     const withoutEs = lower.slice(0, -2);
-    if (
-        (lower.endsWith("es") && singularInSSet.has(withoutEs)) ||
-        (addedEsExpression.test(lower) && !achePluralExpression.test(lower))
-    ) {
+    // Before the `-sis` rule, so that `biases` gives `bias`.
+    if (lower.endsWith("es") && singularInSSet.has(withoutEs)) return withoutEs;
+    if (sisPluralExpression.test(lower)) return `${lower.slice(0, -2)}is`;
+    if (addedEsExpression.test(lower) && !achePluralExpression.test(lower)) {
         return withoutEs;
     }
 
@@ -352,7 +373,9 @@ function toPluralLower(singular: string): string {
         return `${singular.slice(0, -ending.length)}${irregularPlural(ending)}`;
     }
 
-    if (singular.endsWith("sis")) return `${singular.slice(0, -2)}es`;
+    if (singular.endsWith("sis") && singular.length > 3) {
+        return `${singular.slice(0, -2)}es`;
+    }
     if (consonantYExpression.test(singular)) {
         return `${singular.slice(0, -1)}ies`;
     }

@@ -18,6 +18,8 @@ import type { PluralizeArgumentsType } from "./pluralize.type.js";
  * An acronym takes a small `s`: a word in capitals with a digit or without a
  * vowel, or a common one such as `API`. Another word in capitals stays in
  * capitals.
+ * The word lists cover common words. A word they do not know follows the
+ * regular rule.
  * An empty text returns `""`. Nothing throws and the input is not mutated.
  *
  * @decision The rules are English only, so there is no `locale` option.

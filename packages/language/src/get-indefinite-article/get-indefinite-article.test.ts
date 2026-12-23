@@ -98,3 +98,25 @@ describe("getIndefiniteArticle", () => {
         expect(getIndefiniteArticle("über".normalize("NFD"))).toBe("an");
     });
 });
+
+describe("getIndefiniteArticle with common words", () => {
+    it.each(
+        (
+            "unary unipolar unimodal uniaxial uvula uni uniform unit url " +
+            "usb uuid uint8 ufo ui using user usurp ukulele ouija onetime " +
+            "EULA URL US hero"
+        ).split(" "),
+    )("takes a before %s", (word) => {
+        expect(getIndefiniteArticle(word)).toBe("a");
+    });
+
+    it.each(
+        (
+            "unimportant unidentified uninformed unironed unitemized " +
+            "unarmed ubuntu uncle utter urn hour html http Euler EU " +
+            "HTML FBI"
+        ).split(" "),
+    )("takes an before %s", (word) => {
+        expect(getIndefiniteArticle(word)).toBe("an");
+    });
+});

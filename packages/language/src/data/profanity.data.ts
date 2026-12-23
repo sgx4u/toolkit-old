@@ -44,7 +44,7 @@ fucktard fuckwit gangbang goddamn goddamned goddamnit handjob
 jackass jackasses jackoff jerkoff jizz kike kikes milf mofo
 motherfuck motherfucker motherfuckers motherfucking nigga niggah
 niggas niggaz nigger niggers paki pakis piss pissed pisses pissing
-pissoff pussies raghead ragheads retarded shit shite
+pissoff raghead ragheads retarded shit shite
 shitface shitfaced shithead shitheads shithole shits shitted shitter
 shitting shitty skank skanky slut sluts slutty sonofabitch
 sonofbitch titties titty towelhead towelheads trannie tranny
