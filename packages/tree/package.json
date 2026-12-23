@@ -1,10 +1,13 @@
 {
     "name": "@sgx4u/tree-toolkit",
     "version": "1.0.0",
-    "description": "Builds, flattens, filters, maps and searches trees of plain objects.",
+    "description": "Builds, edits, sorts, lists, filters, maps, totals and searches trees of plain objects.",
     "keywords": [
         "tree",
         "tree-toolkit",
+        "forest",
+        "nested-list",
+        "file-tree",
         "helpers",
         "typescript",
         "utility"

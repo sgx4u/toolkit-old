@@ -1,7 +1,7 @@
 <div align="center">
 <h1 align="center">📝 What @sgx4u/india-toolkit Is 📝</h1>
 
-<h3 align="center">Reads the parts of a PAN, a GSTIN and an IFSC, and the region of an Indian PIN code.</h3>
+<h3 align="center">Reads Indian identifiers such as PAN, GSTIN, IFSC, CIN and PIN code, works out GST, and writes and reads UPI payment links.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/CHAPTER_1/2-2563eb?style=for-the-badge&labelColor=353535" alt="Chapter 1 of 2" />
@@ -13,7 +13,7 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-`@sgx4u/india-toolkit` is a set of 4 functions that read Indian identifiers: PAN, GSTIN, IFSC and PIN code. Each returns the parts, or `undefined` when the text is not valid. It never throws and has no dependency.
+`@sgx4u/india-toolkit` is a set of 10 functions for Indian apps: readers of PAN, GSTIN, CIN, IFSC and PIN code, a GST calculator, and a writer and a reader of UPI payment links. A value that is not valid gives `undefined`, or an empty list of states. It never throws and has no dependency.
 
 <br />
 
@@ -22,7 +22,13 @@
 - Tell whether a PAN belongs to a person, a company or another kind of holder
 - Read the state and PAN inside a GSTIN, with its check digit verified
 - Split an IFSC into bank and branch
-- Find the postal region and circle of a PIN code
+- Find the postal region, the circle and the states of a PIN code
+- Name the bank of an IFSC
+- Read the listing, state, year and kind of a company from its CIN
+- Split an invoice amount into CGST, SGST, UTGST or IGST
+- Put a UPI payment into a link or a QR code, and read a scanned one
+
+It leaves out GST cess, rounding to whole rupees, the signature of a UPI link and any question to a registry.
 
 The [Functions section of the package README](../../../packages/india/README.md#functions) lists every function.
 

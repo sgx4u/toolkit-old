@@ -27,6 +27,42 @@ describe("buildTree", () => {
         { id: 6, parentId: 5, name: "d" },
     ];
 
+    it("matches a number id with its text, and an exact match first", () => {
+        const forest = buildTree([
+            { id: 1, parentId: null },
+            { id: "2", parentId: "1" },
+            { id: 3, parentId: 2 },
+        ]);
+
+        expect(forest).toHaveLength(1);
+        expect(forest[0]?.children[0]?.children[0]?.id).toBe(3);
+        expect(
+            buildTree([
+                { id: 1, parentId: null },
+                { id: "1", parentId: null },
+                { id: 2, parentId: "1" },
+            ])[1]?.children,
+        ).toHaveLength(1);
+    });
+
+    it("keeps a root for a parent id that only looks like a number", () => {
+        expect(buildTree([{ id: 1 }, { id: 2, parentId: "01" }])).toHaveLength(
+            2,
+        );
+        expect(
+            buildTree([{ name: "no id" }, { id: 2, parentId: "x" }]),
+        ).toHaveLength(2);
+    });
+
+    it("finds a cycle through ids of mixed types", () => {
+        expect(
+            buildTree([
+                { id: 1, parentId: "2" },
+                { id: 2, parentId: "1" },
+            ]),
+        ).toHaveLength(2);
+    });
+
     it("nests items under their parents", () => {
         const forest = buildTree(items);
 

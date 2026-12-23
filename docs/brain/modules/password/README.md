@@ -2,7 +2,7 @@
 id: password
 type: module
 code: [packages/password/]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 <div align="center">
@@ -52,8 +52,8 @@ updated: 2026-12-22
 ```text
 packages/password/package.json      name @sgx4u/password-toolkit, one export ".", scripts
 packages/password/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
-packages/password/src/data/         the common passwords, compressed
-packages/password/src/utils/        reading the list, and the policy both policy functions share
+packages/password/src/data/         the common passwords, as one string with a line each
+packages/password/src/utils/        reading arguments, lowercasing A to Z, and the policy both policy functions share
 packages/password/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
 packages/password/src/hostile-input.test.ts   every export finishes a 100,000 character input in time
 packages/password/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary

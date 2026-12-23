@@ -14,6 +14,7 @@ import { getStandardDeviation } from "../get-standard-deviation/get-standard-dev
  * getZScore({ array: [5, 5, 5], value: 5 }) // undefined
  * @see {@link getStandardDeviation} Is the unit of the score.
  * @see {@link normalizeValues} Scores every number of an array.
+ * @see {@link getPercentileRank} Places a number by its rank.
  */
 export function getZScore<Item>(
     getZScoreArguments: GetZScoreArgumentsType<Item>,

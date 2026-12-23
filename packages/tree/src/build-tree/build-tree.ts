@@ -10,6 +10,9 @@ import { readArrayArguments } from "../utils/arguments.util.js";
  * Each item becomes a new node with a children array. Siblings keep their
  * input order, and a parent may come after its child. An item whose parent id
  * is `null` or `undefined`, or whose parent id matches no item, is a root.
+ * A number and its text match, so a parent id `"1"` from a form or a CSV file
+ * finds the id `1`, and the other way round. An exact match comes first, and
+ * only the usual text of a number counts: `"01"` does not find `1`.
  * When two items share an id, a child of that id attaches to the first of
  * them, and every item still appears once. When parent ids form a cycle, each
  * item on the cycle is a root, and an item that only leads into the cycle
@@ -25,10 +28,13 @@ import { readArrayArguments } from "../utils/arguments.util.js";
  *     { id: 3, parentId: null },
  * ])
  * // [{ id: 1, parentId: null, children: [{ id: 2, parentId: 1, children: [] }] }, { id: 3, parentId: null, children: [] }]
+ * buildTree([{ id: 1 }, { id: 2, parentId: "1" }])
+ * // [{ id: 1, children: [{ id: 2, parentId: "1", children: [] }] }]
  * @see {@link flattenTree} Lists every node of a forest in depth-first pre-order.
  * @see {@link filterTree} Keeps matching nodes of a forest and their ancestors.
  * @see {@link findTreePath} Returns the path to the first matching node.
  * @see {@link mapTree} Maps every node and keeps the same shape.
+ * @see {@link buildTreeFromPaths} Builds a forest from a list of paths.
  */
 export function buildTree<Item>(
     array: readonly Item[],
@@ -102,7 +108,23 @@ function readParentIndex(
 ): number {
     if (parentId === null || parentId === undefined) return -1;
 
-    return indexById.get(parentId) ?? -1;
+    const exact = indexById.get(parentId);
+    if (exact !== undefined) return exact;
+
+    const other = toOtherType(parentId);
+
+    return other === undefined ? -1 : (indexById.get(other) ?? -1);
+}
+
+/**
+ * Turns a number into its text, and the usual text of a number into that
+ * number. Any other value gives `undefined`.
+ */
+function toOtherType(id: unknown): unknown {
+    if (typeof id === "number") return String(id);
+    if (typeof id !== "string" || String(Number(id)) !== id) return undefined;
+
+    return Number(id);
 }
 
 /** Marks every item that is its own ancestor, without recursion. */
