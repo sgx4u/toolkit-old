@@ -1,11 +1,9 @@
+import { normalizeLinkLabel } from "../utils/link-label.util.js";
 import {
     readMarkdownBlocks,
     type MarkdownBlockType,
 } from "../utils/markdown-blocks.util.js";
-import {
-    normalizeLabel,
-    stripInlineMarkdown,
-} from "./strip-inline-markdown.js";
+import { stripInlineMarkdown } from "./strip-inline-markdown.js";
 
 /** The box of a GitHub task, at the start of a list item. */
 const taskBoxExpression = /^\[[ xX]\](?:[ \t]+|$)/;
@@ -42,7 +40,7 @@ const footnoteExpression = /^\[\^[^\]\s]+\]:[ \t]*/;
 export function stripMarkdown(text: string): string {
     const { blocks, definitions } = readMarkdownBlocks(text);
     const references = new Set(
-        definitions.map(({ label }) => normalizeLabel(label)),
+        definitions.map(({ label }) => normalizeLinkLabel(label)),
     );
     const parts: string[] = [];
     for (const block of blocks) {

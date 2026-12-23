@@ -3,6 +3,8 @@ import {
     readLinkTarget,
     type LinkTargetStateType,
 } from "../utils/link-target.util.js";
+import { normalizeLinkLabel } from "../utils/link-label.util.js";
+import { isAsciiPunctuation } from "../utils/markdown-block.util.js";
 import type { DelimiterRunType } from "./strip-markdown.type.js";
 
 const whitespaceExpression = /^\s?$/u;
@@ -23,7 +25,7 @@ const referenceExpression =
 /**
  * Removes the inline markers of one paragraph: emphasis, strikethrough, code,
  * links, images and backslash escapes. `references` holds the labels that the
- * document defines, as `normalizeLabel` writes them. With `decodeReference`,
+ * document defines, as `normalizeLinkLabel` writes them. With `decodeReference`,
  * HTML tags outside code are removed too, and it reads each character
  * reference; without it, both stay as they are. An image leaves its alternative
  * text, or nothing with `dropImages`.
@@ -159,16 +161,6 @@ function matchAt(
     return expression.exec(text);
 }
 
-/**
- * The form in which two link labels are compared.
- *
- * @example
- * normalizeLabel(" The  Label") // "the label"
- */
-export function normalizeLabel(label: string): string {
-    return label.trim().replace(/\s+/g, " ").toLowerCase();
-}
-
 /** The closing `]` of each `[`. A bracket in code or after `\` is text. */
 function matchBrackets(text: string): Map<number, number> {
     const pairs = new Map<number, number>();
@@ -259,17 +251,23 @@ function findLinkEnd({
 
     const next = text.charAt(close + 1) === "[" ? close + 1 : undefined;
     const nextClose = next === undefined ? undefined : brackets.get(next);
-    if (next !== undefined && nextClose !== undefined) {
+    // A label has at most 999 characters, so a longer one is not read.
+    if (
+        next !== undefined &&
+        nextClose !== undefined &&
+        nextClose - next <= 1000
+    ) {
         const label = text.slice(next + 1, nextClose);
-        const isKnown = references.has(
-            normalizeLabel(label || text.slice(open + 1, close)),
-        );
+        const isKnown =
+            (label !== "" || close - open <= 1000) &&
+            references.has(
+                normalizeLinkLabel(label || text.slice(open + 1, close)),
+            );
         if (isKnown) return nextClose + 1;
     }
 
-    // A label has at most 999 characters, so a long one is not read.
     if (close - open > 1000) return undefined;
-    return references.has(normalizeLabel(text.slice(open + 1, close)))
+    return references.has(normalizeLinkLabel(text.slice(open + 1, close)))
         ? close + 1
         : undefined;
 }
@@ -379,9 +377,4 @@ function canPair(opener: DelimiterRunType, closer: DelimiterRunType): boolean {
         (opener.length + closer.length) % 3 !== 0 ||
         (opener.length % 3 === 0 && closer.length % 3 === 0)
     );
-}
-
-/** Whether `character` is ASCII punctuation, which a backslash escapes. */
-function isAsciiPunctuation(character: string): boolean {
-    return /^[!-/:-@[-`{-~]$/.test(character);
 }

@@ -1,8 +1,6 @@
+import { normalizeLinkLabel } from "./link-label.util.js";
 import { unescapeHtmlEntities } from "@sgx4u/html-toolkit";
-import {
-    normalizeLabel,
-    stripInlineMarkdown,
-} from "../strip-markdown/strip-inline-markdown.js";
+import { stripInlineMarkdown } from "../strip-markdown/strip-inline-markdown.js";
 import type { MarkdownHeadingType } from "../extract-headings/extract-headings.type.js";
 import { uniqueGithubAnchor } from "./github-slug.util.js";
 import { readMarkdownBlocks } from "./markdown-blocks.util.js";
@@ -19,7 +17,7 @@ export function readHeadings(
 ): (MarkdownHeadingType & { line: number })[] {
     const { blocks, definitions } = readMarkdownBlocks(markdown);
     const references = new Set(
-        definitions.map(({ label }) => normalizeLabel(label)),
+        definitions.map(({ label }) => normalizeLinkLabel(label)),
     );
     const occurrences = new Map<string, number>();
 

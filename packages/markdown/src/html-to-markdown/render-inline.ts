@@ -1,171 +1,381 @@
-import type { HtmlElementNodeType, HtmlNodeType } from "@sgx4u/html-toolkit";
-import { encodeUnpairedParentheses } from "../utils/address.util.js";
+import type { HtmlNodeType } from "@sgx4u/html-toolkit";
+import {
+    boldMark,
+    escapeText,
+    italicMark,
+    readInlinePieces,
+    strikeMark,
+    type InlinePieceType,
+} from "./read-inline.js";
 import type { RenderContextType } from "./render-context.js";
 
-/** Elements that start a block of their own. */
-export const blockElements: ReadonlySet<string> = new Set(
-    "address article aside blockquote body caption center details dialog div dl dt dd fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 head header hr html li main menu nav ol p pre section summary table tbody td tfoot th thead tr ul".split(
-        " ",
-    ),
-);
-
-/** The Markdown mark of an element. */
-const marks: ReadonlyMap<string, string> = new Map([
-    ["strong", "**"],
-    ["b", "**"],
-    ["em", "*"],
-    ["i", "*"],
-    ["del", "~~"],
-    ["s", "~~"],
-    ["strike", "~~"],
-]);
-
-const codeElements: ReadonlySet<string> = new Set([
-    "code",
-    "kbd",
-    "samp",
-    "tt",
-]);
+/** The marks in the order they are nested when they cover the same text. */
+const marks: readonly (readonly [number, string])[] = [
+    [strikeMark, "~~"],
+    [boldMark, "**"],
+    [italicMark, "*"],
+];
 
 const wordStartExpression = /^[^\s\p{P}\p{S}]/u;
 const wordEndExpression = /[^\s\p{P}\p{S}]$/u;
 const punctuationStartExpression = /^[\p{P}\p{S}]/u;
 const punctuationEndExpression = /[\p{P}\p{S}]$/u;
 
-/** A run of elements with one mark, or a single node without a mark. */
-type InlinePartType = { mark: string | undefined; nodes: HtmlNodeType[] };
+/** One character, or one escape, that may move out of a mark. */
+const movableStartExpression =
+    /^(?:\\[!-/:-@[-`{-~]|\\(?=[\p{L}\p{N}])|!(?!\[)|[^\\`![<*~])/u;
+
+/** The pieces of one block and what is known about them. */
+type LineType = {
+    pieces: InlinePieceType[];
+    /** For each mark, the offset after the run that holds each piece. */
+    markEnds: Map<number, number[]>;
+    linkStarts: number[];
+    linkEnds: number[];
+    /** What a line break is written as. */
+    lineBreak: string;
+    isTildePaired: boolean;
+};
+
+/** A mark or a link to write around the pieces up to `end`. */
+type WrapperType = { mark: number; delimiter: string; end: number };
 
 /**
- * Writes nodes as the inside of one block. A line break in the result stands
- * for `br`; text holds none. `before` and `after` are what stands around the
- * nodes, when they are inside a mark.
+ * Writes nodes as paragraphs: one `br` is a hard break and two end the
+ * paragraph.
  */
-export function renderInline(
+export function renderParagraphs(
     nodes: HtmlNodeType[],
     context: RenderContextType,
-    openMarks: readonly string[] = [],
-    before = "",
-    after = "",
-): string {
-    const parts = groupByMark(nodes, context, openMarks);
-    let output = "";
-    for (const [index, { mark, nodes: group }] of parts.entries()) {
-        let part: string;
-        if (mark === undefined) {
-            part = renderNode(group[0]!, context, openMarks);
-        } else {
-            const left = output === "" ? before : output.slice(-8);
-            const next = parts[index + 1];
-            const right = next === undefined ? after : peek(next);
-            const inner = [...openMarks, mark];
-            const text = renderInline(group, context, inner, left, right);
-            part = wrap(text, mark, left, right);
-        }
-        // `!` in front of a link would make it an image.
-        if (part.startsWith("[") && output.endsWith("!")) {
-            output = `${output.slice(0, -1)}\\!`;
-        }
-        // A literal `~` would join the marks of the struck text after it.
-        if (part.startsWith("~~") && /(?<!\\)~$/.test(output.slice(-2))) {
-            output = `${output.slice(0, -1)}\\~`;
-        } else if (
-            part.startsWith("~") &&
-            /(?<!\\)~~$/.test(output.slice(-3))
-        ) {
-            if (!part.startsWith("~~")) part = `\\${part}`;
-        }
-        output += part;
-    }
-
-    return output;
-}
-
-/**
- * The nodes of one line: elements without a form of their own give their
- * children, and neighbours with the same mark are one run, since
- * `**a****b**` is not two bold words.
- */
-function groupByMark(
-    nodes: HtmlNodeType[],
-    context: RenderContextType,
-    openMarks: readonly string[],
-    parts: InlinePartType[] = [],
-): InlinePartType[] {
-    for (const node of nodes) {
-        if (node.type === "comment") continue;
-        if (node.type !== "element") {
-            parts.push({ mark: undefined, nodes: [node] });
+): string[] {
+    const paragraphs: InlinePieceType[][] = [[]];
+    let breaks: InlinePieceType[] = [];
+    for (const piece of readInlinePieces(nodes, context)) {
+        if (piece.kind === "break") {
+            breaks.push(piece);
             continue;
         }
-        const { name, children } = node;
-        if (context.ignoredTags.has(name)) continue;
-        const mark = marks.get(name);
-        const isOwnForm =
-            name === "br" ||
-            name === "img" ||
-            name === "a" ||
-            codeElements.has(name) ||
-            blockElements.has(name);
-        if (mark !== undefined && !openMarks.includes(mark)) {
-            const last = parts.at(-1);
-            if (last?.mark === mark) {
-                for (const child of children) last.nodes.push(child);
-            } else parts.push({ mark, nodes: [...children] });
-        } else if (isOwnForm) {
-            parts.push({ mark: undefined, nodes: [node] });
-        } else groupByMark(children, context, openMarks, parts);
+        if (breaks.length > 1) paragraphs.push([]);
+        else if (breaks.length === 1) paragraphs.at(-1)!.push(breaks[0]!);
+        paragraphs.at(-1)!.push(piece);
+        breaks = [];
     }
 
-    return parts;
+    return paragraphs
+        .map((pieces) => writePieces(pieces, "\\\n"))
+        .filter((text) => text !== "")
+        .map((text) =>
+            text
+                .split("\n")
+                .map((line) => escapeLineStart(line.trim()))
+                .join("\n"),
+        );
 }
 
-/** How the Markdown of a part starts, as far as a mark before it cares. */
-function peek({ mark, nodes }: InlinePartType): string {
-    // An element with a mark may hold nothing.
-    const node = nodes[0];
-    if (mark !== undefined) {
-        return node?.type === "text" ? mark + node.text.slice(0, 2) : mark;
-    }
-    if (node === undefined) return "";
-    if (node.type === "text") return node.text.slice(0, 2);
-    if (node.type === "element" && node.name === "br") return "\n";
-
-    // A link, an image and code start with punctuation.
-    return "[";
-}
-
-/** Writes one node that has no mark. */
-function renderNode(
-    node: HtmlNodeType,
+/** Inline content on one line. */
+export function renderLine(
+    nodes: HtmlNodeType[],
     context: RenderContextType,
-    openMarks: readonly string[],
 ): string {
-    if (node.type === "text") {
-        return escapeText(node.text.replaceAll(/[\t\n\f\r ]+/g, " "));
-    }
-    if (node.type !== "element") return "";
-    const { name, children } = node;
-    if (name === "br") return "\n";
-    if (name === "img") return renderImage(node, context);
-    if (name === "a") return renderLink(node, context, openMarks);
-    if (codeElements.has(name)) return renderCode(readText(children, context));
+    return writePieces(readInlinePieces(nodes, context, true), " ").trim();
+}
 
-    // A block that ends up in a line, such as in a table cell, is set apart.
-    return ` ${renderInline(children, context, openMarks)} `;
+/** Inline content of a table cell, with `<br>` for each line break. */
+export function renderCell(
+    nodes: HtmlNodeType[],
+    context: RenderContextType,
+): string {
+    return writePieces(readInlinePieces(nodes, context), "<br>")
+        .trim()
+        .replaceAll("|", "\\|");
+}
+
+/** Escapes a line that would read as a heading, quote, list, rule or table. */
+function escapeLineStart(line: string): string {
+    // One test for a `-` and one for the rest, which stays linear.
+    const isDivider = line.includes("-") && /^[-:| ]+$/.test(line);
+
+    return isDivider || /^(?:#{1,6}(?: |$)|>|[-+*](?: |$)|=+$)/.test(line)
+        ? `\\${line}`
+        : line.replace(/^(\d{1,9})([.)])(?= |$)/, "$1\\$2");
+}
+
+/** Writes pieces as Markdown. */
+function writePieces(pieces: InlinePieceType[], lineBreak: string): string {
+    const line: LineType = {
+        pieces,
+        markEnds: new Map(marks.map(([mark]) => [mark, []])),
+        linkStarts: [],
+        linkEnds: [],
+        lineBreak,
+        isTildePaired: false,
+    };
+    let tildes = 0;
+    for (const [index, piece] of pieces.entries()) {
+        if (piece.kind === "text" && tildes < 2) {
+            tildes += piece.text.split("~", 3).length - 1;
+        }
+        const isSameLink = pieces[index - 1]?.link === piece.link;
+        line.linkStarts[index] = isSameLink
+            ? line.linkStarts[index - 1]!
+            : index;
+    }
+    line.isTildePaired = tildes > 1;
+    for (let index = pieces.length - 1; index >= 0; index -= 1) {
+        const piece = pieces[index]!;
+        const next = pieces[index + 1];
+        line.linkEnds[index] =
+            next?.link === piece.link ? line.linkEnds[index + 1]! : index + 1;
+        for (const [mark] of marks) {
+            const ends = line.markEnds.get(mark)!;
+            ends[index] =
+                next !== undefined && (next.marks & mark) !== 0
+                    ? ends[index + 1]!
+                    : index + 1;
+        }
+    }
+
+    return writeRange({
+        line,
+        from: 0,
+        to: pieces.length,
+        open: 0,
+        isInLink: false,
+        before: "",
+        after: "",
+    });
+}
+
+/**
+ * Writes the pieces from `from` to `to`, inside the marks `open`. `before` and
+ * `after` are what stands around them.
+ */
+function writeRange({
+    line,
+    from,
+    to,
+    open,
+    isInLink,
+    before,
+    after,
+}: {
+    line: LineType;
+    from: number;
+    to: number;
+    open: number;
+    isInLink: boolean;
+    before: string;
+    after: string;
+}): string {
+    const parts: string[] = [];
+    // The end of what is written, which decides how the next part is read.
+    let tail = before;
+    let index = from;
+    while (index < to) {
+        const wrapper = findWrapper(line, index, to, open, isInLink);
+        const end = wrapper?.end ?? index + 1;
+        const right = end === to ? after : peek(line, end, to, open, isInLink);
+        let part: string;
+        if (wrapper === undefined) {
+            part = writePiece(line, index);
+        } else if (wrapper.mark === 0) {
+            const label = writeRange({
+                line,
+                from: index,
+                to: end,
+                open,
+                isInLink: true,
+                before: "[",
+                after: "]",
+            });
+            part = `[${label}](${line.pieces[index]!.link!.target})`;
+        } else {
+            const { mark, delimiter } = wrapper;
+            const inside = writeRange({
+                line,
+                from: index,
+                to: end,
+                open: open | mark,
+                isInLink,
+                before: `${tail}${delimiter}`,
+                after: `${delimiter}${right}`,
+            });
+            part =
+                wrap(inside, delimiter, tail, right) ??
+                // Without the mark, the inside stands next to other text.
+                writeRange({
+                    line,
+                    from: index,
+                    to: end,
+                    open: open | mark,
+                    isInLink,
+                    before: tail,
+                    after: right,
+                });
+        }
+        const last = parts.length - 1;
+        if (last >= 0) {
+            const previous = line.pieces[index - 1]!;
+            const piece = line.pieces[index]!;
+            const isCodePair =
+                previous.kind === "code" && piece.kind === "code";
+            // Two plain code spans that touch are written as one.
+            if (
+                isCodePair &&
+                /(?<!`)`$/.test(tail) &&
+                /^`(?![` ])/.test(part)
+            ) {
+                parts[last] = parts[last]!.slice(0, -1);
+                part = part.slice(1);
+            } else if (
+                isGlued(tail, part, previous.marks & piece.marks & ~open)
+            ) {
+                part = `<!---->${part}`;
+            }
+        }
+        // `!` in front of a link would make it an image.
+        if (part.startsWith("[") && parts[last]?.endsWith("!")) {
+            parts[last] = `${parts[last].slice(0, -1)}\\!`;
+        }
+        // A literal `~` would join the marks of the struck text beside it.
+        if (part.startsWith("~~") && /(?<!\\)~$/.test(tail)) {
+            if (last >= 0) parts[last] = `${parts[last]!.slice(0, -1)}\\~`;
+        } else if (/^~(?!~)/.test(part) && /(?<!\\)~~$/.test(tail)) {
+            part = `\\${part}`;
+        }
+        parts.push(part);
+        tail = `${tail}${part}`.slice(-8);
+        index = end;
+    }
+
+    return parts.join("");
+}
+
+/**
+ * Whether two code spans, or a mark in `reopened` that closes and opens again,
+ * would be read as one run at the seam of `tail` and `part`. An empty comment,
+ * which shows nothing, keeps them apart.
+ */
+function isGlued(tail: string, part: string, reopened: number): boolean {
+    const first = part.charAt(0);
+    if (!tail.endsWith(first)) return false;
+    if (first === "`") return tail.at(-2) !== "\\";
+
+    return reopened !== 0 && /[*~]/.test(first) && tail.at(-2) !== "\\";
+}
+
+/** The link or mark that starts at `index` and reaches furthest. */
+function findWrapper(
+    line: LineType,
+    index: number,
+    to: number,
+    open: number,
+    isInLink: boolean,
+): WrapperType | undefined {
+    const piece = line.pieces[index]!;
+    let found: WrapperType | undefined =
+        piece.link === undefined || isInLink
+            ? undefined
+            : {
+                  mark: 0,
+                  delimiter: "[",
+                  end: Math.min(line.linkEnds[index]!, to),
+              };
+    for (const [mark, delimiter] of marks) {
+        if ((piece.marks & ~open & mark) === 0) continue;
+        let end = Math.min(line.markEnds.get(mark)![index]!, to);
+        // A mark cannot end inside a link that it does not start in.
+        const next = line.pieces[end];
+        if (
+            !isInLink &&
+            next?.link !== undefined &&
+            next.link !== piece.link &&
+            line.pieces[end - 1]!.link === next.link
+        ) {
+            end = line.linkStarts[end]!;
+            while (end > index && isGap(line.pieces[end - 1])) end -= 1;
+            if (end === index) continue;
+        }
+        if (found === undefined || end > found.end) {
+            found = { mark, delimiter, end };
+        }
+    }
+
+    return found;
+}
+
+/** How the Markdown at `index` starts, as far as a mark before it cares. */
+function peek(
+    line: LineType,
+    index: number,
+    to: number,
+    open: number,
+    isInLink: boolean,
+): string {
+    const piece = line.pieces[index]!;
+    if (piece.link !== undefined && !isInLink) return "[";
+    let start = "";
+    for (const [mark, delimiter] of marks) {
+        if ((piece.marks & ~open & mark) !== 0) start += delimiter;
+    }
+    const isWrapped = findWrapper(line, index, to, open, isInLink);
+
+    return isWrapped === undefined && start !== ""
+        ? start
+        : `${start}${writePiece(line, index).slice(0, 2)}`;
+}
+
+/** Writes one piece without its marks and link. */
+function writePiece(line: LineType, index: number): string {
+    const { kind, text } = line.pieces[index]!;
+    if (kind === "break") return line.lineBreak;
+    if (kind === "image") return text;
+    if (kind === "code") return writeCode(text);
+    if (kind === "space") return " ";
+    // What stands around the text decides what has to be escaped.
+    const piece = line.pieces[index]!;
+    const before = isSpaceBeside(piece, line.pieces[index - 1]) ? " " : "";
+    const after = isSpaceBeside(piece, line.pieces[index + 1]) ? " " : "";
+    const escaped = escapeText(`${before}${text}${after}`, line.isTildePaired);
+
+    return escaped.slice(before.length, escaped.length - after.length);
+}
+
+/** Whether a piece is a space or a line break. */
+function isGap(piece: InlinePieceType | undefined): boolean {
+    return piece?.kind === "space" || piece?.kind === "break";
+}
+
+/** Whether a space, with no mark between, stands beside a piece. */
+function isSpaceBeside(
+    piece: InlinePieceType,
+    other: InlinePieceType | undefined,
+): boolean {
+    return other?.kind === "space" && other.marks === piece.marks;
+}
+
+/** Writes a code span whose fence is not in the code. */
+function writeCode(code: string): string {
+    const runs = new Set(code.match(/`+/g) ?? []);
+    let fence = "`";
+    while (runs.has(fence)) fence += "`";
+    const gap = code.startsWith("`") || code.endsWith("`") ? " " : "";
+
+    return `${fence}${gap}${code}${gap}${fence}`;
 }
 
 /**
  * Puts a mark around text, between what comes before and after it. Spaces at
  * the ends stay outside. So does punctuation that would stop the mark from
  * opening or closing next to a letter, as in `**Note:**text`; where Markdown
- * syntax stands there, the mark is left out.
+ * syntax stands there, the result is `undefined` and the mark is left out.
  */
 function wrap(
     text: string,
     mark: string,
     before: string,
     after: string,
-): string {
+): string | undefined {
     let inside = text.trim();
     if (inside === "") return text;
     let start = text.slice(0, text.length - text.trimStart().length);
@@ -177,33 +387,46 @@ function wrap(
 
     // Marks of the same character beside these make one run with them, so
     // what matters is the character on the far side of the run.
-    const run = mark.startsWith("*") ? /(?<!\\)\*+$/ : /(?<!\\)~+$/;
-    const previous = before.replace(run, "");
-    const following = after.replace(mark.startsWith("*") ? /^\*+/ : /^~+/, "");
+    const previous = before.slice(0, findRunStart(before, mark[0]!));
+    const following = after.replace(mark === "~~" ? /^~+/ : /^\*+/, "");
     if (start === "" && wordEndExpression.test(previous)) {
         const marked = /^(?:\*|~~)*/.exec(inside)![0];
         const rest = inside.slice(marked.length);
         // Another mark between the letter and the text is punctuation too.
-        if (marked !== "" && marked[0] !== mark[0]) return text;
+        if (hasOtherMark(marked, mark)) return undefined;
         if (punctuationStartExpression.test(rest)) {
-            const moved = /^(?:\\.|!(?!\[)|[^\\`![<])/u.exec(rest)?.[0];
-            if (marked !== "" || moved === undefined) return text;
-            start = moved;
+            const moved = movableStartExpression.exec(rest)?.[0];
+            if (marked !== "" || moved === undefined) return undefined;
+            // A literal backslash would escape the mark.
+            start = moved === "\\" ? "\\\\" : moved;
             inside = inside.slice(moved.length);
         }
     }
     if (end === "" && wordStartExpression.test(following)) {
-        const escaped = /(?<!\\)(?:\\\\)*(\\.)$/u.exec(inside)?.[1];
-        const marked =
-            escaped === undefined ? /(?:\*|~~)*$/.exec(inside)![0] : "";
+        const isEscaped =
+            findRunStart(inside.slice(0, -1), "\\") % 2 !==
+            (inside.length - 1) % 2;
+        const marked = isEscaped ? "" : readEndMarks(inside);
         const rest = inside.slice(0, inside.length - marked.length);
-        if (marked !== "" && marked[0] !== mark[0]) return text;
+        if (hasOtherMark(marked, mark)) return undefined;
         if (punctuationEndExpression.test(rest)) {
-            const moved = escaped ?? /[^)`>\]]$/u.exec(rest)?.[0];
-            if (marked !== "" || moved === undefined) return text;
+            const moved = isEscaped
+                ? inside.slice(-2)
+                : /[^)`>\]*~]$/u.exec(rest)?.[0];
+            if (marked !== "" || moved === undefined) return undefined;
             end = moved;
             inside = inside.slice(0, -moved.length);
         }
+    }
+
+    // A hard break left at an edge would escape the mark or stop it.
+    while (inside.startsWith("\\\n")) {
+        start += "\\\n";
+        inside = inside.slice(2);
+    }
+    while (inside.endsWith("\\\n")) {
+        end = `\\\n${end}`;
+        inside = inside.slice(0, -2);
     }
 
     const core = inside.trim();
@@ -214,109 +437,29 @@ function wrap(
     return `${start}${mark}${core}${mark}${end}`;
 }
 
-/** Writes a code span whose fence is not in the code. */
-function renderCode(text: string): string {
-    const code = text.replaceAll(/[\t\n\f\r ]+/g, " ").trim();
-    if (code === "") return text === "" ? "" : " ";
-    const runs = new Set(code.match(/`+/g) ?? []);
-    let fence = "`";
-    while (runs.has(fence)) fence += "`";
-    const gap = code.startsWith("`") || code.endsWith("`") ? " " : "";
-
-    return `${fence}${gap}${code}${gap}${fence}`;
-}
-
-/** The text of nodes as written, with a line break for `br`. */
-export function readText(
-    nodes: HtmlNodeType[],
-    context: RenderContextType,
-): string {
-    let text = "";
-    for (const node of nodes) {
-        if (node.type === "text") text += node.text;
-        else if (node.type !== "element") continue;
-        else if (node.name === "br") text += "\n";
-        else if (!context.ignoredTags.has(node.name)) {
-            text += readText(node.children, context);
-        }
-    }
-
-    return text;
-}
-
-/** Writes a link, or only its text when the address cannot be used. */
-function renderLink(
-    element: HtmlElementNodeType,
-    context: RenderContextType,
-    openMarks: readonly string[],
-): string {
-    const label = renderInline(element.children, context, openMarks);
-    const url = readUrl(element.attributes.href, context);
-    const text = label.replaceAll("\n", " ").trim();
-    if (url === undefined || text === "") return label;
-    const space = /^\s/.test(label) ? " " : "";
-    const endSpace = /\s$/.test(label) ? " " : "";
-
-    return `${space}[${text}](${url}${renderTitle(element)})${endSpace}`;
-}
-
-/** Writes an image, or its alternative text. */
-function renderImage(
-    element: HtmlElementNodeType,
-    context: RenderContextType,
-): string {
-    if (!context.includeImages) return "";
-    const alt = escapeText(
-        (element.attributes.alt ?? "").replaceAll(/\s+/g, " "),
-    );
-    const url = readUrl(element.attributes.src, context);
-
-    return url === undefined ? alt : `![${alt}](${url}${renderTitle(element)})`;
+/** Whether `marked` holds a mark of another character than `mark`. */
+function hasOtherMark(marked: string, mark: string): boolean {
+    return marked.replaceAll(mark.charAt(0), "") !== "";
 }
 
 /**
- * The address ready for a link, resolved against the base, or `undefined`
- * when it is empty or could run script or hold data.
+ * Where the run of `character` that ends `text` starts, without one that a
+ * backslash escapes. A loop, since a regular expression is quadratic here.
  */
-function readUrl(
-    value: string | undefined,
-    context: RenderContextType,
-): string | undefined {
-    let url = value?.trim() ?? "";
-    if (url === "") return undefined;
-    try {
-        // `URL` reads the scheme as a browser does.
-        const { protocol } = new URL(url, "http://relative.invalid/");
-        if (/^(javascript|vbscript|data):$/.test(protocol)) return undefined;
-        if (context.baseUrl !== undefined) {
-            url = new URL(url, context.baseUrl).href;
-        }
-    } catch {
-        // An address that `URL` rejects stays as written.
+function findRunStart(text: string, character: string): number {
+    let start = text.length;
+    while (start > 0 && text.charAt(start - 1) === character) start -= 1;
+    const isEscaped = character !== "\\" && text.charAt(start - 1) === "\\";
+
+    return isEscaped && start < text.length ? start + 1 : start;
+}
+
+/** The `*` and `~~` marks that end `text`. */
+function readEndMarks(text: string): string {
+    let start = text.length;
+    for (;;) {
+        if (text.charAt(start - 1) === "*") start -= 1;
+        else if (text.slice(start - 2, start) === "~~") start -= 2;
+        else return text.slice(start);
     }
-    url = url.replaceAll(/[\s<>\\]/g, (character) =>
-        encodeURIComponent(character),
-    );
-
-    return encodeUnpairedParentheses(url);
-}
-
-/** The title part of a link or an image. */
-function renderTitle(element: HtmlElementNodeType): string {
-    const title = (element.attributes.title ?? "").replaceAll(/\s+/g, " ");
-
-    return title === "" ? "" : ` "${title.replaceAll(/["\\]/g, "\\$&")}"`;
-}
-
-/**
- * Escapes only what could be read as Markdown where it stands, so
- * `snake_case`, `2 * 3` and `(a)` stay. Line starts are escaped later.
- */
-function escapeText(text: string): string {
-    return text
-        .replaceAll(/\\(?=[!-/:-@[-`{-~\s]|$)/g, "\\\\")
-        .replaceAll(/[`[\]]|<(?=[a-z/!?]|$)|&(?=#?[a-z0-9]+;)/gi, "\\$&")
-        .replaceAll(/~(?=~)|(?<=~)~/g, "\\~")
-        .replaceAll(/(?<! )\*|\*(?! )/g, "\\*")
-        .replaceAll(/(?<![\p{L}\p{N}])_(?! )|(?<! )_(?![\p{L}\p{N}])/gu, "\\_");
 }

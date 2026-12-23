@@ -46,6 +46,22 @@ const hostileTexts = [
     "[a]: b\n".repeat(14_000),
     "<td rowspan=999 colspan=999>a".repeat(3000),
     "a<s>x</s>".repeat(11_000),
+    `<b><code>${"*".repeat(hostileLength)}x</code></b>y`,
+    `<b><a href="${"*".repeat(hostileLength)}">x</a></b>y`,
+    `<p>${"-".repeat(hostileLength)}x</p>`,
+    `<p>${"<br>-".repeat(20_000)}</p>`,
+    `<b>${"~".repeat(hostileLength)}</b>y`,
+    `<b>${"\\".repeat(hostileLength)}</b>y`,
+    "<b>a</b><i>b</i>".repeat(6000),
+    "<b><i>.a</i></b>".repeat(6000),
+    `<p>${"<a href=/x>a</a><br>".repeat(5000)}</p>`,
+    `<p>${"<code>`</code> ".repeat(7000)}</p>`,
+    `<p>${"<@".repeat(50_000)}</p>`,
+    `<b>${"<i>a</i> ".repeat(11_000)}</b>`,
+    `<b>${"x<a href=/y>y</a>".repeat(6000)}</b>`,
+    "<ul></ul><ul><li>a</ul>".repeat(4000),
+    `# [z]: /u\n\n[z]: /u\n\n# ${"[a][".repeat(19_998)}${"]".repeat(19_998)}`,
+    "src/**/".repeat(14_000),
 ];
 
 const functionNames = Object.entries(markdownPackage)

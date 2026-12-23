@@ -61,8 +61,9 @@ type InlineStateType = {
  * bold, italic, strikethrough and code get their closing marks, a mark with
  * nothing after it yet is removed, a link whose address is not finished keeps
  * only its label, and an unfinished image is removed. Markers in code and
- * addresses are left alone, and so are `snake_case`, `2 * 3`, `*.ts` and a
- * single `~`. Markdown with every mark paired comes back as it is. A mark with
+ * addresses are left alone, and so are `snake_case`, `2 * 3`, `*.ts`, a path
+ * with marks such as `src/**\/*.ts`, and a single `~`. A byte order mark
+ * stays at the start. Markdown with every mark paired comes back as it is. A mark with
  * no partner is read as one still being written, so a finished text whose last
  * block holds a literal one, such as `a [ b` or `f(*args)`, changes too.
  * Nothing throws.
@@ -77,6 +78,13 @@ type InlineStateType = {
  * @see {@link stripMarkdown} Returns the plain text of a Markdown document.
  */
 export function closePartialMarkdown(text: string): string {
+    const mark = text.startsWith("\uFEFF") ? "\uFEFF" : "";
+
+    return `${mark}${closeText(text.slice(mark.length))}`;
+}
+
+/** The text without a byte order mark, with its open Markdown closed. */
+function closeText(text: string): string {
     const lines = splitLinesKeepingBreaks(text);
     let offset = 0;
     let blockStart = 0;
@@ -404,6 +412,14 @@ function readMark(
     if (marker === "~" && (length > 2 || (length === 1 && !isAtEnd))) {
         return end;
     }
+    // Between two parts of a path, as in `src/**/*.ts`, it closes nothing.
+    const isAfterSlash = before === "/";
+    if (
+        isAfterSlash &&
+        /^(?:\/|\.[\p{L}\p{N}{])/u.test(block.slice(end, end + 2))
+    ) {
+        return end;
+    }
 
     let left = length;
     if (canClose(marker, before, after)) {
@@ -420,6 +436,11 @@ function readMark(
         }
     }
     if (left === 0 || (marker === "~" && length === 1)) return end;
+    if (left === length && isPathRun(before, after)) {
+        // The `_` of `*_test.go` belongs to the same file name.
+        while (block.charAt(end) === "_") end += 1;
+        return end;
+    }
 
     if (canOpen(marker, before, after, left)) {
         state.marks.push({ marker, left, start: end - left, end });
@@ -431,6 +452,17 @@ function readMark(
     }
 
     return end;
+}
+
+/**
+ * Whether a run that closes nothing is part of a path or a file pattern, as
+ * in `src/*`, `**\/*.ts` or `file.*`, and so opens nothing.
+ */
+function isPathRun(before: string, after: string): boolean {
+    const isNameAfter = !/^(?:$|[\s/._*-])/.test(after);
+    if (before === "/" || before === ".") return !isNameAfter;
+
+    return after === "/" && !wordExpression.test(before);
 }
 
 /** Whether a run can end emphasis, as CommonMark decides it. */

@@ -1,4 +1,5 @@
 import {
+    isEmailAutolink,
     locateMarkdownLinks,
     type LocatedMarkdownLinkType,
 } from "../utils/markdown-links.util.js";
@@ -6,7 +7,7 @@ import { encodeUnpairedParentheses } from "../utils/address.util.js";
 import type { ReplaceMarkdownLinksArgumentsType } from "./replace-markdown-links.type.js";
 
 /** An address CommonMark reads between `<` and `>` as a link. */
-const autolinkAddressExpression = /^[a-z][a-z\d+.-]{1,31}:[^\s<>]*$/i;
+const autolinkAddressExpression = /^[a-z][a-z\d+.-]{1,31}:[^\s<>|]*$/i;
 
 /**
  * Changes the addresses of the links and images of a Markdown document.
@@ -18,7 +19,8 @@ const autolinkAddressExpression = /^[a-z][a-z\d+.-]{1,31}:[^\s<>]*$/i;
  * changed in its definition, so `replace` is called once for each definition
  * in use, with the first link that uses it. Characters that would end an
  * address early, such as a space or an unpaired parenthesis, are
- * percent-encoded. An autolink that can no longer be written as `<...>`,
+ * percent-encoded, and so are `|`, which would split a table cell, and a
+ * backtick. An autolink that can no longer be written as `<...>`,
  * such as one given a relative address, becomes `[text](address)`, and a `!`
  * in front of it is escaped. In the text of another link it stays as written
  * instead, since a link cannot hold a link. An error from `replace` is passed on.
@@ -79,15 +81,22 @@ function writeEdit(
     const isEmail = link.url === `mailto:${link.text}`;
     const address =
         isEmail && url.startsWith("mailto:") ? url.slice(7) : undefined;
-    if (address !== undefined && /^[^\s<>:@]+@[a-z\d.-]+$/i.test(address)) {
+    // A `|` would split the cell of a table.
+    if (
+        address !== undefined &&
+        isEmailAutolink(address) &&
+        !address.includes("|")
+    ) {
         return { start, end, text: `<${address}>` };
     }
-    if (autolinkAddressExpression.test(url)) {
-        return { start, end, text: `<${url}>` };
+    const bracketed = url.replaceAll("|", "%7C");
+    // An email address that no autolink can show keeps its old text instead.
+    if (address === undefined && autolinkAddressExpression.test(bracketed)) {
+        return { start, end, text: `<${bracketed}>` };
     }
     // A link cannot hold a link, so there the autolink stays as written.
     if (isInLink) return { start, end, text: markdown.slice(start, end) };
-    const label = link.text.replaceAll(/[\\`*_[\]<&]/g, "\\$&");
+    const label = link.text.replaceAll(/[\\`*_[\]<&|]/g, "\\$&");
     const written = `[${label}](${writeAddress(url, false)})`;
     // A `!` in front would make the link an image.
     if (
@@ -103,14 +112,15 @@ function writeEdit(
 
 /** An address as a link holds it, between `<` and `>` when it was. */
 function writeAddress(url: string, isAngled: boolean): string {
-    // A backslash and an entity would be decoded when the link is read.
+    // A backslash and an entity would be decoded when the link is read. A
+    // `|` would split a table cell, and a backtick could start a code span.
     const safe = url
         .replaceAll("\\", "%5C")
         .replaceAll(/&(?=#?[a-z\d]+;)/gi, "&amp;");
     if (isAngled || safe === "") {
-        return `<${safe.replaceAll(/[<>\r\n]/g, encodeURIComponent)}>`;
+        return `<${safe.replaceAll(/[<>|`\r\n]/g, encodeURIComponent)}>`;
     }
-    const bare = safe.replaceAll(/[\p{Cc} <>]/gu, encodeURIComponent);
+    const bare = safe.replaceAll(/[\p{Cc} <>|`]/gu, encodeURIComponent);
 
     return encodeUnpairedParentheses(bare);
 }

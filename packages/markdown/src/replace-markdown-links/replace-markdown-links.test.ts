@@ -1,3 +1,4 @@
+import { extractMarkdownTables } from "../extract-markdown-tables/extract-markdown-tables.js";
 import { describe, expect, it } from "vitest";
 import { extractMarkdownLinks } from "../extract-markdown-links/extract-markdown-links.js";
 import { replaceMarkdownLinks } from "./replace-markdown-links.js";
@@ -139,5 +140,36 @@ describe("replaceMarkdownLinks on an autolink given a relative address", () => {
         expect(replaceMarkdownLinks({ markdown, replace: () => "/x" })).toBe(
             expected,
         );
+    });
+});
+
+describe("replaceMarkdownLinks in tables and autolinks", () => {
+    it.each(["[x](u)", "![x](<u>)", "<https://a.com>", "<a@b.com>"])(
+        "keeps the cell of %s when the address holds a pipe",
+        (written) => {
+            const markdown = replaceMarkdownLinks({
+                markdown: `| a |\n| - |\n| ${written} |`,
+                replace: () => "https://e.com/?f=a|b",
+            });
+
+            expect(extractMarkdownTables(markdown)[0]!.rows).toHaveLength(1);
+            expect(extractMarkdownLinks(markdown)[0]!.url).toBe(
+                "https://e.com/?f=a%7Cb",
+            );
+        },
+    );
+
+    it.each([
+        "mailto:josé@example.com",
+        "mailto:a(b)@example.com",
+        "mailto:a|b@x.com",
+    ])("writes %s as a link when it cannot be an autolink", (url) => {
+        const markdown = replaceMarkdownLinks({
+            markdown: "<a@b.com>",
+            replace: () => url,
+        });
+
+        expect(markdown.startsWith("[a@b.com](")).toBe(true);
+        expect(extractMarkdownLinks(markdown)).toHaveLength(1);
     });
 });

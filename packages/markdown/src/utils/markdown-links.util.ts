@@ -1,5 +1,6 @@
 import { unescapeHtmlEntities } from "@sgx4u/html-toolkit";
 import { splitLinesKeepingBreaks } from "./lines.util.js";
+import { normalizeLinkLabel } from "./link-label.util.js";
 import { isAsciiPunctuation } from "./markdown-block.util.js";
 import {
     readMarkdownBlocks,
@@ -538,8 +539,13 @@ function isUriAutolink(text: string): boolean {
     return true;
 }
 
-/** Whether `text` is a CommonMark email autolink. */
-function isEmailAutolink(text: string): boolean {
+/**
+ * Whether `text` is a CommonMark email autolink, without its `<` and `>`.
+ *
+ * @example
+ * isEmailAutolink("ada@example.com") // true
+ */
+export function isEmailAutolink(text: string): boolean {
     const at = text.indexOf("@");
     if (at <= 0 || at !== text.lastIndexOf("@")) return false;
     const local = text.slice(0, at);
@@ -839,11 +845,6 @@ function readEntity(
     }
 
     return { value: decoded, next: end + 1 };
-}
-
-/** The form in which two link labels are compared. */
-function normalizeLinkLabel(label: string): string {
-    return label.trim().replace(/\s+/g, " ").toLowerCase().toUpperCase();
 }
 
 /** Whether `character` is an ASCII letter. */

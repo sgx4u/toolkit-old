@@ -7,7 +7,8 @@ import type { TextTableAlignType } from "@sgx4u/string-toolkit";
 import { formatCodeBlock } from "../format-code-block/format-code-block.js";
 import type { HtmlToMarkdownArgumentsType } from "./html-to-markdown.type.js";
 import type { RenderContextType } from "./render-context.js";
-import { blockElements, readText, renderInline } from "./render-inline.js";
+import { blockElements, readText } from "./read-inline.js";
+import { renderCell, renderLine, renderParagraphs } from "./render-inline.js";
 
 type TableCellType = {
     text: string;
@@ -36,9 +37,21 @@ const maximumSpan = 100;
  * A code block takes its language from a `language-` or `lang-` class, or
  * from the `highlight-source-` class GitHub puts around it. A `br` in a
  * table cell is written as `<br>`, and the columns a `colspan` or `rowspan`
- * takes up are left as empty cells. A table has at most 100 columns. Bold, italic and strikethrough keep
- * punctuation at their edge outside when a letter follows on the other side,
- * since Markdown cannot write them otherwise.
+ * takes up are left as empty cells. A list right after a list of its kind
+ * gets the other marker. Code spans that touch are written as one, and an
+ * empty comment `<!---->` keeps apart what would otherwise be read as one run
+ * of backticks, `*` or `~`.
+ *
+ * Some things are lost on purpose, since Markdown cannot write them.
+ * Punctuation at the edge of bold, italic or strikethrough stays outside when
+ * a letter follows on the other side, as in `**Note**:text`. The mark is left
+ * out where code, a link, an image or another mark stands at that edge. Bold
+ * and italic around whole blocks, and marks inside code, are left out. A
+ * heading is one line, and so is a table cell, apart from its `<br>`; blocks
+ * inside a link or a cell are joined. A table has at most 100 columns, lists
+ * and quotes are not indented past 20 levels, and a link with no content is
+ * left out. Bold and italic that start or end inside words within each other
+ * may be read another way, since CommonMark pairs `*` by its neighbours.
  * The content of `script`, `style`, `noscript`, `template`, `title`, `svg`,
  * `math`, `iframe`, `object`, `embed` and `canvas` is left out, as are
  * comments. Text is escaped only where it would read as Markdown. A
@@ -50,6 +63,7 @@ const maximumSpan = 100;
  * @example
  * htmlToMarkdown("<h1>Hi</h1><p>A <b>bold</b> move.</p>") // "# Hi\n\nA **bold** move."
  * htmlToMarkdown("<ul><li>One<ul><li>Two</li></ul></li></ul>") // "- One\n  - Two"
+ * htmlToMarkdown("<p><b>Title<br><br>Body</b></p>") // "**Title**\n\n**Body**"
  * htmlToMarkdown({ html: '<a href="/docs">Docs</a>', baseUrl: "https://example.com" }) // "[Docs](https://example.com/docs)"
  * @see {@link stripMarkdown} Returns the plain text of Markdown.
  * @see {@link formatMarkdownTable} Writes rows as a table.
@@ -86,7 +100,7 @@ function renderBlocks(
     const blocks: string[] = [];
     let run: HtmlNodeType[] = [];
     const endRun = (): void => {
-        append(blocks, formatParagraphs(renderInline(run, context)));
+        append(blocks, renderParagraphs(run, context));
         run = [];
     };
     for (const node of nodes) {
@@ -104,9 +118,25 @@ function renderBlocks(
     return blocks;
 }
 
-/** Adds `items` to `list`. A spread overflows the stack on a long list. */
+/**
+ * Adds `items` to `list`. A list right after a list of its kind takes the
+ * other marker, or the two would be read as one and numbered as one.
+ */
 function append(list: string[], items: readonly string[]): void {
-    for (const item of items) list.push(item);
+    // A loop, since a spread overflows the stack on a long list.
+    for (const item of items) list.push(separateList(list.at(-1), item));
+}
+
+/** `block` with the other list marker when `previous` ends in the same one. */
+function separateList(previous: string | undefined, block: string): string {
+    if (previous === undefined) return block;
+    if (block.startsWith("- ") && previous.startsWith("- ")) {
+        return block.replaceAll(/^- /gm, "+ ");
+    }
+    const isNumbered = /^\d{1,9}\. /;
+    return isNumbered.test(block) && isNumbered.test(previous)
+        ? block.replaceAll(/^(\d{1,9})\. /gm, "$1) ")
+        : block;
 }
 
 /** Whether an element is a block or wraps one. A link stays in its line. */
@@ -121,30 +151,6 @@ function isBlock(node: HtmlNodeType, context: RenderContextType): boolean {
     }
 
     return holds;
-}
-
-/**
- * Turns inline Markdown into paragraphs: one `br` is a hard break and two end
- * the paragraph.
- */
-function formatParagraphs(text: string): string[] {
-    const paragraphs: string[][] = [[]];
-    for (const line of text.split("\n")) {
-        const clean = line.replaceAll(/ {2,}/g, " ").trim();
-        if (clean === "") paragraphs.push([]);
-        else paragraphs.at(-1)!.push(escapeLineStart(clean));
-    }
-
-    return paragraphs
-        .filter((lines) => lines.length > 0)
-        .map((lines) => lines.join("\\\n"));
-}
-
-/** Escapes a line that would read as a heading, quote, list or rule. */
-function escapeLineStart(line: string): string {
-    return /^(#{1,6}( |$)|>|[-+]( |$)|-{3,}$|=+$)/.test(line)
-        ? `\\${line}`
-        : line.replace(/^(\d{1,9})([.)])(?= |$)/, "$1\\$2");
 }
 
 /** Writes one block element. */
@@ -174,14 +180,6 @@ function renderBlock(
     if (language === undefined) return renderBlocks(children, context);
 
     return renderBlocks(children, { ...context, codeLanguage: language });
-}
-
-/** Inline content on one line. */
-function renderLine(nodes: HtmlNodeType[], context: RenderContextType): string {
-    return renderInline(nodes, context)
-        .replaceAll("\n", " ")
-        .replaceAll(/ {2,}/g, " ")
-        .trim();
 }
 
 /** Writes `pre` as a fenced code block, with the language of its class. */
@@ -265,9 +263,12 @@ function renderItem(
     for (const block of renderBlocks(element.children, context)) {
         // A nested list follows its text without an empty line.
         // Only a list that starts at 1 can follow a line without one.
-        const gap = /^(- |1\. )/.test(block) ? "\n" : "\n\n";
+        // An empty item there would make the text above it a heading.
+        const gap = /^(?:[-+] |1[.)] )[^\n]/.test(block) ? "\n" : "\n\n";
         body += body === "" ? block : `${gap}${block}`;
     }
+    // `- ---` is a rule of its own, not an item that holds one.
+    if (marker === "- ") body = body.replace(/^---(?=\n|$)/, "***");
     const box = findCheckbox(element);
     if (box !== undefined) {
         const tick = box.attributes.checked === undefined ? " " : "x";
@@ -336,7 +337,11 @@ function renderTable(
                 formatAlign(header[i]?.align),
             ),
         ),
-        ...cells.slice(1).map((row) => formatRow(row.map((cell) => cell.text))),
+        ...cells
+            .slice(1)
+            .map((row) =>
+                formatRow(row.slice(0, width).map((cell) => cell.text)),
+            ),
     ];
 
     return [...captions, lines.join("\n")];
@@ -407,15 +412,6 @@ function readCells(
     }
 
     return cells;
-}
-
-/** Inline content of a cell, with `<br>` for each line break. */
-function renderCell(nodes: HtmlNodeType[], context: RenderContextType): string {
-    return renderInline(nodes, context)
-        .replaceAll(/ {2,}/g, " ")
-        .trim()
-        .replaceAll(/ ?\n ?/g, "<br>")
-        .replaceAll("|", "\\|");
 }
 
 /** The alignment a cell asks for. */

@@ -11,14 +11,14 @@ const sizeLimitConfig = [
         name: "stripMarkdown",
         path: "dist/index.js",
         import: "{ stripMarkdown }",
-        limit: "5.82 kB",
+        limit: "5.86 kB",
         brotli: true,
     },
     {
         name: "extractHeadings",
         path: "dist/index.js",
         import: "{ extractHeadings }",
-        limit: "17.66 kB",
+        limit: "17.67 kB",
         brotli: true,
     },
     {
@@ -32,14 +32,14 @@ const sizeLimitConfig = [
         name: "htmlToMarkdown",
         path: "dist/index.js",
         import: "{ htmlToMarkdown }",
-        limit: "16.68 kB",
+        limit: "17.92 kB",
         brotli: true,
     },
     {
         name: "closePartialMarkdown",
         path: "dist/index.js",
         import: "{ closePartialMarkdown }",
-        limit: "2.39 kB",
+        limit: "2.51 kB",
         brotli: true,
     },
     {
@@ -53,14 +53,14 @@ const sizeLimitConfig = [
         name: "replaceMarkdownLinks",
         path: "dist/index.js",
         import: "{ replaceMarkdownLinks }",
-        limit: "18.77 kB",
+        limit: "18.78 kB",
         brotli: true,
     },
     {
         name: "splitMarkdownSections",
         path: "dist/index.js",
         import: "{ splitMarkdownSections }",
-        limit: "17.79 kB",
+        limit: "17.82 kB",
         brotli: true,
     },
     {
@@ -70,7 +70,7 @@ const sizeLimitConfig = [
         limit: "0.33 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "28.42 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "29.64 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

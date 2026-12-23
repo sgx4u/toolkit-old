@@ -121,3 +121,30 @@ describe("closePartialMarkdown cut at a backslash", () => {
         expect(closePartialMarkdown(text)).toBe(expected);
     });
 });
+
+describe("closePartialMarkdown of paths and a byte order mark", () => {
+    it.each([
+        "Files in src/**/*.ts are checked.",
+        "Run it on **/*.test.ts",
+        "**Note:** see src/**/*.ts",
+        "Look in src/*",
+        "Skip **/node_modules/**",
+        "Every file.* in a/b/*_test.go",
+    ])("leaves %j as it is", (text) => {
+        expect(closePartialMarkdown(text)).toBe(text);
+    });
+
+    it.each([
+        ["**see src/**/*.ts", "**see src/**/*.ts**"],
+        ["**docs/**", "**docs/**"],
+        ["this and/**or", "this and/**or**"],
+    ])("closes %j", (text, closed) => {
+        expect(closePartialMarkdown(text)).toBe(closed);
+    });
+
+    it("reads past a byte order mark and keeps it", () => {
+        expect(closePartialMarkdown("\uFEFF```js\na\n```")).toBe(
+            "\uFEFF```js\na\n```",
+        );
+    });
+});

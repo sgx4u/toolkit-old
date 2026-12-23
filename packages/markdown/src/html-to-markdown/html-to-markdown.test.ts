@@ -176,7 +176,7 @@ describe("htmlToMarkdown tables and marks", () => {
         ["<p><span><b>Name:</b></span><span>Ada</span></p>", "**Name**:Ada"],
         ["<p><i>x y</i><b>[</b></p>", "*x y*\\["],
         ["<p><b>(see)</b> below</p>", "**(see)** below"],
-        ["<p><b><a href=/u>a</a></b>s</p>", "[a](/u)s"],
+        ["<p><b><a href=/u>a</a></b>s</p>", "[**a**](/u)s"],
         ["<p>~<s>a</s></p>", "\\~~~a~~"],
     ])("writes marks that Markdown reads in %j", (html, markdown) => {
         expect(htmlToMarkdown(html)).toBe(markdown);
@@ -204,4 +204,71 @@ describe("htmlToMarkdown of a large page", () => {
         },
         30_000,
     );
+});
+
+describe("htmlToMarkdown against what Markdown would read", () => {
+    it.each([
+        // A character reference in an address or a title is not decoded.
+        [
+            '<a href="javascript&amp;colon;x">x</a>',
+            "[x](javascript&amp;colon;x)",
+        ],
+        ['<a href="java&amp;Tab;script:x">x</a>', "[x](java&amp;Tab;script:x)"],
+        ['<img src="data&amp;colon;x" alt="d">', "![d](data&amp;colon;x)"],
+        ['<a href="/u" title="&amp;copy;">x</a>', '[x](/u "\\&copy;")'],
+        ["<a href='/a`b'>x</a>", "[x](/a%60b)"],
+        // Text at the start of a line.
+        ["<p>\n * Required field</p>", "\\* Required field"],
+        ["<ul><li>--</li></ul>", "- \\--"],
+        ["<p>Total<br>--</p>", "Total\\\n\\--"],
+        ["<p>a|b<br>|-|-|</p>", "a|b\\\n\\|-|-|"],
+        ["<p>a<br>:--</p>", "a\\\n\\:--"],
+        // Neighbouring code, and code that a dropped mark leaves side by side.
+        ["<p><kbd>Ctrl</kbd><kbd>C</kbd></p>", "`CtrlC`"],
+        ["<p><code>a</code><b><code>b</code></b>c</p>", "`ab`c"],
+        ["<p><code>a`</code><b><code>b</code></b>c</p>", "`` a` ``<!---->`b`c"],
+        ["<p><code>! </code>a</p>", "`!` a"],
+        ['<code><a href="/f">f()</a></code>', "[`f()`](/f)"],
+        // A mark around a paragraph break.
+        ["<b>Title<br><br>Body</b>", "**Title**\n\n**Body**"],
+        [
+            '<a href="/u"><em>one<br><br>two</em></a>',
+            "[*one*](/u)\n\n[*two*](/u)",
+        ],
+        ["<p><b>a<br></b>b</p>", "**a**\\\nb"],
+        ["<p>a<del>c<br></del>b</p>", "a~~c~~\\\nb"],
+        ["<p><b>!<br>(</b>word</p>", "**!**\\\n(word"],
+        ["<p>a<b>\\b</b></p>", "a\\\\**b**"],
+        // Marks and literal signs beside each other.
+        ["<p><em> * a</em></p>", "*\\* a*"],
+        ["<p>~5 to <del>~10</del></p>", "\\~5 to ~~\\~10~~"],
+        ["<p><del><em>a</em></del>b</p>", "*a*b"],
+        // Blocks beside each other.
+        ["<ul><li><hr></li></ul>", "- ***"],
+        ["<ul><li>a<ul><li></li></ul></li></ul>", "- a\n\n  - "],
+        ["<ul><li>a</li></ul><ul><li>b</li></ul>", "- a\n\n+ b"],
+        ["<ol><li>a</li></ol><ol start=3><li>b</li></ol>", "1. a\n\n3) b"],
+    ])("converts %j", (html, markdown) => {
+        expect(htmlToMarkdown(html)).toBe(markdown);
+    });
+
+    it("keeps at most 100 columns in every row", () => {
+        const row = `<tr>${"<td>a</td>".repeat(150)}</tr>`;
+        const lines = htmlToMarkdown(`<table>${row}${row}</table>`).split("\n");
+
+        expect(lines.map((line) => line.split("|").length - 2)).toEqual([
+            100, 100, 100,
+        ]);
+    });
+
+    it("converts long runs of marks in linear time", () => {
+        const stars = "*".repeat(100_000);
+        const started = performance.now();
+        htmlToMarkdown(`<b><code>${stars}x</code></b>y`);
+        htmlToMarkdown(`<b><a href="/${stars}">x</a> x</b>y`);
+        htmlToMarkdown(`<p>${"-".repeat(100_000)}x</p>`);
+        htmlToMarkdown(`<b>${"\\".repeat(100_000)}</b>y`);
+
+        expect(performance.now() - started).toBeLessThan(2000);
+    });
 });
