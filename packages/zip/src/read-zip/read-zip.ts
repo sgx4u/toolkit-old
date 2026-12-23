@@ -1,0 +1,413 @@
+import type {
+    ReadZipArgumentsType,
+    ReadZipResultType,
+    ZipFileType,
+} from "./read-zip.type.js";
+
+import { getCrc32 } from "../utils/crc32.util.js";
+import { isSafePath } from "../utils/path.util.js";
+
+/** The characters of the bytes 128 to 255 in code page 437. */
+const cp437 =
+    "ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u00a0";
+
+/** Why an archive is refused. */
+type ReasonType = Extract<ReadZipResultType, { isValid: false }>["reason"];
+
+/** One record of the list of files at the end of an archive. */
+type EntryType = {
+    name: Uint8Array;
+    path: string;
+    flags: number;
+    method: number;
+    time: number;
+    date: number;
+    crc: number;
+    compressedSize: number;
+    size: number;
+    offset: number;
+    isSymbolicLink: boolean;
+};
+
+/** An entry and where its packed bytes are. */
+type LocatedEntryType = EntryType & { start: number };
+
+/** Carries the reason an archive is refused out of the reading functions. */
+class Refusal extends Error {
+    constructor(readonly reason: ReasonType) {
+        super(reason);
+    }
+}
+
+/**
+ * Reads the files of a ZIP archive, such as an upload, and says why when it
+ * will not.
+ *
+ * The result holds every file asked for or none. Each file is checked against
+ * its size and checksum, and unpacking stops as soon as `maximumSize` is
+ * passed, whatever the archive claims. A path that is absolute or has a `.`,
+ * `..` or empty part, a backslash, a drive letter or a null character refuses
+ * the whole archive, also when the filter leaves that file out. So do two
+ * entries with one path or with overlapping data. Folders are not listed. A
+ * name is read as UTF-8, and as code page 437 when it is not marked as UTF-8
+ * and is not valid as such. A path is not checked for names a system reserves,
+ * and two paths may differ in case only.
+ *
+ * @returns `isValid: true` with the files, or `isValid: false` with a reason.
+ * @throws {@link RangeError} When `maximumSize` or `maximumFiles` is not a
+ * positive integer or `Infinity`.
+ *
+ * @example
+ * const archive = await createZip({
+ *     files: [{ path: "hello.txt", content: "Hello" }],
+ * });
+ * const result = await readZip({
+ *     bytes: archive,
+ *     maximumSize: 1_000_000,
+ *     maximumFiles: 100,
+ * });
+ * result.isValid && result.files[0]?.path // "hello.txt"
+ *
+ * @example
+ * await readZip({
+ *     bytes: new Uint8Array([1, 2, 3]),
+ *     maximumSize: 1_000_000,
+ *     maximumFiles: 100,
+ * }) // { isValid: false, reason: "damaged" }
+ *
+ * @see {@link createZip} Writes an archive.
+ */
+export async function readZip({
+    bytes,
+    maximumSize,
+    maximumFiles,
+    filter,
+}: ReadZipArgumentsType): Promise<ReadZipResultType> {
+    assertLimit("maximumSize", maximumSize);
+    assertLimit("maximumFiles", maximumFiles);
+
+    try {
+        const located = readArchive(bytes);
+        const wanted = selectEntries(located, filter);
+        if (wanted.length > maximumFiles) throw new Refusal("tooLarge");
+        wanted.forEach(assertReadable);
+
+        const files: ZipFileType[] = [];
+        let remaining = maximumSize;
+        for (const entry of wanted) {
+            const content = await unpack(bytes, entry, remaining);
+            remaining -= content.length;
+            files.push({
+                path: entry.path,
+                content,
+                modifiedAt: toDate(entry.time, entry.date),
+            });
+        }
+
+        return { isValid: true, files };
+    } catch (error) {
+        if (error instanceof Refusal) {
+            return { isValid: false, reason: error.reason };
+        }
+        throw error;
+    }
+}
+
+/** Refuses a limit that would allow nothing or compare as always false. */
+function assertLimit(name: string, value: number): void {
+    if (value === Number.POSITIVE_INFINITY) return;
+    if (Number.isInteger(value) && value >= 1) return;
+
+    throw new RangeError(
+        `readZip: ${name} must be a positive integer or Infinity, received ${value}`,
+    );
+}
+
+/** Reads the list of files and finds the data of each one. */
+function readArchive(bytes: Uint8Array): LocatedEntryType[] {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    try {
+        const { entries, listStart } = readEntries(bytes, view);
+
+        return locateEntries(bytes, view, entries, listStart);
+    } catch (error) {
+        // A field points past the end of the archive.
+        if (error instanceof RangeError) throw new Refusal("damaged");
+        throw error;
+    }
+}
+
+/** Reads the list of files that the end record of the archive points to. */
+function readEntries(
+    bytes: Uint8Array,
+    view: DataView,
+): { entries: EntryType[]; listStart: number } {
+    const end = findEndRecord(view);
+    // A ZIP64 archive has a locator right before the end record.
+    if (end >= 20 && view.getUint32(end - 20, true) === 0x07064b50) {
+        throw new Refusal("unsupported");
+    }
+    const count = view.getUint16(end + 10, true);
+    const listSize = view.getUint32(end + 12, true);
+    const listStart = view.getUint32(end + 16, true);
+    if (
+        view.getUint16(end + 4, true) !== 0 ||
+        view.getUint16(end + 6, true) !== 0 ||
+        view.getUint16(end + 8, true) !== count
+    ) {
+        throw new Refusal("unsupported");
+    }
+    if (listStart + listSize !== end) throw new Refusal("damaged");
+
+    const entries: EntryType[] = [];
+    let position = listStart;
+    for (let index = 0; index < count; index += 1) {
+        if (view.getUint32(position, true) !== 0x02014b50) {
+            throw new Refusal("damaged");
+        }
+        const nameEnd = position + 46 + view.getUint16(position + 28, true);
+        entries.push(readEntry(bytes, view, position, nameEnd));
+        position =
+            nameEnd +
+            view.getUint16(position + 30, true) +
+            view.getUint16(position + 32, true);
+    }
+    if (position !== end) throw new Refusal("damaged");
+
+    return { entries, listStart };
+}
+
+/** The position of the end record, which only a comment may follow. */
+function findEndRecord(view: DataView): number {
+    const last = view.byteLength - 22;
+    for (let at = last; at >= 0 && at >= last - 0xffff; at -= 1) {
+        if (
+            view.getUint32(at, true) === 0x06054b50 &&
+            view.getUint16(at + 20, true) === last - at
+        ) {
+            return at;
+        }
+    }
+
+    throw new Refusal("damaged");
+}
+
+/** Reads one record of the list of files. */
+function readEntry(
+    bytes: Uint8Array,
+    view: DataView,
+    position: number,
+    nameEnd: number,
+): EntryType {
+    const flags = view.getUint16(position + 8, true);
+    const compressedSize = view.getUint32(position + 20, true);
+    const size = view.getUint32(position + 24, true);
+    const offset = view.getUint32(position + 42, true);
+    if ([compressedSize, size, offset].includes(0xffffffff)) {
+        throw new Refusal("unsupported");
+    }
+    const name = bytes.subarray(position + 46, nameEnd);
+    // The host that wrote the entry: 3 is Unix and 19 is macOS, whose file
+    // mode is in the upper half of the external attributes.
+    const host = view.getUint8(position + 5);
+    const mode = view.getUint32(position + 38, true) >>> 16;
+
+    return {
+        name,
+        path: decodeName(name, (flags & 0x0800) !== 0),
+        flags,
+        method: view.getUint16(position + 10, true),
+        time: view.getUint16(position + 12, true),
+        date: view.getUint16(position + 14, true),
+        crc: view.getUint32(position + 16, true),
+        compressedSize,
+        size,
+        offset,
+        isSymbolicLink:
+            (host === 3 || host === 19) && (mode & 0xf000) === 0xa000,
+    };
+}
+
+/** The text of a name, from UTF-8 or from code page 437. */
+function decodeName(name: Uint8Array, isMarkedUtf8: boolean): string {
+    try {
+        // Many tools write UTF-8 without the mark, macOS among them, and
+        // code page 437 text is very rarely also valid UTF-8.
+        return new TextDecoder("utf-8", {
+            fatal: true,
+            ignoreBOM: true,
+        }).decode(name);
+    } catch {
+        if (isMarkedUtf8) throw new Refusal("damaged");
+
+        return Array.from(name, (byte) =>
+            byte < 128 ? String.fromCharCode(byte) : cp437[byte - 128],
+        ).join("");
+    }
+}
+
+/**
+ * Checks every path, finds the data of every entry through its local header
+ * and refuses entries that overlap.
+ */
+function locateEntries(
+    bytes: Uint8Array,
+    view: DataView,
+    entries: readonly EntryType[],
+    listStart: number,
+): LocatedEntryType[] {
+    const paths = new Set<string>();
+    for (const { path } of entries) {
+        if (!isSafePath(path.endsWith("/") ? path.slice(0, -1) : path)) {
+            throw new Refusal("unsafePath");
+        }
+        if (paths.has(path)) throw new Refusal("damaged");
+        paths.add(path);
+    }
+
+    const located = entries.map((entry) => {
+        const { offset, name } = entry;
+        const nameLength = view.getUint16(offset + 26, true);
+        const start =
+            offset + 30 + nameLength + view.getUint16(offset + 28, true);
+        // The two headers must agree, or two readers could see two files.
+        if (
+            view.getUint32(offset, true) !== 0x04034b50 ||
+            nameLength !== name.length ||
+            name.some((byte, index) => byte !== bytes[offset + 30 + index])
+        ) {
+            throw new Refusal("damaged");
+        }
+
+        return { ...entry, start };
+    });
+
+    let previousEnd = 0;
+    for (const entry of [...located].sort((a, b) => a.offset - b.offset)) {
+        if (entry.offset < previousEnd) throw new Refusal("damaged");
+        previousEnd = entry.start + entry.compressedSize;
+    }
+    if (previousEnd > listStart) throw new Refusal("damaged");
+
+    return located;
+}
+
+/** The entries that are files and that the filter asks for. */
+function selectEntries(
+    entries: readonly LocatedEntryType[],
+    filter: ReadZipArgumentsType["filter"],
+): LocatedEntryType[] {
+    return entries.filter((entry) => {
+        if (entry.path.endsWith("/")) {
+            if (entry.size !== 0) throw new Refusal("damaged");
+
+            return false;
+        }
+
+        return filter === undefined || filter(entry.path);
+    });
+}
+
+/** Refuses an entry whose data cannot be read. */
+function assertReadable({
+    flags,
+    method,
+    isSymbolicLink,
+}: LocatedEntryType): void {
+    // Bit 0 marks encryption, bit 13 an encrypted list of files.
+    if ((flags & 0x2001) !== 0) throw new Refusal("encrypted");
+    if (isSymbolicLink || (method !== 0 && method !== 8)) {
+        throw new Refusal("unsupported");
+    }
+}
+
+/**
+ * The bytes of one file, counted as they come out and checked against the size
+ * and checksum of the entry.
+ */
+async function unpack(
+    bytes: Uint8Array,
+    { start, compressedSize, method, size, crc }: LocatedEntryType,
+    remaining: number,
+): Promise<Uint8Array<ArrayBuffer>> {
+    const packed = bytes.subarray(start, start + compressedSize);
+    let content: Uint8Array<ArrayBuffer>;
+    if (method === 0) {
+        if (packed.length > remaining) throw new Refusal("tooLarge");
+        // A copy, so that the result does not share memory with the archive.
+        content = new Uint8Array(packed);
+    } else {
+        content = await inflate(packed, size, remaining);
+    }
+    if (content.length !== size || getCrc32(content) !== crc) {
+        throw new Refusal("damaged");
+    }
+
+    return content;
+}
+
+/**
+ * Unpacks deflate data and stops as soon as more comes out than the limit or
+ * the entry allows.
+ */
+async function inflate(
+    packed: Uint8Array,
+    size: number,
+    remaining: number,
+): Promise<Uint8Array<ArrayBuffer>> {
+    const decompression = new DecompressionStream("deflate-raw");
+    let position = 0;
+    // Fed in small pieces as the output is read, because one piece of a bomb
+    // can grow a thousand times before any of it is counted.
+    const reader = new ReadableStream<Uint8Array<ArrayBuffer>>({
+        pull(controller) {
+            if (position >= packed.length) {
+                controller.close();
+                return;
+            }
+            controller.enqueue(
+                new Uint8Array(packed.subarray(position, position + 4096)),
+            );
+            position += 4096;
+        },
+    })
+        .pipeThrough(decompression)
+        .getReader();
+
+    const chunks: Uint8Array<ArrayBuffer>[] = [];
+    let total = 0;
+    for (;;) {
+        const next = await reader.read().catch(() => {
+            throw new Refusal("damaged");
+        });
+        if (next.done) break;
+        total += next.value.length;
+        if (total > remaining || total > size) {
+            await reader.cancel().catch(() => {});
+            throw new Refusal(total > remaining ? "tooLarge" : "damaged");
+        }
+        chunks.push(next.value);
+    }
+
+    const content = new Uint8Array(total);
+    let at = 0;
+    for (const chunk of chunks) {
+        content.set(chunk, at);
+        at += chunk.length;
+    }
+
+    return content;
+}
+
+/** The date of a DOS date and time, which have no time zone, as local time. */
+function toDate(time: number, date: number): Date {
+    return new Date(
+        1980 + (date >> 9),
+        // A writer that sets no date leaves month and day 0.
+        Math.max((date >> 5) & 15, 1) - 1,
+        Math.max(date & 31, 1),
+        time >> 11,
+        (time >> 5) & 63,
+        (time & 31) * 2,
+    );
+}

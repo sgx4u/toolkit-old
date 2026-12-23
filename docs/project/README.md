@@ -74,6 +74,7 @@ Read these first if you will change or release anything; they cover what no sing
 - [`@sgx4u/tree-toolkit`](./tree/README.md) — Builds, edits, sorts, lists, filters, maps, totals and searches trees of plain objects.
 - [`@sgx4u/unicode-toolkit`](./unicode/README.md) — Finds, removes and reveals hidden characters, and spots look-alike and mixed-script text.
 - [`@sgx4u/validate-toolkit`](./validate/README.md) — Format checks for text: email, URL, UUID, IP address, IBAN, card number, postal code and more, with Zod's rules where Zod has the format.
+- [`@sgx4u/zip-toolkit`](./zip/README.md) — Writes ZIP archives and reads uploaded ones safely, in browsers, Workers and Node, with no dependencies.
 
 <br />
 

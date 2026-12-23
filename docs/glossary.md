@@ -368,6 +368,15 @@
 
 <br />
 
+<h2 id="zip-words">🗜️ Zip words</h2>
+
+- **Entry** — one file or folder listed in a ZIP archive. See [zip](./brain/modules/zip/README.md).
+- **ZIP bomb** — a small archive that unpacks to an enormous size.
+- **Zip slip** — a path in an archive, such as `../x`, that writes a file outside the folder it is unpacked into.
+- **ZIP64** — the extension of the format for more than 65,535 files or 4 GB.
+
+<br />
+
 <h2 id="docs-words">🧭 Docs and workflow words</h2>
 
 - **Full checks** — `pnpm tasks`, then `pnpm check`. A task's acceptance line "full checks pass" means both. See [`AGENTS.md`](../AGENTS.md#commands).
