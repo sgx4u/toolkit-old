@@ -33,4 +33,8 @@ describe("KebabCase", () => {
             [key: string]: 1;
         }>();
     });
+
+    it("keeps a decomposed accent with its letter", () => {
+        expectTypeOf<KebabCase<"cafe\u0301">>().toEqualTypeOf<"cafe\u0301">();
+    });
 });

@@ -5,8 +5,10 @@ import type { IsBuiltInType } from "../types/built-in.type.js";
  *
  * It goes through objects, arrays, tuples, maps and sets, down to 20 levels;
  * deeper values stay as they are. Array items are made partial but not
- * optional. Map keys stay. Primitives, functions, dates and other built-ins
- * stay as they are. A union is changed member by member.
+ * optional. Map keys stay. Primitives, functions, dates and the other
+ * built-ins the package README lists stay as they are. A plain object with
+ * `name`, `message` and `stack` is data; only a value typed exactly `Error`
+ * stays whole. A union is changed member by member.
  *
  * @example
  * type Patch = DeepPartial<{ server: { port: number; tags: string[] } }>;

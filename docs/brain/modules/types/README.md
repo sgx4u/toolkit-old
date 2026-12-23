@@ -40,7 +40,7 @@ Callers import the utility types every TypeScript project rewrites, from one pac
 
 1. The package has no runtime output: every export is a type, and an import of it compiles away.
 2. Objects: `Simplify`, `Merge`, `Writable`, `PartialBy`, `RequiredBy`, `NonNullableBy`, `StrictOmit`, `DistributiveOmit`, `DistributivePick`, `PickByValue`, `OmitByValue`, `KeysOfType`, `ValueOf` and `Entries` reshape one level, and `DeepPartial` and `DeepReadonly` go through objects, arrays, tuples, maps and sets, leaving functions, dates and other built-ins as they are.
-3. `RequireAtLeastOne`, `RequireExactlyOne`, `RequireAllOrNone` and `ExclusiveUnion` say which keys may go together.
+3. `RequireAtLeastOne`, `RequireExactlyOne`, `RequireAllOrNone` and `ExclusiveUnion` say which keys may go together. They work on each member of a union.
 4. `PathOf` and `PathValue` follow how `getPath` of the [`object`](../object/README.md) package reads a path.
 5. `Brand`, `LiteralUnion`, `UnionToIntersection`, `IsEqual`, `IsAny` and `IsNever` tag, widen and compare types.
 6. `JsonValue`, `JsonObject` and `Jsonify` type JSON data.
@@ -57,7 +57,7 @@ Callers import the utility types every TypeScript project rewrites, from one pac
 ```text
 packages/types/package.json      name @sgx4u/types-toolkit, one export ".", scripts
 packages/types/src/              one folder per type: <name>.type.ts and <name>.test-d.ts
-packages/types/src/types/        the helpers several types share: built-ins, keys, words
+packages/types/src/types/        the helpers several types share: built-ins (the list the package README repeats), keys, words
 packages/types/src/input-sweep.test.ts        holds the entry to no runtime export
 packages/types/src/package-functions.test.ts  holds the path and case types to the object and string functions
 packages/types/README.md         what it is, install, usage, conventions and the list of types
@@ -99,7 +99,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 **Consequences.**
 
-- The package rules script and the coverage limits need an exception for a package with no code. The first task adds it.
+- The package has no coverage or size limit, set in its own config; the repository scripts need no exception.
 
 <br />
 

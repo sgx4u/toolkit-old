@@ -28,7 +28,7 @@ updated: 2026-12-23
 
 <h2 id="goal">🎯 Goal</h2>
 
-Build the exports of [Objects](./README.md#objects), so that they do what the module's [planned exports](./README.md#planned-exports) and its [Goal](./README.md#goal) say.
+Build the exports listed under [Scope](#scope), so that they do what the module's [Goal](./README.md#goal) says.
 
 <br />
 
@@ -91,7 +91,7 @@ Left out:
 To know:
 
 - `packages/types` has no `FUNCTIONS.md`, size limit or coverage, and its README list is written by hand. No repository script changed.
-- A plain `{ name, message }` object is not treated as an `Error` by the deep types; an error also declares `stack`.
+- A plain object with `name`, `message` and `stack` is data; only a type identical to the `Error` of the `lib` stays whole, and `Jsonify` empties it.
 - `PathOf` writes array items as `[0]` only, and `PathValue` reads `.0` too.
 
 [types/D-001](./README.md#d-001) is still `proposed`; the names follow its default. The [open questions](./README.md#open-questions) stand with their defaults.

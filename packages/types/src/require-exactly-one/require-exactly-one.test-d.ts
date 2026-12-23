@@ -26,4 +26,16 @@ describe("RequireExactlyOne", () => {
         >().toEqualTypeOf<{ k: 1; a: 1 } | { k: 2; a: 2 }>();
         expectTypeOf<RequireExactlyOne<never>>().toBeNever();
     });
+
+    it("gives each member of a union its own keys", () => {
+        expectTypeOf<RequireExactlyOne<{ a?: 1 } | { b?: 2 }>>().toEqualTypeOf<
+            { a: 1 } | { b: 2 }
+        >();
+        expectTypeOf<
+            RequireExactlyOne<{ kind: "a"; x?: 1 } | { kind: "b"; y?: 2 }>
+        >().toEqualTypeOf<{ kind: "a"; x: 1 } | { kind: "b"; y: 2 }>();
+        expectTypeOf<
+            RequireExactlyOne<{ a?: 1 } | { k: 2 }, "a">
+        >().toEqualTypeOf<{ a: 1 } | { k: 2 }>();
+    });
 });

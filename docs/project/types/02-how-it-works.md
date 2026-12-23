@@ -14,6 +14,7 @@
 <h2 id="table-of-contents">📑 Table of contents</h2>
 
 - [Unions stay apart](#unions)
+- [Which keys may go together](#one-of)
 - [What is left as it is](#built-ins)
 - [Paths](#paths)
 - [Letter case](#case)
@@ -40,9 +41,36 @@ type NewShape = DistributiveOmit<Shape, "id">;
 
 <br />
 
+<h2 id="one-of">🔑 Which keys may go together</h2>
+
+The `Require…` types work on each member of a union. A member gets the rule for the named keys it has, and one with none of them stays as it is. Without key names, `RequireAtLeastOne` and `RequireExactlyOne` count the optional keys of a member, or all its keys when none is optional.
+
+```ts
+import type { RequireAtLeastOne } from "@sgx4u/types-toolkit";
+
+type Event = RequireAtLeastOne<
+    { kind: "key"; code?: string } | { kind: "tap"; x?: number }
+>;
+// { kind: "key"; code: string } | { kind: "tap"; x: number }
+```
+
+<br />
+
 <h2 id="built-ins">🧊 What is left as it is</h2>
 
-A type that walks into an object stops at functions, dates, regular expressions, promises, errors and other built-ins. `DeepPartial` and `DeepReadonly` do walk into maps and sets. `any` stays `any` in the deep types, so a loose value does not turn into an odd shape.
+A type that walks into an object stops at functions, dates, regular expressions, promises and other built-ins. The package README has [the whole list](../../../packages/types/README.md#built-ins). `DeepPartial` and `DeepReadonly` do walk into maps and sets. `any` stays `any` in the deep types, so a loose value does not turn into an odd shape.
+
+A plain object with `name`, `message` and `stack` is data: a log record or an API error is converted like any object. A property typed `Error` stays whole, and `Jsonify` makes it `{}`.
+
+```ts
+import type { CamelCaseKeys, Jsonify } from "@sgx4u/types-toolkit";
+
+type Log = CamelCaseKeys<{ name: string; message: string; user_id: number }>;
+// { name: string; message: string; userId: number }
+
+type Sent = Jsonify<{ cause: Error }>;
+// { cause: Record<string, never> }
+```
 
 A type cannot see how a value was made. A class instance looks like a plain object, so its methods have paths and its keys are converted.
 
@@ -82,7 +110,7 @@ type Column = SnakeCase<"userID">;
 // "user_id"
 ```
 
-Only ASCII characters separate words, so a symbol such as `—` or an emoji stays inside its word.
+Only ASCII characters separate words, so a symbol such as `—` or an emoji stays inside its word. Only ASCII digits are digits.
 
 <br />
 

@@ -5,8 +5,10 @@ import type { IsBuiltInType } from "../types/built-in.type.js";
  *
  * It goes through objects, arrays, tuples, maps and sets, down to 20 levels;
  * deeper values stay as they are. A `Map` becomes a `ReadonlyMap` and a `Set`
- * a `ReadonlySet`. Map keys stay. Primitives, functions, dates and other
- * built-ins stay as they are. A union is changed member by member.
+ * a `ReadonlySet`. Map keys stay. Primitives, functions, dates and the other
+ * built-ins the package README lists stay as they are. A plain object with
+ * `name`, `message` and `stack` is data; only a value typed exactly `Error`
+ * stays whole. A union is changed member by member.
  *
  * @example
  * type Frozen = DeepReadonly<{ tags: string[] }>;

@@ -31,3 +31,16 @@ export type OptionalKeyType<Shape> = {
         ? Key
         : never;
 }[keyof Shape];
+
+/**
+ * The keys of one member of a union that a rule about several keys works on:
+ * the named keys the member has, or without names its optional keys, or every
+ * key when none is optional.
+ */
+export type RuleKeysType<Member, Keys extends PropertyKey> = [Keys] extends [
+    never,
+]
+    ? [OptionalKeyType<Member>] extends [never]
+        ? keyof Member
+        : OptionalKeyType<Member>
+    : Extract<Keys, keyof Member>;

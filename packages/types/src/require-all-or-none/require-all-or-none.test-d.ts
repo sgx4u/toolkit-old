@@ -28,4 +28,12 @@ describe("RequireAllOrNone", () => {
         >();
         expectTypeOf<RequireAllOrNone<never, never>>().toBeNever();
     });
+
+    it("takes named keys from any member", () => {
+        expectTypeOf<
+            RequireAllOrNone<{ a?: 1; b?: 1 } | { k: 2 }, "a" | "b">
+        >().toEqualTypeOf<
+            { a: 1; b: 1 } | { a?: never; b?: never } | { k: 2 }
+        >();
+    });
 });

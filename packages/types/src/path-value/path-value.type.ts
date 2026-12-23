@@ -1,3 +1,4 @@
+import type { IsErrorType } from "../types/built-in.type.js";
 import type { KnownKeysType } from "../types/keys.type.js";
 
 /** Rewrites every bracket as a dot. */
@@ -26,7 +27,8 @@ type EmptyObjectType =
     | WeakMap<object, unknown>
     | WeakSet<object>
     | PromiseLike<unknown>
-    | ((...args: never[]) => unknown);
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type -- a property typed `Function` is one too
+    | Function;
 
 /** One step of a path. */
 type ReadKeyType<Value, Key extends string> = 0 extends 1 & Value
@@ -39,7 +41,7 @@ type ReadKeyType<Value, Key extends string> = 0 extends 1 & Value
           ? undefined
           : Value extends object
             ? Key extends keyof Value
-                ? Key extends KnownKeysType<Value>
+                ? IsSureType<Value, Key> extends true
                     ? Value[Key]
                     : Value[Key] | undefined
                 : Key extends `${infer Index extends number}`
@@ -50,6 +52,19 @@ type ReadKeyType<Value, Key extends string> = 0 extends 1 & Value
                       : undefined
                   : undefined
             : undefined;
+
+/**
+ * Whether the key is one the value must hold itself: a declared key, and not
+ * `name` or `message` of an `Error`, which may be inherited.
+ */
+type IsSureType<Value, Key extends string> =
+    Key extends KnownKeysType<Value>
+        ? IsErrorType<Value> extends true
+            ? Key extends "name" | "message"
+                ? false
+                : true
+            : true
+        : false;
 
 /** One step into an array or a tuple. */
 type ReadItemType<
@@ -84,7 +99,8 @@ type FollowType<Value, Segments extends string[]> = Segments extends [
  * `undefined`, and so does an empty path. An item of an array and a value of
  * an index signature may be missing, so they add `undefined`. A path that is
  * only known to be a `string` gives `unknown`. A union is read member by
- * member. A method or a getter of a class is typed as if it were readable,
+ * member. `name` and `message` of an `Error` may be inherited, so they add
+ * `undefined`. A method or a getter of a class is typed as if it were readable,
  * though `getPath` reads only own properties.
  *
  * @example

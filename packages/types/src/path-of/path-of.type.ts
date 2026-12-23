@@ -51,11 +51,11 @@ type PathsType<Value, Depth extends 0[]> = 0 extends 1 & Value
  *
  * Array items are written in brackets, as `formatObjectPath` writes them. A
  * path has at most 6 keys. A key that holds `.`, `[` or `]`, an empty key and
- * a symbol key have no path. Functions, dates, maps and sets have no paths
- * inside them. An index signature accepts any text. A union gives the paths of
- * every member. A type cannot tell a class instance from a plain object, so a
- * method or a getter of a class has a path, though `getPath` reads only own
- * properties.
+ * a symbol key have no path. Functions, dates, maps, sets and the other
+ * built-ins have no paths inside them. An index signature accepts any text. A
+ * union gives the paths of every member. A type cannot tell a class instance
+ * from a plain object, so a method or a getter of a class has a path, though
+ * `getPath` reads only own properties.
  *
  * @example
  * type Path = PathOf<{ user: { name: string; tags: string[] } }>;

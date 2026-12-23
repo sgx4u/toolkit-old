@@ -1,7 +1,24 @@
 /**
  * The word rules of `splitWords` of `@sgx4u/string-toolkit`, for a string
- * literal. Only ASCII characters separate words here.
+ * literal. Only ASCII characters separate words here, and only ASCII digits are
+ * digits.
  */
+
+/** The accents a decomposed Latin letter is followed by. */
+type AccentType =
+    | "\u0300"
+    | "\u0301"
+    | "\u0302"
+    | "\u0303"
+    | "\u0304"
+    | "\u0306"
+    | "\u0307"
+    | "\u0308"
+    | "\u030A"
+    | "\u030B"
+    | "\u030C"
+    | "\u0327"
+    | "\u0328";
 
 type SeparatorType =
     | " "
@@ -105,67 +122,76 @@ type ReadWordsType<
 > = Count["length"] extends 200
     ? never
     : Text extends `${infer Character}${infer Rest}`
-      ? ClassOfType<Character> extends "separator"
-          ? Character extends "'" | "’"
-              ? Previous extends LetterClassType
-                  ? NextClassType<Rest> extends LetterClassType
-                      ? ReadWordsType<
-                            Rest,
-                            Words,
-                            Current,
-                            Previous,
-                            true,
-                            [...Count, 0]
-                        >
-                      : ReadWordsType<
-                            Rest,
-                            AddWordType<Words, Current>,
-                            "",
-                            "none",
-                            false,
-                            [...Count, 0]
-                        >
-                  : ReadWordsType<
-                        Rest,
-                        AddWordType<Words, Current>,
-                        "",
-                        "none",
-                        false,
-                        [...Count, 0]
-                    >
-              : ReadWordsType<
+      ? Character extends AccentType
+          ? ReadWordsType<
+                Rest,
+                Words,
+                `${Current}${Character}`,
+                Previous,
+                IsAfterApostrophe,
+                [...Count, 0]
+            >
+          : ClassOfType<Character> extends "separator"
+            ? Character extends "'" | "’"
+                ? Previous extends LetterClassType
+                    ? NextClassType<Rest> extends LetterClassType
+                        ? ReadWordsType<
+                              Rest,
+                              Words,
+                              Current,
+                              Previous,
+                              true,
+                              [...Count, 0]
+                          >
+                        : ReadWordsType<
+                              Rest,
+                              AddWordType<Words, Current>,
+                              "",
+                              "none",
+                              false,
+                              [...Count, 0]
+                          >
+                    : ReadWordsType<
+                          Rest,
+                          AddWordType<Words, Current>,
+                          "",
+                          "none",
+                          false,
+                          [...Count, 0]
+                      >
+                : ReadWordsType<
+                      Rest,
+                      AddWordType<Words, Current>,
+                      "",
+                      "none",
+                      false,
+                      [...Count, 0]
+                  >
+            : (
+                    IsAfterApostrophe extends true
+                        ? false
+                        : StartsWordType<
+                              Previous,
+                              ClassOfType<Character>,
+                              NextClassType<Rest>
+                          >
+                ) extends true
+              ? ReadWordsType<
                     Rest,
                     AddWordType<Words, Current>,
-                    "",
-                    "none",
+                    Character,
+                    ClassOfType<Character>,
                     false,
                     [...Count, 0]
                 >
-          : (
-                  IsAfterApostrophe extends true
-                      ? false
-                      : StartsWordType<
-                            Previous,
-                            ClassOfType<Character>,
-                            NextClassType<Rest>
-                        >
-              ) extends true
-            ? ReadWordsType<
-                  Rest,
-                  AddWordType<Words, Current>,
-                  Character,
-                  ClassOfType<Character>,
-                  false,
-                  [...Count, 0]
-              >
-            : ReadWordsType<
-                  Rest,
-                  Words,
-                  `${Current}${Character}`,
-                  ClassOfType<Character>,
-                  false,
-                  [...Count, 0]
-              >
+              : ReadWordsType<
+                    Rest,
+                    Words,
+                    `${Current}${Character}`,
+                    ClassOfType<Character>,
+                    false,
+                    [...Count, 0]
+                >
       : AddWordType<Words, Current>;
 
 /** The words of a literal, or `never` for one of 200 characters or more. */

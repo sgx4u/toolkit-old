@@ -69,3 +69,20 @@ describe("Jsonify", () => {
         expectTypeOf(tree.children[0]?.at).toEqualTypeOf<string | undefined>();
     });
 });
+
+describe("Jsonify of an index signature", () => {
+    it("loses what stringify leaves out from the values", () => {
+        expectTypeOf<
+            Jsonify<Record<string, number | undefined>>
+        >().toEqualTypeOf<{ [key: string]: number }>();
+        expectTypeOf<
+            Jsonify<Record<number, string | (() => void)>>
+        >().toEqualTypeOf<{ [key: number]: string }>();
+        expectTypeOf<
+            Jsonify<Record<`x-${string}`, Date | undefined>>
+        >().toEqualTypeOf<{ [key: `x-${string}`]: string }>();
+        expectTypeOf<
+            Jsonify<Record<string, number | undefined>>
+        >().toExtend<JsonValue>();
+    });
+});

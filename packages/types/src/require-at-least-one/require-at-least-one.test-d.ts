@@ -39,4 +39,26 @@ describe("RequireAtLeastOne", () => {
             a: 1;
         }>();
     });
+
+    it("gives each member of a union its own keys", () => {
+        expectTypeOf<RequireAtLeastOne<{ a?: 1 } | { b?: 2 }>>().toEqualTypeOf<
+            { a: 1 } | { b: 2 }
+        >();
+
+        type Event = RequireAtLeastOne<
+            { kind: "a"; x?: 1 } | { kind: "b"; y?: 2 }
+        >;
+        expectTypeOf<Event>().toEqualTypeOf<
+            { kind: "a"; x: 1 } | { kind: "b"; y: 2 }
+        >();
+    });
+
+    it("takes named keys from any member", () => {
+        expectTypeOf<
+            RequireAtLeastOne<{ a?: 1 } | { b?: 2 }, "a" | "b">
+        >().toEqualTypeOf<{ a: 1 } | { b: 2 }>();
+        expectTypeOf<
+            RequireAtLeastOne<{ a?: 1 } | { k: 2 }, "a">
+        >().toEqualTypeOf<{ a: 1 } | { k: 2 }>();
+    });
 });

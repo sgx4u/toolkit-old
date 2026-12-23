@@ -1,12 +1,18 @@
-import type { ExceptType } from "../types/keys.type.js";
+import type {
+    ExceptType,
+    KeysOfUnionType,
+    RuleKeysType,
+} from "../types/keys.type.js";
 import type { Simplify } from "../simplify/simplify.type.js";
 
 /**
  * An object in which at least one of the named keys is present.
  *
- * The other keys do not change. Without the second argument every key counts.
- * A union is changed member by member. Name keys the type declares: a type
- * with only an index signature has none to name.
+ * The other keys do not change. A union is changed member by member: each
+ * member gets the rule for the named keys it has, and one with none of them
+ * stays as it is. Without the second argument the optional keys of each member
+ * count, or all its keys when none is optional. Name keys the type declares: a
+ * type with only an index signature has none to name.
  *
  * @example
  * type Contact = RequireAtLeastOne<{ email?: string; phone?: string }>;
@@ -17,13 +23,20 @@ import type { Simplify } from "../simplify/simplify.type.js";
  */
 export type RequireAtLeastOne<
     Shape,
-    Keys extends keyof Shape = keyof Shape,
+    Keys extends KeysOfUnionType<Shape> = never,
 > = Shape extends unknown
-    ? {
+    ? RequireAtLeastOneMemberType<Shape, RuleKeysType<Shape, Keys>>
+    : never;
+
+/** The rule for one member of a union. One with none of the keys stays. */
+type RequireAtLeastOneMemberType<Shape, Keys extends PropertyKey> = [
+    Keys,
+] extends [never]
+    ? Simplify<Shape>
+    : {
           [Key in Keys]-?: Simplify<
               ExceptType<Shape, Keys> &
-                  Required<Pick<Shape, Key>> &
-                  Partial<Pick<Shape, Exclude<Keys, Key>>>
+                  Required<Pick<Shape, Key & keyof Shape>> &
+                  Partial<Pick<Shape, Exclude<Keys, Key> & keyof Shape>>
           >;
-      }[Keys]
-    : never;
+      }[Keys];

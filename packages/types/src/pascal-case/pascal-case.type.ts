@@ -6,9 +6,10 @@ import type { ToCaseType } from "../types/words.type.js";
  *
  * Words split at separators, at a change from lower to upper case, before the
  * last capital of an acronym, and between letters and digits. An apostrophe
- * between letters is dropped. Only ASCII characters separate words; other
- * symbols stay in their word. A text that is not one literal, or that has 200
- * characters or more, gives `string`. A union is converted member by member.
+ * between letters is dropped. Only ASCII characters separate words and only
+ * ASCII digits are digits; other symbols stay in their word. A text that is not
+ * one literal, or that has 200 characters or more, gives `string`. A union is
+ * converted member by member.
  *
  * @example
  * type Name = PascalCase<"user_id">;

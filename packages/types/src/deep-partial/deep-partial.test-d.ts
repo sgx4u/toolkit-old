@@ -33,7 +33,7 @@ describe("DeepPartial", () => {
         >().toEqualTypeOf<{ at?: Date; run?: () => void; id?: string }>();
     });
 
-    it("walks a plain name and message, not an error", () => {
+    it("walks a plain name and message, not an exact Error", () => {
         expectTypeOf<
             DeepPartial<{ name: string; message: string }>
         >().toEqualTypeOf<{ name?: string; message?: string }>();

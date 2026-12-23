@@ -40,4 +40,10 @@ describe("CamelCase", () => {
             [key: string]: 1;
         }>();
     });
+
+    it("keeps a decomposed accent with its letter", () => {
+        expectTypeOf<
+            CamelCase<"CAFE\u0301_bar">
+        >().toEqualTypeOf<"cafe\u0301Bar">();
+    });
 });

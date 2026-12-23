@@ -1,10 +1,12 @@
-import type { ExceptType } from "../types/keys.type.js";
+import type { ExceptType, KeysOfUnionType } from "../types/keys.type.js";
 import type { Simplify } from "../simplify/simplify.type.js";
 
 /**
  * An object in which the named keys are all present or all absent.
  *
- * The other keys do not change. A union is changed member by member.
+ * The other keys do not change. A union is changed member by member: each
+ * member gets the rule for the named keys it has, and one with none of them
+ * stays as it is.
  *
  * @example
  * type Options = RequireAllOrNone<
@@ -18,8 +20,15 @@ import type { Simplify } from "../simplify/simplify.type.js";
  */
 export type RequireAllOrNone<
     Shape,
-    Keys extends keyof Shape,
+    Keys extends KeysOfUnionType<Shape>,
 > = Shape extends unknown
-    ? | Simplify<ExceptType<Shape, Keys> & Required<Pick<Shape, Keys>>>
-      | Simplify<ExceptType<Shape, Keys> & Partial<Record<Keys, never>>>
+    ? RequireAllOrNoneMemberType<Shape, Extract<Keys, keyof Shape>>
     : never;
+
+/** The rule for one member of a union. One with none of the keys stays. */
+type RequireAllOrNoneMemberType<Shape, Keys extends keyof Shape> = [
+    Keys,
+] extends [never]
+    ? Simplify<Shape>
+    : | Simplify<ExceptType<Shape, Keys> & Required<Pick<Shape, Keys>>>
+      | Simplify<ExceptType<Shape, Keys> & Partial<Record<Keys, never>>>;
