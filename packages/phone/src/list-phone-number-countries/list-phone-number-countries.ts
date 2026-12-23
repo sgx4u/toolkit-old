@@ -11,6 +11,7 @@ import { phonePlanByCountry } from "../data/phone-number.data.js";
  * listPhoneNumberCountries().includes("ZZ") // false
  * @see {@link isPhoneNumber} Checks one telephone number.
  * @see {@link formatPhoneNumber} Writes an accepted number in a chosen format.
+ * @see {@link parsePhoneNumber} Gives the country of one number.
  */
 export function listPhoneNumberCountries(): string[] {
     return Object.keys(phonePlanByCountry).sort();
