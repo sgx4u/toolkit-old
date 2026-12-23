@@ -1,11 +1,13 @@
 {
     "name": "@sgx4u/shell-toolkit",
     "version": "1.0.0",
-    "description": "Splits a POSIX shell command into arguments, and quotes an argument for one.",
+    "description": "Reads a POSIX shell command line into its commands and arguments, and quotes an argument for one.",
     "keywords": [
         "shell",
         "shell-toolkit",
         "helpers",
+        "command-parser",
+        "bash",
         "typescript",
         "utility"
     ],
