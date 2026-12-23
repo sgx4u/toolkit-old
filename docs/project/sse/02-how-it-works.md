@@ -39,7 +39,7 @@ parseServerSentEvents("event: add\ndata: 1\ndata: 2\n\n");
 // [{ event: "add", data: "1\n2", id: "" }]
 ```
 
-Line ends inside `data` come back as `\n`. One event may hold 10,000,000 characters, or what `maximumEventSize` says, so a server that never ends an event cannot fill the memory.
+Line ends inside `data` come back as `\n`. In the piece parser, the reader and the client one event may hold 10,000,000 characters, or what `maximumEventSize` says, so a server that never ends an event cannot fill the memory. `parseServerSentEvents` takes a whole text and has no limit.
 
 <br />
 
@@ -66,7 +66,7 @@ Leaving the loop cancels the request's body.
 
 <h2 id="serving">📤 Serving events</h2>
 
-`createServerSentEventResponse` takes an iterable, an async iterable or a stream of events. It sends a comment after 15 quiet seconds, reads the next event only when the client has room, and closes the source when the client goes away. An async generator that is waiting closes when its wait ends, so give your own waits the request's signal.
+`createServerSentEventResponse` takes an iterable, an async iterable or a stream of events. It sends a comment after 15 quiet seconds, reads the next event only when the client has room, and closes the source when the client goes away. An async generator that is waiting closes when its wait ends, so give your own waits the request's signal. An error of the source breaks the response, and `onError` is told why.
 
 ```ts
 import { createServerSentEventResponse } from "@sgx4u/sse-toolkit";
@@ -83,9 +83,9 @@ export function GET(request: Request): Response {
 
 <h2 id="channel">🔁 Coming back</h2>
 
-`createServerSentEventChannel` keeps the last 100 events. A subscriber with a `lastEventId` first gets what came after it. When that id is no longer kept, it gets all that is kept and `hasMissedEvents` is true. Without a `lastEventId` it gets only new events; pass `""` to get everything kept, such as a reply that is still being written when a page reloads.
+`createServerSentEventChannel` keeps the last 1000 events. A subscriber with a `lastEventId` first gets what came after it. When that id is no longer kept, it gets all that is kept and `hasMissedEvents` is true. Give each event its own id. With a repeated id, replay starts after the oldest kept one. Without a `lastEventId` it gets only new events; pass `""` to get everything kept, such as a reply that is still being written when a page reloads.
 
-A subscriber that falls more than 1000 events behind gets an error. Its connection breaks, the client reconnects and reads the rest from the history. The channel lives in one process, so with several servers a client has to come back to the same one.
+A subscriber that falls more than 1000 events behind gets an error. Its connection breaks, the client reconnects and reads what the history still holds. When more was published than it keeps, `hasMissedEvents` is true. The channel lives in one process, so with several servers a client has to come back to the same one.
 
 <br />
 
@@ -94,8 +94,9 @@ A subscriber that falls more than 1000 events behind gets an error. Its connecti
 `connectServerSentEvents` is `fetch` with a loop around it.
 
 - A network error, a silent connection (`idleTimeout`), a status of 408, 429, 500, 502, 503 or 504, and a stream the server closes all lead to a reconnect.
-- The wait is the server's `retry:` time, or about `baseDelay`, and doubles while it keeps failing.
+- The wait is the server's `retry:` time, or about `baseDelay`, and doubles while it keeps failing. After a connection that gave no event it is at least 100 milliseconds.
 - A status of 204 ends the loop. Other statuses and a response that is not an event stream end it with an error.
+- An address that `fetch` cannot open, such as one without `http://`, is an error at once.
 - Reconnects are off for any method but `GET`, because sending a request again can repeat paid or unsafe work. `isReconnectEnabled` changes that.
 
 Because a `GET` reconnects after the server closes the stream, leave the loop on your last event, or answer 204 when there is nothing more.
@@ -104,18 +105,22 @@ Because a `GET` reconnects after the server closes the stream, leave the loop on
 
 <h2 id="node">🧱 Servers without a web Response</h2>
 
-Express and NestJS give you a Node response. Set the headers and pipe the events through the writer. This sends no keep-alives.
+Express and NestJS give you a Node response. Set the headers and send the events through the writer. `pipeline` cancels the events when the client goes away, and an event that cannot be written fails only that response. This sends no keep-alives.
 
 ```ts
-import { Readable } from "node:stream";
+import { pipeline, Readable } from "node:stream";
 import {
     createServerSentEventWriter,
     SERVER_SENT_EVENT_HEADERS,
 } from "@sgx4u/sse-toolkit";
 
 response.writeHead(200, SERVER_SENT_EVENT_HEADERS);
-Readable.fromWeb(events.pipeThrough(createServerSentEventWriter())).pipe(
+pipeline(
+    Readable.fromWeb(events.pipeThrough(createServerSentEventWriter())),
     response,
+    (error) => {
+        if (error) console.error(error);
+    },
 );
 ```
 

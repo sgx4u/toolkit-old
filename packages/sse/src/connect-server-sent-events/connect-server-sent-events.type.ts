@@ -48,7 +48,8 @@ export type ConnectServerSentEventsArgumentsType = {
     /**
      * Milliseconds to wait before a reconnect while the server has sent no
      * `retry:`. The wait is a random time from half of it to all of it, and
-     * doubles while the reconnects keep failing. A number above 0.
+     * doubles while the reconnects keep failing. A number above 0. A `retry:`
+     * below 100 is raised to 100 after a connection that gave no event.
      *
      * @defaultValue 1000
      */

@@ -36,9 +36,15 @@ type QueueType<Item> = {
  * the channel and a count, so an id from before a server restart is not taken
  * for a new one. A subscriber that falls more than `maximumQueueSize` events
  * behind gets the ones that are waiting and then an error, which breaks its
- * response, so its client connects again and reads the rest from the history.
- * `lastEventId` may be the header as your server reads it, also for an id with
- * letters outside ASCII. After `close`, a new subscriber still gets the kept events it asks for.
+ * response, so its client connects again and reads what the history still
+ * holds. Events that are no longer kept are lost to it, and `hasMissedEvents`
+ * says so. `lastEventId` may be the header as your server reads it, also for
+ * an id with letters outside ASCII. After `close`, a new subscriber still gets
+ * the kept events it asks for.
+ *
+ * Give each event its own id. With a repeated id, replay starts after the
+ * oldest kept one, so a client may get an event twice but none that is kept is
+ * left out.
  *
  * The history and the subscribers live in the memory of one process. With
  * several servers, a client has to come back to the same one.
@@ -57,7 +63,7 @@ type QueueType<Item> = {
  * @see {@link connectServerSentEvents} Sends `Last-Event-ID` when it reconnects.
  */
 export function createServerSentEventChannel({
-    historySize = 100,
+    historySize = 1000,
     maximumQueueSize = 1000,
 }: CreateServerSentEventChannelArgumentsType = {}): ServerSentEventChannelType {
     assertCount({ name: "historySize", value: historySize, minimum: 0 });
@@ -86,20 +92,15 @@ export function createServerSentEventChannel({
         if (lastEventId === "") {
             return { events: kept, hasMissedEvents: droppedId !== undefined };
         }
-        for (let index = kept.length - 1; index >= 0; index -= 1) {
-            if (isSameId(kept[index]!.id, lastEventId)) {
-                return {
-                    events: kept.slice(index + 1),
-                    hasMissedEvents: false,
-                };
-            }
+        // The client has the newest event that was dropped: all that is kept
+        // came after it.
+        if (droppedId !== undefined && isSameId(droppedId, lastEventId)) {
+            return { events: kept, hasMissedEvents: false };
         }
+        const index = kept.findIndex(({ id }) => isSameId(id, lastEventId));
+        if (index === -1) return { events: kept, hasMissedEvents: true };
 
-        // The client has the newest event that was dropped: nothing is lost.
-        const isUpToDate =
-            droppedId !== undefined && isSameId(droppedId, lastEventId);
-
-        return { events: kept, hasMissedEvents: !isUpToDate };
+        return { events: kept.slice(index + 1), hasMissedEvents: false };
     }
 
     return {
@@ -140,14 +141,6 @@ export function createServerSentEventChannel({
             subscribers.clear();
         },
     };
-}
-
-/**
- * Reports whether a `Last-Event-ID` means this id, given as it is or as a
- * server reads it from the header.
- */
-function isSameId(id: string, lastEventId: string): boolean {
-    return id === lastEventId || toHeaderValue(id) === lastEventId;
 }
 
 /** Fails for a size that is not a whole number of at least `minimum`. */
@@ -200,6 +193,14 @@ function createQueue<Item>(): QueueType<Item> {
             return items.length - head;
         },
     };
+}
+
+/**
+ * Reports whether a `Last-Event-ID` means this id, given as it is or as a
+ * server reads it from the header.
+ */
+function isSameId(id: string, lastEventId: string): boolean {
+    return id === lastEventId || toHeaderValue(id) === lastEventId;
 }
 
 /** Makes the iterator of one subscriber and adds it to the channel. */

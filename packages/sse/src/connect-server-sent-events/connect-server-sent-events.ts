@@ -12,6 +12,12 @@ const functionName = "connectServerSentEvents";
 /** Statuses of a server that is busy or restarting, worth another try. */
 const temporaryStatuses = new Set([408, 429, 500, 502, 503, 504]);
 
+/** The kinds of address the global `fetch` can open. */
+const fetchedProtocols = new Set(["http:", "https:", "data:", "blob:"]);
+
+/** The shortest wait after a connection that gave no event, whatever `retry:` says. */
+const emptyConnectionDelay = 100;
+
 /**
  * Opens an event stream with `fetch`, yields its events, and reconnects when
  * the connection ends.
@@ -21,14 +27,16 @@ const temporaryStatuses = new Set([408, 429, 500, 502, 503, 504]);
  * again after a network error, a silent connection, a status of 408, 429, 500,
  * 502, 503 or 504, and also after the server closes the stream. It sends the
  * last id as `Last-Event-ID`, waits the server's `retry:` time, or about
- * `baseDelay` when it sent none, and waits longer while it keeps failing. With reconnects off the loop ends
- * when the stream ends and rejects when it breaks.
+ * `baseDelay` when it sent none, and waits longer while it keeps failing.
+ * After a connection that gave no event it waits at least 100 milliseconds.
+ * With reconnects off the loop ends when the stream ends and rejects when it
+ * breaks.
  *
  * The loop ends when the server answers 204. To stop it yourself, leave the
  * loop when you get your last event, or abort `signal`.
  *
  * @throws {RangeError} As a rejection of the loop, when an argument is out of range or one event is longer than `maximumEventSize`.
- * @throws {TypeError} As a rejection of the loop, for a header that is not valid, and with the global `fetch` for an address or a method that is not.
+ * @throws {TypeError} As a rejection of the loop, for a header that is not valid, for a last event id with a control character other than tab, and with the global `fetch` for a method that is not valid or an address that is not an `http:`, `https:`, `data:` or `blob:` one.
  * @throws As a rejection of the loop, a {@link ServerSentEventResponseErrorType} for a status that is not retried or a response that is not an event stream, the reason of `signal`, or the last error when no reconnect is left.
  * @example
  * const events = connectServerSentEvents({
@@ -68,6 +76,8 @@ export async function* connectServerSentEvents(
 
     while (true) {
         signal?.throwIfAborted();
+        assertSendableId(lastEventId);
+        let hasEvent = false;
         const reader = createEventReader({
             functionName,
             maximumEventSize,
@@ -111,6 +121,9 @@ export async function* connectServerSentEvents(
                     reader,
                     idleTimeout,
                     signal,
+                    onEvent: () => {
+                        hasEvent = true;
+                    },
                 });
             } finally {
                 lastEventId = reader.lastEventId;
@@ -126,7 +139,13 @@ export async function* connectServerSentEvents(
         attempt += 1;
         // Only a failure can get here: an open stream set the count back to 0.
         if (attempt > maximumAttempts) throw failure?.error;
-        const delay = getDelay({ attempt, retry, baseDelay, maximumDelay });
+        const delay = getDelay({
+            attempt,
+            retry,
+            baseDelay,
+            maximumDelay,
+            hasEvent,
+        });
         onReconnect?.({ attempt, delay, error: failure?.error });
         await sleep({
             duration: delay,
@@ -192,7 +211,29 @@ function assertRequest({
     const requestHeaders = new Headers(headers);
     // Your own `fetch` may take an address that `Request` does not.
     if (fetchResponse === undefined) {
-        new Request(url, { method, headers: requestHeaders });
+        const request = new Request(url, { method, headers: requestHeaders });
+        const { protocol } = new URL(request.url);
+        // `localhost:3000` without `http://` is an address of its own kind.
+        if (!fetchedProtocols.has(protocol)) {
+            throw new TypeError(
+                `${functionName}: url must be an http, https, data or blob address, received the protocol ${protocol}`,
+            );
+        }
+    }
+}
+
+/**
+ * Throws for a last event id that `fetch` refuses as a header, which would
+ * otherwise fail every reconnect like a lost network.
+ */
+function assertSendableId(lastEventId: string): void {
+    const isRefused = Array.from(lastEventId).some(
+        (mark) => (mark < " " && mark !== "\t") || mark === "\u007f",
+    );
+    if (isRefused) {
+        throw new TypeError(
+            `${functionName}: the last event id must hold no control character to be sent as a header, received ${JSON.stringify(lastEventId)}`,
+        );
     }
 }
 
@@ -247,11 +288,13 @@ async function* readConnection({
     reader,
     idleTimeout,
     signal,
+    onEvent,
 }: {
     response: Response;
     reader: EventReaderType;
     idleTimeout: number;
     signal: AbortSignal | undefined;
+    onEvent: () => void;
 }): AsyncGenerator<
     ServerSentEventType,
     { error: unknown } | undefined,
@@ -274,6 +317,7 @@ async function* readConnection({
                 return { error };
             }
             if (step.done === true) return undefined;
+            onEvent();
             yield step.value;
         }
     } finally {
@@ -282,8 +326,8 @@ async function* readConnection({
 }
 
 /**
- * The wait before a reconnect: the server's `retry` time at first, then
- * exponential backoff with half of it random, so that many clients of a
+ * The wait before a reconnect: the server's `retry` time at first, kept above
+ * a short pause when the connection gave no event, then exponential backoff with half of it random, so that many clients of a
  * server that restarts do not all come back at once.
  */
 function getDelay({
@@ -291,13 +335,17 @@ function getDelay({
     retry,
     baseDelay,
     maximumDelay,
+    hasEvent,
 }: {
     attempt: number;
     retry: number | undefined;
     baseDelay: number;
     maximumDelay: number;
+    hasEvent: boolean;
 }): number {
-    if (attempt === 1 && retry !== undefined) return retry;
+    if (attempt === 1 && retry !== undefined) {
+        return hasEvent ? retry : Math.max(retry, emptyConnectionDelay);
+    }
 
     const base = Math.max(baseDelay, retry ?? 0);
 

@@ -15,7 +15,8 @@ import type { CreateServerSentEventResponseArgumentsType } from "./create-server
  * closed. A stream and a channel subscription close at once; an async
  * generator that is waiting closes when its wait ends, so give your own waits
  * the same signal. An error of `events`, or an event that cannot be written,
- * fails the body, and the client sees a broken connection.
+ * fails the body, and the client sees a broken connection. `onError` is told
+ * why, so that you can log it.
  *
  * @throws {RangeError} When `heartbeatInterval` is not above 0.
  * @example
@@ -31,6 +32,7 @@ export function createServerSentEventResponse({
     heartbeatInterval = 15_000,
     signal,
     headers,
+    onError,
 }: CreateServerSentEventResponseArgumentsType): Response {
     if (!(heartbeatInterval > 0)) {
         throw new RangeError(
@@ -44,9 +46,9 @@ export function createServerSentEventResponse({
         else responseHeaders.set(name, value);
     });
 
-    return new Response(createBody({ events, heartbeatInterval, signal }), {
-        headers: responseHeaders,
-    });
+    const body = createBody({ events, heartbeatInterval, signal, onError });
+
+    return new Response(body, { headers: responseHeaders });
 }
 
 /** Makes the body stream that pulls events and sends the keep-alives. */
@@ -54,10 +56,12 @@ function createBody({
     events,
     heartbeatInterval,
     signal,
+    onError,
 }: {
     events: AsyncItemsType<ServerSentEventInputType>;
     heartbeatInterval: number;
     signal: AbortSignal | undefined;
+    onError: ((error: unknown) => void) | undefined;
 }): ReadableStream<Uint8Array> {
     const encoder = new TextEncoder();
     const source = toAsyncIterable(events)[Symbol.asyncIterator]();
@@ -127,6 +131,7 @@ function createBody({
                 finish();
                 closeSource();
                 controller.error(error);
+                onError?.(error);
             }
         },
         cancel() {

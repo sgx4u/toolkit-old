@@ -205,4 +205,32 @@ describe("createServerSentEventResponse", () => {
             );
         },
     );
+
+    it.each([
+        [
+            "an error of the source",
+            new ReadableStream<ServerSentEventInputType>({
+                start: (controller) => controller.error(new Error("lost")),
+            }),
+            "lost",
+        ],
+        ["an event that cannot be written", [{ event: "a\nb" }], "event"],
+    ])("tells onError about %s", async (_name, events, message) => {
+        const onError = vi.fn();
+        const response = createServerSentEventResponse({ events, onError });
+
+        await expect(response.text()).rejects.toThrow(message);
+        expect(onError).toHaveBeenCalledOnce();
+        expect(onError.mock.calls[0]![0].message).toContain(message);
+    });
+
+    it("does not call onError when the client goes away", async () => {
+        const onError = vi.fn();
+        const response = createServerSentEventResponse({
+            events: openStream(() => {}),
+            onError,
+        });
+        await response.body!.cancel();
+        expect(onError).not.toHaveBeenCalled();
+    });
 });

@@ -17,7 +17,8 @@ export type ReadEventsArgumentsType = {
 
 /**
  * Yields the events of a stream of pieces. The source is cancelled when the
- * consumer stops early, on an abort, on a timeout and on an error.
+ * consumer stops early, on an abort, on a timeout and on an error. No event is
+ * given after `signal` aborts.
  */
 export async function* readEvents({
     source,
@@ -41,9 +42,23 @@ export async function* readEvents({
         } catch (error) {
             // The events before the one that is too long are still given, so
             // the result does not depend on where the pieces were cut.
-            yield* events;
+            yield* untilAborted({ events, signal });
             throw error;
         }
-        yield* events;
+        yield* untilAborted({ events, signal });
+    }
+}
+
+/** Yields the events of one piece, and throws when `signal` aborts between them. */
+function* untilAborted({
+    events,
+    signal,
+}: {
+    events: ServerSentEventType[];
+    signal: AbortSignal | undefined;
+}): Generator<ServerSentEventType, void, undefined> {
+    for (const event of events) {
+        signal?.throwIfAborted();
+        yield event;
     }
 }
