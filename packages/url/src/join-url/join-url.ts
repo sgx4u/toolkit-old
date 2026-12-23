@@ -9,12 +9,13 @@ import { cleanUrlText, splitUrl } from "../utils/url-text.util.js";
  * base, leading slashes become one slash, but a part with a scheme, such as
  * `https://`, is kept as written. A trailing slash of the last path stays.
  * A base that is only a scheme, such as `https://`, `myapp://` or `file:///`,
- * keeps its slashes, so the next part follows them.
- * Empty parts are skipped. The queries of all parts are kept in order, after
- * the path, and so is the last fragment. Tabs and line breaks are removed, as
- * a browser does, and so are spaces around the base. The parts are not encoded and `..` is not
- * resolved, so encode a value from a user with `encodeURIComponent` or fill
- * it in with {@link formatPathPattern}.
+ * keeps its slashes, so the next part follows them. After `file://`, a path
+ * with a slash in front keeps one. Empty parts are skipped. The queries of all
+ * parts are kept in order, after the path, and so is the last fragment. Tabs
+ * and line breaks are removed, as a browser does, and so are spaces around the
+ * base. The parts are not encoded and `..` is not resolved, so encode a value
+ * from a user with `encodeURIComponent` or fill it in with
+ * {@link formatPathPattern}.
  *
  * @example
  * joinUrl(["https://example.com/api/", "/users", "42"]) // "https://example.com/api/users/42"
@@ -62,6 +63,8 @@ function appendPath({ path, next }: { path: string; next: string }): string {
     while (end > 0 && "/\\".includes(path[end - 1]!)) end -= 1;
 
     const rest = next.slice(start);
+    // A file URL has no host here, so an absolute path keeps its first slash.
+    if (/^file:\/\/$/i.test(path) && start > 0) return `${path}/${rest}`;
     if (/^[a-z][a-z\d+.-]*:\/{2,}$/i.test(path)) return `${path}${rest}`;
     if (path === "") return /^[/\\]/.test(next) ? `/${rest}` : rest;
 

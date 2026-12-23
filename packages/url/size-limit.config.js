@@ -4,14 +4,14 @@ const sizeLimitConfig = [
         name: "joinUrl",
         path: "dist/index.js",
         import: "{ joinUrl }",
-        limit: "0.45 kB",
+        limit: "0.47 kB",
         brotli: true,
     },
     {
         name: "buildUrl",
         path: "dist/index.js",
         import: "{ buildUrl }",
-        limit: "1.54 kB",
+        limit: "1.56 kB",
         brotli: true,
     },
     {
@@ -136,7 +136,7 @@ const sizeLimitConfig = [
     {
         name: "root",
         path: "dist/index.js",
-        limit: "8.09 kB",
+        limit: "8.08 kB",
         brotli: true,
     },
 ];

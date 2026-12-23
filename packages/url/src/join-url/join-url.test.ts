@@ -28,7 +28,7 @@ describe("joinUrl", () => {
         [["//", "a.com"], "/a.com"],
         [["myapp://", "home"], "myapp://home"],
         [["com.example.app://", "/open", "1"], "com.example.app://open/1"],
-        [["file://", "/tmp/a"], "file://tmp/a"],
+        [["file://", "/tmp/a"], "file:///tmp/a"],
         [["file:///", "tmp/a"], "file:///tmp/a"],
         [[], ""],
     ])("joins %j", (parts, expected) => {
