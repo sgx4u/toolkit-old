@@ -6,10 +6,9 @@ import type { GlobToRegExpArgumentsType } from "./glob-to-reg-exp.type.js";
  *
  * The syntax is the one {@link matchesGlob} uses, a leading `!` included,
  * and the expression matches the same paths. The call takes the bare
- * pattern or one arguments object. It takes one
- * pattern: for a list with `!` exclusions use {@link matchesGlob}. The
- * expression has no `u` flag, so `?` and a class each match one UTF-16
- * code unit.
+ * pattern or one arguments object. It takes one pattern: for a list with
+ * `!` exclusions use {@link matchesGlob}. The expression has no `u` flag,
+ * so `?` and a class each match one UTF-16 code unit.
  *
  * The result matches nothing when the pattern is past a limit of
  * {@link matchesGlob}, when the source would be longer than 30,000
