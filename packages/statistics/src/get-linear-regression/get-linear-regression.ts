@@ -37,10 +37,14 @@ export function getLinearRegression<Item>({
 
     const slope = sumProducts / sumSquaredX;
     const intercept = meanY - slope * meanX;
+    // Rounding can put a straight line just above 1.
     const rSquared =
         sumSquaredY === 0
             ? 1
-            : (sumProducts * sumProducts) / (sumSquaredX * sumSquaredY);
+            : Math.min(
+                  (sumProducts * sumProducts) / (sumSquaredX * sumSquaredY),
+                  1,
+              );
 
     return { slope, intercept, rSquared };
 }

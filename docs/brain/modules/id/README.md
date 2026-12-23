@@ -48,7 +48,7 @@ Callers create the common kinds of identifier from a secure random source, read 
 8. `createReadableCode` makes a code without look-alike characters, and `parseReadableCode` reads what a person typed.
 9. `shortenUuid`, `expandUuid`, `encodeBase62`, `decodeBase62`, `encodeNumericId` and `decodeNumericId` write UUIDs, bytes and numbers as short text and read them back.
 
-**Out of scope:** a random UUID, which `crypto.randomUUID()` gives; checking an id, such as `isUuid` and `isUlid`, which is the [`validate`](../validate/README.md) package's; CUID2, which needs SHA-3; hashing and signing, which are planned for [`crypto`](../crypto/README.md); ids a server coordinates; a short id apart from `createNanoId` with an alphabet; a UUID's version number and the all-zero UUID, which are one character and a literal; a check of a prefixed id apart from `parsePrefixedId` with a `prefix`; a counter in memory, which restarts with the process and is unsafe for invoice numbers.
+**Out of scope:** a random UUID, which `crypto.randomUUID()` gives; checking an id, such as `isUuid` and `isUlid`, which is the [`validate`](../validate/README.md) package's; CUID2, which needs SHA-3; hashing and signing, which are the [`crypto`](../crypto/README.md) package's; ids a server coordinates; a short id apart from `createNanoId` with an alphabet; a UUID's version number and the all-zero UUID, which are one character and a literal; a check of a prefixed id apart from `parsePrefixedId` with a `prefix`; a counter in memory, which restarts with the process and is unsafe for invoice numbers.
 **Done when:** the package passes `pnpm check` and its docs match the code.
 
 <br />
