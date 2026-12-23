@@ -53,18 +53,6 @@ export function applyPatch({
     return applied;
 }
 
-/** Applies hunks written with LF to a text whose line ends are all CRLF. */
-function applyCrlfHunks(
-    text: string,
-    hunks: readonly UnifiedDiffHunkType[],
-    maxOffset: number | undefined,
-): ApplyUnifiedDiffResultType {
-    const result = applyHunks(text.replaceAll("\r\n", "\n"), hunks, maxOffset);
-    if (!result.applied) return result;
-
-    return { applied: true, text: result.text.replaceAll("\n", "\r\n") };
-}
-
 /**
  * The one file of a patch, or the index of the hunk that makes it unusable.
  */
@@ -164,6 +152,18 @@ function takesCrlfEndings(
             hunk.lines.every((line) => !line.text.endsWith("\r")),
         )
     );
+}
+
+/** Applies hunks written with LF to a text whose line ends are all CRLF. */
+function applyCrlfHunks(
+    text: string,
+    hunks: readonly UnifiedDiffHunkType[],
+    maxOffset: number | undefined,
+): ApplyUnifiedDiffResultType {
+    const result = applyHunks(text.replaceAll("\r\n", "\n"), hunks, maxOffset);
+    if (!result.applied) return result;
+
+    return { applied: true, text: result.text.replaceAll("\n", "\r\n") };
 }
 
 /**

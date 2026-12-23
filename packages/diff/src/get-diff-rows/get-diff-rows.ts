@@ -1,6 +1,6 @@
-import { diffText } from "../diff-text/diff-text.js";
 import { toCount } from "../utils/count.util.js";
 import { diffTokens } from "../utils/diff.util.js";
+import { splitSegments } from "../utils/segment.util.js";
 import type { DiffTextPartType } from "../diff-text/diff-text.type.js";
 import type {
     DiffRowSideType,
@@ -57,7 +57,13 @@ export function getDiffRows({
     second,
     contextLines,
 }: GetDiffRowsArgumentsType): DiffRowType[] {
-    const rows = listRows(splitRowLines(first), splitRowLines(second));
+    // Made once for all lines, and here so that importing does no work.
+    const segmenter = new Intl.Segmenter("en", { granularity: "word" });
+    const rows = listRows(
+        splitRowLines(first),
+        splitRowLines(second),
+        segmenter,
+    );
     if (contextLines === undefined) return rows;
 
     return keepContext(rows, toCount(contextLines));
@@ -79,6 +85,7 @@ function splitRowLines(text: string): string[] {
 function listRows(
     first: readonly string[],
     second: readonly string[],
+    segmenter: Intl.Segmenter,
 ): DiffRowType[] {
     const rows: DiffRowType[] = [];
     let firstIndex = 0;
@@ -91,6 +98,7 @@ function listRows(
             second: second.slice(secondIndex, secondIndex + added),
             firstIndex,
             secondIndex,
+            segmenter,
         });
         firstIndex += removed;
         secondIndex += added;
@@ -125,6 +133,23 @@ function listRows(
     return rows;
 }
 
+/** The changed rows and `contextLines` equal rows on each side of them. */
+function keepContext(
+    rows: readonly DiffRowType[],
+    contextLines: number,
+): DiffRowType[] {
+    const isKept = new Uint8Array(rows.length);
+    let marked = 0;
+    for (const [index, row] of rows.entries()) {
+        if (row.type === "equal") continue;
+        const end = Math.min(rows.length, index + contextLines + 1);
+        marked = Math.max(marked, index - contextLines, 0);
+        for (; marked < end; marked += 1) isKept[marked] = 1;
+    }
+
+    return rows.filter((_row, index) => isKept[index] === 1);
+}
+
 /** Adds the rows of one block of removed and added lines. */
 function addReplacedRows(
     rows: DiffRowType[],
@@ -133,17 +158,19 @@ function addReplacedRows(
         second,
         firstIndex,
         secondIndex,
+        segmenter,
     }: {
         first: readonly string[];
         second: readonly string[];
         firstIndex: number;
         secondIndex: number;
+        segmenter: Intl.Segmenter;
     },
 ): void {
     let firstDone = 0;
     let secondDone = 0;
     const ends: [number, number][] = [
-        ...findSimilarPairs(first, second),
+        ...findSimilarPairs(first, second, segmenter),
         [first.length, second.length],
     ];
     for (const [firstEnd, secondEnd] of ends) {
@@ -152,6 +179,7 @@ function addReplacedRows(
                 toChangeRow(
                     [firstIndex + firstDone, first[firstDone] as string],
                     [secondIndex + secondDone, second[secondDone] as string],
+                    segmenter,
                 ),
             );
             firstDone += 1;
@@ -176,6 +204,7 @@ function addReplacedRows(
                 toChangeRow(
                     [firstIndex + firstEnd, first[firstEnd] as string],
                     [secondIndex + secondEnd, second[secondEnd] as string],
+                    segmenter,
                 ),
             );
             firstDone += 1;
@@ -203,12 +232,11 @@ function toSide(
 function findSimilarPairs(
     first: readonly string[],
     second: readonly string[],
+    segmenter: Intl.Segmenter,
 ): [number, number][] {
     const pairCount = first.length * second.length;
     if (pairCount === 0 || pairCount > maximumPairCount) return [];
 
-    // Made here, so that importing this package does no work.
-    const segmenter = new Intl.Segmenter("en", { granularity: "word" });
     const firstWords = first.map((line) => countWords(line, segmenter));
     const secondWords = second.map((line) => countWords(line, segmenter));
     const width = second.length + 1;
@@ -254,8 +282,12 @@ function findSimilarPairs(
 function toChangeRow(
     [firstIndex, firstText]: [number, string],
     [secondIndex, secondText]: [number, string],
+    segmenter: Intl.Segmenter,
 ): DiffRowType {
-    const parts = diffText({ first: firstText, second: secondText });
+    const parts = diffTokens(
+        splitSegments(firstText, segmenter),
+        splitSegments(secondText, segmenter),
+    );
 
     return {
         type: "change",
@@ -298,21 +330,4 @@ function getSimilarity(first: LineWordsType, second: LineWordsType): number {
     }
 
     return (2 * shared) / (first.total + second.total);
-}
-
-/** The changed rows and `contextLines` equal rows on each side of them. */
-function keepContext(
-    rows: readonly DiffRowType[],
-    contextLines: number,
-): DiffRowType[] {
-    const isKept = new Uint8Array(rows.length);
-    let marked = 0;
-    for (const [index, row] of rows.entries()) {
-        if (row.type === "equal") continue;
-        const end = Math.min(rows.length, index + contextLines + 1);
-        marked = Math.max(marked, index - contextLines, 0);
-        for (; marked < end; marked += 1) isKept[marked] = 1;
-    }
-
-    return rows.filter((_row, index) => isKept[index] === 1);
 }

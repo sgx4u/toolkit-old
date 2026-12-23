@@ -1,4 +1,5 @@
 import { diffTokens } from "../utils/diff.util.js";
+import { splitSegments } from "../utils/segment.util.js";
 import type {
     DiffTextArgumentsType,
     DiffTextPartType,
@@ -16,10 +17,10 @@ import type {
  * one token and a punctuation mark is mostly one of its own, but a dot or an
  * apostrophe between letters or between digits stays in the word, so
  * `obj.name` and `3.14` are one word each. A line keeps its break when lines
- * are compared. The edit is the
- * shortest one up to 3,000 inserted and deleted tokens. Above that, everything
- * between the shared start and the shared end is one delete and one insert.
- * Two empty texts return `[]`. Nothing throws and no input is mutated.
+ * are compared. The edit is the shortest one up to 3,000 inserted and deleted
+ * tokens. Above that, everything between the shared start and the shared end
+ * is one delete and one insert. Two empty texts return `[]`. Nothing throws
+ * and no input is mutated.
  *
  * @example
  * diffText({ first: "a b", second: "a c" })
@@ -44,7 +45,10 @@ function splitDiffTokens(text: string, unit: DiffTextUnitType): string[] {
     if (text.length === 0) return [];
     if (unit === "line") return splitLinesKeepingBreaks(text);
 
-    return splitSegments(text, unit);
+    // English rules, so the result does not depend on the machine.
+    const segmenter = new Intl.Segmenter("en", { granularity: unit });
+
+    return splitSegments(text, segmenter);
 }
 
 /**
@@ -56,18 +60,4 @@ function splitDiffTokens(text: string, unit: DiffTextUnitType): string[] {
  */
 function splitLinesKeepingBreaks(text: string): string[] {
     return text.match(/[^\r\n]*(?:\r\n|\n|\r)|[^\r\n]+/gu) ?? [];
-}
-
-/**
- * Splits `text` into words or graphemes with the English rules of
- * `Intl.Segmenter`, so the result does not depend on the machine. Every
- * character is in one segment.
- */
-function splitSegments(
-    text: string,
-    granularity: "word" | "grapheme",
-): string[] {
-    const segmenter = new Intl.Segmenter("en", { granularity });
-
-    return Array.from(segmenter.segment(text), ({ segment }) => segment);
 }

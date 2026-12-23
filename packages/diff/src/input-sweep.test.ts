@@ -20,7 +20,7 @@ const ordinaryArguments: Record<string, unknown> = {
     diffText: { first: "hello", second: "hallo", unit: "word" },
     formatUnifiedDiff: { first: "hello", second: "hallo", contextLines: 1 },
     getDiffRows: { first: "hello", second: "hallo", contextLines: 1 },
-    parseUnifiedDiff: "Hello",
+    parseUnifiedDiff: "--- first\n+++ second\n@@ -1 +1 @@\n-hello\n+hallo\n",
     revertUnifiedDiff: {
         text: "hallo\n",
         patch: "@@ -1 +1 @@\n-hello\n+hallo\n",
@@ -79,6 +79,20 @@ describe("input sweep", () => {
             }
         },
     );
+
+    it("leaves a parsed file passed as the patch unchanged", () => {
+        const [file] = diffPackage.parseUnifiedDiff(
+            "--- first\n+++ second\n@@ -1 +1 @@\n-hello\n+hallo\n",
+        );
+        const patch = freezeDeep(file) as NonNullable<typeof file>;
+
+        expect(
+            diffPackage.applyUnifiedDiff({ text: "hello\n", patch }),
+        ).toEqual({ applied: true, text: "hallo\n" });
+        expect(
+            diffPackage.revertUnifiedDiff({ text: "hallo\n", patch }),
+        ).toEqual({ applied: true, text: "hello\n" });
+    });
 });
 
 /** Lists the ordinary argument and its awkward forms, all deeply frozen. */

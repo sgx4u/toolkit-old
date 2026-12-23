@@ -142,3 +142,24 @@ function describeRows(rows: readonly DiffRowType[]): string[] {
             `${row.type} ${row.first?.lineNumber ?? "-"} ${row.second?.lineNumber ?? "-"}`,
     );
 }
+
+describe("getDiffRows segmenter", () => {
+    it("makes one word segmenter for all the rows of a call", () => {
+        const Segmenter = Intl.Segmenter;
+        let made = 0;
+        class CountingSegmenter extends Segmenter {
+            constructor(...options: ConstructorParameters<typeof Segmenter>) {
+                super(...options);
+                made += 1;
+            }
+        }
+        Reflect.set(Intl, "Segmenter", CountingSegmenter);
+        try {
+            getDiffRows({ first: "a 1\nx\nb 1\n", second: "a 2\nx\nb 2\n" });
+        } finally {
+            Reflect.set(Intl, "Segmenter", Segmenter);
+        }
+
+        expect(made).toBe(1);
+    });
+});

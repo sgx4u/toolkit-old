@@ -308,4 +308,16 @@ describe("parseUnifiedDiff with the output of git", () => {
         );
         expect(performance.now() - started).toBeLessThan(1000);
     });
+
+    it("reads on while one side of a hunk still needs a line", () => {
+        const [file] = parseUnifiedDiff("@@ -1 +1,2 @@\n+x\n+y\n+z\n a\n");
+
+        expect(file?.hunks[0]?.lines.map((line) => line.type)).toEqual([
+            "add",
+            "add",
+            "add",
+            "context",
+        ]);
+        expect(file?.brokenHunkIndex).toBeUndefined();
+    });
 });

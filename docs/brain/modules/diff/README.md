@@ -41,7 +41,7 @@ Callers find what changed between two texts, show it or store it as a patch, and
 1. `diffText` returns the equal, inserted and deleted parts in order, by word, by line or by [grapheme](../../../glossary.md#string-words). The parts join back to both texts.
 2. The edit is the shortest one up to 3,000 inserted and deleted tokens. Above that, everything between the shared start and the shared end is one delete and one insert, so the call always has an answer and stays fast.
 3. `formatUnifiedDiff` writes a [unified diff](../../../glossary.md#diff-words) as git does, and `parseUnifiedDiff` reads one, including `git diff` output.
-4. `applyUnifiedDiff` applies one file's hunks, also a patch of hunks only, and searches near the stated line when the text has moved. A hunk ends at the lines its header states, and one short by the same number on both sides is read as having lost empty context lines, which the text must hold. A hunk that does not fit or cannot be read completely gives `applied: false` with its index, so a patch is never applied in part.
+4. `applyUnifiedDiff` applies one file's hunks, also a patch of hunks only, and searches near the stated line when the text has moved. A hunk ends once both sides have at least the lines its header states. One short by the same number on both sides, at most 1,000, with an added or removed line, no `\ No newline at end of file` marker and only blank lines before the next section or the end, is read as having lost empty context lines, which the text must hold. A hunk that does not fit or cannot be read completely gives `applied: false` with its index, so a patch is never applied in part.
 5. `revertUnifiedDiff` takes a patch back out of the patched text, with the same answers.
 6. `getDiffRows` lists the rows of a side by side or inline view, with line numbers and the changed words of replaced lines.
 7. Nothing throws and nothing mutates its input.
@@ -57,7 +57,7 @@ Callers find what changed between two texts, show it or store it as a patch, and
 ```text
 packages/diff/package.json      name @sgx4u/diff-toolkit, one export ".", scripts
 packages/diff/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
-packages/diff/src/utils/        diffTokens, the shortest edit of two token lists; readUnifiedDiff; applyPatch; toCount
+packages/diff/src/utils/        diffTokens, the shortest edit of two token lists; readUnifiedDiff; applyPatch; splitSegments; toCount
 packages/diff/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
 packages/diff/src/hostile-input.test.ts   every export finishes a 100,000 character input in time
 packages/diff/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary

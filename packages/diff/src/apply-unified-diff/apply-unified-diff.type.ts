@@ -10,8 +10,11 @@ export type ApplyUnifiedDiffArgumentsType = {
     patch: string | UnifiedDiffFileType;
     /**
      * How far a hunk may search for its context from where it is expected:
-     * its stated line, moved by as much as the hunk before it was.
-     * The default searches the whole text.
+     * its stated line, moved by as much as the hunk before it was. A fraction
+     * is cut to a whole number, and a negative number or `NaN` counts as `0`.
+     * When omitted, the whole text is searched.
+     *
+     * @defaultValue `Number.MAX_SAFE_INTEGER`
      */
     maxOffset?: number;
 };
