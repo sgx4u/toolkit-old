@@ -85,6 +85,6 @@ Left out:
 
 - `verifyHash`: `hashData` and a comparison; a plain digest is seldom secret.
 - `getRandomBytes`: `crypto.getRandomValues(new Uint8Array(count))` does it.
-- `getRandomString`: a random string from an alphabet belongs to the planned [`id`](../id/README.md) package.
+- `getRandomString`: a random string from an alphabet belongs to the [`id`](../id/README.md) package.
 
 [crypto/D-001](./README.md#d-001) is `proposed`; the code follows it, and only the Owner can accept it.
