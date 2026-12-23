@@ -164,6 +164,23 @@
 
 <br />
 
+<h2 id="file-words">📎 File words</h2>
+
+- **Accept list** — the text of the `accept` attribute of a file input, such as `image/*,.pdf`. `matchesFileAccept` judges a file by it. See [file](./brain/modules/file/README.md).
+- **EXIF orientation** — a number from 1 to 8 in a picture that says how to turn and mirror the stored pixels to show it. `getImageDimensions` returns it. See [file](./brain/modules/file/README.md).
+- **File signature** — the fixed bytes near the start of a file that name its format. `detectFileType` reads them. See [file](./brain/modules/file/README.md).
+
+<h2 id="geo-words">🌍 Geo words</h2>
+
+- **Antimeridian** — the meridian of 180 degrees, opposite Greenwich, where the longitude jumps from 180 to -180.
+- **Bearing** — a direction in degrees clockwise from north.
+- **Bounding box** — the area between two latitudes and two longitudes. `west` greater than `east` means it crosses the antimeridian. See [geo](./brain/modules/geo/README.md).
+- **Geohash** — a short text that names a cell of the earth; a longer one names a smaller cell.
+- **GeoJSON** — the JSON format of places and areas (RFC 7946), which writes longitude first.
+- **Great circle** — the shortest line between two places on a sphere.
+- **Polyline** — the compact text form of a path that Google Maps defines.
+- **Tile** — a square of a Web Mercator map, named by its zoom level, column and row.
+
 <h2 id="function-words">🎛️ Function words</h2>
 
 - **Debounce** — to run only after the calls stop for a while. See [function](./brain/modules/function/README.md).
@@ -270,11 +287,27 @@
 
 <br />
 
+<h2 id="locale-data-words">🗺️ Locale data words</h2>
+
+- **Calling code** — the digits that start an international telephone number of a country, such as `91`. Several countries can share one. See [locale-data](./brain/modules/locale-data/README.md).
+- **Minor digits** — how many digits ISO 4217 puts after the decimal point of a currency, such as `2` for `HUF` and `0` for `JPY`.
+- **Subdivision** — a state, province or other part of a country with an ISO 3166-2 code, such as `US-CA`.
+- **User-assigned code** — a code ISO 3166-1 leaves free for anyone to give a meaning, such as `XK`, which stands for Kosovo.
+
+<br />
+
 <h2 id="markdown-words">📝 Markdown words</h2>
 
 - **Fenced code block** — a Markdown block opened and closed by a run of at least three backticks or tildes. `extractCodeBlocks` reads these blocks. See [markdown](./brain/modules/markdown/README.md).
 - **Front matter** — the YAML or TOML block at the top of a Markdown file, opened and closed by `---` or `+++`. `splitFrontMatter` separates it from the body, and `extractHeadings` skips both forms.
 - **Heading anchor** — the GitHub slug of a Markdown heading: lower case, punctuation and images removed, spaces turned to `-`, with `-1`, `-2` and so on when the same slug repeats. `extractHeadings` returns these anchors.
+
+<br />
+
+<h2 id="money-words">💰 Money words</h2>
+
+- **Minor unit** — the smallest unit a currency counts in, such as a cent or a yen. A money amount is a whole number of them. See [money](./brain/modules/money/README.md).
+- **Money value** — a plain `{ amount, currency }`: minor units and an ISO 4217 code.
 
 <br />
 
@@ -303,6 +336,15 @@
 
 - **E.164** — the standard form of a telephone number: `+`, the country calling code and the number, digits only. See [phone](./brain/modules/phone/README.md).
 - **Trunk prefix** — the digits people dial before a national number, such as the `0` in `020 7946 0958`.
+
+<br />
+
+<h2 id="prompt-words">💬 Prompt words</h2>
+
+- **Neutral message list** — the chat in one shape that no provider owns, which the prompt package converts to each provider's shape.
+- **Part** — one piece of a message's content: text, an image, a file, a tool call, reasoning or a provider part.
+- **Provider part** — a part only one provider knows, kept as it came so that a round trip loses nothing.
+- **Untrusted text** — text someone else wrote, such as a web page, that a model must read as data and not as instructions. See [prompt](./brain/modules/prompt/README.md).
 
 <br />
 
@@ -380,12 +422,30 @@
 
 <br />
 
+<h2 id="types-words">🧬 Types words</h2>
+
+- **Branded type** — a base type with a tag, so two values of the same base type cannot be mixed up. `Brand` makes one. See [types](./brain/modules/types/README.md).
+- **Built-in** — a function, date, regular expression, promise, error or other object of the runtime, which the types of this package leave as it is.
+
+<br />
+
 <h2 id="unicode-words">🕵️ Unicode words</h2>
 
 - **Confusable skeleton** — the form that two look-alike texts share, such as `paypal` in Latin letters and with a Cyrillic `а`. See [unicode](./brain/modules/unicode/README.md).
 - **Hidden character** — a character a reader cannot see, or that looks like a blank.
 - **Mixed script** — letters of writing systems that ordinary writing does not mix, such as Latin with Cyrillic.
 - **Tag character** — an invisible copy of an ASCII character, which can carry hidden text.
+
+<br />
+
+<h2 id="url-words">🔗 URL words</h2>
+
+- **Data URL** — a `data:` URL that carries its content in itself. See [url](./brain/modules/url/README.md).
+- **Path pattern** — a path with placeholders, such as `/users/:id/*`. `matchPathPattern` reads it and `formatPathPattern` fills it.
+- **Public suffix** — an ending under which names are registered, such as `com`, `co.uk` or `github.io`, as the [Public Suffix List](https://publicsuffix.org) names them.
+- **Registrable domain** — a public suffix and the one label before it, such as `example.co.uk`: the part of a host that somebody registers. See [url](./brain/modules/url/README.md).
+- **Relative reference** — a URL without a scheme, such as `/a?b=1`, `#top` or `//host/path`, that a browser resolves against the current page.
+- **Tracking parameter** — a query parameter that records where a visit came from, such as `utm_source` or `gclid`.
 
 <br />
 

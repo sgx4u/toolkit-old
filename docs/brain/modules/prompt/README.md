@@ -12,21 +12,19 @@ updated: 2026-12-23
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
-    <img src="https://img.shields.io/badge/PLANNED-6b7280?style=for-the-badge&labelColor=353535" alt="Planned" />
 </p>
 </div>
 
 <br />
 
 > [!NOTE]
-> **Planned, not built.** `packages/prompt` does not exist. This page is the plan for `@sgx4u/prompt-toolkit`: what it must do, its 29 planned exports, its rules and the tasks that build it. A name or a signature may change while a task builds it; the Goal may not, without the Owner.
+> **24 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/prompt`](../../../project/prompt/README.md).
 
 <br />
 
 <h2 id="table-of-contents">📑 Table of contents</h2>
 
 - [Goal](#goal)
-- [Planned exports](#planned-exports)
 - [Code](#code)
 - [Rules](#rules)
 - [Decisions](#decisions)
@@ -40,91 +38,28 @@ updated: 2026-12-23
 
 Callers build prompts from typed templates, share a token budget between sections, convert one message list to each provider's shape, and wrap untrusted text so it is harder to take for instructions.
 
-1. `formatPrompt` fills `{{name}}` placeholders, throws on a missing value, and never reads a filled value as a template.
-2. `createPromptTemplate` infers the variable names from the template string, so a missing or misspelled variable is a compile error.
-3. `allocateTokenBudget` gives each section its share by priority, and drops or cuts the lowest priority first.
-4. `toOpenAiMessages`, `toAnthropicMessages` and `toGeminiContents` convert one neutral message list, moving the system text to where each provider wants it and merging turns the provider would refuse.
-5. `wrapUntrustedText` puts text inside a tag whose closing form cannot appear in the text, and `formatDocuments` does the same for a list of sources.
-6. `parseTaggedOutput` returns the content of `<name>…</name>` blocks in a model's answer, including an unclosed last block.
+1. `formatPrompt` fills `{{name}}` placeholders, throws on a missing value, and never reads a filled value as a template. With a literal template, a missing or misspelled variable is a compile error. `getTemplateVariables`, `formatFewShotExamples` and `formatChoices` go with it.
+2. `toOpenAiMessages`, `toAnthropicMessages` and `toGeminiContents` convert one neutral message list, moving the system text to where each provider wants it and merging turns the provider would refuse. `fromOpenAiMessages` and `fromAnthropicMessages` read it back with nothing lost.
+3. `createToolResultMessage`, `normalizeMessages`, `checkMessages` and `repairToolCalls` keep a chat one a provider accepts.
+4. `countMessageTokens` estimates a chat, `compactMessages` replaces old turns with a summary, and `allocateTokenBudget` gives each section its share by priority, cutting or dropping the lowest first.
+5. `wrapUntrustedText` puts text inside a tag whose closing form cannot appear in the text, `formatDocuments` does the same for a list of sources, and `escapePromptDelimiters` escapes text that is in no tag.
+6. `parseTaggedOutput` returns the content of `<name>…</name>` blocks in a model's answer, including an unclosed last block; `createTaggedOutputStream` does it while the answer streams, and `stripReasoningBlocks`, `parseCitations` and `parseChoice` read the rest.
 
-**Out of scope:** calling a model, provider SDKs, prompt caching; fitting a text or a chat history to a token limit, which is the [`chunk`](../chunk/README.md) package's; counting tokens, which is [`token`](../token/README.md)'s; repairing JSON, which is [`json`](../json/README.md)'s; tool schemas, which are [`llm`](../llm/README.md)'s; hidden characters, which are [`unicode`](../unicode/README.md)'s; redaction, which is [`redact`](../redact/README.md)'s.
+**Out of scope:** calling a model, provider SDKs, prompt caching; fitting a text or a chat history to a token limit, which is the [`chunk`](../chunk/README.md) package's; counting tokens, which is [`token`](../token/README.md)'s; repairing JSON, which is [`json`](../json/README.md)'s; tool schemas, which are [`llm`](../llm/README.md)'s; hidden characters, which are [`unicode`](../unicode/README.md)'s; redaction, which is [`redact`](../redact/README.md)'s; template objects, section joining, `key: value` writing, message creators for system, user and assistant, a budget check of one comparison, random tag names, JSON instruction sentences, clearing old tool results, reading Gemini's shape and detecting injection.
 **Done when:** every task below is `done`, the package passes `pnpm check` and its docs match the code.
-
-<br />
-
-<h2 id="planned-exports">🧰 Planned exports</h2>
-
-29 exports. A function that takes one value takes it directly; one that takes several takes one flat object. The task that builds an export decides its exact signature.
-
-- An export that only copies a built-in, or that another package has by then, is left out ([array/D-002](../array/README.md#d-002), [product D-003](../../product.md#d-003)).
-- An export covers the general use case, and an argument that would give a wrong result is a clear error ([product D-004](../../product.md#d-004) and [D-005](../../product.md#d-005)).
-
-<h3 id="templates-and-formatting">🔹 Templates and formatting</h3>
-
-Built by [T-001](./T-001-create-the-package.md).
-
-| Export                  | What it does                                               |
-| ----------------------- | ---------------------------------------------------------- |
-| `formatPrompt`          | Fills the placeholders of a template with values.          |
-| `createPromptTemplate`  | A typed template with `format`, `partial` and `variables`. |
-| `getTemplateVariables`  | Lists the placeholder names of a template.                 |
-| `joinPromptSections`    | Joins titled sections and skips empty ones.                |
-| `formatKeyValues`       | Writes an object as compact `key: value` lines.            |
-| `formatFewShotExamples` | Writes input and output examples in one consistent shape.  |
-| `formatChoices`         | Writes labelled options, such as `A`, `B`, `C`.            |
-
-<h3 id="messages">🔹 Messages</h3>
-
-Built by [T-002](./T-002-messages.md).
-
-| Export                    | What it does                                                                                     |
-| ------------------------- | ------------------------------------------------------------------------------------------------ |
-| `createSystemMessage`     | Creates a system message.                                                                        |
-| `createUserMessage`       | Creates a user message from text or parts.                                                       |
-| `createAssistantMessage`  | Creates an assistant message.                                                                    |
-| `createToolResultMessage` | Creates the message that answers a tool call.                                                    |
-| `normalizeMessages`       | Merges neighbouring messages of one role and drops empty ones.                                   |
-| `checkMessages`           | Lists what a provider would refuse: a bad first role, a tool result with no call, an empty turn. |
-| `toOpenAiMessages`        | Converts the list to the OpenAI chat shape.                                                      |
-| `toAnthropicMessages`     | Converts the list to the Anthropic shape, with the system text apart.                            |
-| `toGeminiContents`        | Converts the list to the Gemini shape, with the system instruction apart.                        |
-| `fromOpenAiMessages`      | Reads the OpenAI chat shape into the neutral list.                                               |
-
-<h3 id="token-budget">🔹 Token budget</h3>
-
-Built by [T-003](./T-003-token-budget.md).
-
-| Export                | What it does                                                                     |
-| --------------------- | -------------------------------------------------------------------------------- |
-| `countMessageTokens`  | Estimates the tokens of a message list, or uses a counter the caller passes.     |
-| `compactMessages`     | Replaces the oldest turns with a summary from the caller's `summarize` function. |
-| `allocateTokenBudget` | Divides a token budget between sections by priority and limits.                  |
-| `fitsTokenBudget`     | True when text or messages fit a token count.                                    |
-
-<h3 id="untrusted-text-and-output">🔹 Untrusted text and output</h3>
-
-Built by [T-004](./T-004-untrusted-text-and-output.md).
-
-| Export                   | What it does                                                    |
-| ------------------------ | --------------------------------------------------------------- |
-| `wrapUntrustedText`      | Wraps text in a tag it cannot close from inside.                |
-| `formatDocuments`        | Writes sources as numbered document blocks with their metadata. |
-| `escapePromptDelimiters` | Makes tag-like and fence-like sequences in text harmless.       |
-| `createBoundary`         | Returns a random tag name for one prompt.                       |
-| `formatJsonInstructions` | Writes the sentence that asks for JSON matching a schema.       |
-| `parseTaggedOutput`      | Returns the content of named tags in a model's answer.          |
-| `parseChoice`            | Returns which labelled option an answer picked, or `undefined`. |
-| `stripReasoningBlocks`   | Removes thinking blocks from an answer before it is shown.      |
 
 <br />
 
 <h2 id="code">🧩 Code</h2>
 
 ```text
-packages/prompt/    not created yet; prompt/T-001 creates it with `pnpm exec turbo gen package`
+packages/prompt/src/
+    <name>/     one folder per export
+    types/      the neutral message types
+    utils/      escaping, tag scanning, message and reading helpers
 ```
 
-One entry point, `@sgx4u/prompt-toolkit`, with tree-shakeable named exports that take their options on each call. A large data set is a file of its own in `src/data/`, imported only by the functions that need it.
+One entry point, `@sgx4u/prompt-toolkit`, with tree-shakeable named exports that take their options on each call. It depends on the `string`, `token` and `encoding` packages.
 
 <br />
 
@@ -137,6 +72,7 @@ One entry point, `@sgx4u/prompt-toolkit`, with tree-shakeable named exports that
 - A filled value is never parsed as a template, so user text cannot add placeholders.
 - Wrapping untrusted text lowers the risk of prompt injection and does not remove it; the JSDoc of every function of that area says so.
 - The default token count is `estimateTokenCount` of the [`token`](../token/README.md) package.
+- A converter or reader that cannot hold a part throws a clear error; it never drops content.
 - Check each provider's current message format while writing its converter, and link the page in the JSDoc.
 
 <br />
@@ -167,8 +103,8 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-- 🟠 **Q-001 — Does the neutral message type cover images and files in the first version?** Raised 2026-12-23. Default applied: no; text, tool calls and tool results first, and image and file parts are a later task.
-- 🟠 **Q-002 — Do the provider message shapes belong in the [`llm`](../llm/README.md) package, which has the provider tool shapes?** Raised 2026-12-23. Default applied: they stay in this plan until the Owner chooses.
+- 🟠 **Q-001 — Which parts does the neutral message type cover in the first version?** Raised 2026-12-23. Default applied: text, image and file parts (a URL, or Base64 with a media type), tool calls (`id`, `name`, `arguments` parsed or as JSON text), tool results, reasoning with its signature, and a provider part for what only one provider knows, so a round trip loses nothing.
+- 🟠 **Q-002 — Do the provider message shapes belong in the [`llm`](../llm/README.md) package, which has the provider tool shapes?** Raised 2026-12-23. Default applied: they are in this package, whose subject is the message list; its tool calls have the field names `llm` uses.
 
 <br />
 
@@ -178,12 +114,12 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-| Task                                                                                       | Depends on   | Status   |
-| ------------------------------------------------------------------------------------------ | ------------ | -------- |
-| [prompt/T-001](./T-001-create-the-package.md): Create the prompt package with templates    | —            | 🟢 ready |
-| [prompt/T-002](./T-002-messages.md): Add messages and provider shapes                      | prompt/T-001 | ⬜ todo  |
-| [prompt/T-003](./T-003-token-budget.md): Add token budgets                                 | prompt/T-001 | ⬜ todo  |
-| [prompt/T-004](./T-004-untrusted-text-and-output.md): Add untrusted text and tagged output | prompt/T-001 | ⬜ todo  |
+| Task                                                                                       | Depends on   | Status  |
+| ------------------------------------------------------------------------------------------ | ------------ | ------- |
+| [prompt/T-001](./T-001-create-the-package.md): Create the prompt package with templates    | —            | ✅ done |
+| [prompt/T-002](./T-002-messages.md): Add messages and provider shapes                      | prompt/T-001 | ✅ done |
+| [prompt/T-003](./T-003-token-budget.md): Add token budgets                                 | prompt/T-001 | ✅ done |
+| [prompt/T-004](./T-004-untrusted-text-and-output.md): Add untrusted text and tagged output | prompt/T-001 | ✅ done |
 
 <!-- END GENERATED tasks -->
 
@@ -192,4 +128,4 @@ The repo-wide decisions that govern this package live in [product](../../product
 <h2 id="zoom">🔭 Zoom</h2>
 
 - Up: [brain](../../README.md) · [product](../../product.md)
-- Manual: none yet; prompt/T-001 writes `docs/project/prompt/`
+- Manual: [project/prompt](../../../project/prompt/README.md)
