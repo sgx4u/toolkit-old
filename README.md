@@ -211,3 +211,5 @@ Contribution rules, the pull request checklist, and the package generator are in
 <h2 id="license">📄 License</h2>
 
 [MIT](./LICENSE) © 2026 Subhajit Ghosh
+
+The MIT license covers the code. Some packages contain data under the terms of its source, such as the Mozilla Public License 2.0 or CC BY 4.0; [Third-party notices](./THIRD_PARTY_NOTICES.md) lists them by package.

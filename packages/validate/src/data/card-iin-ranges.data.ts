@@ -59,25 +59,6 @@
  * blocks, Troy's `65`, `36` and `2205` numbers, Elo ranges that appear in
  * only one secondary list, and Hipercard `384`/`60` are left out.
  */
-export type CardIinRangeType = {
-    brand:
-        | "visa"
-        | "mastercard"
-        | "american-express"
-        | "discover"
-        | "diners-club"
-        | "jcb"
-        | "unionpay"
-        | "maestro"
-        | "rupay"
-        | "mir"
-        | "elo"
-        | "hipercard"
-        | "troy";
-    start: string;
-    end: string;
-};
-
 export const cardIinRanges: CardIinRangeType[] = [
     { brand: "american-express", start: "34", end: "34" },
     { brand: "american-express", start: "37", end: "37" },
@@ -137,3 +118,22 @@ export const cardIinRanges: CardIinRangeType[] = [
     { brand: "elo", start: "655021", end: "655058" },
     { brand: "troy", start: "9792", end: "9792" },
 ];
+
+export type CardIinRangeType = {
+    brand:
+        | "visa"
+        | "mastercard"
+        | "american-express"
+        | "discover"
+        | "diners-club"
+        | "jcb"
+        | "unionpay"
+        | "maestro"
+        | "rupay"
+        | "mir"
+        | "elo"
+        | "hipercard"
+        | "troy";
+    start: string;
+    end: string;
+};
