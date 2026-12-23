@@ -8,10 +8,11 @@
  * takes the four-digit form of CLDR 27 `postalCodeData.xml` (Unicode License).
  *
  * Changes made here: each pattern is anchored and ignores ASCII case; a space
- * or hyphen is optional in the codes of `BR`, `CA`, `IN`, `IR`, `JP`, `KY`,
- * `PL`, `PT`, ZIP+4 and the one-code British territories; the country prefix
- * is optional for `AZ`, `LT`, `LV` and `MD`; the first digit for `IN` is a
- * postal zone, 1 to 9. A country without postal codes is not listed.
+ * or hyphen is optional in the codes of `BR`, `CA`, `IR`, `JP`, `KY`, `PL`,
+ * `PT` and ZIP+4, and a space in those of `IN` and the one-code British
+ * territories; the country prefix is optional for `AZ`, `LT`, `LV` and `MD`;
+ * the first digit for `IN` is a postal zone, 1 to 9. A country without postal
+ * codes is not listed.
  */
 const threeDigits = /^\d{3}$/u;
 const fourDigits = /^\d{4}$/u;

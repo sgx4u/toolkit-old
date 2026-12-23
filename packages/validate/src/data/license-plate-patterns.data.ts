@@ -14,7 +14,8 @@
  *   (`Y541 BCY`). Open Government Licence.
  * - `IE`: revenue.ie, "Registration plates and format standards", for the
  *   form, and "Registration Number Format, update to county index from
- *   1 January 2014" for the county marks.
+ *   1 January 2014" for the county marks. Neither gives the length of the
+ *   sequence number; 1 to 6 digits pass.
  * - `IN`, the BH series: the MoRTH press release of 26 August 2021
  *   (pib.gov.in, PRID 1749764): `YY BH #### XX`.
  * - `IT`: DPR 495/1992, appendix XII: two letters, three digits, two letters,
