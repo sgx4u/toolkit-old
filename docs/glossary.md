@@ -164,6 +164,12 @@
 
 <br />
 
+<h2 id="function-words">🎛️ Function words</h2>
+
+- **Debounce** — to run only after the calls stop for a while. See [function](./brain/modules/function/README.md).
+- **Memoize** — to keep what a function returned and give it again for the same input, without a second run. See [function](./brain/modules/function/README.md).
+- **Throttle** — to run at most once in each stretch of time, however often the calls come. See [function](./brain/modules/function/README.md).
+
 <h2 id="error-words">🚨 Error words</h2>
 
 - **Cause chain** — an error, its `cause`, the cause of that one, and so on. See [error](./brain/modules/error/README.md).
