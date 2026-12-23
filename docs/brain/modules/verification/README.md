@@ -219,8 +219,8 @@ Repo-wide in effect, kept here because they define what verified means. Each is 
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-- 🟠 **Q-001 — Should the top-down order of a package's functions be checked by a script?** Raised 2026-12-18. Default applied: no; it stays a reviewer's read, because a script for it would be a new tool.
-- 🟠 **Q-002 — Which platform's sizes are authoritative for `pnpm size:fit`?** Raised 2026-12-18. Built sizes can differ by a few bytes between Windows and Linux. Default applied: the result of `check:package` in CI, which runs on `ubuntu-latest`, decides; refit with `pnpm size:fit` when CI reports a limit that is not fitted. Only the Owner can name a different authority.
+- ✅ **Q-001 — Should the top-down order of a package's functions be checked by a script?** Raised 2026-12-18. Answered by the Owner on 2026-12-23: "I agree with both of your recommendations". Applied: no; it stays a reviewer's read, because a script for it would be a new tool.
+- ✅ **Q-002 — Which platform's sizes are authoritative for `pnpm size:fit`?** Raised 2026-12-18. Built sizes can differ by a few bytes between Windows and Linux. Answered by the Owner on 2026-12-23: "I agree with both of your recommendations". Applied: the result of `check:package` in CI, which runs on `ubuntu-latest`, decides; refit with `pnpm size:fit` when CI reports a limit that is not fitted. Only the Owner can name a different authority.
 
 <br />
 
