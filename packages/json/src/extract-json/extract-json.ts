@@ -19,10 +19,11 @@ import { createSkip, skipValue } from "../utils/skip-value.util.js";
  * end. Text with no object or array returns `undefined`.
  *
  * No part of a broken value of JSON is returned. A bracket has clearly started as
- * JSON when `{` is followed by a quoted key and then a colon, or anything but a
- * word, or `[` has an object or array as its first item. When such a value
- * cannot be read, the search goes on after its matching bracket, and finds
- * nothing more when there is none. Another bracket that cannot be read, such as
+ * JSON when `{` is followed by a key, quoted or not, and then by anything but a
+ * plain word, such as a colon, or by `true`, `false` or `null`; or when the
+ * first item of `[` is an object or array, or a comma follows an item. When such
+ * a value cannot be read, the search goes on after its matching bracket, and
+ * finds nothing more when there is none. Another bracket that cannot be read, such as
  * `[see below]`, `["a" is required]` or `{curly}`, is a part of the prose, and
  * the search goes on where the reading stopped.
  *

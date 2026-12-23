@@ -62,6 +62,16 @@ describe("extractJson and a broken value", () => {
         String.raw`{\"a\": oops, \"b\": [1]}`,
         '```json\n{"a": oops, "b": {"c": 1}}\n```',
         '["x", {"a" 1}, {"c": 1}]',
+        "{a: oops, b: {c: 1}}",
+        "{a: oops, b: {c: 1}",
+        "{user_id-2$: oops, b: [1]}",
+        '{"a" true, "b": {"c": 1}}',
+        '{"a" true, "b": {"c": 1}',
+        '{"a" tru',
+        '{name": "Ada", "address": {"city": "Paris"}}',
+        '["Ada", unknown, {"c": 1}]',
+        '{"a": [1]], "b": {"c": 1}}',
+        '[{"a": 1}}, {"b": 2}]',
     ])("finds nothing in %j", (text) => {
         expect(extractJson(text)).toBeUndefined();
     });
@@ -71,6 +81,8 @@ describe("extractJson and a broken value", () => {
         '["a" is required]. {"ok":true}',
         '{"a" and "b"} are keys: {"ok":true}',
         '{curly} [see below] {"ok":true}',
+        '{"a" true story} {"ok":true}',
+        'press :[} then {"ok":true}',
         'Return {} if none. Result: {"ok":true}',
         '```\nitems[0]\n```\nResult: {"ok":true}',
         '```\nconst first = data["name"];\n```\n{"ok":true}',
@@ -79,6 +91,10 @@ describe("extractJson and a broken value", () => {
         '```\nif (ready) {\n```\nResult: {"ok":true}',
     ])("finds the value in %j", (text) => {
         expect(extractJson(text)).toBe('{"ok":true}');
+    });
+
+    it("returns an unquoted object that reads well", () => {
+        expect(extractJson("Take {a: 1, b: [2]} now")).toBe("{a: 1, b: [2]}");
     });
 
     it("keeps an empty object while nothing fuller follows", () => {

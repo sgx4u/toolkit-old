@@ -136,6 +136,10 @@ describe("createJsonStream and a broken value", () => {
         '[{"id":1}, {"id": 2 oops}, {"id":3}]',
         '{"ok": false, "error": "bad "x": y", "data": {"ok": true}}',
         '{"a": oops, "b": "}", "c": {"d": 1}}',
+        "{a: oops, b: {c: 1}}",
+        '{"a" true, "b": {"c": 1}}',
+        '{name": "Ada", "address": {"city": "Paris"}}',
+        '{"a": [1]], "b": {"c": 1}}',
     ])("shows nothing from inside %j", (text) => {
         for (const size of [1, 2, 3, text.length]) {
             expect(readPieces(text, size)).toBeUndefined();

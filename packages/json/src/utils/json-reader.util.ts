@@ -19,7 +19,6 @@ export type FrameType = {
     value: unknown[] | Record<string, unknown>;
     expects: "key" | "colon" | "value" | "comma";
     key: string;
-    isQuotedKey?: boolean;
 };
 
 /** The state of one tolerant read, which may be fed text piece by piece. */
@@ -31,10 +30,13 @@ export type JsonReaderType = {
     isFailed: boolean;
     /**
      * Set once the text has clearly started as JSON and is not a bracket of
-     * prose: a quoted key that a colon or anything but a word follows, an array
-     * whose first item is an object or array, or a key that starts with `\\`.
+     * prose: a key that anything but a plain word follows, such as a colon, an
+     * array whose first item is an object or array or whose item a comma
+     * follows, or a key that starts with `\\`.
      */
     isClearlyJson: boolean;
+    /** Set when the reading failed on a `}` or `]` that closes nothing open. */
+    hasStrayCloser?: boolean;
     string: StringType | undefined;
     word: string;
     comment: "" | "start" | "line" | "block" | "star";
@@ -121,6 +123,9 @@ export function readText(
  */
 export function finishReader(reader: JsonReaderType): void {
     const frame = reader.frames.at(-1);
+    // A word after a key, with no colon, is broken and not cut off.
+    if (frame?.expects === "colon" && reader.word) reader.isFailed = true;
+
     const takesValue =
         frame === undefined ? !reader.hasRoot : frame.expects === "value";
     if (reader.isFailed || !takesValue) return;
@@ -194,7 +199,8 @@ function readCharacter(reader: JsonReaderType, character: string): boolean {
         readToken(reader, character);
     }
 
-    return !reader.isFailed;
+    // A closer too many is passed, so that a skip does not count it.
+    return !reader.isFailed || reader.hasStrayCloser === true;
 }
 
 /** Reads one character inside a string, and reports whether it was used. */
@@ -261,7 +267,6 @@ function endString(reader: JsonReaderType): void {
     const frame = reader.frames.at(-1);
     if (frame?.expects === "key") {
         frame.key = text;
-        frame.isQuotedKey = true;
         frame.expects = "colon";
         return;
     }
@@ -344,8 +349,8 @@ function readToken(reader: JsonReaderType, character: string): void {
 
     if (/\s/.test(character)) return;
 
-    // A quoted key that no word follows, or the `\"` of escaped JSON.
-    const isAfterKey = frame?.expects === "colon" && frame.isQuotedKey === true;
+    // A key that no plain word follows, or the `\"` of escaped JSON.
+    const isAfterKey = frame?.expects === "colon";
     if (
         (isAfterKey && !/[\p{L}/]/u.test(character)) ||
         (frame?.expects === "key" && character === "\\")
@@ -364,13 +369,15 @@ function readToken(reader: JsonReaderType, character: string): void {
     } else if (character === ":" && frame?.expects === "colon") {
         frame.expects = "value";
     } else if (character === "," && frame?.expects === "comma") {
+        reader.isClearlyJson = true;
         frame.expects = Array.isArray(frame.value) ? "value" : "key";
     } else if (character === "`" && isKeyValue(frame)) {
         // Only the value of a key, so that Markdown code in prose stays prose.
         reader.string = { closers: "`", text: "", escape: "", quote: "" };
     } else if (closers && takesText) {
         reader.string = { closers, text: "", escape: "", quote: "" };
-    } else if (isWordCharacter(character) && takesText) {
+    } else if (isWordCharacter(character) && (takesText || isAfterKey)) {
+        // A word after a key is read too: `true` there is not prose.
         reader.word = character;
     } else {
         reader.isFailed = true;
@@ -420,6 +427,7 @@ function closeContainer(reader: JsonReaderType, isArray: boolean): void {
         top?.expects === "colon" ||
         (top?.expects === "value" && !Array.isArray(top.value));
     if (index < 0 || lacksValue) {
+        reader.hasStrayCloser = index < 0;
         reader.isFailed = true;
         return;
     }
@@ -433,6 +441,12 @@ function endWord(reader: JsonReaderType): void {
     const word = reader.word;
     reader.word = "";
     const frame = reader.frames.at(-1);
+    if (frame?.expects === "colon") {
+        reader.isClearlyJson ||= literals.has(word);
+        reader.isFailed = true;
+        return;
+    }
+
     if (frame && isPlaceholder(frame, word)) {
         frame.expects = "comma";
         return;
@@ -440,7 +454,6 @@ function endWord(reader: JsonReaderType): void {
 
     if (frame?.expects === "key") {
         frame.key = word;
-        frame.isQuotedKey = false;
         frame.expects = "colon";
         reader.isFailed = !/^[\w$-]+$/.test(word);
         return;
