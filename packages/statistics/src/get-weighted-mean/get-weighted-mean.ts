@@ -1,4 +1,8 @@
-import type { GetWeightedMeanArgumentsType } from "./get-weighted-mean.type.js";
+import type {
+    GetWeightedMeanArgumentsType,
+    WeightedItemsType,
+    WeightedNumbersType,
+} from "./get-weighted-mean.type.js";
 import type { IterateeType } from "../types/iteratee.type.js";
 import { resolveIteratee } from "../utils/iteratee.util.js";
 
@@ -23,8 +27,12 @@ import { resolveIteratee } from "../utils/iteratee.util.js";
  * @see {@link getMean} Averages with equal weights.
  */
 export function getWeightedMean(
-    getWeightedMeanArguments: GetWeightedMeanArgumentsType<number>,
+    getWeightedMeanArguments: WeightedNumbersType,
 ): number | undefined;
+export function getWeightedMean<Item>(
+    getWeightedMeanArguments: WeightedItemsType<Item>,
+): number | undefined;
+// For arguments typed as the union, such as a wrapper passes on.
 export function getWeightedMean<Item>(
     getWeightedMeanArguments: GetWeightedMeanArgumentsType<Item>,
 ): number | undefined;

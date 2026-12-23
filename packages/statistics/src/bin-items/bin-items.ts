@@ -18,21 +18,28 @@ const maximumBinCount = 1_000_000;
  *
  * Edges are the decimals they were meant to be: a bin of width `0.1` ends at
  * `0.3`, not `0.30000000000000004`. They are computed from whole numbers at the
- * decimal scale of `start`, `end` and `binWidth`.
+ * decimal scale of `start`, `end` and `binWidth`. The first edge is exactly
+ * `start`, or the smallest value when it is left out. With `binCount`, the last
+ * edge is exactly `end`, or the largest value. A range widened as below is the
+ * exception.
  *
  * With `binWidth`, the number of bins is `Math.ceil(span / binWidth)`, at least
  * 1, and the last bin can reach past `end` so that every bin has that width.
- * When all values are equal, `binWidth` gives one bin of that width, and
- * `binCount` gives bins of width 1 that hold the values in the first bin.
+ * When all values are equal, `binWidth` gives one bin of that width.
+ * `binCount` splits a range of width 1 around the value, from `value - 0.5` to
+ * `value + 0.5`. When `start` or `end` is given and the range has no width, the
+ * range of width 1 goes up from `start`, or else down from `end`.
  *
  * @returns The bins, or `undefined` for an empty array.
- * @throws {@link RangeError} When `binCount` is not a positive integer, when `binWidth` is not a positive number, when the array is not empty and `end` is below `start` (or below the smallest value when `start` is left out), when `start` is above the largest value and `end` is left out, or when the bins would number more than 1,000,000. The last case throws before any bin is built.
+ * @throws {@link RangeError} When `binCount` is not a positive integer, when `binWidth` is not a positive number, when `start` or `end` is not finite, when a bin would have no width because the numbers are too large or too close together, when the array is not empty and `end` is below `start` (or below the smallest value when `start` is left out), when `start` is above the largest value and `end` is left out, or when the bins would number more than 1,000,000. The last case throws before any bin is built.
  * @decision A value above `end` or below `start` falls in no bin.
  * @example
  * binItems({ array: [1, 2, 3, 4, 5], binCount: 2 })
  * // [{ start: 1, end: 3, count: 2, items: [1, 2] }, { start: 3, end: 5, count: 3, items: [3, 4, 5] }]
  * binItems({ array: [0, 0.1, 0.2, 0.3], binWidth: 0.1 })
  * // [{ start: 0, end: 0.1, count: 1, items: [0] }, { start: 0.1, end: 0.2, count: 1, items: [0.1] }, { start: 0.2, end: 0.3, count: 2, items: [0.2, 0.3] }]
+ * binItems({ array: [5, 5], binCount: 1 }) // [{ start: 4.5, end: 5.5, count: 2, items: [5, 5] }]
+ * @see {@link downsampleSeries} Keeps the points that draw a series.
  */
 export function binItems<Item = number>(
     binItemsArguments: BinItemsArgumentsType<Item>,
@@ -52,9 +59,15 @@ export function binItems<Item = number>(
         );
     }
 
+    for (const [name, value] of Object.entries({ start, end })) {
+        if (value !== undefined && !Number.isFinite(value)) {
+            throw numberError({ functionName, name, value }, "a finite number");
+        }
+    }
+
     if (array.length === 0) return undefined;
 
-    const values = readNumbers(binItemsArguments);
+    const values = readNumbers<Item>(binItemsArguments);
     const rangeStart = start ?? values.reduce((a, b) => Math.min(a, b));
     const rangeEnd = end ?? values.reduce((a, b) => Math.max(a, b));
     if (rangeEnd < rangeStart) {
@@ -69,7 +82,18 @@ export function binItems<Item = number>(
         end: rangeEnd,
         binCount,
         binWidth,
+        hasStart: start !== undefined,
+        hasEnd: end !== undefined,
     });
+    // Far from 0, numbers are further apart than a narrow bin is wide.
+    if (bins.some((bin) => bin.end <= bin.start)) {
+        throw numberError(
+            binCount !== undefined
+                ? { functionName, name: "binCount", value: binCount }
+                : { functionName, name: "binWidth", value: binWidth },
+            "a size that leaves every bin wider than 0",
+        );
+    }
     values.forEach((value, index) => {
         if (value < rangeStart || value > rangeEnd) return;
 
@@ -90,15 +114,24 @@ function createBins<Item>({
     end,
     binCount,
     binWidth,
+    hasStart,
+    hasEnd,
 }: {
     start: number;
     end: number;
     binCount: number | undefined;
     binWidth: number | undefined;
+    hasStart: boolean;
+    hasEnd: boolean;
 }): HistogramBinType<Item>[] {
-    const scale = getDecimalScale([start, end, binWidth ?? 0]);
-    const scaledStart = toScaled(start, scale);
-    const scaledSpan = toScaled(end, scale) - scaledStart;
+    // A range with no width is widened to 1 for `binCount`: around the value,
+    // or away from the edge the caller gave.
+    const isFlat = binWidth === undefined && start === end;
+    let offset = 0;
+    if (isFlat && !hasStart) offset = hasEnd ? -1 : -0.5;
+    const scale = getDecimalScale([start, end, binWidth ?? 0, offset]);
+    const scaledStart = toScaled(start, scale) + toScaled(offset, scale);
+    const scaledSpan = isFlat ? scale : toScaled(end, scale) - scaledStart;
 
     // An edge is (scaledStart * divisor + scaledStep * index) / (scale * divisor).
     let count: number;
@@ -109,9 +142,8 @@ function createBins<Item>({
         count = Math.max(1, Math.ceil(scaledSpan / scaledStep));
     } else {
         count = binCount as number;
-        // All values are equal: bins of width 1 hold them in the first bin.
-        scaledStep = scaledSpan === 0 ? scale : scaledSpan;
-        if (scaledSpan !== 0) divisor = count;
+        scaledStep = scaledSpan;
+        divisor = count;
     }
 
     // A negated `<=`, so a `NaN` count throws instead of passing.
@@ -124,12 +156,26 @@ function createBins<Item>({
     const edgeAt = (index: number): number =>
         (scaledStart * divisor + scaledStep * index) / (scale * divisor);
 
-    return Array.from({ length: count }, (_, index) => ({
-        start: edgeAt(index),
-        end: edgeAt(index + 1),
-        count: 0,
-        items: [],
-    }));
+    const bins = Array.from(
+        { length: count },
+        (_, index): HistogramBinType<Item> => ({
+            start: edgeAt(index),
+            end: edgeAt(index + 1),
+            count: 0,
+            items: [],
+        }),
+    );
+
+    // The division can miss an outer edge by a rounding step, which would leave
+    // the smallest or largest value outside its bin. A widened range keeps the
+    // edges it was widened to.
+    const first = bins[0] as HistogramBinType<Item>;
+    const last = bins[count - 1] as HistogramBinType<Item>;
+    if (!isFlat || hasStart) first.start = start;
+    if (binWidth !== undefined) last.end = Math.max(last.end, end);
+    else if (!isFlat || (hasEnd && !hasStart)) last.end = end;
+
+    return bins;
 }
 
 /** Finds the last bin that starts at or below `value`. */
