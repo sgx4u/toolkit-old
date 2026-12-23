@@ -53,7 +53,7 @@ Never load for a coding task: `../project/` (the human manual, which retells thi
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-`done 36 · todo 26 · cancelled 0 · ready 8`
+`done 37 · todo 26 · cancelled 0 · ready 8`
 
 | Task                                                                                                                  | Depends on | Status              |
 | --------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------- |
@@ -145,14 +145,15 @@ In the order the next-task rule searches them. A module's own tasks come before 
 43. [`tree`](./modules/tree/README.md) — the `@sgx4u/tree-toolkit` package. Its manual is [`../project/tree/README.md`](../project/tree/README.md).
 44. [`unicode`](./modules/unicode/README.md) — the `@sgx4u/unicode-toolkit` package. Its manual is [`../project/unicode/README.md`](../project/unicode/README.md).
 45. [`validate`](./modules/validate/README.md) — the `@sgx4u/validate-toolkit` package. Its manual is [`../project/validate/README.md`](../project/validate/README.md).
-46. [`verification`](./modules/verification/README.md) — what "verified" means for a package, and the scripts that check it.
-47. [`function`](./modules/function/README.md) — planned: the `@sgx4u/function-toolkit` package, not built.
-48. [`geo`](./modules/geo/README.md) — planned: the `@sgx4u/geo-toolkit` package, not built.
-49. [`locale-data`](./modules/locale-data/README.md) — planned: the `@sgx4u/locale-data-toolkit` package, not built.
-50. [`money`](./modules/money/README.md) — planned: the `@sgx4u/money-toolkit` package, not built.
-51. [`prompt`](./modules/prompt/README.md) — planned: the `@sgx4u/prompt-toolkit` package, not built.
-52. [`types`](./modules/types/README.md) — planned: the `@sgx4u/types-toolkit` package, not built.
-53. [`url`](./modules/url/README.md) — planned: the `@sgx4u/url-toolkit` package, not built.
+46. [`version`](./modules/version/README.md) — the `@sgx4u/version-toolkit` package. Its manual is [`../project/version/README.md`](../project/version/README.md).
+47. [`verification`](./modules/verification/README.md) — what "verified" means for a package, and the scripts that check it.
+48. [`function`](./modules/function/README.md) — planned: the `@sgx4u/function-toolkit` package, not built.
+49. [`geo`](./modules/geo/README.md) — planned: the `@sgx4u/geo-toolkit` package, not built.
+50. [`locale-data`](./modules/locale-data/README.md) — planned: the `@sgx4u/locale-data-toolkit` package, not built.
+51. [`money`](./modules/money/README.md) — planned: the `@sgx4u/money-toolkit` package, not built.
+52. [`prompt`](./modules/prompt/README.md) — planned: the `@sgx4u/prompt-toolkit` package, not built.
+53. [`types`](./modules/types/README.md) — planned: the `@sgx4u/types-toolkit` package, not built.
+54. [`url`](./modules/url/README.md) — planned: the `@sgx4u/url-toolkit` package, not built.
 
 A new package joins this list when its module is added. A planned package has a module and tasks but no code and no manual; when its first task is done, it moves up into the list of packages. A module whose decision is still `proposed` is shown as ready, but its tasks wait until the Owner accepts it.
 
