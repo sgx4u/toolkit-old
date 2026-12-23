@@ -13,7 +13,8 @@ import type { TruncateToDisplayWidthArgumentsType } from "./truncate-to-display-
  * The call takes one arguments object. Width follows `getDisplayWidth`. A
  * grapheme is never split. A grapheme wider than the budget is left off
  * the result. An ANSI escape takes no columns and is kept or dropped
- * whole. The default omission is the ellipsis. `NaN` and a negative width
+ * whole. When the cut removes the codes that end a colour or style, a
+ * reset is added at the end, so it does not run on. The default omission is the ellipsis. `NaN` and a negative width
  * are `0`, and a fraction is cut to a whole number. Nothing throws and no
  * input is mutated.
  *
@@ -54,7 +55,12 @@ function truncateByWidth(
 
     const budget = maximumWidth - omissionWidth;
     if (location === "end") {
-        return joinPieces(piecesThatFit(pieces, budget)) + omission;
+        const kept = piecesThatFit(pieces, budget);
+
+        return closeStyle(
+            joinPieces(kept) + omission,
+            pieces.slice(kept.length),
+        );
     }
 
     const head =
@@ -66,7 +72,30 @@ function truncateByWidth(
         budget - totalWidth(head),
     ).reverse();
 
-    return joinPieces(head) + omission + joinPieces(tail);
+    return closeStyle(
+        joinPieces(head) + omission + joinPieces(tail),
+        pieces.slice(head.length, pieces.length - tail.length),
+    );
+}
+
+/**
+ * Adds a reset when `result` leaves a style open and a style code, which
+ * could have ended it, is among the pieces that were cut out.
+ */
+function closeStyle(
+    result: string,
+    dropped: readonly DisplayPieceType[],
+): string {
+    const at = result.lastIndexOf("\u001B[");
+    if (at === -1) return result;
+
+    const lastCode = result.slice(at + 1);
+    const isOpen = /^\[[\d;:]*m/u.test(lastCode) && !/^\[0?m/u.test(lastCode);
+    const isCloserCut = dropped.some(
+        (piece) => piece.isEscape && piece.text.endsWith("m"),
+    );
+
+    return isOpen && isCloserCut ? `${result}\u001B[0m` : result;
 }
 
 /** Takes pieces from the start while their width stays within `budget`. */

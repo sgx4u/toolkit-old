@@ -5,7 +5,7 @@ const begin =
     "<!-- BEGIN GENERATED tasks: do not edit by hand, run `pnpm codemap` -->";
 const end = "<!-- END GENERATED tasks -->";
 const block =
-    "\n\n> 🤖 Generated from the task files by `pnpm codemap`. Do not edit by hand.\n\nnew\n\n";
+    "\n\n> 🤖 Generated from the task files by `codemap tasks`. Do not edit by hand.\n\nnew\n\n";
 const replace = (text: string): string | undefined =>
     replaceBlock({ text, name: "tasks", content: "new" });
 

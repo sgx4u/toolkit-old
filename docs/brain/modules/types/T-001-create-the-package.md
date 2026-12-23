@@ -2,12 +2,12 @@
 id: types/T-001
 title: "Create the types package with object types"
 type: task
-status: todo
+status: done
 depends_on: []
 links:
     - brain/modules/types/README.md
     - brain/product.md
-branch: null
+branch: feat/types-toolkit
 created: 2026-12-23
 updated: 2026-12-23
 ---
@@ -15,12 +15,12 @@ updated: 2026-12-23
 <div align="center">
 <h1 align="center">✅ Create the types package with object types ✅</h1>
 
-<h3 align="center">`@sgx4u/types-toolkit` exports 19 more types: objects.</h3>
+<h3 align="center">`@sgx4u/types-toolkit` exports 22 types for objects and paths.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/T--001-0d9488?style=for-the-badge&labelColor=353535" alt="T-001" />
     <img src="https://img.shields.io/badge/TYPES-db2777?style=for-the-badge&labelColor=353535" alt="Module types" />
-    <img src="https://img.shields.io/badge/STATUS_-_TODO-6b7280?style=for-the-badge&labelColor=353535" alt="Status: todo" />
+    <img src="https://img.shields.io/badge/STATUS_-_DONE-16a34a?style=for-the-badge&labelColor=353535" alt="Status: done" />
 </p>
 </div>
 
@@ -28,7 +28,7 @@ updated: 2026-12-23
 
 <h2 id="goal">🎯 Goal</h2>
 
-Build the exports of [Objects](./README.md#objects), so that they do what the module's [planned exports](./README.md#planned-exports) and its [Goal](./README.md#goal) say.
+Build the exports listed under [Scope](#scope), so that they do what the module's [Goal](./README.md#goal) says.
 
 <br />
 
@@ -54,20 +54,20 @@ Build the exports of [Objects](./README.md#objects), so that they do what the mo
 
 Tick each box only when a test or check proves it.
 
-- [ ] Every export under **Scope** exists with JSDoc and tests that assert what a caller sees, or **Handoff** says why it was left out.
-- [ ] The rules of the [module README](./README.md) for this work hold for the code.
-- [ ] The package rules script, the size limits and the coverage limits accept a package that has no runtime code.
-- [ ] The type-level tests cover every export.
-- [ ] `pnpm tasks`, then `pnpm check`, pass.
+- [✔] Every export under **Scope** exists with JSDoc and tests that assert what a caller sees, or **Handoff** says why it was left out.
+- [✔] The rules of the [module README](./README.md) for this work hold for the code.
+- [✔] The package rules script, the size limits and the coverage limits accept a package that has no runtime code.
+- [✔] The type-level tests cover every export.
+- [✔] `pnpm tasks`, then `pnpm check`, pass.
 
 <br />
 
 <h2 id="docs-to-update">📝 Docs to update</h2>
 
-- [ ] Task status set to `done` in this task's own pull request, with every proven acceptance box ticked
-- [ ] The module README: built exports moved from **Planned exports** into the **Goal**, and **Code** and **Rules** where they changed
-- [ ] Generated blocks refreshed with `pnpm tasks` and `pnpm functions`, never edited by hand
-- [ ] The manual written in `docs/project/types/`, and the glossary for new terms
+- [✔] Task status set to `done` in this task's own pull request, with every proven acceptance box ticked
+- [✔] The module README: built exports moved from **Planned exports** into the **Goal**, and **Code** and **Rules** where they changed
+- [✔] Generated blocks refreshed with `pnpm tasks` and `pnpm functions`, never edited by hand
+- [✔] The manual written in `docs/project/types/`, and the glossary for new terms
 
 <br />
 
@@ -76,9 +76,22 @@ Tick each box only when a test or check proves it.
 Newest last. One line per meaningful step: date, what happened, and links.
 
 - 2026-12-23 — Written; not started.
+- 2026-12-23 — Built the types with their type-level tests; see the Handoff for what is left out.
 
 <br />
 
 <h2 id="handoff">🤝 Handoff</h2>
 
-[types/D-001](./README.md#d-001) is `proposed`. Do not create the branch until the Owner has accepted it. The [open questions](./README.md#open-questions) each have a default; build on it and say so in the pull request.
+Built as planned, plus `NonNullableBy`, `DistributiveOmit`, `DistributivePick`, `RequireAllOrNone` and `ExclusiveUnion`, which the plan lacked.
+
+Left out:
+
+- `DeepRequired` and `DeepWritable`: much rarer than `DeepPartial` and `DeepReadonly`.
+
+To know:
+
+- `packages/types` has no `FUNCTIONS.md`, size limit or coverage, and its README list is written by hand. No repository script changed.
+- A plain object with `name`, `message` and `stack` is data; only a type identical to the `Error` of the `lib` stays whole, and `Jsonify` empties it.
+- `PathOf` writes array items as `[0]` only, and `PathValue` reads `.0` too.
+
+[types/D-001](./README.md#d-001) is still `proposed`; the names follow its default. The [open questions](./README.md#open-questions) stand with their defaults.

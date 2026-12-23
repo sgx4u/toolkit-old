@@ -14,4 +14,14 @@ describe("listFolders", () => {
         ).toEqual(["src", "src/b", "src/b/d"]);
         expect(listFolders([])).toEqual([]);
     });
+
+    it("leaves out a package's folder and the folders above it", () => {
+        expect(
+            listFolders(
+                ["packages/api/src/a.ts", "tools/b.ts"],
+                ["packages/api", "packages/web"],
+            ),
+        ).toEqual(["packages/api/src", "tools"]);
+        expect(listFolders(["src/a.ts"], ["."])).toEqual(["src"]);
+    });
 });

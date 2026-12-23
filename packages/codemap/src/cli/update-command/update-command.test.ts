@@ -1,5 +1,14 @@
+import { createCliProject, runCommand } from "../../../test/cli-project.js";
 import prettierConfig from "@sgx4u/prettier-config";
-import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import {
+    cp,
+    mkdir,
+    readdir,
+    readFile,
+    rename,
+    rm,
+    writeFile,
+} from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { format } from "prettier";
@@ -409,6 +418,29 @@ describe("codemap update", () => {
         expect(noTsconfig.stdout).toBe("");
     });
 
+    it("keeps the facts file of a source file renamed only in case", async () => {
+        const directory = await createDemoProject();
+        await writeFiles(directory, {
+            "docs/graph/codemap.config.json": configText({
+                require: { summary: [] },
+            }),
+        });
+        await runUpdate(directory);
+        await rename(
+            path.join(directory, "src", "price.ts"),
+            path.join(directory, "src", "Price.ts"),
+        );
+        await rm(path.join(directory, "src", "cart"), { recursive: true });
+
+        const result = await runUpdate(directory);
+
+        expect(result.exitCode).toBe(0);
+        const facts = await readdir(
+            path.join(directory, "docs", "graph", "facts", "src"),
+        );
+        expect(facts).toEqual(["Price.ts.json"]);
+    });
+
     it("exits 2 for an unexpected argument without reading the config", async () => {
         const stdout = captureOutput();
         const stderr = captureOutput();
@@ -427,5 +459,131 @@ describe("codemap update", () => {
             'codemap update: unexpected argument "src". It takes no arguments besides --config.\n',
         );
         expect(stdout.text).toBe("");
+    });
+});
+
+describe("codemap update across packages", () => {
+    it("removes nothing when include matches no source file", async () => {
+        const root = await createTemporaryDirectory();
+        await writeFiles(root, {
+            "tsconfig.json": "{}",
+            "docs/graph/codemap.config.json": configText(),
+            "src/a.ts": "export const a = 1;\n",
+        });
+        expect((await runUpdate(root)).exitCode).toBe(0);
+        await rm(path.join(root, "src"), { recursive: true });
+
+        const result = await runUpdate(root);
+
+        expect(result.exitCode).toBe(2);
+        expect(result.stderr).toContain(
+            "include: matches no source file in any package",
+        );
+        expect(
+            await readFile(
+                path.join(root, "docs/graph/facts/src/a.ts.json"),
+                "utf8",
+            ),
+        ).toContain("src/a.ts#a");
+    });
+
+    it.each(["update", "build", "check", "show", "impact"])(
+        "%s warns of an import of a configured package that is not mapped",
+        async (command) => {
+            const root = await createTemporaryDirectory();
+            await writeFiles(root, {
+                "package.json": '{ "name": "solo" }',
+                "tsconfig.json": "{}",
+                "docs/graph/codemap.config.json": configText(),
+                "src/a.ts": 'import "solo/gone";\nexport const a = 1;\n',
+            });
+
+            const argv = ["show", "impact"].includes(command)
+                ? [command, "src/a.ts"]
+                : [command];
+            const result = await runUpdate(root, argv);
+
+            expect(result.stderr).toContain(
+                `codemap ${command}: warning: the import "solo/gone" does not reach a mapped file`,
+            );
+        },
+    );
+});
+
+describe("a tsconfig that gives its paths through references", () => {
+    const sources = {
+        "tsconfig.json": JSON.stringify({
+            files: [],
+            references: [{ path: "./tsconfig.app.json" }],
+        }),
+        "tsconfig.app.json": `{
+            // As Vite writes it.
+            "compilerOptions": { "strict": true, "paths": { "@/*": ["./src/*"] } },
+            "include": ["src"],
+        }`,
+        "src/lib/a.ts": "export function a(): number { return 1; }",
+        "src/b.ts":
+            'import { a } from "@/lib/a";\nexport function b(): number { return a(); }',
+    };
+
+    it("follows an alias import", async () => {
+        const project = await createCliProject(sources);
+
+        const result = await runCommand(project, ["show", "src/lib/a.ts#a"]);
+
+        expect(result.stderr).toBe("");
+        expect(result.stdout).toContain("src/b.ts#b (function, calls)");
+    });
+
+    it("warns once of the alias imports that reach no file", async () => {
+        const project = await createCliProject({
+            ...sources,
+            "src/c.ts": [
+                'import "@/one";',
+                'import "@/two";',
+                'import "@/three";',
+                'import "@/lib/a.service";',
+                'import "@/styles.css";',
+                'import "missing-package";',
+            ].join("\n"),
+        });
+
+        const result = await runCommand(project, ["update"]);
+
+        expect(result.stderr).toBe(
+            'codemap update: warning: 4 imports match a tsconfig path alias but no file, so no use through an alias like this is listed: "@/lib/a.service", "@/one", "@/three" and 1 more\n',
+        );
+    });
+
+    it.each([
+        ["truncated", '{ "compilerOptions": { '],
+        ["a list", "[]"],
+    ])("says a tsconfig that is %s is not valid", async (_name, text) => {
+        const project = await createCliProject({
+            "src/a.ts": "",
+            "package.json": '{ "name": "demo" }',
+            "tsconfig.json": text,
+        });
+
+        const result = await runCommand(project, ["update"]);
+
+        expect(result.exitCode).toBe(2);
+        expect(result.stderr).toMatch(/tsconfig\.json is not valid: /u);
+        expect(result.stderr).not.toContain("Debug Failure");
+    });
+});
+
+describe("--help after a command name", () => {
+    it.each([
+        ["init", "--help"],
+        ["update", "-h"],
+        ["ack", "src/a.ts", "--help"],
+    ])("prints the usage for %s %s and runs nothing", async (...argv) => {
+        const project = await createCliProject({});
+
+        const result = await runCommand(project, argv);
+
+        expect(result).toMatchObject({ exitCode: 0, stderr: "" });
+        expect(result.stdout).toMatch(/^Usage: codemap/u);
     });
 });

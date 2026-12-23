@@ -127,3 +127,14 @@ describe("toFilename", () => {
         expect(performance.now() - start).toBeLessThan(3000);
     });
 });
+
+describe("toFilename invisible characters", () => {
+    it("removes them", () => {
+        expect(toFilename("photo\u202Egpj.exe")).toBe("photogpj.exe");
+        expect(toFilename("\u2066a\u2069\u200f\u061c.txt")).toBe("a.txt");
+        expect(toFilename("CO\u200eN")).toBe("CON_");
+        expect(toFilename({ text: "a/b", replacement: "\u202E_" })).toBe("a_b");
+        expect(toFilename("a\u200b\u00adb\ufeff\u2060.txt")).toBe("ab.txt");
+        expect(toFilename("\u3164\u200b")).toBe("_");
+    });
+});

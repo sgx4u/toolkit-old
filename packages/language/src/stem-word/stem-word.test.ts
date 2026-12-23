@@ -125,4 +125,10 @@ describe("stemWord", () => {
         );
         expect(Date.now() - started).toBeLessThan(3000);
     });
+
+    it("reads a curly apostrophe and a decomposed accent", () => {
+        expect(stemWord("dog’s")).toBe("dog");
+        expect(stemWord("children’s")).toBe("children");
+        expect(stemWord("café".normalize("NFD"))).toBe("café");
+    });
 });

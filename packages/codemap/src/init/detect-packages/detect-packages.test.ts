@@ -110,4 +110,17 @@ describe("detectPackages", () => {
             skipped: [],
         });
     });
+
+    it("gives two packages with one name their own ids", async () => {
+        await writeFiles(root, {
+            "package.json": JSON.stringify({ workspaces: ["apps/*"] }),
+            ...createPackage("apps/a", "web"),
+            ...createPackage("apps/b", "web"),
+        });
+
+        expect((await detectPackages(root)).packages).toEqual([
+            { id: "pkg:web", name: "web", path: "apps/a" },
+            { id: "pkg:web-2", name: "web", path: "apps/b" },
+        ]);
+    });
 });

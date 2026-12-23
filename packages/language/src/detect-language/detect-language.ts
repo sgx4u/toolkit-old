@@ -2,6 +2,7 @@ import {
     languageNgramTable,
     languageTags,
 } from "../data/language-ngrams.data.js";
+import { foldText } from "../utils/folding.util.js";
 import type { DetectLanguageResultType } from "./detect-language.type.js";
 
 /** Characters read from the start of the text. */
@@ -35,10 +36,12 @@ let ngrams: Map<string, string> | undefined;
  *
  * The letter sequences of the text are compared with those of 60 languages,
  * and a script that belongs to one more language, such as Khmer, names it.
- * The result is a BCP 47 tag without a region and a confidence from 0 to 1.
- * Only the first 1,000 characters are read. Text with fewer than 10 UTF-8
- * bytes of letters, such as nine Latin or three Chinese characters, and
- * text in an unknown script return `undefined`. A sentence is usually
+ * The result is a BCP 47 tag without a region and a confidence above 0 and
+ * at most 1. Only the first 1,000 characters are read, and `’` is read as
+ * `'`. Text with fewer than
+ * 10 UTF-8 bytes of letters, such as nine Latin or three Chinese characters, and
+ * text in an unknown script return `undefined`, and so does text that two
+ * languages match equally well, such as `"Hello world"`. A sentence is usually
  * enough; close languages, such as Danish and Norwegian, need more. A
  * language outside the list gives its nearest neighbor: Indonesian gives
  * `ms`, and Serbian in Latin letters gives `hr`. Nothing throws and no input
@@ -48,12 +51,18 @@ let ngrams: Map<string, string> | undefined;
  * detectLanguage("All human beings are born free and equal")?.language // "en"
  * detectLanguage("Todos los seres humanos nacen libres")?.language // "es"
  * detectLanguage("hi") // undefined
+ * detectLanguage("Hello world") // undefined
  * @see {@link removeStopWords} Drops stop words of a named language.
  */
 export function detectLanguage(
     text: string,
 ): DetectLanguageResultType | undefined {
-    const words = readByteWords(text.slice(0, maximumLength));
+    // A decomposed accent takes up to three characters before it is composed.
+    const start = foldText(text.slice(0, maximumLength * 3)).slice(
+        0,
+        maximumLength,
+    );
+    const words = readByteWords(start);
     let size = 0;
     for (const word of words) size += word.length;
     if (size < minimumBytes) return undefined;
@@ -69,7 +78,10 @@ export function detectLanguage(
             bestIndex = index;
         } else if (score > second) second = score;
     }
-    if (best === 0) return readScriptLanguage(text.slice(0, maximumLength));
+    if (best === 0) return readScriptLanguage(start);
+
+    // A tie says nothing about which of the two it is.
+    if (best === second) return undefined;
 
     return {
         language: languageTags[bestIndex]!,
@@ -114,7 +126,7 @@ function readByteWords(text: string): string[] {
 /** Runs of letters in lower case. An apostrophe before a letter stays. */
 function splitLetters(text: string): string[] {
     return text
-        .replace(/[^\p{L}]+(?<!['`’])/gu, " ")
+        .replace(/[^\p{L}]+(?<!['`])/gu, " ")
         .trim()
         .toLowerCase()
         .split(" ")

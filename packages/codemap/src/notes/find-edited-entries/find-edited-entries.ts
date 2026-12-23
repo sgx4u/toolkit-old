@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { compareCodeUnits } from "../../utils/compare-code-units.util.js";
+import { toNoteText } from "../../utils/note-text.util.js";
 import { CodemapNotesError } from "../codemap-notes-error/codemap-notes-error.js";
 import {
     parseNotesTexts,
@@ -132,17 +132,7 @@ function listEntries(notesFile: SourceNotesType): Array<[string, string]> {
         entries.unshift([notesFile.file, notesFile.fileEntry]);
     }
 
-    return entries.map(([id, { summary, inputs, outputs, rules }]) => [
-        id,
-        JSON.stringify([
-            summary,
-            Object.entries(inputs).sort(([left], [right]) =>
-                compareCodeUnits(left, right),
-            ),
-            outputs,
-            rules,
-        ]),
-    ]);
+    return entries.map(([id, entry]) => [id, toNoteText(entry)]);
 }
 
 /** A git command's output, or `undefined` when git fails or is not installed. */

@@ -61,3 +61,32 @@ describe("extractCodeBlocks", () => {
         expect(extractCodeBlocks("```\n```")[0]?.code).toBe("");
     });
 });
+
+describe("extractCodeBlocks blocks", () => {
+    it.each([
+        ["1. ```sh\n   npm i\n   ```\n\nDone.\n"],
+        ["- ```sh\n  npm i\n  ```\n\nDone.\n"],
+    ])("reads a fence on the line of a list marker in %j", (text) => {
+        expect(extractCodeBlocks(text)).toEqual([
+            { language: "sh", info: "", code: "npm i" },
+        ]);
+    });
+
+    it.each([
+        "> ```\n> a\n> ```",
+        "    ```\n    a\n    ```",
+        "<!--\n```\na\n```\n-->",
+        "+++\n```\n+++\n",
+    ])("reads no block from %j", (text) => {
+        expect(extractCodeBlocks(text)).toEqual([]);
+    });
+
+    it("keeps the tabs of the code in a list item", () => {
+        const text = "- ```make\n  all:\n  \tcc a.c\n  ```";
+        expect(extractCodeBlocks(text)[0]?.code).toBe("all:\n\tcc a.c");
+    });
+
+    it("ends the block of a list item with the item", () => {
+        expect(extractCodeBlocks("- ```\n  a\nb")[0]?.code).toBe("a");
+    });
+});

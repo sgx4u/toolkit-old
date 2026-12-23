@@ -17,6 +17,7 @@ const reviewedSchema = z.looseObject({
     facts: z.string().optional(),
     body: z.string().optional(),
     file: z.string().optional(),
+    text: z.string().optional(),
 });
 
 const inputsSchema = z.union([z.literal(""), z.record(z.string(), z.string())]);
@@ -30,7 +31,7 @@ const entrySchema = z.union([
         inputs: inputsSchema.optional(),
         outputs: z.string().optional(),
         rules: rulesSchema.optional(),
-        reviewed: reviewedSchema.optional(),
+        reviewed: z.union([z.literal(""), reviewedSchema]).optional(),
     }),
 ]);
 
@@ -181,8 +182,8 @@ function toEntry(written: z.infer<typeof entrySchema>): NoteEntryType {
     const entry = written === "" ? {} : written;
     const reviewed: NoteEntryType["reviewed"] = {};
 
-    for (const key of ["facts", "body", "file"] as const) {
-        const hash = entry.reviewed?.[key];
+    for (const key of ["facts", "body", "file", "text"] as const) {
+        const hash = entry.reviewed === "" ? undefined : entry.reviewed?.[key];
         if (hash !== undefined) {
             reviewed[key] = hash;
         }

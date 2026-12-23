@@ -9,13 +9,19 @@ import type { SplitSentencesArgumentsType } from "./split-sentences.type.js";
  * The call takes the text itself or one arguments object. Empty segments
  * are dropped, so empty text and text that is only whitespace give `[]`.
  * Without a locale, or with a tag `Intl` refuses, the segmenter uses
- * `"en"`. The result is a separate array. Nothing throws and no input is
+ * `"en"`. No sentence ends after a title or a common abbreviation of
+ * English, German, Spanish, French, Italian, Dutch or Portuguese, after an
+ * initial, or inside a form such as `U.S.`, except where a line ends or, for
+ * all but titles, a common opening word such as `He` follows. The result is
+ * a separate array. Nothing throws and no input is
  * mutated.
  *
  * @example
  * splitSentences("Hello. World.") // ["Hello.", "World."]
+ * splitSentences("Dr. Ada lives in the U.S. She codes.") // ["Dr. Ada lives in the U.S.", "She codes."]
  * splitSentences("") // []
  * splitSentences("   ") // []
+ * @see {@link iterateSentences} Gives the same sentences as text arrives.
  * @see {@link countSentences} Counts the sentences of the same split.
  * @see {@link countWords} Counts the words of the same prose.
  */

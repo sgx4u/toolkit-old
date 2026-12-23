@@ -112,3 +112,14 @@ describe("slugify", () => {
         expect(performance.now() - start).toBeLessThan(3000);
     });
 });
+
+describe("slugify apostrophes", () => {
+    it.each([
+        ["Don't stop", "dont-stop"],
+        ["Children’s books", "childrens-books"],
+        ["rock 'n' roll", "rock-n-roll"],
+        ["l'été", "lete"],
+    ])("slugifies %j", (text, expected) => {
+        expect(slugify(text)).toBe(expected);
+    });
+});

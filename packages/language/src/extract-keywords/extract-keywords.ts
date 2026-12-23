@@ -1,5 +1,6 @@
 import { readTextArguments } from "../utils/arguments.util.js";
 import { toCount } from "../utils/count.util.js";
+import { foldText } from "../utils/folding.util.js";
 import { listContentWords } from "../utils/stop-words.util.js";
 import type {
     ExtractKeywordsArgumentsType,
@@ -11,7 +12,9 @@ import type {
  *
  * The call takes the text itself or one arguments object. Words are split
  * as `countWords` of `@sgx4u/string-toolkit` splits them, and compared
- * without case. Stop words of `locale` are dropped first. Ties keep the order of first appearance.
+ * without case. `’` counts as `'`, and a decomposed accent as the composed
+ * letter; a keyword is shown as it first appears. Stop words of `locale` are
+ * dropped first. Ties keep the order of first appearance.
  * `limit` cuts the list after that order. An input with no keyword returns
  * `[]`. Nothing throws and no input is mutated.
  *
@@ -19,6 +22,7 @@ import type {
  * extractKeywords("cat hat cat") // [{ keyword: "cat", count: 2 }, { keyword: "hat", count: 1 }]
  * extractKeywords({ text: "cat hat cat", limit: 1 }) // [{ keyword: "cat", count: 2 }]
  * @see {@link removeStopWords} Drops the same stop words and returns text.
+ * @see {@link extractKeyPhrases} Lists phrases of one or more words.
  */
 export function extractKeywords(
     input: string | ExtractKeywordsArgumentsType,
@@ -27,7 +31,7 @@ export function extractKeywords(
         readTextArguments<ExtractKeywordsArgumentsType>(input);
     const counts = new Map<string, KeywordCountType>();
     for (const word of listContentWords(text, locale)) {
-        const key = word.toLowerCase();
+        const key = foldText(word).toLowerCase();
         const known = counts.get(key);
         if (known === undefined) counts.set(key, { keyword: word, count: 1 });
         else known.count += 1;

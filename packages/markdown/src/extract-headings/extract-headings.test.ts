@@ -193,3 +193,16 @@ describe("extractHeadings", () => {
         expect(Date.now() - started).toBeLessThan(3000);
     });
 });
+
+describe("extractHeadings blocks", () => {
+    const texts = (markdown: string): string[] =>
+        extractHeadings(markdown).map(({ text }) => text);
+
+    it.each([
+        ["[Note]: read this first\n---\n", ["[Note]: read this first"]],
+        ['+++\n# Site settings\ndocs = "a"\n+++\n# Real\n', ["Real"]],
+        ["- a\n\n      # code\n\n  # b", ["b"]],
+    ])("reads the headings of %j", (markdown, expected) => {
+        expect(texts(markdown)).toEqual(expected);
+    });
+});

@@ -2,12 +2,12 @@
 id: locale-data/T-004
 title: "Add states and provinces"
 type: task
-status: todo
+status: done
 depends_on: [locale-data/T-001]
 links:
     - brain/modules/locale-data/README.md
     - brain/product.md
-branch: null
+branch: feat/locale-data-toolkit
 created: 2026-12-23
 updated: 2026-12-23
 ---
@@ -15,12 +15,12 @@ updated: 2026-12-23
 <div align="center">
 <h1 align="center">✅ Add states and provinces ✅</h1>
 
-<h3 align="center">`@sgx4u/locale-data-toolkit` exports 3 more names: subdivisions.</h3>
+<h3 align="center">`@sgx4u/locale-data-toolkit` exports subdivisions.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/T--004-0d9488?style=for-the-badge&labelColor=353535" alt="T-004" />
     <img src="https://img.shields.io/badge/LOCALE_DATA-db2777?style=for-the-badge&labelColor=353535" alt="Module locale-data" />
-    <img src="https://img.shields.io/badge/STATUS_-_TODO-6b7280?style=for-the-badge&labelColor=353535" alt="Status: todo" />
+    <img src="https://img.shields.io/badge/STATUS_-_DONE-16a34a?style=for-the-badge&labelColor=353535" alt="Status: done" />
 </p>
 </div>
 
@@ -28,7 +28,7 @@ updated: 2026-12-23
 
 <h2 id="goal">🎯 Goal</h2>
 
-Build the exports of [Subdivisions](./README.md#subdivisions), so that they do what the module's [planned exports](./README.md#planned-exports) and its [Goal](./README.md#goal) say.
+Build the exports under **Scope**, so that they do what the module's [Goal](./README.md#goal) says.
 
 <br />
 
@@ -51,19 +51,19 @@ Build the exports of [Subdivisions](./README.md#subdivisions), so that they do w
 
 Tick each box only when a test or check proves it.
 
-- [ ] Every export under **Scope** exists with JSDoc and tests that assert what a caller sees, or **Handoff** says why it was left out.
-- [ ] The rules of the [module README](./README.md) for this work hold for the code.
-- [ ] Every export is in the package's input sweep, and no input its types allow crashes or hangs it.
-- [ ] `pnpm tasks`, then `pnpm check`, pass.
+- [✔] Every export under **Scope** exists with JSDoc and tests that assert what a caller sees, or **Handoff** says why it was left out.
+- [✔] The rules of the [module README](./README.md) for this work hold for the code.
+- [✔] Every export is in the package's input sweep, and no input its types allow crashes or hangs it.
+- [✔] `pnpm tasks`, then `pnpm check`, pass.
 
 <br />
 
 <h2 id="docs-to-update">📝 Docs to update</h2>
 
-- [ ] Task status set to `done` in this task's own pull request, with every proven acceptance box ticked
-- [ ] The module README: built exports moved from **Planned exports** into the **Goal**, and **Code** and **Rules** where they changed
-- [ ] Generated blocks refreshed with `pnpm tasks` and `pnpm functions`, never edited by hand
-- [ ] The manual in `docs/project/locale-data/` updated, and the glossary for new terms
+- [✔] Task status set to `done` in this task's own pull request, with every proven acceptance box ticked
+- [✔] The module README: built exports listed in the **Goal**, and **Code** and **Rules** where they changed
+- [✔] Generated blocks refreshed with `pnpm tasks` and `pnpm functions`, never edited by hand
+- [✔] The manual in `docs/project/locale-data/` updated, and the glossary for new terms
 
 <br />
 
@@ -72,9 +72,10 @@ Tick each box only when a test or check proves it.
 Newest last. One line per meaningful step: date, what happened, and links.
 
 - 2026-12-23 — Written; not started.
+- 2026-12-23 — Built on `feat/locale-data-toolkit` with tests, docs and the full checks.
 
 <br />
 
 <h2 id="handoff">🤝 Handoff</h2>
 
-[locale-data/D-001](./README.md#d-001) is `proposed`. Do not create the branch until the Owner has accepted it. The [open questions](./README.md#open-questions) each have a default; build on it and say so in the pull request.
+Built: `getSubdivisions`, `getSubdivision` and, beyond the plan, `findSubdivisionByName`. Left out: `listSubdivisionCountries`, which says little when the data covers every country that CLDR names parts for. Names are the English ones of CLDR, corrected from Wikidata where CLDR is outdated or wrong; the entries CLDR names only as countries, such as `CN-HK`, are not subdivisions here. [locale-data/D-001](./README.md#d-001) is still `proposed`; the package follows it, and the Owner asked for this work.
