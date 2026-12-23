@@ -67,3 +67,14 @@ it.each([
 ])("refuses an item that the array cannot hold in %j", (text) => {
     expect(parseTypedJson(text)).toBeUndefined();
 });
+
+it("counts the digits of a BigInt without its sign", () => {
+    for (const sign of ["", "-"]) {
+        const read = (digits: number) =>
+            parseTypedJson(
+                `{"typedJson":[["bigint","${sign}${"9".repeat(digits)}"]]}`,
+            );
+        expect(typeof read(10_000)).toBe("bigint");
+        expect(read(10_001)).toBeUndefined();
+    }
+});

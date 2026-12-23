@@ -38,7 +38,7 @@ updated: 2026-12-23
 
 Callers get usable JSON out of a language model or a stream, and work with JSON data without a throw.
 
-1. `extractJson`, `repairJson` and `parseLlmJson` take the JSON out of a reply and repair the ordinary mistakes. `parseLlmJson` checks it with an optional Standard Schema and returns `success` with a value or a reason, and `complete: false` for a reply that was cut off.
+1. `extractJson`, `repairJson` and `parseLlmJson` take the JSON out of a reply and repair the ordinary mistakes, and never answer with a part of a broken value. `parseLlmJson` checks it with an optional Standard Schema and returns `success` with a value or a reason, and `complete: false` for a reply that was cut off.
 2. `parsePartialJson` and `createJsonStream` read JSON that is still arriving. `parseNdjsonStream` reads JSON Lines, and `parseJsonArrayStream` yields the items of an array one at a time.
 3. `parseJson`, `stringifyJson`, `isJsonValue`, `canonicalizeJson` (RFC 8785) and `hashJson` parse, write, check and hash. `findJsonError` says where text stops being JSON, `toJsonValue` copies any value into JSON data, and `serializeTypedJson` and `parseTypedJson` keep types such as `Date` and `Map`.
 4. The pointer functions follow RFC 6901, the patch functions RFC 6902 and the merge patch functions RFC 7396. `queryJson` follows RFC 9535 without `match` and `search`, so a query takes no regular expression.
@@ -55,7 +55,7 @@ Callers get usable JSON out of a language model or a stream, and work with JSON 
 ```text
 packages/json/package.json      name @sgx4u/json-toolkit, one export ".", scripts
 packages/json/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
-packages/json/src/utils/        the tolerant reader, fenced blocks, the value of a model reply, JSON comparison, pointer steps, the brackets of prose, sorted writing, the strict check of JSON text and the chunks of a stream
+packages/json/src/utils/        the tolerant reader, fenced blocks, the value of a model reply, JSON comparison, pointer steps, the brackets of prose, the skip over a broken value, sorted writing, the strict check of JSON text and the chunks of a stream
 packages/json/src/constants/    the depth limit and the format of typed JSON
 packages/json/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
 packages/json/src/hostile-input.test.ts   every export finishes a 100,000 character input in time

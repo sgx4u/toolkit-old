@@ -4,14 +4,14 @@ const sizeLimitConfig = [
         name: "parseLlmJson",
         path: "dist/index.js",
         import: "{ parseLlmJson }",
-        limit: "2.57 kB",
+        limit: "2.94 kB",
         brotli: true,
     },
     {
         name: "createJsonStream",
         path: "dist/index.js",
         import: "{ createJsonStream }",
-        limit: "2 kB",
+        limit: "2.38 kB",
         brotli: true,
     },
     {
@@ -28,7 +28,7 @@ const sizeLimitConfig = [
         limit: "2.59 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "10.69 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "11.15 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

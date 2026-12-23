@@ -7,18 +7,28 @@ import {
     readText,
     type JsonReaderType,
 } from "../utils/json-reader.util.js";
+import { createSkip, skipValue } from "../utils/skip-value.util.js";
 
 /**
  * Returns the first JSON object or array in model text.
  *
- * A block fenced as `json`, or with no language, is searched before the rest of
- * the text. An opening fence starts a line or ends one. The result is the model's own text, so it may still need
+ * A block fenced as `json`, or one with no language that starts with `{` or
+ * `[`, is searched before the rest of the text. An opening fence starts a line
+ * or ends one. The result is the model's own text, so it may still need
  * {@link repairJson}. A value that the text ends inside is returned up to the
  * end. Text with no object or array returns `undefined`.
  *
+ * A part of a broken value is never returned. A bracket has clearly started as
+ * JSON when `{` is followed by a quoted key and then a colon, or anything but a
+ * word, or `[` has an object or array as its first item. When such a value
+ * cannot be read, the search goes on after its matching bracket, and finds
+ * nothing more when there is none. Another bracket that cannot be read, such as
+ * `[see below]`, `["a" is required]` or `{curly}`, is a part of the prose, and
+ * the search goes on where the reading stopped.
+ *
  * Brackets that look like a part of the prose are returned only when no object
  * or other array is found: one number such as the citation `[1]`, a list of up
- * to five whole numbers such as `[1, 2]`, an empty array, an array directly
+ * to five whole numbers such as `[1, 2]`, an empty array or object, an array directly
  * after a word, such as `data["name"]`, and a single-quoted text that never
  * ends, such as `[’90s]`.
  *
@@ -29,12 +39,16 @@ import {
  * extractJson('Sure: {"a": 1} Done.'); // '{"a": 1}'
  * extractJson("```json\n[1, 2"); // "[1, 2"
  * extractJson('Set tags[] to {"a": 1}'); // '{"a": 1}'
+ * extractJson('{"a" 1, "b": [2]}'); // undefined
  * extractJson("No data"); // undefined
  * @see {@link parseLlmJson}
  */
 export function extractJson(text: string): string | undefined {
     for (const block of listFencedBlocks(text)) {
-        if (block.language !== "json" && block.language !== "") continue;
+        const isJson =
+            block.language === "json" ||
+            (block.language === "" && /^\s*[[{]/.test(block.content));
+        if (!isJson) continue;
 
         const found = findValue(block.content);
         if (found !== undefined) return found;
@@ -44,9 +58,9 @@ export function extractJson(text: string): string | undefined {
 }
 
 /**
- * Returns the first object or array that the tolerant reader accepts. An aside
- * of the prose counts only when nothing else does: a list of numbers first,
- * then another aside, and one number in brackets last.
+ * Returns the first object or array that the tolerant reader accepts, by the
+ * rules above. An aside of the prose counts only when nothing else does: a list
+ * of numbers first, then another aside, and one number in brackets last.
  */
 function findValue(text: string): string | undefined {
     let numbers: string | undefined;
@@ -81,7 +95,10 @@ function findValue(text: string): string | undefined {
 
         let next = Math.max(end, index + 1);
         const lost = reader.lostBracket ?? reader.string?.bracket;
-        if ((reader.isFailed || isProse) && lost !== undefined) {
+        if (reader.isFailed && reader.isClearlyJson) {
+            // Never into it: a part of a broken value is not the answer.
+            next = skipValue(createSkip(reader.frames.length), text, end);
+        } else if ((reader.isFailed || isProse) && lost !== undefined) {
             if (end - lost <= rereadLeft) {
                 rereadLeft -= end - lost;
                 next = lost;

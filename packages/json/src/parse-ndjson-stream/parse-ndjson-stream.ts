@@ -41,7 +41,9 @@ export async function* parseNdjsonStream({
         }
 
         try {
-            onInvalidLine?.(line.replace(/\r$/, ""), lineNumber);
+            const report = onInvalidLine?.(line.replace(/\r$/, ""), lineNumber);
+            // An `async` report that rejects must not go unhandled.
+            Promise.resolve(report).catch(() => undefined);
         } catch {
             // A failing report must not end the stream.
         }

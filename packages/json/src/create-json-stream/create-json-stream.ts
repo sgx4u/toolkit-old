@@ -5,6 +5,11 @@ import {
     readText,
     takeSnapshot,
 } from "../utils/json-reader.util.js";
+import {
+    createSkip,
+    skipValue,
+    type SkipType,
+} from "../utils/skip-value.util.js";
 import type { JsonStreamType } from "./create-json-stream.type.js";
 
 /**
@@ -14,12 +19,15 @@ import type { JsonStreamType } from "./create-json-stream.type.js";
  * and a code fence before the value are skipped, a bracket in quotes such as
  * `"["` included, and text after the value is ignored. A cut-off string shows as
  * far as it has arrived; a number or literal shows once something follows it.
- * A value nested past 500 levels ends the reading.
+ * A value nested past 500 levels ends the reading. A part of a broken value is
+ * never shown: once a bracket has clearly started as JSON, as
+ * {@link extractJson} describes, and then cannot be read, the stream skips to
+ * its matching bracket.
  *
  * Brackets that look like a part of the prose show with `complete: false`, and
  * an object or other array that follows replaces them: one number such as the
  * citation `[1]`, a list of up to five whole numbers such as `[1, 2]`, an empty
- * array, and an array directly after a word, such as `data["name"]`.
+ * array or object, and an array directly after a word, such as `data["name"]`.
  *
  * No text is read again, so small chunks stay cheap. So a quote in the prose,
  * such as `[’90s]` or `["a" is required]`, can hide the value after it, where
@@ -42,16 +50,23 @@ export function createJsonStream(): JsonStreamType {
     let isStarted = false;
     let isAfterQuote = false;
     let isTooDeep = false;
+    let skip: SkipType | undefined;
     let lastCharacter = "";
     let before = "";
-    let numbers: unknown[] | undefined;
-    let aside: unknown[] | undefined;
-    let citation: unknown[] | undefined;
+    let numbers: object | undefined;
+    let aside: object | undefined;
+    let citation: object | undefined;
 
     return {
         push(chunk) {
             let from = 0;
             while (from < chunk.length && !reader.isDone && !isTooDeep) {
+                if (skip) {
+                    from = skipValue(skip, chunk, from);
+                    if (skip.depth === 0) skip = undefined;
+                    continue;
+                }
+
                 if (!isStarted) {
                     const bracket = /[[{]/g;
                     bracket.lastIndex = from;
@@ -79,15 +94,18 @@ export function createJsonStream(): JsonStreamType {
                 isAfterQuote = false;
                 from = readText(reader, chunk, from);
                 const kind = readAside(reader, before);
-                if (kind === "citation") citation ??= reader.root as unknown[];
-                else if (kind === "numbers") {
-                    numbers ??= reader.root as unknown[];
-                } else if (kind) aside ??= reader.root as unknown[];
+                if (kind === "citation") citation ??= reader.root as object;
+                else if (kind === "numbers") numbers ??= reader.root as object;
+                else if (kind) aside ??= reader.root as object;
 
                 // Searching on would show a part of a value that is too deep.
                 isTooDeep =
                     reader.isFailed && reader.frames.length >= maximumDepth;
                 if (reader.isFailed || kind) {
+                    if (reader.isFailed && reader.isClearlyJson) {
+                        skip = createSkip(reader.frames.length);
+                    }
+
                     reader = createReader();
                     isStarted = false;
                 }
@@ -103,7 +121,11 @@ export function createJsonStream(): JsonStreamType {
 
             const found = numbers ?? aside ?? citation;
 
-            return found && { value: [...found], complete: false };
+            if (!found) return undefined;
+
+            const value = Array.isArray(found) ? [...(found as unknown[])] : {};
+
+            return { value, complete: false };
         },
     };
 }

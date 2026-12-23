@@ -30,3 +30,16 @@ describe("parsePartialJson", () => {
         }
     });
 });
+
+it("accepts comments after the value", () => {
+    const value = { a: 1 };
+    for (const tail of [" // done", "\n/* a */ // b\n", " /* cut"]) {
+        expect(parsePartialJson(`{"a": 1}${tail}`)).toEqual({
+            value,
+            complete: true,
+        });
+    }
+
+    expect(parsePartialJson('{"a": 1} // done\nx')).toBeUndefined();
+    expect(parsePartialJson(`{} ${"/".repeat(100_000)}\nx`)).toBeUndefined();
+});

@@ -119,3 +119,41 @@ it("replaces a short list of numbers with the object after it", () => {
     stream.push('here: {"a":1}');
     expect(stream.read()).toEqual({ value: { a: 1 }, complete: true });
 });
+
+/** Returns what a stream shows after `text` in pieces of `size`. */
+function readPieces(text: string, size: number) {
+    const stream = createJsonStream();
+    for (let index = 0; index < text.length; index += size) {
+        stream.push(text.slice(index, index + size));
+    }
+
+    return stream.read();
+}
+
+describe("createJsonStream and a broken value", () => {
+    it.each([
+        '{"name" "Ada", "address": {"city":"Paris"}}',
+        '[{"id":1}, {"id": 2 oops}, {"id":3}]',
+        '{"ok": false, "error": "bad "x": y", "data": {"ok": true}}',
+        '{"a": oops, "b": "}", "c": {"d": 1}}',
+    ])("shows nothing from inside %j", (text) => {
+        for (const size of [1, 2, 3, text.length]) {
+            expect(readPieces(text, size)).toBeUndefined();
+            expect(readPieces(`${text} {"e":1}`, size)).toEqual({
+                value: { e: 1 },
+                complete: true,
+            });
+        }
+    });
+
+    it("replaces an empty object with the value after it", () => {
+        expect(readPieces("Return {} if none.", 1)).toEqual({
+            value: {},
+            complete: false,
+        });
+        expect(readPieces('Return {} or {"a":1}', 1)).toEqual({
+            value: { a: 1 },
+            complete: true,
+        });
+    });
+});

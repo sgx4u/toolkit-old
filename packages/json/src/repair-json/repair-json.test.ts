@@ -108,3 +108,18 @@ describe("repairJson", () => {
         expect(repairJson(text)).toBe(expected);
     });
 });
+
+it("reads numbers that start or end with a point", () => {
+    expect(repairJson('{"a": .5, "b": 5., "c": -.5e1}')).toBe(
+        '{"a":0.5,"b":5,"c":-5}',
+    );
+    expect(repairJson('{"a": 1, "b": .')).toBe('{"a":1}');
+    expect(repairJson('{"a": .}')).toBeUndefined();
+    expect(repairJson('{"a": 1.2.3}')).toBeUndefined();
+});
+
+it("returns no part of JSON whose quotes are escaped", () => {
+    expect(repairJson(String.raw`{\"a\":1,\"tags\":[1,2]}`)).toBe(
+        '{"a":1,"tags":[1,2]}',
+    );
+});

@@ -62,7 +62,9 @@ export async function* parseJsonArrayStream({
 > {
     const report: typeof onInvalidJson = (error) => {
         try {
-            onInvalidJson?.(error);
+            const done = onInvalidJson?.(error);
+            // An `async` report that rejects must not go unhandled.
+            Promise.resolve(done).catch(() => undefined);
         } catch {
             // A failing report must not end the stream with an error.
         }

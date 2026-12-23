@@ -10,7 +10,7 @@ import { parseJson } from "../parse-json/parse-json.js";
 const specialNumbers = new Set(["NaN", "Infinity", "-Infinity", "-0"]);
 
 /**
- * Reads back the text that {@link serializeTypedJson} wrote.
+ * Reads back the text that `serializeTypedJson` wrote.
  *
  * Text in any other form returns `undefined`, plain JSON included, and so does
  * a damaged table. A written `undefined` also reads as `undefined`, so wrap the
@@ -159,7 +159,8 @@ function readSpecialNumber(value: unknown): number {
 /** Reads the digits of a `BigInt` of a bounded length. */
 function readBigInt(value: unknown): bigint {
     const text = readString(value);
-    if (text.length > maximumBigIntDigits + 1 || !/^-?\d+$/.test(text)) {
+    const sign = text.startsWith("-") ? 1 : 0;
+    if (text.length > maximumBigIntDigits + sign || !/^-?\d+$/.test(text)) {
         throw new TypeError("not a BigInt");
     }
 

@@ -12,7 +12,8 @@ describe("readAside", () => {
         ["[1, 2]", ":", "numbers"],
         ["[1, 2, 3, 4, 5, 6]", " ", undefined],
         ["[1, -2]", " ", undefined],
-        ["{}", "a", undefined],
+        ["{}", "a", "other"],
+        ['{"a":1}', " ", undefined],
         ["[1", " ", undefined],
     ])("reads %j after %j", (text, before, expected) => {
         const reader = createReader();

@@ -19,6 +19,7 @@ export type FrameType = {
     value: unknown[] | Record<string, unknown>;
     expects: "key" | "colon" | "value" | "comma";
     key: string;
+    isQuotedKey?: boolean;
 };
 
 /** The state of one tolerant read, which may be fed text piece by piece. */
@@ -28,6 +29,12 @@ export type JsonReaderType = {
     hasRoot: boolean;
     isDone: boolean;
     isFailed: boolean;
+    /**
+     * Set once the text has clearly started as JSON and is not a bracket of
+     * prose: a quoted key that a colon or anything but a word follows, an array
+     * whose first item is an object or array, or a key that starts with `\\`.
+     */
+    isClearlyJson: boolean;
     string: StringType | undefined;
     word: string;
     comment: "" | "start" | "line" | "block" | "star";
@@ -50,7 +57,7 @@ const literals = new Map<string, boolean | null>([
 ]);
 
 /** The quote marks that may close a string, keyed by the mark that opens it. */
-const closingQuotes = new Map([
+export const closingQuotes: ReadonlyMap<string, string> = new Map([
     ['"', '"'],
     ["'", "'"],
     ["“", '”"'],
@@ -78,6 +85,7 @@ export function createReader(): JsonReaderType {
         hasRoot: false,
         isDone: false,
         isFailed: false,
+        isClearlyJson: false,
         string: undefined,
         word: "",
         comment: "",
@@ -253,6 +261,7 @@ function endString(reader: JsonReaderType): void {
     const frame = reader.frames.at(-1);
     if (frame?.expects === "key") {
         frame.key = text;
+        frame.isQuotedKey = true;
         frame.expects = "colon";
         return;
     }
@@ -335,7 +344,18 @@ function readToken(reader: JsonReaderType, character: string): void {
 
     if (/\s/.test(character)) return;
 
-    if (character === "/") {
+    // A quoted key that no word follows, or the `\"` of escaped JSON.
+    const isAfterKey = frame?.expects === "colon" && frame.isQuotedKey === true;
+    if (
+        (isAfterKey && !/[\p{L}/]/u.test(character)) ||
+        (frame?.expects === "key" && character === "\\")
+    ) {
+        reader.isClearlyJson = true;
+    }
+
+    if (character === "\\" && frame?.expects === "key") {
+        reader.isFailed = true;
+    } else if (character === "/") {
         reader.comment = "start";
     } else if (character === "{" || character === "[") {
         openContainer(reader, character);
@@ -370,6 +390,10 @@ function openContainer(reader: JsonReaderType, character: string): void {
     if (!takesValue || reader.frames.length >= maximumDepth) {
         reader.isFailed = true;
         return;
+    }
+
+    if (frame && Array.isArray(frame.value) && frame.value.length === 0) {
+        reader.isClearlyJson = true;
     }
 
     const isArray = character === "[";
@@ -416,6 +440,7 @@ function endWord(reader: JsonReaderType): void {
 
     if (frame?.expects === "key") {
         frame.key = word;
+        frame.isQuotedKey = false;
         frame.expects = "colon";
         reader.isFailed = !/^[\w$-]+$/.test(word);
         return;
@@ -444,14 +469,14 @@ function isPlaceholder(frame: FrameType, word: string): boolean {
 }
 
 /**
- * Returns the value of a literal or number, or `undefined` for another word. A
- * number with a leading zero, such as `02134`, stays text, so no digit is lost.
+ * Returns the value of a literal or number, or `undefined` for another word.
+ * `.5` and `5.` are numbers. A number with a leading zero, such as `02134`, stays text, so no digit is lost.
  */
 function readWord(word: string): { value: unknown } | undefined {
     const literal = literals.get(word);
     if (literal !== undefined) return { value: literal };
 
-    if (!/^-?\d+(\.\d+)?([eE][+-]?\d+)?$/.test(word)) return undefined;
+    if (!/^-?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(word)) return undefined;
 
     return { value: /^-?0\d/.test(word) ? word : Number(word) };
 }
@@ -459,7 +484,7 @@ function readWord(word: string): { value: unknown } | undefined {
 /** Reports whether `word` is the start of a literal or number. */
 function isCutOffWord(word: string): boolean {
     return (
-        /^-?(\d+(\.\d*)?([eE][+-]?\d*)?)?$/.test(word) ||
+        /^-?((\d+(\.\d*)?|\.\d+)([eE][+-]?\d*)?)?$/.test(word) ||
         /^\.{1,3}$/.test(word) ||
         [...literals.keys()].some((literal) => literal.startsWith(word))
     );

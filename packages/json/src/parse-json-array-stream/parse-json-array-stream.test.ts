@@ -181,3 +181,21 @@ it("cancels the source when the pointer is bad", async () => {
 
     expect(isCancelled).toBe(true);
 });
+
+it("ends the loop when an async report rejects", async () => {
+    async function* source() {
+        yield "[1, oops]";
+    }
+
+    const items = [];
+    for await (const item of parseJsonArrayStream({
+        source: source(),
+        onInvalidJson: async () => {
+            throw new Error("report");
+        },
+    })) {
+        items.push(item);
+    }
+
+    expect(items).toEqual([1]);
+});

@@ -85,3 +85,21 @@ describe("parseNdjsonStream", () => {
         ]);
     });
 });
+
+it("goes on when an async report rejects", async () => {
+    async function* source() {
+        yield "oops\n1\n";
+    }
+
+    const values = [];
+    for await (const value of parseNdjsonStream({
+        source: source(),
+        onInvalidLine: async () => {
+            throw new Error("report");
+        },
+    })) {
+        values.push(value);
+    }
+
+    expect(values).toEqual([1]);
+});

@@ -10,7 +10,7 @@ type PlaceType = (value: unknown) => number;
 
 /**
  * Writes a value as JSON text that keeps its types, for
- * {@link parseTypedJson} to read back.
+ * `parseTypedJson` to read back.
  *
  * It keeps `undefined`, `NaN`, the infinities, `-0`, `BigInt`, `Date`,
  * `RegExp`, `URL`, `Map`, `Set`, `ArrayBuffer` and the typed arrays besides
