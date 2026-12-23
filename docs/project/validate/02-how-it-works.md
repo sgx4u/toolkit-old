@@ -44,7 +44,7 @@ isUuid("550e8400-e29b-41d4-a716-446655440000");
 
 A check reads the text only. `isEmail` does not ask whether the mailbox exists, `isIban` does not ask the bank, and `isJwt` does not verify the signature.
 
-Empty text gives `false` in most checks. It gives `true` in `isBase64` and `isHexadecimal`, because empty text is the encoding of no bytes and holds no character outside the alphabet.
+Empty text gives `false` in most checks. It gives `true` in `isAscii`, `isBase32`, `isBase64` and `isHexadecimal`, because empty text is the encoding of no bytes and holds no character outside the alphabet.
 
 <br />
 
@@ -122,7 +122,10 @@ Zod has no schema for the other formats, so each of those checks follows the rul
 
 - **Check digits.** `isCreditCard`, `isLuhn`, `isIban`, `isIsbn`, `isIssn`, `isEan`, `isGtin`, `isImei`, `isIsin`, `isCusip`, `isSedol`, `isLei` and `isAbaRoutingNumber` compute the check digit, so a mistyped digit gives `false`. `isVin` checks the VIN check digit where it is mandatory. `isTrackingNumber` checks a parcel tracking number, and `getParcelCarrier` names its carrier. `isTaxId` and `isNationalId` do the same for a country whose numbers have one.
 - **Card brand, expiry, public address and range.** `getCreditCardBrand` names a brand from the issuer prefix, including while the number is typed. `isCardExpiry` reports whether a card expiry month has not passed. `isPublicIp` is true only for a globally reachable address; resolve a hostname first and connect to the checked address. `isIpInRange` reports whether an address sits in a CIDR range.
-- **Country formats.** `isPostalCode`, `isTaxId`, `isNationalId`, `isPassportNumber`, `isLicensePlate` and `isBankCode` take a `country`. `isVat` reads the country prefix. Each list function returns the countries that check knows. `isCountryCode` and `isCurrencyCode` use shipped ISO tables, so the answer is the same on every runtime.
+- **Postal codes and plates.** `isPostalCode` uses the shapes of Google's address data (CC BY 4.0) and takes common spellings, such as `560 001`. `isLicensePlate` reads a general form for `US`, because every state sets its own, and only the current and prefix forms for `GB`.
+- **VAT numbers.** `isVat` runs the rule `isTaxId` has for the same number, check digits and all, for the EU, `GB`, `XI`, `CH` and `NO`.
+- **Parcels.** An international postal number (UPU S10) passes for every country. The carrier is `usps` when it ends in `US` and `postal` otherwise. The domestic numbers of other postal operators are not read.
+- **Country formats.** `isPostalCode`, `isTaxId`, `isNationalId`, `isPassportNumber`, `isLicensePlate` and `isBankCode` take a `country`. `isVat` reads the country prefix. Each list function returns the countries that check knows; an unknown country and a wrong value both give `false`, so ask the list first when a country is free input. `isCountryCode` and `isCurrencyCode` use shipped ISO tables, so the answer is the same on every runtime.
 - **UPI IDs.** `isUpiId` checks the `name@handle` shape only. It does not know which handles a bank uses.
 - **Telephone numbers.** `isE164` checks the E.164 shape. [`@sgx4u/phone-toolkit`](../phone/README.md) checks a number against the plan of its country.
 - **Names on a network.** `isFqdn` checks a hostname, with options for international names, underscores and a wildcard label. `isTopLevelDomain` checks one IANA label. `isPort`, `isMimeType`, `isDataUri` and `isMailtoUri` check their formats.
@@ -130,7 +133,7 @@ Zod has no schema for the other formats, so each of those checks follows the rul
 - **Colors and places.** `isHexColor`, `isRgbColor` and `isHslColor` check CSS colors. `isLatLong` checks a `latitude, longitude` pair.
 - **Characters.** `isAscii`, `isAlpha`, `isAlphanumeric`, `isNumericString`, `isBase32` and `isSlug` check which characters a text holds.
 - **Redirects.** `isSafeRedirectUrl` reports whether a `?next=` value stays on your site or an allowed one.
-- **Names.** `isFileName` checks that text can be one file name on Windows, macOS, Linux, or all three. `isSafeRelativePath` checks that a relative path cannot leave the folder it is joined to; resolve the joined path afterwards, because the check does not follow symbolic links. `isReservedUsername` checks a username or subdomain that should be kept from sign-up.
+- **Names.** `isFileName` checks that text can be one file name on Windows, macOS, Linux, or all three, and refuses invisible direction characters that disguise a name. `isSafeRelativePath` checks that a relative path cannot leave the folder it is joined to; resolve the joined path afterwards, because the check does not follow symbolic links. `isReservedUsername` checks a username or subdomain that should be kept from sign-up.
 
 ```ts
 import { isCreditCard, isPostalCode, isVat } from "@sgx4u/validate-toolkit";

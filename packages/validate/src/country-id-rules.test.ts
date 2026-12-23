@@ -1587,6 +1587,73 @@ function expectSamples(
     ).toEqual([]);
 }
 
+/**
+ * The other shapes of the Spanish numbers: an NIE that starts with X, a K
+ * number and a CIF.
+ */
+const spanishForms = [
+    { id: "es_nif", valid: "X2482300W" },
+    { id: "es_nif", valid: "K1234567L" },
+    { id: "es_nif", valid: "B58378431" },
+    { id: "es_nie", valid: "X2482300W" },
+];
+
+/**
+ * The digit positions of the valid samples where `rule` accepts one of
+ * `characters`. With `anyEnd` the last character may change too, so that a
+ * check character cannot hide a digit that was never checked.
+ */
+function findAcceptedPositions(
+    rule: IdRuleType,
+    text: string,
+    { characters, anyEnd }: { characters: string; anyEnd: boolean },
+): number[] {
+    const ends = anyEnd ? "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ" : "";
+    const positions: number[] = [];
+    for (let index = 0; index < text.length; index += 1) {
+        if (!/\d/.test(text.charAt(index))) continue;
+
+        const isAccepted = [...characters]
+            .filter((character) => !rule.separators.includes(character))
+            .some((character) => {
+                const changed =
+                    text.slice(0, index) + character + text.slice(index + 1);
+                // A changed last character must not be written over again.
+                const variants = [...(index < text.length - 1 ? ends : "")].map(
+                    (end) => changed.slice(0, -1) + end,
+                );
+                return [changed, ...variants].some((variant) =>
+                    matchesIdRules([rule], variant),
+                );
+            });
+        if (isAccepted) positions.push(index);
+    }
+
+    return positions;
+}
+
+/** The accepted positions of every sample, keyed by rule id and sample. */
+function findAllAcceptedPositions(options: {
+    characters: string;
+    anyEnd: boolean;
+}): Record<string, number[]> {
+    const rules = new Map([
+        ...listRules(taxIdRulesByCountry),
+        ...listRules(nationalIdRulesByCountry),
+    ]);
+    const samples = [...taxSamples, ...nationalSamples, ...spanishForms];
+    const found = samples.map(
+        ({ id, valid }) =>
+            [
+                `${id} ${valid}`,
+                findAcceptedPositions(rules.get(id)!, valid, options),
+            ] as const,
+    );
+    return Object.fromEntries(
+        found.filter(([, positions]) => positions.length > 0),
+    );
+}
+
 describe("country id rules", () => {
     it("checks one published sample of every tax rule", () => {
         expectSamples(taxIdRulesByCountry, taxSamples);
@@ -1594,5 +1661,36 @@ describe("country id rules", () => {
 
     it("checks one published sample of every identity rule", () => {
         expectSamples(nationalIdRulesByCountry, nationalSamples);
+    });
+
+    it("refuses a sign in place of a digit", () => {
+        expect(
+            findAllAcceptedPositions({
+                characters: "!?*+#=",
+                anyEnd: true,
+            }),
+        ).toEqual({});
+    });
+
+    it("accepts a letter in place of a digit only where the number has one", () => {
+        expect(
+            findAllAcceptedPositions({
+                characters: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+                anyEnd: false,
+            }),
+        ).toEqual({
+            // An alphanumeric CNPJ.
+            "br_cnpj 16727230000197": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+            // A check character that may be a letter.
+            "es_cif J99216582": [8],
+            "es_nif B58378431": [8],
+            "pe_cui 101174102": [8],
+            // The two key characters of a French TVA number.
+            "fr_tva 40303265045": [0, 1],
+            "mc_tva 53000004605": [0, 1],
+            // A homoclave character.
+            "mx_curp BOXW310820HNERXN09": [16],
+            "mx_rfc GODE561231GR8": [12],
+        });
     });
 });

@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { isNationalId } from "../is-national-id/is-national-id.js";
+import { isTaxId } from "../is-tax-id/is-tax-id.js";
 import { isVat } from "./is-vat.js";
 
 describe("isVat", () => {
-    it("checks Belgium, the United Kingdom, and the Netherlands", () => {
+    it("checks the check digits of Belgium, Britain and the Netherlands", () => {
         expect(isVat("BE0428759497")).toBe(true);
         expect(isVat("BE 0428.7594-97")).toBe(true);
         expect(isVat("BE0428759498")).toBe(false);
@@ -14,10 +16,19 @@ describe("isVat", () => {
         expect(isVat({ text: "0428759497", country: "BE" })).toBe(true);
     });
 
+    it("needs digits after X, Y or Z in a Spanish number", () => {
+        expect(isVat("ESX2482300W")).toBe(true);
+        expect(isVat("ESXAAAAAAAT")).toBe(false);
+        expect(isTaxId({ text: "X!!!!!!!T", country: "ES" })).toBe(false);
+        expect(isNationalId({ text: "XABCDEFGT", country: "ES" })).toBe(false);
+    });
+
     it("uses patterns for other prefixes", () => {
-        expect(isVat("DE123456789")).toBe(true);
+        expect(isVat("DE136695976")).toBe(true);
+        expect(isVat("DE136695977")).toBe(false);
         expect(isVat("DE12345678")).toBe(false);
-        expect(isVat("FRAB123456789")).toBe(true);
+        expect(isVat("FR40303265045")).toBe(true);
+        expect(isVat("FR00000000000")).toBe(false);
         expect(isVat("XX123")).toBe(false);
         expect(isVat({ text: "BE0428759497", country: "NL" })).toBe(false);
         expect(isVat({ text: "1", country: "ZZ" })).toBe(false);
@@ -56,7 +67,7 @@ describe("isVat", () => {
         { text: "BE0000000097", options: {}, expected: true },
         { text: "GBGD123", options: {}, expected: true },
         {
-            text: "DE 123456789",
+            text: "DE 136695976",
             options: { country: "DE" },
             expected: true,
         },
@@ -73,15 +84,46 @@ describe("isVat", () => {
     });
 
     it("uses EL, and GR is not a known prefix", () => {
-        expect(isVat("EL123456789")).toBe(true);
+        expect(isVat("EL 094259216")).toBe(true);
         expect(isVat("GR123456789")).toBe(false);
         expect(isVat({ text: "123456789", country: "GR" })).toBe(false);
     });
 
+    // Examples of the python-stdnum modules for these numbers.
+    it.each([
+        ["AT", "AT U13585627"],
+        ["CH", "CHE-107.787.577 IVA"],
+        ["NO", "NO 995 525 828 MVA"],
+        ["FR", "FR 40 303 265 045"],
+        ["FR", "FR 23 334 175 221"],
+        ["GR", "EL 094259216"],
+        ["DE", "DE 136695976"],
+    ])("agrees with isTaxId for %s %s", (country, text) => {
+        expect(isVat(text)).toBe(true);
+        expect(isTaxId({ text, country })).toBe(true);
+    });
+
+    it.each([
+        "CHE-107.787.578 IVA",
+        "CHE-107.787.577",
+        "NO 995 525 829 MVA",
+        "NO995525828",
+        "DEDE136695976",
+        "EL123456781",
+    ])("refuses %s", (text) => {
+        expect(isVat(text)).toBe(false);
+    });
+
+    it("reads a Swiss or Norwegian number with the country given", () => {
+        expect(isVat({ text: "CHE107787577MWST", country: "ch" })).toBe(true);
+        expect(isVat({ text: "995525828MVA", country: "NO" })).toBe(true);
+        expect(isVat("XI123456782")).toBe(true);
+    });
+
     it("does not change a frozen arguments object", () => {
-        const input = Object.freeze({ text: "DE123456789", country: "DE" });
+        const input = Object.freeze({ text: "DE136695976", country: "DE" });
         expect(isVat(input)).toBe(true);
-        expect(input).toEqual({ text: "DE123456789", country: "DE" });
+        expect(input).toEqual({ text: "DE136695976", country: "DE" });
     });
 
     it("finishes a long hostile input quickly", () => {
