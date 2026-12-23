@@ -423,6 +423,10 @@ describe("applyUnifiedDiff with text it cannot use", () => {
         const patch = "--- a/x\n+++ /dev/null\n@@ -1 +0,0 @@\n-a\n";
         const failed = { applied: false, hunkIndex: 0 };
         expect(applyUnifiedDiff({ text: "a\nb\n", patch })).toEqual(failed);
+        const creation = "--- /dev/null\n+++ b/x\n@@ -0,0 +1 @@\n+a\n";
+        expect(revertUnifiedDiff({ text: "a\nb\n", patch: creation })).toEqual(
+            failed,
+        );
         expect(applyUnifiedDiff({ text: "a\n", patch })).toEqual({
             applied: true,
             text: "",
