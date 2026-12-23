@@ -105,4 +105,60 @@ describe("maskValues", () => {
         expect(result.bytes).toBe(object.bytes);
         expect(result.run).toBe(object.run);
     });
+
+    it.each(["ann", 7, false, null])(
+        "puts what toJSON writes, %o, in place of an instance",
+        (written) => {
+            class User {
+                name = "ann";
+                password = "s3cret";
+                toJSON(): unknown {
+                    return written;
+                }
+            }
+
+            expect(
+                maskValues({ object: { u: new User() }, keys: ["password"] }),
+            ).toStrictEqual({ u: written });
+        },
+    );
+
+    it("keeps and masks the cause and the inner errors", () => {
+        const error = new Error("failed", { cause: { token: "abc" } });
+        const many = new AggregateError([error], "all");
+
+        const result = maskValues({
+            object: { many },
+            keys: ["token", "stack"],
+        }) as unknown as { many: { errors: { cause: unknown }[] } };
+
+        expect(result.many.errors[0]!.cause).toEqual({ token: "***" });
+    });
+
+    it("masks a path through an object copied before", () => {
+        const user = { id: 1, password: "x" };
+
+        expect(
+            maskValues({
+                object: { a: user, b: user, c: user },
+                paths: ["b.password"],
+            }),
+        ).toEqual({
+            a: { id: 1, password: "x" },
+            b: { id: 1, password: "***" },
+            c: { id: 1, password: "x" },
+        });
+    });
+
+    it("masks a path that goes round a loop", () => {
+        const user: Record<string, unknown> = { password: "x" };
+        user["self"] = user;
+
+        const result = maskValues({
+            object: user,
+            paths: ["self.password"],
+        }) as { self: { password: string } };
+
+        expect(result.self.password).toBe("***");
+    });
 });

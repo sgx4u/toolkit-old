@@ -1,3 +1,4 @@
+import type { KeyedCopyType } from "../types/keyed-copy.type.js";
 import type { MapValuesArgumentsType } from "./map-values.type.js";
 
 /**
@@ -16,12 +17,18 @@ import type { MapValuesArgumentsType } from "./map-values.type.js";
 export function mapValues<Source extends object, Result>({
     object,
     mapper,
-}: MapValuesArgumentsType<Source, Result>): {
-    -readonly [Key in keyof Source as Key]: Result;
-} {
+}: MapValuesArgumentsType<Source, Result>): KeyedCopyType<
+    Source,
+    { -readonly [Key in keyof Source as Key]: Result },
+    Result
+> {
     const entries = Object.entries(object) as [string, Source[keyof Source]][];
 
     return Object.fromEntries(
         entries.map(([key, value]) => [key, mapper(value, key)]),
-    ) as { -readonly [Key in keyof Source as Key]: Result };
+    ) as KeyedCopyType<
+        Source,
+        { -readonly [Key in keyof Source as Key]: Result },
+        Result
+    >;
 }

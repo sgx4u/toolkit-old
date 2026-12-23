@@ -77,4 +77,23 @@ describe("mapValuesDeep", () => {
         expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
         expect(Object.keys(result)).toEqual(["__proto__"]);
     });
+
+    it("maps a shared object at each place and one of a loop once", () => {
+        const shared = { n: 1 };
+        const loop: Record<string, unknown> = { n: 2 };
+        loop["self"] = loop;
+        const paths: string[] = [];
+
+        const result = mapValuesDeep<Record<string, unknown>>({
+            object: { a: shared, b: shared, c: loop, d: loop },
+            mapper: (_value, path) => {
+                paths.push(path.join("."));
+                return path[0];
+            },
+        });
+
+        expect(paths).toEqual(["a.n", "b.n", "c.n"]);
+        expect(result["b"]).toEqual({ n: "b" });
+        expect(result["d"]).toBe(result["c"]);
+    });
 });

@@ -1,3 +1,4 @@
+import type { KeyedCopyType } from "../types/keyed-copy.type.js";
 import type {
     RenameKeysArgumentsType,
     RenamedObjectType,
@@ -21,7 +22,10 @@ export function renameKeys<
 >({
     object,
     keys,
-}: RenameKeysArgumentsType<Source, Names>): RenamedObjectType<Source, Names> {
+}: RenameKeysArgumentsType<Source, Names>): KeyedCopyType<
+    Source,
+    RenamedObjectType<Source, Names>
+> {
     const names = new Map(Object.entries(keys as Record<string, string>));
 
     return Object.fromEntries(
@@ -29,5 +33,5 @@ export function renameKeys<
             names.get(key) ?? key,
             value,
         ]),
-    ) as RenamedObjectType<Source, Names>;
+    ) as KeyedCopyType<Source, RenamedObjectType<Source, Names>>;
 }

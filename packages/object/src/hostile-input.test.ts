@@ -27,6 +27,21 @@ const deep = buildDeep();
 const circular: Record<string, unknown> = { a: 1 };
 circular["self"] = circular;
 
+/** `count` users who all link to each other. */
+function buildUsers(count: number): object {
+    const users = Array.from({ length: count }, (_, index) => ({
+        name: `user ${index}`,
+        friends: [] as object[],
+    }));
+    for (const user of users) {
+        user.friends = users.filter((friend) => friend !== user);
+    }
+
+    return users[0]!;
+}
+
+const linked = [buildUsers(10), buildUsers(200)];
+
 /** Every export that takes a path, with `text` as the path. */
 const pathArguments: Record<string, (text: string) => unknown> = {
     applyPathUpdates: (text) => ({ object: {}, updates: { [text]: 1 } }),
@@ -51,17 +66,26 @@ const dataArguments: Record<string, (data: object) => unknown> = {
         deep: true,
     }),
     defaultsDeep: (data) => ({ object: data, defaults: data }),
-    diffObjects: (data) => ({ first: data, second: { ...data } }),
+    diffObjects: (data) => ({
+        first: data,
+        second: objectPackage.cloneDeep(data),
+    }),
     findPath: (data) => ({ object: data, predicate: () => false }),
     findValue: (data) => ({ object: data, predicate: () => false }),
     flattenObject: (data) => data,
-    freezeDeep: () => buildDeep(),
+    freezeDeep: (data) => objectPackage.cloneDeep(data),
     hasCircularReference: (data) => data,
-    isEqual: (data) => ({ first: data, second: { ...data } }),
-    isMatch: (data) => ({ object: data, source: data }),
+    isEqual: (data) => ({ first: data, second: objectPackage.cloneDeep(data) }),
+    isMatch: (data) => ({
+        object: data,
+        source: objectPackage.cloneDeep(data),
+    }),
     maskValues: (data) => ({ object: data, keys: ["a"] }),
     mapValuesDeep: (data) => ({ object: data, mapper: () => 1 }),
-    matchesCondition: (data) => ({ object: data, condition: data }),
+    matchesCondition: (data) => ({
+        object: data,
+        condition: objectPackage.cloneDeep(data),
+    }),
     mergeDeep: (data) => ({ objects: [data, data] }),
     omitBy: (data) => ({ object: data, predicate: () => false, deep: true }),
     removeEmptyValues: (data) => ({ object: data, deep: true }),
@@ -85,6 +109,15 @@ describe("hostile input", () => {
         (name) => {
             expectQuickCall(name, dataArguments[name]!(deep));
             expectQuickCall(name, dataArguments[name]!(circular));
+        },
+    );
+
+    it.each(Object.keys(dataArguments))(
+        "%s finishes objects that all link to each other",
+        (name) => {
+            for (const users of linked) {
+                expectQuickCall(name, dataArguments[name]!(users));
+            }
         },
     );
 });

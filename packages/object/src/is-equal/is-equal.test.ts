@@ -69,4 +69,23 @@ describe("isEqual", () => {
             }),
         ).toBe(true);
     });
+
+    it("forgets what a failed set match took as equal", () => {
+        type NodeType = { next: NodeType | undefined; id: number };
+        const build = (first: number, second: number): NodeType[] => {
+            const x: NodeType = { next: undefined, id: first };
+            const y: NodeType = { next: x, id: second };
+            x.next = y;
+            return [x, y];
+        };
+        // `b` and `d` look equal only while `a` and `c` are taken as equal.
+        const [a, b] = build(0, 0);
+        const [c, d] = build(1, 0);
+        const [e] = build(0, 0);
+        const [z] = build(1, 0);
+
+        expect(
+            isEqual({ first: new Set([a, b, z]), second: new Set([c, e, d]) }),
+        ).toBe(false);
+    });
 });

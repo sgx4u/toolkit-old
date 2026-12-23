@@ -43,12 +43,15 @@ export function matchesCondition({
     condition,
 }: MatchesConditionArgumentsType): boolean | undefined {
     const open = new Set<unknown>();
+    // A rule used in several places is checked once.
+    const checked = new Map<unknown, boolean | undefined>();
 
     return meets(condition);
 
     /** Says whether the object meets one condition, or `undefined` when it is not valid. */
     function meets(rule: unknown): boolean | undefined {
         if (!isPlainObject(rule)) return undefined;
+        if (checked.has(rule)) return checked.get(rule);
         if (open.has(rule) || open.size >= maxDepth) return undefined;
 
         open.add(rule);
@@ -61,8 +64,10 @@ export function matchesCondition({
             return meetsField(object, key, expected);
         });
         open.delete(rule);
+        const result = combine(results, false);
+        checked.set(rule, result);
 
-        return combine(results, false);
+        return result;
     }
 
     /** Checks the conditions of `$and` or `$or`. */

@@ -4,14 +4,17 @@ import { isEqual } from "../is-equal/is-equal.js";
 import { isPlainObject } from "../is-plain-object/is-plain-object.js";
 import type { ObjectChangeType } from "../types/object-change.type.js";
 import type { PathSegmentType } from "../types/object-path.type.js";
+import { createLoopTracker } from "../utils/loop-tracker.util.js";
 
 /**
  * Lists what changes `first` into `second`.
  *
  * Two plain objects or two arrays are compared key by key and index by index; any other pair that
  * `isEqual` finds different is one change. Removed array items are listed from the last one, so
- * the list can be applied in order. Equal values give `[]`. Data that contains itself or is nested
- * deeper than 500 levels is not compared there again. The values in the list are not copied.
+ * the list can be applied in order. Equal values give `[]`. Two objects held by two keys are
+ * compared at both places. Two objects that are part of a loop are compared only once, so their
+ * changes are listed at one path. Data nested deeper than 500 levels is not compared. The values in
+ * the list are not copied.
  * Symbol keys are ignored. Class instances are compared as `isEqual` does, so two different ones
  * give one change.
  *
@@ -27,7 +30,10 @@ export function diffObjects({
     second,
 }: IsEqualArgumentsType): ObjectChangeType[] {
     const changes: ObjectChangeType[] = [];
-    const open = new Set<unknown>();
+    const tracker = createLoopTracker();
+    // One token for each pair of objects, and the pairs found to hold no change.
+    const pairs = new Map<unknown, Map<unknown, object>>();
+    const unchanged = new Set<object>();
     compare(first, second, []);
 
     return changes;
@@ -38,6 +44,8 @@ export function diffObjects({
         after: unknown,
         path: PathSegmentType[],
     ): void {
+        if (Object.is(before, after)) return;
+
         const isList = Array.isArray(before) && Array.isArray(after);
         if (!isList && !(isPlainObject(before) && isPlainObject(after))) {
             if (!isEqual({ first: before, second: after })) {
@@ -47,9 +55,11 @@ export function diffObjects({
             return;
         }
 
-        if (open.has(before) || path.length >= maxDepth) return;
+        const pair = toPair(before, after);
+        if (unchanged.has(pair) || path.length >= maxDepth) return;
+        if (!tracker.enter(pair)) return;
 
-        open.add(before);
+        const count = changes.length;
         const left = before as Record<string, unknown>;
         const right = after as Record<string, unknown>;
         const toSegment = (key: string): PathSegmentType =>
@@ -83,6 +93,16 @@ export function diffObjects({
             });
         }
 
-        open.delete(before);
+        tracker.leave();
+        if (changes.length === count) unchanged.add(pair);
+    }
+
+    /** Returns the same object each time for the same two values. */
+    function toPair(before: unknown, after: unknown): object {
+        const known = pairs.get(before) ?? new Map<unknown, object>();
+        const pair = known.get(after) ?? {};
+        pairs.set(before, known.set(after, pair));
+
+        return pair;
     }
 }

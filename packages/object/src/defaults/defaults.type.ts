@@ -53,4 +53,5 @@ type KeptWholeType =
     | RegExp
     | ReadonlyMap<unknown, unknown>
     | ReadonlySet<unknown>
+    | ArrayBufferView
     | ((...values: never[]) => unknown);

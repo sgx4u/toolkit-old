@@ -1,5 +1,6 @@
 import { maxDepth } from "../constants/limit.constant.js";
 import { isPlainObject } from "../is-plain-object/is-plain-object.js";
+import { defineKey } from "../utils/safe-key.util.js";
 
 const removedKeys: ReadonlySet<string> = new Set([
     "__proto__",
@@ -30,10 +31,12 @@ export function sanitizeObject<Value>(value: Value): Value {
         if (copies.has(node)) return copies.get(node);
         if (depth >= maxDepth) return undefined;
 
-        const target = (isList ? [] : {}) as Record<string, unknown>;
+        const target: object = isList ? [] : {};
         copies.set(node, target);
         for (const [key, child] of Object.entries(node)) {
-            if (!removedKeys.has(key)) target[key] = clean(child, depth + 1);
+            if (removedKeys.has(key)) continue;
+
+            defineKey(target, key, clean(child, depth + 1));
         }
 
         return target;

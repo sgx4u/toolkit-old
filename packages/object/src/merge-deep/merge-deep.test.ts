@@ -73,4 +73,31 @@ describe("mergeDeep", () => {
         expect(merged.n).toBe(1);
         expect(merged.self.n).toBe(2);
     });
+
+    it("does not write into a copy held in two places", () => {
+        const shared = { n: 1 };
+
+        const result = mergeDeep({
+            objects: [
+                { a: {}, b: {} },
+                { a: shared, b: shared },
+                { a: { extra: true } },
+            ],
+        });
+
+        expect(result).toEqual({ a: { n: 1, extra: true }, b: { n: 1 } });
+    });
+
+    it("merges a shared object into each value it meets", () => {
+        const shared = { n: 1 };
+
+        expect(
+            mergeDeep({
+                objects: [
+                    { a: { x: 1 }, b: { y: 1 } },
+                    { a: shared, b: shared },
+                ],
+            }),
+        ).toEqual({ a: { x: 1, n: 1 }, b: { y: 1, n: 1 } });
+    });
 });

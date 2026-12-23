@@ -102,6 +102,7 @@ export type {
     SplitObjectResultType,
 } from "./split-object/split-object.type.js";
 export type { DeepPartialType } from "./types/deep-partial.type.js";
+export type { KeyedCopyType } from "./types/keyed-copy.type.js";
 export type { ObjectChangeType } from "./types/object-change.type.js";
 export type {
     ObjectPathType,

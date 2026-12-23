@@ -30,4 +30,26 @@ describe("walkObject", () => {
 
         expect(seen).toStrictEqual([1]);
     });
+
+    it("enters an object of a loop once and a shared one at each place", () => {
+        const shared = { id: 1 };
+        const loop: Record<string, unknown> = { shared };
+        loop["self"] = loop;
+        const paths: string[] = [];
+
+        walkObject({
+            object: { a: loop, b: loop, c: shared },
+            visit: (_value, path) => paths.push(path.join(".")),
+        });
+
+        expect(paths).toEqual([
+            "a",
+            "a.shared",
+            "a.shared.id",
+            "a.self",
+            "b",
+            "c",
+            "c.id",
+        ]);
+    });
 });

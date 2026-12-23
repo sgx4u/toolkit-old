@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, expectTypeOf } from "vitest";
 import { omitBy } from "./omit-by.js";
 
 describe("omitBy", () => {
@@ -90,5 +90,24 @@ describe("omitBy with deep", () => {
 
         expect(count).toBeUndefined();
         expect(result.list?.[0]?.c).toBe(2);
+    });
+
+    it("gives a shared object one copy", () => {
+        const shared = { a: 1, b: 2 };
+        const result = omitBy({
+            object: { x: shared, y: shared },
+            predicate: (_value, key) => key === "b",
+            deep: true,
+        });
+
+        expect(result).toEqual({ x: { a: 1 }, y: { a: 1 } });
+        expect(result.x).toBe(result.y);
+    });
+
+    it("types the copy of an array as an object keyed by index", () => {
+        const result = omitBy({ object: [1, 2, 3], predicate: () => false });
+
+        expectTypeOf(result).toEqualTypeOf<Record<string, number>>();
+        expect(result).toEqual({ "0": 1, "1": 2, "2": 3 });
     });
 });

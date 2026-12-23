@@ -1,5 +1,6 @@
 import { maxDepth } from "../constants/limit.constant.js";
 import { isPlainObject } from "../is-plain-object/is-plain-object.js";
+import type { KeyedCopyType } from "../types/keyed-copy.type.js";
 import type { DeepPartialType } from "../types/deep-partial.type.js";
 import { defineKey } from "../utils/safe-key.util.js";
 import type {
@@ -11,11 +12,11 @@ import type {
 /**
  * Copies an object without the entries that the predicate accepts.
  *
- * The predicate is called once for each own string key, in key order. By default only the top level
+ * The predicate is called for each own string key, in key order. By default only the top level
  * is read and the values are not copied, so an array given as `object` gives a plain object keyed by
  * index. With `deep`, it also reads nested plain objects, including the ones inside arrays, and
- * array items are never removed, so indexes stay. An object left empty stays. A value that
- * contains itself points to its copy, and nothing below 500 levels is changed. A class instance
+ * array items are never removed, so indexes stay. An object left empty stays. An object met twice
+ * is copied once, so a value that contains itself points to its copy, and nothing below 500 levels is changed. A class instance
  * given as `object` is read by its own properties.
  *
  * @example
@@ -36,13 +37,13 @@ import type {
  */
 export function omitBy<Source extends object>(
     options: OmitByShallowArgumentsType<Source>,
-): Partial<Source>;
+): KeyedCopyType<Source, Partial<Source>>;
 export function omitBy<Source extends object>(
     options: OmitByDeepArgumentsType<Source>,
 ): DeepPartialType<Source>;
 export function omitBy<Source extends object>(
     options: OmitByArgumentsType<Source>,
-): DeepPartialType<Source>;
+): DeepPartialType<Source> | KeyedCopyType<Source, never>;
 export function omitBy<Source extends object>({
     object,
     predicate,
@@ -63,7 +64,7 @@ function omitNested(
     root: object,
     predicate: (value: unknown, key: string) => boolean,
 ): object {
-    const open = new Map<object, object>();
+    const copies = new Map<object, object>();
 
     return copy(root, 0);
 
@@ -71,19 +72,18 @@ function omitNested(
     function copy(node: object, depth: number): object {
         const isList = Array.isArray(node);
         const target: object = isList ? new Array(node.length) : {};
-        open.set(node, target);
+        copies.set(node, target);
         for (const [key, value] of Object.entries(node)) {
             if (!isList && predicate(value, key)) continue;
 
             const isNested = Array.isArray(value) || isPlainObject(value);
             const child = isNested
-                ? (open.get(value) ??
+                ? (copies.get(value) ??
                   (depth + 1 < maxDepth ? copy(value, depth + 1) : value))
                 : value;
             defineKey(target, key, child);
         }
 
-        open.delete(node);
         return target;
     }
 }

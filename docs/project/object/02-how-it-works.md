@@ -52,7 +52,7 @@ A path that cannot be written, such as one into a `Date`, to the `length` of an 
 
 A function that copies or searches an object, such as `removeEmptyValues`, `flattenObject` or `omitPaths`, reads a class instance given whole by its own properties, so you get a plain object without the methods. A path write, such as `setPath`, gives the instance back unchanged, and `cloneDeep`, `freezeDeep` and `sanitizeObject` leave it as it is.
 
-`maskValues` is made for logs, so it looks inside instances at every level. An instance with a `toJSON` method is read through it, as `JSON.stringify` would write it.
+`maskValues` is made for logs, so it looks inside instances at every level. An instance with a `toJSON` method is read through it, as `JSON.stringify` would write it, and an `Error` keeps its `cause` and inner `errors`, masked like everything else.
 
 ```ts
 import { maskValues } from "@sgx4u/object-toolkit";
@@ -73,6 +73,8 @@ Symbol keys are ignored by the comparing, diffing and path functions.
 <h2 id="compare">⚖️ Comparing and copying</h2>
 
 `isEqual` and `cloneDeep` understand plain objects, arrays, `Date`, `RegExp`, `Map`, `Set` and typed arrays, including values that contain themselves. Functions and class instances are compared and copied by reference. Nested data is followed to 500 levels.
+
+Records often link to each other, such as users and their friends. A function that walks data enters an object that is part of such a loop only once: `walkObject` and `flattenObject` meet it again as a plain value, and `diffObjects` lists its changes under one path. An object held by two keys without a loop is read at both places.
 
 ```ts
 import { diffObjects } from "@sgx4u/object-toolkit";

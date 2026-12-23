@@ -42,4 +42,20 @@ describe("flattenObject", () => {
             nick: null,
         });
     });
+
+    it("flattens an object of a loop once", () => {
+        const loop: Record<string, unknown> = { id: 1 };
+        loop["self"] = loop;
+        const shared = { id: 2 };
+
+        expect(
+            flattenObject({ a: loop, b: loop, c: shared, d: shared }),
+        ).toEqual({
+            "a.id": 1,
+            "a.self": loop,
+            b: loop,
+            "c.id": 2,
+            "d.id": 2,
+        });
+    });
 });

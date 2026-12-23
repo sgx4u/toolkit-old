@@ -9,6 +9,7 @@ export type DeepPartialType<Value, Gap = never> = Value extends
     | RegExp
     | ReadonlyMap<unknown, unknown>
     | ReadonlySet<unknown>
+    | ArrayBufferView
     | ((...values: never[]) => unknown)
     ? Value
     : Value extends readonly unknown[]

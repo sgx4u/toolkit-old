@@ -56,11 +56,11 @@ Callers reshape plain objects, work with nested data by path, and compare and co
 ```text
 packages/object/package.json      name @sgx4u/object-toolkit, one export ".", scripts
 packages/object/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
-packages/object/src/utils/        unsafe keys, the path write, removal and read, the walk over nested values and the read of a class instance
+packages/object/src/utils/        unsafe keys, the path write, removal and read, the walk over nested values, the tracking of loops and compared pairs, and the read of a class instance
 packages/object/src/constants/    the depth limit and the array index limit
-packages/object/src/types/        the path, change and partial result types
+packages/object/src/types/        the path, change, partial result and keyed copy types
 packages/object/src/input-sweep.test.ts     every export called with awkward values on frozen input
-packages/object/src/hostile-input.test.ts   long paths, deep data and circular data finish in time
+packages/object/src/hostile-input.test.ts   long paths, deep data, circular data and interlinked objects finish in time
 packages/object/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary
 packages/object/README.md         what it is, install, usage, conventions and the list of exports
 ```

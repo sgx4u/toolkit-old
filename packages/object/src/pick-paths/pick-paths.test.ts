@@ -32,4 +32,15 @@ describe("pickPaths", () => {
         expectTypeOf(result.user?.name).toEqualTypeOf<"Ann" | undefined>();
         expectTypeOf(result.list?.[0]?.a).toEqualTypeOf<number | undefined>();
     });
+
+    it("types a typed array as whole", () => {
+        const result = pickPaths({
+            object: { file: { bytes: new Uint8Array(1) } },
+            paths: ["file.bytes"],
+        });
+
+        expectTypeOf(result.file?.bytes).toEqualTypeOf<
+            Uint8Array<ArrayBuffer> | undefined
+        >();
+    });
 });

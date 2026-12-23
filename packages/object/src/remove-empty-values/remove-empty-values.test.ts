@@ -35,4 +35,14 @@ describe("removeEmptyValues", () => {
             password: "x",
         });
     });
+
+    it("points a value that contains itself to its cleaned copy", () => {
+        const loop: Record<string, unknown> = { id: 1, note: "" };
+        loop["self"] = loop;
+
+        const result = removeEmptyValues({ object: loop, deep: true });
+
+        expect(Object.keys(result)).toEqual(["id", "self"]);
+        expect(result["self"]).toBe(result);
+    });
 });
