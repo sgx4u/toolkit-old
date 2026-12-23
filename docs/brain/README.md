@@ -1,7 +1,7 @@
 ---
 id: brain
 type: brain-entry
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 <div align="center">

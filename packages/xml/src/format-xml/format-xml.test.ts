@@ -148,6 +148,16 @@ describe("formatXml", () => {
         expect(() => formatXml({ element: loop })).toThrow(RangeError);
     });
 
+    it("indents by up to 16 spaces", () => {
+        expect(
+            formatXml({
+                element: element("a", [element("b")]),
+                indent: 16,
+                declaration: false,
+            }),
+        ).toContain(`\n${" ".repeat(16)}<b/>`);
+    });
+
     it("throws for a bad indent", () => {
         for (const indent of [-1, 1.5, 17, Number.NaN]) {
             expect(() => formatXml({ element: sitemap, indent })).toThrow(

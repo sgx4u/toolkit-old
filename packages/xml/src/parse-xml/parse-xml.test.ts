@@ -193,6 +193,23 @@ describe("parseXml", () => {
         expect(Object.getPrototypeOf(tree.attributes)).toBe(Object.prototype);
     });
 
+    it.each([
+        '<?xml version="1.0" standalone="yes"?><a/>',
+        '<?xml version="1.0" encoding="UTF-8" standalone="no" ?><a/>',
+        "<!DOCTYPE a><a/>",
+        '<!DOCTYPE a SYSTEM "a>.dtd"><a/>',
+        "<a><![CDATA[]]></a>",
+    ])("reads %s", (xml) => {
+        expect(parseXml(xml)).toEqual(element("a"));
+    });
+
+    it.each(["<!DOCTYPE 1a><a/>", "<!DOCTYPE a [<?pi ]><a/>"])(
+        "refuses %s",
+        (xml) => {
+            expect(parseXml(xml)).toBeUndefined();
+        },
+    );
+
     it("skips a DOCTYPE and never expands what it declares", () => {
         const doctype = `<!DOCTYPE a PUBLIC "-//x>//EN" "a.dtd" [
             <!ENTITY lol "lol">

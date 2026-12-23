@@ -86,7 +86,7 @@ findXmlElements({ element: feed!, path: "channel/item" }).length;
 
 <h2 id="writing">✍️ Writing</h2>
 
-`formatXml` escapes text and attribute values and indents by 2 spaces. An element with text in it is written on one line, so no spaces are added to the text. What it writes, `parseXml` reads back to the same tree.
+`formatXml` escapes text and attribute values and indents by 2 spaces. An element with text in it is written as it is, with no lines or spaces added. What it writes, `parseXml` reads back to the same tree.
 
 ```ts
 import { formatXml } from "@sgx4u/xml-toolkit";
