@@ -24,7 +24,27 @@ const functionNames = Object.entries(diffPackage)
     .map(([name]) => name)
     .sort();
 
+/** Patch strings of about 100,000 characters, with the text they are for. */
+const hostilePatches: [text: string, patch: string][] = [
+    ["a\n".repeat(7000), "@@ -1 +1 @@\n-a\n+b\n".repeat(7000)],
+    ["a\n", "--- a\n".repeat(17_000)],
+    ["a\n", `diff --git ${"c/ w/".repeat(20_000)}`],
+    ["a\n", `Binary files ${"a and ".repeat(17_000)}b differ`],
+    ["a\n", `@@ -1 +1 @@\n${"+a\n".repeat(33_000)}`],
+];
+
 describe("hostile input", () => {
+    it.each(hostilePatches)(
+        "reads and applies large patch %#",
+        (text, patch) => {
+            const started = performance.now();
+            diffPackage.parseUnifiedDiff(patch);
+            diffPackage.applyUnifiedDiff({ text, patch });
+            diffPackage.revertUnifiedDiff({ text, patch });
+            expect(performance.now() - started).toBeLessThan(timeLimitMs);
+        },
+    );
+
     it.each(functionNames)(
         "%s finishes a 100,000 character hostile input",
         (name) => {
@@ -46,11 +66,12 @@ describe("hostile input", () => {
 
 /** Builds a typed argument that carries `text` for `name`. */
 function argumentFor(name: string, text: string): unknown {
-    if (name === "diffText") return { first: text, second: text };
+    if (name === "diffText") return { first: text, second: change(text) };
     if (name === "formatUnifiedDiff") {
         return { first: text, second: `${text}b` };
     }
-    if (name === "applyUnifiedDiff") {
+    if (name === "getDiffRows") return { first: text, second: `${text}b` };
+    if (name === "applyUnifiedDiff" || name === "revertUnifiedDiff") {
         return {
             text,
             patch: "--- first\n+++ second\n@@ -1 +1 @@\n-a\n+b\n",
@@ -58,4 +79,9 @@ function argumentFor(name: string, text: string): unknown {
     }
 
     return text;
+}
+
+/** `text` with an inserted part after every 1,000 characters. */
+function change(text: string): string {
+    return `b${text.replaceAll(/[^]{1000}/gu, "$& b ")}`;
 }
