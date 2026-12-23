@@ -58,3 +58,22 @@ describe("parseLlmJson", () => {
         expect(result.success).toBe(false);
     });
 });
+
+describe("parseLlmJson with a cut-off number or a quote in prose", () => {
+    it.each([
+        ['{"amount": 12', {}],
+        ["[1, 23", [1]],
+        ['Here: {"a": [1, 2', { a: [1] }],
+        ['{"a": 12 ', { a: 12 }],
+        ['{"a": 12\n', { a: 12 }],
+        ['Here: {"a": 12\n', { a: 12 }],
+        ["```json\n[1, 2\n```", [1, 2]],
+        ["12", 12],
+        ['{"a": true', { a: true }],
+        ['Music from the [’90s] is back. {"a": 1}', { a: 1 }],
+        ['The set {\'a, b} is small. {"a": 1}', { a: 1 }],
+        ['Note: ["a" is required]. {"a": 1}', { a: 1 }],
+    ])("reads %j", async (text, value) => {
+        await expect(parseLlmJson(text)).resolves.toMatchObject({ value });
+    });
+});

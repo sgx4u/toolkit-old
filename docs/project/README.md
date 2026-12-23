@@ -57,7 +57,7 @@ Read these first if you will change or release anything; they cover what no sing
 - [`@sgx4u/html-toolkit`](./html/README.md) — Escapes, parses, searches, cleans, shortens and writes HTML, takes its text and page details, and links the addresses in plain text.
 - [`@sgx4u/http-toolkit`](./http/README.md) — Reads and writes HTTP headers, cookies, statuses, media types, errors and CORS.
 - [`@sgx4u/india-toolkit`](./india/README.md) — Reads Indian identifiers such as PAN, GSTIN, IFSC, CIN and PIN code, works out GST, and writes and reads UPI payment links.
-- [`@sgx4u/json-toolkit`](./json/README.md) — Repairs and parses JSON from language models and streams, and patches, points into, canonicalizes and hashes JSON.
+- [`@sgx4u/json-toolkit`](./json/README.md) — Repairs and parses JSON from language models and streams, keeps types through it, and queries, patches and hashes it.
 - [`@sgx4u/language-toolkit`](./language/README.md) — English word forms, numbers in words, syllables, readability and phonetic codes, plus stop words, keywords and language detection.
 - [`@sgx4u/llm-toolkit`](./llm/README.md) — Turns a JSON Schema into the tool definition OpenAI, Anthropic, Gemini or MCP accepts, lists what was lost, and reads a Gemini retry delay.
 - [`@sgx4u/markdown-toolkit`](./markdown/README.md) — Reads headings, links, code blocks and front matter from Markdown, strips it to plain text, escapes text for it, writes tables, and converts HTML to Markdown.
