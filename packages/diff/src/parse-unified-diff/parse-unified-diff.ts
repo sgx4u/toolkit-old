@@ -16,16 +16,26 @@ import type { UnifiedDiffFileType } from "./parse-unified-diff.type.js";
  * line end. A `\ No newline at end of file` marker stays on the line it
  * follows. An omitted hunk count is `1`. A diff that starts with a `@@` line,
  * such as the `patch` of a file in GitHub's API, is one file whose paths are
- * `undefined`. Text that is not a diff returns `[]`. A hunk with more lines
- * than its header states is read to its end, and `oldLines` and `newLines`
- * stay as written. A blank line inside a hunk that still needs lines on both
- * sides is a blank context line. A broken hunk is cut off where it stops
+ * `undefined`. Text that is not a diff returns `[]`.
+ *
+ * A hunk ends when it has the lines its header states. A blank line inside a
+ * hunk that still needs lines on both sides is a blank context line. A hunk
+ * short by the same number of lines on both sides, at most 1,000, gets that
+ * many empty context lines at its end. A broken hunk is cut off where it stops
  * making sense, and reading stops at a hunk header it cannot read. Such a
- * file has `brokenHunkIndex`. A `--- ` line names a file only when a `+++ `
- * line follows it, so a context diff gives no file. In a diff with no
- * `diff --git` line, each `Binary files a and b differ` line is a binary file
- * of its own. An added file has no `oldPath` and a deleted file has
- * no `newPath`. Nothing throws and no input is mutated.
+ * file, and one with `+` or `-` lines right after a complete hunk, has
+ * `brokenHunkIndex`. A combined diff of a merge or a conflict cannot be read:
+ * its file has `brokenHunkIndex` and no hunks, and the next file is read. A
+ * `--- ` line names a file only when a `+++ ` line follows it, so a context
+ * diff gives no file.
+ *
+ * The output of `git log -p` and `git format-patch` is read as its diffs. With
+ * a format such as `--format=%B`, a message that starts with `+` or `-` cannot
+ * be told from a hunk with a wrong count, so the file before it has
+ * `brokenHunkIndex`. In a diff with no `diff --git` line, each
+ * `Binary files a and b differ` line is a binary file of its own. An added
+ * file has no `oldPath` and a deleted file has no `newPath`. Nothing throws
+ * and no input is mutated.
  *
  * @returns The files in the order they appear.
  * @example

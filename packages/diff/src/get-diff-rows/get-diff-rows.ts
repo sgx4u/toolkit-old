@@ -17,8 +17,6 @@ const maximumPairCount = 10_000;
 /** The least share of words two lines have in common to count as similar. */
 const minimumSimilarity = 0.5;
 
-const wordSegmenter = new Intl.Segmenter("en", { granularity: "word" });
-
 /** The words of one line, each with how often it occurs. */
 type LineWordsType = {
     counts: Map<string, number>;
@@ -209,8 +207,10 @@ function findSimilarPairs(
     const pairCount = first.length * second.length;
     if (pairCount === 0 || pairCount > maximumPairCount) return [];
 
-    const firstWords = first.map(countWords);
-    const secondWords = second.map(countWords);
+    // Made here, so that importing this package does no work.
+    const segmenter = new Intl.Segmenter("en", { granularity: "word" });
+    const firstWords = first.map((line) => countWords(line, segmenter));
+    const secondWords = second.map((line) => countWords(line, segmenter));
     const width = second.length + 1;
     const scores = new Float64Array((first.length + 1) * width);
     const isPaired = new Uint8Array(scores.length);
@@ -273,10 +273,10 @@ function toChangeRow(
 }
 
 /** Counts the words and marks of a line, without its spaces. */
-function countWords(line: string): LineWordsType {
+function countWords(line: string, segmenter: Intl.Segmenter): LineWordsType {
     const counts = new Map<string, number>();
     let total = 0;
-    for (const { segment } of wordSegmenter.segment(line)) {
+    for (const { segment } of segmenter.segment(line)) {
         if (segment.trim() === "") continue;
         counts.set(segment, (counts.get(segment) ?? 0) + 1);
         total += 1;

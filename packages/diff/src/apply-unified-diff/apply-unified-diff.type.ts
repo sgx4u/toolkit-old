@@ -25,8 +25,16 @@ export type ApplyUnifiedDiffResultType =
           text: string;
       }
     | {
-          /** `false` when a hunk does not fit. */
+          /**
+           * `false` when the patch cannot be applied: a hunk does not fit,
+           * the patch cannot be read completely, a string holds several files,
+           * the change is binary or has no hunk and no file change, or an
+           * added or deleted file does not match the text.
+           */
           applied: false;
-          /** Index of the first hunk that does not fit. */
+          /**
+           * Index of the first hunk that does not fit or cannot be read, and
+           * `0` when the failure belongs to no single hunk.
+           */
           hunkIndex: number;
       };

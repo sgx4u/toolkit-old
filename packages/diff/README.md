@@ -73,6 +73,7 @@ applyUnifiedDiff({ text: "one\ntwo\n", patch });
 - **Three units.** `diffText` compares words by default, as `Intl.Segmenter` splits them, so `obj.name` is one word. Pass `unit: "line"` or `unit: "grapheme"` for lines or for what a reader sees as one character.
 - **Long edits are bounded.** The edit is the shortest one up to 3,000 inserted and deleted tokens. Above that, everything between the shared start and the shared end is one delete and one insert.
 - **Unified diffs follow git.** A line ends at `\n` only, so a `\r` is part of its line, and a missing last line break is kept. A text whose line ends are all `\r\n` also takes a patch written without `\r`, when a context or removed line of the patch has a line break.
+- **Hunk counts are read.** A hunk ends when it has the lines its header states, and `+` or `-` lines right after it make the patch fail. A hunk short by the same number of lines on both sides is read as having lost empty context lines, which the text must then hold.
 - **Views ignore line breaks.** `getDiffRows` compares lines without their `\n` or `\r\n`.
 
 <br />

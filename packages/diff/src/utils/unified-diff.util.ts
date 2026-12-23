@@ -9,6 +9,15 @@ type PathPrefixesType = readonly [old: string, new: string];
 
 const standardPrefixes: PathPrefixesType = ["a/", "b/"];
 
+/** What a merge or conflict diff of git starts a file with. */
+const combinedHeaders = ["diff --cc ", "diff --combined "];
+
+/**
+ * The most empty lines a hunk may have lost at its end. It keeps a huge count
+ * in a header from building a huge list.
+ */
+const maximumLostLines = 1_000;
+
 /** What git writes for `a/` and `b/` with `diff.mnemonicPrefix`. */
 const mnemonicPrefixes = ["c/", "i/", "o/", "w/"];
 
@@ -19,17 +28,19 @@ const mnemonicPrefixes = ["c/", "i/", "o/", "w/"];
 export function readUnifiedDiff(text: string): UnifiedDiffFileType[] {
     const lines = splitDiffLines(text);
     const isOnlyHunks = lines.find((line) => line !== "")?.startsWith("@@");
-    const isGitDiff = lines.some((line) => line.startsWith("diff --git "));
+    const isGitDiff = lines.some(isGitHeader);
     const files: UnifiedDiffFileType[] = [];
     let current: UnifiedDiffFileType | undefined;
     let prefixes = standardPrefixes;
     let index = 0;
+    // The next file or hunk header, found again only once it is passed.
+    let nextStop = 0;
     while (index < lines.length) {
         const line = lines[index] as string;
-        if (line.startsWith("diff --git ")) {
+        if (isGitHeader(line)) {
             if (current !== undefined) files.push(current);
             current = emptyFile();
-            prefixes = readGitHeader(current, line.slice("diff --git ".length));
+            prefixes = readGitHeader(current, line);
             index += 1;
             continue;
         }
@@ -58,8 +69,11 @@ export function readUnifiedDiff(text: string): UnifiedDiffFileType[] {
             continue;
         }
 
-        // The signature ends one mail; what follows is not part of the file.
-        if (current !== undefined && isMailSignature(lines, index)) {
+        // What follows the end of a mail or commit is not part of the file.
+        if (
+            current !== undefined &&
+            (isMailSignature(lines, index) || isLogHeader(line))
+        ) {
             files.push(current);
             current = undefined;
         }
@@ -83,7 +97,10 @@ export function readUnifiedDiff(text: string): UnifiedDiffFileType[] {
             const hunk = readHunk(lines, index);
             if (hunk === undefined) {
                 current.brokenHunkIndex ??= current.hunks.length;
-                break;
+                // A combined diff cannot be read, but the next file can.
+                if (!line.startsWith("@@@")) break;
+                index = skipCombinedHunk(lines, index);
+                continue;
             }
             if (!hunk.isComplete) {
                 current.brokenHunkIndex ??= current.hunks.length;
@@ -91,6 +108,16 @@ export function readUnifiedDiff(text: string): UnifiedDiffFileType[] {
             current.hunks.push(hunk.hunk);
             index = hunk.next;
             continue;
+        }
+
+        // `git log` writes the next message right after a diff. A hunk with a
+        // wrong count goes on with its own markers, so it is not passed over.
+        if (isGitDiff && isProse(line)) {
+            if (nextStop <= index) nextStop = findNextHeader(lines, index);
+            if (isGitHeader(lines[nextStop] ?? "")) {
+                index = nextStop;
+                continue;
+            }
         }
 
         // A changed line outside a hunk is a part of the patch nothing reads.
@@ -144,11 +171,30 @@ function emptyFile(): UnifiedDiffFileType {
     return { oldPath: undefined, newPath: undefined, hunks: [] };
 }
 
-/** Reads `a/old b/new` from a `diff --git` line and gives the prefixes. */
+/** Whether `line` starts a file of a git diff. */
+function isGitHeader(line: string): boolean {
+    return (
+        line.startsWith("diff --git ") ||
+        combinedHeaders.some((header) => line.startsWith(header))
+    );
+}
+
+/**
+ * Reads the paths of the line that starts a file and gives the prefixes. A
+ * combined diff names its one path without a prefix.
+ */
 function readGitHeader(
     file: UnifiedDiffFileType,
-    rest: string,
+    line: string,
 ): PathPrefixesType {
+    const combined = combinedHeaders.find((header) => line.startsWith(header));
+    if (combined !== undefined) {
+        file.oldPath = unquoteGitPath(line.slice(combined.length));
+        file.newPath = file.oldPath;
+
+        return standardPrefixes;
+    }
+    const rest = line.slice("diff --git ".length);
     const paths = splitGitPaths(rest);
     if (paths === undefined) return standardPrefixes;
     const oldPath = unquoteGitPath(paths[0]);
@@ -184,13 +230,21 @@ function splitGitPaths(rest: string): [string, string] | undefined {
     return [rest.slice(0, space), rest.slice(space + 1)];
 }
 
-/** Splits one path written twice, as with `diff.noprefix`. */
+/**
+ * Splits one path written twice: as it is with `diff.noprefix`, or after two
+ * different prefixes. Such a path may hold ` b/`.
+ */
 function splitRepeatedPath(rest: string): [string, string] | undefined {
     const middle = (rest.length - 1) / 2;
     if (rest.charAt(middle) !== " ") return undefined;
-    const path = rest.slice(0, middle);
+    const first = rest.slice(0, middle);
+    const second = rest.slice(middle + 1);
+    const isRepeated =
+        first === second ||
+        (first.slice(2) === second.slice(2) &&
+            findPathPrefixes(first, second)[0] === `${first.charAt(0)}/`);
 
-    return path === rest.slice(middle + 1) ? [path, path] : undefined;
+    return isRepeated ? [first, second] : undefined;
 }
 
 /**
@@ -326,8 +380,9 @@ function findPathPrefixes(oldPath: string, newPath: string): PathPrefixesType {
 }
 
 /**
- * Undoes the removal of a prefix when a rename or copy line shows that it is
- * a folder of the path, and gives the prefixes that are left.
+ * Takes the paths of a rename or copy from its own lines, which state them
+ * exactly. A path that starts with a prefix shows that the prefix is a folder
+ * of it, and the prefixes that are left are given.
  */
 function keepRealPaths(
     file: UnifiedDiffFileType,
@@ -335,13 +390,13 @@ function keepRealPaths(
 ): PathPrefixesType {
     const from = file.renameFrom ?? file.copyFrom;
     const to = file.renameTo ?? file.copyTo;
-    if (oldPrefix !== "" && from === `${oldPrefix}${file.oldPath ?? ""}`) {
+    if (from !== undefined) {
+        if (from === `${oldPrefix}${file.oldPath ?? ""}`) oldPrefix = "";
         file.oldPath = from;
-        oldPrefix = "";
     }
-    if (newPrefix !== "" && to === `${newPrefix}${file.newPath ?? ""}`) {
+    if (to !== undefined) {
+        if (to === `${newPrefix}${file.newPath ?? ""}`) newPrefix = "";
         file.newPath = to;
-        newPrefix = "";
     }
 
     return [oldPrefix, newPrefix];
@@ -439,7 +494,8 @@ function readGitMeta(file: UnifiedDiffFileType, line: string): boolean {
 
 /**
  * Reads one hunk starting at `start`, or `undefined` when its header cannot
- * be read. A hunk with more lines than its header states is read to its end.
+ * be read. It ends when it has the lines its header states. A hunk short by
+ * as much on both sides gets the empty context lines it lost at its end.
  */
 function readHunk(
     lines: readonly string[],
@@ -448,7 +504,7 @@ function readHunk(
     | { hunk: UnifiedDiffHunkType; next: number; isComplete: boolean }
     | undefined {
     const header = lines[start] as string;
-    const match = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(.*)$/u.exec(
+    const match = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@([\s\S]*)$/u.exec(
         header,
     );
     if (match === null) return undefined;
@@ -473,6 +529,7 @@ function readHunk(
             index += 1;
             continue;
         }
+        if (oldSeen >= hunk.oldLines && newSeen >= hunk.newLines) break;
         // A blank context line often loses its leading space.
         const isBlankContext =
             line === "" && oldSeen < hunk.oldLines && newSeen < hunk.newLines;
@@ -480,13 +537,6 @@ function readHunk(
         // A removed line that starts with `-- ` reads `--- `, so it is a file
         // header only once the hunk needs no more old lines.
         if (oldSeen >= hunk.oldLines && isFileHeader(lines, index)) break;
-        if (
-            oldSeen >= hunk.oldLines &&
-            newSeen >= hunk.newLines &&
-            isMailSignature(lines, index)
-        ) {
-            break;
-        }
 
         const marker = isBlankContext ? " " : line.charAt(0);
         const entry: UnifiedDiffLineType = {
@@ -502,14 +552,22 @@ function readHunk(
 
     const oldMissing = hunk.oldLines - oldSeen;
     const newMissing = hunk.newLines - newSeen;
-    // Fewer lines than stated is a wrong header only when both sides miss the
-    // same number and more of the diff follows. One short side means the patch
-    // lost a changed line, and a short last hunk may be cut off.
+    // Editors and models drop empty lines at the end of a hunk. Added back as
+    // context, they must be in the text, so a lost change does not fit.
+    const isShortOfEmptyLines =
+        oldMissing === newMissing &&
+        oldMissing > 0 &&
+        oldMissing <= maximumLostLines &&
+        hunk.lines.some((line) => line.type !== "context") &&
+        !hunk.lines.some((line) => line.noNewlineAtEndOfFile === true) &&
+        isSectionEnd(lines, index);
+    if (isShortOfEmptyLines) {
+        for (let count = 0; count < oldMissing; count += 1) {
+            hunk.lines.push({ type: "context", text: "" });
+        }
+    }
     const isComplete =
-        (oldMissing <= 0 && newMissing <= 0) ||
-        (oldMissing === newMissing &&
-            hunk.lines.some((line) => line.type !== "context") &&
-            isSectionEnd(lines, index));
+        isShortOfEmptyLines || (oldMissing <= 0 && newMissing <= 0);
 
     return { hunk, next: index, isComplete };
 }
@@ -533,19 +591,54 @@ function isMailSignature(lines: readonly string[], index: number): boolean {
     return lines[index] === "-- " && !isHunkLine(lines[index + 1] ?? "");
 }
 
-/** Whether only empty lines come before the next hunk or file header. */
+/** Whether `line` starts a commit of `git log` or a mail of a patch series. */
+function isLogHeader(line: string): boolean {
+    return /^(?:From|commit) [0-9a-f]{40}/u.test(line);
+}
+
+/** Whether only empty lines come before the end of a file's hunks. */
 function isSectionEnd(lines: readonly string[], start: number): boolean {
     let index = start;
     while (lines[index] === "") index += 1;
     const line = lines[index];
 
-    if (line === undefined) return false;
-
     return (
+        line === undefined ||
         line.startsWith("@@") ||
-        line.startsWith("diff --git ") ||
-        isFileHeader(lines, index)
+        isGitHeader(line) ||
+        isLogHeader(line) ||
+        isFileHeader(lines, index) ||
+        isMailSignature(lines, index)
     );
+}
+
+/** The index after the lines of a combined hunk that starts at `start`. */
+function skipCombinedHunk(lines: readonly string[], start: number): number {
+    let index = start + 1;
+    while (index < lines.length) {
+        const line = lines[index] as string;
+        if (!isHunkLine(line) && !line.startsWith("\\")) break;
+        index += 1;
+    }
+
+    return index;
+}
+
+/** Whether `line` is text that no hunk or hunk header can be. */
+function isProse(line: string): boolean {
+    return line !== "" && !isHunkLine(line) && !/^[@\\]/u.test(line);
+}
+
+/** The index of the next file or hunk header, or the number of lines. */
+function findNextHeader(lines: readonly string[], start: number): number {
+    let index = start + 1;
+    while (index < lines.length) {
+        const line = lines[index] as string;
+        if (line.startsWith("@@") || isGitHeader(line)) break;
+        index += 1;
+    }
+
+    return index;
 }
 
 /** Whether the line at `index` looks like an added or removed line. */

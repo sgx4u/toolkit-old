@@ -28,18 +28,19 @@ import type {
  * that returns `text` unchanged. A patch of hunks only, with no `---` and
  * `+++` lines, is one file.
  *
- * A patch is never applied in part. A hunk with more lines than its header
- * states is read to its end. A string fails at a hunk whose header cannot be
- * read, at a hunk with fewer lines than stated (unless both sides miss the
- * same number and another hunk or file header follows), and at a hunk
- * followed by `+` or `-` lines that belong to none. A file with no hunk
- * fails unless git states a mode change, a rename, a copy, or a new or
- * deleted file, so a context diff or a patch of headers only fails. A file
- * object fails at
+ * A patch is never applied in part. A hunk ends when it has the lines its
+ * header states, and `+` or `-` lines right after it that belong to no hunk
+ * make the patch fail. A hunk short by the same number of lines on both sides,
+ * at most 1,000, is read as having lost empty context lines at its end: they
+ * are added, so they must be in the text. A string fails at a hunk whose
+ * header cannot be read and at any other short hunk. A file with no hunk fails
+ * unless git states a mode change, a rename, a copy, or a new or deleted file,
+ * so a context diff or a patch of headers only fails. A file object fails at
  * its `brokenHunkIndex` and at a hunk with fewer lines than `oldLines` or
  * `newLines`. A `@@ -0,0` hunk of a patch that names no old file creates a
- * file, so it fails when `text` is not empty. A binary change with no hunk
- * fails. Nothing throws and no input is mutated.
+ * file, so it fails when `text` is not empty, as does an added or deleted
+ * empty file. A patch that deletes a file fails when it would leave text. A
+ * binary change with no hunk fails. Nothing throws and no input is mutated.
  *
  * @returns `{ applied: true, text }` or `{ applied: false, hunkIndex }`.
  * @example

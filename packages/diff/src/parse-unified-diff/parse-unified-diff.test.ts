@@ -152,7 +152,7 @@ describe("parseUnifiedDiff paths of git diff", () => {
         ['"a/caf\\303\\251.txt" b/cafe.txt', "café.txt", "cafe.txt"],
         ['a/cafe.txt "b/caf\\303\\251.txt"', "cafe.txt", "café.txt"],
     ])("reads one quoted path: %s", (header, oldPath, newPath) => {
-        expect(parse(header, "rename from x", "rename to y")).toMatchObject({
+        expect(parse(header, "similarity index 90%")).toMatchObject({
             oldPath,
             newPath,
         });
@@ -215,5 +215,97 @@ describe("parseUnifiedDiff paths with other git prefixes", () => {
             "diff --git c/x w/y\nrename from c/x\nrename to w/y\n--- c/x\n+++ w/y\n@@ -1 +1 @@\n-a\n+b\n",
         );
         expect(file).toMatchObject({ oldPath: "c/x", newPath: "w/y" });
+    });
+});
+
+describe("parseUnifiedDiff with the output of git", () => {
+    const hunk = "@@ -1 +1 @@\n-a\n+b\n";
+    const file = `diff --git a/x b/x\n--- a/x\n+++ b/x\n${hunk}`;
+    const hash = "9318c2146eb8f0d4e5488f5956fb3f0142b62c01";
+    const summary = (text: string): unknown[] =>
+        parseUnifiedDiff(text).map((entry) => [
+            entry.newPath,
+            entry.hunks.length,
+            entry.brokenHunkIndex,
+        ]);
+    const clean = [
+        ["x", 1, undefined],
+        ["x", 1, undefined],
+    ];
+
+    it.each([
+        [
+            "format-patch without a signature",
+            `\nFrom ${hash} Mon Sep 17 00:00:00 2001\nSubject: two\n\n- bullet\n+plus\n---\n x | 2 +-\n\n`,
+        ],
+        [
+            "log --stat -p",
+            `\ncommit ${hash}\n\n    - three\n---\n x | 2 +-\n\n`,
+        ],
+        ["log -p --format=%B", "two\n\n- bullet\n+plus\n\n\n"],
+        ["a quoted hunk in a mail", `\nFrom ${hash} x\n@@ -9 +9 @@\n-q\n`],
+    ])("keeps message text out of the files: %s", (_name, between) => {
+        expect(summary(file + between + file)).toEqual(clean);
+    });
+
+    it("keeps message text out after a file with no hunk", () => {
+        const rename = "diff --git a/o b/n\nrename from o\nrename to n\n";
+        expect(summary(`${rename}two\n\n- bullet\n\n${file}`)).toEqual([
+            ["n", 0, undefined],
+            ["x", 1, undefined],
+        ]);
+    });
+
+    it.each([
+        ["right after the hunk", `${file}- bullet\n\n${file}`],
+        ["after a mangled header", `${file}@ -3 +3 @\n-c\n${file}`],
+        ["before a later hunk", `${file}note\n-c\n@@ -5 +5 @@\n-e\n+f\n`],
+    ])("marks changed lines %s", (_name, text) => {
+        expect(parseUnifiedDiff(text)[0]?.brokenHunkIndex).toBe(0);
+    });
+
+    it("skips a combined diff and reads the next file", () => {
+        const combined = (path: string): string =>
+            `diff --cc ${path}\nindex 1,2..0\n--- a/${path}\n+++ b/${path}\n@@@ -1 -1 +1,3 @@@\n++<<<<<<< HEAD\n --- y\n++>>>>>>> other\n`;
+        const text = combined("c") + combined("d") + file;
+        expect(summary(text)).toEqual([
+            ["c", 0, 0],
+            ["d", 0, 0],
+            ["x", 1, undefined],
+        ]);
+    });
+
+    it.each([
+        ["old mode 100644\nnew mode 100755\n"],
+        ["Binary files a/plan b/i.png and b/plan b/i.png differ\n"],
+    ])("reads a folder name that ends in ` b`: %s", (lines) => {
+        const [entry] = parseUnifiedDiff(
+            `diff --git a/plan b/i.png b/plan b/i.png\n${lines}`,
+        );
+        expect(entry).toMatchObject({
+            oldPath: "plan b/i.png",
+            newPath: "plan b/i.png",
+        });
+    });
+
+    it.each(["rename", "copy"])(
+        "takes the paths of a %s from its lines",
+        (word) => {
+            const [entry] = parseUnifiedDiff(
+                `diff --git a/plan b/n b/plan b/m\nsimilarity index 100%\n${word} from plan b/n\n${word} to plan b/m\n`,
+            );
+            expect(entry).toMatchObject({
+                oldPath: "plan b/n",
+                newPath: "plan b/m",
+            });
+        },
+    );
+
+    it("stays linear on long text after a git file", () => {
+        const started = performance.now();
+        expect(parseUnifiedDiff(file + "note\n".repeat(100_000))).toHaveLength(
+            1,
+        );
+        expect(performance.now() - started).toBeLessThan(1000);
     });
 });

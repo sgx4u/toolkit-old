@@ -138,29 +138,56 @@ function randomLines(seed: number): string {
 describe("applyUnifiedDiff with a patch that is not clean", () => {
     const text = "a\nb\nc\nd\n";
     const apply = (patch: string): unknown => applyUnifiedDiff({ text, patch });
-    const changed = { applied: true, text: "a\nB\nC\nd\n" };
     const body = " a\n-b\n+B\n-c\n+C\n d\n";
 
-    it("reads a hunk with more lines than its header states", () => {
-        expect(apply(`@@ -1,2 +1,2 @@\n${body}`)).toEqual(changed);
+    it("fails on a hunk with more changed lines than its header states", () => {
+        const failed = { applied: false, hunkIndex: 0 };
+        const patch = `@@ -1,2 +1,2 @@\n${body}`;
+        expect(apply(patch)).toEqual(failed);
         expect(
-            apply(`--- a/x\n+++ b/x\n@@ -1,2 +1,2 @@\n${body}-- \n2.43.0\n\n`),
-        ).toEqual(changed);
-        expect(
-            applyUnifiedDiff({
-                text,
-                patch: parseUnifiedDiff(`@@ -1,2 +1,2 @@\n${body}`)[0]!,
-            }),
-        ).toEqual(changed);
+            applyUnifiedDiff({ text, patch: parseUnifiedDiff(patch)[0]! }),
+        ).toEqual(failed);
     });
 
-    it("reads a hunk whose two sides miss the same number of lines", () => {
-        expect(apply(`@@ -1,9 +1,9 @@\n${body}@@ -4,0 +5 @@\n+e\n`)).toEqual({
+    it("applies a hunk that understates only its trailing context", () => {
+        expect(apply("@@ -2,1 +2,1 @@\n-b\n+B\n c\n")).toEqual({
             applied: true,
-            text: "a\nB\nC\nd\ne\n",
+            text: "a\nB\nc\nd\n",
         });
-        expect(apply("@@ -1,5 +1,5 @@\n-a\n+A\n@@ -4 +4 @@\n-d\n+D\n")).toEqual(
-            { applied: true, text: "A\nb\nc\nD\n" },
+    });
+
+    it("adds back the empty lines a hunk lost at its end", () => {
+        const patch = "@@ -1,3 +1,3 @@\n-a\n+A\n x\n";
+        const applied = { applied: true, text: "A\nx\n\n" };
+        expect(applyUnifiedDiff({ text: "a\nx\n\n", patch })).toEqual(applied);
+        expect(
+            applyUnifiedDiff({
+                text: "a\nx\n\n",
+                patch: parseUnifiedDiff(patch)[0]!,
+            }),
+        ).toEqual(applied);
+        expect(revertUnifiedDiff({ text: "A\nx\n\n", patch })).toEqual({
+            applied: true,
+            text: "a\nx\n\n",
+        });
+    });
+
+    it("does not apply a hunk that lost a changed pair", () => {
+        // The pair for `c` is gone, and `c` is not an empty line.
+        const patch = "@@ -1,3 +1,3 @@\n-a\n+A\n b\n@@ -4 +4 @@\n-d\n+D\n";
+        expect(apply(patch)).toEqual({ applied: false, hunkIndex: 0 });
+    });
+
+    it("builds no lines for a huge count", () => {
+        const patch = "@@ -1,999999999 +1,999999999 @@\n-a\n+A\n";
+        expect(apply(patch)).toEqual({ applied: false, hunkIndex: 0 });
+    });
+
+    it("reads a heading with a line separator or a carriage return", () => {
+        const patch = "@@ -1 +1 @@ f\u2028g\rh\u2029\n-a\n+A\n";
+        expect(apply(patch)).toEqual({ applied: true, text: "A\nb\nc\nd\n" });
+        expect(parseUnifiedDiff(patch)[0]?.hunks[0]?.heading).toBe(
+            "f\u2028g\rh\u2029",
         );
     });
 
@@ -323,7 +350,7 @@ describe("applyUnifiedDiff with a patch written by hand", () => {
         ).toEqual({ applied: true, text: "a\n\nB\n" });
     });
 
-    it("fails on a short hunk at the end, which may be cut off", () => {
+    it("fails on a short hunk whose lost lines are not empty in the text", () => {
         expect(
             applyUnifiedDiff({
                 text: "a\nx\nb\n",
@@ -380,6 +407,26 @@ describe("applyUnifiedDiff with text it cannot use", () => {
         const failed = { applied: false, hunkIndex: 0 };
         expect(applyUnifiedDiff({ text: "a\nb\n", patch })).toEqual(failed);
         expect(revertUnifiedDiff({ text: "a\nb\n", patch })).toEqual(failed);
+    });
+
+    it.each([
+        ["new", "new file mode 100644\n"],
+        ["deleted", "deleted file mode 100644\n"],
+    ])("fails on an empty %s file and a text with content", (_name, lines) => {
+        const patch = `diff --git a/x b/x\n${lines}`;
+        const failed = { applied: false, hunkIndex: 0 };
+        expect(applyUnifiedDiff({ text: "a\n", patch })).toEqual(failed);
+        expect(revertUnifiedDiff({ text: "a\n", patch })).toEqual(failed);
+    });
+
+    it("fails on a deletion that would leave text", () => {
+        const patch = "--- a/x\n+++ /dev/null\n@@ -1 +0,0 @@\n-a\n";
+        const failed = { applied: false, hunkIndex: 0 };
+        expect(applyUnifiedDiff({ text: "a\nb\n", patch })).toEqual(failed);
+        expect(applyUnifiedDiff({ text: "a\n", patch })).toEqual({
+            applied: true,
+            text: "",
+        });
     });
 
     it.each([

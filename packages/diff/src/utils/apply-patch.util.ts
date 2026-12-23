@@ -24,6 +24,13 @@ export function applyPatch({
     const read = readPatchFile(patch);
     if (typeof read === "number") return { applied: false, hunkIndex: read };
 
+    // An empty file that is added or deleted leaves no text on either side.
+    const isFileAddedOrDeleted =
+        read.isNewFile === true || read.isDeletedFile === true;
+    if (text !== "" && isFileAddedOrDeleted && read.hunks.length === 0) {
+        return { applied: false, hunkIndex: 0 };
+    }
+
     const hunks = isReversed ? read.hunks.map(reverseHunk) : read.hunks;
     // With no old file, a `@@ -0,0` hunk creates the file, so it needs no text.
     const oldPath = isReversed ? read.newPath : read.oldPath;
@@ -33,9 +40,25 @@ export function applyPatch({
         );
         if (hunkIndex >= 0) return { applied: false, hunkIndex };
     }
-    if (!takesCrlfEndings(text, hunks)) {
-        return applyHunks(text, hunks, maxOffset);
+    const newPath = isReversed ? read.oldPath : read.newPath;
+    const isDeletion = newPath === undefined && oldPath !== undefined;
+    const applied = takesCrlfEndings(text, hunks)
+        ? applyCrlfHunks(text, hunks, maxOffset)
+        : applyHunks(text, hunks, maxOffset);
+    // A patch that deletes the file must not leave a part of it.
+    if (isDeletion && applied.applied && applied.text !== "") {
+        return { applied: false, hunkIndex: 0 };
     }
+
+    return applied;
+}
+
+/** Applies hunks written with LF to a text whose line ends are all CRLF. */
+function applyCrlfHunks(
+    text: string,
+    hunks: readonly UnifiedDiffHunkType[],
+    maxOffset: number | undefined,
+): ApplyUnifiedDiffResultType {
     const result = applyHunks(text.replaceAll("\r\n", "\n"), hunks, maxOffset);
     if (!result.applied) return result;
 
