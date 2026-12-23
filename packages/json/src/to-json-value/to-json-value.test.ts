@@ -114,6 +114,15 @@ describe("toJsonValue", () => {
         expect(performance.now() - started).toBeLessThan(2000);
     });
 
+    it("copies an ArrayBuffer as its bytes, within the limit", () => {
+        const { buffer } = new Uint8Array([7, 8]);
+        expect(toJsonValue({ value: { buffer } })).toEqual({ buffer: [7, 8] });
+        expect(toJsonValue({ value: buffer, maximumItems: 1 })).toEqual([
+            7,
+            "[Truncated]",
+        ]);
+    });
+
     it("drops __proto__ keys", () => {
         const value = JSON.parse('{"__proto__": {"a": 1}}') as unknown;
 

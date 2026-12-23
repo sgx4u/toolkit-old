@@ -29,7 +29,7 @@ const ordinaryArguments: Record<string, unknown> = {
     isValidJsonPatch: [{ op: "remove", path: "/a" }],
     findJsonError: '{"a":1}',
     parseJson: '{"a":1}',
-    parseJsonArrayStream: { source: ["[1,", "2]"] },
+    parseJsonArrayStream: { source: ['{"a":[1,', "2]}"], pointer: "/a" },
     parseTypedJson: '{"typedJson":[1]}',
     queryJson: { document: { a: ["x"] }, path: "$.a[*]" },
     serializeTypedJson: { a: "x" },

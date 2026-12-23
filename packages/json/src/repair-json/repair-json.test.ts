@@ -22,7 +22,7 @@ describe("repairJson", () => {
         ['{"a": tr', "{}"],
         ['{"a": 1, "ke', '{"a":1}'],
         ['{"a":"x\\', '{"a":"x"}'],
-        ['["\\u00e9\\n\\"\\q\\uzzzz"]', '["é\\n\\"q\\\\uzzzz"]'],
+        ['["\\u00e9\\n\\"\\q\\uzzzz"]', '["é\\n\\"\\\\q\\\\uzzzz"]'],
         ['{"a": [1, 2}', '{"a":[1,2]}'],
         ['{__proto__: {x: 1}, "b": 2}', '{"b":2}'],
         ["[1,,2]", undefined],
@@ -42,6 +42,31 @@ describe("repairJson", () => {
     ])("repairs %j", (text, expected) => {
         expect(repairJson(text)).toBe(expected);
     });
+
+    it.each([
+        [String.raw`{"p": "C:\ubuntu"}`, { p: String.raw`C:\ubuntu` }],
+        [String.raw`["\uabout"]`, [String.raw`\uabout`]],
+        [String.raw`{"t": ["a\u1", "b"]}`, { t: [String.raw`a\u1`, "b"] }],
+        [String.raw`{"p": "\u12"}`, { p: String.raw`\u12` }],
+        [String.raw`["\u00\n"]`, [`\\u00\n`]],
+        [String.raw`["\d+\w \sqrt{2}"]`, [String.raw`\d+\w \sqrt{2}`]],
+        [String.raw`["C:\Users\Ada"]`, [String.raw`C:\Users\Ada`]],
+        [String.raw`{'a\.b': 'it\'s \/ \\ \"'}`, { "a\\.b": `it's / \\ "` }],
+    ])("reads the escapes of %s", (text, expected) => {
+        expect(JSON.parse(repairJson(text)!)).toEqual(expected);
+    });
+
+    it.each(['{"a":1}', 'Here is the file: {"a":1}'])(
+        "keeps a code fence inside a string of %j",
+        (frame) => {
+            for (const code of ["items[0];", "const a = {};", "[1, 2];"]) {
+                const object = { content: `\`\`\`\n${code}\n\`\`\`` };
+                const json = JSON.stringify(object);
+                const text = frame.replace('{"a":1}', () => json);
+                expect(repairJson(text)).toBe(json);
+            }
+        },
+    );
 
     it("stops at 500 levels", () => {
         expect(repairJson("[".repeat(500))).toBeDefined();

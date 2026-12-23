@@ -13,6 +13,11 @@ import { readLlmValue } from "../utils/llm-value.util.js";
  * of the first item is not repaired. A number with a leading zero, such as the
  * zip code `02134`, becomes the text `"02134"`, so no digit is lost.
  *
+ * An escape that JSON does not have, such as `\d` or `\U`, keeps its backslash,
+ * and so does a `\u` without four hex digits, so a regular expression or a
+ * Windows path keeps those parts. `\b`, `\f`, `\n`, `\r` and `\t` are read as
+ * JSON reads them.
+ *
  * `__proto__` keys are dropped. Text that holds no readable value returns
  * `undefined`. An integer beyond `Number.MAX_SAFE_INTEGER`, such as a 64-bit
  * id, is rounded without any sign.
@@ -22,6 +27,7 @@ import { readLlmValue } from "../utils/llm-value.util.js";
  * repairJson("[True, None"); // "[true,null]"
  * repairJson('{"zip": 02134}'); // '{"zip":"02134"}'
  * repairJson('{"tags": ["a", ...]}'); // '{"tags":["a"]}'
+ * repairJson(String.raw`{'re': '\d+'}`); // String.raw`{"re":"\\d+"}`
  * repairJson("hello world"); // undefined
  * @see {@link parseLlmJson}
  * @see {@link findJsonError}

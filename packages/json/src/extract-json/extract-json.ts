@@ -1,4 +1,5 @@
 import { maximumDepth } from "../constants/depth.constant.js";
+import { readAside } from "../utils/aside.util.js";
 import { listFencedBlocks } from "../utils/fence.util.js";
 import {
     createReader,
@@ -10,15 +11,18 @@ import {
  * Returns the first JSON object or array in model text.
  *
  * A block fenced as `json`, or with no language, is searched before the rest of
- * the text. The result is the model's own text, so it may still need
+ * the text. An opening fence starts a line or ends one. The result is the model's own text, so it may still need
  * {@link repairJson}. A value that the text ends inside is returned up to the
- * end. Text with no object or array returns `undefined`. One number in
- * brackets, such as the citation `[1]`, is returned only when there is nothing
- * else.
+ * end. Text with no object or array returns `undefined`.
+ *
+ * Brackets that look like a part of the prose are returned only when no object
+ * or other array is found: one number such as the citation `[1]`, an empty
+ * array, and an array directly after a word, such as `data["name"]`.
  *
  * @example
  * extractJson('Sure: {"a": 1} Done.'); // '{"a": 1}'
  * extractJson("```json\n[1, 2"); // "[1, 2"
+ * extractJson('Set tags[] to {"a": 1}'); // '{"a": 1}'
  * extractJson("No data"); // undefined
  * @see {@link parseLlmJson}
  */
@@ -34,10 +38,11 @@ export function extractJson(text: string): string | undefined {
 }
 
 /**
- * Returns the first object or array that the tolerant reader accepts. A lone
- * number in brackets, such as a citation, counts only when nothing else does.
+ * Returns the first object or array that the tolerant reader accepts. An aside
+ * of the prose counts only when nothing else does, and a citation last.
  */
 function findValue(text: string): string | undefined {
+    let aside: string | undefined;
     let citation: string | undefined;
     const bracket = /[[{]/g;
     for (let match = bracket.exec(text); match; match = bracket.exec(text)) {
@@ -50,9 +55,11 @@ function findValue(text: string): string | undefined {
         if (!reader.isDone) finishReader(reader, true);
         if (!reader.isFailed) {
             const value = text.slice(index, end).trimEnd();
-            if (!/^\[\s*\d+\s*\]$/.test(value)) return value;
+            const kind = readAside(reader, text.charAt(index - 1));
+            if (kind === undefined) return value;
 
-            citation ??= value;
+            if (kind === "citation") citation ??= value;
+            else aside ??= value;
         } else if (reader.frames.length >= maximumDepth) {
             // Searching on would return a part of a value that is too deep.
             break;
@@ -61,5 +68,5 @@ function findValue(text: string): string | undefined {
         bracket.lastIndex = Math.max(end, index + 1);
     }
 
-    return citation;
+    return aside ?? citation;
 }

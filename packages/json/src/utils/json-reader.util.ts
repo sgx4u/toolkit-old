@@ -51,6 +51,9 @@ const closingQuotes = new Map([
     ["’", "’'"],
 ]);
 
+/** The characters that stand for themselves after a backslash. */
+const escapedMarks = new Set(["\\", "/", "`", ...closingQuotes.keys()]);
+
 const escapes: Record<string, string> = {
     b: "\b",
     f: "\f",
@@ -158,8 +161,10 @@ function readCharacter(reader: JsonReaderType, character: string): boolean {
     }
 
     if (reader.string) {
-        readStringCharacter(reader, character);
-    } else if (reader.comment) {
+        return readStringCharacter(reader, character);
+    }
+
+    if (reader.comment) {
         readCommentCharacter(reader, character);
     } else if (isWordCharacter(character) && reader.word) {
         reader.word += character;
@@ -173,12 +178,15 @@ function readCharacter(reader: JsonReaderType, character: string): boolean {
     return !reader.isFailed;
 }
 
-/** Reads one character inside a string. */
-function readStringCharacter(reader: JsonReaderType, character: string): void {
+/** Reads one character inside a string, and reports whether it was used. */
+function readStringCharacter(
+    reader: JsonReaderType,
+    character: string,
+): boolean {
     const string = reader.string!;
-    if (string.escape) {
-        readEscape(string, character);
-    } else if (character === "\\") {
+    if (string.escape) return readEscape(string, character);
+
+    if (character === "\\") {
         string.escape = character;
     } else if (!string.closers.includes(character)) {
         string.text += character;
@@ -187,6 +195,8 @@ function readStringCharacter(reader: JsonReaderType, character: string): void {
     } else {
         endString(reader);
     }
+
+    return true;
 }
 
 /**
@@ -238,25 +248,42 @@ function endString(reader: JsonReaderType): void {
     reader.isDone = frame === undefined;
 }
 
-/** Reads one character of an escape such as `\n` or `\u00e9`. */
+/**
+ * Reads one character of an escape such as `\n` or `\u00e9`. An escape that JSON
+ * does not have, such as `\d`, stays as written. A `\u` without four hex digits
+ * stays too, and the first other character is left to be read as text, so a
+ * quote there still closes the string.
+ */
 function readEscape(
     string: { text: string; escape: string },
     character: string,
-): void {
-    if (string.escape === "\\" && character !== "u") {
-        string.text += escapes[character] ?? character;
+): boolean {
+    if (string.escape === "\\") {
+        if (character === "u") {
+            string.escape += character;
+            return true;
+        }
+
+        const mark = escapedMarks.has(character) ? character : `\\${character}`;
+        string.text += escapes[character] ?? mark;
         string.escape = "";
-        return;
+        return true;
+    }
+
+    if (!/[\da-f]/i.test(character)) {
+        string.text += string.escape;
+        string.escape = "";
+        return false;
     }
 
     string.escape += character;
     if (string.escape.length === 6) {
         const code = Number.parseInt(string.escape.slice(2), 16);
-        string.text += Number.isNaN(code)
-            ? string.escape
-            : String.fromCharCode(code);
+        string.text += String.fromCharCode(code);
         string.escape = "";
     }
+
+    return true;
 }
 
 /** Reads one character of a `//` or block comment. */

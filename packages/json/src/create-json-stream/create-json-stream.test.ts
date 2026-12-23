@@ -61,11 +61,48 @@ describe("createJsonStream", () => {
     });
 
     it("takes a list that is not one whole number", () => {
-        for (const text of ['["1"]', "[1.5]", "[1, 2]", "[]"]) {
+        for (const text of ['["1"]', "[1.5]", "[1, 2]"]) {
             const stream = createJsonStream();
             stream.push(text);
             expect(stream.read()?.complete).toBe(true);
         }
+    });
+
+    it.each([
+        'Set tags[] to {"a":1}',
+        '- [ ] task {"a":1}',
+        'Read data["name"] of {"a":1}',
+    ])("replaces the aside of %j with the object", (text) => {
+        for (const size of [1, 2, 3, text.length]) {
+            const stream = createJsonStream();
+            for (let index = 0; index < text.length; index += size) {
+                stream.push(text.slice(index, index + size));
+            }
+
+            expect(stream.read()).toEqual({ value: { a: 1 }, complete: true });
+        }
+    });
+
+    it.each([
+        ["[]", []],
+        ['only data["name"]', ["name"]],
+        ["[1] gives []", []],
+    ])("keeps %j while nothing else follows", (text, value) => {
+        const stream = createJsonStream();
+        stream.push(text);
+        expect(stream.read()).toEqual({ value, complete: false });
+    });
+
+    it("gives up on a value past 500 levels", () => {
+        const deep = "[".repeat(600) + "]".repeat(600);
+        const stream = createJsonStream();
+        stream.push(deep);
+        stream.push('{"a":1}');
+        expect(stream.read()).toBeUndefined();
+
+        const cited = createJsonStream();
+        cited.push(`[1] ${deep}`);
+        expect(cited.read()).toEqual({ value: [1], complete: false });
     });
 
     it("has no value for prose", () => {

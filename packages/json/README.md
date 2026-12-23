@@ -73,11 +73,11 @@ applyJsonPatch({
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time. Use `isValidJsonPatch` for a patch from a model.
 - **`__proto__` is dropped.** A `__proto__` key in text, a patch or a path never changes a prototype.
 - **Depth.** The tolerant parser, the comparisons, `isJsonValue` and `toJsonValue` stop at 500 levels.
-- **Ordinary mistakes only.** The repair covers single and smart quotes, unescaped quotes inside a text, unquoted keys, missing and trailing commas, comments, Python literals, missing closers, escaped quotes, backtick values, texts joined with `+` and a `...` after the last item. A number with a leading zero, such as `02134`, becomes text. It does not guess a missing colon.
+- **Ordinary mistakes only.** The repair covers single and smart quotes, unescaped quotes inside a text, unquoted keys, missing and trailing commas, comments, Python literals, missing closers, escaped quotes, backtick values, texts joined with `+` and a `...` after the last item. An escape that JSON does not have, such as `\d`, keeps its backslash, and so does a `\u` without four hex digits. A number with a leading zero, such as `02134`, becomes text. It does not guess a missing colon.
 - **Large integers.** JSON numbers are JavaScript numbers, so an integer beyond `Number.MAX_SAFE_INTEGER` is rounded. Send a 64-bit id as a string.
 - **Byte order mark.** One at the start of a text or a stream is skipped.
 - **JSONPath.** `queryJson` reads RFC 9535 without the functions `match` and `search`.
-- **Argument shape.** A function with one value takes it bare. `stringifyJson`, `hashJson` and every function with two values take one flat object.
+- **Argument shape.** A function with one value takes it bare. `stringifyJson`, `hashJson`, `toJsonValue`, `parseNdjsonStream`, `parseJsonArrayStream` and every function with two values take one flat object.
 
 <br />
 

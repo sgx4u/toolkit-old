@@ -1,8 +1,9 @@
+import { maximumDepth } from "../constants/depth.constant.js";
+import { readAside } from "../utils/aside.util.js";
 import {
     createReader,
     readText,
     takeSnapshot,
-    type JsonReaderType,
 } from "../utils/json-reader.util.js";
 import type { JsonStreamType } from "./create-json-stream.type.js";
 
@@ -11,10 +12,14 @@ import type { JsonStreamType } from "./create-json-stream.type.js";
  *
  * Push each chunk of text and read the value so far whenever it is wanted. Prose
  * and a code fence before the value are skipped, a bracket in quotes such as
- * `"["` included, and text after the value is ignored. One number in brackets,
- * such as the citation `[1]`, shows with `complete: false`, and an object or
- * array that follows replaces it. A cut-off string shows as far as it has
- * arrived; a number or literal shows once something follows it.
+ * `"["` included, and text after the value is ignored. A cut-off string shows as
+ * far as it has arrived; a number or literal shows once something follows it.
+ * A value nested past 500 levels ends the reading.
+ *
+ * Brackets that look like a part of the prose show with `complete: false`, and
+ * an object or other array that follows replaces them: one number such as the
+ * citation `[1]`, an empty array, and an array directly after a word, such as
+ * `data["name"]`.
  *
  * No text is read again, so small chunks stay cheap. Each read returns a value
  * that later chunks do not change, so it copies the arrays and objects that are
@@ -33,13 +38,16 @@ export function createJsonStream(): JsonStreamType {
     let reader = createReader();
     let isStarted = false;
     let isAfterQuote = false;
+    let isTooDeep = false;
     let lastCharacter = "";
-    let citation: number | undefined;
+    let before = "";
+    let aside: unknown[] | undefined;
+    let citation: unknown[] | undefined;
 
     return {
         push(chunk) {
             let from = 0;
-            while (from < chunk.length && !reader.isDone) {
+            while (from < chunk.length && !reader.isDone && !isTooDeep) {
                 if (!isStarted) {
                     const bracket = /[[{]/g;
                     bracket.lastIndex = from;
@@ -48,7 +56,7 @@ export function createJsonStream(): JsonStreamType {
 
                     from = match.index;
                     isStarted = true;
-                    const before = from > 0 ? chunk[from - 1] : lastCharacter;
+                    before = from > 0 ? chunk.charAt(from - 1) : lastCharacter;
                     isAfterQuote = before === '"';
                     readText(reader, match[0]);
                     from += 1;
@@ -66,10 +74,14 @@ export function createJsonStream(): JsonStreamType {
 
                 isAfterQuote = false;
                 from = readText(reader, chunk, from);
-                const number = readCitation(reader);
-                if (number !== undefined) citation ??= number;
+                const kind = readAside(reader, before);
+                if (kind === "citation") citation ??= reader.root as unknown[];
+                else if (kind) aside ??= reader.root as unknown[];
 
-                if (reader.isFailed || number !== undefined) {
+                // Searching on would show a part of a value that is too deep.
+                isTooDeep =
+                    reader.isFailed && reader.frames.length >= maximumDepth;
+                if (reader.isFailed || kind) {
                     reader = createReader();
                     isStarted = false;
                 }
@@ -83,20 +95,9 @@ export function createJsonStream(): JsonStreamType {
                 return { value: snapshot.value, complete: reader.isDone };
             }
 
-            return citation === undefined
-                ? undefined
-                : { value: [citation], complete: false };
+            const found = aside ?? citation;
+
+            return found && { value: [...found], complete: false };
         },
     };
-}
-
-/** Returns the number of a closed value such as `[1]`, which may be a citation. */
-function readCitation({ isDone, root }: JsonReaderType): number | undefined {
-    if (!isDone || !Array.isArray(root) || root.length !== 1) return undefined;
-
-    const [item] = root as unknown[];
-
-    return Number.isInteger(item) && (item as number) >= 0
-        ? (item as number)
-        : undefined;
 }

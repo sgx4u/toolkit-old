@@ -55,7 +55,7 @@ Callers get usable JSON out of a language model or a stream, and work with JSON 
 ```text
 packages/json/package.json      name @sgx4u/json-toolkit, one export ".", scripts
 packages/json/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
-packages/json/src/utils/        the tolerant reader, fenced blocks, the value of a model reply, JSON comparison, pointer steps, sorted writing, the strict check of JSON text and the chunks of a stream
+packages/json/src/utils/        the tolerant reader, fenced blocks, the value of a model reply, JSON comparison, pointer steps, the brackets of prose, sorted writing, the strict check of JSON text and the chunks of a stream
 packages/json/src/constants/    the depth limit and the format of typed JSON
 packages/json/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
 packages/json/src/hostile-input.test.ts   every export finishes a 100,000 character input in time

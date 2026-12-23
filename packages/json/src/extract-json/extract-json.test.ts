@@ -20,6 +20,17 @@ describe("extractJson", () => {
         ["{a: 'it', b: True,}", "{a: 'it', b: True,}"],
         ['{"code": "```js\\nx\\n```"}', '{"code": "```js\\nx\\n```"}'],
         ['x {"a": "cut', '{"a": "cut'],
+        ['{"c":"```\\nitems[0]\\n```"}', '{"c":"```\\nitems[0]\\n```"}'],
+        ['{"c":"```json"}', '{"c":"```json"}'],
+        ['{x} then ```json\n{"a":1}\n```', '{"a":1}'],
+        ["- ```\n[2, 3]\n  ```", "[2, 3]"],
+        ['Set tags[] to {"a":1}', '{"a":1}'],
+        ['- [ ] task\n{"a":1}', '{"a":1}'],
+        ['Read data["name"] of {"a":1}', '{"a":1}'],
+        ['m[0]["x"] then [1, 2]', "[1, 2]"],
+        ['only data["name"] here', '["name"]'],
+        ["Source [1] gives []", "[]"],
+        [`[1] ${"[".repeat(600)}${"]".repeat(600)}`, "[1]"],
     ])("reads %j", (text, expected) => {
         expect(extractJson(text)).toBe(expected);
     });

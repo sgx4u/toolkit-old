@@ -16,7 +16,7 @@ type CopyType = {
  * What JSON cannot hold is written so that it can be read: a `BigInt`, `NaN`,
  * an infinity, a symbol and a `RegExp` as text; a `Map` as an object when every
  * key is a string, else as `[key, value]` pairs; a `Set` and a typed array as
- * an array; an `Error` as its name, message, stack, cause and own properties,
+ * an array; an `ArrayBuffer` as the array of its bytes; an `Error` as its name, message, stack, cause and own properties,
  * with `errors` for an `AggregateError`. `toJSON` is called, so a `Date`
  * becomes its ISO text. As in `JSON.stringify`, `undefined` and functions are
  * left out of an object and are `null` elsewhere. `__proto__` keys are dropped.
@@ -113,6 +113,9 @@ function copyObject(copy: CopyType, value: object): JsonValueType {
         if (value instanceof Set) return copyList(copy, value);
         if (value instanceof Error) return copyError(copy, value);
         if (Array.isArray(value)) return copyList(copy, value);
+        if (value instanceof ArrayBuffer) {
+            return copyList(copy, new Uint8Array(value));
+        }
         if (ArrayBuffer.isView(value) && !(value instanceof DataView)) {
             return copyList(copy, value as Uint8Array);
         }
