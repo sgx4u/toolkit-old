@@ -48,4 +48,30 @@ describe("splitShellArguments", () => {
         expect(splitShellArguments("\\\n")).toEqual([]);
         expect(splitShellArguments("''")).toEqual([""]);
     });
+
+    it("reads a $'...' quote with its escapes", () => {
+        expect(splitShellArguments(String.raw`-H $'a: b\'c'`)).toEqual([
+            "-H",
+            "a: b'c",
+        ]);
+        expect(splitShellArguments(String.raw`x$'\t\u00e9'y`)).toEqual([
+            "x\téy",
+        ]);
+        expect(splitShellArguments("$\\\n'a'")).toEqual(["a"]);
+        expect(splitShellArguments("$''")).toEqual([""]);
+        expect(splitShellArguments("$'open")).toBeUndefined();
+    });
+
+    it("leaves every other $ as it is", () => {
+        expect(splitShellArguments(String.raw`$$'a\' b`)).toEqual([
+            "$$a\\",
+            "b",
+        ]);
+        expect(splitShellArguments(`"$'a'" \\$'b' $"c" d$`)).toEqual([
+            "$'a'",
+            "$b",
+            "$c",
+            "d$",
+        ]);
+    });
 });
