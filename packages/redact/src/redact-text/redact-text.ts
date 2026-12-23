@@ -12,6 +12,7 @@ import type {
  * are email addresses, payment card numbers, IP addresses, phone numbers,
  * Aadhaar numbers, PANs, UPI IDs, IBANs, US Social Security numbers written
  * in three groups, MAC addresses and the secrets `redactSecrets` finds. An
+ * email address may have its `@` written as `%40`, as in a URL. An
  * address may hold letters with accents or of other alphabets; letters
  * written right before one with no space are hidden with it. A value right
  * after an escape such as `\n` or `%3D` is found. A
