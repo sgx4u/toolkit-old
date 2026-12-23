@@ -78,7 +78,7 @@ At a pole every longitude is the same place. A box that reaches a pole from a ra
 
 <h2 id="polygons">🔷 Polygons</h2>
 
-A polygon is a ring of corners, a list of rings (the outline and then its holes), or a list of such polygons. A ring may repeat its first corner or not, and may run either way. `isPointInPolygon` reads its edges as straight lines in latitude and longitude, as GeoJSON and map libraries do, and counts an edge as inside. `getPolygonArea` measures with great-circle edges. Each edge takes the shorter way round the earth, so an edge longer than half a turn needs a corner in between.
+A polygon is a ring of corners, a list of rings (the outline and then its holes), or a list of such polygons. A ring may repeat its first corner or not, and may run either way. `isPointInPolygon` reads its edges as straight lines in latitude and longitude, as GeoJSON and map libraries do, and counts an edge as inside. `getPolygonArea` measures with great-circle edges. Each edge takes the shorter way round the earth, so an edge longer than half a turn needs a corner in between. A ring that goes all the way round holds the north pole when the mean latitude of its corners is 0 or more, and the south pole otherwise.
 
 `toGeoJsonPolygon` closes the rings and winds them as RFC 7946 asks. It does not cut a polygon at the antimeridian.
 
@@ -113,7 +113,7 @@ The ranges cover more than the circle, so filter the results with `sortByDistanc
 
 <h2 id="errors">❓ Errors and unreadable input</h2>
 
-An argument that would give a wrong result throws a `RangeError`, such as `getDistance: to.latitude must be from -90 to 90, received 91`. Text and data from outside are different: `parseCoordinate`, `decodeGeohash`, `getGeohashNeighbors`, `decodePolyline` and `fromGeoJsonGeometry` give `undefined` for input they cannot read. No function changes its input.
+An argument that would give a wrong result throws a `RangeError`, such as `getDistance: to.latitude must be from -90 to 90, received 91`. A longitude outside -180 to 180 is wrapped, but a side of a box is not: it throws. A distance past either end of a path, infinity too, is held at that end. Text and data from outside are different: `parseCoordinate`, `decodeGeohash`, `getGeohashNeighbors`, `decodePolyline` and `fromGeoJsonGeometry` give `undefined` for input they cannot read. No function changes its input.
 
 <br />
 

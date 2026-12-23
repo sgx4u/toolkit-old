@@ -29,12 +29,12 @@ export function clusterCoordinates<Item>({
     cellSize = 60,
 }: ClusterCoordinatesArgumentsType<Item>): CoordinateClusterType<Item>[] {
     const functionName = "clusterCoordinates";
-    if (!(zoom >= 0 && zoom <= 30)) {
+    if (!(Number.isFinite(zoom) && zoom >= 0 && zoom <= 30)) {
         throw new RangeError(
             `${functionName}: zoom must be from 0 to 30, received ${String(zoom)}`,
         );
     }
-    if (!(cellSize >= 1 && cellSize < Infinity)) {
+    if (!(Number.isFinite(cellSize) && cellSize >= 1)) {
         throw new RangeError(
             `${functionName}: cellSize must be a finite number of 1 or more, received ${String(cellSize)}`,
         );

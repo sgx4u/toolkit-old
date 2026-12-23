@@ -7,6 +7,11 @@ export function getBoxWidth({ west, east }: BoundingBoxType): number {
     return east >= west ? east - west : east - west + 360;
 }
 
+/** Tells whether a box has a place on the meridian of 180 and -180. */
+export function reachesAntimeridian({ west, east }: BoundingBoxType): boolean {
+    return west > east || Math.abs(west) === 180 || Math.abs(east) === 180;
+}
+
 /**
  * Builds the box that holds every place within `angle` radians of the given
  * latitudes and longitudes: the latitudes grow by the angle, and the
@@ -29,13 +34,15 @@ export function growBox(
     const ratio = Math.sin(angle) / Math.cos(readRadians(widestLatitude));
     const reach = readDegrees(Math.asin(Math.min(1, ratio)));
     if (getBoxWidth(box) + 2 * reach >= 360) return everywhere;
+    const west = wrapLongitude(box.west - reach);
     const east = wrapLongitude(box.east + reach);
 
     return {
         south,
-        west: wrapLongitude(box.west - reach),
+        west,
         north,
-        // An eastern side on the antimeridian is 180, not -180.
-        east: east === -180 ? 180 : east,
+        // An eastern side on the antimeridian is 180, not -180, unless the
+        // western side is there too and the box is one meridian.
+        east: east === -180 && west !== -180 ? 180 : east,
     };
 }

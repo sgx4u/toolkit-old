@@ -90,8 +90,8 @@ isPointInPolygon({
 - **Named fields.** A place is `{ latitude, longitude }` in degrees. Longitude comes first only inside GeoJSON.
 - **Meters.** Distances are meters unless you give a `unit`: `"kilometers"`, `"miles"`, `"nauticalMiles"`, `"feet"` or `"yards"`. Areas are square meters.
 - **A sphere by default.** The earth has the mean radius 6,371,008.8 m. `getDistance` and `getPathLength` take `accurate: true` to measure on the WGS 84 ellipsoid.
-- **The antimeridian.** A box that crosses it has `west` greater than `east`. A longitude outside -180 to 180 is wrapped.
-- **Clear errors.** A latitude outside -90 to 90, a value that is not finite, or a negative radius throws a `RangeError` that names the function and the argument.
+- **The antimeridian.** A box that crosses it has `west` greater than `east`. A longitude outside -180 to 180 is wrapped, except in a box.
+- **Clear errors.** A latitude outside -90 to 90, a coordinate or box side that is not a finite number, or a negative radius throws a `RangeError` that names the function and the argument.
 - **Text from outside.** A reader of text or GeoJSON gives `undefined` for input it cannot read.
 - **Nothing is mutated.**
 

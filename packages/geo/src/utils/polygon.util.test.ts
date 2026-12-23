@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { flattenRing, getShortestTurn, readPolygons } from "./polygon.util.js";
+import { flattenRing, readPolygons } from "./polygon.util.js";
 
 const corner = { latitude: 0, longitude: 0 };
 
@@ -35,10 +35,5 @@ describe("flattenRing", () => {
 
         expect(flattenRing(ring).pole).toBe(-90);
         expect(flattenRing(ring).corners).toHaveLength(6);
-    });
-
-    it("takes the shorter turn", () => {
-        expect(getShortestTurn(350)).toBe(-10);
-        expect(getShortestTurn(-350)).toBe(10);
     });
 });

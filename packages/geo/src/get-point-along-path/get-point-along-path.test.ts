@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { getBearing } from "../get-bearing/get-bearing.js";
+import { getPathLength } from "../get-path-length/get-path-length.js";
 import { getPointAlongPath } from "./get-point-along-path.js";
 
 const degree = 111195.0802335329;
@@ -61,5 +63,52 @@ describe("getPointAlongPath", () => {
         expect(() => getPointAlongPath({ path, distance: Number.NaN })).toThrow(
             "getPointAlongPath: distance",
         );
+    });
+
+    it("gives the bearing of a leg at every point of a path", () => {
+        for (let turn = 1; turn <= 500; turn += 1) {
+            const points = [0, 1, 2, 3].map((index) => ({
+                latitude: 51 + ((turn * 0.618034 + index * 0.37) % 1) / 100,
+                longitude: -0.1 + ((turn * 0.414214 + index * 0.71) % 1) / 10,
+            }));
+            for (let end = 1; end < points.length; end += 1) {
+                const distance = getPathLength({
+                    path: points.slice(0, end + 1),
+                });
+                const { bearing } = getPointAlongPath({
+                    path: points,
+                    distance,
+                })!;
+                // The leg that starts here, or the last one at the end.
+                const from = Math.min(end, points.length - 2);
+                const leg = getBearing({
+                    from: points[from]!,
+                    to: points[from + 1]!,
+                });
+
+                expect(Math.abs(bearing - leg)).toBeLessThan(0.1);
+            }
+        }
+    });
+
+    it("skips a point repeated as longitude 180 and -180", () => {
+        const points = [
+            { latitude: 0, longitude: 179 },
+            { latitude: 0, longitude: 180 },
+            { latitude: 0, longitude: -180 },
+        ];
+        const distance = getPathLength({ path: points });
+
+        expect(
+            getPointAlongPath({ path: points, distance })!.bearing,
+        ).toBeCloseTo(90, 9);
+    });
+
+    it("refuses a distance that is not a number type", () => {
+        for (const distance of [null, "5"]) {
+            expect(() =>
+                getPointAlongPath({ path, distance: distance as never }),
+            ).toThrow("getPointAlongPath: distance");
+        }
     });
 });

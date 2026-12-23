@@ -1,6 +1,12 @@
 import type { CoordinateType } from "../types/geo.type.js";
 import { toDegrees, toRadians } from "@sgx4u/number-toolkit";
 
+/**
+ * Longitudes closer than this, in degrees, are one meridian: about 0.1 mm. It
+ * takes up the rounding of a wrapped longitude.
+ */
+const meridianTolerance = 1e-9;
+
 /** A point as a direction from the centre of the earth. */
 export type VectorType = [x: number, y: number, z: number];
 
@@ -32,11 +38,21 @@ export function getAngle(from: CoordinateType, to: CoordinateType): number {
     return 2 * Math.atan2(Math.sqrt(haversine), Math.sqrt(1 - haversine));
 }
 
+/** A difference of longitudes as the shorter turn, from -180 to 180. */
+export function getShortestTurn(difference: number): number {
+    if (difference > 180) return difference - 360;
+
+    return difference < -180 ? difference + 360 : difference;
+}
+
 /** The initial great-circle bearing in degrees, from 0 up to 360. */
 export function getAzimuth(from: CoordinateType, to: CoordinateType): number {
     const fromLatitude = readRadians(from.latitude);
     const toLatitude = readRadians(to.latitude);
-    const difference = readRadians(to.longitude - from.longitude);
+    // One meridian may be written as 180 and as -180, a whole turn apart.
+    const turn = getShortestTurn(to.longitude - from.longitude);
+    const difference =
+        Math.abs(turn) < meridianTolerance ? 0 : readRadians(turn);
     const east = Math.sin(difference) * Math.cos(toLatitude);
     const north =
         Math.cos(fromLatitude) * Math.sin(toLatitude) -

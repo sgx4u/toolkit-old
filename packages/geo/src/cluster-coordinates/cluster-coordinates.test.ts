@@ -53,4 +53,18 @@ describe("clusterCoordinates", () => {
             clusterCoordinates({ items, getCoordinate, zoom, cellSize }),
         ).toThrow(`clusterCoordinates: ${name}`);
     });
+
+    it("refuses a zoom or cell size that is not a number", () => {
+        const call = {
+            items: [],
+            getCoordinate: () => ({ latitude: 0, longitude: 0 }),
+        };
+
+        expect(() =>
+            clusterCoordinates({ ...call, zoom: null as never }),
+        ).toThrow("clusterCoordinates: zoom");
+        expect(() =>
+            clusterCoordinates({ ...call, zoom: 1, cellSize: "60" as never }),
+        ).toThrow("clusterCoordinates: cellSize");
+    });
 });

@@ -38,4 +38,21 @@ describe("getBearing", () => {
             "getBearing: from.longitude",
         );
     });
+
+    it("gives 0 for one place written in two ways", () => {
+        expect(bearing(0, -180, 0, 180)).toBe(0);
+        expect(bearing(0, 180, 0, -180)).toBe(0);
+        expect(bearing(12, 540, 12, 180)).toBe(0);
+        for (let turn = 1; turn <= 500; turn += 1) {
+            const latitude = ((turn * 0.618034) % 1) * 180 - 90;
+            const longitude = ((turn * 0.414214) % 1) * 360 - 180;
+
+            expect(
+                bearing(latitude, longitude, latitude, longitude + 360),
+            ).toBe(0);
+            expect(
+                bearing(latitude, longitude - 720, latitude, longitude),
+            ).toBe(0);
+        }
+    });
 });

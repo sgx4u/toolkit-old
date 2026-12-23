@@ -15,8 +15,8 @@ type PlaceType = "inside" | "edge" | "outside";
  * A place on an edge or a corner is inside, on the edge of a hole too. Edges
  * are straight lines in latitude and longitude, as GeoJSON and map libraries
  * read them, and each takes the shorter way round, so a polygon may cross the
- * antimeridian. A ring that goes all the way round holds the pole on the side
- * of most of its corners.
+ * antimeridian. A ring that goes all the way round holds the north pole when
+ * the mean latitude of its corners is 0 or more, and the south pole otherwise.
  *
  * @throws {RangeError} When the place or a corner is not a coordinate.
  * @example
@@ -55,39 +55,70 @@ function locate(point: CoordinateType, ring: CoordinateType[]): PlaceType {
             ? "edge"
             : "outside";
     }
+    // The corners that close a ring round a pole bound nothing.
+    const edges = pole === undefined ? corners : corners.slice(0, -2);
     let lowest = Infinity;
     let highest = -Infinity;
-    for (const { x } of corners) {
+    for (const { x } of edges) {
         lowest = Math.min(lowest, x);
         highest = Math.max(highest, x);
     }
     const y = point.latitude;
     // The corners run on past ±180, so the point is tried a turn either way.
+    const firstTurn = Math.ceil(
+        (lowest - point.longitude - edgeTolerance) / 360,
+    );
+    let isInside = false;
     for (
-        let x =
-            point.longitude +
-            360 * Math.ceil((lowest - point.longitude - edgeTolerance) / 360);
-        x <= highest + edgeTolerance;
-        x += 360
+        let turn = firstTurn;
+        point.longitude + 360 * turn <= highest + edgeTolerance;
+        turn += 1
     ) {
-        let isInside = false;
-        let start = corners.at(-1)!;
-        for (const end of corners) {
+        const x = point.longitude + 360 * turn;
+        // A ring round a pole is an open line, so no edge leads to its start.
+        let start = pole === undefined ? edges.at(-1)! : edges[0]!;
+        for (const end of edges) {
             if (isOnEdge({ x, y }, start, end)) return "edge";
-            if (
-                start.y > y !== end.y > y &&
-                x <
-                    start.x +
-                        ((y - start.y) * (end.x - start.x)) / (end.y - start.y)
-            ) {
+            if (isCrossed({ x, y }, { start, end, pole })) {
                 isInside = !isInside;
             }
             start = end;
         }
-        if (isInside) return "inside";
+        if (pole === undefined && isInside) return "inside";
     }
+    // On the way to the pole, an even count of edges leaves the place inside.
+    return pole === undefined || isInside ? "outside" : "inside";
+}
 
-    return "outside";
+/**
+ * Tells whether an edge is crossed on the way out of a point: going east, or
+ * going to the pole when the ring goes round one.
+ */
+function isCrossed(
+    { x, y }: { x: number; y: number },
+    {
+        start,
+        end,
+        pole,
+    }: {
+        start: { x: number; y: number };
+        end: { x: number; y: number };
+        pole: number | undefined;
+    },
+): boolean {
+    if (pole === undefined) {
+        if (start.y > y === end.y > y) return false;
+
+        return (
+            x <
+            start.x + ((y - start.y) * (end.x - start.x)) / (end.y - start.y)
+        );
+    }
+    if (start.x > x === end.x > x) return false;
+    const crossing =
+        start.y + ((x - start.x) * (end.y - start.y)) / (end.x - start.x);
+
+    return pole > 0 ? crossing > y : crossing < y;
 }
 
 /** Tells whether a point is on the straight line between two corners. */

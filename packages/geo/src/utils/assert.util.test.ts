@@ -65,4 +65,25 @@ describe("assertions", () => {
             assertWholeNumber(1.5, { ...place, lower: 0, upper: 2 }),
         ).toThrow("test: value must be a whole number from 0 to 2");
     });
+
+    it.each([null, "48", "", false, []])(
+        "refuses %j where a number is needed",
+        (value) => {
+            const wrong = value as never;
+            const box = { south: 0, west: 0, north: 1, east: 1 };
+
+            expect(() =>
+                readCoordinate({ latitude: wrong, longitude: 0 }, place),
+            ).toThrow("test: value.latitude");
+            expect(() =>
+                readCoordinate({ latitude: 0, longitude: wrong }, place),
+            ).toThrow("test: value.longitude");
+            for (const side of ["south", "west", "north", "east"]) {
+                expect(() =>
+                    assertBoundingBox({ ...box, [side]: wrong }, place),
+                ).toThrow(RangeError);
+            }
+            expect(() => assertLength(wrong, place)).toThrow(RangeError);
+        },
+    );
 });

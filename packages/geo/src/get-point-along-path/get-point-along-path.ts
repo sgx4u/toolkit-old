@@ -9,6 +9,12 @@ import type {
 } from "./get-point-along-path.type.js";
 
 /**
+ * How close, in radians, counts as at a point of the path: about 0.6 mm. It
+ * takes up the rounding of the lengths added up to reach that point.
+ */
+const vertexTolerance = 1e-10;
+
+/**
  * Gives the place at a distance from the start of a path, with the direction
  * of travel there.
  *
@@ -30,7 +36,7 @@ export function getPointAlongPath({
 }: GetPointAlongPathArgumentsType): PathPointType | undefined {
     const functionName = "getPointAlongPath";
     const points = readPath(path, { functionName, argument: "path" });
-    if (Number.isNaN(distance)) {
+    if (typeof distance !== "number" || Number.isNaN(distance)) {
         throw new RangeError(
             `${functionName}: distance must be a number, received NaN`,
         );
@@ -43,9 +49,9 @@ export function getPointAlongPath({
     for (let index = 1; index < points.length; index += 1) {
         const end = points[index]!;
         const angle = getAngle(start, end);
-        if (angle === 0) continue;
-        if (left < angle) {
-            if (left === 0) {
+        if (angle <= vertexTolerance) continue;
+        if (left < angle - vertexTolerance) {
+            if (left <= vertexTolerance) {
                 return { coordinate: start, bearing: getAzimuth(start, end) };
             }
             const coordinate = travel(start, {

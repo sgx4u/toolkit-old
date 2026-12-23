@@ -40,4 +40,16 @@ describe("getIntermediatePoint", () => {
             "getIntermediatePoint: fraction must be from 0 to 1",
         );
     });
+
+    it("refuses a fraction that is not a number", () => {
+        const place = { latitude: 0, longitude: 0 };
+
+        expect(() =>
+            getIntermediatePoint({
+                from: place,
+                to: place,
+                fraction: null as never,
+            }),
+        ).toThrow("getIntermediatePoint: fraction");
+    });
 });

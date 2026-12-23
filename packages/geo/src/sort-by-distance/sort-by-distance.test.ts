@@ -47,4 +47,16 @@ describe("sortByDistance", () => {
             }),
         ).toThrow("sortByDistance: maximumDistance");
     });
+
+    it("measures to a pole, whatever its longitude", () => {
+        const sorted = sortByDistance({
+            items: [0, 90, 179],
+            coordinate: { latitude: 89, longitude: 0 },
+            getCoordinate: (longitude) => ({ latitude: 90, longitude }),
+        });
+
+        expect(sorted.map(({ item }) => item)).toEqual([0, 90, 179]);
+        expect(sorted[0]!.distance).toBeCloseTo(111195.0802, 3);
+        expect(sorted[2]!.distance).toBeCloseTo(sorted[0]!.distance, 6);
+    });
 });

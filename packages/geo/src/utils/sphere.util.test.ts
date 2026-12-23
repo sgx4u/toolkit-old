@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
     getAngle,
+    getShortestTurn,
     getMeanCoordinate,
     toCoordinate,
     toVector,
@@ -52,5 +53,12 @@ describe("travel", () => {
         const reached = travel(start, { bearing: 77, angle: Math.PI });
 
         expect(getAngle(start, reached)).toBeCloseTo(Math.PI, 7);
+    });
+});
+
+describe("getShortestTurn", () => {
+    it("takes the shorter turn", () => {
+        expect(getShortestTurn(350)).toBe(-10);
+        expect(getShortestTurn(-350)).toBe(10);
     });
 });

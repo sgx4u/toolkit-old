@@ -75,4 +75,28 @@ describe("isPointInPolygon", () => {
             false,
         );
     });
+
+    it("keeps a hole round a pole closed along every meridian", () => {
+        const cap = (latitude: number, start: number) =>
+            [0, 90, 180, -90].map((step) => at(latitude, start + step));
+        for (let turn = 0; turn <= 300; turn += 1) {
+            // A first corner at 0, then at many decimal longitudes.
+            const start = Math.round(((turn * 0.618034) % 1) * 3600) / 10;
+            for (const sign of [1, -1]) {
+                const polygon = [cap(60 * sign, start), cap(80 * sign, start)];
+                const inside = (latitude: number, longitude: number) =>
+                    isPointInPolygon({
+                        coordinate: at(latitude * sign, longitude),
+                        polygon,
+                    });
+                for (const step of [0, 90, 180, 270, 45.5]) {
+                    expect(inside(85, start + step)).toBe(false);
+                    expect(inside(70, start + step)).toBe(true);
+                    expect(inside(80, start + step)).toBe(true);
+                    expect(inside(50, start + step)).toBe(false);
+                }
+                expect(inside(90, start)).toBe(false);
+            }
+        }
+    });
 });

@@ -49,4 +49,15 @@ describe("getBoundingBoxAround", () => {
             }),
         ).toThrow("getBoundingBoxAround: radius");
     });
+
+    it("keeps a radius of 0 on one meridian at -180 and 540", () => {
+        for (const longitude of [-180, 540]) {
+            expect(
+                getBoundingBoxAround({
+                    center: { latitude: 0, longitude },
+                    radius: 0,
+                }),
+            ).toEqual({ south: 0, west: -180, north: 0, east: -180 });
+        }
+    });
 });

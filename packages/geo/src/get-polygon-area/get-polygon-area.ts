@@ -1,6 +1,6 @@
 import { earthRadius } from "../constants/earth.constants.js";
-import { getShortestTurn, readPolygons } from "../utils/polygon.util.js";
-import { readRadians } from "../utils/sphere.util.js";
+import { readPolygons } from "../utils/polygon.util.js";
+import { getShortestTurn, readRadians } from "../utils/sphere.util.js";
 import type { CoordinateType, PolygonType } from "../types/geo.type.js";
 
 /**

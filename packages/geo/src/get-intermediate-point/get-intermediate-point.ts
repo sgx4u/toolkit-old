@@ -25,7 +25,7 @@ export function getIntermediatePoint({
     const functionName = "getIntermediatePoint";
     const start = readCoordinate(from, { functionName, argument: "from" });
     const end = readCoordinate(to, { functionName, argument: "to" });
-    if (!(fraction >= 0 && fraction <= 1)) {
+    if (!(Number.isFinite(fraction) && fraction >= 0 && fraction <= 1)) {
         throw new RangeError(
             `${functionName}: fraction must be from 0 to 1, received ${String(fraction)}`,
         );

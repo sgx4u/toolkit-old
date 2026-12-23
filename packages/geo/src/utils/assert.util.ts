@@ -20,7 +20,7 @@ export function readCoordinate(
     { functionName, argument }: ArgumentPlaceType,
 ): CoordinateType {
     const { latitude, longitude } = coordinate;
-    if (!(latitude >= -90 && latitude <= 90)) {
+    if (!(Number.isFinite(latitude) && Math.abs(latitude) <= 90)) {
         throw new RangeError(
             `${functionName}: ${argument}.latitude must be from -90 to 90, received ${String(latitude)}`,
         );
@@ -65,12 +65,23 @@ export function assertBoundingBox(
     { functionName, argument }: ArgumentPlaceType,
 ): void {
     const { south, west, north, east } = box;
-    if (!(south >= -90 && south <= north && north <= 90)) {
+    if (!(
+        Number.isFinite(south) &&
+        Number.isFinite(north) &&
+        south >= -90 &&
+        south <= north &&
+        north <= 90
+    )) {
         throw new RangeError(
             `${functionName}: ${argument} must be a box with -90 <= south <= north <= 90, received south ${String(south)} and north ${String(north)}`,
         );
     }
-    if (!(Math.abs(west) <= 180 && Math.abs(east) <= 180)) {
+    if (!(
+        Number.isFinite(west) &&
+        Number.isFinite(east) &&
+        Math.abs(west) <= 180 &&
+        Math.abs(east) <= 180
+    )) {
         throw new RangeError(
             `${functionName}: ${argument} must be a box with west and east from -180 to 180, received west ${String(west)} and east ${String(east)}`,
         );
@@ -86,7 +97,7 @@ export function assertLength(
     value: number,
     { functionName, argument }: ArgumentPlaceType,
 ): void {
-    if (!(value >= 0 && value < Infinity)) {
+    if (!(Number.isFinite(value) && value >= 0)) {
         throw new RangeError(
             `${functionName}: ${argument} must be a finite number of 0 or more, received ${String(value)}`,
         );

@@ -151,4 +151,40 @@ describe("getGeodesicLength", () => {
             }
         }
     });
+
+    // GeographicLib 2 on the same pairs.
+    it.each([
+        [0, 0, 0, 17.96630568239043, 2000000],
+        [1e-15, 0, 0, 17.9663, 1999999.3674],
+        [0, 0, 1e-15, 20, 2226389.8159],
+        [1e-7, 0, 0, 20, 2226389.8159],
+        [-1e-6, 10, 1e-6, 50, 4452779.6317],
+        [1e-5, 0, -1e-5, 100, 11131949.0793],
+        [1e-3, 0, 0, 179, 19926188.7135],
+        [5e-11, 0, 5e-11, 179.5, 19980861.9089],
+    ])("holds next to the equator: %s, %s to %s, %s", (a, b, c, d, meters) => {
+        expect(length(a, b, c, d)).toBeCloseTo(meters, 3);
+        expect(length(c, d, a, b)).toBeCloseTo(meters, 3);
+    });
+
+    it("barely moves when a latitude is a hair off the equator", () => {
+        for (let exponent = -15; exponent <= -8; exponent += 1) {
+            for (const longitude of [0.001, 17.3, 90, 140.7, 179]) {
+                for (const latitude of [10 ** exponent, -(10 ** exponent)]) {
+                    // A degree of latitude is under 112 km.
+                    const reach = 112_000 * 10 ** exponent + 1e-6;
+                    const flat = length(0, 0, 0, longitude);
+
+                    expect(
+                        Math.abs(length(latitude, 0, 0, longitude) - flat),
+                    ).toBeLessThan(reach);
+                    expect(
+                        Math.abs(
+                            length(latitude, 0, latitude, longitude) - flat,
+                        ),
+                    ).toBeLessThan(2 * reach);
+                }
+            }
+        }
+    });
 });

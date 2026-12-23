@@ -9,7 +9,7 @@ import type { BoundingBoxType } from "../types/geo.type.js";
  * @throws {RangeError} When `zoom` is not a whole number from 0 to 30, or `x`
  * or `y` is not a whole number from 0 to `2 ** zoom - 1`.
  * @example
- * tileToBoundingBox({ x: 1, y: 0, zoom: 1 }) // { south: 0, west: 0, north: 85.0511287798066, east: 180 }
+ * tileToBoundingBox({ x: 1, y: 0, zoom: 1 }) // { south: 0, west: 0, north: 85.05112877980659, east: 180 }
  * @see {@link coordinateToTile} Gives the tile of a place.
  */
 export function tileToBoundingBox({ x, y, zoom }: TileType): BoundingBoxType {

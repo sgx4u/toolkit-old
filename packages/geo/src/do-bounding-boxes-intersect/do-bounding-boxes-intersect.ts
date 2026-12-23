@@ -1,5 +1,6 @@
 import { assertBoundingBox } from "../utils/assert.util.js";
-import { getBoxWidth } from "../utils/box.util.js";
+import { reachesAntimeridian } from "../utils/box.util.js";
+import type { BoundingBoxType } from "../types/geo.type.js";
 import type { DoBoundingBoxesIntersectArgumentsType } from "./do-bounding-boxes-intersect.type.js";
 
 /**
@@ -26,15 +27,28 @@ export function doBoundingBoxesIntersect({
     const sharesPole =
         (first.north === 90 && second.north === 90) ||
         (first.south === -90 && second.south === -90);
-    // Two arcs of a circle meet when one starts on the other.
+    // 180 and -180 are one meridian, so both boxes may only meet there.
+    if (reachesAntimeridian(first) && reachesAntimeridian(second)) return true;
+    const others = getSpans(second);
+
+    // The sides are compared as they are, so touching boxes stay touching.
     return (
         sharesPole ||
-        getEastward(first.west, second.west) <= getBoxWidth(first) ||
-        getEastward(second.west, first.west) <= getBoxWidth(second)
+        getSpans(first).some(([west, east]) =>
+            others.some(
+                ([otherWest, otherEast]) =>
+                    west <= otherEast && otherWest <= east,
+            ),
+        )
     );
 }
 
-/** How many degrees eastward lead from one longitude to another. */
-function getEastward(from: number, to: number): number {
-    return (((to - from) % 360) + 360) % 360;
+/** The longitudes of a box as one span, or two when it crosses ±180. */
+function getSpans({ west, east }: BoundingBoxType): [number, number][] {
+    if (west <= east) return [[west, east]];
+
+    return [
+        [west, 180],
+        [-180, east],
+    ];
 }

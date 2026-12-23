@@ -1,6 +1,6 @@
 import { getBoundingBoxAround } from "../get-bounding-box-around/get-bounding-box-around.js";
 import { assertLength, readCoordinate } from "../utils/assert.util.js";
-import { getBoxWidth } from "../utils/box.util.js";
+import { getBoxWidth, reachesAntimeridian } from "../utils/box.util.js";
 import {
     getGridSize,
     readCellIndex,
@@ -68,11 +68,7 @@ function coverBox(box: BoundingBoxType): string[] {
             Array.from({ length: width }, (_, step) => (left + step) % columns),
         );
         // A place on the antimeridian is written on either side of it.
-        const reachesAntimeridian =
-            box.west > box.east ||
-            Math.abs(box.west) === 180 ||
-            Math.abs(box.east) === 180;
-        if (reachesAntimeridian) across.add(0).add(columns - 1);
+        if (reachesAntimeridian(box)) across.add(0).add(columns - 1);
 
         return [...across].flatMap((x) =>
             Array.from({ length: height }, (_, step) =>

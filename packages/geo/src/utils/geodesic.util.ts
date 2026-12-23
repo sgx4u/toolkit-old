@@ -10,6 +10,12 @@ const secondEccentricity =
     (wgs84Radius * wgs84Radius - polarRadius * polarRadius) /
     (polarRadius * polarRadius);
 
+/**
+ * Latitudes closer to the equator than this, in degrees, are read as on it:
+ * about 0.1 micrometers. It keeps the search within what doubles can tell apart.
+ */
+const equatorWidth = 1e-12;
+
 /** Nodes and weights of 10-point Gauss-Legendre quadrature, one half. */
 const quadrature: [node: number, weight: number][] = [
     [0.148874338981631, 0.295524224714753],
@@ -27,7 +33,7 @@ type EndsType = {
     secondCosine: number;
 };
 
-/** What a geodesic leaving the first point on one azimuth comes to. */
+/** What a geodesic leaving the first point on one heading comes to. */
 type ShotType = {
     /** Longitude it has covered when it reaches the second latitude. */
     longitude: number;
@@ -41,7 +47,9 @@ type ShotType = {
  *
  * It follows Karney's method (2013): the points are turned so that the
  * longitude a geodesic covers grows with its starting azimuth, and the azimuth
- * is found by root finding inside a bracket, so it also ends for opposite
+ * is found by root finding inside a bracket. It is searched as the angle from
+ * due east, because near the equator it is very close to east, where doubles
+ * are fine enough only for that angle, so it also ends for opposite
  * points. The two integrals are computed by quadrature.
  */
 export function getGeodesicLength(
@@ -51,19 +59,22 @@ export function getGeodesicLength(
     const isFromOuter = Math.abs(from.latitude) >= Math.abs(to.latitude);
     const first = isFromOuter ? from : to;
     const second = isFromOuter ? to : from;
-    const sign = first.latitude > 0 ? -1 : 1;
+    const firstLatitude = readLatitude(first.latitude);
+    const sign = firstLatitude > 0 ? -1 : 1;
     const difference = Math.abs(to.longitude - from.longitude);
     // Every longitude is the same place at a pole.
     const target =
-        Math.abs(first.latitude) === 90
+        Math.abs(firstLatitude) === 90
             ? 0
             : readRadians(difference > 180 ? 360 - difference : difference);
-    const onEquator = first.latitude === 0;
+    const onEquator = firstLatitude === 0;
     if (onEquator && target <= (1 - wgs84Flattening) * Math.PI) {
         return wgs84Radius * target;
     }
-    const [firstSine, firstCosine] = getReduced(sign * first.latitude);
-    const [secondSine, secondCosine] = getReduced(sign * second.latitude);
+    const [firstSine, firstCosine] = getReduced(sign * firstLatitude);
+    const [secondSine, secondCosine] = getReduced(
+        sign * readLatitude(second.latitude),
+    );
     const ends = {
         // A hair south of the equator, so the geodesic leaves southwards.
         firstSine: onEquator ? -1e-150 : firstSine,
@@ -71,10 +82,18 @@ export function getGeodesicLength(
         secondSine,
         secondCosine,
     };
-    if (target === 0) return shoot(ends, 0).length;
-    if (target === Math.PI && !onEquator) return shoot(ends, Math.PI).length;
+    // Due north and due south.
+    if (target === 0) return shoot(ends, -Math.PI / 2).length;
+    if (target === Math.PI && !onEquator) {
+        return shoot(ends, Math.PI / 2).length;
+    }
 
-    return shoot(ends, findAzimuth(ends, target)).length;
+    return shoot(ends, findHeading(ends, target)).length;
+}
+
+/** A latitude in degrees, with one next to the equator put on it. */
+function readLatitude(latitude: number): number {
+    return Math.abs(latitude) < equatorWidth ? 0 : latitude;
 }
 
 /** Sine and cosine of the reduced latitude of a latitude in degrees. */
@@ -88,52 +107,55 @@ function getReduced(latitude: number): [sine: number, cosine: number] {
 }
 
 /**
- * The starting azimuth whose geodesic covers `target` radians of longitude, by
- * regula falsi with a bisection step every third turn.
+ * The starting heading, in radians south of due east, whose geodesic covers
+ * `target` radians of longitude, by regula falsi with a bisection step every
+ * third turn.
  */
-function findAzimuth(ends: EndsType, target: number): number {
-    let low = 0;
-    let high = Math.PI;
+function findHeading(ends: EndsType, target: number): number {
+    let low = -Math.PI / 2;
+    let high = Math.PI / 2;
     let lowError = -target;
     let highError = Math.PI - target;
-    let azimuth = Math.PI / 2;
-    for (let turn = 0; turn < 200 && high - low > 1e-15; turn += 1) {
+    let heading = 0;
+    for (let turn = 0; turn < 200; turn += 1) {
         const guess = low - (lowError * (high - low)) / (highError - lowError);
-        azimuth =
+        heading =
             turn % 3 !== 2 && guess > low && guess < high
                 ? guess
                 : (low + high) / 2;
-        const error = shoot(ends, azimuth).longitude - target;
+        // No double is left between the two sides of the bracket.
+        if (heading === low || heading === high) break;
+        const error = shoot(ends, heading).longitude - target;
         if (Math.abs(error) < 1e-14) break;
         if (error < 0) {
-            low = azimuth;
+            low = heading;
             lowError = error;
             highError /= 2;
         } else {
-            high = azimuth;
+            high = heading;
             highError = error;
             lowError /= 2;
         }
     }
 
-    return azimuth;
+    return heading;
 }
 
-/** Follows the geodesic that leaves the first point on `azimuth`. */
-function shoot(ends: EndsType, azimuth: number): ShotType {
+/** Follows the geodesic that leaves the first point on `heading`. */
+function shoot(ends: EndsType, heading: number): ShotType {
     const { firstSine, firstCosine, secondSine, secondCosine } = ends;
-    const sine = Math.sin(azimuth);
-    const cosine = Math.cos(azimuth);
+    // Sine and cosine of the azimuth, which is `heading` past due east.
+    const sine = Math.cos(heading);
+    const cosine = -Math.sin(heading);
     const equatorSine = sine * firstCosine;
     const equatorCosine = Math.hypot(cosine, sine * firstSine);
     const north = cosine * firstCosine;
-    const secondNorth = Math.sqrt(
-        Math.max(
-            0,
-            north * north +
-                (secondCosine - firstCosine) * (secondCosine + firstCosine),
-        ),
-    );
+    // Taken from the sines near the equator, where the cosines all round to 1.
+    const gap =
+        firstCosine < -firstSine
+            ? (secondCosine - firstCosine) * (secondCosine + firstCosine)
+            : (firstSine - secondSine) * (firstSine + secondSine);
+    const secondNorth = Math.sqrt(Math.max(0, north * north + gap));
     const start = Math.atan2(firstSine, north);
     const arc = getTurn([firstSine, north], [secondSine, secondNorth]);
     const sphereLongitude = getTurn(

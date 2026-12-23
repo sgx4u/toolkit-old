@@ -70,6 +70,17 @@ describe("getGeohashRanges", () => {
         }
     });
 
+    it("stays small for a radius of 0 at longitude -180 and 540", () => {
+        for (const longitude of [-180, 540]) {
+            const ranges = getGeohashRanges({
+                center: { latitude: 0, longitude },
+                radius: 0,
+            });
+
+            expect(ranges.every(({ start }) => start.length === 9)).toBe(true);
+        }
+    });
+
     it("gives one range for the whole earth", () => {
         expect(
             getGeohashRanges({

@@ -26,8 +26,8 @@ const longestText = 100;
  * separated by a comma, a semicolon or a space. Degrees, minutes and seconds
  * may be marked with `°`, `′` or `'`, and `″` or `"`. Text with no comma,
  * semicolon, letter or degree sign must be exactly two numbers. A decimal
- * comma is not read. Text that is not a coordinate, or is out of range, gives
- * `undefined`.
+ * comma is not read. Text that is not a coordinate, is out of range or is over
+ * 100 characters long gives `undefined`.
  *
  * @example
  * parseCoordinate("48.8584, 2.2945") // { latitude: 48.8584, longitude: 2.2945 }
