@@ -7,6 +7,10 @@ import * as markdownPackage from "./index.js";
  * linear call on a slow machine that also measures coverage.
  */
 const timeLimitMs = 2000;
+
+/** The most the calls of one function may take together, about fifty of them. */
+const testTimeLimitMs = 60_000;
+
 const hostileLength = 100_000;
 
 const hostileTexts = [
@@ -86,6 +90,7 @@ describe("hostile input", () => {
                 expect(performance.now() - started).toBeLessThan(timeLimitMs);
             }
         },
+        testTimeLimitMs,
     );
 });
 
