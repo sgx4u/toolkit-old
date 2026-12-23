@@ -260,7 +260,8 @@ function checkFunctionDoc(name, source, exportNames) {
 }
 
 /**
- * Reads the JSDoc block above the first declaration of an exported function.
+ * Reads the JSDoc block above the first declaration of an exported function,
+ * class or constant.
  *
  * @param {string} source Absolute path of the function's file.
  * @param {string} name
@@ -269,7 +270,7 @@ function checkFunctionDoc(name, source, exportNames) {
 export function readFunctionDoc(source, name) {
     if (!existsSync(source)) return undefined;
     const match = new RegExp(
-        String.raw`/\*\*((?:(?!\*/)[\s\S])*)\*/\s*export\s+(?:async\s+)?function(?:\s*\*)?\s+${name}\b`,
+        String.raw`/\*\*((?:(?!\*/)[\s\S])*)\*/\s*export\s+(?:(?:async\s+)?function(?:\s*\*)?|class|const)\s+${name}\b`,
     ).exec(readFileSync(source, "utf8"));
     if (match === null) return undefined;
 

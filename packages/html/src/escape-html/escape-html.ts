@@ -20,6 +20,8 @@ const htmlEscapes: Readonly<Record<string, string>> = {
  * escapeHtml("") // ""
  * @see {@link unescapeHtml} Reverses this escape and numeric references.
  * @see {@link escapeHtmlEntities} Escapes markup and named characters.
+ * @see {@link linkifyText} Escapes text and links its addresses.
+ * @see {@link extractHtmlMetadata} Reads values that need escaping.
  */
 export function escapeHtml(text: string): string {
     let escaped = "";

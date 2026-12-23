@@ -87,6 +87,16 @@
 
 <br />
 
+<h2 id="crypto-words">🔐 Crypto words</h2>
+
+- **Constant-time comparison** — a comparison whose time does not show where two secrets differ. See [crypto](./brain/modules/crypto/README.md).
+- **HMAC** — a signature made with a shared secret (RFC 2104). Whoever has the secret can make it and check it.
+- **Nonce** — a number used once. Each encryption here draws a random 96-bit one.
+- **One-time code** — a short code from a shared secret and a counter (HOTP) or the time (TOTP), as an authenticator app shows.
+- **PBKDF2** — a slow function that turns a password and a salt into a hash, repeated for a set number of iterations.
+
+<br />
+
 <h2 id="data-format-words">🗂️ Data format words</h2>
 
 - **Logfmt** — one line of `key=value` fields, with quoted values and bare keys. `parseLogfmt` reads a line and `formatLogfmt` writes one. See [data-format](./brain/modules/data-format/README.md).
@@ -160,12 +170,15 @@
 
 - **Allowlist** — the elements, attributes and schemes `sanitizeHtml` keeps. Everything else is removed.
 - **Character reference** — a way to write a character in HTML by name or number, such as `&amp;` or `&#38;`. Also called an entity. See [html](./brain/modules/html/README.md).
+- **Selector** — a short CSS pattern such as `div > a[href]` that says which elements are meant.
 - **Sanitize** — to rewrite untrusted HTML so that it cannot run a script.
 
 <br />
 
 <h2 id="http-words">🌐 HTTP words</h2>
 
+- **Media type** — the `type/subtype` text that says what a body is, such as `application/json`, with optional parameters. `parseContentType` reads one. See [http](./brain/modules/http/README.md).
+- **Problem details** — the RFC 9457 JSON body that describes a failed request. `toProblemDetails` writes it and `parseProblemDetails` reads it. See [http](./brain/modules/http/README.md).
 - **Link header** — an HTTP `Link` header of `<url>` values and parameters such as `rel`, as RFC 8288 defines it. `parseLinkHeader` reads this header. See [http](./brain/modules/http/README.md).
 
 <br />
