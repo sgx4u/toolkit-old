@@ -42,8 +42,8 @@ Callers read [versions](../../../glossary.md#version-words), order them and test
 2. `compareVersions` orders two versions of one to four numeric parts, and `getVersionDifference` names the highest part in which they differ.
 3. `satisfiesVersionRange` tests a version against a [range](../../../glossary.md#version-words) in npm syntax, and `findLatestVersion` picks the highest version of a list, with or without a range.
 4. `incrementVersion` makes the next major, minor, patch or pre-release version as the npm package `semver` does.
-5. `extractVersion` finds the first version in a text and gives it with three parts.
-6. Text that is not a version is never guessed at. A range that is not one is a `RangeError`. Nothing mutates its input.
+5. `extractVersion` finds the version in a text and gives it with three parts: the first number with a dot, or else the first number.
+6. Text that is not a version is never guessed at. A range that is not one is a `RangeError`, and so is an unknown release type. Nothing mutates its input.
 7. One entry point, `@sgx4u/version-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
 
 **Out of scope:**
@@ -79,7 +79,7 @@ packages/version/README.md         what it is, install, usage, conventions and t
 - Follow the toolkit's package rules in [AGENTS.md](../../../../AGENTS.md#project-rules) and the `sgx4u-package-development` skill: one folder per function with its `.ts` and `.test.ts`, and `.type.ts` when it has a public type, JSDoc on every function written to the [Function documentation](../../../../CONTRIBUTING.md#function-documentation) standard, a row in `FUNCTIONS.md` (`pnpm functions` writes it), declarations in top-down order.
 - Names and types follow [verification/D-001](../verification/README.md#d-001) and [D-002](../verification/README.md#d-002): abbreviations are ordinary words, public shapes are `type`. Size limits are fitted under [verification/D-005](../verification/README.md#d-005).
 - The package is not published. Until its first release a change carries no changeset. Do not bump the version, publish, tag or edit `release.yml`.
-- Types are the contract: no run-time check of a typed argument, and no function mutates its input. Only a bad range and a bad pre-release name throw.
+- Types are the contract: no function mutates its input, and no typed argument is checked at run time except `release` of `incrementVersion`, where an unknown one would give a wrong version. Only a bad range, a bad pre-release name and an unknown release type throw.
 - The order is that of SemVer 2.0.0 and the range grammar is npm's. Where an answer differs from the `semver` package, the JSDoc says so.
 - A range or a version never goes into a regular expression that can backtrack: the text is split, and each part is tested with one anchored character class. `src/hostile-input.test.ts` times every export on 100,000 characters.
 - Every export has one ordinary argument in `src/input-sweep.test.ts`, which calls it with awkward values on frozen input and accepts a return or a `RangeError`.

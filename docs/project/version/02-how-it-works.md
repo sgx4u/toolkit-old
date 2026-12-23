@@ -24,7 +24,7 @@
 
 <h2 id="bad-input">🧊 Bad input</h2>
 
-Text that is not a version is never guessed at: the answer is `undefined`, or `false` from `satisfiesVersionRange`. A range that is not one is a `RangeError`, because a silent `false` would hide the mistake. So is a pre-release name that is not one. Nothing else throws. A function takes what its types say, so check unknown data, such as parsed JSON, before the call.
+Text that is not a version is never guessed at: the answer is `undefined`, or `false` from `satisfiesVersionRange`. A range that is not one is a `RangeError`, because a silent `false` would hide the mistake. So are a pre-release name that is not one and a release type that `incrementVersion` does not know, such as `premajor`. Nothing else throws. Apart from that release type, a function takes what its types say, so check unknown data, such as parsed JSON, before the call.
 
 <br />
 
@@ -77,13 +77,15 @@ incrementVersion({ version: "1.3.0-beta.1", release: "patch" }); // "1.3.0"
 
 <h2 id="text">🔎 Versions inside text</h2>
 
-`extractVersion` takes the first number in the text and up to two more after dots. It is for text you know holds a version, such as a tag or the output of `--version`.
+`extractVersion` takes the first number that has a dot and another number after it, with up to three numbers in all. A single number is taken only when the text has no such one. It is for text you know holds a version, such as a tag or the output of `--version`.
 
 ```ts
 import { extractVersion } from "@sgx4u/version-toolkit";
 
 extractVersion("git version 2.45.1.windows.1"); // "2.45.1"
 extractVersion("app@2.1"); // "2.1.0"
+extractVersion("python3 3.12.1"); // "3.12.1"
+extractVersion("node 22"); // "22.0.0"
 ```
 
 <br />

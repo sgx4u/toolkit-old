@@ -66,10 +66,10 @@ incrementVersion({ version: "1.2.3", release: "minor" });
 
 - **A version is `major.minor.patch`** with an optional pre-release and build data, as SemVer 2.0.0 defines it. A leading `v` is allowed. A leading zero, such as `24.04`, and a number above the safe integer range are not.
 - **Comparing is wider than parsing.** `compareVersions`, `getVersionDifference`, `satisfiesVersionRange` and `findLatestVersion` also take one to four numeric parts, so `17.2` and `120.0.6099.109` work. `parseVersion` and `incrementVersion` take three.
-- **No answer is `undefined`.** Text that is not a version is never guessed at; `satisfiesVersionRange` answers `false` for it.
-- **A bad range is a `RangeError`,** and so is a pre-release name that is not one. Nothing else throws, and nothing is mutated.
+- **Text that is not a version gives `undefined`.** It is never guessed at; `satisfiesVersionRange` answers `false` for it.
+- **A bad range is a `RangeError`,** and so are a pre-release name that is not one and an unknown release type. Nothing else throws, and nothing is mutated.
 - **Ranges are npm's.** `satisfiesVersionRange` lists where it differs from the `semver` package.
-- **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.
+- **The types are the contract.** A function takes what its types say and does not check a typed argument at run time, except the release type of `incrementVersion`, where an unknown one would give a wrong version.
 
 <br />
 

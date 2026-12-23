@@ -26,8 +26,9 @@ import { readVersion } from "../utils/version.util.js";
  *   `1.2.x-beta` is not valid, and no number follows an `x`, as in `^1.x.3`.
  * - Build data may only follow a full version, and a stray `*` or `+`, as in
  *   `1.2.3*`, is not valid; `semver` removes them.
- * - `>=0.0.0`, also when `0`, `0.x` or `~0` stands for it, is a bound like any
- *   other, so no pre-release of `0.0.0` keeps it; `semver` drops it.
+ * - `>=0.0.0` is a bound like any other, so no pre-release of `0.0.0` fits it;
+ *   `semver` drops it. Without `includePrereleases` the same holds for `0`,
+ *   `0.x` and `~0`, which stand for it.
  * - Each side of `||` counts by itself; `semver` reads all of
  *   `* || 1.0.0-rc` as `*`.
  *

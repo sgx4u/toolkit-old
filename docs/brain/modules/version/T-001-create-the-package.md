@@ -71,6 +71,7 @@ Tick each box only when a test or check proves it.
 Newest last. One line per meaningful step: date, what happened, and links.
 
 - 2026-12-23 — Built the seven exports and compared them with `semver` 7.8.6 on random versions and ranges.
+- 2026-12-23 — Made `incrementVersion` throw for an unknown release type, and `extractVersion` prefer a number with a dot.
 
 <br />
 

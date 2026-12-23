@@ -5,22 +5,25 @@ import { readNumber, readPrerelease } from "../utils/version.util.js";
  * Finds the first version in a text and gives it with three numeric parts, or
  * `undefined` when there is none.
  *
- * The call takes the text itself or one arguments object. A version starts at
- * the first digit of the text and has up to three numbers with dots between
- * them. A missing part is 0 and a fourth is dropped, so `release-2.1` gives
- * `2.1.0`. A single number counts: `v8` gives `8.0.0`. A part with a leading
- * zero, as in `24.04` or a date, or above the safe integer range gives
- * `undefined`; the text after it is not searched. With `includePrerelease`, the
- * identifiers after a `-` are kept up to the first one that is not valid, so
- * `tool-1.0.0-linux.tar.gz` keeps `linux.tar.gz`. Build data is never kept.
- * Nothing throws.
+ * The call takes the text itself or one arguments object. The version is the
+ * first number that has a dot and another number after it, or, when the text
+ * has none, the first number: `python3 3.12.1` gives `3.12.1` and `node 22`
+ * gives `22.0.0`. Up to three numbers are read. A missing part is 0 and a
+ * fourth is dropped, so `release-2.1` gives `2.1.0`. When the version has a
+ * part with a leading zero, as in `24.04` or a date, or above the safe integer
+ * range, the answer is `undefined`; no other number is tried. With
+ * `includePrerelease`, the identifiers after a `-` are kept up to the first one
+ * that is not valid, so `tool-1.0.0-linux.tar.gz` keeps `linux.tar.gz`. Build
+ * data is never kept. Nothing throws.
  *
- * It does what `coerce` of the npm package `semver` does, except that `coerce`
- * skips a number of more than 16 digits and searches on.
+ * Unlike `coerce` of the npm package `semver`, which takes the first number of
+ * the text and skips one of more than 16 digits, a number with a dot wins over
+ * one without.
  *
  * @example
  * extractVersion("git version 2.45.1.windows.1") // "2.45.1"
  * extractVersion("app@2.1") // "2.1.0"
+ * extractVersion("python3 3.12.1") // "3.12.1"
  * extractVersion({ text: "v3.0.0-rc.2", includePrerelease: true }) // "3.0.0-rc.2"
  * extractVersion("no digits here") // undefined
  * @see {@link parseVersion} Reads a text that is a version and nothing else.
@@ -30,8 +33,8 @@ export function extractVersion(
 ): string | undefined {
     const { text, includePrerelease = false } =
         typeof input === "string" ? { text: input } : input;
-    const match = /[0-9]+(?:\.[0-9]+){0,2}/.exec(text);
-    if (match === null) return undefined;
+    const match = findNumbers(text);
+    if (match === undefined) return undefined;
 
     const numbers = match[0].split(".").map(readNumber);
     if (numbers.includes(undefined)) return undefined;
@@ -42,6 +45,17 @@ export function extractVersion(
         : "";
 
     return `${major}.${minor}.${patch}${suffix}`;
+}
+
+/** The first run of numbers with a dot in it, or else the first number. */
+function findNumbers(text: string): RegExpExecArray | undefined {
+    let single: RegExpExecArray | undefined;
+    for (const match of text.matchAll(/[0-9]+(?:\.[0-9]+){0,2}/g)) {
+        if (match[0].includes(".")) return match;
+        single ??= match;
+    }
+
+    return single;
 }
 
 /** The pre-release at the start of `rest`, with its `-`, or an empty text. */

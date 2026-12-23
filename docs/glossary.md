@@ -348,7 +348,7 @@
 
 <h2 id="version-words">🔖 Version words</h2>
 
-- **Version** — three numbers, `major.minor.patch`, with an optional pre-release after `-` and build data after `+`, as SemVer 2.0.0 defines it. See [version](./brain/modules/version/README.md).
+- **Version** — three numbers, `major.minor.patch`, with an optional pre-release after `-` and build data after `+`, as SemVer 2.0.0 defines it. Comparing and ranges also take one to four numbers, as app stores and browsers write them. See [version](./brain/modules/version/README.md).
 - **Pre-release** — a version that comes before its release, such as `2.0.0-rc.1`.
 - **Version range** — the versions a `package.json` accepts, such as `^1.2.0 || >=3`. `satisfiesVersionRange` tests a version against it.
 

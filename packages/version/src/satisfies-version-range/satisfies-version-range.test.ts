@@ -46,4 +46,35 @@ describe("satisfiesVersionRange", () => {
             'satisfiesVersionRange: range must be a range in npm syntax, received "newest"',
         );
     });
+
+    it.each([
+        { version: " 1.0.0", range: "*" },
+        { version: "1.0.0 ", range: "*" },
+        { version: "1.0.0-9007199254740993", range: "*" },
+    ])("gives false for the version $version", (arguments_) => {
+        expect(
+            satisfiesVersionRange({
+                ...arguments_,
+                includePrereleases: true,
+            }),
+        ).toBe(false);
+    });
+
+    it.each([
+        { range: ">=0.0.0", expected: false },
+        { range: "0", expected: true },
+        { range: "0.x", expected: true },
+        { range: "~0", expected: true },
+    ])(
+        "gives $expected for 0.0.0-rc in $range with pre-releases",
+        ({ range, expected }) => {
+            expect(
+                satisfiesVersionRange({
+                    version: "0.0.0-rc",
+                    range,
+                    includePrereleases: true,
+                }),
+            ).toBe(expected);
+        },
+    );
 });

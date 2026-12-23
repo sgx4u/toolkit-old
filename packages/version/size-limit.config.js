@@ -11,7 +11,7 @@ const sizeLimitConfig = [
         name: "extractVersion",
         path: "dist/index.js",
         import: "{ extractVersion }",
-        limit: "0.4 kB",
+        limit: "0.44 kB",
         brotli: true,
     },
     {
@@ -32,7 +32,7 @@ const sizeLimitConfig = [
         name: "incrementVersion",
         path: "dist/index.js",
         import: "{ incrementVersion }",
-        limit: "0.74 kB",
+        limit: "0.77 kB",
         brotli: true,
     },
     {
@@ -49,7 +49,7 @@ const sizeLimitConfig = [
         limit: "1.35 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "2.08 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "2.17 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

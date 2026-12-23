@@ -25,7 +25,9 @@ import { readPrerelease, readVersion } from "../utils/version.util.js";
  * After `name`, only a number is kept: `beta.-1` with the name `beta` gives
  * `beta.0`.
  *
- * @throws {@link RangeError} When `prereleaseName` is not made of pre-release identifiers.
+ * @throws {@link RangeError} When `release` is not one of the four release types,
+ * such as `premajor` of `semver`, or `prereleaseName` is not made of
+ * pre-release identifiers.
  * @example
  * incrementVersion({ version: "1.2.3", release: "minor" }) // "1.3.0"
  * incrementVersion({ version: "1.2.3", release: "minor", prereleaseName: "beta" }) // "1.3.0-beta.0"
@@ -39,6 +41,7 @@ export function incrementVersion({
     release,
     prereleaseName,
 }: IncrementVersionArgumentsType): string | undefined {
+    const releaseIndex = readReleaseIndex(release);
     const name = readName(prereleaseName);
     const read = readVersion(version);
     if (read?.partCount !== 3) return undefined;
@@ -47,13 +50,12 @@ export function incrementVersion({
     let { prerelease } = read;
 
     if (release !== "prerelease") {
-        const index = { major: 0, minor: 1, patch: 2 }[release];
         const isFinishing =
             name === undefined &&
             prerelease.length > 0 &&
-            numbers.slice(index + 1).every((value) => value === 0);
-        if (!isFinishing) numbers[index]! += 1;
-        numbers.fill(0, index + 1);
+            numbers.slice(releaseIndex + 1).every((value) => value === 0);
+        if (!isFinishing) numbers[releaseIndex]! += 1;
+        numbers.fill(0, releaseIndex + 1);
         prerelease = name === undefined ? [] : [...name, 0];
     } else {
         if (prerelease.length === 0) numbers[2]! += 1;
@@ -68,6 +70,21 @@ export function incrementVersion({
     const suffix = prerelease.length === 0 ? "" : `-${prerelease.join(".")}`;
 
     return `${numbers.join(".")}${suffix}`;
+}
+
+/**
+ * The place of the release type in the list of the four, which for the first
+ * three is the place of the part it raises, or throws.
+ */
+function readReleaseIndex(release: string): number {
+    const index = ["major", "minor", "patch", "prerelease"].indexOf(release);
+    if (index === -1) {
+        throw new RangeError(
+            `incrementVersion: release must be "major", "minor", "patch" or "prerelease", received ${JSON.stringify(release)}`,
+        );
+    }
+
+    return index;
 }
 
 /** Reads the identifiers of a pre-release name, or throws. */

@@ -131,4 +131,20 @@ describe("incrementVersion", () => {
             );
         },
     );
+
+    it.each(["premajor", "Minor", "patch ", "", "toString", undefined])(
+        "throws for the release %j",
+        (release) => {
+            expect(() =>
+                incrementVersion({
+                    version: "1.2.3",
+                    release: release as never,
+                }),
+            ).toThrow(
+                new RangeError(
+                    `incrementVersion: release must be "major", "minor", "patch" or "prerelease", received ${JSON.stringify(release)}`,
+                ),
+            );
+        },
+    );
 });
