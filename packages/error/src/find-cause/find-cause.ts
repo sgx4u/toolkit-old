@@ -1,5 +1,6 @@
 import { isErrorValue } from "../utils/value.util.js";
 import { getErrorCauses } from "../get-error-causes/get-error-causes.js";
+import type { ErrorConstructorType } from "../types/error-class.type.js";
 import type {
     FindCauseArgumentsType,
     FindCauseMatchType,
@@ -29,22 +30,23 @@ import type {
  * @see {@link getErrorCauses}
  * @see {@link isErrorWithCode}
  */
-export function findCause<Match = unknown>({
-    error,
-    match,
-}: FindCauseArgumentsType<Match>): Match | undefined {
-    const isMatch = toTest(match);
-
-    return getErrorCauses(error).find(isMatch) as Match | undefined;
+export function findCause<Match = unknown>(
+    input: FindCauseArgumentsType<FindCauseMatchType<Match>>,
+): Match | undefined;
+export function findCause<ErrorClass extends ErrorConstructorType>(
+    input: FindCauseArgumentsType<ErrorClass>,
+): InstanceType<ErrorClass> | undefined;
+export function findCause({ error, match }: FindCauseArgumentsType): unknown {
+    return getErrorCauses(error).find(toTest(match));
 }
 
 /** Turns a class or a test into a test. */
-function toTest<Match>(
-    match: FindCauseMatchType<Match>,
+function toTest(
+    match: FindCauseArgumentsType["match"],
 ): (cause: unknown) => boolean {
     const prototype = (match as { prototype?: unknown }).prototype;
-    if (match === (Error as unknown) || prototype instanceof Error) {
-        const ErrorClass = match as unknown as ErrorConstructor;
+    if (match === Error || prototype instanceof Error) {
+        const ErrorClass = match as ErrorConstructor;
         // `instanceof` throws on a revoked proxy, which is no error.
         return (cause) => isErrorValue(cause) && cause instanceof ErrorClass;
     }

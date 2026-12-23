@@ -15,9 +15,12 @@ const skippedKeys = new Set([
     "valueOf",
 ]);
 
-/** The built-in classes a name is turned back into. */
-const builtInClasses = new Map<string, ErrorConstructor>(
-    [
+/**
+ * The built-in classes a name is turned back into. The marks let a bundler
+ * drop the map when `deserializeError` is not imported.
+ */
+const builtInClasses = /* @__PURE__ */ new Map<string, ErrorConstructor>(
+    /* @__PURE__ */ [
         EvalError,
         RangeError,
         ReferenceError,

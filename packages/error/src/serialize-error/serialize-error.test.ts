@@ -222,6 +222,29 @@ describe("serializeError", () => {
         },
     );
 
+    it.each(["stackTrace", "componentStack"])(
+        "treats `%s` as `stack`",
+        (key) => {
+            const trace = "\n    at App\n    at Root";
+            const thrown = Object.assign(new Error("x"), {
+                [key]: trace,
+                info: { [key]: trace },
+            });
+
+            expect(serializeError(thrown)).toStrictEqual({
+                name: "Error",
+                message: "x",
+                info: {},
+            });
+            expect(
+                serializeError(thrown, { includeStack: true }),
+            ).toMatchObject({ [key]: trace, info: { [key]: trace } });
+            expect(serializeError({ [key]: "node" }).cause).toStrictEqual({
+                [key]: "node",
+            });
+        },
+    );
+
     it("keeps aggregated errors one level below their error", () => {
         const error = new AggregateError([new Error("a"), "b"], "all");
         expect(serializeError(error, { maxDepth: 1 }).errors).toStrictEqual([

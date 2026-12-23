@@ -19,8 +19,8 @@ export type SerializedErrorType = {
 /** The settings of `serializeError`. */
 export type SerializeErrorOptionsType = {
     /**
-     * Whether the stack of each error is kept, and a `stack` trace in any
-     * other object. A stack names files of the server, so leave it out of an
+     * Whether the stack of each error is kept, and a trace under `stack`,
+     * `stackTrace` or `componentStack` in any object. A stack names files of the server, so leave it out of an
      * answer to a client.
      *
      * @defaultValue `false`

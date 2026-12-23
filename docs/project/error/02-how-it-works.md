@@ -73,7 +73,7 @@ deserializeError(data) instanceof TypeError;
 // true
 ```
 
-The data holds no stack unless `includeStack` is set, also not one that a plain object carries in a `stack` property. A cycle is written as `"[Circular]"`, and what is deeper than `maxDepth` (10) as `"[Truncated]"`. `formatError` writes the same chain as lines of text for a log.
+The data holds no stack unless `includeStack` is set, also not a trace that any object carries under `stack`, `stackTrace` or `componentStack`. A cycle is written as `"[Circular]"`, and what is deeper than `maxDepth` (10) as `"[Truncated]"`. `formatError` writes the same chain as lines of text for a log.
 
 <br />
 

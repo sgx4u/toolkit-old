@@ -3,6 +3,9 @@ import { isErrorValue, readProperty } from "./value.util.js";
 /** The most values one copy holds, so that a huge object cannot stall it. */
 const maxValues = 100_000;
 
+/** The keys that hold a stack trace, such as `componentStack` of React. */
+const stackKeys = new Set(["stack", "stackTrace", "componentStack"]);
+
 /** Parts of a key name that mark its value as secret. */
 const secretKeyPattern =
     /password|passwd|passphrase|passcode|secret|authorization|cookie|credential|privatekey|connectionstring|(?:token|jwt|apikeys?|accesskey|sessionid|pwd)$|^auth$/;
@@ -23,8 +26,9 @@ type CopyStateType = {
  * a `Map` an object, or a list of entries when a key is not text. A cycle becomes
  * `"[Circular]"`, what is too deep or too much becomes `"[Truncated]"`, and a
  * property with a secret-looking key is left out. `Headers` become an object.
- * Without `includeStack`, a text `stack` is left out when it holds a trace or
- * belongs to an object with a text `message` or `name`.
+ * Without `includeStack`, a text `stack`, `stackTrace` or `componentStack` is
+ * left out when it holds a trace or belongs to an object with a text `message`
+ * or `name`.
  *
  * @example
  * toJsonData({ size: 1n, password: "x" }) // { size: "1" }
@@ -174,7 +178,11 @@ function copyKeys(
         const value = readProperty(source, key);
         // Such as the `cause` of an error that has none.
         if (value === undefined) continue;
-        if (key === "stack" && !state.includeStack && isStack(source, value)) {
+        if (
+            stackKeys.has(key) &&
+            !state.includeStack &&
+            isStack(source, value)
+        ) {
             continue;
         }
         if (state.remaining <= 0) {
@@ -195,7 +203,7 @@ function copyKeys(
 }
 
 /**
- * Whether a `stack` property is a stack trace: a text next to a text `message`
+ * Whether the value of a stack key is a stack trace: a text next to a text `message`
  * or `name`, of more than one line, or one frame such as `at run (a.js:1:2)` of
  * V8 or `run@a.js:1:2` of Firefox and Safari.
  */
