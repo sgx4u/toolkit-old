@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { diffObjects } from "../diff-objects/diff-objects.js";
+import { revertObjectPatch } from "../revert-object-patch/revert-object-patch.js";
 import { applyObjectPatch } from "./apply-object-patch.js";
 
 describe("applyObjectPatch", () => {
@@ -63,5 +64,27 @@ describe("applyObjectPatch", () => {
                 patch: [{ path: ["name"], kind: "removed" }],
             }),
         ).toBe(object);
+    });
+
+    it("applies and reverts every change of an array above the index limit", () => {
+        const first = Array.from({ length: 100_010 }, (_, index) => ({
+            n: index,
+        }));
+        const second = first.slice();
+        second[100_002] = { n: -1 };
+        second[100_009] = { n: -2 };
+        const patch = diffObjects({ first, second });
+
+        expect(patch).toHaveLength(2);
+        expect(applyObjectPatch({ object: first, patch })).toEqual(second);
+        expect(revertObjectPatch({ object: second, patch })).toEqual(first);
+
+        const shorter = second.slice(0, 100_003);
+        expect(
+            applyObjectPatch({
+                object: first,
+                patch: diffObjects({ first, second: shorter }),
+            }),
+        ).toEqual(shorter);
     });
 });

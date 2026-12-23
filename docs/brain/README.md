@@ -53,14 +53,13 @@ Never load for a coding task: `../project/` (the human manual, which retells thi
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-`done 70 · todo 4 · cancelled 0 · ready 4`
+`done 71 · todo 3 · cancelled 0 · ready 3`
 
-| Task                                                                                                        | Depends on  | Status              |
-| ----------------------------------------------------------------------------------------------------------- | ----------- | ------------------- |
-| [array/T-001](./modules/array/T-001-use-non-empty-array-of-types.md): Use the NonEmptyArray type of types   | types/T-002 | 🟢 ready · **next** |
-| [event/T-004](./modules/event/T-004-persist-a-store.md): Save a store to storage                            | —           | 🟢 ready            |
-| [json/T-001](./modules/json/T-001-use-the-json-types-of-types.md): Use the JSON type of types               | types/T-002 | 🟢 ready            |
-| [object/T-001](./modules/object/T-001-write-to-existing-items.md): Write to existing items of a large array | —           | 🟢 ready            |
+| Task                                                                                                      | Depends on  | Status              |
+| --------------------------------------------------------------------------------------------------------- | ----------- | ------------------- |
+| [array/T-001](./modules/array/T-001-use-non-empty-array-of-types.md): Use the NonEmptyArray type of types | types/T-002 | 🟢 ready · **next** |
+| [event/T-004](./modules/event/T-004-persist-a-store.md): Save a store to storage                          | —           | 🟢 ready            |
+| [json/T-001](./modules/json/T-001-use-the-json-types-of-types.md): Use the JSON type of types             | types/T-002 | 🟢 ready            |
 
 <!-- END GENERATED next-up -->
 
