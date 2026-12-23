@@ -27,6 +27,16 @@ describe("filterTree", () => {
         expect(ids(result)).toEqual([1, 2, 3]);
     });
 
+    it("gives the predicate the position of the node", () => {
+        const result = filterTree({
+            array: forest,
+            predicate: (_node, { depth, parent, index }) =>
+                depth === 2 && parent?.id === 2 && index === 1,
+        });
+
+        expect(ids(result)).toEqual([1, 2, 4]);
+    });
+
     it("drops descendants of a match that do not match", () => {
         const result = filterTree({
             array: forest,
