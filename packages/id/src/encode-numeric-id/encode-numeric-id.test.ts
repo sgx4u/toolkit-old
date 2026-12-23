@@ -11,6 +11,17 @@ describe("encodeNumericId", () => {
         ]);
     });
 
+    // Applications store these texts, so they must never change.
+    it.each([
+        [{ id: 1234, alphabet: "zyxwvutsrqponmlkjihgfedcba" }, "rhsjgl"],
+        [{ id: 1235, alphabet: "zyxwvutsrqponmlkjihgfedcba" }, "qmvuiw"],
+        [{ id: 1234, minimumLength: 12 }, "zgXxzQdUfaXI"],
+        [{ id: 12_345_678_901_234_567_890n }, "dtZKJro3uD2"],
+        [{ id: 2n ** 64n - 1n }, "XEXpQDVpHNP"],
+    ])("writes %o as the same text in every version", (argument, text) => {
+        expect(encodeNumericId(argument)).toBe(text);
+    });
+
     it.each([
         { alphabet: ID_ALPHABETS.base62, minimumLength: 1 },
         { alphabet: ID_ALPHABETS.digits, minimumLength: 3 },

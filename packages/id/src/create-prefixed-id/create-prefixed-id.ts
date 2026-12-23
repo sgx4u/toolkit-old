@@ -7,8 +7,9 @@ import type { CreatePrefixedIdArgumentsType } from "./create-prefixed-id.type.js
  * Creates an id that says what it is for, such as `user_…`.
  *
  * The text is `<prefix>_<body>`, the body a version 7 UUID in 22 Base62
- * characters. The call takes the prefix itself or one arguments object. So ids with one prefix sort by their creation time, in random
- * order within one millisecond. `expandUuid` gives the UUID of a body.
+ * characters. So ids with one prefix sort by their creation time, in random
+ * order within one millisecond. `expandUuid` gives the UUID of a body. The
+ * call takes the prefix itself or one arguments object.
  *
  * @throws {RangeError} When `prefix` is not letters and digits with single
  * underscores between them, or `now` gives a time a UUID cannot hold.

@@ -24,7 +24,7 @@
 - Make short random ids for addresses, and tokens for password reset links
 - Make gift card, voucher and booking codes, and read back what a person types
 - Say what an id is for, as in `user_…`
-- Show an auto-increment number as a short text that does not give away the count
+- Show an auto-increment number as a short text that does not show the count at a glance
 
 <br />
 

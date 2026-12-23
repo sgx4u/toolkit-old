@@ -42,7 +42,7 @@ createUlid({
 
 <h2 id="order">⏱️ Order by time</h2>
 
-`createUuidV7` and `createUlid` start with the milliseconds, so ids of different milliseconds sort by time. Within one millisecond they are in random order. A batch insert or a list paged by the last id needs a factory, whose ids always increase. The order holds within one process.
+`createUuidV7` and `createUlid` start with the milliseconds, so ids of different milliseconds sort by time. Within one millisecond they are in random order. A batch insert or a list paged by the last id needs a factory, whose ids always increase. The order holds for the ids of one function, not across functions, processes or servers.
 
 ```ts
 import { createUuidV7Factory, getUuidTimestamp } from "@sgx4u/id-toolkit";
@@ -88,7 +88,7 @@ parseReadableCode({ text: "7kq4 m9x8", hasCheckCharacter: true });
 
 <h2 id="numbers">🔢 Numbers that hide their order</h2>
 
-`encodeNumericId` turns the key of a row into a short text, and the texts of 1234 and 1235 look unrelated. It hides the count; it does not protect the row. Anyone who reads the source of the package can turn a text back, so check who may see the row.
+`encodeNumericId` turns the key of a row into a short text, and the texts of 1234 and 1235 look unrelated. The count is not visible at a glance, but the row is not protected: anyone with this package can turn a text of the default alphabet back into its number. A private shuffled `alphabet` keeps that from people who only know the library. It is still not encryption, so check who may see the row.
 
 ```ts
 import { decodeNumericId, encodeNumericId } from "@sgx4u/id-toolkit";

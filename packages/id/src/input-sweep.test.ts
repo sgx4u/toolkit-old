@@ -13,11 +13,11 @@ import * as idPackage from "./index.js";
 
 /** One ordinary argument for each function, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
-    createNanoId: { length: 8 },
+    createNanoId: { length: 8, alphabet: "abc" },
     createNumericCode: { length: 6 },
     createObjectId: {},
     createPrefixedId: { prefix: "user" },
-    createReadableCode: { length: 8 },
+    createReadableCode: { length: 8, groupSize: 4, hasCheckCharacter: true },
     createSnowflakeFactory: { workerId: 1, epoch: 0 },
     createToken: { byteLength: 16 },
     createUlid: {},
@@ -29,15 +29,19 @@ const ordinaryArguments: Record<string, unknown> = {
     createUuidV7: {},
     createUuidV7Factory: {},
     decodeBase62: { text: "001", byteLength: 2 },
-    decodeNumericId: { text: "fcNKNl" },
+    decodeNumericId: { text: "fcNKNl", alphabet: "abc", minimumLength: 6 },
     encodeBase62: 12n,
-    encodeNumericId: { id: 12 },
+    encodeNumericId: { id: 12, alphabet: "abc", minimumLength: 6 },
     expandUuid: "02p5oQZoHTv0zeY5yG21K3",
     getObjectIdTimestamp: "621537ee0000000000000000",
     getUlidTimestamp: "01ARYZ6S41TSV4RRFFQ69G5FAV",
     getUuidTimestamp: "017f22e2-79b0-7cc3-98c4-dc0c0c07398f",
-    parsePrefixedId: { text: "user_1" },
-    parseReadableCode: { text: "7KQ4-M9XT" },
+    parsePrefixedId: { text: "user_1", prefix: "user" },
+    parseReadableCode: {
+        text: "7KQ4-M9XT",
+        length: 8,
+        hasCheckCharacter: true,
+    },
     parseSnowflake: { id: "1", epoch: 0 },
     shortenUuid: "017f22e2-79b0-7cc3-98c4-dc0c0c07398f",
 };
@@ -106,7 +110,11 @@ function variantsOf(ordinary: unknown): unknown[] {
     const variants: unknown[] = [Object.freeze({ ...fields })];
     for (const [key, value] of Object.entries(fields)) {
         const others =
-            typeof value === "string" ? awkwardTexts : awkwardNumbers;
+            typeof value === "string"
+                ? awkwardTexts
+                : typeof value === "boolean"
+                  ? [!value]
+                  : awkwardNumbers;
         for (const other of others) {
             variants.push(Object.freeze({ ...fields, [key]: other }));
         }

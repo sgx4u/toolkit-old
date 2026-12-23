@@ -28,7 +28,7 @@ updated: 2026-12-23
 
 <h2 id="goal">🎯 Goal</h2>
 
-Build the exports of [Time-ordered ids](./README.md#timeordered-ids), so that they do what the module's [planned exports](./README.md#planned-exports) and its [Goal](./README.md#goal) say.
+Build the exports under [Scope](#scope), so that they do what the module's [Goal](./README.md#goal) says.
 
 <br />
 

@@ -18,6 +18,14 @@ describe("getUuidTimestamp", () => {
         ).toBe("1582-10-15T00:00:00.000Z");
     });
 
+    it("rounds a time before 1970 down, not toward zero", () => {
+        expect(
+            getUuidTimestamp(
+                "00000001-0000-1000-8000-000000000000",
+            )?.toISOString(),
+        ).toBe("1582-10-15T00:00:00.000Z");
+    });
+
     it.each([
         "",
         "not a uuid",
