@@ -22,6 +22,10 @@ const extensionsByMimeType: ReadonlyMap<string, string> =
             "image/vnd.microsoft.icon": "ico",
             "image/vnd.adobe.photoshop": "psd",
             "application/pdf": "pdf",
+            "application/msword": "doc",
+            "application/vnd.ms-excel": "xls",
+            "application/vnd.ms-powerpoint": "ppt",
+            "application/vnd.ms-outlook": "msg",
             "application/rtf": "rtf",
             "application/postscript": "ps",
             "application/zip": "zip",
@@ -36,11 +40,15 @@ const extensionsByMimeType: ReadonlyMap<string, string> =
             "application/epub+zip": "epub",
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
                 "docx",
+            "application/vnd.ms-word.document.macroenabled.12": "docm",
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
                 "xlsx",
             "application/vnd.ms-excel.sheet.macroenabled.12": "xlsm",
+            "application/vnd.ms-excel.sheet.binary.macroenabled.12": "xlsb",
             "application/vnd.openxmlformats-officedocument.presentationml.presentation":
                 "pptx",
+            "application/vnd.ms-powerpoint.presentation.macroenabled.12":
+                "pptm",
             "application/vnd.oasis.opendocument.text": "odt",
             "application/vnd.oasis.opendocument.spreadsheet": "ods",
             "application/vnd.oasis.opendocument.presentation": "odp",
@@ -103,6 +111,15 @@ const signatures: readonly (readonly [string, string])[] = [
     ["\0\0\x01\xb3", "video/mpeg"],
 ];
 
+/** The streams of an old Office file that name its program. */
+const compoundStreams: readonly (readonly [string, string])[] = [
+    ["WordDocument", "application/msword"],
+    ["Workbook", "application/vnd.ms-excel"],
+    ["Book", "application/vnd.ms-excel"],
+    ["PowerPoint Document", "application/vnd.ms-powerpoint"],
+    ["__properties_version1.0", "application/vnd.ms-outlook"],
+];
+
 /** Brands of an ISO media file that hold a HEVC picture. */
 const heicBrands = ["heic", "heix", "heim", "heis", "hevc", "hevx"];
 
@@ -145,8 +162,8 @@ const zipMimeTypes = [
  *
  * - images: PNG, JPEG, GIF, WebP, AVIF, HEIC, HEIF, JPEG XL, TIFF, BMP, ICO
  *   and PSD
- * - documents: PDF, RTF, PostScript, DOCX, XLSX, XLSM, PPTX, ODT, ODS, ODP
- *   and EPUB
+ * - documents: PDF, RTF, PostScript, DOCX, DOCM, XLSX, XLSM, XLSB, PPTX,
+ *   PPTM, ODT, ODS, ODP, EPUB, DOC, XLS, PPT and Outlook MSG
  * - archives: ZIP, gzip, bzip2, xz, Zstandard, 7z, RAR and tar
  * - audio: MP3, AAC, M4A, Ogg, WAV, FLAC, MIDI, AMR and AIFF
  * - video: MP4, MOV, 3GP, 3G2, WebM, MKV, Ogg, MPEG, AVI and FLV
@@ -154,15 +171,23 @@ const zipMimeTypes = [
  * - WebAssembly
  *
  * Anything else gives `undefined`, and so do too few bytes. Plain text, CSV,
- * JSON, HTML and SVG have no signature. The old Office formats, such as `.doc`
- * and `.xls`, are not detected.
+ * JSON, HTML and SVG have no signature. One exception to the rule about too
+ * few bytes: when an ID3 tag is longer than the bytes given, the sound after
+ * it cannot be seen and the answer is `audio/mpeg`, also for a tagged FLAC or
+ * AAC file.
  *
- * DOCX, XLSX, PPTX, ODT, ODS, ODP and EPUB files are ZIP files. They are told
- * apart by the names inside, so a ZIP file whose names do not show which one
- * it is gives `application/zip`. So does a Word or PowerPoint file with
- * macros, and a binary `.xlsb` workbook. Give the whole file to be sure of
- * this: the start of a file may not yet hold the name that shows a macro. A
- * template has the names of a document and is reported as one. A WebM or MP4
+ * Office files from DOCX on, and ODT, ODS, ODP and EPUB files, are ZIP files.
+ * They are told apart by the names inside, so a ZIP file whose names do not
+ * show which one it is gives `application/zip`. Give the whole file to be sure
+ * of this: the start of a file may not yet hold the name that shows a macro. A
+ * template has the names of a document and is reported as one.
+ *
+ * DOC, XLS, PPT and MSG files share one container, and the names in its
+ * directory tell them apart. The directory is often near the end, so give the
+ * whole file. A container whose names say none of these, such as a Windows
+ * installer or a password-protected Office file, gives `undefined`.
+ *
+ * A WebM or MP4
  * file is reported as video even when it holds only sound, unless an MP4 file
  * says it is audio. An animated PNG is `image/png`, and a camera raw file
  * built on TIFF is `image/tiff`. JPEG XL is known in its boxed form only.
@@ -188,6 +213,10 @@ export function detectFileType(
 
 /** The media type of the content. The stronger signatures are tried first. */
 function readMimeType(bytes: Uint8Array): string | undefined {
+    // A tar file starts with a file name, which can look like any signature.
+    if (hasText(bytes, 257, "ustar\0") || hasText(bytes, 257, "ustar  ")) {
+        return "application/x-tar";
+    }
     const signature = signatures.find(([text]) => hasText(bytes, 0, text));
     if (signature !== undefined) return signature[1];
     if (hasText(bytes, 0, "PK")) return readZipType(bytes);
@@ -200,7 +229,9 @@ function readMimeType(bytes: Uint8Array): string | undefined {
         const isAiff = hasText(bytes, 8, "AIFF") || hasText(bytes, 8, "AIFC");
         return isAiff ? "audio/aiff" : undefined;
     }
-    if (hasText(bytes, 257, "ustar")) return "application/x-tar";
+    if (hasText(bytes, 0, "\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1")) {
+        return readCompoundType(bytes);
+    }
 
     return readShortSignatureType(bytes);
 }
@@ -248,24 +279,27 @@ function readOfficeType(marks: ReadonlySet<string>): string | undefined {
         "word/document.xml",
         "xl/workbook.xml",
         "ppt/presentation.xml",
+        "xl/workbook.bin",
     ].some((name) => marks.has(name));
     if (!isPackage) return undefined;
 
     const prefix = "application/vnd.openxmlformats-officedocument.";
     if (marks.has("word/")) {
         return marks.has("word/vbaProject.bin")
-            ? undefined
+            ? "application/vnd.ms-word.document.macroenabled.12"
             : `${prefix}wordprocessingml.document`;
     }
     if (marks.has("xl/")) {
-        if (marks.has("xl/workbook.bin")) return undefined;
+        if (marks.has("xl/workbook.bin")) {
+            return "application/vnd.ms-excel.sheet.binary.macroenabled.12";
+        }
         return marks.has("xl/vbaProject.bin")
             ? "application/vnd.ms-excel.sheet.macroenabled.12"
             : `${prefix}spreadsheetml.sheet`;
     }
     if (marks.has("ppt/")) {
         return marks.has("ppt/vbaProject.bin")
-            ? undefined
+            ? "application/vnd.ms-powerpoint.presentation.macroenabled.12"
             : `${prefix}presentationml.presentation`;
     }
 
@@ -383,6 +417,74 @@ function findLocalHeader(bytes: Uint8Array, from: number): number {
     return position === -1 ? bytes.length : position;
 }
 
+/** The type of an old Office file, by the streams at the top of its container. */
+function readCompoundType(bytes: Uint8Array): string | undefined {
+    const shift = readLittleEndian(bytes, 30, 2);
+    if (shift !== 9 && shift !== 12) return undefined;
+
+    const names = readTopNames(bytes, 2 ** shift);
+
+    return compoundStreams.find(([name]) => names.has(name))?.[1];
+}
+
+/**
+ * The names at the top level of an OLE2 container. The directory is a tree, so
+ * the names inside an embedded document are not taken for the file's own.
+ */
+function readTopNames(bytes: Uint8Array, sectorSize: number): Set<string> {
+    const sectors = readDirectorySectors(bytes, sectorSize);
+    const perSector = sectorSize / 128;
+    const findEntry = (id: number): number | undefined => {
+        const sector = sectors[Math.floor(id / perSector)];
+        return sector === undefined
+            ? undefined
+            : (sector + 1) * sectorSize + (id % perSector) * 128;
+    };
+    const decoder = new TextDecoder("utf-16le");
+    const names = new Set<string>();
+    const seen = new Set<number>();
+    // The first entry is the root, and it points at the tree of its names.
+    const waiting = [
+        readLittleEndian(bytes, (findEntry(0) ?? bytes.length) + 76, 4),
+    ];
+    while (waiting.length > 0) {
+        const id = waiting.pop()!;
+        const start = findEntry(id);
+        if (start === undefined || seen.has(id)) continue;
+
+        seen.add(id);
+        // The length counts the closing zero, two bytes.
+        const length = Math.min(readLittleEndian(bytes, start + 64, 2), 64);
+        if (!(length >= 2)) continue;
+        names.add(decoder.decode(bytes.subarray(start, start + length - 2)));
+        waiting.push(
+            readLittleEndian(bytes, start + 68, 4),
+            readLittleEndian(bytes, start + 72, 4),
+        );
+    }
+
+    return names;
+}
+
+/** The sectors that hold the directory of an OLE2 container, in order. */
+function readDirectorySectors(bytes: Uint8Array, sectorSize: number): number[] {
+    const perSector = sectorSize / 4;
+    const sectors: number[] = [];
+    let sector = readLittleEndian(bytes, 48, 4);
+    // The numbers from 0xfffffffa end a chain. A real directory is short.
+    while (sector < 0xfffffffa && sectors.length < 1024) {
+        sectors.push(sector);
+        // The header lists the first 109 sectors of the allocation table.
+        const index = Math.floor(sector / perSector);
+        if (index >= 109) break;
+        const table = readLittleEndian(bytes, 76 + 4 * index, 4);
+        const offset = (table + 1) * sectorSize + 4 * (sector % perSector);
+        sector = readLittleEndian(bytes, offset, 4);
+    }
+
+    return sectors;
+}
+
 /** The type of an ISO media file, by the brands of its first box. */
 function readIsoMediaType(bytes: Uint8Array): string | undefined {
     const size = readBigEndian(bytes, 0, 4);
@@ -446,10 +548,14 @@ function readOggType(bytes: Uint8Array): string | undefined {
 function readMatroskaType(bytes: Uint8Array): string | undefined {
     const end = Math.min(bytes.length, 256);
     for (let offset = 4; offset + 3 < end; offset++) {
-        // The document type element, then its length in one byte.
+        // The document type element, then its length in one or eight bytes.
         if (bytes[offset] !== 0x42 || bytes[offset + 1] !== 0x82) continue;
-        if (hasText(bytes, offset + 2, "\x84webm")) return "video/webm";
-        if (hasText(bytes, offset + 2, "\x88matroska")) {
+        const isLong = hasText(bytes, offset + 2, "\x01\0\0\0\0\0\0");
+        const length = offset + (isLong ? 9 : 2);
+        if (hasText(bytes, length, isLong ? "\x04webm" : "\x84webm")) {
+            return "video/webm";
+        }
+        if (hasText(bytes, length, isLong ? "\x08matroska" : "\x88matroska")) {
             return "video/x-matroska";
         }
     }

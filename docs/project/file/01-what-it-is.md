@@ -25,7 +25,7 @@
 - Apply `accept` to files dropped on a page, and again on the server
 - Put a number before the extension of a name
 
-It leaves out safe file names (`toFilename` of the string package), sizes as text (`formatBytes` of the number package), removing photo metadata, ZIP reading and writing, and the old Office formats such as `.doc`.
+It leaves out safe file names (`toFilename` of the string package), sizes as text (`formatBytes` of the number package), removing photo metadata, and ZIP reading and writing.
 
 The [Functions section of the package README](../../../packages/file/README.md#functions) lists every function.
 

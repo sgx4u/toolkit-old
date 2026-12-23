@@ -31,6 +31,22 @@ const png = bytes(
     zero(4),
 );
 
+const chunk = (type: string, content: Uint8Array): Uint8Array =>
+    bytes(be(content.length, 4), type, content, zero(4));
+
+/** `png` with an `eXIf` chunk before or after its picture data. */
+function exifPng(orientation: number, isAfterData = false): Uint8Array {
+    const exif = chunk("eXIf", tiff({ orientation, isLittle: false }));
+    const data = chunk("IDAT", bytes(zero(4)));
+
+    return bytes(
+        png,
+        chunk("tEXt", bytes("a\0b")),
+        isAfterData ? data : exif,
+        isAfterData ? exif : data,
+    );
+}
+
 /** TIFF data with one directory of width, height and orientation. */
 function tiff({
     width = 640,
@@ -226,6 +242,34 @@ describe("getImageDimensions", () => {
         },
     );
 
+    it.each([1, 2, 3, 4, 5, 6, 7, 8])(
+        "applies the orientation %i of a PNG",
+        (orientation) => {
+            const isSideways = orientation >= 5;
+
+            expect(getImageDimensions(exifPng(orientation))).toEqual({
+                width: isSideways ? 480 : 640,
+                height: isSideways ? 640 : 480,
+                orientation,
+            });
+        },
+    );
+
+    it("ignores the orientation of a PNG after its picture data", () => {
+        expect(getImageDimensions(exifPng(6, true))?.orientation).toBe(1);
+    });
+
+    it("passes over stray bytes between the segments of a JPEG", () => {
+        const whole = jpeg(6);
+        const stray = bytes(
+            whole.subarray(0, 20),
+            [0x12, 0, 0xff, 0],
+            whole.subarray(20),
+        );
+
+        expect(getImageDimensions(stray)).toEqual(getImageDimensions(whole));
+    });
+
     it("treats an orientation outside 1 to 8 as upright", () => {
         expect(getImageDimensions(jpeg(9))?.orientation).toBe(1);
         expect(getImageDimensions(jpeg(0))?.orientation).toBe(1);
@@ -278,6 +322,7 @@ describe("getImageDimensions", () => {
         ['<svg viewBox="0 0 24 12"/>', 24, 12],
         ['<svg viewBox=" 0,0,24.5,12 "/>', 24.5, 12],
         ['<svg width="100%" height="100%" viewBox="0 0 24 12"/>', 24, 12],
+        ['<svg width="10em" height="10em" viewBox="0 0 24 12"/>', 24, 12],
         ['<svg width="48" viewBox="0 0 24 12"/>', 48, 24],
         ['<svg height="48" viewBox="0 0 24 12"/>', 96, 48],
         ['<svg data-a="x>y" width = "3" height="4" >', 3, 4],
@@ -290,6 +335,11 @@ describe("getImageDimensions", () => {
         '<svg width="10"/>',
         '<svg width="10em" height="10em"/>',
         '<svg width="0" height="10"/>',
+        '<svg width="0" height="0" viewBox="0 0 24 12"/>',
+        '<svg width="0" height="10" viewBox="0 0 24 12"/>',
+        '<svg width="10" height="0px" viewBox="0 0 24 12"/>',
+        '<svg width="0" viewBox="0 0 24 12"/>',
+        '<svg height="0.0" width="100%" viewBox="0 0 24 12"/>',
         '<svg width="-1" height="10"/>',
         '<svg width="1e999" height="10"/>',
         '<svg viewBox="0 0 24"/>',

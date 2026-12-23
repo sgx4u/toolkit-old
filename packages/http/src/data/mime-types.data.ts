@@ -97,17 +97,23 @@ export const mimeTypeExtensions: ReadonlyMap<string, readonly string[]> =
                 "application/vnd.openxmlformats-officedocument.wordprocessingml.template",
                 "dotx",
             ],
+            ["application/vnd.ms-word.document.macroenabled.12", "docm"],
             ["application/vnd.ms-excel", "xls xlt"],
             [
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 "xlsx",
             ],
             ["application/vnd.ms-excel.sheet.macroenabled.12", "xlsm"],
+            ["application/vnd.ms-excel.sheet.binary.macroenabled.12", "xlsb"],
             [
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.template",
                 "xltx",
             ],
             ["application/vnd.ms-powerpoint", "ppt pps"],
+            [
+                "application/vnd.ms-powerpoint.presentation.macroenabled.12",
+                "pptm",
+            ],
             [
                 "application/vnd.openxmlformats-officedocument.presentationml.presentation",
                 "pptx",

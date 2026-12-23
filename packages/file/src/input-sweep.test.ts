@@ -51,6 +51,7 @@ const awkwardBytes = [
         "PK\x03\x04",
         "ID3",
         "OggS",
+        "\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1",
         "<svg",
     ].map((start) => Uint8Array.from(start, (c) => c.charCodeAt(0))),
 ];

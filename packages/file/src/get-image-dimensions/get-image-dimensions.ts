@@ -44,14 +44,17 @@ const svgSearchLength = 65_536;
  *
  * The result is the size as shown. A phone often stores a photo on its side
  * and marks it: the sides are then swapped, and `orientation` says how to turn
- * the stored pixels. The mark is read from JPEG, TIFF, AVIF and HEIC, not from
- * PNG or WebP. A GIF gives the size of its screen, and an ICO file its largest
+ * the stored pixels. The mark is read from JPEG, PNG, TIFF, AVIF and HEIC. It
+ * is not read from WebP, whose mark comes after the picture data, where
+ * browsers ignore it. In a PNG it counts only in front of the picture data,
+ * and bytes cut before the mark give the stored size. A GIF gives the size of its screen, and an ICO file its largest
  * picture. A TIFF file gives the size of its first picture.
  *
  * An SVG gives the `width` and `height` of its root tag, in CSS pixels. With
  * only one of them, the other follows from the `viewBox`; with neither, or
  * with `%` or `em` lengths, the size of the `viewBox` is returned. The numbers
- * of an SVG may have a fraction.
+ * of an SVG may have a fraction. Only the first 64 KiB of the file is read, so
+ * an SVG whose root tag does not end within them gives `undefined`.
  *
  * Anything else gives `undefined`: another format, a header that ends before
  * the size, a size of 0, or bytes that are broken. It never throws.
@@ -93,17 +96,37 @@ function readPng(bytes: Uint8Array): ImageDimensionsType | undefined {
     return toDimensions(
         readBigEndian(bytes, 16, 4),
         readBigEndian(bytes, 20, 4),
+        readPngOrientation(bytes),
     );
+}
+
+/** The EXIF orientation of a PNG, from a chunk before its picture data. */
+function readPngOrientation(bytes: Uint8Array): number | undefined {
+    let position = 8;
+    while (
+        position + 8 <= bytes.length &&
+        !hasText(bytes, position + 4, "IDAT")
+    ) {
+        const length = readBigEndian(bytes, position, 4);
+        if (hasText(bytes, position + 4, "eXIf")) {
+            const exif = bytes.subarray(position + 8, position + 8 + length);
+            return readTiffTags(exif)?.get(274);
+        }
+        // A chunk has its length, its type, its content and a checksum.
+        position += 12 + length;
+    }
+
+    return undefined;
 }
 
 /** The size in the frame header of a JPEG, turned by its EXIF orientation. */
 function readJpeg(bytes: Uint8Array): ImageDimensionsType | undefined {
     let orientation: number | undefined;
     let position = 2;
-    while (position + 4 <= bytes.length && bytes[position] === 0xff) {
+    while (position + 4 <= bytes.length) {
         const marker = bytes[position + 1]!;
-        // A marker may be padded with more 0xFF bytes.
-        if (marker === 0xff) {
+        // Pass over fill bytes and stray bytes before a marker, as decoders do.
+        if (bytes[position] !== 0xff || marker === 0xff || marker === 0) {
             position += 1;
             continue;
         }
@@ -409,6 +432,8 @@ function readSvg(bytes: Uint8Array): ImageDimensionsType | undefined {
 
     let width = readSvgLength(attributes.get("width"));
     let height = readSvgLength(attributes.get("height"));
+    // A size of 0 turns the picture off: the viewBox does not replace it.
+    if (width === 0 || height === 0) return undefined;
     const box = readViewBox(attributes.get("viewBox"));
     if (box !== undefined) {
         const [boxWidth, boxHeight] = box;
@@ -487,9 +512,10 @@ function readSvgLength(value: string | undefined): number | undefined {
     if (match === null) return undefined;
 
     const pixels =
-        Number(match[1]) * (pixelsPerUnit[match[2]!.toLowerCase()] ?? 0);
+        Number(match[1]) *
+        (pixelsPerUnit[match[2]!.toLowerCase()] ?? Number.NaN);
 
-    return pixels > 0 && Number.isFinite(pixels) ? pixels : undefined;
+    return Number.isFinite(pixels) ? pixels : undefined;
 }
 
 /** The width and height of a `viewBox`. */

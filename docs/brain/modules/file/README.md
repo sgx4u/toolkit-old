@@ -39,7 +39,7 @@ updated: 2026-12-23
 
 1. `detectFileType` tells the media type and extension of a file from its content, for common images, documents, archives, audio, video and fonts.
 2. `getImageDimensions` reads the width, height and [EXIF orientation](../../../glossary.md#file-words) of PNG, JPEG, GIF, WebP, AVIF, HEIC, BMP, ICO, TIFF and SVG, with the sides as the picture is shown.
-3. `matchesFileAccept` judges a file by an [accept list](../../../glossary.md#file-words) as a file input does.
+3. `matchesFileAccept` judges a file by an [accept list](../../../glossary.md#file-words) as a file input does, and knows the other common names of a type.
 4. `splitFileName` parts a name before its last extension.
 5. Media types have the names of [`http`](../http/README.md).
 6. No reader throws, hangs or allocates much for a cut, empty or hostile file: it gives `undefined`.
@@ -63,7 +63,7 @@ updated: 2026-12-23
 - Removing photo metadata: image tools do it when they resize.
 - Paths in the browser: `node:path` covers servers, bundlers and tools.
 - Reading and writing ZIP files: a package of its own.
-- The old Office formats (`.doc`, `.xls`, `.ppt`, `.msg`): telling them apart needs their directory, which can be anywhere in the file.
+- What is inside an old Office file beyond which program wrote it: a reader of its own.
 
 <br />
 
@@ -104,10 +104,12 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 **Decision.**
 
-- An unclear ZIP or Office file, macro files of Word and PowerPoint included, is `application/zip`. A format with no signature is `undefined`.
+- An unclear ZIP file is `application/zip`. A format with no signature, and an old Office container whose directory names no program, are `undefined`.
+- Office files with macros (DOCM, XLSM, PPTM) and XLSB have their own types, told by the names of their parts.
 - `splitFileName` keeps the dot on the extension and reads only the last one, as `getUniqueName` does.
-- `matchesFileAccept` takes an empty type and `application/octet-stream` as unknown, and reads the type from the name with `getMimeType`, so the package depends on `@sgx4u/http-toolkit`.
-- `getImageDimensions` reads the orientation of JPEG, TIFF, AVIF and HEIC, not of PNG or WebP.
+- `matchesFileAccept` takes an empty type and `application/octet-stream` as unknown, and reads the type from the name with `getMimeType`, so the package depends on `@sgx4u/http-toolkit`. Other names of a type count as that type, and a `.csv` file sent as `application/vnd.ms-excel` is `text/csv` too.
+- `getImageDimensions` reads the orientation of JPEG, PNG, TIFF, AVIF and HEIC, not of WebP. Chrome ([PNG `eXIf` support](https://chromium.googlesource.com/chromium/src/+/694d9d3a5cc2bc5fa8b36a5dd11b55d437555ca6)) and Firefox 141 ([bug 1682759](https://bugzilla.mozilla.org/show_bug.cgi?id=1682759)) apply it to a PNG. WebP keeps EXIF after the picture data ([container specification](https://developers.google.com/speed/webp/docs/riff_container)), where [CSS Images 3](https://www.w3.org/TR/css-images-3/#the-image-orientation) says to ignore it, and Firefox leaves it unapplied for that reason ([bug 1761174](https://bugzilla.mozilla.org/show_bug.cgi?id=1761174), which says Chrome does too).
+- A file name alone never overrides a known type, apart from the CSV pair.
 
 **Options.**
 

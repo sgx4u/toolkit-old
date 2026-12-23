@@ -99,6 +99,58 @@ function ogg(codec: string): Uint8Array {
     return bytes("OggS", zero(22), [1], [30], codec, zero(20));
 }
 
+/**
+ * An old Office container: one table sector, then one directory sector whose
+ * root points at the first name, and each name at the next.
+ */
+function compound(names: string[], nested: string[] = []): Uint8Array {
+    const entry = (name: string, child: number, right: number): number[] => [
+        ...Array.from(name, (c) => [c.charCodeAt(0), 0]).flat(),
+        ...zero(64 - 2 * name.length),
+        ...le(2 * name.length + 2, 2),
+        1,
+        0,
+        ...le(0xffffffff, 4),
+        ...le(right, 4),
+        ...le(child, 4),
+        ...zero(48),
+    ];
+    const none = 0xffffffff;
+    const all = [...names, ...nested];
+    const entries = [
+        entry("Root Entry", names.length > 0 ? 1 : none, none),
+        ...all.map((name, index) =>
+            entry(
+                name,
+                // The first top name is a storage that holds the nested ones.
+                index === 0 && nested.length > 0 ? names.length + 1 : none,
+                index + 1 === names.length || index + 1 === all.length
+                    ? none
+                    : index + 2,
+            ),
+        ),
+    ];
+    const directory = entries.flat();
+
+    return bytes(
+        "\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1",
+        zero(22),
+        le(9, 2),
+        zero(16),
+        le(1, 4),
+        zero(24),
+        le(0, 4),
+        zero(432),
+        le(0xfffffffd, 4),
+        // The directory goes on in the next sector when it needs one.
+        le(directory.length > 512 ? 2 : 0xfffffffe, 4),
+        le(0xfffffffe, 4),
+        zero(500),
+        directory,
+        zero(512 - (directory.length % 512)),
+    );
+}
+
 const openDocument = "application/vnd.oasis.opendocument.";
 
 const samples: [string, Uint8Array, string][] = [
@@ -127,6 +179,25 @@ const samples: [string, Uint8Array, string][] = [
     ],
     ["PSD", bytes("8BPS", be(1, 2), zero(8)), "image/vnd.adobe.photoshop"],
     ["PDF", bytes("%PDF-1.7\n"), "application/pdf"],
+    ["DOC", compound(["1Table", "WordDocument"]), "application/msword"],
+    ["XLS", compound(["Workbook"]), "application/vnd.ms-excel"],
+    ["XLS of Excel 5", compound(["Book"]), "application/vnd.ms-excel"],
+    [
+        "PPT",
+        compound(["Current User", "PowerPoint Document"]),
+        "application/vnd.ms-powerpoint",
+    ],
+    [
+        "MSG in a second directory sector",
+        compound([
+            "__nameid_version1.0",
+            "a",
+            "b",
+            "c",
+            "__properties_version1.0",
+        ]),
+        "application/vnd.ms-outlook",
+    ],
     ["RTF", bytes("{\\rtf1\\ansi}"), "application/rtf"],
     ["PostScript", bytes("%!PS-Adobe-3.0"), "application/postscript"],
     ["ZIP", zip([["a.txt", "hello"]]), "application/zip"],
@@ -154,14 +225,18 @@ const samples: [string, Uint8Array, string][] = [
     [
         "DOCM",
         office("word/document.xml", "word/vbaProject.bin"),
-        "application/zip",
+        "application/vnd.ms-word.document.macroenabled.12",
     ],
     [
         "PPTM",
         office("ppt/presentation.xml", "ppt/vbaProject.bin"),
-        "application/zip",
+        "application/vnd.ms-powerpoint.presentation.macroenabled.12",
     ],
-    ["XLSB", office("xl/workbook.bin"), "application/zip"],
+    [
+        "XLSB",
+        office("xl/workbook.bin"),
+        "application/vnd.ms-excel.sheet.binary.macroenabled.12",
+    ],
     ["other OOXML", office("visio/document.xml"), "application/zip"],
     [
         "a ZIP with a word folder",
@@ -193,6 +268,11 @@ const samples: [string, Uint8Array, string][] = [
     [
         "tar",
         bytes("file.txt", zero(249), "ustar\x0000", zero(8)),
+        "application/x-tar",
+    ],
+    [
+        "GNU tar",
+        bytes("file.txt", zero(249), "ustar  \0", zero(8)),
         "application/x-tar",
     ],
     ["WebAssembly", bytes("\0asm", le(1, 4)), "application/wasm"],
@@ -253,7 +333,9 @@ const unknown: [string, Uint8Array][] = [
     ["text", bytes("name,age\nann,3\n")],
     ["SVG", bytes('<svg xmlns="http://www.w3.org/2000/svg"/>')],
     ["UTF-16 text", bytes([0xff, 0xfe, 0x41, 0x00, 0x42, 0x00])],
-    ["an old Office file", bytes([0xd0, 0xcf, 0x11, 0xe0], zero(8))],
+    ["a cut old Office file", bytes([0xd0, 0xcf, 0x11, 0xe0], zero(8))],
+    ["another OLE2 container", compound(["SummaryInformation"])],
+    ["an empty OLE2 container", compound([])],
     ["a Canon raw photo", ftyp("crx ", "isom")],
     ["an unknown brand", ftyp("zzzz")],
     ["text that starts with BM", bytes("BMW models and their prices")],
@@ -281,6 +363,40 @@ describe("detectFileType", () => {
 
     it.each(unknown)("gives undefined for %s", (_, sample) => {
         expect(detectFileType(sample)).toBeUndefined();
+    });
+
+    it.each([
+        "PKG-INFO",
+        "PKGBUILD",
+        "FORMAT.md",
+        "RIFF.md",
+        "OggS.txt",
+        "ID3-notes.txt",
+        "%PDF-notes",
+        "GIF89a.txt",
+    ])("reads a tar file whose first entry is %s", (name) => {
+        const tar = bytes(name, zero(257 - name.length), "ustar\x0000");
+
+        expect(detectFileType(tar)?.extension).toBe("tar");
+    });
+
+    it("does not take the names inside an embedded document", () => {
+        const word = compound(["ObjectPool", "WordDocument"], ["Workbook"]);
+
+        expect(detectFileType(word)?.extension).toBe("doc");
+    });
+
+    it.each([
+        ["webm", "video/webm"],
+        ["matroska", "video/x-matroska"],
+    ])("reads a %s length of eight bytes", (type, mimeType) => {
+        const sample = bytes(
+            [0x1a, 0x45, 0xdf, 0xa3, 0x9f, 0x42, 0x82],
+            [1, 0, 0, 0, 0, 0, 0, type.length],
+            type,
+        );
+
+        expect(detectFileType(sample)?.mimeType).toBe(mimeType);
     });
 
     it("reads the names of a ZIP file without its closing list", () => {

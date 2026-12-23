@@ -4,21 +4,21 @@ const sizeLimitConfig = [
         name: "detectFileType",
         path: "dist/index.js",
         import: "{ detectFileType }",
-        limit: "2.78 kB",
+        limit: "3.27 kB",
         brotli: true,
     },
     {
         name: "getImageDimensions",
         path: "dist/index.js",
         import: "{ getImageDimensions }",
-        limit: "2.18 kB",
+        limit: "2.24 kB",
         brotli: true,
     },
     {
         name: "matchesFileAccept",
         path: "dist/index.js",
         import: "{ matchesFileAccept }",
-        limit: "1.99 kB",
+        limit: "2.55 kB",
         brotli: true,
     },
     {
@@ -28,7 +28,7 @@ const sizeLimitConfig = [
         limit: "0.11 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "6.34 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "7.4 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

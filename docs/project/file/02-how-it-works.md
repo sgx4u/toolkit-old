@@ -30,7 +30,7 @@ The readers take a `Uint8Array`. A Node `Buffer` is one, and a browser file give
 
 <h2 id="type">🔎 What a file is</h2>
 
-`detectFileType` reads the [signature](../../glossary.md#file-words), so a renamed file is still what it is. Office, OpenDocument and EPUB files are ZIP files, told apart by the names inside. When the names do not say which, the answer is `application/zip`, and so it is for Word and PowerPoint files with macros. Give the whole file for these. Text, CSV and SVG have no signature.
+`detectFileType` reads the [signature](../../glossary.md#file-words), so a renamed file is still what it is. Office, OpenDocument and EPUB files are ZIP files, told apart by the names inside, macro files such as `.docm` included. When the names do not say which, the answer is `application/zip`. The old `.doc`, `.xls`, `.ppt` and `.msg` files are told apart by their directory. Give the whole file for all of these. Text, CSV and SVG have no signature.
 
 ```ts
 import { detectFileType } from "@sgx4u/file-toolkit";
@@ -47,7 +47,7 @@ A signature does not make a file safe. Let the program that opens it check it.
 
 <h2 id="size">📐 The size of a picture</h2>
 
-`getImageDimensions` gives the size as the picture is shown. A phone often stores a portrait photo on its side; the sides are then swapped, and `orientation` is the [EXIF orientation](../../glossary.md#file-words). The size is near the start of most files, but a camera can write a lot of data before it, so give 64 kB or more. An AVIF, HEIC or TIFF file can keep it near the end.
+`getImageDimensions` gives the size as the picture is shown. A phone often stores a portrait photo on its side; the sides are then swapped, and `orientation` is the [EXIF orientation](../../glossary.md#file-words). It is not read from WebP, where browsers ignore it. The size is near the start of most files, but a camera can write a lot of data before it, so give 64 kB or more. An AVIF, HEIC or TIFF file can keep it near the end.
 
 ```ts
 import { getImageDimensions } from "@sgx4u/file-toolkit";
@@ -62,7 +62,7 @@ getImageDimensions(new TextEncoder().encode(svg));
 
 <h2 id="accept">✅ Accept lists</h2>
 
-A browser applies `accept` in its file dialog, not to a dropped file. `matchesFileAccept` reads the same list. A type that is empty or `application/octet-stream` is unknown, so the extension of the name says what it is.
+A browser applies `accept` in its file dialog, not to a dropped file. `matchesFileAccept` reads the same list. Other common names of a type count as that type, so a ZIP file sent as `application/x-zip-compressed` fits `application/zip`. A `.csv` file sent as `application/vnd.ms-excel` fits `text/csv`. A type that is empty or `application/octet-stream` is unknown, so the extension of the name says what it is.
 
 ```ts
 import { matchesFileAccept } from "@sgx4u/file-toolkit";

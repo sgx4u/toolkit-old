@@ -1,4 +1,4 @@
-import { getMimeType } from "@sgx4u/http-toolkit";
+import { getExtension, getMimeType } from "@sgx4u/http-toolkit";
 import { splitFileName } from "../split-file-name/split-file-name.js";
 import type { MatchesFileAcceptArgumentsType } from "./matches-file-accept.type.js";
 
@@ -13,6 +13,11 @@ import type { MatchesFileAcceptArgumentsType } from "./matches-file-accept.type.
  * - `image/*` fits every type that starts with `image/`
  * - `text/csv` fits that type
  *
+ * Other common names of a type count as that type: `application/zip` fits a
+ * file sent as `application/x-zip-compressed`, as Windows sends it. A `.csv`
+ * file sent as `application/vnd.ms-excel`, which Windows with Excel does, is
+ * `text/csv` too.
+ *
  * Case does not matter, and parameters such as `charset` are ignored. When
  * the type is empty or `application/octet-stream`, which both mean that it is
  * not known, the type is taken from the extension of the name, with the table
@@ -25,6 +30,11 @@ import type { MatchesFileAcceptArgumentsType } from "./matches-file-accept.type.
  * @example
  * matchesFileAccept({ name: "Scan.PDF", accept: "image/*,.pdf" }) // true
  * matchesFileAccept({ name: "notes.md", accept: "text/markdown" }) // true
+ * matchesFileAccept({
+ *     name: "site.zip",
+ *     mimeType: "application/x-zip-compressed",
+ *     accept: "application/zip",
+ * }) // true
  * matchesFileAccept({
  *     name: "movie.mp4",
  *     mimeType: "video/mp4",
@@ -45,13 +55,21 @@ export function matchesFileAccept({
 
     const fileName = name.toLowerCase();
     const type = readType(fileName, mimeType);
+    const types = [type, toStandardType(type)];
+    if (type === "application/vnd.ms-excel" && fileName.endsWith(".csv")) {
+        types.push("text/csv");
+    }
 
     return entries.some((entry) => {
         if (entry === "*" || entry === "*/*") return true;
         if (entry.startsWith(".")) return fileName.endsWith(entry);
-        if (entry === type) return true;
+        if (entry.endsWith("/*")) {
+            const prefix = entry.slice(0, -1);
+            return types.some((name) => name.startsWith(prefix));
+        }
+        const standard = toStandardType(entry);
 
-        return entry.endsWith("/*") && type.startsWith(entry.slice(0, -1));
+        return types.some((name) => name === entry || name === standard);
     });
 }
 
@@ -66,4 +84,13 @@ function readType(name: string, mimeType: string): string {
     const { extension } = splitFileName(name);
 
     return (extension === "" ? undefined : getMimeType(extension)) ?? type;
+}
+
+/** The name of the media type table for a type, or the type itself. */
+function toStandardType(type: string): string {
+    const extension = getExtension(type);
+
+    return (
+        (extension === undefined ? undefined : getMimeType(extension)) ?? type
+    );
 }
