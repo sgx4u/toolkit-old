@@ -1,11 +1,15 @@
 {
     "name": "@sgx4u/git-toolkit",
     "version": "1.0.0",
-    "description": "Reads Conventional Commits messages into their type, scope, description and footers.",
+    "description": "Reads commit messages and repository URLs, and checks ignore rules and branch names.",
     "keywords": [
+        "branch-name",
+        "conventional-commits",
         "git",
         "git-toolkit",
+        "gitignore",
         "helpers",
+        "repository-url",
         "typescript",
         "utility"
     ],

@@ -8,7 +8,8 @@ import type { HolidayRuleType } from "@sgx4u/date-time-toolkit";
  * Day, Assumption, All Saints' Day, Immaculate Conception, Christmas
  * Day, and Saint Stephen's Day. Epiphany is a holiday again from 1985.
  * Republic Day is a holiday again from 2001. Saint Francis of Assisi
- * starts in 2026 (legge 8 ottobre 2025 n. 151). A weekend holiday stays
+ * starts in 2026 (legge 8 ottobre 2025 n. 151). 17 March was a holiday in
+ * 2011 only (decreto-legge 22 febbraio 2011 n. 5). A weekend holiday stays
  * on its date. Local patron saints are left out.
  */
 export const italyHolidayRules: readonly HolidayRuleType[] = [
@@ -20,6 +21,13 @@ export const italyHolidayRules: readonly HolidayRuleType[] = [
         name: "Epiphany",
         date: { kind: "fixed", month: 1, day: 6 },
         activeFromYear: 1985,
+    },
+    {
+        name: "Anniversary of the Unification of Italy",
+        date: {
+            kind: "year-table",
+            dates: { 2011: { year: 2011, month: 3, day: 17 } },
+        },
     },
     {
         name: "Easter Monday",

@@ -957,4 +957,67 @@ describe("chunkMarkdown", () => {
             ).toThrow(RangeError);
         });
     });
+
+    it("splits a paragraph of very many lines", () => {
+        const markdown = "A line of a log.\n".repeat(130_000);
+
+        expect(
+            chunkMarkdown({ markdown, maxTokens: 100, overlapTokens: 0 })
+                .length,
+        ).toBeGreaterThan(1);
+    });
+
+    it("reads a line that starts with inline code in three backticks as text", () => {
+        const markdown = [
+            "# One",
+            "",
+            "```npm i left-pad``` installs it.",
+            "",
+            "# Two",
+            "",
+            "More text here.",
+        ].join("\n");
+        const chunks = chunkMarkdown({
+            markdown,
+            maxTokens: 45,
+            overlapTokens: 0,
+            countTokens: (text) => text.length,
+        });
+
+        expect(chunks.map((chunk) => chunk.text)).toEqual([
+            "# One\n\n```npm i left-pad``` installs it.",
+            "# Two\n\nMore text here.",
+        ]);
+    });
+
+    it("reads dashes under a list item or a quote as a rule", () => {
+        for (const line of ["- only item here", "1. first", "> quoted line"]) {
+            const chunks = chunkMarkdown({
+                markdown: `# Guide\n\n${line}\n---\n\nbody text goes here`,
+                maxTokens: 4,
+                overlapTokens: 0,
+                countTokens: (text) => text.split(/\s+/).length,
+            });
+
+            for (const { headingPath } of chunks) {
+                expect(headingPath).toEqual(["Guide"]);
+            }
+        }
+    });
+
+    it("keeps all the text of a document with lone \\r line breaks", () => {
+        expect(
+            chunkMarkdown("# Title\rBody one.\r\rBody two.").map(
+                (chunk) => chunk.text,
+            ),
+        ).toEqual(["# Title\rBody one.\r\rBody two."]);
+        expect(
+            chunkMarkdown({
+                markdown: "```\ra\rb\r```",
+                maxTokens: 9,
+                overlapTokens: 0,
+                countTokens: (text) => text.length,
+            }).map((chunk) => chunk.text),
+        ).toEqual(["```\ra\n```", "```\rb\n```"]);
+    });
 });
