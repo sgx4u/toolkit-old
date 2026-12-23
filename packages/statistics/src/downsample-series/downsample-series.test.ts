@@ -128,4 +128,16 @@ describe("downsampleSeries", () => {
             );
         },
     );
+
+    it("does not compile for a key that does not hold a number", () => {
+        const items = [{ n: 1, at: new Date() }];
+        const compileOnly = (): void => {
+            // @ts-expect-error -- `x` must name a number
+            downsampleSeries({ array: items, x: "at", y: "n", count: 2 });
+            // @ts-expect-error -- `y` must name a number
+            downsampleSeries({ array: items, x: "n", y: "typo", count: 2 });
+        };
+
+        expect(compileOnly).toBeTypeOf("function");
+    });
 });

@@ -215,4 +215,29 @@ describe("binItems", () => {
 
         expect(compileOnly).toBeTypeOf("function");
     });
+
+    it.each([
+        { array: [0.1 * 3, 1 / 3, 2 / 3], binCount: 2 },
+        {
+            array: [
+                93.26046905166491, 28.703351332202253, 17.225840323244146,
+                14.698312764381205,
+            ],
+            binCount: 5,
+        },
+        { array: [0.1 * 3, 1 / 3, 2 / 3], binWidth: (2 / 3 - 0.1 * 3) / 3 },
+    ])(
+        "keeps the smallest and largest value inside the edges of %o",
+        (input) => {
+            const bins = binItems(input)!;
+
+            expect(bins[0]!.start).toBe(Math.min(...input.array));
+            expect(bins.at(-1)!.end).toBeGreaterThanOrEqual(
+                Math.max(...input.array),
+            );
+            if ("binCount" in input) {
+                expect(bins.at(-1)!.end).toBe(Math.max(...input.array));
+            }
+        },
+    );
 });

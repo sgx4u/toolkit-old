@@ -36,7 +36,7 @@ export function getPercentile<Item>(
     }
     if (array.length === 0) return undefined;
 
-    const sorted = readNumbers(getPercentileArguments).sort(
+    const sorted = readNumbers<Item>(getPercentileArguments).sort(
         (left, right) => left - right,
     );
     const rank = (percentile * (sorted.length - 1)) / 100;

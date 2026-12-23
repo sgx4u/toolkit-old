@@ -40,7 +40,7 @@ updated: 2026-12-23
 2. Spread: `getVariance`, `getStandardDeviation`, `getPercentile`, `getPercentileRank`, `getQuartiles` with the interquartile range, `getZScore`, `binItems` for a histogram, `findOutliers`, `normalizeValues` and `getProportionInterval`, the Wilson score interval.
 3. Two values per item: `getCorrelation`, by Pearson or [Spearman](../../../glossary.md#statistics-words), and `getLinearRegression`.
 4. Charts: `downsampleSeries`, by [largest triangle three buckets](../../../glossary.md#statistics-words).
-5. A list with no answer gives `undefined`, or `[]` from a function that returns a list.
+5. A list with no answer gives `undefined`, or `[]` from a function that returns a list, except `binItems`, which gives `undefined` for an empty array.
 6. Nothing mutates its input. A wrong argument that would give a wrong answer throws a `RangeError`, as the JSDoc of the function says.
 7. One entry point, `@sgx4u/statistics-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
 
@@ -54,8 +54,8 @@ updated: 2026-12-23
 ```text
 packages/statistics/package.json      name @sgx4u/statistics-toolkit, one export ".", scripts
 packages/statistics/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
-packages/statistics/src/types/        NumberSourceType, an array of numbers or an array with `by`, and IterateeType
-packages/statistics/src/utils/        readNumbers, the running mean and the decimal scale the functions share
+packages/statistics/src/types/        NumberSourceType, an array of numbers or an array with `by`; NumberSelectorType, a number key or a function; and IterateeType
+packages/statistics/src/utils/        the helpers functions share: reading arguments and numbers, paired running means and number checks
 packages/statistics/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
 packages/statistics/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary
 packages/statistics/README.md         what it is, install, usage, conventions and the list of exports

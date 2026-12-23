@@ -18,7 +18,10 @@ const maximumBinCount = 1_000_000;
  *
  * Edges are the decimals they were meant to be: a bin of width `0.1` ends at
  * `0.3`, not `0.30000000000000004`. They are computed from whole numbers at the
- * decimal scale of `start`, `end` and `binWidth`.
+ * decimal scale of `start`, `end` and `binWidth`. The first edge is exactly
+ * `start`, or the smallest value when it is left out. With `binCount`, the last
+ * edge is exactly `end`, or the largest value. A range widened as below is the
+ * exception.
  *
  * With `binWidth`, the number of bins is `Math.ceil(span / binWidth)`, at least
  * 1, and the last bin can reach past `end` so that every bin has that width.
@@ -58,7 +61,7 @@ export function binItems<Item = number>(
 
     if (array.length === 0) return undefined;
 
-    const values = readNumbers(binItemsArguments);
+    const values = readNumbers<Item>(binItemsArguments);
     const rangeStart = start ?? values.reduce((a, b) => Math.min(a, b));
     const rangeEnd = end ?? values.reduce((a, b) => Math.max(a, b));
     if (rangeEnd < rangeStart) {
@@ -138,12 +141,26 @@ function createBins<Item>({
     const edgeAt = (index: number): number =>
         (scaledStart * divisor + scaledStep * index) / (scale * divisor);
 
-    return Array.from({ length: count }, (_, index) => ({
-        start: edgeAt(index),
-        end: edgeAt(index + 1),
-        count: 0,
-        items: [],
-    }));
+    const bins = Array.from(
+        { length: count },
+        (_, index): HistogramBinType<Item> => ({
+            start: edgeAt(index),
+            end: edgeAt(index + 1),
+            count: 0,
+            items: [],
+        }),
+    );
+
+    // The division can miss an outer edge by a rounding step, which would leave
+    // the smallest or largest value outside its bin. A widened range keeps the
+    // edges it was widened to.
+    const first = bins[0] as HistogramBinType<Item>;
+    const last = bins[count - 1] as HistogramBinType<Item>;
+    if (!isFlat || hasStart) first.start = start;
+    if (binWidth !== undefined) last.end = Math.max(last.end, end);
+    else if (!isFlat || (hasEnd && !hasStart)) last.end = end;
+
+    return bins;
 }
 
 /** Finds the last bin that starts at or below `value`. */

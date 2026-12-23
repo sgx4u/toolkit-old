@@ -47,6 +47,7 @@ import {
     getMean,
     getMedian,
     getPercentile,
+    getPercentileRank,
     getQuartiles,
     getStandardDeviation,
     getZScore,
@@ -60,6 +61,9 @@ getMedian({ array: [{ price: 5 }, { price: 9 }, { price: 7 }], by: "price" });
 
 getPercentile({ array: [1, 2, 3, 4], percentile: 50 });
 // 2.5
+
+getPercentileRank({ array: [1, 2, 3, 4, 5], value: 4 });
+// 75
 
 getStandardDeviation([1, 2, 3]);
 // 1
@@ -97,7 +101,7 @@ binItems({ array: [1, 2, 3, 4, 5], binCount: 2 });
 
 - **Nothing is mutated.** No function changes its input, and every list or object it makes is a separate one.
 - **Few things throw.** `binItems`, `downsampleSeries`, `findOutliers`, `getPercentile`, `getProportionInterval` and `getWeightedMean` throw a `RangeError` for an argument outside its range. Nothing else throws.
-- **Numbers, or items with `by`.** A function takes an array of numbers, or any array with a `by` that reads a number: a key or a function. An array of text does not compile.
+- **Numbers, or items with `by`.** A function takes an array of numbers, or any array with a `by` that reads a number: the key of a number property, or a function. An array of text does not compile, and neither does a key that holds text, a `Date` or `undefined`. The same holds for `x`, `y`, `value` and `weight`. Code with a type parameter for its items passes a function.
 - **No answer is `undefined`.** An empty array has no mean, and one item has no sample deviation.
 - **Sample by default.** `getVariance` and `getStandardDeviation` give the sample value. Pass `sample: false` for the population. `normalizeValues` with `"z-score"` uses the population deviation.
 - **Plain floating point.** Sums are ordinary JavaScript sums. `binItems` alone keeps the decimals you meant, so a bin of width `0.1` ends at `0.3`.

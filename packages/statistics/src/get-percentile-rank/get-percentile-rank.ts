@@ -31,7 +31,7 @@ export function getPercentileRank<Item>(
     let equal = 0;
     let lower = -Infinity;
     let upper = Infinity;
-    for (const number of readNumbers(getPercentileRankArguments)) {
+    for (const number of readNumbers<Item>(getPercentileRankArguments)) {
         if (number < value) {
             below += 1;
             lower = Math.max(lower, number);

@@ -32,7 +32,7 @@ No function changes a value you pass in. A function takes what its types say, an
 
 <h2 id="by">🔎 Numbers inside objects</h2>
 
-Pass `by` to say where the number is. It is a key or a function.
+Pass `by` to say where the number is. It is a key or a function. A key must hold a number: a key of text, a `Date` or an optional property does not compile, and the same is true of `x`, `y`, `value` and `weight`. Code with a type parameter for its items passes a function.
 
 ```ts
 import { getMean, getSum } from "@sgx4u/statistics-toolkit";
