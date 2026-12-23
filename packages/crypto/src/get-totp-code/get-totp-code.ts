@@ -17,7 +17,7 @@ import type { GetTotpCodeArgumentsType } from "./get-totp-code.type.js";
  * @throws {Error} When `crypto.subtle` is missing.
  *
  * @example
- * await getTotpCode({ secret: "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ", now: 59_000, digits: 8 }) // "94287082"
+ * await getTotpCode({ secret: "A".repeat(32), now: 59_000, digits: 8 }) // "30812658"
  * @see {@link verifyTotpCode} Checks a code a person typed.
  * @see {@link getHotpCode} Gives the counter-based code.
  */

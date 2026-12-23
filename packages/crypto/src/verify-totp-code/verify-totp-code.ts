@@ -21,8 +21,8 @@ import type { VerifyTotpCodeArgumentsType } from "./verify-totp-code.type.js";
  * @throws {Error} When `crypto.subtle` is missing.
  *
  * @example
- * await verifyTotpCode({ secret: "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ", code: "287 082", now: 59_000 }) // 1
- * await verifyTotpCode({ secret: "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ", code: "000000", now: 59_000 }) // undefined
+ * await verifyTotpCode({ secret: "A".repeat(32), code: "812 658", now: 59_000 }) // 1
+ * await verifyTotpCode({ secret: "A".repeat(32), code: "000000", now: 59_000 }) // undefined
  * @see {@link getTotpCode} Gives the code of a moment.
  * @see {@link createRecoveryCodes} Makes codes for a lost device.
  */

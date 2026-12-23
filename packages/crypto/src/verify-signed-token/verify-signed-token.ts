@@ -17,8 +17,9 @@ import type {
  * @throws {Error} When `crypto.subtle` is missing.
  *
  * @example
- * await verifySignedToken({ token: "eyJleHAiOjkwMDAwMCwiZGF0YSI6eyJ1c2VySWQiOjQyfX0.YtfwD5TLZlix85yQ25vCfdMzcAqRpNl2JQAtfZjhhWs", secret: "a".repeat(32), now: 1000 }) // { isValid: true, payload: { userId: 42 } }
- * await verifySignedToken({ token: "eyJleHAiOjkwMDAwMCwiZGF0YSI6eyJ1c2VySWQiOjQyfX0.YtfwD5TLZlix85yQ25vCfdMzcAqRpNl2JQAtfZjhhWs", secret: "a".repeat(32), now: 900_000 }) // { isValid: false, reason: "expired" }
+ * const token = await createSignedToken({ payload: { userId: 42 }, secret: "a".repeat(32), expiresIn: 900, now: 0 })
+ * await verifySignedToken({ token, secret: "a".repeat(32), now: 1000 }) // { isValid: true, payload: { userId: 42 } }
+ * await verifySignedToken({ token, secret: "a".repeat(32), now: 900_000 }) // { isValid: false, reason: "expired" }
  * @see {@link createSignedToken} Creates a token.
  */
 export async function verifySignedToken({

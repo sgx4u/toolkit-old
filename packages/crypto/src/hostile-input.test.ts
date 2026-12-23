@@ -51,7 +51,7 @@ const readers: [string, (text: string) => unknown][] = [
         "verifyTotpCode",
         (text) =>
             cryptoPackage.verifyTotpCode({
-                secret: "GEZDGNBVGY3TQOJQ",
+                secret: "A".repeat(16),
                 code: text,
             }),
     ],

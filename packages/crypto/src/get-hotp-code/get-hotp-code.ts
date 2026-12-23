@@ -15,7 +15,7 @@ import type { GetHotpCodeArgumentsType } from "./get-hotp-code.type.js";
  * @throws {Error} When `crypto.subtle` is missing.
  *
  * @example
- * await getHotpCode({ secret: "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ", counter: 0 }) // "755224"
+ * await getHotpCode({ secret: "A".repeat(32), counter: 0 }) // "328482"
  * @see {@link getTotpCode} Gives the time-based code.
  */
 export async function getHotpCode({

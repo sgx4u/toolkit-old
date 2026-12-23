@@ -13,7 +13,7 @@ import * as cryptoPackage from "./index.js";
 
 const secret = "a".repeat(32);
 const key = "A".repeat(43);
-const oneTimeSecret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
+const oneTimeSecret = "A".repeat(32);
 
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
