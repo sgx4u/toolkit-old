@@ -20,4 +20,15 @@ describe("unsetPath", () => {
             expect(unsetPath({ object, path })).toBe(object);
         },
     );
+
+    it("does not remove a named property of an array", () => {
+        const match = "ab".match(/(a)/)!;
+
+        expect(unsetPath({ object: match, path: "index" })).toBe(match);
+        expect(unsetPath({ object: { match }, path: "match.input.x" })).toEqual(
+            {
+                match,
+            },
+        );
+    });
 });

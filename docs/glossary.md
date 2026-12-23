@@ -191,6 +191,15 @@
 
 <br />
 
+<h2 id="id-words">🪪 Id words</h2>
+
+- **Check character** — the last character of a readable code, computed from the others, so that a typing mistake is seen. See [id](./brain/modules/id/README.md).
+- **Epoch** — the moment a service's snowflake ids count from. See [id](./brain/modules/id/README.md).
+- **Snowflake id** — a 64-bit id made of a time since an **Epoch**, a worker number and a counter. See [id](./brain/modules/id/README.md).
+- **ULID** — a 26-character id that starts with its creation time and sorts by it. See [id](./brain/modules/id/README.md).
+
+<br />
+
 <h2 id="india-words">🇮🇳 India words</h2>
 
 - **GSTIN** — the 15-character number of a business registered for GST. It holds a state code, a PAN, an entity number and a check character. See [india](./brain/modules/india/README.md).
@@ -212,10 +221,11 @@
 
 <h2 id="language-words">🗣️ Language words</h2>
 
+- **Key phrase** — a run of words with no stop word, punctuation or line break inside it, such as `machine learning`. `extractKeyPhrases` ranks them. See [language](./brain/modules/language/README.md).
 - **Minor unit** — the fraction of a currency, such as a cent or a paisa.
 - **Phonetic code** — a short code for how an English word sounds, so words that sound alike share one. `getSoundex`, `getMetaphone` and `getDoubleMetaphone` return one. See [language](./brain/modules/language/README.md).
 - **Stem** — the part of a word its forms share, such as `run` for `running`. `stemWord` returns the Porter2 stem, which is not always a word.
-- **Stop word** — a word so common that it says little about the subject of a text, such as `the`. `removeStopWords` and `extractKeywords` drop these words.
+- **Stop word** — a word so common that it says little about the subject of a text, such as `the`. `removeStopWords` and `extractKeywords` drop these words, and `extractKeyPhrases` ends a phrase at one.
 
 <br />
 

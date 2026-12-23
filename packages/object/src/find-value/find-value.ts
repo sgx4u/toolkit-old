@@ -5,7 +5,8 @@ import { walkValues } from "../utils/walk.util.js";
  * Returns the first nested value the predicate accepts.
  *
  * Values are tried in the order `walkObject` visits them. Returns `undefined` when none is
- * accepted. The type parameter says what you expect to find; it is not checked.
+ * accepted. A class instance given as `object` is read by its own properties. The type parameter
+ * says what you expect to find; it is not checked.
  *
  * @example
  * findValue({ object: { a: [{ id: 7 }] }, predicate: (_value, path) => path.at(-1) === "id" });

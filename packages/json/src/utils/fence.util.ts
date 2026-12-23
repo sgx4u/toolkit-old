@@ -5,26 +5,28 @@ export type FencedBlockType = {
 };
 
 /**
- * Returns the fenced blocks of `text`. A block ends at a fence that starts a
- * line, or at the end of the text.
+ * Returns the fenced blocks of `text`. An opening fence starts a line, or has
+ * only its language after it on the line, so backticks inside a JSON string open
+ * nothing. A block ends at a fence that starts a line, or at the end of the text.
  */
 export function listFencedBlocks(text: string): FencedBlockType[] {
     const blocks: FencedBlockType[] = [];
-    let open = text.indexOf("```");
-    while (open >= 0) {
-        const opening = /```([\w+-]*)/y;
-        opening.lastIndex = open;
-        const language = opening.exec(text)![1]!.toLowerCase();
-        const start = opening.lastIndex;
+    const fence = /```(?:(?<=^[ \t]*```)|(?=[\w+-]*[ \t\r]*$))/gm;
+    while (fence.exec(text)) {
+        const word = /[\w+-]*/y;
+        word.lastIndex = fence.lastIndex;
+        const language = word.exec(text)![0].toLowerCase();
+        const start = word.lastIndex;
 
         const closing = /\n[ \t]*```/g;
         closing.lastIndex = start;
         const close = closing.exec(text);
         blocks.push({
             language,
-            content: text.slice(start, close?.index ?? text.length),
+            // The line break before the closing fence ends a last number.
+            content: text.slice(start, close ? close.index + 1 : text.length),
         });
-        open = close ? text.indexOf("```", closing.lastIndex) : -1;
+        fence.lastIndex = close ? closing.lastIndex : text.length;
     }
 
     return blocks;

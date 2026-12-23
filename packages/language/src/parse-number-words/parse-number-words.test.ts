@@ -23,7 +23,27 @@ describe("parseNumberWords", () => {
         ["one million two hundred thousand", 1_200_000],
         ["point five", 0.5],
         ["minus one point five", -1.5],
+        ["a hundred", 100],
+        ["An hundred and five", 105],
+        ["a million", 1_000_000],
+        ["a dozen", 12],
+        ["dozen", 12],
+        ["two dozen", 24],
+        ["3 million", 3_000_000],
+        ["2.5 lakh", 250_000],
+        ["1.005 million", 1_005_000],
+        ["1,200 crore", 12_000_000_000],
+        ["5 thousand crore", 50_000_000_000],
+        ["negative five", -5],
+        ["negative 2 hundred", -200],
+        ["five hundred.", 500],
         ["one point two five", 1.25],
+        ["-2 million", -2_000_000],
+        ["-2.5 lakh", -250_000],
+        ["- 5 thousand", -5000],
+        ["-five", -5],
+        ["1,200,000 thousand", 1_200_000_000],
+        ["12,34,567 crore", 12_345_670_000_000],
     ])("reads %j", (text, expected) => {
         expect(parseNumberWords(text)).toBe(expected);
     });
@@ -46,7 +66,27 @@ describe("parseNumberWords", () => {
         "one point",
         "one point ten",
         "first point five",
+        "a",
+        "a five",
+        "a thousandth",
+        "a half",
+        "3",
+        "3 five",
+        "3 million five",
+        "2 thousand thousand",
+        "1,2 million",
+        "9 quadrillion million",
+        "half a dozen",
+        "dozen dozen",
+        ".",
         "one decillion",
+        "--five",
+        "-minus five",
+        "2,50 million",
+        "1,23 million",
+        "12,345,67 lakh",
+        "first dozen",
+        "twenty-first dozen",
     ])("gives undefined for %j", (text) => {
         expect(parseNumberWords(text)).toBeUndefined();
     });
@@ -62,4 +102,32 @@ describe("parseNumberWords", () => {
             }
         },
     );
+
+    it.each([
+        1e14,
+        1e14 + 50_000_000,
+        123_456_789_012_345,
+        Number.MAX_SAFE_INTEGER,
+        -Number.MAX_SAFE_INTEGER,
+    ])("reads back %d in the Indian system", (count) => {
+        const text = spellNumber({ count, system: "indian" })!;
+        expect(parseNumberWords(text)).toBe(count);
+    });
+
+    it("reads a crore of crores and no larger repeat", () => {
+        expect(parseNumberWords("one crore crore")).toBe(1e14);
+        expect(parseNumberWords("one crore crore crore")).toBeUndefined();
+        expect(parseNumberWords("one lakh two lakh")).toBeUndefined();
+    });
+
+    it("reads a comma after a scale and scales after decimals", () => {
+        expect(parseNumberWords("one thousand, two hundred")).toBe(1200);
+        expect(parseNumberWords("one point five million")).toBe(1_500_000);
+        expect(parseNumberWords("minus point five lakh")).toBe(-50_000);
+        expect(parseNumberWords("one, two")).toBeUndefined();
+        expect(
+            parseNumberWords("one thousand point five million"),
+        ).toBeUndefined();
+        expect(parseNumberWords("one point million")).toBeUndefined();
+    });
 });
