@@ -17,7 +17,7 @@ describe("createSignedToken", () => {
         );
     });
 
-    it.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY])(
+    it.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY, Number.MAX_VALUE])(
         "rejects expiresIn %d",
         async (expiresIn) => {
             await expect(

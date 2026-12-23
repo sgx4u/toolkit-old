@@ -9,7 +9,9 @@ import type { CreateSignedTokenArgumentsType } from "./create-signed-token.type.
  *
  * The token is the data and its expiry as URL-safe Base64, a dot and an
  * HMAC-SHA-256 signature. It is this package's own format, not a JWT. The data
- * is not hidden. A token cannot be taken back before it expires.
+ * is not hidden. A token cannot be taken back before it expires. When one
+ * secret signs tokens for several uses, put the use in the payload and check
+ * it, or a password-reset link passes as a session.
  *
  * @throws {RangeError} When the secret is shorter than 32 bytes, `expiresIn`
  * is not a number above 0, `now` is invalid, or JSON cannot hold `payload`.
@@ -26,7 +28,7 @@ export async function createSignedToken({
     expiresIn,
     now,
 }: CreateSignedTokenArgumentsType): Promise<string> {
-    if (!(Number.isFinite(expiresIn) && expiresIn > 0)) {
+    if (!(Number.isFinite(expiresIn * 1000) && expiresIn > 0)) {
         throw new RangeError(
             `createSignedToken: expiresIn must be a number of seconds above 0, received ${expiresIn}`,
         );

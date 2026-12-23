@@ -73,7 +73,7 @@ const webhook = await verifyWebhookSignature({
 
 - **Web Crypto only.** No `node:crypto` and no hand-written ciphers. The functions that hash, sign or encrypt are async.
 - **HTTPS or localhost in a browser.** A page served over plain HTTP has no `crypto.subtle`; a function that needs it throws an error that says so.
-- **Your mistake throws, outside data does not.** A short secret, a wrong key or a number out of range is a `RangeError`. A changed token, a wrong password or unreadable text gives `false`, `undefined` or a result with a `reason`.
+- **Your mistake throws, outside data does not.** A short secret, an encryption key that is not 32 bytes of Base64 or a number out of range is a `RangeError`. A changed token, a wrong password, the wrong key or unreadable text gives `false`, `undefined` or a result with a `reason`.
 - **Secrets stay out of messages.** No error holds a secret, a key, a password or a plaintext.
 - **Comparisons take constant time.** Signatures, codes and password hashes are never compared with `===`.
 - **Secrets have a minimum length.** 32 bytes for signed values and tokens, 10 bytes for one-time codes, exactly 32 bytes for an encryption key. HMAC takes any secret but an empty one, because another service chooses it.
