@@ -53,7 +53,7 @@ const london = { latitude: 51.5007, longitude: -0.1246 };
 const paris = { latitude: 48.8584, longitude: 2.2945 };
 
 getDistance({ from: london, to: paris, unit: "kilometers" });
-// about 340.6
+// about 340.5
 
 encodeGeohash({ coordinate: paris, length: 7 });
 // "u09tunq"

@@ -81,7 +81,7 @@ The one runtime dependency is [`number`](../number/README.md).
 - A coordinate is `{ latitude, longitude }` in degrees. GeoJSON order, longitude first, appears only in the GeoJSON shapes.
 - Distances are meters unless a `unit` is given. The earth radius is the mean radius, 6,371,008.8 m.
 - A box is `{ south, west, north, east }`. A box over the antimeridian has `west` greater than `east`.
-- A latitude outside -90 to 90, a value that is not finite or a length below 0 throws a `RangeError`, `<function>: <argument> must be <requirement>, received <value>`. A longitude outside -180 to 180 is wrapped, except in a box.
+- A latitude outside -90 to 90, a value that is not finite or a length below 0 throws a `RangeError`, `<function>: <argument> must be <requirement>, received <value>`. A longitude outside -180 to 180 is wrapped, except in a box. The distance of `getPointAlongPath` is instead held to the ends of the path.
 - A reader of text or GeoJSON from outside gives `undefined` for what it cannot read.
 - The edges of a polygon test are straight lines in latitude and longitude; areas and paths use great-circle arcs. Every edge takes the shorter way round.
 - The ellipsoid distance uses Karney's method with a bracketed root search, so it ends for opposite places.

@@ -17,22 +17,39 @@ export function getGeohashNeighbors(
 ): GeohashNeighborsType | undefined {
     const cell = readCell(geohash);
     if (!cell) return undefined;
-    const { columns, rows } = getGridSize(cell.length);
+    const { length } = cell;
+    const { columns, rows } = getGridSize(length);
     const east = (cell.x + 1) % columns;
     const west = (cell.x - 1 + columns) % columns;
-    const at = (x: number, y: number): string =>
-        writeCell({ x, y, length: cell.length });
     const north = cell.y + 1 < rows ? cell.y + 1 : undefined;
     const south = cell.y > 0 ? cell.y - 1 : undefined;
 
     return {
-        north: north === undefined ? undefined : at(cell.x, north),
-        northEast: north === undefined ? undefined : at(east, north),
-        east: at(east, cell.y),
-        southEast: south === undefined ? undefined : at(east, south),
-        south: south === undefined ? undefined : at(cell.x, south),
-        southWest: south === undefined ? undefined : at(west, south),
-        west: at(west, cell.y),
-        northWest: north === undefined ? undefined : at(west, north),
+        north:
+            north === undefined
+                ? undefined
+                : writeCell({ x: cell.x, y: north, length }),
+        northEast:
+            north === undefined
+                ? undefined
+                : writeCell({ x: east, y: north, length }),
+        east: writeCell({ x: east, y: cell.y, length }),
+        southEast:
+            south === undefined
+                ? undefined
+                : writeCell({ x: east, y: south, length }),
+        south:
+            south === undefined
+                ? undefined
+                : writeCell({ x: cell.x, y: south, length }),
+        southWest:
+            south === undefined
+                ? undefined
+                : writeCell({ x: west, y: south, length }),
+        west: writeCell({ x: west, y: cell.y, length }),
+        northWest:
+            north === undefined
+                ? undefined
+                : writeCell({ x: west, y: north, length }),
     };
 }

@@ -24,9 +24,10 @@ const longestText = 100;
  * The latitude comes first, unless hemisphere letters (`N`, `S`, `E`, `W`, of
  * either case, before or after each value) say otherwise. The two values are
  * separated by a comma, a semicolon or a space. Degrees, minutes and seconds
- * may be marked with `°`, `′` or `'`, and `″` or `"`. Without a letter or a
- * degree sign, each value is one number. A decimal comma is not read. Text
- * that is not a coordinate, or is out of range, gives `undefined`.
+ * may be marked with `°`, `′` or `'`, and `″` or `"`. Text with no comma,
+ * semicolon, letter or degree sign must be exactly two numbers. A decimal
+ * comma is not read. Text that is not a coordinate, or is out of range, gives
+ * `undefined`.
  *
  * @example
  * parseCoordinate("48.8584, 2.2945") // { latitude: 48.8584, longitude: 2.2945 }

@@ -53,6 +53,13 @@ describe("parseCoordinate", () => {
         expect(parseCoordinate("−33.5, 151")!.latitude).toBe(-33.5);
     });
 
+    it("reads unmarked minutes when the values are separated", () => {
+        expect(parseCoordinate("48 30, 2 15")).toEqual({
+            latitude: 48.5,
+            longitude: 2.25,
+        });
+    });
+
     it.each([
         "",
         "48.8584",
