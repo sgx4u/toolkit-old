@@ -24,7 +24,7 @@ import type { FormatDurationCompactArgumentsType } from "./format-duration-compa
  * formatDurationCompact({ duration: { days: 366, hours: 1 }, separator: ", " }) // "366d, 1h"
  * @see {@link formatDuration} Writes localized unit names.
  * @see {@link formatIsoDuration} Writes an ISO 8601 duration.
- * @see {@link formatDurationAsClock} Formats a duration as `H:mm:ss` for a timer.
+ * @see {@link formatDurationAsClock} Formats a duration as `HH:mm:ss` for a timer.
  * @see {@link normalizeDuration} Balances a duration so smaller units do not overflow.
  * @see {@link parseDurationText} Parses English duration text.
  */

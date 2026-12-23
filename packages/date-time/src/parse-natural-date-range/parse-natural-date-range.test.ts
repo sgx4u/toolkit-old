@@ -376,3 +376,49 @@ describe("parseNaturalDateRange boolean options", () => {
         expect(Date.now() - started).toBeLessThan(3_000);
     });
 });
+
+describe("parseNaturalDateRange periods", () => {
+    it.each([
+        ["this month", "2026-11-01", "2026-12-01"],
+        ["next month", "2026-12-01", "2027-01-01"],
+        ["last month", "2026-10-01", "2026-11-01"],
+        ["this quarter", "2026-10-01", "2027-01-01"],
+        ["next quarter", "2027-01-01", "2027-04-01"],
+        ["last quarter", "2026-07-01", "2026-10-01"],
+        ["this year", "2026-01-01", "2027-01-01"],
+        ["last year", "2025-01-01", "2026-01-01"],
+        ["last 7 days", "2026-11-20", "2026-11-27"],
+        ["past 30 days", "2026-10-28", "2026-11-27"],
+        ["next 2 weeks", "2026-11-26", "2026-12-10"],
+        ["last 3 months", "2026-08-27", "2026-11-27"],
+        ["next 1 year", "2026-11-26", "2027-11-26"],
+        ["Q3 2026", "2026-07-01", "2026-10-01"],
+        ["December 2026", "2026-12-01", "2027-01-01"],
+        ["2025", "2025-01-01", "2026-01-01"],
+        ["year to date", "2026-01-01", "2026-11-27"],
+    ])("reads %s", (text, start, end) => {
+        expect(ends(text)).toEqual([
+            `${start}T00:00:00.000Z`,
+            `${end}T00:00:00.000Z`,
+        ]);
+    });
+
+    it("keeps a month length inside a shorter month", () => {
+        expect(
+            ends("next 1 month", {
+                now: "2026-01-31T12:00:00Z",
+                timeZone: "UTC",
+            }),
+        ).toEqual(["2026-01-31T00:00:00.000Z", "2026-02-28T00:00:00.000Z"]);
+    });
+
+    it.each([
+        "last 0 days",
+        "last 10000 days",
+        "q5 2026",
+        "foo 2026",
+        "last days",
+    ])("returns undefined for %s", (text) => {
+        expect(ends(text)).toBeUndefined();
+    });
+});

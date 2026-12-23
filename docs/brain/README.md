@@ -53,12 +53,11 @@ Never load for a coding task: `../project/` (the human manual, which retells thi
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-`done 21 · todo 41 · cancelled 0 · ready 12`
+`done 25 · todo 37 · cancelled 0 · ready 11`
 
 | Task                                                                                                                  | Depends on | Status              |
 | --------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------- |
 | [cache/T-001](./modules/cache/T-001-create-the-package.md): Create the cache package with its stores                  | —          | 🟢 ready · **next** |
-| [embedding/T-001](./modules/embedding/T-001-create-the-package.md): Create the embedding package with vector math     | —          | 🟢 ready            |
 | [error/T-001](./modules/error/T-001-create-the-package.md): Create the error package with normalizing and assertions  | —          | 🟢 ready            |
 | [event/T-001](./modules/event/T-001-create-the-package.md): Create the event package with its emitter                 | —          | 🟢 ready            |
 | [function/T-001](./modules/function/T-001-create-the-package.md): Create the function package with call control       | —          | 🟢 ready            |
@@ -145,7 +144,7 @@ In the order the next-task rule searches them. A module's own tasks come before 
 39. [`verification`](./modules/verification/README.md) — what "verified" means for a package, and the scripts that check it.
 40. [`cache`](./modules/cache/README.md) — planned: the `@sgx4u/cache-toolkit` package, not built.
 41. [`crypto`](./modules/crypto/README.md) — the `@sgx4u/crypto-toolkit` package. Its manual is [`../project/crypto/README.md`](../project/crypto/README.md).
-42. [`embedding`](./modules/embedding/README.md) — planned: the `@sgx4u/embedding-toolkit` package, not built.
+42. [`embedding`](./modules/embedding/README.md) — the `@sgx4u/embedding-toolkit` package. Its manual is [`../project/embedding/README.md`](../project/embedding/README.md).
 43. [`error`](./modules/error/README.md) — planned: the `@sgx4u/error-toolkit` package, not built.
 44. [`event`](./modules/event/README.md) — planned: the `@sgx4u/event-toolkit` package, not built.
 45. [`function`](./modules/function/README.md) — planned: the `@sgx4u/function-toolkit` package, not built.

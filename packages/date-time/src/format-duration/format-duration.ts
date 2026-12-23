@@ -46,7 +46,7 @@ const singularUnit: Readonly<Record<DurationFieldNameType, string>> = {
  * formatDuration({ duration: { hours: -1 }, locale: "en" }) // "-1 hour"
  * formatDuration({ duration: {}, locale: "en" }) // "0 seconds"
  * @see {@link formatDurationCompact} Writes symbols such as `1h 30m`.
- * @see {@link formatDurationAsClock} Writes `H:mm:ss`.
+ * @see {@link formatDurationAsClock} Writes `HH:mm:ss`.
  * @see {@link formatIsoDuration} Writes an ISO 8601 duration.
  * @see {@link differenceAsDuration} Breaks the distance from `earlier` to `later` into a duration.
  * @see {@link parseDurationText} Parses English duration text.
