@@ -42,9 +42,10 @@ function removePercentSign(text: string, sign: string): string {
         const atStart = index === 0 || /^[+\-−]$/.test(clean.slice(0, index));
         if (!atStart && index + mark.length !== clean.length) return clean;
 
-        return (
-            clean.slice(0, index) + clean.slice(index + mark.length)
-        ).trim();
+        const rest = clean.slice(0, index) + clean.slice(index + mark.length);
+
+        // Basque writes `−% 12`, which leaves a space after the sign.
+        return rest.trim().replace(/^([+\-−])\s+/, "$1");
     }
 
     return clean;

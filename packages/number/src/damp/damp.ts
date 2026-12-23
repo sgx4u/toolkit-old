@@ -4,9 +4,9 @@ import { blend, toFinite } from "../utils/interpolation.util.js";
 /**
  * Moves a value towards a target by exponential smoothing, at any frame rate.
  *
- * Two short steps end where one step of their total time does. A negative
- * `smoothing` or `deltaTime`, or a number that is not finite, gives
- * `undefined`.
+ * Two short steps end where one step of their total time does. An infinite
+ * `deltaTime` reaches the target. A negative `smoothing` or `deltaTime`, or a
+ * result that is not finite, gives `undefined`.
  *
  * @example
  * damp({ current: 0, target: 10, smoothing: 0, deltaTime: 16 }) // 10

@@ -88,4 +88,18 @@ describe("getWeightedMean", () => {
             );
         },
     );
+
+    it("does not compile for a key that does not hold a number", () => {
+        const items = [{ n: 1, at: new Date() }];
+        const compileOnly = (): void => {
+            // @ts-expect-error -- `weight` must name a number
+            getWeightedMean({ array: items, value: "n", weight: "at" });
+            // @ts-expect-error -- `value` must name a number
+            getWeightedMean({ array: items, value: "typo", weight: "n" });
+            // @ts-expect-error -- a number has no number properties
+            getWeightedMean({ array: [1], weight: "toFixed" });
+        };
+
+        expect(compileOnly).toBeTypeOf("function");
+    });
 });
