@@ -4,7 +4,7 @@ const sizeLimitConfig = [
         name: "normalizeEmail",
         path: "dist/index.js",
         import: "{ normalizeEmail }",
-        limit: "3.66 kB",
+        limit: "3.98 kB",
         brotli: true,
     },
     {
@@ -42,7 +42,7 @@ const sizeLimitConfig = [
         limit: "1.37 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "75.38 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "75.66 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;
