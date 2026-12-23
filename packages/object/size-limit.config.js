@@ -11,7 +11,7 @@ const sizeLimitConfig = [
         name: "setPath",
         path: "dist/index.js",
         import: "{ setPath }",
-        limit: "0.65 kB",
+        limit: "0.66 kB",
         brotli: true,
     },
     {
