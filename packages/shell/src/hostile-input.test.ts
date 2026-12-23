@@ -17,6 +17,13 @@ const hostileTexts = [
     "![ ".repeat(Math.floor(hostileLength / 3)),
     "[a](".repeat(25_000),
     "[](".repeat(Math.floor(hostileLength / 3)),
+    "a;".repeat(hostileLength / 2),
+    "a\n".repeat(hostileLength / 2),
+    "a=".repeat(hostileLength / 2),
+    "{,".repeat(hostileLength / 2),
+    "$'\\xc3\\xa9'".repeat(Math.floor(hostileLength / 11)),
+    `$'${"\\n\\x41".repeat(hostileLength / 6)}'`,
+    '"$a'.repeat(Math.floor(hostileLength / 3)),
 ];
 
 const functionNames = Object.entries(shellPackage)
