@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 import { pickPaths } from "./pick-paths.js";
 
 describe("pickPaths", () => {
@@ -24,5 +24,23 @@ describe("pickPaths", () => {
         expect(pickPaths({ object, paths: ["list.length"] })).toEqual({
             list: [],
         });
+    });
+
+    it("types what it keeps as possibly missing", () => {
+        const result = pickPaths({ object, paths: ["user.name"] });
+
+        expectTypeOf(result.user?.name).toEqualTypeOf<"Ann" | undefined>();
+        expectTypeOf(result.list?.[0]?.a).toEqualTypeOf<number | undefined>();
+    });
+
+    it("types a typed array as whole", () => {
+        const result = pickPaths({
+            object: { file: { bytes: new Uint8Array(1) } },
+            paths: ["file.bytes"],
+        });
+
+        expectTypeOf(result.file?.bytes).toEqualTypeOf<
+            Uint8Array<ArrayBuffer> | undefined
+        >();
     });
 });

@@ -6,7 +6,8 @@ import type { GetOrdinalArgumentsType } from "./get-ordinal.type.js";
  *
  * The call takes the number itself or one arguments object. A fraction is
  * cut toward zero, `NaN` is `0`, and a negative count keeps its sign.
- * `11`, `12` and `13` use `th`. A non-finite count gives `undefined`.
+ * `11`, `12` and `13` use `th`. A non-finite count, and one of 10^21 or more,
+ * which is written with an exponent, give `undefined`.
  * Nothing throws and no input is mutated.
  *
  * @decision The rules are English only, so there is no `locale` option.
@@ -24,7 +25,7 @@ export function getOrdinal(
 ): string | undefined {
     const count = typeof input === "number" ? input : input.count;
     if (Number.isNaN(count)) return englishOrdinal(0);
-    if (!Number.isFinite(count)) return undefined;
+    if (!(Math.abs(count) < 1e21)) return undefined;
 
     return englishOrdinal(Math.trunc(count));
 }

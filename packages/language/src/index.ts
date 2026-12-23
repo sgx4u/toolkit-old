@@ -1,11 +1,21 @@
 export { countSyllables } from "./count-syllables/count-syllables.js";
 export { detectLanguage } from "./detect-language/detect-language.js";
 export type { DetectLanguageResultType } from "./detect-language/detect-language.type.js";
+export { extractKeyPhrases } from "./extract-key-phrases/extract-key-phrases.js";
+export type {
+    ExtractKeyPhrasesArgumentsType,
+    KeyPhraseType,
+} from "./extract-key-phrases/extract-key-phrases.type.js";
 export { extractKeywords } from "./extract-keywords/extract-keywords.js";
 export type {
     ExtractKeywordsArgumentsType,
     KeywordCountType,
 } from "./extract-keywords/extract-keywords.type.js";
+export { findProfanity } from "./find-profanity/find-profanity.js";
+export type {
+    FindProfanityArgumentsType,
+    ProfanityMatchType,
+} from "./find-profanity/find-profanity.type.js";
 export { formatCount } from "./format-count/format-count.js";
 export type { FormatCountArgumentsType } from "./format-count/format-count.type.js";
 export { getDoubleMetaphone } from "./get-double-metaphone/get-double-metaphone.js";

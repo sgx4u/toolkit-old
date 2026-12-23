@@ -15,8 +15,8 @@ export type MaskPhoneNumberArgumentsType = {
     /**
      * Digits left visible at the end.
      *
-     * When the value has fewer digits than this length, every digit stays
-     * visible.
+     * When the value has no more digits than this length, every digit is
+     * masked.
      *
      * @defaultValue 4
      */

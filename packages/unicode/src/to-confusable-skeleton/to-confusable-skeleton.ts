@@ -5,12 +5,13 @@ let prototypes: Map<string, string> | undefined;
 /**
  * Returns the UTS #39 skeleton of a text, the form to compare look-alikes by.
  *
- * Two texts that look alike have the same skeleton. Invisible characters are
- * dropped, and every character is swapped for the one it is taken for, so the
- * Cyrillic `а` becomes the Latin `a`. Plain ASCII changes too: `m` becomes `rn`,
- * and `1` and `I` become `l`. Compare skeletons; never show or store one in
- * place of the text. Case is kept. A run of more than 32 combining marks is cut
- * at 32. The data is Unicode 18.0.0.
+ * Two texts that look alike have the same skeleton. Default-ignorable
+ * characters, such as the zero width space, are dropped, and every character is
+ * swapped for the one it is taken for, so the Cyrillic `а` becomes the Latin
+ * `a`. Plain ASCII changes too: `m` becomes `rn`, and `1` and `I` become `l`.
+ * Compare skeletons; never show or store one in place of the text. Case is kept.
+ * A run of more than 32 combining marks is cut at 32. The data is Unicode
+ * 18.0.0.
  *
  * @example
  * toConfusableSkeleton("p\u0430ypal"); // "paypal"
@@ -18,11 +19,9 @@ let prototypes: Map<string, string> | undefined;
  * @see {@link areConfusable}
  */
 export function toConfusableSkeleton(text: string): string {
-    const readable = text
-        .replace(/\p{Default_Ignorable_Code_Point}/gu, "")
-        // Sorting a very long run of marks takes quadratic time.
-        .replace(/(\p{M}{32})\p{M}+/gu, "$1")
-        .normalize("NFD");
+    const readable = capMarks(
+        text.replace(/\p{Default_Ignorable_Code_Point}/gu, ""),
+    ).normalize("NFD");
 
     const table = readPrototypes();
     let skeleton = "";
@@ -30,7 +29,14 @@ export function toConfusableSkeleton(text: string): string {
         skeleton += table.get(character) ?? character;
     }
 
-    return skeleton.normalize("NFD");
+    // Some characters that are not marks have marks as their prototype.
+    return capMarks(skeleton).normalize("NFD");
+}
+
+/** Cuts every run of combining marks at 32. */
+function capMarks(text: string): string {
+    // Sorting a very long run of marks takes quadratic time.
+    return text.replace(/(\p{M}{32})\p{M}+/gu, "$1");
 }
 
 /** Reads the data into a map from a character to its prototype, once. */
