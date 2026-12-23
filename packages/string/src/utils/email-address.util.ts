@@ -27,6 +27,7 @@ export type EmailSpanType = {
  */
 export function findEmailSpans(text: string): EmailSpanType[] {
     const spans: EmailSpanType[] = [];
+    const findClosingMark = createClosingMarkFinder(text);
     let previousEnd = 0;
     let atIndex = text.indexOf("@");
     while (atIndex !== -1) {
@@ -36,7 +37,13 @@ export function findEmailSpans(text: string): EmailSpanType[] {
             minimum: previousEnd,
         });
         const end = findDomainEnd({ text, atIndex });
-        const start = skipWrappingMarks(text, localStart, end);
+        const start = skipOpeningMarks({
+            text,
+            start: localStart,
+            atIndex,
+            end,
+            findClosingMark,
+        });
         if (matchesEmail(text.slice(start, end)) && !isCutShort(text, end)) {
             spans.push({ start, end });
         }
@@ -68,26 +75,90 @@ function findLocalPartStart({
         start -= character.length;
     }
 
-    while (start < atIndex && "'`./".includes(text.charAt(start))) start += 1;
-
     return start;
 }
 
 /**
- * Index after the `*` or `_` marks at `start` when the same ones close at
- * `end`, as in Markdown bold and italic. Otherwise `start`.
+ * Index after the marks that wrap or open the address rather than belong to
+ * it: quotes, dots, slashes, `{`, `|`, a run of `**`, `__` or `~~`, and one
+ * `*` or `_` that closes later on the same line.
  */
-function skipWrappingMarks(text: string, start: number, end: number): number {
+function skipOpeningMarks({
+    text,
+    start,
+    atIndex,
+    end,
+    findClosingMark,
+}: {
+    text: string;
+    start: number;
+    atIndex: number;
+    end: number;
+    findClosingMark: (mark: string, from: number) => boolean;
+}): number {
     let index = start;
-    while (text.charAt(index) === "*" || text.charAt(index) === "_") {
-        index += 1;
-    }
-    if (index === start) return start;
-    const closing = [...text.slice(start, index)].reverse().join("");
-    let close = end;
-    while (text.charAt(close) === ".") close += 1;
+    while (index < atIndex) {
+        const character = text.charAt(index);
+        if ("'`./{|".includes(character)) {
+            index += 1;
+            continue;
+        }
+        if (!"*_~".includes(character)) break;
 
-    return text.startsWith(closing, close) ? index : start;
+        let next = index + 1;
+        while (text.charAt(next) === character) next += 1;
+        const isRun = next > index + 1;
+        if (!isRun && (character === "~" || !findClosingMark(character, end))) {
+            break;
+        }
+        index = next;
+    }
+
+    return index;
+}
+
+/**
+ * Gives a function that says whether a `*` or `_` closes at or after an
+ * index on the same line: one that follows a visible character and that no
+ * letter or number follows. The indexes it is asked for only grow, and each
+ * answer is kept until they pass it, so the text is read once for each mark.
+ */
+function createClosingMarkFinder(
+    text: string,
+): (mark: string, from: number) => boolean {
+    const found = new Map<string, { at: number; isClosing: boolean }>();
+
+    return (mark, from) => {
+        let last = found.get(mark);
+        if (last === undefined || last.at < from) {
+            last = readToClosingMark(text, mark, from);
+            found.set(mark, last);
+        }
+
+        return last.isClosing;
+    };
+}
+
+/** Where the next closing `mark` or the end of the line is. */
+function readToClosingMark(
+    text: string,
+    mark: string,
+    from: number,
+): { at: number; isClosing: boolean } {
+    let at = from;
+    for (; at < text.length; at += 1) {
+        const character = text.charAt(at);
+        if (character === "\n" || character === "\r") break;
+        if (
+            character === mark &&
+            !/\s/u.test(text.charAt(at - 1)) &&
+            !/^[\p{L}\p{N}]/u.test(text.slice(at + 1, at + 3))
+        ) {
+            return { at, isClosing: true };
+        }
+    }
+
+    return { at, isClosing: false };
 }
 
 /**

@@ -36,6 +36,25 @@ const trailingPunctuationExpression = /[.,;:!?…'‘’“”«»‹›]/u;
 const asciiPairs = ["()", "[]"];
 const fullWidthPairs = ["（）", "【】", "「」", "『』", "〈〉", "《》"];
 
+/** The most full reads of marked `www.` addresses in one unbroken run. */
+const maximumMarkedReads = 4;
+
+/** What reading one address told. */
+type ReadAddressType = { end: number; isAddress: boolean; bodyEnd: number };
+
+/**
+ * What the last marked `www.` address that its marks did not close told
+ * about the run it is in.
+ */
+type UnclosedRunType = {
+    /** Index after the body that was read. */
+    until: number;
+    /** Where the address ended, when it was one. */
+    end: number | undefined;
+    /** How many addresses of this body were read. */
+    reads: number;
+};
+
 /** A stretch of text that is written like a web address. */
 export type WebRunType = {
     /** Index of the first code unit. */
@@ -61,17 +80,24 @@ export type WebRunType = {
 export function findWebRuns(text: string): WebRunType[] {
     const runs: WebRunType[] = [];
     const trigger = new RegExp(addressTriggerExpression);
+    const countOpenBraces = createBraceCounter(text);
     // A refused `www.` run is not read again from a `www.` inside it.
     let refusedUntil = 0;
+    const unclosed: UnclosedRunType = { until: 0, end: undefined, reads: 0 };
     let match = trigger.exec(text);
     while (match !== null) {
         const at = match.index;
         if (match[0] === "://") {
-            const run = readSchemeRun(text, at);
+            const run = readSchemeRun(text, at, countOpenBraces);
             runs.push(run.run);
             trigger.lastIndex = run.bodyEnd;
         } else if (at >= refusedUntil) {
-            const found = readBareAddress(text, at);
+            const found = readBareAddress({
+                text,
+                at,
+                unclosed,
+                countOpenBraces,
+            });
             if (found?.isAddress === true) {
                 runs.push({ start: at, end: found.end, isAddress: true });
                 trigger.lastIndex = found.bodyEnd;
@@ -87,34 +113,89 @@ export function findWebRuns(text: string): WebRunType[] {
 }
 
 /**
+ * Gives a function that counts the `{` still open before an index. The
+ * indexes it is asked for only grow, so the text is read once.
+ */
+function createBraceCounter(text: string): (index: number) => number {
+    let cursor = 0;
+    let depth = 0;
+
+    return (index) => {
+        for (; cursor < index; cursor += 1) {
+            const character = text.charAt(cursor);
+            if (character === "{") depth += 1;
+            else if (character === "}" && depth > 0) depth -= 1;
+        }
+
+        return depth;
+    };
+}
+
+/**
  * Reads the `www.` address at `at`. The result is `undefined` when it
  * continues a word. Marks around the whole address, as in `__www.a.com__`,
  * continue none.
+ *
+ * Many marked addresses that no marks close can share one long run. To stay
+ * linear, a later one is read only when its closing marks are where the
+ * last one ended, and only a few times.
  */
-function readBareAddress(
-    text: string,
-    at: number,
-): ReturnType<typeof readAddress> | undefined {
+function readBareAddress({
+    text,
+    at,
+    unclosed,
+    countOpenBraces,
+}: {
+    text: string;
+    at: number;
+    unclosed: UnclosedRunType;
+    countOpenBraces: (index: number) => number;
+}): ReadAddressType | undefined {
+    const read = (): ReadAddressType =>
+        readAddress({
+            text,
+            start: at,
+            hostStart: at,
+            matches: matchesBareWebAddress,
+            openBraces: countOpenBraces(at),
+        });
+    if (!isJoinedToWord(text, at)) return read();
     const marksStart = findOpeningMarks(text, at);
-    const isJoined = isJoinedToWord(text, at);
-    if (isJoined && isJoinedToWord(text, marksStart)) return undefined;
+    if (isJoinedToWord(text, marksStart)) return undefined;
 
-    const found = readAddress({
-        text,
-        start: at,
-        hostStart: at,
-        matches: matchesBareWebAddress,
-    });
     const closing = text.slice(marksStart, at).split("").reverse().join("");
-    if (isJoined && !text.startsWith(closing, found.end)) return undefined;
+    const isKnown = at < unclosed.until;
+    if (isKnown && !mayClose(text, closing, unclosed)) return undefined;
+    const found = read();
+    if (text.startsWith(closing, found.end)) return found;
 
-    return found;
+    unclosed.reads = isKnown ? unclosed.reads + 1 : 1;
+    unclosed.until = found.bodyEnd;
+    unclosed.end = found.isAddress ? found.end : undefined;
+
+    return undefined;
+}
+
+/** Whether another marked address of an unclosed run is worth reading. */
+function mayClose(
+    text: string,
+    closing: string,
+    { end, reads }: UnclosedRunType,
+): boolean {
+    if (reads >= maximumMarkedReads) return false;
+    if (end === undefined) return true;
+
+    return (
+        text.startsWith(closing, end) ||
+        text.startsWith(closing, end - closing.length)
+    );
 }
 
 /** The run around the `://` at `at`, and where the scan goes on. */
 function readSchemeRun(
     text: string,
     at: number,
+    countOpenBraces: (index: number) => number,
 ): { run: WebRunType; bodyEnd: number } {
     const start = findProtocolStart(text, at);
     if (start === undefined) {
@@ -128,6 +209,7 @@ function readSchemeRun(
         start,
         hostStart: at + 3,
         matches: matchesUrl,
+        openBraces: countOpenBraces(start),
     });
 
     return { run: { start, end, isAddress }, bodyEnd };
@@ -142,21 +224,27 @@ function readAddress({
     start,
     hostStart,
     matches,
+    openBraces,
 }: {
     text: string;
     start: number;
     hostStart: number;
     matches: (address: string) => boolean;
-}): { end: number; isAddress: boolean; bodyEnd: number } {
+    openBraces: number;
+}): ReadAddressType {
     const hostEnd = findHostEnd(text, hostStart);
     const bodyEnd = goesPastHost(text, hostStart, hostEnd)
         ? findBodyEnd(text, start)
         : hostEnd;
-    const address = withoutClosingMarks(
+    const address = withoutClosingMarks({
         text,
         start,
-        withoutTrailingPunctuation(text.slice(start, bodyEnd)),
-    );
+        address: withoutTrailingPunctuation(
+            text.slice(start, bodyEnd),
+            openBraces,
+        ),
+        openBraces,
+    });
     if (matches(address)) {
         return { end: start + address.length, isAddress: true, bodyEnd };
     }
@@ -204,7 +292,9 @@ function measureDomain(host: string): number {
 /**
  * Whether the address goes on after its host and port: with a path, a query
  * or a fragment, or because what was read is the credentials or an IPv6
- * address, which are refused as a whole.
+ * address, which are refused as a whole. A domain with a dot that a comma
+ * or semicolon follows is not read as credentials, so the address of
+ * `https://a.com,ada@b.com` ends before the comma.
  */
 function goesPastHost(
     text: string,
@@ -214,6 +304,8 @@ function goesPastHost(
     const next = text.charAt(hostEnd);
     if (next === "/" || next === "?" || next === "#") return true;
     if (text.charAt(hostStart) === "[") return true;
+    const isListed = next === "," || next === ";";
+    if (isListed && text.slice(hostStart, hostEnd).includes(".")) return false;
     credentialsExpression.lastIndex = hostStart;
 
     return credentialsExpression.test(text);
@@ -311,26 +403,43 @@ function findOpeningMarks(text: string, start: number): number {
  * Removes from the end of `address` the marks that close the ones right
  * before it, and then the punctuation they held.
  */
-function withoutClosingMarks(
-    text: string,
-    start: number,
-    address: string,
-): string {
+function withoutClosingMarks({
+    text,
+    start,
+    address,
+    openBraces,
+}: {
+    text: string;
+    start: number;
+    address: string;
+    openBraces: number;
+}): string {
     const marks = text.slice(findOpeningMarks(text, start), start);
     const closing = marks.split("").reverse().join("");
     if (closing === "" || !address.endsWith(closing)) return address;
 
-    return withoutTrailingPunctuation(address.slice(0, -closing.length));
+    return withoutTrailingPunctuation(
+        address.slice(0, -closing.length),
+        openBraces,
+    );
 }
 
-/** Removes sentence marks, quotes and unmatched closing brackets. */
-function withoutTrailingPunctuation(candidate: string): string {
+/**
+ * Removes sentence marks, quotes and unmatched closing brackets. A `}` is
+ * removed only when it closes one of the `openBraces` before the address.
+ */
+function withoutTrailingPunctuation(
+    candidate: string,
+    openBraces: number,
+): string {
     const unmatched = new Map(
         asciiPairs.map((pair) => [
             pair.charAt(1),
             countUnmatched(candidate, pair.charAt(0), pair.charAt(1)),
         ]),
     );
+    const braces = countUnmatched(candidate, "{", "}");
+    unmatched.set("}", Math.min(braces, openBraces));
     let end = candidate.length;
     for (; end > 0; end -= 1) {
         const last = candidate.charAt(end - 1);

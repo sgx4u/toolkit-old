@@ -12,15 +12,18 @@ import { findAddresses } from "../utils/addresses.util.js";
  * letters or a punycode label. A quoted local part, an IP domain and a
  * domain without a dot are not found. An address ends at the first
  * character that cannot be in one, and one whose domain would be cut short,
- * as before `ün.de` in `ada@web.grün.de`, is left out. A pair of `*` or `_`
- * that wraps an address, as in `**a@b.co**`, is not part of it. Nothing inside an
- * address written with `://` is read. Matches are returned in order and do
+ * as before `ün.de` in `ada@web.grün.de`, is left out. Some marks before an
+ * address are read as Markdown or punctuation and are not part of it: `**`,
+ * `__`, `~~`, `{`, `|`, quotes, and one `*` or `_` that closes later on the
+ * same line, as in `_a@b.co (work)_`. The same marks stay when they are
+ * inside the address. Nothing inside an address written with `://` is read. Matches are returned in order and do
  * not share a span. An input with no address returns `[]`. Nothing throws
  * and no input is mutated.
  *
  * @example
  * extractEmails("a@b.co and c@d.co") // ["a@b.co", "c@d.co"]
  * extractEmails("mail a@b.com.") // ["a@b.com"]
+ * extractEmails("~~a@b.co~~") // ["a@b.co"]
  * extractEmails("none") // []
  * @see {@link splitByLinks} Splits the text around the same addresses.
  * @see {@link extractUrls} Finds URLs.

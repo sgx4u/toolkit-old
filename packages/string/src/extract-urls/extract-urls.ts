@@ -16,7 +16,8 @@ import { findAddresses } from "../utils/addresses.util.js";
  * Sentence punctuation such as `.` or `…`, quotes such as `”` or `»` and
  * unmatched `)` and `]` are left off the end. So are `*`, `_` and `~~` that
  * close the same marks right before the URL, as in Markdown bold, italic and
- * struck text. An address with no path also
+ * struck text. So is a `}` that
+ * closes a `{` from before the URL. An address with no path also
  * ends at the first character that a domain or port cannot hold, such as
  * `*`, `'`, `{` or `—`, and where text of another script follows an ASCII
  * top-level domain, as in `https://a.com를`. After a `/`, such text is part

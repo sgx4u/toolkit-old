@@ -18,6 +18,16 @@ const hostileTexts = [
     "[a](".repeat(25_000),
     "[](".repeat(Math.floor(hostileLength / 3)),
     `a${"\u0301\u0323".repeat(hostileLength / 2)}`,
+    // Runs that an address scan could read again from every `www.`.
+    ...[
+        ")_www.a.com/",
+        "=_www.a.com/",
+        ",_www.",
+        "a\u{1f600}_www.",
+        "_www.=_/-,",
+        ",www.http://|]-_",
+        "*_a@b.co\n",
+    ].map((unit) => unit.repeat(Math.ceil(hostileLength / unit.length))),
 ];
 
 const functionNames = Object.entries(stringPackage)

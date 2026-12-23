@@ -213,7 +213,7 @@ getLevenshteinDistance({ first: "kitten", second: "sitting" });
 
 <h2 id="addresses">🔗 Addresses</h2>
 
-One scanner reads addresses, so the functions that find them agree. A URL starts with `http://`, `https://` or `www.` and has a top-level domain. Sentence punctuation stays outside it, and so do `*`, `_` and `~~` that wrap it. A URL with no path ends with its domain, even when text follows without a space, as in Korean or in Markdown bold. A `#` or `@` inside a URL is part of the URL, not a hashtag or a mention.
+One scanner reads addresses, so the functions that find them agree. A URL starts with `http://`, `https://` or `www.` and has a top-level domain. Sentence punctuation stays outside it, and so do `*`, `_` and `~~` that wrap it. A URL with no path ends with its domain, even when text follows without a space, as in Korean or in Markdown bold. A `#` or `@` inside a URL is part of the URL, not a hashtag or a mention. An email address does not keep the marks that open it, such as `**`, `~~`, `{` or `|`, or a `*` or `_` that closes later on the line.
 
 ```ts
 import { extractHashtags, splitByLinks } from "@sgx4u/string-toolkit";

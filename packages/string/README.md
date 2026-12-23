@@ -80,12 +80,12 @@ extractEmails("Write to ada@example.com today");
 How it behaves:
 
 - **Nothing throws.** A value that cannot be used gives `undefined`, `false` or `[]`, as the function's JSDoc says. A text function returns text.
-- **The types are the contract.** A function does not check a typed argument's type at run time. The places a function looks at the kind of a value are the bare form of a call (the bare text and a bare list of texts), a `pattern` that may be a string or a `RegExp`, and a runtime function such as `RegExp.escape`.
+- **The types are the contract.** A function does not check a typed argument's type at run time. The places a function looks at the kind of a value are the bare form of a call (the bare text and a bare list of texts), a `query` that may be one text or a list, the chunks or object of `iterateSentences`, a `pattern` that may be a string or a `RegExp`, and a runtime function such as `RegExp.escape`.
 - **Graphemes by default.** A function that counts or cuts text counts what a reader sees as one character. Pass `unit: "codePoint"` or `unit: "codeUnit"` where the function offers `unit`. A search does not match part of a grapheme, except that `\r` or `\n` is found inside `\r\n`.
 - **No locale means locale-independent rules.** Without `locale`, case mapping uses the locale-independent rules, so the same call gives the same result on every machine. A malformed locale such as `"en_US"` is ignored.
 - **A count is clamped like `slice`.** `NaN` and a negative count are `0`, and a fraction is cut to a whole number.
 - **Options on each call.** Every option is passed on each call. Nothing is stored between calls, and there are no factories.
-- **Argument shape.** A function whose only required argument is the text takes the bare string or one flat object. `iterateLines` and `iterateSentences` take the chunks of a stream in the same way. With two or more required values it takes one flat object. A function with no option at all takes only the bare string.
+- **Argument shape.** A function whose only required argument is the text takes the bare string or one flat object. `iterateSentences` takes the chunks of a stream in the same way, and `iterateLines`, which has no option, takes only the chunks. With two or more required values it takes one flat object. A function with no option at all takes only the bare string.
 - **Nothing is mutated.** No function changes its input, and every array result is a separate array.
 - **Long calls are bounded.** The text a function creates from a count, which is the padding of `pad`, `padStart` and `padEnd` and the prefixes of `indent`, is at most 1,000,000 code units, and the text you pass is never cut. A comparison of two texts whose unit lengths multiply past 16,000,000 has no answer.
 - **Large data only where it is used.** The transliteration and width tables come with the functions that read them. A bundler leaves them out unless you import those functions.

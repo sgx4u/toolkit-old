@@ -25,7 +25,7 @@ describe("extractEmails", () => {
         ]);
         expect(extractEmails("[a@b.co] {c@d.org}")).toEqual([
             "a@b.co",
-            "{c@d.org",
+            "c@d.org",
         ]);
         expect(extractEmails("joe\u0301x@b.co")).toEqual(["joe\u0301x@b.co"]);
         expect(extractEmails("write to jose\u0301@example.com please")).toEqual(
