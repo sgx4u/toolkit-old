@@ -16,7 +16,7 @@ import { findAddresses } from "../utils/addresses.util.js";
  * @see {@link splitByLinks} Splits the text around the same addresses.
  * @see {@link extractMentions} Finds `@` mentions.
  * @see {@link extractEmails} Finds email addresses.
- * @see {@link extractUrls} Finds `http` and `https` URLs.
+ * @see {@link extractUrls} Finds URLs.
  */
 export function extractHashtags(text: string): string[] {
     return findAddresses(text, ["hashtag"]).map((address) =>

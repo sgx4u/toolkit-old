@@ -22,7 +22,7 @@ import { findAddresses } from "../utils/addresses.util.js";
  * extractEmails("mail a@b.com.") // ["a@b.com"]
  * extractEmails("none") // []
  * @see {@link splitByLinks} Splits the text around the same addresses.
- * @see {@link extractUrls} Finds `http` and `https` URLs.
+ * @see {@link extractUrls} Finds URLs.
  * @see {@link extractHashtags} Finds hashtags.
  * @see {@link extractMentions} Finds `@` mentions.
  */
