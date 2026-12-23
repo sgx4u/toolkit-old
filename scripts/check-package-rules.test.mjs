@@ -135,6 +135,14 @@ test("a generator function with a JSDoc block has no finding", () => {
     assert.deepEqual(check({ [`${functionFolder}.ts`]: source }), []);
 });
 
+test("a class and a constant with a JSDoc block have no finding", () => {
+    const doc = "/**\n * Holds text.\n *\n * @example\n * parseJson\n */\n";
+    for (const declaration of ["class parseJson {}", "const parseJson = 1;"]) {
+        const source = `${doc}export ${declaration}\n`;
+        assert.deepEqual(check({ [`${functionFolder}.ts`]: source }), []);
+    }
+});
+
 test("a guide file beside the function is a jsdoc finding", () => {
     assert.deepEqual(
         check({ [`${functionFolder}.md`]: "# parseJson\n" }).map(

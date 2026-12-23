@@ -38,10 +38,12 @@ export type ChunkMessagesArgumentsType<MessageType extends object> = {
     overlapMessages?: number;
     /**
      * Turns one message into the text that is counted. The default reads
-     * `content` when it is a string, and otherwise writes the message with
-     * `JSON.stringify`.
+     * `content` when it is a string, followed by `tool_calls` and
+     * `function_call` as JSON when the message has them. It writes any other
+     * message with `JSON.stringify`.
      *
-     * @defaultValue The string `content`, or `JSON.stringify(message)`
+     * @defaultValue The string `content` with the calls of the message, or
+     * `JSON.stringify(message)`
      */
     toText?: (message: MessageType) => string;
     /**
@@ -63,7 +65,10 @@ export type ChunkMessagesArgumentsType<MessageType extends object> = {
      * Tells whether a chunk may start at this message. Return `false` for a
      * tool result, so the chunk starts at the call it answers.
      *
-     * @defaultValue A message whose `role` is not `"tool"`
+     * @defaultValue Rejects a message whose `role` is `"tool"` or `"function"`,
+     * a message that holds a `tool_result` block or a `functionResponse` part,
+     * an item whose `type` ends in `_call_output`, a `_call` item right after
+     * another one, and an item right after a `reasoning` item
      */
     canStartRun?: (
         message: MessageType,
