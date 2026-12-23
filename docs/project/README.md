@@ -51,6 +51,7 @@ Read these first if you will change or release anything; they cover what no sing
 - [`@sgx4u/embedding-toolkit`](./embedding/README.md) — Compares, searches, shrinks and groups embedding vectors in memory, and embeds texts in batches with your own model call.
 - [`@sgx4u/emoji-toolkit`](./emoji/README.md) — Finds, names and searches emoji, sets their skin tone, and turns them into shortcodes such as :smile: and back.
 - [`@sgx4u/encoding-toolkit`](./encoding/README.md) — Encodes and decodes Base64, URL-safe Base64, Base32, hex and Punycode, for text and bytes.
+- [`@sgx4u/error-toolkit`](./error/README.md) — Turns any thrown value into an error, returns typed results, and writes errors as JSON.
 - [`@sgx4u/event-toolkit`](./event/README.md) — A typed event emitter, observable values, a small store, undo history and a flat state machine.
 - [`@sgx4u/git-toolkit`](./git/README.md) — Reads commit messages and repository URLs, and checks ignore rules and branch names.
 - [`@sgx4u/glob-toolkit`](./glob/README.md) — Matches paths against glob patterns, turns a glob into a regular expression, and escapes names.
