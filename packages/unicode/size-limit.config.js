@@ -1,11 +1,11 @@
 /** @type {import("size-limit").SizeLimitConfig} */
 const sizeLimitConfig = [
-    { name: "root", path: "dist/index.js", limit: "22.24 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "22.29 kB", brotli: true },
     {
         name: "findHiddenCharacters",
         path: "dist/index.js",
         import: "{ findHiddenCharacters }",
-        limit: "1.89 kB",
+        limit: "1.96 kB",
         brotli: true,
     },
     {

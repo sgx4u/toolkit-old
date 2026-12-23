@@ -73,7 +73,7 @@ isMixedScript("p\u0430ypal");
 - **Ordinary text stays whole.** Emoji sequences, the flags of England, Scotland and Wales, the joiners that scripts such as Arabic and the Indic ones need, and the direction marks of right-to-left text are not reported.
 - **A guard, not a proof.** These functions catch hidden and look-alike characters. They do not tell whether a text is safe, and a model or a page still has to treat it as untrusted.
 - **Unicode data.** Scripts and properties come from your runtime. The look-alike table is Unicode 18.0.0, under the [Unicode License v3](https://www.unicode.org/license.txt), whose notice is in the data file.
-- **Argument shape.** A function with no option takes the bare text. The four hidden-character functions take the bare text or one flat object with `text` and `kinds`. `areConfusable` takes one flat object.
+- **Argument shape.** A function with no option takes the bare text. `findHiddenCharacters`, `hasHiddenCharacters`, `stripHiddenCharacters` and `escapeHiddenCharacters` take the bare text or one flat object with `text` and `kinds`. `areConfusable` takes one flat object.
 
 <br />
 

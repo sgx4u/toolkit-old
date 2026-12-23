@@ -17,11 +17,14 @@ const rightToLeftScripts =
 
 /** The scripts that use joiners: letters that connect, or a virama. */
 const joiningScripts =
-    "Adlam Arabic Chorasmian Hanifi_Rohingya Mandaic Manichaean Mongolian Nko Old_Uyghur Phags_Pa Psalter_Pahlavi Sogdian Syriac Ahom Balinese Batak Bengali Bhaiksuki Brahmi Chakma Devanagari Dives_Akuru Dogra Grantha Gujarati Gunjala_Gondi Gurmukhi Gurung_Khema Hanunoo Javanese Kaithi Kannada Kawi Kharoshthi Khmer Khojki Khudawadi Kirat_Rai Malayalam Masaram_Gondi Meetei_Mayek Modi Myanmar Nandinagari Newa Oriya Rejang Saurashtra Sharada Siddham Sinhala Soyombo Sundanese Syloti_Nagri Tagalog Tai_Tham Takri Tamil Telugu Tibetan Tifinagh Tirhuta Tulu_Tigalari Zanabazar_Square";
+    "Adlam Arabic Chorasmian Hanifi_Rohingya Mandaic Manichaean Mongolian Nko Old_Uyghur Phags_Pa Psalter_Pahlavi Sogdian Syriac Ahom Balinese Batak Bengali Bhaiksuki Brahmi Buginese Chakma Devanagari Dives_Akuru Dogra Grantha Gujarati Gunjala_Gondi Gurmukhi Gurung_Khema Hanunoo Javanese Kaithi Kannada Kawi Kharoshthi Khmer Khojki Khudawadi Kirat_Rai Malayalam Masaram_Gondi Meetei_Mayek Modi Myanmar Nandinagari Newa Oriya Rejang Saurashtra Sharada Siddham Sinhala Soyombo Sundanese Syloti_Nagri Tagalog Tai_Tham Takri Tamil Telugu Tibetan Tifinagh Tirhuta Tulu_Tigalari Zanabazar_Square";
 
 type ScriptPatternsType = { rightToLeft: RegExp; joining: RegExp };
 
 let scriptPatterns: ScriptPatternsType | undefined;
+
+/** A letter of the Arabic script. */
+const arabicLetterPattern = /(?=\p{L})\p{Script=Arabic}/u;
 
 /** A letter of the Mongolian script. */
 const mongolianLetterPattern = /(?=\p{L})\p{Script=Mongolian}/u;
@@ -76,13 +79,15 @@ const characterNames: Record<number, string> = {
  * the soft hyphen and a byte order mark.
  *
  * Ordinary uses are not listed: a zero width joiner inside an emoji sequence, a
- * variation selector after an emoji, a symbol or a Chinese character, a joiner
- * between letters of a script that needs it (Arabic and the Indic scripts, for
- * example), a zero width non-joiner between a letter or digit and an Arabic
- * letter, the Mongolian vowel separator between Mongolian letters, the
- * direction marks in a text that has right-to-left letters, and the flags of
- * England, Scotland and Wales. A hidden character never makes the one next to
- * it ordinary. The list is in text order and is empty when nothing is hidden.
+ * variation selector after an emoji, a symbol or a Chinese character, U+FE00 or
+ * U+FE01 after a curly quote or a full-width punctuation mark, a joiner between
+ * letters of a script that needs it (Arabic and the Indic scripts, for
+ * example), a zero width joiner directly after an Arabic letter, as Persian
+ * writes its year mark, a zero width non-joiner between a letter or digit and
+ * an Arabic letter, the Mongolian vowel separator between Mongolian letters,
+ * the direction marks in a text that has right-to-left letters, and the flags
+ * of England, Scotland and Wales. A hidden character never makes the one next
+ * to it ordinary. The list is in text order and is empty when nothing is hidden.
  *
  * @example
  * findHiddenCharacters("pay\u200Bpal");
@@ -227,13 +232,18 @@ function isOrdinaryUse(
     const endsWord =
         character === "\u200C" &&
         /[\p{L}\p{Nd}]/u.test(previous) &&
-        /(?=\p{L})\p{Script=Arabic}/u.test(next);
+        arabicLetterPattern.test(next);
+
+    // Persian writes one after the letter of its solar year mark.
+    const keepsShape =
+        character === "\u200D" && arabicLetterPattern.test(previous);
 
     const { joining } = readScriptPatterns();
     // After a mark, such as a virama, a joiner may also end a word.
     return (
         joinsEmoji ||
         endsWord ||
+        keepsShape ||
         (joining.test(previous) &&
             (/\p{M}/u.test(previous) || joining.test(next)))
     );
@@ -253,6 +263,14 @@ function isSelectorInPlace(
     }
     if (/[\u180B-\u180F]/u.test(selector))
         return mongolianLetterPattern.test(previous);
+    // Chinese text picks the place of these marks with a selector.
+    if (
+        /[\uFE00\uFE01]/u.test(selector) &&
+        /[\u2018\u2019\u201C\u201D\u3001\u3002\uFF01\uFF0C\uFF0E\uFF1A\uFF1B\uFF1F]/u.test(
+            previous,
+        )
+    )
+        return true;
     if (/[\uFE00-\uFE0D]/u.test(selector))
         return /[\p{S}\p{Ideographic}]/u.test(previous);
 

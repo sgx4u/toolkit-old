@@ -29,7 +29,7 @@ No function changes a value you pass in, and none throws. A function takes what 
 
 <h2 id="hidden">🫥 Hidden characters</h2>
 
-Each found character has a kind: `tag`, `invisible`, `bidi`, `variation-selector`, `control` or `blank`. Pass `kinds` to act on some of them only. A character that does its normal work, such as the joiner inside a family emoji or between Persian letters, is not found. A zero width non-joiner is also left before an Arabic letter when a letter or digit comes first, as Persian writes it after a number. A hidden character never makes its neighbour ordinary, so stripped text has nothing hidden left.
+Each found character has a kind: `tag`, `invisible`, `bidi`, `variation-selector`, `control` or `blank`. Pass `kinds` to act on some of them only. A character that does its normal work, such as the joiner inside a family emoji or between Persian letters, is not found. A zero width joiner directly after an Arabic letter is left too, as Persian writes its year mark that way. A zero width non-joiner is also left before an Arabic letter when a letter or digit comes first, as Persian writes it after a number. A hidden character never makes its neighbour ordinary, so stripped text has nothing hidden left.
 
 ```ts
 import {

@@ -17,6 +17,8 @@ describe("findHiddenCharacters", () => {
         ["a\uFE0F", "variation-selector"],
         ["a\u{E0100}", "variation-selector"],
         ["a\u180B", "variation-selector"],
+        ["a.\uFE00", "variation-selector"],
+        ["\u201C\uFE02", "variation-selector"],
         ["+\u{E0100}", "variation-selector"],
         ["1\uFE0F", "variation-selector"],
         ["\u2764\uFE0F\uFE0F", "variation-selector"],
@@ -68,6 +70,11 @@ describe("findHiddenCharacters", () => {
         "\u{11380}\u200C\u{11381}",
         "\u{16D43}\u200D\u{16D44}",
         "a\u00A0b\u3000c",
+        "\u06F1\u06F4\u06F0\u06F0 \u0647\u200D",
+        "\u0647\u200D.",
+        "\u1A15\u1A17\u200D\u1A10",
+        "\u201C\uFE00\u597D\u201D\uFE01",
+        "\u597D\u3002\uFE00\uFF0C\uFE01",
     ])("allows the ordinary use in %j", (text) => {
         expect(findHiddenCharacters(text)).toEqual([]);
     });
@@ -78,6 +85,8 @@ describe("findHiddenCharacters", () => {
         ["\u180B\u180B", 2],
         ["\u1820\u180B\u180B\u180B", 2],
         ["\u0628\u200C\u17B4", 2],
+        ["\u0647\u200D\u200D", 1],
+        ["\u3002\uFE00\uFE00", 1],
     ])(
         "lets no hidden character make another ordinary in %j",
         (text, count) => {

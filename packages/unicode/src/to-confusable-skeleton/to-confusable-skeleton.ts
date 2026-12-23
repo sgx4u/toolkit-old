@@ -5,12 +5,13 @@ let prototypes: Map<string, string> | undefined;
 /**
  * Returns the UTS #39 skeleton of a text, the form to compare look-alikes by.
  *
- * Two texts that look alike have the same skeleton. Invisible characters are
- * dropped, and every character is swapped for the one it is taken for, so the
- * Cyrillic `а` becomes the Latin `a`. Plain ASCII changes too: `m` becomes `rn`,
- * and `1` and `I` become `l`. Compare skeletons; never show or store one in
- * place of the text. Case is kept. A run of more than 32 combining marks is cut
- * at 32. The data is Unicode 18.0.0.
+ * Two texts that look alike have the same skeleton. Default-ignorable
+ * characters, such as the zero width space, are dropped, and every character is
+ * swapped for the one it is taken for, so the Cyrillic `а` becomes the Latin
+ * `a`. Plain ASCII changes too: `m` becomes `rn`, and `1` and `I` become `l`.
+ * Compare skeletons; never show or store one in place of the text. Case is kept.
+ * A run of more than 32 combining marks is cut at 32. The data is Unicode
+ * 18.0.0.
  *
  * @example
  * toConfusableSkeleton("p\u0430ypal"); // "paypal"
