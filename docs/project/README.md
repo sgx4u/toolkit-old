@@ -65,7 +65,7 @@ Read these first if you will change or release anything; they cover what no sing
 - [`@sgx4u/random-toolkit`](./random/README.md) — Random integers, numbers and normal samples, from a seed, from the system's secure source or from Math.random.
 - [`@sgx4u/redact-toolkit`](./redact/README.md) — Masks and redacts personal data and secrets in text, and puts redacted values back.
 - [`@sgx4u/search-toolkit`](./search/README.md) — Searches lists of text: closest and fuzzy matches, BM25 ranking, search query parsing, rank fusion and cosine similarity.
-- [`@sgx4u/shell-toolkit`](./shell/README.md) — Splits a POSIX shell command into arguments, and quotes an argument for one.
+- [`@sgx4u/shell-toolkit`](./shell/README.md) — Reads a POSIX shell command line into its commands and arguments, and quotes an argument for one.
 - [`@sgx4u/statistics-toolkit`](./statistics/README.md) — Statistics for lists of numbers: averages, spread, percentiles, histograms, outliers, correlation and regression.
 - [`@sgx4u/string-toolkit`](./string/README.md) — Grapheme-safe text helpers: case, slicing, search and replace, comparison, wrapping, slugs and quoting, built on Intl.
 - [`@sgx4u/token-toolkit`](./token/README.md) — Counts the tokens of OpenAI's o200k_base encoding, and estimates a token count from the text length.
