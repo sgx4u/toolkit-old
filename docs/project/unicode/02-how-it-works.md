@@ -29,7 +29,7 @@ No function changes a value you pass in, and none throws. A function takes what 
 
 <h2 id="hidden">🫥 Hidden characters</h2>
 
-Each found character has a kind: `tag`, `invisible`, `bidi`, `variation-selector`, `control` or `blank`. Pass `kinds` to act on some of them only. A character that does its normal work, such as the joiner inside a family emoji or between Persian letters, is not found.
+Each found character has a kind: `tag`, `invisible`, `bidi`, `variation-selector`, `control` or `blank`. Pass `kinds` to act on some of them only. A character that does its normal work, such as the joiner inside a family emoji or between Persian letters, is not found. A zero width non-joiner is also left before an Arabic letter when a letter or digit comes first, as Persian writes it after a number. A hidden character never makes its neighbour ordinary, so stripped text has nothing hidden left.
 
 ```ts
 import {
@@ -79,7 +79,7 @@ The table does not hold every look-alike: `0` matches a capital `O` but not `o`,
 
 <h2 id="scripts">🔤 Scripts</h2>
 
-`isMixedScript` allows Latin together with Japanese, Korean or Chinese writing, and reports every other mix. A name written wholly in look-alike letters of one script is not mixed, so check it with `areConfusable` too.
+`isMixedScript` allows Latin together with Japanese, Korean or Chinese writing, and reports every other mix. A character that only some scripts use, such as the Japanese long vowel mark, counts as one of those scripts. A name written wholly in look-alike letters of one script is not mixed, so check it with `areConfusable` too.
 
 ```ts
 import { getScripts, isMixedScript } from "@sgx4u/unicode-toolkit";

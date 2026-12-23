@@ -24,6 +24,9 @@ const hostileTexts = [
     `a${"\u0301\u0316".repeat(hostileLength / 2)}`,
     `a${"\u0301\u200B\u0316".repeat(hostileLength / 3)}`,
     "\uFDFA".repeat(hostileLength),
+    // Not marks, but their prototypes are.
+    "\uFF9F\u{10EF4}".repeat(hostileLength / 3),
+    "\u309C\u{1D127}".repeat(hostileLength / 3),
     Array.from({ length: hostileLength }, (_, code) =>
         String.fromCodePoint(code),
     ).join(""),

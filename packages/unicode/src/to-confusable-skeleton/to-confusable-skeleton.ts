@@ -18,11 +18,9 @@ let prototypes: Map<string, string> | undefined;
  * @see {@link areConfusable}
  */
 export function toConfusableSkeleton(text: string): string {
-    const readable = text
-        .replace(/\p{Default_Ignorable_Code_Point}/gu, "")
-        // Sorting a very long run of marks takes quadratic time.
-        .replace(/(\p{M}{32})\p{M}+/gu, "$1")
-        .normalize("NFD");
+    const readable = capMarks(
+        text.replace(/\p{Default_Ignorable_Code_Point}/gu, ""),
+    ).normalize("NFD");
 
     const table = readPrototypes();
     let skeleton = "";
@@ -30,7 +28,14 @@ export function toConfusableSkeleton(text: string): string {
         skeleton += table.get(character) ?? character;
     }
 
-    return skeleton.normalize("NFD");
+    // Some characters that are not marks have marks as their prototype.
+    return capMarks(skeleton).normalize("NFD");
+}
+
+/** Cuts every run of combining marks at 32. */
+function capMarks(text: string): string {
+    // Sorting a very long run of marks takes quadratic time.
+    return text.replace(/(\p{M}{32})\p{M}+/gu, "$1");
 }
 
 /** Reads the data into a map from a character to its prototype, once. */
