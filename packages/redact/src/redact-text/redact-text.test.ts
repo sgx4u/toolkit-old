@@ -268,4 +268,15 @@ describe("redactText, values before and after other text", () => {
         expect(result.text).toBe(expected);
         expect(restoreText(result)).toBe(text);
     });
+    it.each([
+        ["Reach me (+91 98765 43210).", "Reach me ([PHONE_NUMBER_1])."],
+        ["Reach me (98765 43210).", "Reach me ([PHONE_NUMBER_1])."],
+        ["_10.0.0.1_", "_[IP_ADDRESS_1]_"],
+        ["_123-45-6789_", "_[SSN_1]_"],
+        ["_00:1B:44:11:3A:B7_", "_[MAC_ADDRESS_1]_"],
+    ])("finds the value in %s alone", (input, expected) => {
+        const { text } = redactText({ text: input, phoneCountries: ["IN"] });
+
+        expect(text).toBe(expected);
+    });
 });

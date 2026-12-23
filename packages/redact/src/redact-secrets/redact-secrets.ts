@@ -22,7 +22,8 @@ import type {
  * such as `\n` or `%3D`, is found. A JSON Web Token with a header over 4,096
  * characters is not. A URL password that holds `/`, `?` or `#` without
  * percent-encoding is found only with at most 256 characters before the first
- * such mark and 256 after it. Other text is left unchanged. Of matches that
+ * such mark and 256 after it. One that starts with digits and then one of the
+ * three reads as a port and is not found. Other text is left unchanged. Of matches that
  * overlap, the earliest, then the longest, is replaced, and one that runs
  * past it is replaced from where it ends. The default replacement is `[REDACTED]`.
  * Nothing throws and no input is mutated.

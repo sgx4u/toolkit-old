@@ -11,14 +11,15 @@ import type { RedactUrlArgumentsType } from "./redact-url.type.js";
  * query and the fragment, and every secret `redactSecrets` finds. Everything
  * else stays character for character, and a URL without secrets comes back
  * unchanged. A parameter is secret when its name is `code`, `key`, `sig`,
- * `sid`, `pass`, `pwd`, `passcode`, `password2`, `password_confirmation`,
+ * `sid`, `passcode`, `password2`, `password_confirmation`,
  * `password_hash`, `db_pass`, `confirm_pass`, `pin`, `cvv`, `cvc`, `otp`,
  * `otp_code`, `auth`, `jwt`, `session`, `session_id` or an access key id or
  * signed-URL credential, or ends in `token`, `secret`, `password`, `passwd`,
  * `passphrase`, `api_key`, `signature`, `secret_key`, `secret_key_base`,
  * `access_key`, `private_key`, `encryption_key`, `signing_key`,
- * `subscription_key`, `credential`, `cookie` or `authorization`. Case, `-`,
- * `_` and `.` do not count. An encoded value that
+ * `subscription_key`, `auth_key`, `account_key`, `password_confirm`,
+ * `credential`, `cookie` or `authorization`, or when its last word is `pass`
+ * or `pwd`. Case, `-`, `_` and `.` do not count. An encoded value that
  * holds such a parameter or a known secret, such as a return address, is
  * replaced whole. A user name without a password stays unless it is a known
  * secret. A secret in the path without a known shape stays. A password that

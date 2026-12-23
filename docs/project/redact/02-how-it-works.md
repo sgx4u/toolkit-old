@@ -32,7 +32,7 @@ No function changes a value you pass in, and none throws on its own. An error fr
 
 <h2 id="how-much">👁️ How much stays visible</h2>
 
-Each mask has a safe default and takes a length. The mask character is yours to choose. A card number, a phone number or the local part of an address that is no longer than the part to show is masked whole.
+Each mask has a safe default and takes a length. The mask character is yours to choose. A text, a card number, a phone number or the local part of an address that is no longer than the part to show is masked whole.
 
 ```ts
 import { maskEmail, maskPhoneNumber } from "@sgx4u/redact-toolkit";
@@ -60,7 +60,7 @@ restoreText({ text, vault });
 // "Mail jane@example.com"
 ```
 
-A valid phone number written with `+` needs no country, but it is missed when a letter, a digit or `_` touches it. Without `+` a number is found only for the countries you name in `phoneCountries`. Where two finds overlap, the one that starts first, then the longer one, is replaced whole, and the other is replaced from where it ends, so no part of either stays visible. A card number after other digits can so come out as two placeholders.
+A valid phone number written with `+` needs no country, but it is missed when a letter, a digit or `_` touches it. Without `+` a number is found only for the countries you name in `phoneCountries`, and not in what is written as a date, a time, a version, an IP address, a decimal, an amount or a reference number, so logs keep their timestamps. A phone number written like one of these is missed. Where two finds overlap, the one that starts first, then the longer one, is replaced whole, and the other is replaced from where it ends, so no part of either stays visible. A card number after other digits can so come out as two placeholders.
 
 <br />
 
@@ -72,7 +72,7 @@ A valid phone number written with `+` needs no country, but it is missed when a 
 
 <h2 id="objects">🗂️ Objects and URLs</h2>
 
-`redactObject` copies a request, an error or a tool result. A `fetch` request or response is copied without its body, and an object held in two places is copied once. An object that is part of a loop is written at its first place only. The value under a secret name, such as `password`, `authorization` or `apiKey`, is hidden whole and is not kept in the vault. Every other string is searched as `redactText` does. What cannot be read or copied, such as a getter that throws or a reference back to a parent, becomes a marker. Numbers under ordinary names stay.
+`redactObject` copies a request, an error or a tool result. A `fetch` request or response is copied without its body, and an object held in two places is copied once. An object that is part of a loop is written at its first place only. The value under a secret name, such as `password`, `authorization` or `apiKey`, is hidden whole and is not kept in the vault. A name whose last word is `pass` or `pwd`, such as `SMTP_PASS`, is secret too. Every other string is searched as `redactText` does, and a string that is wholly `name=value&name=value` is read as a query. What cannot be read or copied, such as a getter that throws or a reference back to a parent, becomes a marker. Numbers under ordinary names stay.
 
 Secrets and personal data are also found right after an escape, such as the `\n` of a JSON string or the `%3D` of an encoded URL.
 
@@ -105,7 +105,7 @@ anonymizeIpAddress("2001:db8:1:2::7");
 
 <h2 id="limits">⚠️ What redactSecrets cannot see</h2>
 
-A key from a known service has a prefix, and a URL password or a `Bearer` value has a place of its own, so they are found. A password that is an ordinary word in a sentence looks like any other word, so it stays. Keep such values out of the text in the first place. A URL password that holds `/`, `?` or `#` without percent-encoding is found only with at most 256 characters on each side of the first such mark.
+A key from a known service has a prefix, and a URL password or a `Bearer` value has a place of its own, so they are found. A password that is an ordinary word in a sentence looks like any other word, so it stays. Keep such values out of the text in the first place. A URL password that holds `/`, `?` or `#` without percent-encoding is found only with at most 256 characters on each side of the first such mark, and not at all when it starts with digits and then one of the three.
 
 ```ts
 import { redactSecrets } from "@sgx4u/redact-toolkit";

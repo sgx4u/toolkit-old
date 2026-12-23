@@ -17,11 +17,12 @@ import type {
  * written right before one with no space are hidden with it. A value right
  * after an escape such as `\n` or `%3D` is found. A
  * no-break space counts as a space. With the secret kind on, the
- * `password@host` of a URL is not read as an address. The same value gets the
+ * `name@host` or `password@host` of a URL is not read as an address. The same value gets the
  * same placeholder. Of values that overlap, the earliest, then the longest,
  * is replaced whole; one that runs past it is replaced from where it ends, so
  * no part of either stays. A phone number without `+` is found only for
- * the countries in `phoneCountries`. Any `name@word` without a dot after the
+ * the countries in `phoneCountries`, and not in a date, a time, a version, an
+ * IP address, a decimal, an amount or a reference number. Any `name@word` without a dot after the
  * `@` counts as a UPI ID. Text with nothing to hide comes back as it is. The
  * input text and vault are not changed. An error thrown by your own `find`
  * or `replacement` is not caught.

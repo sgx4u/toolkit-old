@@ -43,14 +43,16 @@ const unreadable = "[Unreadable]";
  * Copies an object, such as a request or an error, with its secrets and
  * personal data hidden, before it is logged or sent to a model.
  *
- * The whole value under a secret key is hidden. A key is secret when it is
- * `pass`, `pwd`, `passcode`, `password2`, `password_confirmation`,
+ * The whole value under a secret key is hidden. A key is secret when its last
+ * word is `pass` or `pwd`, as in `SMTP_PASS` or `userPass`, when it is
+ * `passcode`, `password2`, `password_confirmation`,
  * `password_hash`, `db_pass`, `confirm_pass`, `pin`, `cvv`, `cvc`, `otp`,
  * `otp_code`, `auth`, `jwt`, `session`, `session_id` or an access key id or
  * signed-URL credential, or ends in `token`, `secret`, `password`, `passwd`,
  * `passphrase`, `api_key`, `signature`, `secret_key`, `secret_key_base`,
  * `access_key`, `private_key`, `encryption_key`, `signing_key`,
- * `subscription_key`, `credential`, `cookie` or `authorization`, also in the
+ * `subscription_key`, `auth_key`, `account_key`, `password_confirm`,
+ * `credential`, `cookie` or `authorization`, also in the
  * plural for `secret`, `password`, `api_key`, `private_key`, `credential` and
  * `cookie`. Case, `-`, `_`, `.` and spaces do not count.
  * `null`, `undefined`, `""` and booleans stay. The same holds for
@@ -59,8 +61,9 @@ const unreadable = "[Unreadable]";
  * Every other string, and every key, is searched as `redactText` does. With
  * the secret kind on, URL passwords and secret parameters inside a string are
  * hidden too; a `)`, `,`, `.` or `;` before white space or the end of the
- * string is left out of them. A string is not parsed as JSON. Numbers under
- * other keys stay.
+ * string is left out of them. A string that is wholly `name=value&name=value`,
+ * such as a form body, is read as a query. A string is not parsed as JSON.
+ * Numbers under other keys stay.
  *
  * A placeholder that a string already holds is given to no value of that
  * string. A value of another string may get it, so `restoreText` on the first
@@ -295,11 +298,27 @@ export function redactObject(
     return { value: copied, vault: writer.vault, findings };
 }
 
-/** Finds URL passwords and secret parameters in the words of a string. */
+// A form body: two or more pairs and nothing else.
+const formShape = /^[^=&\s/?#]+=[^&\s]*(?:&[^=&\s]+=[^&\s]*)+$/;
+
+/**
+ * Finds URL passwords and secret parameters in the words of a string, or in
+ * the whole of a form body.
+ */
 const urlDetector: RedactionDetectorType = {
     kind: "secret",
-    find: (text) =>
-        [...text.matchAll(/[^\s"'<>]+/g)].flatMap((word) => {
+    find: (text) => {
+        if (formShape.test(text)) {
+            // A `#` in a form body does not start a fragment.
+            const query = `?${text.replaceAll("#", "_")}`;
+
+            return findUrlSecretRanges(query).map(({ start, end }) => ({
+                start: start - 1,
+                end: end - 1,
+            }));
+        }
+
+        return [...text.matchAll(/[^\s"'<>]+/g)].flatMap((word) => {
             // A mark that ends the clause around a URL is not part of it.
             const next = text[word.index + word[0].length];
             const url =
@@ -316,7 +335,8 @@ const urlDetector: RedactionDetectorType = {
                 start: word.index + start,
                 end: word.index + end,
             }));
-        }),
+        });
+    },
 };
 
 /** Reads an object; anything that throws gives `[Unreadable]`. */

@@ -12,6 +12,7 @@ import type {
     RedactionRangeType,
 } from "../types/redaction.type.js";
 import { atStart, countEscapeCharacters } from "./boundary.util.js";
+import { hideMachineText } from "./machine-text.util.js";
 import { findSecrets } from "./secret.util.js";
 
 /**
@@ -43,16 +44,16 @@ const ibanShape = /* @__PURE__ */ atStart(
     /[A-Za-z]{2}\d{2}(?: ?[A-Za-z0-9]){11,30}(?![A-Za-z0-9])/g,
 );
 const ssnShape = /* @__PURE__ */ atStart(
-    /\d{3}([ -])\d{2}\1\d{4}(?!\w|-\d)/g,
-    "\\w+-",
+    /\d{3}([ -])\d{2}\1\d{4}(?![A-Za-z0-9]|-\d)/g,
+    "A-Za-z0-9+-",
 );
 const macAddressShape = /* @__PURE__ */ atStart(
-    /(?<!(?<!\w)[0-9A-Fa-f]{2}[:-])(?:[0-9A-Fa-f]{2}([:-])(?:[0-9A-Fa-f]{2}\1){4}[0-9A-Fa-f]{2}|[0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4})(?!\w|[:-][0-9A-Fa-f]{2}(?![0-9A-Za-z])|\.(?:[0-9A-Fa-f]{2}){1,2}(?![0-9A-Za-z]))/g,
-    "\\w.-",
+    /(?<!(?<!\w)[0-9A-Fa-f]{2}[:-])(?:[0-9A-Fa-f]{2}([:-])(?:[0-9A-Fa-f]{2}\1){4}[0-9A-Fa-f]{2}|[0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4})(?![A-Za-z0-9]|[:-][0-9A-Fa-f]{2}(?![0-9A-Za-z])|\.(?:[0-9A-Fa-f]{2}){1,2}(?![0-9A-Za-z]))/g,
+    "A-Za-z0-9.-",
 );
 const ipv4Shape = /* @__PURE__ */ atStart(
-    /\d{1,3}(?:\.\d{1,3}){3}(?!\w|\.\d)/g,
-    "\\w.",
+    /\d{1,3}(?:\.\d{1,3}){3}(?![A-Za-z0-9]|\.\d)/g,
+    "A-Za-z0-9.",
 );
 // A colon before it may end a label, as in `ip:`, but not a group or `::`.
 const ipv6Shape = /* @__PURE__ */ atStart(
@@ -286,17 +287,23 @@ function confirmIpv6(value: string): RedactionRangeType | undefined {
     return isIp({ text: address, version: 6 }) ? { start: 0, end } : undefined;
 }
 
-/** Phone numbers written with `+`, and national numbers of `countries`. */
+/**
+ * Phone numbers written with `+`, and national numbers of `countries`. A
+ * national number is not looked for in dates, versions, amounts and the like.
+ */
 function findPhoneNumbers(
     text: string,
     countries: string[],
 ): RedactionRangeType[] {
-    const shape =
-        countries.length === 0 ? internationalPhoneShape : anyPhoneShape;
+    const confirm: ConfirmType = (value) =>
+        confirmPhoneNumber(value, countries);
+    const international = findShapes(text, internationalPhoneShape, confirm);
+    if (countries.length === 0) return international;
 
-    return findShapes(text, shape, (value) =>
-        confirmPhoneNumber(value, countries),
-    );
+    return [
+        ...international,
+        ...findShapes(hideMachineText(text), anyPhoneShape, confirm),
+    ];
 }
 
 /**
@@ -310,7 +317,13 @@ function confirmPhoneNumber(
     let end = value.length;
     for (let drop = 0; end > 0 && drop <= mostDroppedGroups; drop += 1) {
         const candidate = value.slice(0, end);
-        if (isKnownPhoneNumber(candidate, countries)) return { start: 0, end };
+        if (isKnownPhoneNumber(candidate, countries)) {
+            // A bracket that is not closed inside the number is not part of it.
+            const isOpened =
+                candidate.startsWith("(") && !candidate.includes(")");
+
+            return { start: isOpened ? 1 : 0, end };
+        }
         end -= 1;
         while (end > 0 && /\d/.test(value[end] as string)) end -= 1;
         while (end > 0 && !/\d/.test(value[end - 1] as string)) end -= 1;

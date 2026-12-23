@@ -442,4 +442,29 @@ describe("redactObject, loops and plural names", () => {
             tokens: 3,
         });
     });
+    it("hides secret parameters of a form body", () => {
+        const { value } = redactObject({
+            value: ["password=hunter2&user=a", "a=1&token=x#y&b=2", "a=1&b=2"],
+        });
+
+        expect(value).toEqual([
+            "password=[SECRET_1]&user=a",
+            "a=1&token=[SECRET_2]&b=2",
+            "a=1&b=2",
+        ]);
+    });
+
+    it("reads only a whole string as a form body", () => {
+        const text = "set password=hunter2&user=a";
+
+        expect(redactObject({ value: text }).value).toBe(text);
+    });
+
+    it("keeps the times of a log with phone countries", () => {
+        const value = { createdAt: "2024-01-15 10:30:00" };
+
+        expect(redactObject({ value, phoneCountries: ["IN"] }).value).toEqual(
+            value,
+        );
+    });
 });

@@ -51,4 +51,26 @@ describe("isSensitiveName", () => {
         expect(isSensitiveName("Lic-ence", new Set(["licence"]))).toBe(true);
         expect(normalizeName("%zz")).toBe("%zz");
     });
+    it.each([
+        "SMTP_PASS",
+        "MYSQL_PWD",
+        "REDIS_PASS",
+        "userPass",
+        "SMTPPass",
+        "user[smtp_pass]",
+        "passwordConfirm",
+        "X-Auth-Key",
+        "auth key",
+        "AccountKey",
+        "account_key",
+    ])("counts %s as secret", (name) => {
+        expect(isSensitiveName(name)).toBe(true);
+    });
+
+    it.each(["bypass", "compass", "BYPASS", "pass_rate", "passed"])(
+        "leaves %s visible",
+        (name) => {
+            expect(isSensitiveName(name)).toBe(false);
+        },
+    );
 });
