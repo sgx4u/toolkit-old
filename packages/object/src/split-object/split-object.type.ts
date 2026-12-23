@@ -1,3 +1,5 @@
+import type { KeyedCopyType } from "../types/keyed-copy.type.js";
+
 /** The arguments of `splitObject`. */
 export type SplitObjectArgumentsType<
     Source extends object,
@@ -15,7 +17,7 @@ export type SplitObjectResultType<
     Key extends keyof Source,
 > = {
     /** The listed keys. */
-    picked: Pick<Source, Key>;
+    picked: KeyedCopyType<Source, Pick<Source, Key>>;
     /** Every other key. */
-    omitted: Omit<Source, Key>;
+    omitted: KeyedCopyType<Source, Omit<Source, Key>>;
 };
