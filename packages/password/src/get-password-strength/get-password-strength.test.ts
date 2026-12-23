@@ -86,6 +86,62 @@ describe("getPasswordStrength", () => {
         ).toBeLessThan(getPasswordStrength("alicealicealice").guessesLog10);
     });
 
+    it.each(["f0078411", "k1||3r"])(
+        "lets signs of %s stand for different letters",
+        (text) => {
+            const { score, reasons } = getPasswordStrength(text);
+
+            expect(score).toBe(0);
+            expect(reasons).toEqual(["commonPassword", "letterSwap"]);
+        },
+    );
+
+    it.each([
+        ["\u00e9lodie1987", "\u00c9lodie"],
+        ["\u00c9LODIE1987", "\u00e9lodie"],
+        ["e\u0301lodie1987", "\u00c9lodie"],
+        ["\u00e9lodie1987", "E\u0301lodie"],
+        ["\u0430\u043d\u043d\u04301987", "\u0410\u043d\u043d\u0430"],
+        [
+            "\u092a\u094d\u0930\u093f\u092f\u093e1987",
+            "\u092a\u094d\u0930\u093f\u092f\u093e \u0936\u0930\u094d\u092e\u093e",
+        ],
+        ["\u738b\u4f1f1987", "\u738b\u4f1f"],
+        ["\uae40\uad6c1987", "\uae40\uad6c"],
+    ])("finds the user input in %s", (text, userInput) => {
+        const { score, reasons } = getPasswordStrength({
+            text,
+            userInputs: [userInput],
+        });
+
+        expect(reasons).toEqual(["userInput", "year"]);
+        expect(score).toBe(1);
+    });
+
+    it.each([
+        ["bo1987", "Bo"],
+        ["o1987", "O'Brien"],
+        ["\u738b1987", "\u738b"],
+    ])("leaves the short word in %s alone", (text, userInput) => {
+        expect(
+            getPasswordStrength({ text, userInputs: [userInput] }).reasons,
+        ).not.toContain("userInput");
+    });
+
+    // Random text costs 10 to the power of its length, plus 1.
+    it.each([
+        ["x7$", 0],
+        ["x7$k", 1],
+        ["x7$kQ2", 1],
+        ["x7$kQ2!", 2],
+        ["x7$kQ2!p", 2],
+        ["x7$kQ2!pL", 3],
+        ["x7$kQ2!pLw", 3],
+        ["x7$kQ2!pLwz", 4],
+    ])("puts the limits just above round numbers: %s", (text, score) => {
+        expect(getPasswordStrength(text).score).toBe(score);
+    });
+
     it("reads only the first 100 characters", () => {
         const long = getPasswordStrength("a".repeat(150));
 
