@@ -240,4 +240,35 @@ describe("binItems", () => {
             }
         },
     );
+
+    it.each([
+        ["start", Number.NaN],
+        ["start", -Infinity],
+        ["end", Number.NaN],
+        ["end", Infinity],
+    ])("throws RangeError when %s is %s", (name, value) => {
+        const error = new RangeError(
+            `binItems: ${name} must be a finite number, received ${value}`,
+        );
+
+        expect(() =>
+            binItems({ array: [1, 2], binCount: 2, [name]: value }),
+        ).toThrow(error);
+        expect(() =>
+            binItems({ array: [], binWidth: 1, [name]: value }),
+        ).toThrow(error);
+    });
+
+    it("throws RangeError instead of building bins with no width", () => {
+        expect(() => binItems({ array: [1.7e18], binCount: 2 })).toThrow(
+            new RangeError(
+                "binItems: binCount must be a size that leaves every bin wider than 0, received 2",
+            ),
+        );
+        expect(() => binItems({ array: [1.7e18], binWidth: 1 })).toThrow(
+            new RangeError(
+                "binItems: binWidth must be a size that leaves every bin wider than 0, received 1",
+            ),
+        );
+    });
 });

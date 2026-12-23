@@ -88,7 +88,7 @@ binItems({ array: [0, 0.1, 0.2, 0.3], binWidth: 0.1 }).map((bin) => bin.end);
 // [0.1, 0.2, 0.3]
 ```
 
-When all values are equal, the bins of a `binCount` call cover a range of width 1 around that value.
+When all values are equal, the bins of a `binCount` call cover a range of width 1 around that value. With `start` or `end` given, the range goes up from `start`, or else down from `end`.
 
 <br />
 

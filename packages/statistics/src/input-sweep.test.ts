@@ -64,10 +64,15 @@ const ordinaryArguments: Record<string, unknown> = {
 
 /**
  * Counts, sizes and indexes a caller passes by mistake: zero, a negative, a
- * fraction below and above the length of the sample arrays, and one past the
- * size limit.
+ * fraction below and above the length of the sample arrays, one past the size
+ * limit, and `NaN`.
  */
-const awkwardNumbers = [0, -1, 1.5, 10.5, 1_000_001];
+const awkwardNumbers = [0, -1, 1.5, 10.5, 1_000_001, Number.NaN];
+
+/** Further ordinary arguments, for fields the one above leaves out. */
+const otherArguments: Record<string, unknown[]> = {
+    binItems: [{ array: [1, 2, 3, 4, 5], binWidth: 2, start: 0, end: 6 }],
+};
 
 const functionNames = Object.entries(statisticsPackage)
     .filter(([, value]) => typeof value === "function")
@@ -89,7 +94,11 @@ describe("limit sweep", () => {
                 >
             )[name]!;
 
-            for (const argument of listArguments(ordinaryArguments[name])) {
+            const ordinary = [
+                ordinaryArguments[name],
+                ...(otherArguments[name] ?? []),
+            ];
+            for (const argument of ordinary.flatMap(listArguments)) {
                 let thrown: unknown;
                 try {
                     await call(argument);

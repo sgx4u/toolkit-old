@@ -31,7 +31,7 @@ const maximumBinCount = 1_000_000;
  * range of width 1 goes up from `start`, or else down from `end`.
  *
  * @returns The bins, or `undefined` for an empty array.
- * @throws {@link RangeError} When `binCount` is not a positive integer, when `binWidth` is not a positive number, when the array is not empty and `end` is below `start` (or below the smallest value when `start` is left out), when `start` is above the largest value and `end` is left out, or when the bins would number more than 1,000,000. The last case throws before any bin is built.
+ * @throws {@link RangeError} When `binCount` is not a positive integer, when `binWidth` is not a positive number, when `start` or `end` is not finite, when a bin would have no width because the numbers are too large or too close together, when the array is not empty and `end` is below `start` (or below the smallest value when `start` is left out), when `start` is above the largest value and `end` is left out, or when the bins would number more than 1,000,000. The last case throws before any bin is built.
  * @decision A value above `end` or below `start` falls in no bin.
  * @example
  * binItems({ array: [1, 2, 3, 4, 5], binCount: 2 })
@@ -59,6 +59,12 @@ export function binItems<Item = number>(
         );
     }
 
+    for (const [name, value] of Object.entries({ start, end })) {
+        if (value !== undefined && !Number.isFinite(value)) {
+            throw numberError({ functionName, name, value }, "a finite number");
+        }
+    }
+
     if (array.length === 0) return undefined;
 
     const values = readNumbers<Item>(binItemsArguments);
@@ -79,6 +85,15 @@ export function binItems<Item = number>(
         hasStart: start !== undefined,
         hasEnd: end !== undefined,
     });
+    // Far from 0, numbers are further apart than a narrow bin is wide.
+    if (bins.some((bin) => bin.end <= bin.start)) {
+        throw numberError(
+            binCount !== undefined
+                ? { functionName, name: "binCount", value: binCount }
+                : { functionName, name: "binWidth", value: binWidth },
+            "a size that leaves every bin wider than 0",
+        );
+    }
     values.forEach((value, index) => {
         if (value < rangeStart || value > rangeEnd) return;
 

@@ -18,7 +18,7 @@ const sizeLimitConfig = [
         name: "binItems",
         path: "dist/index.js",
         import: "{ binItems }",
-        limit: "0.84 kB",
+        limit: "0.94 kB",
         brotli: true,
     },
     {
@@ -42,7 +42,7 @@ const sizeLimitConfig = [
         limit: "0.45 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "3.43 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "3.52 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

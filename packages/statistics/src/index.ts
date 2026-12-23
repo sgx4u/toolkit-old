@@ -1,4 +1,5 @@
 export type { IterateeType } from "./types/iteratee.type.js";
+export type { NumberSelectorType } from "./types/number-selector.type.js";
 export type { NumberSourceType } from "./types/number-source.type.js";
 export { binItems } from "./bin-items/bin-items.js";
 export type {

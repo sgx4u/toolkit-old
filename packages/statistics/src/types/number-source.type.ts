@@ -17,7 +17,10 @@ export type NumberSourceType<Item> =
       }
     | {
           /** Items that `by` reads one number from. */
-          array: readonly Item[];
+          // Only the conditional type lets TypeScript find `Item` when a whole
+          // `NumberSourceType` is passed on: it then does not read the numbers
+          // of the other branch as items.
+          array: ReadonlyArray<Item extends unknown ? Item : never>;
           /**
            * Key of a number property, or a function that reads the number from
            * an item.
