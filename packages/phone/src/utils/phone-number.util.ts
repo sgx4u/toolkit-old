@@ -4,26 +4,27 @@ import {
     phonePlanByNonGeographicCode,
     type PhonePlanType,
 } from "../data/phone-number.data.js";
+import { readPhoneCharacter } from "./phone-character.util.js";
 
 const patternCache = new Map<string, RegExp>();
 
 /** A telephone number `isPhoneNumber` accepts, split for formatting. */
-export type ParsedPhoneNumberType = {
+export type ReadPhoneNumberType = {
     callingCode: string;
     national: string;
     region: string | undefined;
 };
 
 /**
- * Parses `text` with the same rules as `isPhoneNumber`.
+ * Reads `text` with the same rules as `isPhoneNumber`.
  *
  * Empty text, text longer than 250 characters, an unknown country and a
  * number that `isPhoneNumber` would reject give `undefined`.
  */
-export function parsePhoneNumber(
+export function readPhoneNumber(
     text: string,
     country: string | undefined,
-): ParsedPhoneNumberType | undefined {
+): ReadPhoneNumberType | undefined {
     if (text.length === 0 || text.length > 250) return undefined;
 
     const parsed = readPhoneDigits(text);
@@ -49,23 +50,16 @@ type PhoneDigitsType = {
 function readPhoneDigits(text: string): PhoneDigitsType | undefined {
     let plus = false;
     let digits = "";
-    let seen = false;
     for (let index = 0; index < text.length; index += 1) {
-        const character = text.charAt(index);
-        const code = text.charCodeAt(index);
-        if (isPhonePunctuation(character)) continue;
-        if (!seen && character === "+") {
+        const character = readPhoneCharacter(text, index);
+        if (character === " ") continue;
+        if (character === undefined) return undefined;
+        if (character === "+") {
+            if (plus || digits !== "") return undefined;
             plus = true;
-            seen = true;
             continue;
         }
-        if (code >= 48 && code <= 57) {
-            digits += character;
-            seen = true;
-            continue;
-        }
-
-        return undefined;
+        digits += character;
     }
 
     if (digits.length === 0) return undefined;
@@ -73,23 +67,11 @@ function readPhoneDigits(text: string): PhoneDigitsType | undefined {
     return { plus, digits };
 }
 
-/** Whether `character` is punctuation commonly written in phone numbers. */
-function isPhonePunctuation(character: string): boolean {
-    return (
-        character === " " ||
-        character === "(" ||
-        character === ")" ||
-        character === "-" ||
-        character === "." ||
-        character === "/"
-    );
-}
-
 /** The parsed number when the digits are valid for `region`. */
 function matchPhoneNumber(
     parsed: PhoneDigitsType,
     region: string | undefined,
-): ParsedPhoneNumberType | undefined {
+): ReadPhoneNumberType | undefined {
     const parsedNumber = splitPhoneNumber(parsed, region);
     if (parsedNumber === undefined) return undefined;
 
@@ -224,7 +206,7 @@ function readInternationalWithoutPlus(
 }
 
 /** The calling code at the start of international digits. */
-function extractCallingCode(
+export function extractCallingCode(
     digits: string,
 ): { cc: string; rest: string } | undefined {
     if (digits.charAt(0) === "0") return undefined;
@@ -373,7 +355,7 @@ function matchesPlan(national: string, plan: PhonePlanType): boolean {
 }
 
 /** Whether `text` matches `pattern` from start to end. */
-function matchesEntirely(text: string, pattern: string): boolean {
+export function matchesEntirely(text: string, pattern: string): boolean {
     return compiled(`^(?:${pattern})$`).test(text);
 }
 
@@ -406,7 +388,7 @@ function compiled(pattern: string): RegExp {
  * @example
  * toAsciiUpperCase("gb82") // "GB82"
  */
-function toAsciiUpperCase(text: string): string {
+export function toAsciiUpperCase(text: string): string {
     let result = "";
     for (let index = 0; index < text.length; index += 1) {
         const code = text.charCodeAt(index);
