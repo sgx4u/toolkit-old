@@ -13,7 +13,7 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-`@sgx4u/token-toolkit` is a set of 2 functions that measure a text in [tokens](../../glossary.md#token-words), the unit a language model counts in. It never changes what you give it, it never throws, and it has no dependencies.
+`@sgx4u/token-toolkit` is a set of 2 functions that measure a text in [tokens](../../glossary.md#token-words), the unit a language model counts in. It never changes what you give it and has no dependencies. Ordinary text never throws; [the one exception](./02-how-it-works.md#contract) is a run of millions of characters.
 
 <br />
 

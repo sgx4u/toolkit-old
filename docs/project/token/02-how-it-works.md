@@ -13,15 +13,15 @@
 
 <h2 id="table-of-contents">📑 Table of contents</h2>
 
-- [Your input is never changed, and nothing throws](#contract)
+- [Your input is never changed](#contract)
 - [Count or estimate](#which)
 - [What you can import](#import)
 
 <br />
 
-<h2 id="contract">🧊 Your input is never changed, and nothing throws</h2>
+<h2 id="contract">🧊 Your input is never changed</h2>
 
-No function changes a value you pass in, and none throws. A function takes what its types say, and TypeScript tells you about a wrong call. If your data is not checked yet, such as parsed JSON, check it before the call.
+No function changes a value you pass in, and ordinary text never throws. The one exception: `countTokens` throws a `RangeError` when a text holds a character above U+00FF, such as `€` or a Chinese character, and an unbroken run of millions of letters or symbols. A function takes what its types say, and TypeScript tells you about a wrong call. If your data is not checked yet, such as parsed JSON, check it before the call.
 
 <br />
 

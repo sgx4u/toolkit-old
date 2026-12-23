@@ -11,10 +11,10 @@ const sizeLimitConfig = [
         name: "countTokens",
         path: "dist/index.js",
         import: "{ countTokens }",
-        limit: "983.43 kB",
+        limit: "983.42 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "983.48 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "983.64 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

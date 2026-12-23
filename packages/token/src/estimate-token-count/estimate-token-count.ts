@@ -28,17 +28,17 @@ const TOKEN_COST = 100;
  * test file. On those samples of English, French, German and Spanish prose,
  * pretty and compact JSON, CSV, UUIDs, ISO dates, URLs, Base64, logs, Markdown
  * tables, TypeScript, Python, CSS and HTML, the estimate is from the exact
- * count to 35% over it. It is about three times the count on the Russian, Hindi
- * and Arabic samples, and about 30% over on the Chinese and Japanese ones.
+ * count to 35% over it. It is about 30% over on the Chinese and Japanese
+ * samples, and about two to three times the count on Russian, Hindi, Arabic,
+ * Thai, Greek, Hebrew, Bengali and Tamil text.
  *
- * Other text of the same kinds can fall outside these ranges. Short sentences
- * and text in capitals were up to 45% over, and single TypeScript files from
- * 10% under to 80% over. Columns of numbers padded with spaces were about 20%
- * under, and indented JSON arrays of numbers about 10% under. Some
- * Latin-script languages and minified code can be a little under, and random
- * letters, long runs of different symbols and some scripts, such as Ethiopic,
- * far under. Other models count differently, so keep a margin below a hard
- * limit.
+ * Other text of the same kinds can fall outside these ranges. Short sentences,
+ * text in capitals and single TypeScript files can be well over. Single
+ * TypeScript files, columns of numbers padded with spaces and indented JSON
+ * arrays of numbers can be under. Some Latin-script languages and minified
+ * code can be a little under, and random letters, long runs of different
+ * symbols and some scripts, such as Ethiopic, far under. Other models count
+ * differently, so keep a margin below a hard limit.
  *
  * @example
  * estimateTokenCount("") // 0
