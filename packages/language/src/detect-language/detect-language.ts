@@ -2,6 +2,7 @@ import {
     languageNgramTable,
     languageTags,
 } from "../data/language-ngrams.data.js";
+import { foldText } from "../utils/folding.util.js";
 import type { DetectLanguageResultType } from "./detect-language.type.js";
 
 /** Characters read from the start of the text. */
@@ -36,7 +37,8 @@ let ngrams: Map<string, string> | undefined;
  * The letter sequences of the text are compared with those of 60 languages,
  * and a script that belongs to one more language, such as Khmer, names it.
  * The result is a BCP 47 tag without a region and a confidence above 0 and
- * at most 1. Only the first 1,000 characters are read. Text with fewer than
+ * at most 1. Only the first 1,000 characters are read, and `’` is read as
+ * `'`. Text with fewer than
  * 10 UTF-8 bytes of letters, such as nine Latin or three Chinese characters, and
  * text in an unknown script return `undefined`, and so does text that two
  * languages match equally well, such as `"Hello world"`. A sentence is usually
@@ -55,7 +57,12 @@ let ngrams: Map<string, string> | undefined;
 export function detectLanguage(
     text: string,
 ): DetectLanguageResultType | undefined {
-    const words = readByteWords(text.slice(0, maximumLength));
+    // A decomposed accent takes up to three characters before it is composed.
+    const start = foldText(text.slice(0, maximumLength * 3)).slice(
+        0,
+        maximumLength,
+    );
+    const words = readByteWords(start);
     let size = 0;
     for (const word of words) size += word.length;
     if (size < minimumBytes) return undefined;
@@ -71,7 +78,7 @@ export function detectLanguage(
             bestIndex = index;
         } else if (score > second) second = score;
     }
-    if (best === 0) return readScriptLanguage(text.slice(0, maximumLength));
+    if (best === 0) return readScriptLanguage(start);
 
     // A tie says nothing about which of the two it is.
     if (best === second) return undefined;
@@ -119,7 +126,7 @@ function readByteWords(text: string): string[] {
 /** Runs of letters in lower case. An apostrophe before a letter stays. */
 function splitLetters(text: string): string[] {
     return text
-        .replace(/[^\p{L}]+(?<!['`’])/gu, " ")
+        .replace(/[^\p{L}]+(?<!['`])/gu, " ")
         .trim()
         .toLowerCase()
         .split(" ")

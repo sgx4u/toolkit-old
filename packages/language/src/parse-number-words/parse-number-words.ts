@@ -20,7 +20,8 @@ const vocabulary: ReadonlyMap<string, TokenType> =
  *
  * It takes cardinals and ordinals, `and`, hyphens, `lakh` and `crore`, a
  * leading `minus`, `negative` or `-` and decimals after `point`, in any
- * letter case. A full stop at the end is ignored. A leading `a` or `an`
+ * letter case. A comma can follow a scale word such as `thousand`, and scale
+ * words can follow the decimals. A full stop at the end is ignored. A leading `a` or `an`
  * counts as one before `hundred`, a scale or `dozen`, and a last word
  * `dozen` counts twelve. Digits can stand before scale words, such as
  * `3 million` or `2.5 lakh`. Their commas must group thousands, or lakhs
@@ -33,6 +34,8 @@ const vocabulary: ReadonlyMap<string, TokenType> =
  * parseNumberWords("one hundred and twenty-three") // 123
  * parseNumberWords("Twenty First") // 21
  * parseNumberWords("two lakh fifty thousand") // 250000
+ * parseNumberWords("one thousand, two hundred") // 1200
+ * parseNumberWords("one point five million") // 1500000
  * parseNumberWords("minus one point five") // -1.5
  * parseNumberWords("a hundred and five") // 105
  * parseNumberWords("2.5 lakh") // 250000
@@ -47,7 +50,10 @@ export function parseNumberWords(text: string): number | undefined {
     const hasMinusSign = trimmed.startsWith("-");
     const body = hasMinusSign ? trimmed.slice(1).trimStart() : trimmed;
     if (body.startsWith("-")) return undefined;
-    const words = body.split(/[\s-]+/).filter((word) => word !== "");
+    const words = body
+        .split(/[\s-]+/)
+        .filter((word) => word !== "")
+        .map(dropScaleComma);
     const hasMinusWord = words[0] === "minus" || words[0] === "negative";
     if (hasMinusSign && hasMinusWord) return undefined;
     const sign = hasMinusSign || hasMinusWord ? -1 : 1;
@@ -81,12 +87,9 @@ export function parseNumberWords(text: string): number | undefined {
     if (whole === undefined) return undefined;
     if (point === -1) return sign * whole || 0;
 
-    const digits = words.slice(point + 1).map((word) => ones.indexOf(word));
-    if (digits.length === 0 || digits.some((digit) => digit < 0 || digit > 9)) {
-        return undefined;
-    }
+    const decimals = readDecimals(whole, words.slice(point + 1));
 
-    return sign * Number(`${whole}.${digits.join("")}`) || 0;
+    return decimals === undefined ? undefined : sign * decimals || 0;
 }
 
 /** `text` without the full stops at its end. */
@@ -95,6 +98,46 @@ function dropFullStops(text: string): string {
     while (end > 0 && text[end - 1] === ".") end -= 1;
 
     return text.slice(0, end);
+}
+
+/** `word` without the comma that can follow a scale word. */
+function dropScaleComma(word: string): string {
+    if (!word.endsWith(",")) return word;
+
+    const bare = word.slice(0, -1);
+    const kind = vocabulary.get(bare)?.kind;
+
+    return kind === "hundred" || kind === "scale" ? bare : word;
+}
+
+/**
+ * Reads the words after `point`: digit words, then any scale words, as in
+ * `one point five million`.
+ */
+function readDecimals(
+    whole: number,
+    words: readonly string[],
+): number | undefined {
+    const end = words.findIndex((word) => {
+        const kind = vocabulary.get(word)?.kind;
+
+        return kind === "hundred" || kind === "scale";
+    });
+    const scales = end === -1 ? [] : words.slice(end);
+    const digits = words
+        .slice(0, words.length - scales.length)
+        .map((word) => ones.indexOf(word));
+    if (digits.length === 0 || digits.some((digit) => digit < 0 || digit > 9)) {
+        return undefined;
+    }
+
+    const written = `${whole}.${digits.join("")}`;
+    const [first] = scales;
+    if (first === undefined) return Number(written);
+    // `one thousand point five million` is not a number.
+    if (whole >= Math.min(1000, vocabulary.get(first)!.value)) return undefined;
+
+    return readDigitsWithScales([written, ...scales]);
 }
 
 /**

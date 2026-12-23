@@ -235,4 +235,23 @@ describe("pluralize", () => {
         expect(pluralize(plural)).toBe(plural);
         expect(pluralize({ text: plural, count: 1 })).toBe(text);
     });
+
+    it("adds s after a hard ch and leaves a possessive", () => {
+        for (const word of [
+            "patriarch",
+            "matriarch",
+            "oligarch",
+            "eunuch",
+            "hierarch",
+            "loch",
+            "conch",
+            "biotech",
+        ]) {
+            expect(pluralize(word)).toBe(`${word}s`);
+            expect(pluralize(`${word}s`)).toBe(`${word}s`);
+            expect(pluralize({ text: `${word}s`, count: 1 })).toBe(word);
+        }
+        expect(pluralize("McDonald's")).toBe("McDonald's");
+        expect(pluralize("child’s")).toBe("child’s");
+    });
 });

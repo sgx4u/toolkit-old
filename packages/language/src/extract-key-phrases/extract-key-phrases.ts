@@ -1,5 +1,6 @@
 import { readTextArguments } from "../utils/arguments.util.js";
 import { toCount } from "../utils/count.util.js";
+import { foldText } from "../utils/folding.util.js";
 import { singularForm } from "../utils/inflection.util.js";
 import { readLocale } from "../utils/locale.util.js";
 import { createContentWordReader } from "../utils/stop-words.util.js";
@@ -22,7 +23,8 @@ type PhraseType = {
  * The call takes the text itself or one arguments object. A phrase is a run
  * of words with no stop word, punctuation or line break inside it, such as
  * `machine learning`. A hyphenated word stays whole. A phrase of numbers
- * only is dropped. Phrases are compared without case, and in English a
+ * only is dropped. Phrases are compared without case, with `’` as `'` and a
+ * decomposed accent as the composed letter, and in English a
  * singular and a plural count as one.
  *
  * The score follows RAKE (Rapid Automatic Keyword Extraction): each word
@@ -126,7 +128,7 @@ function listPhrases(
             readContentWord(value) ?? (value.includes("-") ? value : undefined);
         if (word !== value) endPhrase();
         if (word === undefined) continue;
-        const lower = word.toLowerCase();
+        const lower = foldText(word).toLowerCase();
         words.push(words.length === 0 ? word : `${joint}${word}`);
         keys.push(isEnglish ? singularForm(lower) : lower);
         joint = "";

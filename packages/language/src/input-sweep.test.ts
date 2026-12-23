@@ -30,10 +30,32 @@ const ordinaryArguments: Record<string, unknown> = {
     pluralize: "Hello",
     removeStopWords: "Hello",
     singularize: "Hello",
-    soundsAlike: { first: "karolin", second: "kathrin" },
+    soundsAlike: {
+        first: "karolin",
+        second: "kathrin",
+        algorithm: "soundex",
+    },
     spellCurrency: { amount: 1.5, currency: "USD" },
     spellNumber: 1,
     stemWord: "Hello",
+};
+
+/**
+ * The arguments object of each export whose ordinary argument is bare, so the
+ * optional fields are swept too.
+ */
+const objectArguments: Record<string, unknown> = {
+    extractKeyPhrases: { text: "Hello", limit: 1 },
+    extractKeywords: { text: "Hello", limit: 1 },
+    findProfanity: {
+        text: "Hello",
+        extraWords: ["hello"],
+        allowedWords: ["hi"],
+    },
+    getOrdinal: { count: 1 },
+    pluralize: { text: "Hello", count: 2 },
+    removeStopWords: { text: "Hello", locale: "en" },
+    spellNumber: { count: 1, britishAnd: true, ordinal: true },
 };
 
 const awkwardTexts = [
@@ -85,10 +107,11 @@ describe("input sweep", () => {
                 >
             )[name]!;
 
-            for (const argument of listArguments(
-                name,
-                ordinaryArguments[name],
-            )) {
+            const object = objectArguments[name];
+            for (const argument of [
+                ...listArguments(name, ordinaryArguments[name]),
+                ...(object === undefined ? [] : listArguments(name, object)),
+            ]) {
                 call(argument);
             }
         },
@@ -126,6 +149,8 @@ function listArguments(name: string, ordinary: unknown): unknown[] {
 /** Awkward forms of one value, chosen from the field name and the value's kind. */
 function listAwkwardValues(value: unknown, field: string): unknown[] {
     if (field === "locale") return [awkwardLocale, "", "en_US"];
+    if (field === "algorithm") return ["metaphone", "double-metaphone"];
+    if (typeof value === "boolean") return [!value];
     if (typeof value === "string") return awkwardTexts;
     if (typeof value === "number") return awkwardNumbers;
     if (Array.isArray(value)) return [[], [""], ["\uD800"]];

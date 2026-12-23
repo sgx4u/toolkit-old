@@ -5,12 +5,14 @@ import {
     irregularPlurals,
     manCompoundExpression,
     singularsEndingInE,
+    singularsEndingInHardCh,
     singularsEndingInS,
     singularsEndingInU,
     spokenAcronyms,
     uncountableWords,
     vowelAcronyms,
 } from "../data/inflection.data.js";
+import { foldText } from "./folding.util.js";
 
 const uncountableSet = /* @__PURE__ */ new Set(uncountableWords);
 const singularToPlural = /* @__PURE__ */ new Map(
@@ -27,6 +29,8 @@ const compoundLookalikeSet = /* @__PURE__ */ new Set(compoundLookalikes);
 const singularInSSet = /* @__PURE__ */ new Set(singularsEndingInS);
 const singularInESet = /* @__PURE__ */ new Set(singularsEndingInE);
 const singularInUSet = /* @__PURE__ */ new Set(singularsEndingInU);
+const hardChSet = /* @__PURE__ */ new Set(singularsEndingInHardCh);
+const possessiveExpression = /['’]s$/iu;
 const sibilantExpression = /(?:s|x|z|ch|sh)$/u;
 const consonantYExpression = /(?:[^aeiou]|qu)y$/u;
 const headCompoundTails = ["-in-law", "-in-chief", "-at-law"];
@@ -83,7 +87,7 @@ const vowelSoundExpression = /^(?:heir|honest|honor|honour|hour|x[^aeiouy])/u;
  * letter, except a known acronym that is said as a word, such as `NASA`.
  */
 export function englishArticle(word: string): string {
-    const spoken = dropLeadingNonLetters(word);
+    const spoken = dropLeadingNonLetters(foldText(word));
     if (spoken.length > 0 && isDigit(spoken.charAt(0))) {
         return startsWithVowelNumber(spoken) ? "an" : "a";
     }
@@ -103,8 +107,9 @@ export function englishArticle(word: string): string {
 }
 
 /**
- * The singular form of `word`, keeping the caller's casing. In a phrase the
- * last word is read, or the word before ` of `. Spaces and punctuation after
+ * The singular form of `word`, keeping the caller's casing. A possessive
+ * such as `child's` stays. In a phrase the last word is read, or the word
+ * before ` of `. Spaces and punctuation after
  * the noun are kept.
  */
 export function singularForm(word: string): string {
@@ -261,6 +266,8 @@ function matchCase({
 function toSingularLower(word: string): string {
     const lower = word.toLowerCase();
     if (uncountableSet.has(lower) || singularToPlural.has(lower)) return lower;
+    // The `s` of `child's` is not a plural ending.
+    if (possessiveExpression.test(lower)) return lower;
 
     const irregular = pluralToSingular.get(lower);
     if (irregular !== undefined) return irregular;
@@ -334,6 +341,8 @@ function irregularPlural(singular: string): string {
 function toPluralLower(singular: string): string {
     // A text of punctuation alone has no noun.
     if (singular === "" || uncountableSet.has(singular)) return singular;
+    if (possessiveExpression.test(singular)) return singular;
+    if (hardChSet.has(singular)) return `${singular}s`;
 
     const irregular = singularToPlural.get(singular);
     if (irregular !== undefined) return irregular;

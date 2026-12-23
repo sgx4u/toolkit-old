@@ -59,7 +59,7 @@ Callers write correct English around a word or a number, measure and compare wor
 packages/language/package.json      name @sgx4u/language-toolkit, one export ".", scripts
 packages/language/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
 packages/language/src/data/         inflection, number words, offensive words, stop words, syllable exceptions and language letter sequences
-packages/language/src/utils/        helpers two or more functions share: arguments, counts, locale, inflection, English counts, number words, phonetic letters and content words
+packages/language/src/utils/        helpers two or more functions share: arguments, counts, locale, inflection, text folding, English counts, number words, phonetic letters and content words
 packages/language/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
 packages/language/src/hostile-input.test.ts   every export finishes a 100,000 character input in time
 packages/language/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary
@@ -76,6 +76,7 @@ packages/language/README.md         what it is, install, usage, conventions and 
 - Types are the contract: no run-time check of a typed argument, no function throws, and no function mutates its input.
 - Each data set is one file in `src/data/`, imported only by the function that needs it or the helper such functions share. A set taken from elsewhere names its source and license at the top ([D-001](#d-001)).
 - Words and sentences are counted with `countWords` and `countSentences` of `@sgx4u/string-toolkit`, and accents are removed with its `removeDiacritics`. Do not copy them here.
+- Text is compared in the form `foldText` of `utils/folding.util.ts` gives: NFC, with a straight apostrophe. What the caller reads back is their own text.
 - A `locale` is read by `readLocale` in `utils/locale.util.ts`. A tag `Intl` refuses, an empty list and an omitted locale all mean English.
 - Text of a language is split into words with `Intl.Segmenter`, and never with a list of separators.
 - Every regular expression on caller text is linear, and `src/hostile-input.test.ts` times every export on 100,000 characters.

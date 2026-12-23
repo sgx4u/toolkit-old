@@ -7,7 +7,9 @@ import { englishArticle } from "../utils/inflection.util.js";
  * silent. `unicorn` takes `a` because it starts with a "you" sound. `8`
  * takes `an`. `FBI` takes `an` because the letter name starts with a vowel
  * sound. A common acronym that is said as a word follows the word, so
- * `NASA` takes `a`. An empty text takes `a`. Nothing throws and the input is not
+ * `NASA` takes `a`. Any other word in capitals is read letter by letter too,
+ * because it cannot be told from an initialism: `SALE` takes `an`, as `S` is
+ * said "ess". Give a shouted word in lower case. An empty text takes `a`. Nothing throws and the input is not
  * mutated.
  *
  * @decision The rules are English only, so there is no `locale` option.

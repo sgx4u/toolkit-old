@@ -79,4 +79,12 @@ describe("extractKeyPhrases", () => {
         extractKeyPhrases("cat ".repeat(20_000));
         expect(performance.now() - started).toBeLessThan(3000);
     });
+
+    it("counts both accent forms and both apostrophes as one", () => {
+        const text = `baker’s café, baker's ${"café".normalize("NFD")}`;
+
+        expect(extractKeyPhrases(text)).toEqual([
+            { phrase: "baker’s café", score: 8 },
+        ]);
+    });
 });

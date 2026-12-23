@@ -88,4 +88,13 @@ describe("getIndefiniteArticle", () => {
             expect(getIndefiniteArticle(word)).toBe("a");
         },
     );
+
+    it("reads a word in capitals letter by letter", () => {
+        expect(getIndefiniteArticle("SALE")).toBe("an");
+        expect(getIndefiniteArticle("sale")).toBe("a");
+    });
+
+    it("gives both accent forms one article", () => {
+        expect(getIndefiniteArticle("über".normalize("NFD"))).toBe("an");
+    });
 });

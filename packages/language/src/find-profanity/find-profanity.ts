@@ -1,6 +1,7 @@
 import { removeDiacritics } from "@sgx4u/string-toolkit";
 import { englishProfanity } from "../data/profanity.data.js";
 import { readTextArguments } from "../utils/arguments.util.js";
+import { foldText } from "../utils/folding.util.js";
 import { readLocale } from "../utils/locale.util.js";
 import type {
     FindProfanityArgumentsType,
@@ -62,7 +63,7 @@ let englishIndex: WordIndexType | undefined;
  *
  * The call takes the text itself or one arguments object. Only whole words
  * are found, so `"class"` and `"Scunthorpe"` pass. Case and Latin accents
- * are ignored. Simple disguises are read: digits and symbols for letters
+ * are ignored, and a decomposed accent is the composed letter. Simple disguises are read: digits and symbols for letters
  * (`sh1t`, `a$$`), `*` inside a word (`f*ck`) and a letter repeated three
  * times or more (`fuuuck`). Letters spaced apart (`f u c k`) and words
  * joined together (`MyAssHat`) are not found. Text written without spaces,
@@ -97,6 +98,10 @@ export function findProfanity(
         allowedWords = [],
     } = readTextArguments<FindProfanityArgumentsType>(input);
     const extra = extraWords.map(toPlainForm);
+    // Words are compared in plain form and reported as the caller wrote them.
+    const written = new Map(
+        extraWords.map((word) => [toPlainForm(word), word.toLowerCase()]),
+    );
     const indexes = [buildIndex(extra)];
     const tags = readLocale(locale);
     const language = (tags?.[0] ?? "en").split("-")[0];
@@ -113,7 +118,7 @@ export function findProfanity(
     for (const token of text.matchAll(/[\p{L}\p{M}\p{N}@$*!|+]+/gu)) {
         for (const { word, start, end } of matchParts(token[0], search)) {
             matches.push({
-                word,
+                word: written.get(word) ?? word,
                 start: token.index + start,
                 end: token.index + end,
             });
@@ -123,9 +128,9 @@ export function findProfanity(
     return matches;
 }
 
-/** The form words are compared in: lower case, without Latin accents. */
+/** The form words are compared in: folded, lower case, no Latin accents. */
 function toPlainForm(word: string): string {
-    return removeDiacritics(word.toLowerCase());
+    return removeDiacritics(foldText(word).toLowerCase());
 }
 
 /** Groups `words` by their squeezed form. */

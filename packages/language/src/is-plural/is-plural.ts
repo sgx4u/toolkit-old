@@ -5,7 +5,7 @@ import { pluralForm, singularForm } from "../utils/inflection.util.js";
  *
  * Uncountable words such as `sheep` and `news` are plural. Both plurals
  * of a noun that has two, such as `volcanos` and `volcanoes`, are accepted.
- * An empty string is not. Comparison ignores case. Nothing throws and the
+ * An empty string is not, nor is a possessive such as `child's`. Comparison ignores case. Nothing throws and the
  * input is not mutated.
  *
  * @decision The rules are English only, so there is no `locale` option.
@@ -19,7 +19,7 @@ import { pluralForm, singularForm } from "../utils/inflection.util.js";
  * @see {@link singularize} Returns the singular of a noun.
  */
 export function isPlural(text: string): boolean {
-    if (text.length === 0) return false;
+    if (text.length === 0 || /['’]s$/iu.test(text)) return false;
 
     const word = text.toLowerCase();
     return word !== singularForm(word) || word === pluralForm(word);

@@ -33,7 +33,9 @@ No function changes a value you pass in, and none throws. A function takes what 
 
 The word forms, number words, syllables, readability scores and phonetic codes follow English. `removeStopWords`, `extractKeywords` and `extractKeyPhrases` take a `locale` for the list of [stop words](../../glossary.md#language-words), and `formatCount` takes one for its number. A language without a list keeps every word, and a malformed locale such as `"en_US"` is read as English.
 
-`pluralize`, `singularize` and `formatCount` inflect the last word of a phrase, and in an `X of Y` phrase the noun before `of`, so `cup of coffee` becomes `cups of coffee`. Spaces and punctuation after the noun are kept.
+`pluralize`, `singularize` and `formatCount` inflect the last word of a phrase, and in an `X of Y` phrase the noun before `of`, so `cup of coffee` becomes `cups of coffee`. Spaces and punctuation after the noun are kept, and a possessive such as `child's` stays as it is.
+
+Where words are compared, `’` counts as `'` and an accent typed as a separate mark counts as the composed letter. A `stemWord` stem is written that way; other text you get back is as you wrote it. `getIndefiniteArticle` reads a word in capitals letter by letter, so give a shouted word in lower case.
 
 ```ts
 import {
@@ -60,7 +62,7 @@ removeStopWords("the cat and the hat");
 
 <h2 id="numbers">🔢 Numbers in words</h2>
 
-Large numbers follow millions unless you ask for `system: "indian"`, which groups by lakh and crore. `parseNumberWords` reads both, and gives `undefined` for text that is not one number. `spellCurrency` rounds to the ISO 4217 decimal places of each currency it names, on every runtime.
+Large numbers follow millions unless you ask for `system: "indian"`, which groups by lakh and crore. `parseNumberWords` reads both, and gives `undefined` for text that is not one number. `spellCurrency` rounds to the ISO 4217 decimal places of each currency it names, on every runtime, with a half going away from zero as the number is written.
 
 ```ts
 import {

@@ -9,7 +9,8 @@ import type { PluralizeArgumentsType } from "./pluralize.type.js";
  * The call takes the noun itself or one arguments object. Count `1`
  * returns the singular. Every other count returns the plural, including
  * `0`. The word is reduced to a singular before it is pluralized, so a
- * plural input is not pluralized twice. Uncountable words stay the same. A
+ * plural input is not pluralized twice. Uncountable words and possessives
+ * such as `child's` stay the same. A
  * compound such as `mother-in-law` or `passer-by` inflects its first word.
  * In a phrase the last word is inflected, so `air traffic` stays the same.
  * In an `X of Y` phrase the noun before ` of ` is inflected, such as

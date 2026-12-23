@@ -5,7 +5,8 @@ import { singularForm } from "../utils/inflection.util.js";
  *
  * Uncountable words stay the same. In a phrase the last word is read, or the
  * noun before ` of ` in an `X of Y` phrase. Spaces and punctuation after the
- * noun are kept, as is the caller's casing. An empty text returns `""`.
+ * noun are kept, as is the caller's casing. A possessive such as `child's`
+ * stays. An empty text returns `""`.
  * Nothing throws and the input is not mutated.
  *
  * @decision The rules are English only, so there is no `locale` option.

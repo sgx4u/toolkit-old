@@ -119,4 +119,15 @@ describe("parseNumberWords", () => {
         expect(parseNumberWords("one crore crore crore")).toBeUndefined();
         expect(parseNumberWords("one lakh two lakh")).toBeUndefined();
     });
+
+    it("reads a comma after a scale and scales after decimals", () => {
+        expect(parseNumberWords("one thousand, two hundred")).toBe(1200);
+        expect(parseNumberWords("one point five million")).toBe(1_500_000);
+        expect(parseNumberWords("minus point five lakh")).toBe(-50_000);
+        expect(parseNumberWords("one, two")).toBeUndefined();
+        expect(
+            parseNumberWords("one thousand point five million"),
+        ).toBeUndefined();
+        expect(parseNumberWords("one point million")).toBeUndefined();
+    });
 });

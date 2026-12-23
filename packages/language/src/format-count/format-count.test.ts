@@ -47,4 +47,10 @@ describe("formatCount", () => {
         expect(formatCount(input)).toBe("2 apples");
         expect(input).toEqual({ text: "apple", count: 2, locale: "en" });
     });
+
+    it("keeps a possessive whole", () => {
+        expect(formatCount({ text: "McDonald's", count: 1 })).toBe(
+            "1 McDonald's",
+        );
+    });
 });

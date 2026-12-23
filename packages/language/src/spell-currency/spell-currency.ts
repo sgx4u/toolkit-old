@@ -71,7 +71,9 @@ const namedMinorDigits: ReadonlyMap<string, number> = new Map([
  * Writes an amount of money in English words.
  *
  * The amount is rounded to the minor unit of the currency, such as two
- * decimals for `USD`, three for `KWD` and none for `JPY`. The codes with unit
+ * decimals for `USD`, three for `KWD` and none for `JPY`. It is rounded as
+ * the number is written, with a half going away from zero, so `1.005` `USD`
+ * is one dollar and one cent. The codes with unit
  * names follow ISO 4217, and another code follows the runtime's `Intl`.
  *
  * These codes have unit names: `AED`, `ARS`, `AUD`, `BDT`, `BHD`, `BRL`,
@@ -93,6 +95,8 @@ const namedMinorDigits: ReadonlyMap<string, number> = new Map([
  * spellCurrency({ amount: -2.5, currency: "GBP" })
  * // "minus two pounds and fifty pence"
  * spellCurrency({ amount: 0.5, currency: "USD" }) // "fifty cents"
+ * spellCurrency({ amount: 1.005, currency: "USD" })
+ * // "one dollar and one cent"
  * spellCurrency({ amount: 5, currency: "XAU" }) // "five XAU"
  * spellCurrency({ amount: 5, currency: "dollars" }) // undefined
  * @see {@link spellNumber} Writes a number in words.
@@ -106,10 +110,10 @@ export function spellCurrency({
     if (!/^[A-Z]{3}$/.test(code)) return undefined;
     if (!(Math.abs(amount) <= Number.MAX_SAFE_INTEGER)) return undefined;
 
-    const fixed = Math.abs(amount).toFixed(countMinorDigits(code));
-    const [whole = "0", fraction = "0"] = fixed.split(".");
-    const major = BigInt(whole);
-    const minor = BigInt(fraction);
+    const digits = countMinorDigits(code);
+    const units = countMinorUnits(Math.abs(amount), digits);
+    const major = units / 10n ** BigInt(digits);
+    const minor = units % 10n ** BigInt(digits);
     const names = unitNames.get(code);
     const [one, many, minorOne, minorMany] = names ?? [
         code,
@@ -144,4 +148,17 @@ function countMinorDigits(code: string): number {
     });
 
     return format.resolvedOptions().maximumFractionDigits ?? 2;
+}
+
+/**
+ * `amount`, not negative, in minor units of `digits` decimals. It is rounded
+ * half up as its decimal text reads, which `toFixed` does not do.
+ */
+function countMinorUnits(amount: number, digits: number): bigint {
+    // Only an amount under 0.000001 is written with an exponent here.
+    const text = amount < 1e-6 ? "0" : String(amount);
+    const [whole = "0", fraction = ""] = text.split(".");
+    const units = BigInt(whole + fraction.slice(0, digits).padEnd(digits, "0"));
+
+    return fraction.charAt(digits) >= "5" ? units + 1n : units;
 }

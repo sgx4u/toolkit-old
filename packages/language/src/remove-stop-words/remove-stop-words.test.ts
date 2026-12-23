@@ -49,4 +49,15 @@ describe("removeStopWords", () => {
         expect(removeStopWords(`${"the ".repeat(20_000)}cat`)).toBe("cat");
         expect(Date.now() - started).toBeLessThan(3000);
     });
+
+    it("drops stop words typed with decomposed accents", () => {
+        const text = "même le café était là".normalize("NFD");
+
+        expect(removeStopWords({ text, locale: "fr" })).toBe(
+            "café là".normalize("NFD"),
+        );
+        expect(
+            removeStopWords({ text: "l’étais".normalize("NFD"), locale: "fr" }),
+        ).toBe("");
+    });
 });

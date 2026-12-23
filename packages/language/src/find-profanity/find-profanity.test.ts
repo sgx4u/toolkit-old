@@ -145,7 +145,7 @@ describe("findProfanity", () => {
                 locale: "de",
                 extraWords: ["scheiße"],
             }),
-        ).toEqual([{ word: "scheisse", start: 0, end: 7 }]);
+        ).toEqual([{ word: "scheiße", start: 0, end: 7 }]);
     });
 
     it("finishes long hostile text quickly", () => {
@@ -159,5 +159,17 @@ describe("findProfanity", () => {
             extraWords: ["バカ"],
         });
         expect(performance.now() - started).toBeLessThan(3000);
+    });
+
+    it("finds decomposed text and reports the caller's entry", () => {
+        for (const word of ["ばか", "바보", "ё"]) {
+            const text = word.normalize("NFD");
+            expect(findProfanity({ text, extraWords: [word] })).toEqual([
+                { word, start: 0, end: text.length },
+            ]);
+        }
+        expect(
+            findProfanity({ text: "cabron", extraWords: ["Cabrón"] }),
+        ).toEqual([{ word: "cabrón", start: 0, end: 6 }]);
     });
 });

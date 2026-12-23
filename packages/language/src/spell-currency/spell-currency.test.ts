@@ -49,4 +49,22 @@ describe("spellCurrency", () => {
     ])("gives undefined for %d %j", (amount, currency) => {
         expect(spellCurrency({ amount, currency })).toBeUndefined();
     });
+
+    it("rounds half up as the amount is written", () => {
+        expect(spellCurrency({ amount: 1.005, currency: "USD" })).toBe(
+            "one dollar and one cent",
+        );
+        expect(spellCurrency({ amount: 1.255, currency: "USD" })).toBe(
+            "one dollar and twenty-six cents",
+        );
+        expect(spellCurrency({ amount: -0.995, currency: "USD" })).toBe(
+            "minus one dollar",
+        );
+        expect(spellCurrency({ amount: 2.5, currency: "JPY" })).toBe(
+            "three yen",
+        );
+        expect(spellCurrency({ amount: 1e-7, currency: "USD" })).toBe(
+            "zero dollars",
+        );
+    });
 });

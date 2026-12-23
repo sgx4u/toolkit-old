@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { pluralize } from "../pluralize/pluralize.js";
 import { singularize } from "./singularize.js";
 
 describe("singularize", () => {
@@ -69,5 +70,21 @@ describe("singularize", () => {
         const started = Date.now();
         expect(singularize(text)).toBe("a".repeat(99_999));
         expect(Date.now() - started).toBeLessThan(3000);
+    });
+
+    it("keeps the e of nouns in -che, -oe, -sse, -xe and -ie", () => {
+        for (const word of (
+            "cloche douche ceviche pastiche cartouche gouache microfiche backhoe " +
+            "mistletoe lacrosse bouillabaisse annexe hoagie cabbie overuse"
+        ).split(" ")) {
+            expect(singularize(`${word}s`)).toBe(word);
+            expect(pluralize(word)).toBe(`${word}s`);
+        }
+    });
+
+    it("leaves a possessive as it is", () => {
+        expect(singularize("McDonald's")).toBe("McDonald's");
+        expect(singularize("child’s")).toBe("child’s");
+        expect(singularize("the CHILD'S")).toBe("the CHILD'S");
     });
 });

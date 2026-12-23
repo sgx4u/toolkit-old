@@ -11,28 +11,28 @@ const sizeLimitConfig = [
         name: "pluralize",
         path: "dist/index.js",
         import: "{ pluralize }",
-        limit: "3.63 kB",
+        limit: "4.13 kB",
         brotli: true,
     },
     {
         name: "findProfanity",
         path: "dist/index.js",
         import: "{ findProfanity }",
-        limit: "2.01 kB",
+        limit: "2.06 kB",
         brotli: true,
     },
     {
         name: "extractKeyPhrases",
         path: "dist/index.js",
         import: "{ extractKeyPhrases }",
-        limit: "11.76 kB",
+        limit: "12.12 kB",
         brotli: true,
     },
     {
         name: "removeStopWords",
         path: "dist/index.js",
         import: "{ removeStopWords }",
-        limit: "8.24 kB",
+        limit: "8.32 kB",
         brotli: true,
     },
     {
@@ -46,10 +46,10 @@ const sizeLimitConfig = [
         name: "detectLanguage",
         path: "dist/index.js",
         import: "{ detectLanguage }",
-        limit: "351.97 kB",
+        limit: "351.96 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "406.32 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "406.93 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

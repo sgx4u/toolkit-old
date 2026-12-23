@@ -33,7 +33,10 @@ export type FindProfanityArgumentsType = {
 
 /** One offensive word in a text. */
 export type ProfanityMatchType = {
-    /** The listed word that was found, in lower case. */
+    /**
+     * The word that was found, in lower case: your `extraWords` entry as you
+     * wrote it, or else the word of the built-in list.
+     */
     word: string;
     /** Index in the text where the word starts. */
     start: number;

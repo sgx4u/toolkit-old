@@ -43,4 +43,8 @@ describe("isPlural", () => {
         expect(isPlural(text)).toBe(true);
         expect(Date.now() - started).toBeLessThan(3000);
     });
+
+    it("does not take a possessive as a plural", () => {
+        expect(isPlural("child's")).toBe(false);
+    });
 });
