@@ -1,10 +1,14 @@
 {
     "name": "@sgx4u/phone-toolkit",
     "version": "1.0.0",
-    "description": "Checks and formats phone numbers of 245 countries and regions.",
+    "description": "Checks, splits, formats and finds phone numbers of 245 countries and regions.",
     "keywords": [
         "phone",
         "phone-toolkit",
+        "phone-number",
+        "e164",
+        "validation",
+        "formatting",
         "helpers",
         "typescript",
         "utility"
