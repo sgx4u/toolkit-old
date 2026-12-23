@@ -21,7 +21,8 @@ import type {
  * method needs a `this`.
  *
  * @throws What a guard or an action threw, from `send` or `can`.
- * @throws An `Error` from `send` inside a guard or an action.
+ * @throws An `Error` from `send` inside a guard, an action, `onEnter` or
+ * `onExit`.
  * @throws What a listener threw, from `send`, when there is no `onError`.
  * @example
  * const request = createStateMachine({
