@@ -346,6 +346,63 @@ describe("readLlmStream calls of compatible servers", () => {
         });
     });
 
+    it.each<[string, object[], [string, object][]]>([
+        [
+            "another function, with no arguments and no index",
+            [
+                call(undefined, undefined, "list_files", ""),
+                call(undefined, undefined, "delete_all", ""),
+            ],
+            [
+                ["list_files", {}],
+                ["delete_all", {}],
+            ],
+        ],
+        [
+            "another function, with an empty id and one index",
+            [
+                call(0, "", "get_weather", '{"city":"Pune"}'),
+                call(0, "", "get_time", '{"zone":"IST"}'),
+            ],
+            [
+                ["get_weather", { city: "Pune" }],
+                ["get_time", { zone: "IST" }],
+            ],
+        ],
+        [
+            "the same function after complete arguments",
+            [
+                call(0, undefined, "get", '{"id":'),
+                call(0, undefined, undefined, "1}"),
+                call(0, undefined, "get", '{"id":2}'),
+            ],
+            [
+                ["get", { id: 1 }],
+                ["get", { id: 2 }],
+            ],
+        ],
+        [
+            "a name repeated in every piece of one call",
+            [
+                call(0, undefined, "get", '{"at":{"id":1}'),
+                call(0, undefined, "get", ',"all":true'),
+                call(0, undefined, "get", "}"),
+                call(0, undefined, "get", ""),
+            ],
+            [["get", { at: { id: 1 }, all: true }]],
+        ],
+    ])("reads calls told apart by %s", async (_, pieces, expected) => {
+        const parts = await read("openai-chat", [
+            ...pieces.map((piece) => chat({ tool_calls: [piece] })),
+            stop,
+        ]);
+        expect(parts.filter((part) => part.type === "toolCall")).toEqual(
+            expected.map(([name, args], index) =>
+                toolCall(index, undefined, name, args),
+            ),
+        );
+    });
+
     it("keeps apart calls of one chunk with no index and no id", async () => {
         const parts = await read("openai-chat", [
             chat({
@@ -934,7 +991,11 @@ describe("readLlmStream errors", () => {
             list({ source: response, provider: "openai" }),
         ).rejects.toMatchObject({
             name: "ServerSentEventResponseError",
+            message:
+                "readLlmStream: response must have a 2xx status, received 429",
+            stack: expect.stringContaining("readLlmStream:"),
             status: 429,
+            response,
         });
         await expect(
             list({

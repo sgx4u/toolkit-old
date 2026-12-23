@@ -128,6 +128,10 @@ const readers: Readonly<
  * `text/event-stream`. For a failed request, read the body of
  * `error.response` and give it to {@link parseLlmError}.
  *
+ * A Chat Completions piece that no `id` or `index` tells apart starts a new
+ * call when it names another function than the call before it, or names the
+ * same one again, with arguments, after complete arguments.
+ *
  * Token counts of Chat Completions arrive only when the request sets
  * `stream_options: { include_usage: true }`. Gemini function call arguments
  * that are streamed in pieces, a Vertex AI option, are not read and reject.
@@ -163,7 +167,7 @@ export async function* readLlmStream({
     undefined
 > {
     const state = createState(provider);
-    const events = renameRangeError(
+    const events = renameReaderError(
         readServerSentEvents({
             source,
             ...(signal !== undefined && { signal }),
@@ -206,10 +210,10 @@ export async function* readLlmStream({
 }
 
 /**
- * Names this package's function in the range errors of the event reader. An
- * error of the source passes through as it is.
+ * Names this package's function in the range and response errors of the event
+ * reader. An error of the source passes through as it is.
  */
-async function* renameRangeError(
+async function* renameReaderError(
     events: AsyncIterable<ServerSentEventType>,
 ): AsyncGenerator<ServerSentEventType, void, undefined> {
     try {
@@ -217,11 +221,19 @@ async function* renameRangeError(
     } catch (error) {
         const prefix = "readServerSentEvents:";
         const isFromReader =
-            error instanceof RangeError && error.message.startsWith(prefix);
+            error instanceof Error &&
+            error.message.startsWith(prefix) &&
+            (error instanceof RangeError ||
+                error.name === "ServerSentEventResponseError");
         if (!isFromReader) throw error;
-        throw new RangeError(error.message.replace(prefix, "readLlmStream:"), {
-            cause: error,
-        });
+        const message = error.message.replace(prefix, "readLlmStream:");
+        if (error instanceof RangeError) {
+            throw new RangeError(message, { cause: error });
+        }
+        // The same error is thrown, so its status and response stay with it.
+        error.stack &&= error.stack.replace(error.message, message);
+        error.message = message;
+        throw error;
     }
 }
 
@@ -683,10 +695,17 @@ function readChatCall(
     const index = call["index"] ?? position ?? state.lastIndex;
     let slot = state.slots.get(index) ?? index;
     let pending = state.pending.get(slot);
+    const name = toText(called["name"]);
+    const value = called[isCustom ? "input" : "arguments"];
     // Some send one index for every call, and only the id tells them apart.
     if (pending?.id !== undefined && id !== undefined && pending.id !== id) {
         slot = id;
         pending = state.pending.get(slot);
+    }
+    // Others send no id either, and only the name and arguments are left.
+    if (pending !== undefined && isNextCall(pending, id, name, value)) {
+        slot = Symbol();
+        pending = undefined;
     }
     if (pending === undefined) {
         pending = openCall(slot, state);
@@ -695,14 +714,48 @@ function readChatCall(
     state.slots.set(index, slot);
     state.lastIndex = index;
     pending.id ??= id;
-    pending.name ||= toText(called["name"]);
+    pending.name ||= name;
     pending.isFreeText ||= isCustom;
     for (const [key, value] of Object.entries(call)) {
         if (!["index", "id", "type", "function", "custom"].includes(key)) {
             pending.extra[key] = value;
         }
     }
-    addArguments(pending, called[isCustom ? "input" : "arguments"], state);
+    addArguments(pending, value, state);
+}
+
+/**
+ * Whether a piece starts another call than the pending one. A server may
+ * repeat the name in every piece of one call, so the same name counts only
+ * when the piece brings arguments and the pending ones are already complete.
+ */
+function isNextCall(
+    pending: PendingCallType,
+    id: string | undefined,
+    name: string,
+    value: unknown,
+): boolean {
+    if (name === "" || pending.name === "") return false;
+    if (id !== undefined && id === pending.id) return false;
+    if (name !== pending.name) return true;
+    const hasArguments =
+        typeof value === "object"
+            ? value !== null
+            : toText(value).trim() !== "";
+
+    return hasArguments && !pending.isFreeText && isCompleteObject(pending);
+}
+
+/** Whether the arguments of a call so far are the JSON text of an object. */
+function isCompleteObject({ texts }: PendingCallType): boolean {
+    // Joined only at a closing brace, so that long arguments stay fast.
+    if (!texts.at(-1)?.trimEnd().endsWith("}")) return false;
+    try {
+        JSON.parse(texts.join(""));
+        return true;
+    } catch {
+        return false;
+    }
 }
 
 /** Adds a piece of reasoning, a blank line between two blocks of it. */

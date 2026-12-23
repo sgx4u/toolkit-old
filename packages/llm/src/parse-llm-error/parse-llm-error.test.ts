@@ -110,6 +110,28 @@ describe("parseLlmError", () => {
         expect(parseLlmError(body)?.kind).toBe(kind);
     });
 
+    it("reads a numeric code with no other name as the HTTP status", () => {
+        const body = { error: { code: 429, message: "Slow down." } };
+        const expected = {
+            kind: "rateLimit",
+            message: "Slow down.",
+            status: 429,
+            code: undefined,
+            provider: "openai",
+            isRetryable: true,
+        };
+        expect(parseLlmError(body)).toEqual(expected);
+        expect(
+            parseLlmError(
+                Object.assign(new Error(JSON.stringify(body)), {
+                    status: 429,
+                }),
+            ),
+        ).toEqual(expected);
+        expect(parseLlmError({ error: { code: 1001 } })).toBeUndefined();
+        expect(parseLlmError({ error: { code: -32000 } })).toBeUndefined();
+    });
+
     it("gives every field", () => {
         expect(parseLlmError(gemini(503, "UNAVAILABLE", "Busy."))).toEqual({
             kind: "overloaded",
@@ -179,7 +201,7 @@ describe("parseLlmError", () => {
         "<html>502</html>",
         new Error("Connection error."),
         { error: "model not found" },
-        { error: { message: "no", code: 429 } },
+        { error: { message: "no", code: 1001 } },
         { error: { code: "rate_limit_exceeded", message: "no" } },
         openai("odd", "odd"),
         openai("toString", "constructor"),

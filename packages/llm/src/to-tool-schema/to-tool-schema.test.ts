@@ -486,6 +486,35 @@ describe("toToolSchema", () => {
         expect(property("gemini", { prefixItems })).toEqual({ prefixItems });
     });
 
+    it("warns of a property or items with no type for OpenAI", () => {
+        const schema = {
+            type: "object",
+            properties: {
+                meta: {},
+                note: { description: "Anything." },
+                list: { type: "array", items: {} },
+                rows: { items: { type: "string" } },
+                id: { const: 1 },
+                unit: { enum: ["c"] },
+                any: { anyOf: [{ type: "string" }] },
+                ref: { $ref: "#/$defs/name" },
+            },
+            $defs: { name: { type: "string" } },
+        };
+        const warned = (provider: "openai" | "gemini"): string[] =>
+            toToolSchema({ schema, provider })
+                .warnings.filter((warning) => warning.action === "warned")
+                .map((warning) => warning.path);
+
+        expect(warned("openai")).toEqual([
+            "/properties/list/items/type",
+            "/properties/meta/type",
+            "/properties/note/type",
+            "/properties/rows/type",
+        ]);
+        expect(warned("gemini")).toEqual([]);
+    });
+
     it.each([
         ["openai", { type: "array" }, "items"],
         [

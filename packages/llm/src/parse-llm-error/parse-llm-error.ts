@@ -30,8 +30,10 @@ type ReadingType = {
  * not tell, such as a prompt that is too long for Anthropic or Gemini, or one
  * OpenAI request above the whole per-minute token limit, which is
  * `invalidRequest` and not retryable. A name
- * that is not known falls back to the HTTP status. `rateLimit`, `overloaded`
- * and `serverError` are retryable.
+ * that is not known falls back to the HTTP status. An `error` with no name but
+ * a numeric `code` from 400 to 599, as some OpenAI-compatible servers send, is
+ * read by that status. `rateLimit`, `overloaded` and `serverError` are
+ * retryable.
  *
  * The result is `undefined` for a value in none of the three shapes, such as
  * a network error, an HTML page or a body with another layout, and for an
@@ -104,7 +106,9 @@ function readReading(
     const isOpenAi =
         typeof type === "string" ||
         "param" in error ||
-        body["object"] === "response";
+        body["object"] === "response" ||
+        // Some compatible servers send only the HTTP status, as the code.
+        (typeof code === "number" && code >= 400 && code < 600);
     if (!isOpenAi) return undefined;
 
     const name = typeof code === "string" ? code : undefined;

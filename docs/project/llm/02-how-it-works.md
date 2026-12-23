@@ -64,7 +64,7 @@ The object `z.toJSONSchema()` returns is read as plain JSON Schema, so your edit
 
 <h2 id="providers">🏷️ What each provider gets</h2>
 
-- **OpenAI:** closed objects with every property required, `$defs`, and warnings for the size limits. `openai` is the Responses API and `openai-chat` Chat Completions.
+- **OpenAI:** closed objects with every property required, `$defs`, and warnings for the size limits and for a property or `items` with no type, such as `{}`. `openai` is the Responses API and `openai-chat` Chat Completions.
 - **Anthropic:** closed objects, no recursive `$ref`, a smaller set of keywords, and warnings past 24 optional or 16 union properties.
 - **Gemini:** `$defs`, `const` as `enum`, and a warning for a recursive `$ref`.
 - **MCP:** the schema as it is.
@@ -161,7 +161,7 @@ parseLlmError({
 // "rateLimit"
 ```
 
-A provider's code does not tell some cases, such as a prompt that is too long for Anthropic or Gemini, or one OpenAI request above the whole per-minute limit. The words of the message are read then, and a provider may change them.
+A provider's code does not tell some cases, such as a prompt that is too long for Anthropic or Gemini, or one OpenAI request above the whole per-minute limit. The words of the message are read then, and a provider may change them. An error that has only a numeric HTTP status as its `code`, as some compatible servers send, is read by that status.
 
 <br />
 

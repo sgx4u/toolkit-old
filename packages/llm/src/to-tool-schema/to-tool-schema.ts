@@ -128,7 +128,9 @@ const ruleSentences: Readonly<Record<string, string>> = {
  * A tuple a provider cannot write becomes one schema for all its items. OpenAI and Anthropic objects forbid extra properties;
  * OpenAI also lists every property as required and lets the optional ones be
  * null, and gives an object without properties an empty list of them;
- * `restoreToolArguments` removes those nulls from a reply. MCP otherwise gets an unchanged copy. A root that is not an object, and a
+ * `restoreToolArguments` removes those nulls from a reply. OpenAI may refuse a
+ * property or `items` without a `type`, `$ref`, `anyOf`, `enum` or `const`,
+ * such as `{}`, so each one gets a warning; no type is made up. MCP otherwise gets an unchanged copy. A root that is not an object, and a
  * provider limit passed, only add a warning. `schema` is `undefined`, with
  * one warning, when the argument holds itself or is a library schema that
  * writes no JSON Schema. What is nested more than 500 deep becomes `{}`.
@@ -387,6 +389,8 @@ function convertNode(
     const ownLevel = countLevel(node, level);
     context.counts.depth = Math.max(context.counts.depth, ownLevel);
     convertChildren(node, path, depth, ownLevel, context);
+    // Before the object is closed, which hides a schema in a null union.
+    warnMissingTypes(node, path, context);
     moveDefinitions(node, path, context);
     closeObject(node, path, context);
 
@@ -1140,6 +1144,28 @@ function listChildren(node: NodeType): [string, NodeType][] {
             isNode(entry[1]),
         );
     });
+}
+
+/**
+ * Warns of a property or `items` that does not say which values it takes,
+ * such as `{}`, where the provider may ask for a type.
+ */
+function warnMissingTypes(
+    node: NodeType,
+    path: string,
+    context: ContextType,
+): void {
+    if (!context.rules.requireTypes) return;
+
+    const says = ["type", "$ref", "anyOf", "enum", "const"];
+    for (const [segment, child] of listChildren(node)) {
+        const isChecked =
+            segment === "items" || segment.startsWith("properties/");
+        if (!isChecked || says.some((key) => key in child)) continue;
+
+        const message = "The provider may reject a schema without a type.";
+        warn(context, `${path}/${segment}`, "type", "warned", message);
+    }
 }
 
 /** Moves `definitions` into `$defs` and points the references there. */

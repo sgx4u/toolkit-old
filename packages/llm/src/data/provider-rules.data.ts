@@ -30,6 +30,8 @@ export type ProviderRulesType = {
     recursion?: "removed" | "warned";
     /** An array without `items` may be rejected. */
     requireItems?: true;
+    /** A property or `items` without a `type` may be rejected. */
+    requireTypes?: true;
     /** The root must be an object and may not be an `anyOf`. */
     objectRoot?: true;
     /** Most levels of nested schemas. */
@@ -50,6 +52,8 @@ export type ProviderRulesType = {
 // https://developers.openai.com/api/docs/guides/function-calling
 // "Array schema missing items" is reported by users, not by the guide:
 // https://community.openai.com/t/1357778
+// So is "schema must have a 'type' key":
+// https://community.openai.com/t/1147207
 const openaiRules: ProviderRulesType = {
     toolName: /^[A-Za-z0-9_-]{1,64}$/,
     keywords: [
@@ -95,6 +99,7 @@ const openaiRules: ProviderRulesType = {
     definitionsAsDefs: true,
     refStandsAlone: true,
     requireItems: true,
+    requireTypes: true,
     objectRoot: true,
     maximumDepth: 10,
     maximumProperties: 5000,

@@ -25,7 +25,7 @@ export type LlmErrorType = {
     message: string;
     /**
      * The HTTP status: that of the SDK error, or the numeric `code` of the
-     * body, which Gemini sends. `undefined` when neither gives one.
+     * body, which Gemini and some compatible servers send. `undefined` when neither gives one.
      */
     status: number | undefined;
     /**
