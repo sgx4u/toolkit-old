@@ -56,4 +56,42 @@ describe("getSum", () => {
 
         expect(compileOnly).toBeTypeOf("function");
     });
+
+    it("does not compile for a key that does not hold a number", () => {
+        const items = [
+            { n: 1, text: "5", at: new Date(), maybe: 1 as number | undefined },
+        ];
+        const compileOnly = (): void => {
+            getSum({ array: items, by: "n" });
+            getSum({
+                array: [
+                    [1, 2],
+                    [3, 4],
+                ],
+                by: 1,
+            });
+            getSum({ array: [["a", 2] as [string, number]], by: 1 });
+            getSum({ array: [{ n: 1 } as Record<string, number>], by: "n" });
+            // @ts-expect-error -- `text` is not a number
+            getSum({ array: items, by: "text" });
+            // @ts-expect-error -- `at` is a Date
+            getSum({ array: items, by: "at" });
+            // @ts-expect-error -- `maybe` can be undefined
+            getSum({ array: items, by: "maybe" });
+            // @ts-expect-error -- no item has `typo`
+            getSum({ array: items, by: "typo" });
+            // @ts-expect-error -- the first place holds text
+            getSum({ array: [["a", 2] as [string, number]], by: 0 });
+        };
+
+        expect(compileOnly).toBeTypeOf("function");
+    });
+
+    it("takes a function from a generic caller", () => {
+        function total<Item extends { n: number }>(items: Item[]): number {
+            return getSum({ array: items, by: (item) => item.n });
+        }
+
+        expect(total([{ n: 1 }, { n: 2 }])).toBe(3);
+    });
 });
