@@ -107,11 +107,12 @@ getCosineSimilarity({ first: [1, 0], second: [0, 1] });
 
 - **Nothing is mutated.** No function changes its input, and every list or object it makes is a separate one.
 - **Case and accents.** `searchItems` and `matchesSearchQuery` ignore case and Latin accents. `findFuzzyMatches` and `rankTexts` ignore them unless an option says otherwise. `findClosestMatch` and `findClosestMatches` ignore case. `findQuote` ignores case and keeps accents.
+- **Words.** A word needs a letter or a digit, so an emoji is no search word. `searchItems` uses the first 64 different words of a query. `findQuote` matches whole words.
 - **Few things throw.** `fuseRankings` throws a `RangeError` when `constant` is negative or not finite. Nothing else throws.
 - **Results are ranked.** A list comes back best first. Equal scores keep the order of the input.
 - **Scores belong to one call.** A search, fuzzy or BM25 score orders the results of one query. Do not compare it with the score of another query.
 - **Long comparisons are skipped.** `findClosestMatch` and `findClosestMatches` skip a candidate when the two lengths multiply past 16,000,000.
-- **No answer is `undefined`.** `findClosestMatch` with no candidate, and `getCosineSimilarity` of vectors of different lengths or of all zeros, give `undefined`.
+- **No answer is `undefined`.** `findClosestMatch` with no candidate, `findQuote` for a quote that is not there, and `getCosineSimilarity` of vectors of different lengths or of all zeros, give `undefined`.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.
 
 <br />

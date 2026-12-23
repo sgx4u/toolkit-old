@@ -1,10 +1,20 @@
+import { findOccurrences } from "../utils/find-occurrences.util.js";
+import {
+    clusterExpression,
+    foldCase,
+    isUnspacedWord,
+} from "../utils/search-words.util.js";
 import type {
     FindQuoteArgumentsType,
     QuoteRangeType,
 } from "./find-quote.type.js";
 
-/** A character with its marks, or marks on their own. */
-const clusterExpression = /\P{M}\p{M}*|\p{M}+/uy;
+/**
+ * Two sides of a point that is inside a word or a number, written with a line
+ * break at the point.
+ */
+const insideWordExpression =
+    /[\p{L}\p{N}]\p{M}*'?\n[\p{L}\p{M}\p{N}]|[\p{L}\p{N}]\p{M}*\n'[\p{L}\p{N}]|\p{N}[.,]\n\p{N}|\p{N}\n[.,]\p{N}/u;
 
 /** Text in its comparison form, with the source span of each code unit. */
 type FoldedTextType = { folded: string; starts: number[]; ends: number[] };
@@ -18,7 +28,10 @@ type FoldedTextType = { folded: string; starts: number[]; ends: number[] };
  * hyphens and zero-width characters are ignored. White space around the
  * quote is left out, and so are quote marks around it when the source does
  * not have them. Everything else must be the same: words, accents and
- * punctuation. The result is the first place, as `{ start, end }` in the
+ * punctuation. The quote matches whole words: where it begins or ends with a
+ * letter or a digit, it does not stop inside a word or a number of the
+ * source, so `we can` is not in `we cannot`. Chinese, Japanese, Thai and
+ * other scripts written without spaces need no such break. The result is the first place, as `{ start, end }` in the
  * source, so `text.slice(start, end)` is the passage as the source writes it.
  * A quote that is not there, or an empty one, gives `undefined`. Nothing
  * throws and no input is mutated.
@@ -27,6 +40,7 @@ type FoldedTextType = { folded: string; starts: number[]; ends: number[] };
  * const text = "He said:\n“We ship  on Friday.”";
  * findQuote({ quote: '"we ship on friday."', text }) // { start: 9, end: 30 }
  * findQuote({ quote: "we ship on Monday", text }) // undefined
+ * findQuote({ quote: "we ship on Fri", text }) // undefined
  */
 export function findQuote({
     quote,
@@ -34,10 +48,10 @@ export function findQuote({
 }: FindQuoteArgumentsType): QuoteRangeType | undefined {
     const source = foldText(text);
     let wanted = foldText(quote).folded.trim();
-    let index = wanted === "" ? -1 : source.folded.indexOf(wanted);
+    let index = findWholeWords(source.folded, wanted);
     if (index === -1 && /^(["']).*\1$/.test(wanted)) {
         wanted = wanted.slice(1, -1).trim();
-        index = wanted === "" ? -1 : source.folded.indexOf(wanted);
+        index = findWholeWords(source.folded, wanted);
     }
     if (index === -1) return undefined;
 
@@ -47,15 +61,37 @@ export function findQuote({
     };
 }
 
+/** The first place of `wanted` that cuts no word, or `-1`. */
+function findWholeWords(folded: string, wanted: string): number {
+    if (wanted === "") return -1;
+
+    for (const index of findOccurrences(folded, wanted)) {
+        const end = index + wanted.length;
+        if (!cutsWord(folded, index) && !cutsWord(folded, end)) return index;
+    }
+
+    return -1;
+}
+
+/** Whether the point before `index` of `folded` is inside a word. */
+function cutsWord(folded: string, index: number): boolean {
+    // Enough for a character with its marks on each side.
+    const left = folded.slice(Math.max(0, index - 8), index);
+    const right = folded.slice(index, index + 8);
+    if (!insideWordExpression.test(`${left}\n${right}`)) return false;
+
+    const last = Array.from(left).pop()!;
+    const first = String.fromCodePoint(right.codePointAt(0)!);
+
+    return !isUnspacedWord(last) && !isUnspacedWord(first);
+}
+
 /** Writes `text` in its comparison form. */
 function foldText(text: string): FoldedTextType {
     const units: string[] = [];
     const starts: number[] = [];
     const ends: number[] = [];
-    let index = 0;
-    while (index < text.length) {
-        clusterExpression.lastIndex = index;
-        const cluster = clusterExpression.exec(text)![0];
+    for (const { 0: cluster, index } of text.matchAll(clusterExpression)) {
         const end = index + cluster.length;
         for (const unit of foldCluster(cluster).split("")) {
             if (unit === " " && units[units.length - 1] === " ") continue;
@@ -63,7 +99,6 @@ function foldText(text: string): FoldedTextType {
             starts.push(index);
             ends.push(end);
         }
-        index = end;
     }
 
     return { folded: units.join(""), starts, ends };
@@ -75,14 +110,14 @@ function foldCluster(cluster: string): string {
         return cluster.toLowerCase();
     }
 
-    return cluster
+    const plain = cluster
         .normalize("NFC")
         .replace(/[\u00AD\u200B-\u200D\u2060\uFEFF]/g, "")
         .replace(/\s/gu, " ")
         .replace(/[\u2018-\u201B\u2032]/g, "'")
         .replace(/[\u201C-\u201F\u2033\u00AB\u00BB]/g, '"')
         .replace(/[\u2010-\u2015\u2212]/g, "-")
-        .replace(/\u2026/g, "...")
-        .toLowerCase()
-        .replaceAll("ς", "σ");
+        .replace(/\u2026/g, "...");
+
+    return foldCase(plain);
 }

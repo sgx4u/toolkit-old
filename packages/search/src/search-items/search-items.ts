@@ -1,7 +1,9 @@
 import { getDamerauLevenshteinDistance } from "@sgx4u/string-toolkit";
 import type { FuzzyMatchRangeType } from "../find-fuzzy-matches/find-fuzzy-matches.type.js";
 import { toCount } from "../utils/count.util.js";
+import { findOccurrences } from "../utils/find-occurrences.util.js";
 import {
+    clusterExpression,
     foldSearchText,
     isUnspacedWord,
     listFieldTexts,
@@ -48,6 +50,9 @@ const noMatch: WordMatchType = { quality: 0, start: 0, length: 0 };
 /** The longest query word that may have a typo. */
 const longestTypoWord = 64;
 
+/** The most different words of a query that are searched for. */
+const mostQueryWords = 64;
+
 /**
  * Searches a list of objects, as a search box over a table does.
  *
@@ -60,7 +65,8 @@ const longestTypoWord = 64;
  * start of a longer word, so a half-typed word matches. A word of digits
  * only, or of more than 64 characters, has no typos. In Chinese, Japanese,
  * Thai and other scripts written without spaces, a query word also matches
- * inside a word.
+ * inside a word. Only the first 64 different words of a query are used; the
+ * rest are ignored.
  *
  * The best match comes first. An equal word counts more than a start of a
  * word, which counts more than a typo. A field with a higher weight counts
@@ -75,6 +81,8 @@ const longestTypoWord = 64;
  * // ["Tax receipt"]
  * searchItems({ items: files, query: "book rec", fields: ["name"] })[0]?.matches
  * // [{ field: "name", text: "Recipe book", ranges: [{ start: 0, end: 3 }, { start: 7, end: 11 }] }]
+ * searchItems({ items: ["東京の新しい都庁"], query: "東京 庁", fields: [String] })[0]?.matches[0]?.ranges
+ * // [{ start: 0, end: 2 }, { start: 7, end: 8 }]
  * @see {@link findFuzzyMatches} Matches a few letters of one text, for a command palette.
  * @see {@link matchesSearchQuery} Applies phrases, exclusions and fields.
  * @see {@link rankTexts} Ranks long texts by relevance.
@@ -87,7 +95,9 @@ export function searchItems<Item>({
     minimumScore = 0,
 }: SearchItemsArgumentsType<Item>): SearchedItemType<Item>[] {
     const end = limit === undefined ? undefined : toCount(limit);
-    const queryWords = [...new Set(listSearchWords(query))].map(toQueryWord);
+    const queryWords = [...new Set(listSearchWords(query))]
+        .slice(0, mostQueryWords)
+        .map(toQueryWord);
     if (queryWords.length === 0) {
         return items
             .slice(0, end)
@@ -220,10 +230,16 @@ function compareWithTypos(
     // Each typo leaves at most one character of the query without a partner,
     // so this cheap count rules out most words before a distance is taken.
     const head = word.slice(0, text.length + typos);
+    let rest = head;
     let absent = 0;
     for (const character of text) {
-        if (!head.includes(character)) absent += 1;
-        if (absent > typos) return noMatch;
+        const at = rest.indexOf(character);
+        // A character of the word is the partner of one character only.
+        if (at !== -1) {
+            rest = rest.slice(0, at) + rest.slice(at + character.length);
+        } else if ((absent += 1) > typos) {
+            return noMatch;
+        }
     }
 
     if (word.length <= text.length + typos) {
@@ -287,47 +303,86 @@ function listRanges(
         const [word] = listSearchWords(written);
         if (word === undefined) continue;
 
-        let from = Infinity;
-        let to = 0;
-        for (const query of queryWords) {
-            const match = matchWord(query, word);
-            if (match.quality === 0) continue;
-            from = Math.min(from, match.start);
-            to = Math.max(to, match.start + match.length);
-        }
-        if (to === 0) continue;
+        const spans = listWordSpans(word, queryWords);
+        if (spans.length === 0) continue;
 
-        const span = locateSpan(written, from, to);
-        ranges.push({ start: index + span.start, end: index + span.end });
+        for (const { start, end } of locateSpans(written, spans)) {
+            ranges.push({ start: index + start, end: index + end });
+        }
     }
 
     return ranges;
 }
 
 /**
- * The span of a written word that gives the characters `from` to `to` of the
- * word without case, accents and apostrophes.
+ * The spans of a word, without case and accents, that the query words match.
+ * Spans that overlap or touch are one.
  */
-function locateSpan(
+function listWordSpans(
+    word: string,
+    queryWords: readonly QueryWordType[],
+): FuzzyMatchRangeType[] {
+    // The furthest end of the matches that start at each place.
+    const reach = new Int32Array(word.length);
+    const mark = (start: number, length: number): void => {
+        reach[start] = Math.max(reach[start] as number, start + length);
+    };
+    for (const query of queryWords) {
+        const match = matchWord(query, word);
+        if (match.quality === 0) continue;
+
+        const { text } = query;
+        // A word of a script without spaces can be there more than once.
+        if (isUnspacedWord(text) && word.includes(text)) {
+            for (const start of findOccurrences(word, text)) {
+                mark(start, text.length);
+            }
+        } else {
+            mark(match.start, match.length);
+        }
+    }
+
+    const spans: FuzzyMatchRangeType[] = [];
+    for (const [start, end] of reach.entries()) {
+        const last = spans[spans.length - 1];
+        if (end === 0) continue;
+        if (last !== undefined && start <= last.end) {
+            last.end = Math.max(last.end, end);
+        } else {
+            spans.push({ start, end });
+        }
+    }
+
+    return spans;
+}
+
+/**
+ * The spans of a written word that give the `spans` of the word without case,
+ * accents and apostrophes. A character and its marks are never parted.
+ */
+function locateSpans(
     written: string,
-    from: number,
-    to: number,
-): FuzzyMatchRangeType {
-    let start = 0;
-    let end = written.length;
+    spans: readonly FuzzyMatchRangeType[],
+): FuzzyMatchRangeType[] {
+    const located: FuzzyMatchRangeType[] = [];
     let folded = 0;
-    // A letter and its marks are one step, so a span never parts them.
-    for (const { 0: cluster, index } of written.matchAll(/\P{M}\p{M}*/gu)) {
-        if (folded <= from) start = index;
+    let next = 0;
+    for (const { 0: cluster, index } of written.matchAll(clusterExpression)) {
+        const before = folded;
         folded += foldSearchText(cluster).replace(
             /['\u2018\u2019\u02BC]/g,
             "",
         ).length;
-        if (folded >= to) {
-            end = index + cluster.length;
-            break;
-        }
+        while (next < spans.length && spans[next]!.end <= before) next += 1;
+        const span = spans[next];
+        if (span === undefined) break;
+        if (span.start >= folded) continue;
+
+        const end = index + cluster.length;
+        const last = located[located.length - 1];
+        if (last?.end === index) last.end = end;
+        else located.push({ start: index, end });
     }
 
-    return { start, end };
+    return located;
 }

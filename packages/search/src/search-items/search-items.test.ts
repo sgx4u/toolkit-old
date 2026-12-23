@@ -205,4 +205,56 @@ describe("searchItems", () => {
         expect(performance.now() - started).toBeLessThan(2000);
         expect(results.length).toBeGreaterThan(0);
     });
+
+    it("uses only the first 64 different words of a query", () => {
+        const words = Array.from({ length: 64 }, (_, index) => `w${index}w`);
+        const text = words.join(" ");
+        expect(names([text], `${text} ${text} zebra`)).toEqual([text]);
+        expect(names([text], `zebra ${text}`)).toEqual([]);
+    });
+
+    it("counts only words with a letter or a digit", () => {
+        const items = ["Crash on save"];
+        expect(names(items, "crash \u2764\uFE0F")).toEqual(items);
+        expect(names(items, "\u26A0\uFE0F")).toEqual(items);
+        expect(names(["\u2764\uFE0Fcrash"], "crash")).toHaveLength(1);
+    });
+
+    const highlighted = (item: string, query: string): string[] => {
+        const [result] = searchItems({
+            items: [item],
+            query,
+            fields: [String],
+        });
+        const [match] = result!.matches;
+
+        return match!.ranges.map(({ start, end }) => item.slice(start, end));
+    };
+
+    it("highlights each occurrence of each word and joins touching ones", () => {
+        expect(highlighted("東京の新しい都庁", "東京 庁")).toEqual([
+            "東京",
+            "庁",
+        ]);
+        expect(highlighted("東京と東京都", "東京")).toEqual(["東京", "東京"]);
+        expect(highlighted("東京都庁", "東京 都庁")).toEqual(["東京都庁"]);
+        expect(highlighted("東京都庁", "東京都 京都庁")).toEqual(["東京都庁"]);
+        expect(highlighted("あああ", "ああ")).toEqual(["あああ"]);
+        expect(highlighted("an apple, an Apple", "apple")).toEqual([
+            "apple",
+            "Apple",
+        ]);
+    });
+
+    it("highlights whole Korean syllables written in parts", () => {
+        const item = "한글 문서".normalize("NFD");
+        expect(highlighted(item, "한글")).toEqual(["한글".normalize("NFD")]);
+    });
+
+    it("highlights a long run of one character in time", () => {
+        const item = "あ".repeat(100_000);
+        const started = performance.now();
+        expect(highlighted(item, "あ".repeat(50_000))).toEqual([item]);
+        expect(performance.now() - started).toBeLessThan(2000);
+    });
 });

@@ -1,5 +1,6 @@
 import { removeDiacritics, splitGraphemes } from "@sgx4u/string-toolkit";
 import { toCount } from "../utils/count.util.js";
+import { foldCase } from "../utils/search-words.util.js";
 import type {
     FindFuzzyMatchesArgumentsType,
     FuzzyMatchRangeType,
@@ -65,9 +66,11 @@ function foldFuzzyUnits(
     }
 
     return splitGraphemes(text).map((unit) => {
-        const plain = ignoreDiacritics ? removeDiacritics(unit) : unit;
+        // Composed, so Korean written in parts equals its syllables.
+        const composed = unit.normalize("NFC");
+        const plain = ignoreDiacritics ? removeDiacritics(composed) : composed;
 
-        return ignoreCase ? plain.toLowerCase() : plain;
+        return ignoreCase ? foldCase(plain) : plain;
     });
 }
 

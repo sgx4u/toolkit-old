@@ -1,13 +1,24 @@
 import { removeDiacritics } from "@sgx4u/string-toolkit";
 import type { SearchFieldValueType } from "../types/search-field.type.js";
 
-/** One word: letters, marks and digits, with any apostrophes between them. */
+/**
+ * One word: a letter or a digit, then letters, marks and digits, with any
+ * apostrophes between them. Marks on their own, such as the invisible one in
+ * some emoji, are no word.
+ */
 export const searchWordExpression: RegExp =
-    /[\p{L}\p{M}\p{N}]+(?:['\u2018\u2019\u02BC][\p{L}\p{M}\p{N}]+)*/gu;
+    /[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:['\u2018\u2019\u02BC][\p{L}\p{N}][\p{L}\p{M}\p{N}]*)*/gu;
+
+/**
+ * One character with what is read as part of it: its marks and, for Korean
+ * written in parts, the vowel and final consonant of the syllable. Marks on
+ * their own are one too.
+ */
+export const clusterExpression: RegExp = /\P{M}[\p{M}\u1160-\u11FF]*|\p{M}+/gu;
 
 /** A letter of a script that does not put spaces between words. */
 const unspacedExpression =
-    /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
+    /[\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}\p{scx=Thai}\p{scx=Lao}\p{scx=Khmer}\p{scx=Myanmar}]/u;
 
 /**
  * Lists the words of `text` without case, Latin accents and apostrophes.
@@ -30,9 +41,18 @@ export function listSearchWords(text: string): string[] {
 export function foldSearchText(text: string): string {
     if (!/\P{ASCII}/u.test(text)) return text.toLowerCase();
 
-    return removeDiacritics(text.normalize("NFC"))
-        .toLowerCase()
-        .replaceAll("ς", "σ");
+    return foldCase(removeDiacritics(text.normalize("NFC")));
+}
+
+/**
+ * Writes `text` without case. The Greek final sigma is written as any other
+ * sigma.
+ *
+ * @example
+ * foldCase("ΟΔΟΣ") // "οδοσ"
+ */
+export function foldCase(text: string): string {
+    return text.toLowerCase().replaceAll("ς", "σ");
 }
 
 /**

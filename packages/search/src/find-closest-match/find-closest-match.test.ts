@@ -126,4 +126,10 @@ describe("findClosestMatch", () => {
             })?.text,
         ).toBe("NEWARK");
     });
+
+    it("reads a final sigma as a sigma", () => {
+        expect(
+            findClosestMatch({ text: "ΟΔΟΣ", candidates: ["οδοσ"] })?.score,
+        ).toBe(1);
+    });
 });

@@ -3,6 +3,7 @@ import {
     type SimilarityAlgorithmType,
 } from "@sgx4u/string-toolkit";
 import type { ClosestMatchType } from "../types/closest-match.type.js";
+import { foldCase } from "./search-words.util.js";
 
 /**
  * Scores each candidate against `text`, in list order.
@@ -24,7 +25,7 @@ export function scoreCandidates({
     ignoreCase: boolean;
 }): ClosestMatchType[] {
     const fold = (value: string): string =>
-        ignoreCase ? value.toLowerCase() : value;
+        ignoreCase ? foldCase(value) : value;
     const first = fold(text);
     const matches: ClosestMatchType[] = [];
     for (const [index, candidate] of candidates.entries()) {

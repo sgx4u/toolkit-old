@@ -1,5 +1,6 @@
 import { removeDiacritics, type LocaleType } from "@sgx4u/string-toolkit";
 import { toCount } from "../utils/count.util.js";
+import { foldCase } from "../utils/search-words.util.js";
 import type {
     RankTextsArgumentsType,
     RankedTextType,
@@ -17,7 +18,8 @@ const b = 0.75;
  * Each result is `{ index, score }`, best first. A tie keeps the earlier text
  * first. Only texts that share a word with the query are returned. Words are
  * split as `countWords` of `@sgx4u/string-toolkit` splits them and compared without case and,
- * unless `ignoreDiacritics` is `false`, without Latin accents. Stop
+ * unless `ignoreDiacritics` is `false`, without Latin accents. A curly
+ * apostrophe equals a straight one. Stop
  * words stay, and words are not stemmed. The score uses `k1` 1.2, `b` 0.75 and
  * the non-negative IDF `log(1 + (N - n + 0.5) / (n + 0.5))`. A word the query
  * repeats counts as often as it is there. An empty query, or a query with no
@@ -41,8 +43,16 @@ export function rankTexts({
     ignoreDiacritics = true,
 }: RankTextsArgumentsType): RankedTextType[] {
     const segmenter = createWordSegmenter(locale);
-    const readWords = (text: string): string[] =>
-        listWords(ignoreDiacritics ? removeDiacritics(text) : text, segmenter);
+    const readWords = (text: string): string[] => {
+        const written = text
+            .normalize("NFC")
+            .replace(/[\u2018\u2019\u02BC]/g, "'");
+
+        return listWords(
+            ignoreDiacritics ? removeDiacritics(written) : written,
+            segmenter,
+        );
+    };
     const queryWords = countOccurrences(readWords(query));
     if (queryWords.size === 0 || texts.length === 0) return [];
 
@@ -88,7 +98,7 @@ function createWordSegmenter(locale: LocaleType = []): Intl.Segmenter {
 function listWords(text: string, segmenter: Intl.Segmenter): string[] {
     const words: string[] = [];
     for (const { segment, isWordLike } of segmenter.segment(text)) {
-        if (isWordLike === true) words.push(segment.toLowerCase());
+        if (isWordLike === true) words.push(foldCase(segment));
     }
 
     return words;

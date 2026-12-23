@@ -184,3 +184,13 @@ function bruteBestScore(query: string, text: string): number | undefined {
 
     return best;
 }
+
+describe("findFuzzyMatches in other scripts", () => {
+    it("reads a final sigma as a sigma and Korean parts as syllables", () => {
+        const matched = (query: string, text: string): number =>
+            findFuzzyMatches({ query, candidates: [text] }).length;
+        expect(matched("ΟΔΟΣ", "οδος Αθηνάς")).toBe(1);
+        expect(matched("한글", "한글".normalize("NFD"))).toBe(1);
+        expect(matched("한글".normalize("NFD"), "한글")).toBe(1);
+    });
+});

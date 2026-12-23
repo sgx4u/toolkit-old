@@ -65,4 +65,8 @@ describe("matchesSearchQuery", () => {
         const terms = parseSearchQuery("京都");
         expect(matchesSearchQuery({ terms, text: "東京都庁" })).toBe(true);
     });
+
+    it("ignores a term of an emoji", () => {
+        expect(passes("crash \u2764\uFE0F")).toBe(true);
+    });
 });

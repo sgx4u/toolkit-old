@@ -62,4 +62,13 @@ describe("rankTexts", () => {
             rankTexts({ texts, query: "cafe", ignoreDiacritics: false }),
         ).toEqual([]);
     });
+
+    it("reads apostrophes, the final sigma and Korean parts as one form", () => {
+        const count = (text: string, query: string): number =>
+            rankTexts({ texts: [text], query }).length;
+        expect(count("don\u2019t stop", "don't")).toBe(1);
+        expect(count("don't stop", "don\u2019t")).toBe(1);
+        expect(count("οδοσ", "ΟΔΟΣ")).toBe(1);
+        expect(count("한글".normalize("NFD"), "한글")).toBe(1);
+    });
 });

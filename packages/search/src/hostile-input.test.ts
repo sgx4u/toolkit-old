@@ -17,6 +17,10 @@ const hostileTexts = [
     "![ ".repeat(Math.floor(hostileLength / 3)),
     "[a](".repeat(25_000),
     "[](".repeat(Math.floor(hostileLength / 3)),
+    // Many different words.
+    Array.from({ length: 20_000 }, (_, index) =>
+        index.toString(36).padStart(4, "w"),
+    ).join(" "),
 ];
 
 const functionNames = Object.entries(searchPackage)

@@ -36,7 +36,7 @@ updated: 2026-12-23
 
 <h2 id="goal">🎯 Goal</h2>
 
-1. `searchItems` searches fields of objects for the words of a query, with word starts and typos, and gives ranges to highlight. `findQuote` finds a quoted passage in its source, without case and with any white space or quote marks.
+1. `searchItems` searches fields of objects for the words of a query, with word starts and typos, and gives ranges to highlight. `findQuote` finds a quoted passage in its source, as whole words, without case and with any white space or quote marks.
 2. `findClosestMatch` and `findClosestMatches` order candidates by edit similarity, for "did you mean". `findFuzzyMatches` gives the [fuzzy matches](../../../glossary.md#search-words) of a command palette, with ranges to highlight.
 3. `rankTexts` ranks texts with Okapi BM25.
 4. `fuseRankings` joins ranked lists by [reciprocal rank fusion](../../../glossary.md#search-words), such as a keyword ranking and an embedding ranking. `getCosineSimilarity` compares two embeddings.
@@ -55,7 +55,7 @@ updated: 2026-12-23
 packages/search/package.json      name @sgx4u/search-toolkit, one export ".", scripts
 packages/search/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
 packages/search/src/types/        ClosestMatchType and SearchFieldValueType, the types two functions share
-packages/search/src/utils/        scoreCandidates for the closest-match functions; the words of a text for searchItems and matchesSearchQuery
+packages/search/src/utils/        scoreCandidates for the closest-match functions; the words of a text and its case folding, and every place of one text in another
 packages/search/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
 packages/search/src/hostile-input.test.ts   every export finishes a 100,000 character input in time
 packages/search/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary
