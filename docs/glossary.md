@@ -474,6 +474,12 @@
 
 <br />
 
+<h2 id="yaml-words">📄 YAML words</h2>
+
+- **Core schema** — the YAML 1.2 rules that give plain text a type: `true`, `false`, `null`, numbers, and text for the rest. See [yaml](./brain/modules/yaml/README.md).
+- **Anchor and alias** — `&name` marks a value and `*name` repeats it.
+- **Merge key** — the key `<<`, which puts the keys of another map into this one. It comes from YAML 1.1.
+
 <h2 id="unit-words">📏 Unit words</h2>
 
 - **Unit name** — the text that names a unit of measure, such as `kilometer` or `fahrenheit`: the identifier `Intl` uses where it has one. See [unit](./brain/modules/unit/README.md).

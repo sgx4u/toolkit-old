@@ -91,6 +91,7 @@ Read these first if you will change or release anything; they cover what no sing
 - [`@sgx4u/validate-toolkit`](./validate/README.md) — Format checks for text: email, URL, UUID, IP address, IBAN, card number, postal code and more, with Zod's rules where Zod has the format.
 - [`@sgx4u/version-toolkit`](./version/README.md) — Reads and compares versions, tests them against npm ranges and makes the next one.
 - [`@sgx4u/xml-toolkit`](./xml/README.md) — Reads XML into a tree, finds elements in it, and writes a tree back as XML.
+- [`@sgx4u/yaml-toolkit`](./yaml/README.md) — Reads YAML 1.2 exactly or refuses it with a line number, and writes YAML that 1.1 and 1.2 readers read the same.
 - [`@sgx4u/zip-toolkit`](./zip/README.md) — Writes ZIP archives and reads uploaded ones safely, in browsers, Workers and Node, with no dependencies.
 
 <br />

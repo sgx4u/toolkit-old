@@ -52,7 +52,7 @@ modules     array · astronomy · async · boolean · cache · chunk · codemap 
             function · geo · git · glob · holiday · html · http · id · india · json · language · llm
             locale-data · markdown · money · number · object · password · phone · prompt · qr-code · random
             redact · search · shell · sse · statistics · string · token · tree · types · unicode · unit · url
-            validate · version · xml · zip · verification → README.md#modules
+            validate · version · xml · yaml · zip · verification → README.md#modules
 branches    develop (default, PR only) → beta and production · work on task/<module path with - for />-T-nnn
 commands    pnpm check (what CI runs) · pnpm tasks (task board) · full list in AGENTS.md
 ```
