@@ -356,6 +356,14 @@
 
 <br />
 
+<h2 id="yaml-words">📄 YAML words</h2>
+
+- **Core schema** — the YAML 1.2 rules that give plain text a type: `true`, `false`, `null`, numbers, and text for the rest. See [yaml](./brain/modules/yaml/README.md).
+- **Anchor and alias** — `&name` marks a value and `*name` repeats it.
+- **Merge key** — the key `<<`, which puts the keys of another map into this one. It comes from YAML 1.1.
+
+<br />
+
 <h2 id="verification-words">✅ Verification words</h2>
 
 - **Bar** — what [verification D-003](./brain/modules/verification/README.md#d-003) says a review must meet; a review is done when the bar is met.

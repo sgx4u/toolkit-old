@@ -1,0 +1,33 @@
+import type { YamlValueType } from "../types/yaml-value.type.js";
+
+/** The arguments of `parseYaml`. */
+export type ParseYamlArgumentsType = {
+    /** The YAML text. */
+    text: string;
+    /**
+     * Whether a `<<` key merges the map, or the list of maps, it points to,
+     * as Docker Compose and GitLab do. A written key wins over a merged one,
+     * and an earlier map of a list wins over a later one. This is a habit of
+     * YAML 1.1; in YAML 1.2 `<<` is an ordinary key.
+     *
+     * @defaultValue false
+     */
+    hasMergeKeys?: boolean;
+};
+
+/** What `parseYaml` returns. */
+export type ParseYamlResultType =
+    | {
+          /** The text was read. */
+          success: true;
+          /** Its value; `null` for a text with no content. */
+          value: YamlValueType;
+      }
+    | {
+          /** The text was refused. */
+          success: false;
+          /** Why it was refused. */
+          reason: string;
+          /** The line where reading stopped, from 1. */
+          line: number;
+      };

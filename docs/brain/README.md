@@ -53,7 +53,7 @@ Never load for a coding task: `../project/` (the human manual, which retells thi
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-`done 21 · todo 41 · cancelled 0 · ready 12`
+`done 22 · todo 41 · cancelled 0 · ready 12`
 
 | Task                                                                                                                  | Depends on | Status              |
 | --------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------- |
@@ -157,6 +157,7 @@ In the order the next-task rule searches them. A module's own tasks come before 
 51. [`sse`](./modules/sse/README.md) — planned: the `@sgx4u/sse-toolkit` package, not built.
 52. [`types`](./modules/types/README.md) — planned: the `@sgx4u/types-toolkit` package, not built.
 53. [`url`](./modules/url/README.md) — planned: the `@sgx4u/url-toolkit` package, not built.
+54. [`yaml`](./modules/yaml/README.md) — the `@sgx4u/yaml-toolkit` package. Its manual is [`../project/yaml/README.md`](../project/yaml/README.md).
 
 A new package joins this list when its module is added. A planned package has a module and tasks but no code and no manual; when its first task is done, it moves up into the list of packages. A module whose decision is still `proposed` is shown as ready, but its tasks wait until the Owner accepts it.
 
