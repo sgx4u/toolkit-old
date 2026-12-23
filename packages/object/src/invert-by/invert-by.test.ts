@@ -23,4 +23,15 @@ describe("invertBy", () => {
             }),
         ).toEqual({ odd: ["a", "c"], even: ["b"] });
     });
+
+    it("takes a value typed as an interface", () => {
+        // An interface is what this test is about.
+        // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
+        interface Roles {
+            ann: string;
+        }
+        const roles: Roles = { ann: "admin" };
+
+        expect(invertBy({ object: roles })).toEqual({ admin: ["ann"] });
+    });
 });

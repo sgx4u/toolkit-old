@@ -1,4 +1,3 @@
-import { windowsTimeZonesText } from "../data/windows-time-zones.data.js";
 import {
     daysInGregorianMonth,
     isoWeekdayNumber,
@@ -19,6 +18,7 @@ import {
 } from "./recurrence.util.js";
 import { isAcceptedTimeZone, offsetMillisecondsAt } from "./time-zone.util.js";
 import { transitionsBetween } from "./transition.util.js";
+import { findWindowsTimeZone } from "./windows-time-zone.util.js";
 import type { RecurrenceRuleType } from "../types/recurrence.type.js";
 
 const millisecondsPerMinute = 60_000;
@@ -205,7 +205,7 @@ function findYearlyRule({
 export function readIcsTimeZoneName(name: string): string | undefined {
     if (isAcceptedTimeZone(name)) return name;
 
-    const windowsZone = readWindowsZones().get(name);
+    const windowsZone = findWindowsTimeZone(name);
     const segments = name.split("/");
 
     return [
@@ -213,19 +213,6 @@ export function readIcsTimeZoneName(name: string): string | undefined {
         segments.length > 3 ? segments.slice(-3).join("/") : undefined,
         segments.length > 2 ? segments.slice(-2).join("/") : undefined,
     ].find((zone) => zone !== undefined && isAcceptedTimeZone(zone));
-}
-
-let windowsZones: ReadonlyMap<string, string> | undefined;
-
-/** The IANA zone of each Windows name, read from the table on the first call. */
-function readWindowsZones(): ReadonlyMap<string, string> {
-    windowsZones ??= new Map(
-        windowsTimeZonesText
-            .split("\n")
-            .map((line) => line.split("=") as [string, string]),
-    );
-
-    return windowsZones;
 }
 
 /**

@@ -6,7 +6,7 @@ import type { FindPathArgumentsType } from "./find-path.type.js";
  * Returns the path of the first nested value the predicate accepts.
  *
  * Values are tried in the order `walkObject` visits them. Returns `undefined` when none is
- * accepted.
+ * accepted. A class instance given as `object` is read by its own properties.
  *
  * @example
  * findPath({ object: { a: [{ id: 7 }] }, predicate: (value) => value === 7 });

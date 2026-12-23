@@ -1,11 +1,17 @@
 import { maximumDepth } from "../constants/depth.constant.js";
 
-/** A string being read. `quote` is a closing quote that may be part of the text. */
+/**
+ * A string being read. `quote` is a closing quote that may be part of the text,
+ * and `isLoose` tells that one was. `bracket` is where the first `{` or `[`
+ * inside the string is.
+ */
 type StringType = {
     closers: string;
     text: string;
     escape: string;
     quote: string;
+    isLoose?: boolean;
+    bracket?: number;
 };
 
 /** An object or array that is still open. */
@@ -22,9 +28,20 @@ export type JsonReaderType = {
     hasRoot: boolean;
     isDone: boolean;
     isFailed: boolean;
+    /**
+     * Set once the text has clearly started as JSON and is not a bracket of
+     * prose: a key that anything but a plain word follows, such as a colon, an
+     * array whose first item is an object or array or whose item a comma
+     * follows, or a key that starts with `\\`.
+     */
+    isClearlyJson: boolean;
+    /** Set when the reading failed on a `}` or `]` that closes nothing open. */
+    hasStrayCloser?: boolean;
     string: StringType | undefined;
     word: string;
     comment: "" | "start" | "line" | "block" | "star";
+    /** A bracket that a string with a loose quote may have swallowed. */
+    lostBracket?: number;
 };
 
 /** The words a model writes for a value, and what each one means. */
@@ -42,7 +59,7 @@ const literals = new Map<string, boolean | null>([
 ]);
 
 /** The quote marks that may close a string, keyed by the mark that opens it. */
-const closingQuotes = new Map([
+export const closingQuotes: ReadonlyMap<string, string> = new Map([
     ['"', '"'],
     ["'", "'"],
     ["“", '”"'],
@@ -50,6 +67,9 @@ const closingQuotes = new Map([
     ["‘", "’'"],
     ["’", "’'"],
 ]);
+
+/** The characters that stand for themselves after a backslash. */
+const escapedMarks = new Set(["\\", "/", "`", ...closingQuotes.keys()]);
 
 const escapes: Record<string, string> = {
     b: "\b",
@@ -67,6 +87,7 @@ export function createReader(): JsonReaderType {
         hasRoot: false,
         isDone: false,
         isFailed: false,
+        isClearlyJson: false,
         string: undefined,
         word: "",
         comment: "",
@@ -84,21 +105,27 @@ export function readText(
 ): number {
     let index = from;
     while (index < text.length && !reader.isDone && !reader.isFailed) {
-        if (readCharacter(reader, text.charAt(index))) index += 1;
+        const character = text.charAt(index);
+        if (reader.string && (character === "{" || character === "[")) {
+            reader.string.bracket ??= index;
+        }
+
+        if (readCharacter(reader, character)) index += 1;
     }
 
     return index;
 }
 
 /**
- * Ends the text: keeps a cut-off string, and a number or literal that is whole.
- * A number at the end of an open object or array is kept only when asked.
+ * Ends the text: keeps a cut-off string, a literal, and a number that is the
+ * whole text. A number at the very end of an open object or array is left out,
+ * because it may have been cut.
  */
-export function finishReader(
-    reader: JsonReaderType,
-    keepTrailingNumber: boolean,
-): void {
+export function finishReader(reader: JsonReaderType): void {
     const frame = reader.frames.at(-1);
+    // A word after a key, with no colon, is broken and not cut off.
+    if (frame?.expects === "colon" && reader.word) reader.isFailed = true;
+
     const takesValue =
         frame === undefined ? !reader.hasRoot : frame.expects === "value";
     if (reader.isFailed || !takesValue) return;
@@ -117,7 +144,7 @@ export function finishReader(
         return;
     }
 
-    if (frame && !keepTrailingNumber && !literals.has(word)) return;
+    if (frame && !literals.has(word)) return;
 
     addValue(reader, read.value);
     reader.isDone = frame === undefined;
@@ -158,8 +185,10 @@ function readCharacter(reader: JsonReaderType, character: string): boolean {
     }
 
     if (reader.string) {
-        readStringCharacter(reader, character);
-    } else if (reader.comment) {
+        return readStringCharacter(reader, character);
+    }
+
+    if (reader.comment) {
         readCommentCharacter(reader, character);
     } else if (isWordCharacter(character) && reader.word) {
         reader.word += character;
@@ -170,15 +199,19 @@ function readCharacter(reader: JsonReaderType, character: string): boolean {
         readToken(reader, character);
     }
 
-    return !reader.isFailed;
+    // A closer too many is passed, so that a skip does not count it.
+    return !reader.isFailed || reader.hasStrayCloser === true;
 }
 
-/** Reads one character inside a string. */
-function readStringCharacter(reader: JsonReaderType, character: string): void {
+/** Reads one character inside a string, and reports whether it was used. */
+function readStringCharacter(
+    reader: JsonReaderType,
+    character: string,
+): boolean {
     const string = reader.string!;
-    if (string.escape) {
-        readEscape(string, character);
-    } else if (character === "\\") {
+    if (string.escape) return readEscape(string, character);
+
+    if (character === "\\") {
         string.escape = character;
     } else if (!string.closers.includes(character)) {
         string.text += character;
@@ -187,25 +220,40 @@ function readStringCharacter(reader: JsonReaderType, character: string): void {
     } else {
         endString(reader);
     }
+
+    return true;
 }
 
 /**
  * Decides whether the last quote closed the string, from what follows it. A
- * model often forgets to escape a quote inside a text.
+ * model often forgets to escape a quote inside a text, and sometimes joins two
+ * texts with `+`.
  */
 function readAfterQuote(reader: JsonReaderType, character: string): boolean {
     const string = reader.string!;
-    if (/\s/.test(character)) {
+    // A `+` counts only between spaces, so `"+"` inside a text stays text.
+    const isJoin = character === "+" && /^\S\s+$/.test(string.quote);
+    if (/\s/.test(character) || isJoin) {
         string.quote += character;
         return true;
     }
 
+    const joined = closingQuotes.get(character);
+    if (joined && /^\S\s+\+\s+$/.test(string.quote)) {
+        string.closers = joined;
+        string.quote = "";
+        return true;
+    }
+
     const startsNext = closingQuotes.has(character) && string.quote.length > 1;
-    if (startsNext || /[,:}\]/]/.test(character)) {
+    const isEnd = startsNext || /[,:}\]/]/.test(character);
+    // After a `+`, only a quote goes on; anything else leaves the text as it is.
+    if (isEnd && !string.quote.includes("+")) {
         endString(reader);
     } else {
         string.text += string.quote;
         string.quote = "";
+        string.isLoose = true;
     }
 
     return false;
@@ -213,7 +261,8 @@ function readAfterQuote(reader: JsonReaderType, character: string): boolean {
 
 /** Ends the string, which is a key or a value. */
 function endString(reader: JsonReaderType): void {
-    const { text } = reader.string!;
+    const { text, isLoose, bracket } = reader.string!;
+    if (isLoose && bracket !== undefined) reader.lostBracket ??= bracket;
     reader.string = undefined;
     const frame = reader.frames.at(-1);
     if (frame?.expects === "key") {
@@ -226,25 +275,42 @@ function endString(reader: JsonReaderType): void {
     reader.isDone = frame === undefined;
 }
 
-/** Reads one character of an escape such as `\n` or `\u00e9`. */
+/**
+ * Reads one character of an escape such as `\n` or `\u00e9`. An escape that JSON
+ * does not have, such as `\d`, stays as written. A `\u` without four hex digits
+ * stays too, and the first other character is left to be read as text, so a
+ * quote there still closes the string.
+ */
 function readEscape(
     string: { text: string; escape: string },
     character: string,
-): void {
-    if (string.escape === "\\" && character !== "u") {
-        string.text += escapes[character] ?? character;
+): boolean {
+    if (string.escape === "\\") {
+        if (character === "u") {
+            string.escape += character;
+            return true;
+        }
+
+        const mark = escapedMarks.has(character) ? character : `\\${character}`;
+        string.text += escapes[character] ?? mark;
         string.escape = "";
-        return;
+        return true;
+    }
+
+    if (!/[\da-f]/i.test(character)) {
+        string.text += string.escape;
+        string.escape = "";
+        return false;
     }
 
     string.escape += character;
     if (string.escape.length === 6) {
         const code = Number.parseInt(string.escape.slice(2), 16);
-        string.text += Number.isNaN(code)
-            ? string.escape
-            : String.fromCharCode(code);
+        string.text += String.fromCharCode(code);
         string.escape = "";
     }
+
+    return true;
 }
 
 /** Reads one character of a `//` or block comment. */
@@ -283,7 +349,18 @@ function readToken(reader: JsonReaderType, character: string): void {
 
     if (/\s/.test(character)) return;
 
-    if (character === "/") {
+    // A key that no plain word follows, or the `\"` of escaped JSON.
+    const isAfterKey = frame?.expects === "colon";
+    if (
+        (isAfterKey && !/[\p{L}/]/u.test(character)) ||
+        (frame?.expects === "key" && character === "\\")
+    ) {
+        reader.isClearlyJson = true;
+    }
+
+    if (character === "\\" && frame?.expects === "key") {
+        reader.isFailed = true;
+    } else if (character === "/") {
         reader.comment = "start";
     } else if (character === "{" || character === "[") {
         openContainer(reader, character);
@@ -292,14 +369,24 @@ function readToken(reader: JsonReaderType, character: string): void {
     } else if (character === ":" && frame?.expects === "colon") {
         frame.expects = "value";
     } else if (character === "," && frame?.expects === "comma") {
+        reader.isClearlyJson = true;
         frame.expects = Array.isArray(frame.value) ? "value" : "key";
+    } else if (character === "`" && isKeyValue(frame)) {
+        // Only the value of a key, so that Markdown code in prose stays prose.
+        reader.string = { closers: "`", text: "", escape: "", quote: "" };
     } else if (closers && takesText) {
         reader.string = { closers, text: "", escape: "", quote: "" };
-    } else if (isWordCharacter(character) && takesText) {
+    } else if (isWordCharacter(character) && (takesText || isAfterKey)) {
+        // A word after a key is read too: `true` there is not prose.
         reader.word = character;
     } else {
         reader.isFailed = true;
     }
+}
+
+/** Reports whether the reader waits for the value of a key of an object. */
+function isKeyValue(frame: FrameType | undefined): boolean {
+    return frame?.expects === "value" && !Array.isArray(frame.value);
 }
 
 /** Opens an object or array where a value is expected. */
@@ -310,6 +397,10 @@ function openContainer(reader: JsonReaderType, character: string): void {
     if (!takesValue || reader.frames.length >= maximumDepth) {
         reader.isFailed = true;
         return;
+    }
+
+    if (frame && Array.isArray(frame.value) && frame.value.length === 0) {
+        reader.isClearlyJson = true;
     }
 
     const isArray = character === "[";
@@ -336,6 +427,7 @@ function closeContainer(reader: JsonReaderType, isArray: boolean): void {
         top?.expects === "colon" ||
         (top?.expects === "value" && !Array.isArray(top.value));
     if (index < 0 || lacksValue) {
+        reader.hasStrayCloser = index < 0;
         reader.isFailed = true;
         return;
     }
@@ -349,6 +441,17 @@ function endWord(reader: JsonReaderType): void {
     const word = reader.word;
     reader.word = "";
     const frame = reader.frames.at(-1);
+    if (frame?.expects === "colon") {
+        reader.isClearlyJson ||= literals.has(word);
+        reader.isFailed = true;
+        return;
+    }
+
+    if (frame && isPlaceholder(frame, word)) {
+        frame.expects = "comma";
+        return;
+    }
+
     if (frame?.expects === "key") {
         frame.key = word;
         frame.expects = "colon";
@@ -366,20 +469,36 @@ function endWord(reader: JsonReaderType): void {
     reader.isDone = frame === undefined;
 }
 
-/** Returns the value of a literal or number, or `undefined` for another word. */
+/**
+ * Reports whether `word` is a `...` that stands for more items. It needs an item
+ * before it, so that `[...]` in prose is not read as an empty array.
+ */
+function isPlaceholder(frame: FrameType, word: string): boolean {
+    if (word !== "..." && word !== "…") return false;
+
+    return Array.isArray(frame.value)
+        ? frame.expects === "value" && frame.value.length > 0
+        : frame.expects === "key" && frame.key !== "";
+}
+
+/**
+ * Returns the value of a literal or number, or `undefined` for another word.
+ * `.5` and `5.` are numbers. A number with a leading zero, such as `02134`, stays text, so no digit is lost.
+ */
 function readWord(word: string): { value: unknown } | undefined {
     const literal = literals.get(word);
     if (literal !== undefined) return { value: literal };
 
-    return /^-?\d+(\.\d+)?([eE][+-]?\d+)?$/.test(word)
-        ? { value: Number(word) }
-        : undefined;
+    if (!/^-?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(word)) return undefined;
+
+    return { value: /^-?0\d/.test(word) ? word : Number(word) };
 }
 
 /** Reports whether `word` is the start of a literal or number. */
 function isCutOffWord(word: string): boolean {
     return (
-        /^-?(\d+(\.\d*)?([eE][+-]?\d*)?)?$/.test(word) ||
+        /^-?((\d+(\.\d*)?|\.\d+)([eE][+-]?\d*)?)?$/.test(word) ||
+        /^\.{1,3}$/.test(word) ||
         [...literals.keys()].some((literal) => literal.startsWith(word))
     );
 }

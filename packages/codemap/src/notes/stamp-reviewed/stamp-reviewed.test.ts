@@ -54,7 +54,7 @@ describe("stampReviewed", () => {
             file: [["file", "cccccccccccc"]],
         });
         const reviewed =
-            "reviewed: { body: aaaaaaaaaaaa, facts: bbbbbbbbbbbb }";
+            "reviewed:\n            body: aaaaaaaaaaaa\n            facts: bbbbbbbbbbbb";
 
         expect(stamped).toBe(
             text
@@ -62,7 +62,7 @@ describe("stampReviewed", () => {
                 .replace("text.\n", `text.\n        ${reviewed}\n`)
                 .replace(
                     "The file.\n",
-                    "The file.\n    reviewed: { file: cccccccccccc }\n",
+                    "The file.\n    reviewed:\n        file: cccccccccccc\n",
                 ),
         );
         expect(
@@ -95,21 +95,37 @@ describe("stampReviewed", () => {
     });
 
     it.each([
-        ["reviewed:", "\n        summary: A.\n"],
-        ["reviewed: {}", "\n        summary: A.\n"],
-        ["reviewed: { facts: old }", " # why\n        summary: A.\n"],
-        ["reviewed:\n            facts: old", "\n        summary: A.\n"],
-        ["reviewed:", "\n"],
+        ["reviewed:", "", "\n        summary: A.\n"],
+        ["reviewed: {}", "", "\n        summary: A.\n"],
+        ["reviewed: { facts: old }", " # why", "\n        summary: A.\n"],
+        ["reviewed:\n            facts: old", "", "\n        summary: A.\n"],
+        ["reviewed:", "", "\n"],
     ])(
         "writes a whole reviewed over an empty or partial one: %s",
-        (reviewed, rest) => {
+        (reviewed, comment, rest) => {
             expect(
-                stamp(`schema: 1\nnodes:\n    a:\n        ${reviewed}${rest}`),
+                stamp(
+                    `schema: 1\nnodes:\n    a:\n        ${reviewed}${comment}${rest}`,
+                ),
             ).toBe(
-                `schema: 1\nnodes:\n    a:\n        reviewed: { body: aaaaaaaaaaaa, facts: bbbbbbbbbbbb }${rest}`,
+                `schema: 1\nnodes:\n    a:\n        reviewed:\n            body: aaaaaaaaaaaa\n            facts: bbbbbbbbbbbb${comment}${rest}`,
             );
         },
     );
+
+    it("adds the hash of the words to a reviewed that has none, as a formatter keeps it", async () => {
+        const stamped = stamp(
+            "schema: 1\nnodes:\n    a:\n        summary: A.\n        reviewed: { body: aaaaaaaaaaaa, facts: bbbbbbbbbbbb }\n",
+            { a: [...nodeHashes, ["text", "cccccccccccc"]] },
+        );
+
+        expect(stamped).toBe(
+            "schema: 1\nnodes:\n    a:\n        summary: A.\n        reviewed:\n            body: aaaaaaaaaaaa\n            facts: bbbbbbbbbbbb\n            text: cccccccccccc\n",
+        );
+        expect(
+            await format(stamped, { ...prettierConfig, parser: "yaml" }),
+        ).toBe(stamped);
+    });
 
     it("adds reviewed inside a flow entry", () => {
         expect(
@@ -131,7 +147,7 @@ describe("stampReviewed", () => {
                 file: [["file", "123456789012"]],
             }),
         ).toBe(
-            'schema: 1\r\nfile:\r\n    summary: A.\r\n    reviewed: { file: "123456789012" }\r\n',
+            'schema: 1\r\nfile:\r\n    summary: A.\r\n    reviewed:\r\n        file: "123456789012"\r\n',
         );
         expect(
             stamp("schema: 1\nfile:\n    summary: A.\n", {

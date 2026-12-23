@@ -6,7 +6,9 @@ Every function `@sgx4u/language-toolkit` exports. `pnpm functions` writes this f
 | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | [`countSyllables`](./src/count-syllables/count-syllables.ts)                     | Counts English syllables in a word or in a text.                              |
 | [`detectLanguage`](./src/detect-language/detect-language.ts)                     | Guesses the language of the text.                                             |
+| [`extractKeyPhrases`](./src/extract-key-phrases/extract-key-phrases.ts)          | Lists the key phrases of the text, best first.                                |
 | [`extractKeywords`](./src/extract-keywords/extract-keywords.ts)                  | Counts keywords in the text, most frequent first.                             |
+| [`findProfanity`](./src/find-profanity/find-profanity.ts)                        | Finds offensive words in the text.                                            |
 | [`formatCount`](./src/format-count/format-count.ts)                              | Formats a count and the matching English noun.                                |
 | [`getDoubleMetaphone`](./src/get-double-metaphone/get-double-metaphone.ts)       | Returns the two Double Metaphone codes of an English word or name.            |
 | [`getIndefiniteArticle`](./src/get-indefinite-article/get-indefinite-article.ts) | Returns the English indefinite article for a word.                            |

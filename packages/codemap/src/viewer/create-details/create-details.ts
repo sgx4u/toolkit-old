@@ -18,7 +18,7 @@ export function createDetails(
     const address =
         node.http === undefined
             ? node.route
-            : `${node.http.method} ${node.http.path}`;
+            : `${[node.http.method, ...(node.http.otherMethods ?? [])].join(", ")} ${node.http.path}`;
 
     const output = {
         ...(node.returns === undefined ? {} : { type: node.returns }),

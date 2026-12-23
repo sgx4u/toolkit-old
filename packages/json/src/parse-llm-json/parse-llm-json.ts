@@ -9,7 +9,8 @@ import type {
  * Takes the JSON out of a model reply, repairs it, parses it and checks it.
  *
  * The value is read as {@link repairJson} reads it. A reply that was cut off
- * succeeds with what arrived and `complete: false`. With `validate`, the value must also pass the
+ * succeeds with what arrived and `complete: false`; a number at its very end is
+ * left out, because it may have been cut. With `validate`, the value must also pass the
  * schema. A failure resolves with a `reason`; the promise never rejects, not
  * even when the schema throws.
  *

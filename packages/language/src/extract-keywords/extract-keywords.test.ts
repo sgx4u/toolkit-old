@@ -33,4 +33,15 @@ describe("extractKeywords", () => {
         });
         expect(Date.now() - started).toBeLessThan(3000);
     });
+
+    it("counts both accent forms and both apostrophes as one", () => {
+        const accented = `café ${"café".normalize("NFD")}`;
+
+        expect(extractKeywords(accented)).toEqual([
+            { keyword: "café", count: 2 },
+        ]);
+        expect(extractKeywords("banana’s banana's")).toEqual([
+            { keyword: "banana’s", count: 2 },
+        ]);
+    });
 });

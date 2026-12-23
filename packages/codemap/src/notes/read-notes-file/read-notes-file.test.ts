@@ -59,6 +59,18 @@ describe("readNotesFile", () => {
         }
     });
 
+    it.each(["", " ~", " null"])(
+        'reads "reviewed:%s" as no hashes',
+        (value) => {
+            const file = readNotesFile({
+                text: `schema: 1\nfile:\n    reviewed:${value}\n`,
+                notesFilePath: "/notes/src/a.ts.yml",
+                target: fileTarget,
+            });
+            expect(file).toMatchObject({ fileEntry: { reviewed: {} } });
+        },
+    );
+
     it("refuses an empty file, and one with an anchor, an alias or a merge key, naming the file", () => {
         const read = (text: string): void => {
             readNotesFile({

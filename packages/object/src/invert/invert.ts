@@ -9,8 +9,8 @@
  *
  * @see {@link invertBy}
  */
-export function invert(
-    object: Readonly<Record<string, string | number>>,
+export function invert<Source extends Record<keyof Source, string | number>>(
+    object: Source,
 ): Record<string, string> {
     return Object.fromEntries(
         Object.entries(object).map(([key, value]) => [value, key]),

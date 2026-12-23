@@ -123,9 +123,8 @@ describe("codemap ack", () => {
             .split("\n")
             .filter((line, index) => line !== before.split("\n")[index]);
         expect(changed).toEqual([
-            expect.stringMatching(
-                /^ {8}reviewed: \{ body: "?[0-9a-f]{12}"?, facts: "?[0-9a-f]{12}"? \}$/u,
-            ),
+            expect.stringMatching(/^ {12}body: "?[0-9a-f]{12}"?$/u),
+            expect.stringMatching(/^ {12}text: "?[0-9a-f]{12}"?$/u),
         ]);
         expect((await buildAndCheck(project, ["check"])).stdout).toBe(
             [
@@ -134,6 +133,61 @@ describe("codemap ack", () => {
                 `    warning  stale    ${withoutTax} (body changed)`,
                 "",
             ].join("\n"),
+        );
+    });
+
+    it("skips a note whose code changed after its review while its words did not", async () => {
+        const project = await createAcknowledgedProject();
+        const written = `"${withTax}":\n        summary: Filled.`;
+        await editNotes(project, (text) =>
+            text.replace(
+                written,
+                `"${withTax}":\n        summary: Returns the price.`,
+            ),
+        );
+        await runCommand(project, ["ack", "--all-edited"]);
+        await writeFiles(project, {
+            "src/price.ts": priceSource.replace("price * 1.2", "price * 2"),
+        });
+        await runCommand(project, ["update"]);
+        const before = await readFile(notesPath(project), "utf8");
+
+        expect(await runCommand(project, ["ack", "--all-edited"])).toEqual({
+            exitCode: 0,
+            stdout: `codemap ack: 0 acknowledged, 1 not stamped.\n    ${withTax} (code changed, note did not, not stamped)\n`,
+            stderr: "",
+        });
+        expect(await readFile(notesPath(project), "utf8")).toBe(before);
+        expect((await buildAndCheck(project, ["check"])).stdout).toContain(
+            `${withTax} (body changed)`,
+        );
+
+        await editNotes(project, (text) =>
+            text.replace("Returns the price.", "Doubles the price."),
+        );
+        expect(
+            (await runCommand(project, ["ack", "--all-edited"])).stdout,
+        ).toContain(`${withTax} (acknowledged)`);
+        expect((await buildAndCheck(project, ["check"])).stdout).not.toContain(
+            `${withTax} (body changed)`,
+        );
+    });
+
+    it("stamps an edited note reviewed without a hash of its words", async () => {
+        const project = await createAcknowledgedProject();
+        await editNotes(project, (text) =>
+            text
+                .replaceAll(/\n +text: .*/gu, "")
+                .replace("summary: Filled.", "summary: Prices."),
+        );
+        await writeFiles(project, {
+            "src/price.ts": priceSource.replaceAll("1.2", "1.25"),
+        });
+
+        expect(
+            (await runCommand(project, ["ack", "--all-edited"])).stdout,
+        ).toBe(
+            "codemap ack: 1 acknowledged, 0 not stamped.\n    src/price.ts (acknowledged)\n",
         );
     });
 
@@ -146,7 +200,7 @@ describe("codemap ack", () => {
                     "inputs: {}\n        outputs:",
                     "outputs:\n        inputs: {}",
                 )
-                .replace(/file: .* \}/u, "file: 000000000000 }"),
+                .replace(/file: "?[0-9a-f]{12}"?/u, "file: 000000000000"),
         );
 
         expect(
