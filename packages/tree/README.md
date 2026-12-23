@@ -77,6 +77,7 @@ removeTreeNodes({ array: files, predicate: (node) => node.name === "src" });
 
 - **Nothing is mutated, and nothing throws.** No function changes its input, and every list or object it makes is a separate one.
 - **A tree is an array of roots.** Each node is an object with a `children` array. Pass `childrenKey` when yours has another name. A node without children is a leaf.
+- **Write children where you read them.** Set `childrenKey` to the property `getChildren` reads, because the functions that edit, filter or map a forest write the children under `childrenKey` and otherwise leave that property with the old ones, which a nested source such as `node.nested.list` always does.
 - **Callbacks get the position.** A predicate or mapper takes the node, then `{ depth, parent, index }`. `sortTree` compares two nodes, and `aggregateTree` takes one object with the node, its position and the values of its children.
 - **Any depth.** The functions use their own stack, so 100,000 levels do not overflow the call stack.
 - **No cycles in a built tree.** A tree that contains itself is not detected, and the walk does not end. `buildTree` and `buildTreeFromPaths` never make one.

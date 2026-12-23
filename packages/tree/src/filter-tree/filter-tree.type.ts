@@ -17,7 +17,10 @@ export type FilterTreeArgumentsType<Item> = {
     childrenKey?: string;
     /**
      * Reads the children of a node. When set, `childrenKey` is ignored for
-     * reading. A result that is not an array makes the node a leaf.
+     * reading. A result that is not an array makes the node a leaf. Set
+     * `childrenKey` to the property it reads: otherwise the result keeps that
+     * property with the old children. A nested source such as
+     * `node.nested.list` keeps them either way.
      */
     getChildren?: (node: Item) => readonly Item[] | undefined;
     /**

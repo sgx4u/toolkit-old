@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { flattenTree } from "../flatten-tree/flatten-tree.js";
 import { insertTreeNode } from "./insert-tree-node.js";
 
 type Node = { id: number; children?: Node[] };
@@ -93,5 +94,23 @@ describe("insertTreeNode", () => {
                 childrenKey: "kids",
             }),
         ).toEqual([{ id: 1, kids: [{ id: 2, kids: [{ id: 3, kids: [] }] }] }]);
+    });
+
+    it("adds under the deepest of 100,000 levels without overflowing the stack", () => {
+        let root: Node = { id: 0 };
+        const array = [root];
+        for (let id = 1; id < 100_000; id += 1) {
+            const child: Node = { id };
+            root.children = [child];
+            root = child;
+        }
+
+        const result = insertTreeNode({
+            array,
+            node: { id: -1 },
+            parent: (item) => item.id === 99_999,
+        });
+
+        expect(flattenTree(result ?? [])).toHaveLength(100_001);
     });
 });

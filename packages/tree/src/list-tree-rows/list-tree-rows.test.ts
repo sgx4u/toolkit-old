@@ -70,4 +70,19 @@ describe("listTreeRows", () => {
         ).toHaveLength(2);
         expect(listTreeRows([])).toEqual([]);
     });
+
+    it("lists a tree 100,000 levels deep without overflowing the stack", () => {
+        let root: Node = { id: 0 };
+        const array = [root];
+        for (let id = 1; id < 100_000; id += 1) {
+            const child: Node = { id };
+            root.children = [child];
+            root = child;
+        }
+
+        const rows = listTreeRows(array);
+
+        expect(rows).toHaveLength(100_000);
+        expect(rows[99_999]?.depth).toBe(99_999);
+    });
 });

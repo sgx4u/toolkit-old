@@ -297,7 +297,7 @@
 
 <h2 id="tree-words">🌳 Tree words</h2>
 
-- **Forest** — a list of trees. Every function of the tree package takes one, because a menu or a comment list has several roots. See [tree](./brain/modules/tree/README.md).
+- **Forest** — a list of trees. The tree package takes and returns forests, because a menu or a comment list has several roots; `buildTree` makes one from flat items and `buildTreeFromPaths` from paths. See [tree](./brain/modules/tree/README.md).
 
 <br />
 

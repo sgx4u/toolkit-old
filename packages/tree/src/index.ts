@@ -10,7 +10,10 @@ export type { FindTreePathArgumentsType } from "./find-tree-path/find-tree-path.
 export { flattenTree } from "./flatten-tree/flatten-tree.js";
 export type { FlattenTreeArgumentsType } from "./flatten-tree/flatten-tree.type.js";
 export { mapTree } from "./map-tree/map-tree.js";
-export type { MapTreeArgumentsType } from "./map-tree/map-tree.type.js";
+export type {
+    MapTreeArgumentsType,
+    MapTreeNodeType,
+} from "./map-tree/map-tree.type.js";
 export { aggregateTree } from "./aggregate-tree/aggregate-tree.js";
 export type {
     AggregateTreeArgumentsType,

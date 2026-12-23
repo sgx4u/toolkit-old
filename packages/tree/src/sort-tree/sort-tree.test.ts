@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { listTreeRows } from "../list-tree-rows/list-tree-rows.js";
 import { sortTree } from "./sort-tree.js";
 
 type Entry = { name: string; isFolder?: boolean; children?: Entry[] };
@@ -63,5 +64,23 @@ describe("sortTree", () => {
 
     it("gives [] for an empty forest", () => {
         expect(sortTree({ array: [], comparator: () => 0 })).toEqual([]);
+    });
+
+    it("sorts a tree 100,000 levels deep without overflowing the stack", () => {
+        type Node = { id: number; children?: Node[] };
+        let root: Node = { id: 0 };
+        const array = [root];
+        for (let id = 1; id < 100_000; id += 1) {
+            const child: Node = { id };
+            root.children = [child];
+            root = child;
+        }
+
+        const result = sortTree({
+            array,
+            comparator: (first, second) => first.id - second.id,
+        });
+
+        expect(listTreeRows(result)).toHaveLength(100_000);
     });
 });

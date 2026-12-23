@@ -1,6 +1,22 @@
 import type { TreeNodePositionType } from "../types/tree.type.js";
 
-export type MapTreeArgumentsType<Item, Result> = {
+/**
+ * One node of the forest `mapTree` returns: what `mapper` returned, with the
+ * new children under `Key`. When `childrenKey` is not a literal, the type
+ * cannot name the property and is `Result` alone.
+ */
+export type MapTreeNodeType<
+    Result,
+    Key extends string = "children",
+> = string extends Key
+    ? Result
+    : Result & { [Property in Key]: MapTreeNodeType<Result, Key>[] };
+
+export type MapTreeArgumentsType<
+    Item,
+    Result extends object,
+    Key extends string = string,
+> = {
     /** Roots of the forest. The forest is not mutated. */
     array: readonly Item[];
     /**
@@ -14,10 +30,13 @@ export type MapTreeArgumentsType<Item, Result> = {
      *
      * @defaultValue `"children"`
      */
-    childrenKey?: string;
+    childrenKey?: Key;
     /**
      * Reads the children of a node. When set, `childrenKey` is ignored for
-     * reading. A result that is not an array makes the node a leaf.
+     * reading. A result that is not an array makes the node a leaf. When
+     * `mapper` returns the property it reads, as a copy of the node does, set
+     * `childrenKey` to that property: otherwise it keeps the old children. A
+     * nested source such as `node.nested.list` keeps them either way.
      */
     getChildren?: (node: Item) => readonly Item[] | undefined;
 };

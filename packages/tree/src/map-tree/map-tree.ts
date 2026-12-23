@@ -1,4 +1,4 @@
-import type { MapTreeArgumentsType } from "./map-tree.type.js";
+import type { MapTreeArgumentsType, MapTreeNodeType } from "./map-tree.type.js";
 import { createChildrenReader } from "../utils/children.util.js";
 import { copyNode, foldForest } from "../utils/fold.util.js";
 import { readPosition, walkForest } from "../utils/walk.util.js";
@@ -13,7 +13,9 @@ import { readPosition, walkForest } from "../utils/walk.util.js";
  * its own stack, so a tree of 100,000 levels does not overflow the call stack.
  * A forest that contains itself is not detected, so the walk does not end.
  * The mapper also gets the node's depth, parent and index, which is enough for
- * an indented label or an outline number.
+ * an indented label or an outline number. `mapper` returns an object, which can
+ * hold the children. The result type has them under `childrenKey`; with type
+ * arguments written out, name that key as the third one.
  *
  * @example
  * mapTree({
@@ -27,12 +29,16 @@ import { readPosition, walkForest } from "../utils/walk.util.js";
  * @see {@link buildTree} Builds a forest from flat items with an id and a parent id.
  * @see {@link aggregateTree} Computes values from the leaves up.
  */
-export function mapTree<Item, Result>({
+export function mapTree<
+    Item,
+    Result extends object,
+    Key extends string = "children",
+>({
     array,
     mapper,
-    childrenKey = "children",
+    childrenKey = "children" as Key,
     getChildren,
-}: MapTreeArgumentsType<Item, Result>): Result[] {
+}: MapTreeArgumentsType<Item, Result, Key>): MapTreeNodeType<Result, Key>[] {
     const entries = walkForest(
         array,
         createChildrenReader(childrenKey, getChildren),
@@ -41,7 +47,9 @@ export function mapTree<Item, Result>({
         mapper(entry.node, readPosition(entry)),
     );
 
-    return foldForest<Item, Result>(entries, (_entry, children, entryIndex) =>
-        copyNode(mapped[entryIndex], childrenKey, children),
+    return foldForest<Item, MapTreeNodeType<Result, Key>>(
+        entries,
+        (_entry, children, entryIndex) =>
+            copyNode(mapped[entryIndex], childrenKey, children),
     );
 }
