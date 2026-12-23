@@ -119,9 +119,11 @@ export function createSpanWriter({
         value: string,
         taken: Set<string>,
     ): string {
+        // A word starts at a capital after a small letter or a digit, and at
+        // the last capital of an acronym: `APIKey` is `API_KEY`.
         const label = kind
             .replace(/[[\]]/g, "")
-            .replace(/[A-Z]/g, "_$&")
+            .replace(/([a-z\d])(?=[A-Z])|([A-Z])(?=[A-Z][a-z])/g, "$1$2_")
             .toUpperCase();
         const key = `${label}\n${value}`;
         const known = placeholdersByValue.get(key);

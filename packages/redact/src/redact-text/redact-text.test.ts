@@ -174,4 +174,46 @@ describe("redactText, more kinds", () => {
     ])("reads the address after a URL in %s", (text, expected) => {
         expect(redactText(text).text).toBe(expected);
     });
+
+    it.each([
+        ["ip:2001:db8::1", "ip:[IP_ADDRESS_1]"],
+        ["addr:2001:db8::1", "addr:[IP_ADDRESS_1]"],
+        ["client:fe80::1", "client:[IP_ADDRESS_1]"],
+        ["Device:2001:db8::1", "Device:[IP_ADDRESS_1]"],
+        ["use std::cafe", "use std::cafe"],
+    ])("reads an IPv6 address after a label in %s", (text, expected) => {
+        expect(redactText(text).text).toBe(expected);
+    });
+
+    it.each([
+        ["François.Dupont@example.com", "[EMAIL_1]"],
+        ["to josé.p@example.com.", "to [EMAIL_1]."],
+        ["jose\u0301@example.com", "[EMAIL_1]"],
+        ["müller@example.de", "[EMAIL_1]"],
+        ["jane@bücher.example", "[EMAIL_1]"],
+        ["メールはjane@example.comです", "[EMAIL_1]です"],
+        ["字..jane@example.com", "字..[EMAIL_1]"],
+    ])("hides the whole of an address with letters in %s", (text, expected) => {
+        expect(redactText(text).text).toBe(expected);
+    });
+
+    it.each([
+        ["a\\n10.0.0.1", "a\\n[IP_ADDRESS_1]"],
+        ["card%204111111111111111", "card%20[CREDIT_CARD_1]"],
+        ["to\\t+91 98765 43210", "to\\t[PHONE_NUMBER_1]"],
+        ["mac%3D00:1B:44:11:3A:B7", "mac%3D[MAC_ADDRESS_1]"],
+        ["pan\\nAAPPV8261K", "pan\\n[PAN_1]"],
+    ])("finds a value right after an escape in %s", (text, expected) => {
+        expect(redactText(text).text).toBe(expected);
+    });
+
+    it.each([
+        ["APIKey", "[API_KEY_1]"],
+        ["SSN", "[SSN_1]"],
+        ["employeeId", "[EMPLOYEE_ID_1]"],
+        ["Employee", "[EMPLOYEE_1]"],
+    ])("names the placeholder of the kind %s", (kind, expected) => {
+        const detectors = [{ kind, find: () => [{ start: 0, end: 2 }] }];
+        expect(redactText({ text: "ab", detectors }).text).toBe(expected);
+    });
 });

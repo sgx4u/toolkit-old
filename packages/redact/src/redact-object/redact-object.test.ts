@@ -309,4 +309,77 @@ describe("redactObject", () => {
             message: "short",
         });
     });
+
+    it("copies an object held in many places once", () => {
+        const students = Array.from({ length: 6 }, () => ({
+            courses: [] as object[],
+        }));
+        const courses = Array.from({ length: 6 }, () => ({
+            students: [] as object[],
+            mail: "a@b.co",
+        }));
+        for (const student of students) {
+            for (const course of courses) {
+                student.courses.push(course);
+                course.students.push(student);
+            }
+        }
+        const { value, findings } = redactObject({ value: students });
+        expect(findings).toHaveLength(6);
+        expect(JSON.stringify(value).length).toBeLessThan(100_000);
+
+        const shared = { mail: "a@b.co" };
+        const copy = copyOf([shared, shared]) as object[];
+        expect(copy[0]).toEqual({ mail: "[EMAIL_1]" });
+        expect(copy[1]).toBe(copy[0]);
+    });
+
+    it("hides a header pair also when it was first copied elsewhere", () => {
+        const pair = ["authorization", "abc"];
+        const raw = ["cookie", "sid=1"];
+        expect(
+            copyOf({ first: pair, raw, headers: [pair], rawHeaders: raw }),
+        ).toEqual({
+            first: ["authorization", "abc"],
+            raw: ["cookie", "sid=1"],
+            headers: [["authorization", "[REDACTED]"]],
+            rawHeaders: ["cookie", "[REDACTED]"],
+        });
+    });
+
+    it.each([
+        ["GET /cb?code=abc, ok", "GET /cb?code=[SECRET_1], ok"],
+        ["(url=/cb?token=abc) done", "(url=/cb?token=[SECRET_1]) done"],
+        ["see /cb?token=abc.", "see /cb?token=[SECRET_1]."],
+        ["/cb?token=abc; /cb?code=.", "/cb?token=[SECRET_1]; /cb?code=."],
+        ["/cb?token=a.b", "/cb?token=[SECRET_1]"],
+    ])("leaves the mark that ends a clause in %s", (text, expected) => {
+        expect(copyOf(text)).toBe(expected);
+    });
+
+    it("copies a request and a response without their bodies", () => {
+        const request = new Request("https://example.com/a?token=abc", {
+            method: "POST",
+            headers: { authorization: "Bearer abc", accept: "text/html" },
+            body: "secret",
+        });
+        expect(copyOf(request)).toEqual({
+            method: "POST",
+            url: "https://example.com/a?token=[SECRET_1]",
+            headers: {
+                accept: "text/html",
+                authorization: "[REDACTED]",
+                "content-type": "text/plain;charset=UTF-8",
+            },
+        });
+        const response = new Response("secret", {
+            status: 401,
+            headers: { "set-cookie": "sid=1" },
+        });
+        expect(copyOf(response)).toMatchObject({
+            url: "",
+            status: 401,
+            headers: { "set-cookie": "[REDACTED]" },
+        });
+    });
 });

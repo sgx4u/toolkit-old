@@ -30,6 +30,9 @@ const hostileTexts = [
     "AA00 ".repeat(hostileLength / 5),
     "00:".repeat(Math.floor(hostileLength / 3)),
     "?a=%41".repeat(Math.floor(hostileLength / 6)),
+    "-ey".repeat(Math.floor(hostileLength / 3)),
+    "ey-".repeat(Math.floor(hostileLength / 3)),
+    "-M".repeat(hostileLength / 2),
 ];
 
 /** Each export that does not take the bare text, called with it. */

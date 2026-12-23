@@ -56,6 +56,9 @@ export type RedactObjectResultType = {
      * hidden because of its key is not stored.
      */
     vault: RedactionVaultType;
-    /** One entry for each hidden value, in the order the copy was made. */
+    /**
+     * One entry for each hidden value, in the order the copy was made. An
+     * object held in two places is listed at the first one only.
+     */
     findings: RedactObjectFindingType[];
 };

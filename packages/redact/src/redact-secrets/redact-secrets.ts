@@ -18,7 +18,9 @@ import type {
  * password or value is replaced, not the text around it. Without
  * an `Authorization` name before it, a `Bearer` value is replaced when it
  * looks like a token and a `Basic` value when it decodes to
- * `user:password`. Other text is left unchanged. Matches that overlap keep
+ * `user:password`. A secret right after an escape of escaped or encoded text,
+ * such as `\n` or `%3D`, is found. A JSON Web Token with a header over 4,096
+ * characters is not. Other text is left unchanged. Matches that overlap keep
  * the earliest, then the longest. The default replacement is `[REDACTED]`.
  * Nothing throws and no input is mutated.
  *

@@ -1,0 +1,19 @@
+/**
+ * Makes `shape` match only where no character of `characters` stands before
+ * it. The letter or digit that ends an escape, as in `\n` or `%3D`, does not
+ * count, so a value right after an escape is found.
+ *
+ * @example
+ * atStart(/key/g).test("a\\nkey") // true
+ * atStart(/key/g).test("monkey") // false
+ */
+export function atStart(shape: RegExp, characters = "A-Za-z0-9"): RegExp {
+    // An escape ends in a letter or a digit that is not part of a word: `\n`,
+    // `\xHH` and `\uHHHH` of escaped text, and `%XX` of an encoded one.
+    const escapeEnd = String.raw`\\[0bfnrtv]|\\x[\dA-Fa-f]{2}|\\u[\dA-Fa-f]{4}|%[\dA-Fa-f]{2}`;
+
+    return new RegExp(
+        `(?<![${characters}](?<!${escapeEnd}))${shape.source}`,
+        shape.flags,
+    );
+}

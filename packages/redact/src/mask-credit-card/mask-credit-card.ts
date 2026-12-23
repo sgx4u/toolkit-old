@@ -1,7 +1,6 @@
-import { splitGraphemes } from "@sgx4u/string-toolkit";
 import { readTextArguments } from "../utils/arguments.util.js";
 import { toCount } from "../utils/count.util.js";
-import { readMaskGrapheme } from "../utils/mask.util.js";
+import { maskDigits, readMaskGrapheme } from "../utils/mask.util.js";
 import type { MaskCreditCardArgumentsType } from "./mask-credit-card.type.js";
 
 /**
@@ -32,36 +31,5 @@ export function maskCreditCard(
     } = readTextArguments<MaskCreditCardArgumentsType>(input);
     const mask = readMaskGrapheme(maskCharacter);
     const visibleCount = toCount(unmaskedEndLength);
-    const graphemes = splitGraphemes(text);
-    const digitIndexes: number[] = [];
-    for (let index = 0; index < graphemes.length; index += 1) {
-        if (startsWithDigit(graphemes[index] as string)) {
-            digitIndexes.push(index);
-        }
-    }
-
-    if (digitIndexes.length === 0) return undefined;
-
-    // A visible part as long as the value would show all of it.
-    const shown = digitIndexes.length > visibleCount ? visibleCount : 0;
-    const visibleDigits = new Set(
-        digitIndexes.slice(digitIndexes.length - shown),
-    );
-    let masked = "";
-    for (let index = 0; index < graphemes.length; index += 1) {
-        const grapheme = graphemes[index] as string;
-        if (startsWithDigit(grapheme) && !visibleDigits.has(index)) {
-            masked += mask;
-            continue;
-        }
-
-        masked += grapheme;
-    }
-
-    return masked;
-}
-
-/** Whether a grapheme starts with a digit, even when a mark follows it. */
-function startsWithDigit(grapheme: string): boolean {
-    return /^\p{Nd}/u.test(grapheme);
+    return maskDigits(text, mask, visibleCount);
 }

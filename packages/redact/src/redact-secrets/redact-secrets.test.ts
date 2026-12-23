@@ -312,4 +312,21 @@ describe("redactSecrets, more shapes", () => {
             redactSecrets("Authorization: Bearer authentication/authorization"),
         ).toBe("Authorization: Bearer [REDACTED]");
     });
+
+    it("finds a secret right after an escape of escaped or encoded text", () => {
+        expect(
+            redactSecrets(JSON.stringify({ log: `key:\n${github}\t${aws}` })),
+        ).toBe('{"log":"key:\\n[REDACTED]\\t[REDACTED]"}');
+        for (const escape of ["%3D", "%20", "\\u003d", "\\x3d", "\\r"]) {
+            expect(redactSecrets(`token${escape}${github}`)).toBe(
+                `token${escape}[REDACTED]`,
+            );
+        }
+        expect(redactSecrets(`word${github}`)).toBe(`word${github}`);
+    });
+
+    it("finds a JSON Web Token with a large header", () => {
+        const token = `ey${"J".repeat(4000)}.eyJzdWIiOiIxIn0.abc`;
+        expect(redactSecrets(token)).toBe("[REDACTED]");
+    });
 });

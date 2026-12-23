@@ -28,25 +28,42 @@ const unreadable = "[Unreadable]";
  * Copies an object, such as a request or an error, with its secrets and
  * personal data hidden, before it is logged or sent to a model.
  *
- * The whole value under a secret key is hidden: a name such as `password`,
- * `authorization`, `cookie`, `apiKey`, `client_secret`, `passphrase`, `pin`,
- * `cvv` or `passwordHash`, or one that ends in `token`, `secret`, `signature`
- * or `credential`, compared without case, `-`, `_` or `.`. `null`, `undefined`, `""` and booleans stay. The same holds for
+ * The whole value under a secret key is hidden. A key is secret when it is
+ * `pass`, `pwd`, `passcode`, `password2`, `password_confirmation`,
+ * `password_hash`, `db_pass`, `confirm_pass`, `pin`, `cvv`, `cvc`, `otp`,
+ * `otp_code`, `auth`, `jwt`, `session`, `session_id` or an access key id or
+ * signed-URL credential, or ends in `token`, `secret`, `password`, `passwd`,
+ * `passphrase`, `api_key`, `signature`, `secret_key`, `secret_key_base`,
+ * `access_key`, `private_key`, `encryption_key`, `signing_key`,
+ * `subscription_key`, `credential`, `cookie` or `authorization`, also in the
+ * plural for `secret`, `password`, `credential` and `cookie`. Case, `-`, `_`,
+ * `.` and spaces do not count.
+ * `null`, `undefined`, `""` and booleans stay. The same holds for
  * the value of a `[name, value]` pair in a list, of a `rawHeaders` list and
  * of a `{ name, value }` or `{ key, value }` object whose name is secret.
  * Every other string, and every key, is searched as `redactText` does. With
  * the secret kind on, URL passwords and secret parameters inside a string are
- * hidden too. A string is not parsed as JSON. Numbers under other keys stay.
+ * hidden too; a `)`, `,`, `.` or `;` before white space or the end of the
+ * string is left out of them. A string is not parsed as JSON. Numbers under
+ * other keys stay.
+ *
+ * A placeholder that a string already holds is given to no value of that
+ * string. A value of another string may get it, so `restoreText` on the first
+ * string then writes that value there.
  *
  * The copy holds plain data. A `Map`, `Headers`, `URLSearchParams` or
  * `FormData` becomes an object, a repeated name a list. A `Set` becomes a
  * list, a `Date` its ISO text and an `Error` an object with its `name`,
  * `message`, `stack`, `cause` and own properties. An object with `toJSON` is
  * copied from its result; an `Error` with one keeps its `name` and `stack`
- * too. Binary data, a `Blob` or `File` included, becomes `[Binary]`, a function
+ * too. A `Request` or `Response` becomes its `method` or `status`, `url` and
+ * `headers`, without the body. Binary data, a `Blob` or `File` included, becomes `[Binary]`, a function
  * `[Function]`, a symbol `[Symbol]`, a reference back to a parent
  * `[Circular]`, data more than 100 levels deep `[Too deep]`, and what cannot
- * be read `[Unreadable]`. Nothing is mutated and nothing throws, except an
+ * be read `[Unreadable]`. An object held in two places is copied once: both
+ * places hold the same copy, and `findings` lists what is in it at the first
+ * place only. `JSON.stringify` still writes it at each place, which can be
+ * very long for many objects that all point at each other. Nothing is mutated and nothing throws, except an
  * error thrown by your own `find` or `replacement`.
  *
  * @example
@@ -80,6 +97,9 @@ export function redactObject(
     };
     const findings: RedactObjectFindingType[] = [];
     const parents = new Set<object>();
+    // The copy of each object, one for each way a list is read, so that an
+    // object held in many places is walked once.
+    const copies = new Map<object, Map<string, unknown>>();
 
     /** Writes a string with what is found in it hidden. */
     function redactString(text: string, path: PathType): string {
@@ -126,6 +146,13 @@ export function redactObject(
         if (parents.has(source)) return "[Circular]";
         if (path.length >= greatestDepth) return "[Too deep]";
 
+        // Under `rawHeaders` or inside a list, a list can hide more.
+        const context = `${normalizeName(name) === "rawheaders"} ${
+            typeof path.at(-1) === "number"
+        }`;
+        const known = copies.get(source) ?? new Map<string, unknown>();
+        if (known.has(context)) return known.get(context);
+
         const content = readContent(source);
         parents.add(source);
         let result: unknown;
@@ -137,6 +164,7 @@ export function redactObject(
             result = copy(content.value, path, name);
         }
         parents.delete(source);
+        copies.set(source, known.set(context, result));
 
         return result;
     }
@@ -215,7 +243,12 @@ const urlDetector: RedactionDetectorType = {
     kind: "secret",
     find: (text) =>
         [...text.matchAll(/[^\s"'<>]+/g)].flatMap((word) => {
-            const [url] = word;
+            // A mark that ends the clause around a URL is not part of it.
+            const next = text[word.index + word[0].length];
+            const url =
+                next === undefined || /\s/.test(next)
+                    ? word[0].replace(/(?<![),.;])[),.;]+$/, "")
+                    : word[0];
             // Plain checks, since a long word can hold many `?` and `//`.
             const hasParameter = /[?#]/.test(url) && url.includes("=");
             if (!hasParameter && !(url.includes("//") && url.includes("@"))) {
@@ -277,6 +310,7 @@ function readKnownContent(source: object): ContentType {
     if (tag === "String" || tag === "Number" || tag === "Boolean") {
         return { type: "value", value: source.valueOf() };
     }
+    if (tag === "Request" || tag === "Response") return readMessage(source);
     const toJson: unknown = (source as { toJSON?: unknown }).toJSON;
     if (typeof toJson === "function") {
         const plain: unknown = toJson.call(source);
@@ -298,6 +332,16 @@ function readKnownContent(source: object): ContentType {
         content.entries.length === 0;
 
     return isOpaque ? { type: "value", value: unreadable } : content;
+}
+
+/** What a `fetch` request or response says about itself, without the body. */
+function readMessage(source: object): ContentType {
+    return {
+        type: "record",
+        entries: ["method", "url", "status", "headers"]
+            .filter((name) => name in source)
+            .map((name) => [name, readProperty(source, name)]),
+    };
 }
 
 /** The name, message, stack, causes and own properties of an error. */

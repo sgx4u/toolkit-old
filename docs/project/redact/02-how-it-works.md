@@ -72,7 +72,9 @@ A phone number written with `+` is always found. Without `+` it is found only fo
 
 <h2 id="objects">🗂️ Objects and URLs</h2>
 
-`redactObject` copies a request, an error or a tool result. The value under a secret name, such as `password`, `authorization` or `apiKey`, is hidden whole and is not kept in the vault. Every other string is searched as `redactText` does. What cannot be read, such as a getter that throws or a reference back to a parent, becomes a marker. Numbers under ordinary names stay.
+`redactObject` copies a request, an error or a tool result. A `fetch` request or response is copied without its body, and an object held in two places is copied once. The value under a secret name, such as `password`, `authorization` or `apiKey`, is hidden whole and is not kept in the vault. Every other string is searched as `redactText` does. What cannot be read, such as a getter that throws or a reference back to a parent, becomes a marker. Numbers under ordinary names stay.
+
+Secrets and personal data are also found right after an escape, such as the `\n` of a JSON string or the `%3D` of an encoded URL.
 
 `redactUrl` changes only the password and the secret parameters of a URL, and leaves the rest character for character.
 

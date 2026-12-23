@@ -11,7 +11,10 @@ import type {
  * The call takes the bare text or one arguments object. The built-in kinds
  * are email addresses, payment card numbers, IP addresses, phone numbers,
  * Aadhaar numbers, PANs, UPI IDs, IBANs, US Social Security numbers written
- * in three groups, MAC addresses and the secrets `redactSecrets` finds. A
+ * in three groups, MAC addresses and the secrets `redactSecrets` finds. An
+ * address may hold letters with accents or of other alphabets; letters
+ * written right before one with no space are hidden with it. A value right
+ * after an escape such as `\n` or `%3D` is found. A
  * no-break space counts as a space. With the secret kind on, the
  * `password@host` of a URL is not read as an address. The same value gets the
  * same placeholder. Of values that overlap, the earliest,

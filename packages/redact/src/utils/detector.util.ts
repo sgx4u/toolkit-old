@@ -11,6 +11,7 @@ import type {
     RedactionKindType,
     RedactionRangeType,
 } from "../types/redaction.type.js";
+import { atStart } from "./boundary.util.js";
 import { findSecrets } from "./secret.util.js";
 
 /** Returns the part of a shape match that is a real value, if any. */
@@ -18,24 +19,64 @@ type ConfirmType = (value: string) => RedactionRangeType | undefined;
 
 // Every expression is linear: a run can only be entered at its start, or the
 // match has a fixed longest length.
-const emailShape = /(?<![\w'+.-])[\w'+.-]+@[A-Za-z0-9.-]+/g;
-const creditCardShape =
-    /(?<!\d)(?:\d{4}([ -])\d{4}\1\d{4}\1\d{4}|\d{4}([ -])\d{6}\2\d{4,5}|\d{13,19})(?!\d)/g;
-const aadhaarShape = /(?<![\w+])\d{4}([ -]?)\d{4}\1\d{4}(?!\w)/g;
-const panShape = /(?<![A-Za-z0-9])[A-Z]{5}\d{4}[A-Z](?![A-Za-z0-9])/g;
+const emailShape =
+    /(?<![\p{L}\p{M}\p{N}_'+.-])[\p{L}\p{M}\p{N}_'+.-]+@[\p{Script=Latin}\p{M}\d.-]+/gu;
+const creditCardShape = /* @__PURE__ */ atStart(
+    /(?:\d{4}([ -])\d{4}\1\d{4}\1\d{4}|\d{4}([ -])\d{6}\2\d{4,5}|\d{13,19})(?!\d)/g,
+    "\\d",
+);
+const aadhaarShape = /* @__PURE__ */ atStart(
+    /\d{4}([ -]?)\d{4}\1\d{4}(?!\w)/g,
+    "\\w+",
+);
+const panShape = /* @__PURE__ */ atStart(/[A-Z]{5}\d{4}[A-Z](?![A-Za-z0-9])/g);
 const upiIdShape =
     /(?<![\w.-])[\w.-]{2,}@[A-Za-z]{2,}(?![A-Za-z0-9]|[.-][A-Za-z0-9])/g;
 // Country code, check digits and up to 30 more, in groups or in one run.
-const ibanShape =
-    /(?<![A-Za-z0-9])[A-Za-z]{2}\d{2}(?: ?[A-Za-z0-9]){11,30}(?![A-Za-z0-9])/g;
-const ssnShape = /(?<![\w+-])\d{3}([ -])\d{2}\1\d{4}(?![\w-])/g;
-const macAddressShape =
-    /(?<![\w.-])(?<!(?<!\w)[0-9A-Fa-f]{2}[:-])(?:[0-9A-Fa-f]{2}([:-])(?:[0-9A-Fa-f]{2}\1){4}[0-9A-Fa-f]{2}|[0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4})(?![\w:-]|\.\w)/g;
-const ipv4Shape = /(?<![\w.])\d{1,3}(?:\.\d{1,3}){3}(?!\w|\.\d)/g;
-const ipv6Shape = /(?<![\w:.])[0-9A-Fa-f:.]{2,45}(?![\w:])/g;
-const internationalPhoneShape =
-    /(?<![\w+])\(?\+\d(?:[ ./()-]{0,2}\d){5,16}(?!\w)/g;
-const anyPhoneShape = /(?<![\w+])[(+]{0,2}\d(?:[ ./()-]{0,2}\d){5,16}(?!\w)/g;
+const ibanShape = /* @__PURE__ */ atStart(
+    /[A-Za-z]{2}\d{2}(?: ?[A-Za-z0-9]){11,30}(?![A-Za-z0-9])/g,
+);
+const ssnShape = /* @__PURE__ */ atStart(
+    /\d{3}([ -])\d{2}\1\d{4}(?![\w-])/g,
+    "\\w+-",
+);
+const macAddressShape = /* @__PURE__ */ atStart(
+    /(?<!(?<!\w)[0-9A-Fa-f]{2}[:-])(?:[0-9A-Fa-f]{2}([:-])(?:[0-9A-Fa-f]{2}\1){4}[0-9A-Fa-f]{2}|[0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4})(?![\w:-]|\.\w)/g,
+    "\\w.-",
+);
+const ipv4Shape = /* @__PURE__ */ atStart(
+    /\d{1,3}(?:\.\d{1,3}){3}(?!\w|\.\d)/g,
+    "\\w.",
+);
+// A colon before it may end a label, as in `ip:`, but not a group or `::`.
+const ipv6Shape = /* @__PURE__ */ atStart(
+    /(?<!(?<!\w)[0-9A-Fa-f]{0,4}:)[0-9A-Fa-f:.]{2,45}(?![\w:])/g,
+    "\\w.",
+);
+const internationalPhoneShape = /* @__PURE__ */ atStart(
+    /\(?\+\d(?:[ ./()-]{0,2}\d){5,16}(?!\w)/g,
+    "\\w+",
+);
+const anyPhoneShape = /* @__PURE__ */ atStart(
+    /[(+]{0,2}\d(?:[ ./()-]{0,2}\d){5,16}(?!\w)/g,
+    "\\w+",
+);
+
+/** The expression of each built-in kind other than `secret`, to time them. */
+export const builtInShapes: readonly RegExp[] = [
+    emailShape,
+    creditCardShape,
+    aadhaarShape,
+    panShape,
+    upiIdShape,
+    ibanShape,
+    ssnShape,
+    macAddressShape,
+    ipv4Shape,
+    ipv6Shape,
+    internationalPhoneShape,
+    anyPhoneShape,
+];
 
 // A shorter run of digits without `+` is too often a date or an amount.
 const shortestNationalNumber = 8;
@@ -135,14 +176,33 @@ function confirmWhole(isValid: (value: string) => boolean): ConfirmType {
         isValid(value) ? { start: 0, end: value.length } : undefined;
 }
 
-/** Confirms an email address, without quotes or dots around it. */
+/**
+ * Confirms an email address, without quotes or dots around it. A letter with
+ * an accent, or of another alphabet, counts as a letter. When the whole run is
+ * not an address, the part after the last such letter is tried, since text in
+ * a language without spaces may stand right before an address.
+ */
 function confirmEmail(value: string): RedactionRangeType | undefined {
     let start = 0;
     while (value[start] === "." || value[start] === "'") start += 1;
     let end = value.length;
     while (value[end - 1] === "." || value[end - 1] === "-") end -= 1;
+    // `isEmail` knows ASCII only, so one ASCII letter stands for any other.
+    const plain = value.replace(/\P{ASCII}/gu, "a");
+    if (isEmail(plain.slice(start, end))) return { start, end };
 
-    return isEmail(value.slice(start, end)) ? { start, end } : undefined;
+    const at = value.indexOf("@");
+    for (let index = at - 1; index >= start; index -= 1) {
+        if (value.charCodeAt(index) <= 127) continue;
+        let rest = index + 1;
+        while (value[rest] === "." || value[rest] === "'") rest += 1;
+
+        return isEmail(value.slice(rest, end))
+            ? { start: rest, end }
+            : undefined;
+    }
+
+    return undefined;
 }
 
 /**

@@ -22,6 +22,14 @@ describe("isSensitiveName", () => {
             "PIN",
             "cvv",
             "cvc",
+            "DB_PASS",
+            "dbPass",
+            "encryptionKey",
+            "signing_key",
+            "secret_key_base",
+            "Ocp-Apim-Subscription-Key",
+            "confirmPass",
+            "otpCode",
         ]) {
             expect(isSensitiveName(name)).toBe(true);
         }
@@ -31,6 +39,9 @@ describe("isSensitiveName", () => {
             "key",
             "passenger",
             "shipping",
+            "bypass",
+            "compass",
+            "primaryKey",
             "pinned",
             "items[0]",
             "",
