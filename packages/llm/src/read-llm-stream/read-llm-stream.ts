@@ -600,7 +600,10 @@ function givePendingCall(pending: PendingCallType, state: StateType): void {
         };
     }
     releaseHeld(state);
-    if (!isFreeText && text === "") state.held = { index, toolCall: call };
+    // A call may also hold its whole input from the start.
+    const hasNoArguments =
+        !isFreeText && text === "" && Object.keys(toNode(input)).length === 0;
+    if (hasNoArguments) state.held = { index, toolCall: call };
     else giveCall(index, call, state);
 }
 

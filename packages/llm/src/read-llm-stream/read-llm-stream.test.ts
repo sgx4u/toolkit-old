@@ -410,6 +410,20 @@ describe("readLlmStream calls cut off before their arguments", () => {
         expect(reply.toolCalls).toMatchObject([{ isValidArguments: true }]);
     });
 
+    it("keeps a call that holds its input from the start as valid", async () => {
+        const block = { ...toolUse.content_block, input: { a: 1 } };
+        const reply = await collectLlmStream({
+            provider: "anthropic",
+            source: [
+                { ...toolUse, content_block: block },
+                { type: "content_block_stop", index: 0 },
+                anthropicEnd("max_tokens"),
+                { type: "message_stop" },
+            ].map(frame),
+        });
+        expect(reply.toolCalls).toMatchObject([{ isValidArguments: true }]);
+    });
+
     it("gives a closed call before it rejects a cut-off stream", async () => {
         const source = [toolUse, { type: "content_block_stop", index: 0 }];
         const parts: LlmStreamPartType[] = [];
