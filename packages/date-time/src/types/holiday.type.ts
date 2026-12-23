@@ -13,70 +13,73 @@ export type ObservancePolicyType =
 
 /** A rule that places one holiday on the calendar. */
 export type HolidayDateRuleType =
-    | { kind: "fixed"; month: number; day: number }
+    | { readonly kind: "fixed"; readonly month: number; readonly day: number }
     | {
-          kind: "nth-weekday";
-          month: number;
-          weekday: WeekdayType;
-          occurrence: number;
+          readonly kind: "nth-weekday";
+          readonly month: number;
+          readonly weekday: WeekdayType;
+          readonly occurrence: number;
       }
     | {
-          kind: "easter-offset";
-          days: number;
-          tradition?: "western" | "orthodox";
+          readonly kind: "easter-offset";
+          readonly days: number;
+          readonly tradition?: "western" | "orthodox";
       }
     | {
-          kind: "intl-calendar";
+          readonly kind: "intl-calendar";
           /** An `Intl` calendar, such as `"hebrew"` or `"islamic-umalqura"`. */
-          calendar: string;
+          readonly calendar: string;
           /**
            * The month of that calendar. Hebrew months count from Tishri (1);
            * Adar I is 6 and only leap years have it, Adar and Adar II are 7,
            * and Nisan is 8. A Chinese or Korean leap month matches no rule.
            */
-          month: number;
-          day: number;
+          readonly month: number;
+          readonly day: number;
       }
-    | { kind: "year-table"; dates: Readonly<Record<number, CalendarDateType>> }
+    | {
+          readonly kind: "year-table";
+          readonly dates: Readonly<Record<number, Readonly<CalendarDateType>>>;
+      }
     | {
           /**
            * Japan's substitute and citizen's holidays. For a holiday on a
            * Sunday, the next day that is not a holiday is one too. From
            * 1986, so is a day between two holidays that is not a Sunday.
            */
-          kind: "japan-rest-days";
+          readonly kind: "japan-rest-days";
       };
 
 /** One named holiday and the rule that places it. */
 export type HolidayRuleType = {
     /** The holiday's name. */
-    name: string;
+    readonly name: string;
     /**
      * Classification shown to callers.
      *
      * @defaultValue `"public"`
      */
-    type?: HolidayCategoryType;
+    readonly type?: HolidayCategoryType;
     /** The rule that places the holiday on the calendar. */
-    date: HolidayDateRuleType;
+    readonly date: HolidayDateRuleType;
     /**
      * Substitute day when the holiday falls on a weekend.
      *
      * @defaultValue `"none"`
      */
-    observed?: ObservancePolicyType;
+    readonly observed?: ObservancePolicyType;
     /**
      * First year the rule is active, inclusive.
      *
      * @defaultValue No lower bound.
      */
-    activeFromYear?: number;
+    readonly activeFromYear?: number;
     /**
      * Last year the rule is active, inclusive.
      *
      * @defaultValue No upper bound.
      */
-    activeUntilYear?: number;
+    readonly activeUntilYear?: number;
 };
 
 /** A holiday as it falls in one year, including the substitute day. */

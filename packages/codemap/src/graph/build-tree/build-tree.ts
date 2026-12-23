@@ -5,6 +5,7 @@ import {
 import type { ResolvedPackageType } from "../../config/load-config/load-config.type.js";
 import type { FileFactsType } from "../../extract/extract-file-facts/extract-file-facts.type.js";
 import { compareCodeUnits } from "../../utils/compare-code-units.util.js";
+import { findPackage } from "../../utils/find-package.util.js";
 import type { GraphRouteType } from "../derive-routes/derive-routes.type.js";
 import type { GraphTreeType } from "./build-tree.type.js";
 
@@ -51,28 +52,6 @@ export function buildTree(options: {
     }
 
     return { parents, children: listChildren(parents), packageIds };
-}
-
-function findPackage<Package extends { path: string }>(
-    file: string,
-    packages: readonly Package[],
-): Package | undefined {
-    let found: Package | undefined;
-    for (const candidate of packages) {
-        const holds =
-            candidate.path === "." || file.startsWith(`${candidate.path}/`);
-        if (
-            holds &&
-            (found === undefined || pathDepth(candidate) > pathDepth(found))
-        ) {
-            found = candidate;
-        }
-    }
-    return found;
-}
-
-function pathDepth({ path }: { path: string }): number {
-    return path === "." ? 0 : path.split("/").length;
 }
 
 function listChildren(

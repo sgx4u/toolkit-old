@@ -1,9 +1,13 @@
-import type { DefaultsArgumentsType } from "./defaults.type.js";
+import type {
+    DefaultsArgumentsType,
+    DefaultsResultType,
+} from "./defaults.type.js";
 
 /**
  * Fills the missing and `undefined` keys of an object from another one, one level deep.
  *
- * `null`, `0`, `false` and empty text are values and are kept.
+ * `null`, `0`, `false` and empty text are values and are kept. A class instance passed as `object`
+ * or `defaults` is read by its own properties.
  *
  * @example
  * defaults({ object: { port: undefined, host: "a" }, defaults: { port: 80, host: "b" } });
@@ -14,7 +18,10 @@ import type { DefaultsArgumentsType } from "./defaults.type.js";
 export function defaults<Source extends object, Defaults extends object>({
     object,
     defaults: fallbacks,
-}: DefaultsArgumentsType<Source, Defaults>): Source & Defaults {
+}: DefaultsArgumentsType<Source, Defaults>): DefaultsResultType<
+    Source,
+    Defaults
+> {
     const defined = Object.entries(object).filter(
         ([, value]) => value !== undefined,
     );
@@ -23,5 +30,5 @@ export function defaults<Source extends object, Defaults extends object>({
         ...Object.entries(object),
         ...Object.entries(fallbacks),
         ...defined,
-    ]) as Source & Defaults;
+    ]) as DefaultsResultType<Source, Defaults>;
 }

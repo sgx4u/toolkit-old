@@ -98,4 +98,23 @@ describe("fuseRankings", () => {
             fuseRankings({ rankings, by: "id", weights: [3, 1] }),
         );
     });
+
+    it("keeps first-seen order when the same ranks come in another order", () => {
+        // a has ranks 1, 7, 2 and b has ranks 2, 1, 7.
+        const fill = (name: string): string => `fill-${name}`;
+        const result = fuseRankings({
+            rankings: [
+                ["a", "b"],
+                ["b", ...["1", "2", "3", "4", "5"].map(fill), "a"],
+                [fill("6"), "a", ...["7", "8", "9", "10"].map(fill), "b"],
+            ],
+            by: (word) => word,
+        });
+
+        expect(result.slice(0, 2).map((entry) => entry.item)).toEqual([
+            "a",
+            "b",
+        ]);
+        expect(result[0]?.score).toBe(result[1]?.score);
+    });
 });

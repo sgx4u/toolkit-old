@@ -3,8 +3,8 @@ import { vatCountryRules } from "../data/vat-countries.data.js";
 /**
  * Lists the VAT prefixes `isVat` knows.
  *
- * The codes include EU member prefixes (`EL` for Greece), `GB`, and `XI`.
- * They are sorted. The array is a separate copy on every call. Nothing throws.
+ * The codes include EU member prefixes (`EL` for Greece), `GB`, `XI`, `CH`
+ * and `NO`. They are sorted. The array is a separate copy on every call. Nothing throws.
  *
  * @example
  * listVatCountries().includes("DE") // true

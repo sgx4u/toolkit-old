@@ -287,7 +287,7 @@ describe("the local chain", () => {
             "src/bookmarks/price.ts": `${priceSource}\nexport const rate = 1.2;\n`,
         });
         expect(await chain()).toEqual([
-            "codemap check: 1 error, 0 warnings.\n    error    missing  src/bookmarks/price.ts#rate (empty summary)\n",
+            "codemap check: 1 error, 1 warning.\n    error    missing  src/bookmarks/price.ts#rate (empty summary)\n    warning  stale    src/bookmarks/price.ts (file changed)\n",
         ]);
         expect(await readFile(graphFile(project), "utf8")).not.toBe(before);
         expect((await runCommand(project, ["build", "--check"])).exitCode).toBe(

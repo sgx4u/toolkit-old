@@ -13,6 +13,19 @@ export { createJsonStream } from "./create-json-stream/create-json-stream.js";
 export type { JsonStreamType } from "./create-json-stream/create-json-stream.type.js";
 export { parseNdjsonStream } from "./parse-ndjson-stream/parse-ndjson-stream.js";
 export type { ParseNdjsonStreamArgumentsType } from "./parse-ndjson-stream/parse-ndjson-stream.type.js";
+export { parseJsonArrayStream } from "./parse-json-array-stream/parse-json-array-stream.js";
+export type { ParseJsonArrayStreamArgumentsType } from "./parse-json-array-stream/parse-json-array-stream.type.js";
+export { findJsonError } from "./find-json-error/find-json-error.js";
+export type { JsonErrorType } from "./find-json-error/find-json-error.type.js";
+export { toJsonValue } from "./to-json-value/to-json-value.js";
+export type { ToJsonValueArgumentsType } from "./to-json-value/to-json-value.type.js";
+export { serializeTypedJson } from "./serialize-typed-json/serialize-typed-json.js";
+export { parseTypedJson } from "./parse-typed-json/parse-typed-json.js";
+export { queryJson } from "./query-json/query-json.js";
+export type {
+    QueryJsonArgumentsType,
+    QueryJsonMatchType,
+} from "./query-json/query-json.type.js";
 export { parseJson } from "./parse-json/parse-json.js";
 export { stringifyJson } from "./stringify-json/stringify-json.js";
 export type { StringifyJsonArgumentsType } from "./stringify-json/stringify-json.type.js";

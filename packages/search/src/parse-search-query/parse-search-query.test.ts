@@ -103,3 +103,19 @@ describe("parseSearchQuery", () => {
         ]);
     });
 });
+
+describe("parseSearchQuery invisible characters", () => {
+    it("does not end a word at one, and reads a field name without", () => {
+        expect(
+            parseSearchQuery("\uFEFF-ex\uFEFFample au\u00ADthor:ann \u2060"),
+        ).toEqual([
+            { text: "ex\uFEFFample", isPhrase: false, isExcluded: true },
+            {
+                text: "ann",
+                isPhrase: false,
+                isExcluded: false,
+                field: "author",
+            },
+        ]);
+    });
+});

@@ -5,8 +5,8 @@ import { writeSortedJson } from "../utils/write-sorted-json.util.js";
  *
  * Equal data gives equal text, whatever order its keys were set in. Like
  * `JSON.stringify`, it calls `toJSON` and leaves out `undefined` properties.
- * `NaN`, an infinity, a cycle, a `BigInt` and a value with no JSON form return
- * `undefined`.
+ * `NaN`, an infinity, a cycle, a `BigInt`, a value with no JSON form, and a text
+ * or key with half of a surrogate pair return `undefined`.
  *
  * @example
  * canonicalizeJson({ b: [2, 1], a: 1.0 }); // '{"a":1,"b":[2,1]}'
@@ -15,9 +15,13 @@ import { writeSortedJson } from "../utils/write-sorted-json.util.js";
  */
 export function canonicalizeJson(value: unknown): string | undefined {
     try {
-        const text = JSON.stringify(value, (_key, item: unknown) => {
+        const text = JSON.stringify(value, (key, item: unknown) => {
             if (typeof item === "number" && !Number.isFinite(item)) {
                 throw new RangeError("not a JSON number");
+            }
+
+            if (hasHalfPair(key) || hasHalfPair(item)) {
+                throw new RangeError("not a JSON text");
             }
 
             return item;
@@ -29,4 +33,9 @@ export function canonicalizeJson(value: unknown): string | undefined {
     } catch {
         return undefined;
     }
+}
+
+/** Reports whether a text holds half of a surrogate pair, which RFC 8785 bans. */
+function hasHalfPair(value: unknown): boolean {
+    return typeof value === "string" && /\p{Surrogate}/u.test(value);
 }

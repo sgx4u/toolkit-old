@@ -20,4 +20,16 @@ describe("hasCircularReference", () => {
         );
         expect(hasCircularReference(1)).toBe(false);
     });
+
+    it("reads the own properties of a class instance given whole", () => {
+        class Node {
+            next: unknown;
+        }
+        const node = new Node();
+
+        expect(hasCircularReference(node)).toBe(false);
+        node.next = [node];
+        expect(hasCircularReference(node)).toBe(true);
+        expect(hasCircularReference({ node })).toBe(false);
+    });
 });

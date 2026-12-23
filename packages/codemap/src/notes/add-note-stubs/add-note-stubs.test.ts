@@ -70,6 +70,19 @@ describe("addNoteStubs with CRLF", () => {
 });
 
 describe("addNoteStubs", () => {
+    it("turns an empty `nodes: {}` into a block of stubs", () => {
+        expect(
+            addNoteStubs({
+                text: "schema: 1\nnodes: {} # none yet\nextra: 1\n",
+                notesFilePath: "/notes/a.ts.yml",
+                target: { kind: "file", file: "a.ts" },
+                nodeIds: ["a.ts#a"],
+            }),
+        ).toBe(
+            'schema: 1\nnodes: # none yet\n    "a.ts#a":\n        summary:\n        inputs: {}\n        outputs:\n        rules: []\nextra: 1\n',
+        );
+    });
+
     it("writes a new file with a file stub and sorted node stubs", () => {
         expect(
             stubs(undefined, ["src/a.ts#b", "src/a.ts#A", "src/a.ts#b"]),
@@ -170,6 +183,40 @@ describe("addNoteStubs", () => {
         );
     });
 
+    it.each(["~", "null", "Null", "NULL"])(
+        "reads nodes: %s as empty, and replaces it with the stubs",
+        (empty) => {
+            expect(
+                stubs(
+                    `schema: 1\nnodes: ${empty} # later\n`,
+                    ["src/a.ts#A"],
+                    false,
+                ),
+            ).toBe(
+                [
+                    "schema: 1",
+                    "nodes: # later",
+                    ...nodeStub("src/a.ts#A"),
+                    "",
+                ].join("\n"),
+            );
+            expect(
+                stubs(`schema: 1\nnodes: ${empty}\n`, [], false),
+            ).toBeUndefined();
+        },
+    );
+
+    it("leaves an empty or flow mapping alone when no stub goes into it", () => {
+        expect(stubs("schema: 1\nnodes: {}\n", [], false)).toBeUndefined();
+        expect(
+            stubs(
+                'schema: 1\nnodes: { "src/a.ts#A": { summary: A. } }\n',
+                ["src/a.ts#A"],
+                false,
+            ),
+        ).toBeUndefined();
+    });
+
     it("quotes an id with characters YAML would read otherwise", () => {
         expect(
             stubs(
@@ -207,7 +254,7 @@ describe("addNoteStubs", () => {
             "schema: [1",
             "- a list",
             "{ schema: 1 }",
-            "schema: 1\nnodes: { }\n",
+            'schema: 1\nnodes: { "src/a.ts#B": {} }\n',
             "schema: 1\nnodes: text\n",
         ]) {
             expect(() => stubs(text, ["src/a.ts#A"])).toThrow(

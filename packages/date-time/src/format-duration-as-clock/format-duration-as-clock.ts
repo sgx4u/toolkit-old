@@ -5,11 +5,12 @@ import type { DurationType } from "../types/duration.type.js";
 import type { FormatDurationAsClockArgumentsType } from "./format-duration-as-clock.type.js";
 
 /**
- * Formats a duration as `H:mm:ss` for a timer.
+ * Formats a duration as `HH:mm:ss` for a timer.
  *
  * The call takes the duration or millisecond count itself, or one arguments
  * object. An object that has a `duration` field is the arguments object.
- * Hours are padded to two digits. Hours beyond 99 print in full. A
+ * Hours are padded to two digits. Hours beyond 99 print in full. With
+ * `alwaysShowHours: false`, a duration under one hour is `mm:ss`. A
  * negative duration has a leading `-`.
  *
  * Weeks count as 7 days and days as 24 hours. Years and months have no

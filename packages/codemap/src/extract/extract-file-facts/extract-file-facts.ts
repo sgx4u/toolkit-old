@@ -1,5 +1,6 @@
 import { Node } from "ts-morph";
 import type {
+    CallExpression,
     ClassDeclaration,
     ConstructorDeclaration,
     EnumDeclaration,
@@ -14,6 +15,7 @@ import type {
     TypeAliasDeclaration,
     TypeNode,
     TypeParameterDeclaration,
+    VariableDeclaration,
     VariableStatement,
 } from "ts-morph";
 import { buildNodeId } from "../build-node-id/build-node-id.js";
@@ -70,7 +72,9 @@ type HashSourceType = {
 
 type FileContextType = {
     root: string;
-    exportedNodes: ReadonlySet<Node>;
+
+    /** Each declaration the file exports, with the names it is exported under. */
+    exportedNodes: ReadonlyMap<Node, readonly string[]>;
     hashSources: Map<DeclarationDraftType, HashSourceType>;
     sourcePaths: ReadonlySet<string> | undefined;
     nestDtoIds: ReadonlySet<string> | undefined;
@@ -80,6 +84,9 @@ type FileContextType = {
 
     /** The App Router role of the file, when it is a page, layout or route handler. */
     nextRoute: NextRouteType | undefined;
+
+    /** The component a page or layout wraps in its default export, such as `withAuth(Page)`. */
+    pageDeclaration: Node | undefined;
 };
 
 /** The HTTP methods a Next.js route handler can export. */
@@ -93,8 +100,8 @@ const NEXT_HTTP_METHODS = new Set([
     "DELETE",
 ]);
 
-/** How deep a const's type is searched for literal types. */
-const MAXIMUM_LITERAL_DEPTH = 8;
+/** A name that starts with a capital letter, as a component's does. */
+const COMPONENT_NAME = /^[A-Z]/u;
 
 /** Matches a file that can hold JSX. */
 const JSX_FILE = /\.[jt]sx$/u;
@@ -107,6 +114,10 @@ export function extractFileFacts(options: {
     nestDtoIds?: ReadonlySet<string> | undefined;
 }): FileFactsType {
     const { root, entry, sourcePaths, nestDtoIds } = options;
+    const nextRoute = readNextRoute({
+        filePath: entry.path,
+        packagePath: entry.packagePath,
+    });
     const context: FileContextType = {
         root,
         exportedNodes: readExportedNodes(entry.sourceFile),
@@ -114,10 +125,11 @@ export function extractFileFacts(options: {
         sourcePaths,
         nestDtoIds,
         isJsxFile: JSX_FILE.test(entry.path),
-        nextRoute: readNextRoute({
-            filePath: entry.path,
-            packagePath: entry.packagePath,
-        }),
+        nextRoute,
+        pageDeclaration:
+            nextRoute === undefined || nextRoute.kind === "next-route-handler"
+                ? undefined
+                : findPageDeclaration(entry.sourceFile),
     };
 
     const drafts = mergeSameIds(
@@ -126,6 +138,7 @@ export function extractFileFacts(options: {
             .flatMap((statement) => readStatement(statement, context)),
         context,
     );
+    addRouteHandlers(drafts, context);
     const nodes: NodeFactType[] = [
         readFileNode({ root, entry, sourcePaths }),
         ...drafts.map((draft) => addHashes(draft, context)),
@@ -160,14 +173,84 @@ export function extractFileFacts(options: {
     return facts;
 }
 
-function readExportedNodes(sourceFile: SourceFile): Set<Node> {
-    const exported = new Set<Node>();
-    for (const declarations of sourceFile.getExportedDeclarations().values()) {
+function readExportedNodes(sourceFile: SourceFile): Map<Node, string[]> {
+    const exported = new Map<Node, string[]>();
+    for (const [name, declarations] of sourceFile.getExportedDeclarations()) {
         for (const declaration of declarations) {
-            exported.add(declaration);
+            exported.set(declaration, [
+                ...(exported.get(declaration) ?? []),
+                name,
+            ]);
         }
     }
     return exported;
+}
+
+/**
+ * The PascalCase function or component of this file that its default
+ * export passes to a call, as `export default withAuth(Page)` does.
+ */
+function findPageDeclaration(sourceFile: SourceFile): Node | undefined {
+    const assignment = sourceFile.getExportAssignment(
+        (candidate) => !candidate.isExportEquals(),
+    );
+    return listCallArguments(assignment?.getExpression())
+        .filter((argument) => Node.isIdentifier(argument))
+        .flatMap((name) => name.getSymbol()?.getDeclarations() ?? [])
+        .find(
+            (declaration) =>
+                declaration.getSourceFile() === sourceFile &&
+                (Node.isFunctionDeclaration(declaration) ||
+                    (Node.isVariableDeclaration(declaration) &&
+                        unwrapComponent(declaration.getInitializer()) !==
+                            undefined)) &&
+                COMPONENT_NAME.test(declaration.getName() ?? ""),
+        );
+}
+
+/** The arguments of a call, and of every call nested in it or called to make it. */
+function listCallArguments(expression: Node | undefined): Node[] {
+    if (!Node.isCallExpression(expression)) {
+        return [];
+    }
+    return [
+        ...expression
+            .getArguments()
+            .flatMap((argument) =>
+                Node.isCallExpression(argument)
+                    ? listCallArguments(argument)
+                    : [argument],
+            ),
+        ...listCallArguments(expression.getExpression()),
+    ];
+}
+
+/** Gives each declaration a `route` file exports under an HTTP method its route. */
+function addRouteHandlers(
+    drafts: readonly DeclarationDraftType[],
+    context: FileContextType,
+): void {
+    const { nextRoute } = context;
+    if (nextRoute?.kind !== "next-route-handler") {
+        return;
+    }
+    for (const fact of drafts) {
+        const { owners } = context.hashSources.get(fact) as HashSourceType;
+        const names = owners.flatMap(
+            (owner) => context.exportedNodes.get(owner) ?? [],
+        );
+        const [method, ...otherMethods] = [...new Set(names)].filter((name) =>
+            NEXT_HTTP_METHODS.has(name),
+        );
+        if (method === undefined) {
+            continue;
+        }
+        fact.kind = "next-route-handler";
+        fact.http = { method, path: nextRoute.route };
+        if (otherMethods.length > 0) {
+            fact.http.otherMethods = otherMethods;
+        }
+    }
 }
 
 function readFileNode(options: {
@@ -298,6 +381,7 @@ function readFunction(
     addSignature(fact, declaration);
     addFrameworkKind({
         fact,
+        node: declaration,
         fn: declaration,
         name: declaration.getName(),
         context,
@@ -505,6 +589,7 @@ function readConstants(
     const facts: DeclarationDraftType[] = [];
     for (const declaration of statement.getDeclarations()) {
         if (!Node.isIdentifier(declaration.getNameNode())) {
+            facts.push(...readDestructuredHandlers(declaration, context));
             continue;
         }
 
@@ -530,6 +615,7 @@ function readConstants(
             addGenerics(fact, initializer.getTypeParameters());
             addFrameworkKind({
                 fact,
+                node: declaration,
                 fn: initializer,
                 name: declaration.getName(),
                 context,
@@ -561,6 +647,7 @@ function readConstants(
             addGenerics(fact, wrapped.getTypeParameters());
             addFrameworkKind({
                 fact,
+                node: declaration,
                 fn: wrapped,
                 name: declaration.getName(),
                 context,
@@ -583,40 +670,63 @@ function readConstants(
             type: type.isLiteral() ? type.getBaseTypeOfLiteralType() : type,
             enclosingNode: declaration,
             typeNode: declaration.getTypeNode(),
-            widenLiterals:
-                declaration.getTypeNode() === undefined &&
-                hasNestedLiteral(type, declaration),
+            widenLiterals: declaration.getTypeNode() === undefined,
         });
         fact.type = text;
         if (unresolved) {
             fact.typeUnresolved = true;
         }
+        addPageRoute(fact, declaration, context);
         facts.push(fact);
     }
     return facts;
 }
 
 /**
- * Whether an inferred type holds a literal type inside a tuple or object, as
- * `as const` makes it, so its text must be widened.
+ * The names that `const { GET, POST } = …` in a `route` file exports as HTTP
+ * methods, one node each. Other destructured names get no node.
  */
-function hasNestedLiteral(type: Type, node: Node, depth = 0): boolean {
-    if (depth > MAXIMUM_LITERAL_DEPTH) {
-        return false;
+function readDestructuredHandlers(
+    declaration: VariableDeclaration,
+    context: FileContextType,
+): DeclarationDraftType[] {
+    const pattern = declaration.getNameNode();
+    if (
+        context.nextRoute?.kind !== "next-route-handler" ||
+        !Node.isObjectBindingPattern(pattern)
+    ) {
+        return [];
     }
-    const members = type.isTuple()
-        ? type.getTupleElements()
-        : type.isAnonymous()
-          ? type
-                .getProperties()
-                .map((property) => property.getTypeAtLocation(node))
-          : [];
-    return members.some(
-        (member) =>
-            member.isLiteral() ||
-            member.isBooleanLiteral() ||
-            hasNestedLiteral(member, node, depth + 1),
-    );
+    return pattern
+        .getElements()
+        .filter((element) =>
+            context.exportedNodes
+                .get(element)
+                ?.some((name) => NEXT_HTTP_METHODS.has(name)),
+        )
+        .map((element) => {
+            const fact = createNode({
+                node: element,
+                kind: "const",
+                exported: true,
+                context,
+                hashSource: {
+                    owners: [element],
+                    bodies: [declaration.getInitializer()],
+                },
+            });
+            const { text, unresolved } = readTypeText({
+                type: element.getType(),
+                enclosingNode: element,
+                typeNode: undefined,
+                widenLiterals: true,
+            });
+            fact.type = text;
+            if (unresolved) {
+                fact.typeUnresolved = true;
+            }
+            return fact;
+        });
 }
 
 function readDefaultExpression(
@@ -627,6 +737,9 @@ function readDefaultExpression(
         return [];
     }
     const expression = statement.getExpression();
+    if (Node.isCallExpression(expression)) {
+        return readDefaultCall(statement, expression, context);
+    }
     if (
         !Node.isArrowFunction(expression) &&
         !Node.isFunctionExpression(expression)
@@ -644,18 +757,72 @@ function readDefaultExpression(
     fact.params = readParameters(expression.getParameters());
     addReturnType(fact, expression);
     addGenerics(fact, expression.getTypeParameters());
-    addFrameworkKind({ fact, fn: expression, name: undefined, context });
+    addFrameworkKind({
+        fact,
+        node: statement,
+        fn: expression,
+        name: undefined,
+        context,
+    });
+    return [fact];
+}
+
+/**
+ * The node of `export default <call>`: a component written inside `memo` or
+ * `forwardRef`, or the page of a `page` or `layout` file that wraps no
+ * component declared in that file.
+ */
+function readDefaultCall(
+    statement: ExportAssignment,
+    expression: CallExpression,
+    context: FileContextType,
+): DeclarationDraftType[] {
+    const isPage =
+        context.nextRoute !== undefined &&
+        context.nextRoute.kind !== "next-route-handler";
+    const inline = listCallArguments(expression).find(
+        (argument) =>
+            Node.isArrowFunction(argument) ||
+            Node.isFunctionExpression(argument),
+    ) as FunctionLikeType | undefined;
+    const isComponentWrapper =
+        inline !== undefined && unwrapComponent(expression) === inline;
+    if (isPage ? context.pageDeclaration !== undefined : !isComponentWrapper) {
+        return [];
+    }
+
+    const fact = createNode({
+        node: statement,
+        kind: "function",
+        exported: true,
+        context,
+        hashSource: { owners: [statement], bodies: [expression] },
+    });
+    if (inline === undefined) {
+        addPageRoute(fact, statement, context);
+        return [fact];
+    }
+    addReturnType(fact, inline);
+    addGenerics(fact, inline.getTypeParameters());
+    addFrameworkKind({
+        fact,
+        node: statement,
+        fn: inline,
+        name: "Default",
+        context,
+    });
     return [fact];
 }
 
 /** Gives a function its React or Next.js kind. */
 function addFrameworkKind(options: {
     fact: DeclarationDraftType;
+    node: Node;
     fn: FunctionLikeType;
     name: string | undefined;
     context: FileContextType;
 }): void {
-    const { fact, fn, name, context } = options;
+    const { fact, node, fn, name, context } = options;
     const reactKind = detectReactKind({
         name,
         fn,
@@ -664,21 +831,7 @@ function addFrameworkKind(options: {
     if (reactKind !== undefined) {
         fact.kind = reactKind;
     }
-
-    const { nextRoute } = context;
-    if (nextRoute?.kind === "next-route-handler") {
-        if (
-            fact.exported &&
-            name !== undefined &&
-            NEXT_HTTP_METHODS.has(name)
-        ) {
-            fact.kind = "next-route-handler";
-            fact.http = { method: name, path: nextRoute.route };
-        }
-    } else if (nextRoute !== undefined && fact.id.endsWith("#default")) {
-        fact.kind = nextRoute.kind;
-        fact.route = nextRoute.route;
-    }
+    addPageRoute(fact, node, context);
 
     if (
         fact.kind === "react-component" ||
@@ -690,6 +843,25 @@ function addFrameworkKind(options: {
         if (props !== undefined) {
             fact.props = props;
         }
+    }
+}
+
+/** Gives the default export of a `page` or `layout` file, wrapped or not, its route. */
+function addPageRoute(
+    fact: DeclarationDraftType,
+    node: Node,
+    context: FileContextType,
+): void {
+    const { nextRoute, pageDeclaration } = context;
+    if (
+        nextRoute !== undefined &&
+        nextRoute.kind !== "next-route-handler" &&
+        (node === pageDeclaration || fact.id.endsWith("#default"))
+    ) {
+        fact.kind = nextRoute.kind;
+        // Wrapped or not, it is what the file exports as default.
+        fact.exported = true;
+        fact.route = nextRoute.route;
     }
 }
 
@@ -715,8 +887,21 @@ function createNode(options: {
         exported,
     };
 
+    const declaredName = id.endsWith("#default")
+        ? readDeclaredName(node)
+        : undefined;
+    if (declaredName !== undefined) {
+        draft.declaredName = declaredName;
+    }
+
     context.hashSources.set(draft, hashSource);
     return draft;
+}
+
+/** The name a declaration is written with, as `function Button` is. */
+function readDeclaredName(node: Node): string | undefined {
+    const nameNode = Node.hasName(node) ? node.getNameNode() : undefined;
+    return Node.isIdentifier(nameNode) ? nameNode.getText() : undefined;
 }
 
 function addHashes(
@@ -800,12 +985,31 @@ function addReturnType(
         getReturnTypeNode: () => TypeNode | undefined;
     },
 ): void {
+    const returnTypeNode = signature.getReturnTypeNode();
+    // The checker gives a predicate as `boolean` or `void`, so the written
+    // one is kept, with the type after `is` read like any other.
+    const predicate = Node.isTypePredicate(returnTypeNode)
+        ? returnTypeNode
+        : undefined;
+    const typeNode =
+        predicate === undefined ? returnTypeNode : predicate.getTypeNode();
+    // `asserts value` names no type.
+    if (predicate !== undefined && typeNode === undefined) {
+        fact.returns = formatTypeText(readSourceText(predicate));
+        return;
+    }
     const { text, unresolved } = readTypeText({
-        type: signature.getReturnType(),
+        type:
+            predicate === undefined
+                ? signature.getReturnType()
+                : (typeNode as TypeNode).getType(),
         enclosingNode: signature,
-        typeNode: signature.getReturnTypeNode(),
+        typeNode,
     });
-    fact.returns = text;
+    fact.returns =
+        predicate === undefined
+            ? text
+            : `${predicate.hasAssertsModifier() ? "asserts " : ""}${predicate.getParameterNameNode().getText()} is ${text}`;
     if (unresolved) {
         fact.returnsUnresolved = true;
     }

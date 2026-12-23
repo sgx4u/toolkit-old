@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { matchesGlob } from "../matches-glob/matches-glob.js";
 import { globToRegExp } from "./glob-to-reg-exp.js";
 
 describe("globToRegExp", () => {
@@ -18,15 +19,15 @@ describe("globToRegExp", () => {
     });
 
     it("returns a never-matching expression when the source is too long", () => {
-        const allowed = globToRegExp("a".repeat(29_987));
+        const allowed = globToRegExp("a".repeat(29_976));
         expect(allowed.source.length).toBe(30_000);
-        expect(() => allowed.test("a".repeat(29_987))).not.toThrow();
-        expect(allowed.test("a".repeat(29_987))).toBe(true);
+        expect(() => allowed.test("a".repeat(29_976))).not.toThrow();
+        expect(allowed.test("a".repeat(29_976))).toBe(true);
 
-        const tooLong = globToRegExp("a".repeat(29_988));
-        expect(tooLong.test("a".repeat(29_988))).toBe(false);
+        const tooLong = globToRegExp("a".repeat(29_977));
+        expect(tooLong.test("a".repeat(29_977))).toBe(false);
         expect(tooLong.test("")).toBe(false);
-        expect(() => tooLong.test("a".repeat(29_988))).not.toThrow();
+        expect(() => tooLong.test("a".repeat(29_977))).not.toThrow();
 
         const huge = globToRegExp("a".repeat(32_767));
         expect(() => huge.test("aaa")).not.toThrow();
@@ -55,6 +56,66 @@ describe("globToRegExp", () => {
         expect(() => globToRegExp(pattern).test("x")).not.toThrow();
         expect(performance.now() - started).toBeLessThan(2000);
     });
+
+    it.each([
+        "+(a|aa)",
+        "+([a-z]|-).ts",
+        "*(*a)",
+        "@(a|a)".repeat(9),
+        "*@(a)*@(a)*@(a)b",
+        "**/*/**/*/**/b",
+    ])("refuses %j, which could backtrack badly", (pattern) => {
+        expect(globToRegExp(pattern).source).toBe("(?!)");
+    });
+
+    it("accepts one class where two options could start alike", () => {
+        expect(globToRegExp("+([a-z-]).ts").test("my-file.ts")).toBe(true);
+    });
+
+    it("stays quick on long paths that almost match", () => {
+        const paths = [
+            `${"a".repeat(3000)}!`,
+            `${"a/".repeat(1500)}!`,
+            `${"a.".repeat(1500)}!`,
+        ];
+        const patterns = [
+            "*a*a*a*a*a*a*b",
+            "**/a/**/a/**/a/**/b",
+            "@(a|aa)@(a|aa)@(a|aa)@(a|aa)b",
+            "*.@(a|b)*b",
+            "!(*.a)b",
+            "+(a|b)c",
+        ];
+        const started = performance.now();
+        for (const pattern of patterns) {
+            const expression = globToRegExp(pattern);
+            expect(expression.source).not.toBe("(?!)");
+            for (const path of paths) expect(expression.test(path)).toBe(false);
+        }
+        expect(performance.now() - started).toBeLessThan(5000);
+    });
+
+    it("compiles a long pattern that only excludes with a leading !", () => {
+        const pattern = `{1..30}${"/@(a)".repeat(10)}/${"x".repeat(500)}`;
+        const path = `1${"/a".repeat(10)}/${"x".repeat(500)}`;
+        expect(globToRegExp(pattern).test(path)).toBe(true);
+        expect(globToRegExp(`!${pattern}`).test(path)).toBe(false);
+        expect(globToRegExp(`!${pattern}`).test("other")).toBe(true);
+    });
+
+    it("returns a never-matching expression when !(…) copies too much", () => {
+        const pattern = `{1..30}/!(b)${"/@(a)".repeat(10)}/${"x".repeat(500)}`;
+        const path = `1/c${"/a".repeat(10)}/${"x".repeat(500)}`;
+        expect(globToRegExp(pattern).source).toBe("(?!)");
+        expect(matchesGlob({ path, pattern })).toBe(true);
+    });
+
+    it.each(["+(@(jpg|png))", "*(*.)js", "+(x|)"])(
+        "refuses the repeated group %s",
+        (pattern) => {
+            expect(globToRegExp(pattern).source).toBe("(?!)");
+        },
+    );
 
     it("returns a never-matching expression when braces nest deeper than 64", () => {
         expect(globToRegExp(nestedBracePattern(64)).test("b")).toBe(true);

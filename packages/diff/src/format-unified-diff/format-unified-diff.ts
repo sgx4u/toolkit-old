@@ -18,13 +18,13 @@ type DiffLineType = {
  * and `diff -u`.
  *
  * The edit is the one {@link diffText} finds, over lines that end at `\n`
- * only, as git reads them. Two equal texts return `""`. Otherwise the result starts with `---` and `+++` lines and one or more
- * hunks. A hunk length of `1` is written without `,1`. An empty side uses
- * start `0` and length `0`. Hunks whose context touches or overlaps are
- * joined. A last line without `\n` is followed by
- * `\ No newline at end of file`. A `\r` is part of its line, so applying the
- * result to `first` gives `second` exactly. The names are written as given.
- * `contextLines` defaults to `3`. Nothing throws and no input is mutated.
+ * only, as git reads them. Two equal texts return `""`. Otherwise the result
+ * starts with `---` and `+++` lines and one or more hunks. A hunk length of
+ * `1` is written without `,1`. An empty side uses start `0` and length `0`.
+ * Hunks whose context touches or overlaps are joined. A last line without
+ * `\n` is followed by `\ No newline at end of file`. A `\r` is part of its
+ * line, so applying the result to `first` gives `second` exactly. Nothing
+ * throws and no input is mutated.
  *
  * @example
  * formatUnifiedDiff({ first: "a\nb\n", second: "a\nc\n" })
