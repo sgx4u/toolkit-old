@@ -64,4 +64,25 @@ describe("isFileName", () => {
             }),
         ).toBe(false);
     });
+
+    it.each([
+        "\u061C",
+        "\u200E",
+        "\u200F",
+        "\u202A",
+        "\u202E",
+        "\u2066",
+        "\u2069",
+    ])("refuses the direction character %j on every platform", (character) => {
+        const text = `photo${character}gpj.exe`;
+        for (const platform of ["windows", "macos", "linux"] as const) {
+            expect(isFileName({ text, platform })).toBe(false);
+        }
+        expect(isFileName(text)).toBe(false);
+    });
+
+    it("keeps right-to-left letters and joiners", () => {
+        expect(isFileName("\u05E9\u05DC\u05D5\u05DD.txt")).toBe(true);
+        expect(isFileName("\u{1F468}\u200D\u{1F469}.png")).toBe(true);
+    });
 });

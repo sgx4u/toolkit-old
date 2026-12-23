@@ -1,7 +1,10 @@
 import { iso3166Alpha2, iso3166Alpha3 } from "../data/iso-3166-1.data.js";
 import { toAsciiUpperCase } from "../utils/ascii-case.util.js";
 import { readTextArguments } from "../utils/arguments.util.js";
-import type { IsCountryCodeArgumentsType } from "./is-country-code.type.js";
+import type {
+    CountryCodeFormatType,
+    IsCountryCodeArgumentsType,
+} from "./is-country-code.type.js";
 
 let alpha2: Set<string> | undefined;
 let alpha3: Set<string> | undefined;
@@ -12,8 +15,9 @@ let alpha3: Set<string> | undefined;
  * The call takes the text itself or one arguments object. `format`
  * defaults to `"either"`, which accepts alpha-2 and alpha-3. Matching
  * ignores ASCII case. The table holds the assigned codes only: a
- * withdrawn code such as `SU`, the user-assigned `XK`, `EU`, and empty
- * text give `false`. A `format` outside the type gives `false`. The
+ * withdrawn code such as `SU`, `EU`, and empty text give `false`. Kosovo's
+ * user-assigned `XK` and `XKX` give `false` unless `allowKosovo` is `true`. A
+ * `format` outside the type gives `false`. The
  * table is shipped with the package, so the answer does not depend on
  * the runtime's `Intl` data. Nothing throws and no input is mutated.
  *
@@ -22,15 +26,20 @@ let alpha3: Set<string> | undefined;
  * isCountryCode("usa") // true
  * isCountryCode({ text: "US", format: "alpha-3" }) // false
  * isCountryCode("XK") // false
+ * isCountryCode({ text: "XK", allowKosovo: true }) // true
  * @see {@link isCurrencyCode} Checks an ISO 4217 currency code.
  * @see {@link isLanguageTag} Checks a well-formed BCP 47 language tag.
  */
 export function isCountryCode(
     input: string | IsCountryCodeArgumentsType,
 ): boolean {
-    const { text, format = "either" } =
-        readTextArguments<IsCountryCodeArgumentsType>(input);
+    const {
+        text,
+        format = "either",
+        allowKosovo = false,
+    } = readTextArguments<IsCountryCodeArgumentsType>(input);
     const code = toAsciiUpperCase(text);
+    if (allowKosovo && isKosovoCode(code, format)) return true;
     if (format === "alpha-2") return readAlpha2().has(code);
     if (format === "alpha-3") return readAlpha3().has(code);
     if (format === "either") {
@@ -38,6 +47,13 @@ export function isCountryCode(
     }
 
     return false;
+}
+
+/** Whether `code` is Kosovo's code in the form `format` asks for. */
+function isKosovoCode(code: string, format: CountryCodeFormatType): boolean {
+    if (code === "XK") return format === "alpha-2" || format === "either";
+
+    return code === "XKX" && (format === "alpha-3" || format === "either");
 }
 
 /** The alpha-2 set, built on the first call. */
