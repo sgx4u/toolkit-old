@@ -482,4 +482,19 @@ describe("truncateTextToTokens", () => {
             }
         }
     });
+
+    it("counts few times for a long text", () => {
+        let calls = 0;
+        truncateTextToTokens({
+            text: "A line of a log file.\n".repeat(20_000),
+            maxTokens: 5000,
+            countTokens: (text) => {
+                calls += 1;
+
+                return text.length / 4;
+            },
+        });
+
+        expect(calls).toBeLessThan(200);
+    });
 });

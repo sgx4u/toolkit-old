@@ -1,5 +1,7 @@
 import { estimateTokenCount } from "@sgx4u/token-toolkit";
 import { assertMaxTokens } from "../utils/chunk-options.util.js";
+import { findLastFit } from "../utils/last-fit.util.js";
+import { canStartAtMessage, readMessageText } from "../utils/messages.util.js";
 import type {
     ChunkMessagesArgumentsType,
     MessageChunkType,
@@ -9,9 +11,16 @@ import type {
  * Splits a chat history into consecutive chunks of at most `maxTokens`
  * tokens, cut between messages.
  *
- * A history that fits is one chunk, and an empty history gives `[]`. A message that `canStartRun` rejects stays with the
- * message before it, so a tool result is never separated from the call it
- * answers. `overlapMessages` repeats that many messages at the start of the
+ * A history that fits is one chunk, and an empty history gives `[]`. A
+ * message that `canStartRun` rejects stays with the message before it. By
+ * default it rejects a tool result, so a result is never separated from the
+ * call it answers: a message with the `role` `"tool"` or `"function"`, a
+ * message that holds a `tool_result` block or a `functionResponse` part, or an
+ * item such as `function_call_output`. It keeps
+ * calls made together in one chunk too, and a `reasoning` item with the item
+ * after it. By default a message counts as its string `content`, with its
+ * `tool_calls` and `function_call`, and any other message or item as its
+ * whole JSON. `overlapMessages` repeats that many messages at the start of the
  * next chunk, fewer when they would not fit or when repeating them would
  * split a call from its results. Each chunk holds the same message objects,
  * in order, with `start` and `end` as indexes into the input (`end`
@@ -44,10 +53,10 @@ export function chunkMessages<MessageType extends object>({
     maxTokens,
     countTokens = estimateTokenCount,
     overlapMessages = 0,
-    toText = defaultToText,
+    toText = readMessageText,
     overheadTokens = 0,
     separator = "\n",
-    canStartRun = defaultCanStartRun,
+    canStartRun = canStartAtMessage,
 }: ChunkMessagesArgumentsType<MessageType>): MessageChunkType<MessageType>[] {
     assertMaxTokens("chunkMessages", maxTokens);
     if (!Number.isInteger(overlapMessages) || overlapMessages < 0) {
@@ -111,40 +120,4 @@ export function chunkMessages<MessageType extends object>({
     }
 
     return chunks;
-}
-
-/**
- * The largest number above `from` and up to `limit` that `fits`, or `from`
- * when `from + 1` does not. The step doubles until a try fails and then
- * halves, so a long history is not counted again for every message.
- */
-function findLastFit(
-    from: number,
-    limit: number,
-    fits: (candidate: number) => boolean,
-): number {
-    let fitting = from;
-    let step = 1;
-    while (fitting + step <= limit && fits(fitting + step)) {
-        fitting += step;
-        step *= 2;
-    }
-    while (step > 1) {
-        step /= 2;
-        if (fitting + step <= limit && fits(fitting + step)) fitting += step;
-    }
-
-    return fitting;
-}
-
-/** Turns a message into text: its string `content`, or the JSON of the message. */
-function defaultToText(message: object): string {
-    const content = (message as { content?: unknown }).content;
-
-    return typeof content === "string" ? content : JSON.stringify(message);
-}
-
-/** Lets a chunk start at every message except a tool result. */
-function defaultCanStartRun(message: object): boolean {
-    return (message as { role?: unknown }).role !== "tool";
 }

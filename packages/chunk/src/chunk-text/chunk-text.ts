@@ -1,7 +1,7 @@
-import type { ChunkType, CountTokensType } from "../types/chunk.type.js";
+import type { ChunkType } from "../types/chunk.type.js";
 import { listAtoms, packAtoms, paragraphRank } from "../utils/atoms.util.js";
 import { readChunkOptions } from "../utils/chunk-options.util.js";
-import { createFits, type RangeType, trimRange } from "../utils/range.util.js";
+import { createChunk, createFits, trimRange } from "../utils/range.util.js";
 import type { ChunkTextArgumentsType } from "./chunk-text.type.js";
 
 /**
@@ -72,16 +72,4 @@ export function chunkText(input: string | ChunkTextArgumentsType): ChunkType[] {
             : packAtoms({ atoms, fits: fitsMaxTokens });
 
     return ranges.map((span) => createChunk(text, countTokens, span));
-}
-
-/** Makes the chunk of a span, trimmed. */
-function createChunk(
-    text: string,
-    countTokens: CountTokensType,
-    span: RangeType,
-): ChunkType {
-    const { start, end } = trimRange(text, span);
-    const chunk = text.slice(start, end);
-
-    return { text: chunk, start, end, tokenCount: countTokens(chunk) };
 }

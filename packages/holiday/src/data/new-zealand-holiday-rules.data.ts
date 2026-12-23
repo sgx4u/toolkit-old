@@ -41,8 +41,9 @@ const matariki: Readonly<Record<number, CalendarDateType>> = {
  *
  * The days are those in the Holidays Act 2003: New Year's Day, the day
  * after New Year's Day, Waitangi Day, Good Friday, Easter Monday, Anzac
- * Day, King's Birthday, Matariki, Labour Day, Christmas Day, and Boxing
- * Day. Regional anniversary days are left out. New Year's Day, the day
+ * Day, the Sovereign's Birthday, Matariki, Labour Day, Christmas Day, and
+ * Boxing Day. The Sovereign's Birthday is listed as Queen's Birthday through
+ * 2022 and King's Birthday from 2023. Regional anniversary days are left out. New Year's Day, the day
  * after, Christmas Day, and Boxing Day move to the next weekday when
  * they fall on a weekend. Waitangi Day and Anzac Day do the same from
  * 2014. Matariki starts in 2022 and uses the table in the Te Kāhui o
@@ -91,8 +92,14 @@ export const newZealandHolidayRules: readonly HolidayRuleType[] = [
         activeFromYear: 2014,
     },
     {
+        name: "Queen's Birthday",
+        date: { kind: "nth-weekday", month: 6, weekday: 1, occurrence: 1 },
+        activeUntilYear: 2022,
+    },
+    {
         name: "King's Birthday",
         date: { kind: "nth-weekday", month: 6, weekday: 1, occurrence: 1 },
+        activeFromYear: 2023,
     },
     {
         name: "Matariki",

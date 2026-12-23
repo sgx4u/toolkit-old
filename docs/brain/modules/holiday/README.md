@@ -2,13 +2,13 @@
 id: holiday
 type: module
 code: [packages/holiday/]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 <div align="center">
 <h1 align="center">⚙️ Holiday ⚙️</h1>
 
-<h3 align="center">Public holidays of 16 countries by year, with the rules behind them.</h3>
+<h3 align="center">Public holidays of 22 countries by year, with the rules behind them.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
@@ -18,7 +18,7 @@ updated: 2026-12-22
 <br />
 
 > [!NOTE]
-> **32 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/holiday`](../../../project/holiday/README.md).
+> **44 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/holiday`](../../../project/holiday/README.md).
 
 <br />
 
@@ -36,7 +36,7 @@ updated: 2026-12-22
 
 <h2 id="goal">🎯 Goal</h2>
 
-1. For each of 16 countries, `<country>Holidays` lists the nationwide holidays of a year as `{ date, name }`, on the day they are observed.
+1. For each of 22 countries, `<country>Holidays` lists the nationwide holidays of a year as `{ date, name }`, on the day they are observed. `indiaHolidays` gives `undefined` for a year its festival tables do not cover, since its list would be incomplete ([product D-005](../../product.md#d-005)).
 2. `get<Country>HolidayRules` returns the rules as a read-only list, for `getHoliday`, `isHoliday` and `getHolidaysInYear` of the [`date-time`](../date-time/README.md) package, alone or with rules of your own.
 3. A [holiday rule](../../../glossary.md#holiday-words) that a law changed applies only in its years.
 4. Nothing throws and nothing mutates its input.
@@ -52,6 +52,7 @@ updated: 2026-12-22
 ```text
 packages/holiday/package.json      name @sgx4u/holiday-toolkit, one export ".", scripts
 packages/holiday/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
+packages/holiday/src/data/         the rule list of each country
 packages/holiday/src/utils/        configuredHolidaysInYear, which lists the holidays of a rule list as `{ date, name }`
 packages/holiday/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
 packages/holiday/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary

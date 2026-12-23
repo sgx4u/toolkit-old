@@ -1,7 +1,9 @@
 /**
  * The cosine similarity of two vectors of the same length, from -1 to 1.
  *
- * A zero vector has no direction, so its similarity with any vector is 0.
+ * A zero vector has no direction, so its similarity with any vector is 0. So
+ * is the similarity of vectors it cannot be worked out for, such as one that
+ * holds `NaN` or numbers too large to square.
  *
  * @throws {@link RangeError} When the two vectors have different lengths.
  */
@@ -29,7 +31,10 @@ export function cosineSimilarity(
 
     if (leftSquared === 0 || rightSquared === 0) return 0;
 
-    return dotProduct / (Math.sqrt(leftSquared) * Math.sqrt(rightSquared));
+    const similarity =
+        dotProduct / (Math.sqrt(leftSquared) * Math.sqrt(rightSquared));
+
+    return Number.isNaN(similarity) ? 0 : similarity;
 }
 
 /** The Euclidean length of a vector. */
@@ -60,5 +65,7 @@ export function cosineSimilarityOfLengths(
         dotProduct += left[index]! * right[index]!;
     }
 
-    return dotProduct / (leftLength * rightLength);
+    const similarity = dotProduct / (leftLength * rightLength);
+
+    return Number.isNaN(similarity) ? 0 : similarity;
 }
