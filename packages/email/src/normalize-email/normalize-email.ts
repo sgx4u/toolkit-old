@@ -14,6 +14,9 @@ import { toAsciiLowerCase } from "../utils/ascii-case.util.js";
  * is written as `gmail.com`, and `pm.me`, `protonmail.com` and
  * `protonmail.ch` as `proton.me`.
  *
+ * An address is only written in lower case when leaving a part out would give
+ * one that `isEmail` does not accept, such as `aaa.+news@outlook.com`.
+ *
  * Every other domain keeps its whole address, also when the provider hosts
  * it, because the text does not show who hosts a domain.
  *
@@ -41,5 +44,7 @@ export function normalizeEmail(text: string): string | undefined {
     // A name of only ignored characters is not a mailbox of the provider.
     const mailbox = (rule.ignored && name.replace(rule.ignored, "")) || name;
 
-    return `${mailbox}@${rule.domain ?? domain}`;
+    const result = `${mailbox}@${rule.domain ?? domain}`;
+
+    return isEmail(result) ? result : address;
 }

@@ -1,10 +1,15 @@
 {
     "name": "@sgx4u/http-toolkit",
     "version": "1.0.0",
-    "description": "Reads HTTP headers and statuses: Accept-Language, Link, Retry-After and rate limits.",
+    "description": "Reads and writes HTTP headers, cookies, statuses, media types, errors and CORS, without sending requests.",
     "keywords": [
         "http",
         "http-toolkit",
+        "headers",
+        "cookies",
+        "mime",
+        "cors",
+        "content-negotiation",
         "helpers",
         "typescript",
         "utility"
@@ -45,6 +50,10 @@
         "test": "vitest run --coverage",
         "lint": "eslint . --max-warnings 0",
         "check:package": "publint && attw --pack . && node ../../scripts/check-size-budget.mjs"
+    },
+    "dependencies": {
+        "@sgx4u/date-time-toolkit": "workspace:^",
+        "@sgx4u/encoding-toolkit": "workspace:^"
     },
     "devDependencies": {
         "@arethetypeswrong/cli": "catalog:",
