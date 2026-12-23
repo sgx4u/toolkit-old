@@ -13,7 +13,7 @@ describe("deriveRoutes", () => {
             }),
         ];
 
-        expect(deriveRoutes(facts)).toEqual([
+        expect(deriveRoutes(facts, [])).toEqual([
             {
                 id: "route:GET /links",
                 http,
@@ -26,6 +26,48 @@ describe("deriveRoutes", () => {
                 file: "src/b.ts",
                 handlers: ["src/b.ts#POST"],
             },
+        ]);
+    });
+});
+
+describe("deriveRoutes on a handler of several methods", () => {
+    it("lists each of its methods", () => {
+        const facts = [
+            createFacts("src/a.ts", {
+                handler: {
+                    http: {
+                        method: "GET",
+                        otherMethods: ["POST"],
+                        path: "/auth",
+                    },
+                },
+            }),
+        ];
+
+        expect(
+            deriveRoutes(facts, []).map(({ id, http }) => [id, http]),
+        ).toEqual([
+            ["route:GET /auth", { method: "GET", path: "/auth" }],
+            ["route:POST /auth", { method: "POST", path: "/auth" }],
+        ]);
+    });
+});
+
+describe("deriveRoutes with more than one package", () => {
+    it("keeps the same route of two apps apart", () => {
+        const http = { method: "GET", path: "/health" };
+        const facts = [
+            createFacts("apps/web/a.ts", { GET: { http } }),
+            createFacts("apps/admin/a.ts", { GET: { http } }),
+        ];
+        const routes = deriveRoutes(facts, [
+            { id: "pkg:web", path: "apps/web" },
+            { id: "pkg:admin", path: "apps/admin" },
+        ]);
+
+        expect(routes.map(({ id, file }) => [id, file])).toEqual([
+            ["route:web GET /health", "apps/web/a.ts"],
+            ["route:admin GET /health", "apps/admin/a.ts"],
         ]);
     });
 });

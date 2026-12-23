@@ -4,6 +4,7 @@ import { DEFAULT_CONFIG_PATH } from "../../constants/config.constants.js";
 import { DEFAULT_DOCS_PATH } from "../../constants/docs.constants.js";
 import { buildConfig } from "../../init/build-config/build-config.js";
 import { detectPackages } from "../../init/detect-packages/detect-packages.js";
+import { findSourceFolders } from "../../init/find-source-folders/find-source-folders.js";
 import {
     createScripts,
     writeScripts,
@@ -93,7 +94,10 @@ export async function runInitCommand(
     }
 
     const root = toRelativePath(path.dirname(configPath), cwd);
-    const config = buildConfig({ packages, root });
+    const extraFolders = await findSourceFolders(
+        packages.map((entry) => path.resolve(cwd, entry.path)),
+    );
+    const config = buildConfig({ packages, root, extraFolders });
     await mkdir(path.dirname(configPath), { recursive: true });
     await writeFile(configPath, `${JSON.stringify(config, null, "\t")}\n`);
     const count = `${packages.length} ${packages.length === 1 ? "package" : "packages"}`;

@@ -1,5 +1,4 @@
 import { compareCodeUnits } from "../../utils/compare-code-units.util.js";
-import { createPathFinder } from "../../utils/path-finder.util.js";
 import { checkChapters } from "../check-chapters/check-chapters.js";
 import { checkDecisionBadges } from "../check-decision-badges/check-decision-badges.js";
 import { checkGeneratedBlocks } from "../check-generated-blocks/check-generated-blocks.js";
@@ -17,6 +16,7 @@ import { readRepositoryUrl } from "../read-repository-url/read-repository-url.js
 import { validateFrontmatter } from "../validate-frontmatter/validate-frontmatter.js";
 import { validateSections } from "../validate-sections/validate-sections.js";
 import type { CheckDocsResultType } from "./check-docs.type.js";
+import { createPathFinder } from "./path-finder.js";
 
 /**
  * Checks a docs folder against the docs standard's module layout: file and

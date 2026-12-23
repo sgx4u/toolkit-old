@@ -5,6 +5,7 @@ import { CodemapConfigError } from "../../config/codemap-config-error/codemap-co
 import { compareCodeUnits } from "../../utils/compare-code-units.util.js";
 import { matchWorkspaceGlob } from "../match-workspace-glob/match-workspace-glob.js";
 import type { DetectedPackagesType } from "./detect-packages.type.js";
+import { removeBom } from "../../utils/remove-bom.util.js";
 
 type CandidateType = { path: string; name: string; hasTsconfig: boolean };
 
@@ -28,13 +29,21 @@ export async function detectPackages(
     const usable = found.filter(({ hasTsconfig }) => hasTsconfig);
     const shortNames = new Set(usable.map(({ name }) => removeScope(name)));
 
+    const ids = new Set<string>();
+
     return {
         packages: usable.map((candidate) => {
             const name =
                 shortNames.size === usable.length
                     ? removeScope(candidate.name)
                     : candidate.name;
-            return { id: `pkg:${name}`, name, path: candidate.path };
+            // Two folders can share a name, and each id is one node on the map.
+            let id = `pkg:${name}`;
+            for (let copy = 2; ids.has(id); copy += 1) {
+                id = `pkg:${name}-${copy}`;
+            }
+            ids.add(id);
+            return { id, name, path: candidate.path };
         }),
         skipped: found
             .filter(({ hasTsconfig }) => !hasTsconfig)
@@ -125,7 +134,7 @@ async function readRecord(
         return undefined;
     }
     try {
-        return toRecord(parseText(text));
+        return toRecord(parseText(removeBom(text)));
     } catch (error) {
         throw new CodemapConfigError(
             `${filePath} cannot be read: ${(error as Error).message}`,
