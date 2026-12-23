@@ -53,7 +53,7 @@ type WrittenType = {
  * has more decimals than the currency, is above 10^15 minor units or is longer
  * than 100 characters gives `undefined`; nothing is rounded. The compact forms
  * of a few locales, such as `bn`, `si` and `sw`, are not read and give
- * `undefined`.
+ * `undefined`, and so are the amounts of `tok`, which groups digits unevenly.
  *
  * @throws {@link RangeError} When `currency` is not three letters, or the
  * locale is not a language tag.
