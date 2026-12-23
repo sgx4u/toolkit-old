@@ -1,6 +1,9 @@
 import type { RgbColorType } from "../types/color.type.js";
+import { rgbToHsl } from "../utils/hsl.util.js";
 import { srgbToOklab } from "../utils/oklab.util.js";
+import { toOklch, wrapHue } from "../utils/oklch.util.js";
 import { readColor } from "../utils/read-color.util.js";
+import { clamp } from "../utils/srgb.util.js";
 import type { FormatColorArgumentsType } from "./format-color.type.js";
 
 /** Decimals kept on an `hsl()` hue, saturation and lightness; enough for every 8-bit color to read back. */
@@ -12,13 +15,12 @@ const oklchDecimalCount = 5;
 /** Decimals kept on an alpha written in `rgb()`, `hsl()` or `oklch()`. */
 const alphaDecimalCount = 4;
 
-/** Chroma below this is rounding noise, so the color is a gray with hue 0. */
-const neutralChromaLimit = 1e-6;
-
 /**
  * Writes a color as CSS text.
  *
- * The channels are first rounded to 8-bit, so `parseColor` of the result
+ * A channel of a color object below 0 or above 255, or an alpha below 0 or
+ * above 1, is first clipped to that range. The channels are then rounded to
+ * 8-bit, so `parseColor` of the result
  * reads back the same 8-bit red, green and blue. Hex is lowercase `#rrggbb`,
  * or `#rrggbbaa` when the alpha is below 1, with the alpha rounded to 8-bit
  * as well. `rgb()`, `hsl()` and `oklch()` use the modern space-separated
@@ -37,6 +39,7 @@ const neutralChromaLimit = 1e-6;
  * formatColor({ color: "not a color", format: "hex" }) // undefined
  * @see {@link parseColor} Reads the text this function writes.
  * @see {@link blendColors} Gives a solid color object that can then be written.
+ * @see {@link convertColor} Gives the values of a color as numbers.
  */
 export function formatColor({
     color,
@@ -46,10 +49,10 @@ export function formatColor({
     if (!channels) return undefined;
 
     const rounded = {
-        red: Math.round(channels.red),
-        green: Math.round(channels.green),
-        blue: Math.round(channels.blue),
-        alpha: channels.alpha,
+        red: Math.round(clamp(channels.red, 0, 255)),
+        green: Math.round(clamp(channels.green, 0, 255)),
+        blue: Math.round(clamp(channels.blue, 0, 255)),
+        alpha: clamp(channels.alpha, 0, 1),
     };
 
     if (format === "hex") return formatHexColor(rounded);
@@ -88,7 +91,7 @@ function formatHslColor(color: Required<RgbColorType>): string {
 
 /** Writes a color as `oklch(l c h)`, with ` / alpha` when the alpha is below 1. */
 function formatOklchColor(color: Required<RgbColorType>): string {
-    const { lightness, chroma, hue } = rgbToOklch(color);
+    const { lightness, chroma, hue } = toOklch(srgbToOklab(color));
     const roundedChroma = Number(chroma.toFixed(oklchDecimalCount));
     const roundedHue =
         roundedChroma === 0
@@ -108,61 +111,4 @@ function formatAlphaSuffix(alpha: number): string {
 /** Writes a number with a fixed decimal count and no trailing zeros. */
 function formatDecimal(value: number, decimals: number): string {
     return String(Number(value.toFixed(decimals)));
-}
-
-/** Converts 8-bit sRGB channels to HSL, with hue in degrees and saturation and lightness in percent. */
-function rgbToHsl(color: RgbColorType): {
-    hue: number;
-    saturation: number;
-    lightness: number;
-} {
-    const red = color.red / 255;
-    const green = color.green / 255;
-    const blue = color.blue / 255;
-    const max = Math.max(red, green, blue);
-    const min = Math.min(red, green, blue);
-    const lightness = (max + min) / 2;
-    if (max === min) {
-        return { hue: 0, saturation: 0, lightness: lightness * 100 };
-    }
-
-    const delta = max - min;
-    const saturation =
-        lightness > 0.5 ? delta / (2 - max - min) : delta / (max + min);
-    let hue: number;
-    if (max === red) hue = (green - blue) / delta + (green < blue ? 6 : 0);
-    else if (max === green) hue = (blue - red) / delta + 2;
-    else hue = (red - green) / delta + 4;
-
-    return {
-        hue: wrapHue(hue * 60),
-        saturation: saturation * 100,
-        lightness: lightness * 100,
-    };
-}
-
-/** Converts 8-bit sRGB channels to OKLCH, with hue in degrees; a gray gets hue 0. */
-function rgbToOklch(color: RgbColorType): {
-    lightness: number;
-    chroma: number;
-    hue: number;
-} {
-    const { lightness, a, b } = srgbToOklab(color);
-    const chroma = Math.hypot(a, b);
-    if (chroma < neutralChromaLimit) {
-        return { lightness, chroma: 0, hue: 0 };
-    }
-
-    return {
-        lightness,
-        chroma,
-        hue: wrapHue((Math.atan2(b, a) * 180) / Math.PI),
-    };
-}
-
-/** Wraps a hue in degrees into 0 inclusive to 360 exclusive. */
-function wrapHue(hue: number): number {
-    const wrapped = hue % 360;
-
-    return wrapped < 0 ? wrapped + 360 : wrapped;
 }
