@@ -50,7 +50,6 @@
 - **Batch** — a group of items that fit a token limit, and optionally an item-count limit, for one model request. See [chunk](./brain/modules/chunk/README.md).
 - **Chunk** — one piece of a text that fits a token limit, with its `start` and `end` offsets in the input. See [chunk](./brain/modules/chunk/README.md).
 - **Cue** — one timed subtitle in SRT or WebVTT, with a start time, an end time and the spoken text.
-- **Embedding** — a vector of numbers that stands for a text, from any model. See [chunk](./brain/modules/chunk/README.md).
 - **Heading path** — the titles of the headings a chunk of Markdown starts under, outermost first.
 - **Maximal marginal relevance** — picking items that are close to a query and unlike the items already picked. See [chunk](./brain/modules/chunk/README.md).
 - **Overlap** — the end of one chunk repeated at the start of the next, at most `overlapTokens` tokens.

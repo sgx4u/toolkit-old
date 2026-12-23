@@ -50,7 +50,7 @@ export type VectorIndexType = {
     toJson: () => string;
     /**
      * Replaces the contents with what `toJson` wrote. Returns `false`, and
-     * changes nothing, for any other text.
+     * changes nothing, for text it cannot read as an index.
      */
     fromJson: (text: string) => boolean;
 };

@@ -24,7 +24,7 @@
 
 <h2 id="vectors">🔢 Vectors</h2>
 
-A vector is a number array or a typed array. Three rules hold everywhere. Vectors of different lengths are a `RangeError`. A [zero vector](../../glossary.md#embedding-words) has no direction, so its cosine similarity with anything is `0`. A vector that holds `NaN` is an error wherever it would spoil a result, as in a search. Equal vectors score exactly `1`: a cosine similarity that rounding leaves a hair below 1 counts as 1. No function changes what you give it.
+A vector is a number array or a typed array. Three rules hold everywhere. Vectors of different lengths are a `RangeError`. A [zero vector](../../glossary.md#embedding-words) has no direction, so its cosine similarity with anything is `0`. A vector that holds `NaN` is an error wherever it would spoil a result, as in a search. Equal vectors score exactly `1`: a cosine similarity that rounding leaves a hair below 1 counts as 1. Any other minimum score is compared with the score as computed, so a pair right on it can fall just below: `[1, 1, 0]` and `[1, 0, 1]` score `0.49999999999999994`, under a minimum of `0.5`. No function changes what you give it.
 
 <br />
 

@@ -10,7 +10,9 @@ import type { QuantizedVectorType } from "./quantize-vector.type.js";
  * offset, so `values` points the same way as the vector: cosine similarity
  * works on `values` as they are, with a small error. Each number is off by at
  * most half of `scale` after {@link dequantizeVector}. The input is not
- * mutated.
+ * mutated. `JSON.stringify` writes an `Int8Array` as an object, so to keep the
+ * result as JSON, store `Array.from(values)` and read it back with
+ * `Int8Array.from`.
  *
  * @throws {@link RangeError} When the vector holds `NaN` or `Infinity`.
  * @example

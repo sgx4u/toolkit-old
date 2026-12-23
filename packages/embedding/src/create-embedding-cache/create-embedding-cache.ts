@@ -17,7 +17,9 @@ import type {
  * vectors are kept. Two calls that run at the same time may both embed a text.
  * A key is the JSON of the model, the dimensions and the text, so a store of
  * yours holds the texts in its keys unless it hashes them. Every returned
- * vector is a copy. It can be passed to `embedInBatches` as `embed`.
+ * vector is a copy. It can be passed to `embedInBatches` as `embed`. An abort
+ * also ends the wait for the store, but a read or a write already started is
+ * not stopped.
  *
  * @returns The wrapped function.
  * @throws {@link RangeError} When `maximumEntries` is not a positive integer or `Infinity`, or `dimensions` is not a positive integer.
@@ -49,8 +51,10 @@ export function createEmbeddingCache<Vector extends CachedVectorType>({
         const textsByKey = new Map(keys.map((key, at) => [key, texts[at]!]));
 
         const entries = Array.from(textsByKey);
-        const stored = await Promise.all(entries.map(([key]) => kept.get(key)));
-        signal.throwIfAborted();
+        const stored = await raceWithSignal({
+            promise: Promise.all(entries.map(([key]) => kept.get(key))),
+            signal,
+        });
         const vectors = new Map<string, Vector>();
         const missing = entries.filter(([key], at) => {
             const vector = stored[at];
@@ -67,13 +71,11 @@ export function createEmbeddingCache<Vector extends CachedVectorType>({
             });
             assertVectorCount("createEmbeddingCache", made, asked);
             assertOneLength("createEmbeddingCache", made, dimensions);
-            await Promise.all(
-                missing.map(async ([key], at) => {
-                    vectors.set(key, made[at]!);
-                    await kept.set(key, made[at]!.slice() as Vector);
-                }),
-            );
-            signal.throwIfAborted();
+            const writes = missing.map(async ([key], at) => {
+                vectors.set(key, made[at]!);
+                await kept.set(key, made[at]!.slice() as Vector);
+            });
+            await raceWithSignal({ promise: Promise.all(writes), signal });
         }
 
         const found = keys.map((key) => vectors.get(key)!);

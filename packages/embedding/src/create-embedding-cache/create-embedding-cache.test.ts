@@ -192,6 +192,27 @@ describe("createEmbeddingCache", () => {
         expect(embed).not.toHaveBeenCalled();
     });
 
+    it.each(["get", "set"] as const)(
+        "rejects on an abort while %s of the store never answers",
+        async (method) => {
+            const controller = new AbortController();
+            const call = vi.fn(() => new Promise<undefined>(() => undefined));
+            const cached = createEmbeddingCache({
+                embed: spyEmbed(),
+                model: "m",
+                store: {
+                    get: () => undefined,
+                    set: () => undefined,
+                    [method]: call,
+                },
+            });
+            const result = cached(["a"], { signal: controller.signal });
+            await vi.waitFor(() => expect(call).toHaveBeenCalled());
+            controller.abort("stop");
+            await expect(result).rejects.toBe("stop");
+        },
+    );
+
     it("rejects on an abort during a write", async () => {
         const controller = new AbortController();
         const cached = createEmbeddingCache({

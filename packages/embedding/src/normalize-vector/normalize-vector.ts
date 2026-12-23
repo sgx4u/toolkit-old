@@ -6,8 +6,9 @@ import { getLength } from "../utils/vector.util.js";
  *
  * The direction stays the same, so cosine similarity is unchanged and the dot
  * product of two results equals it. A zero vector has no direction and comes
- * back as zeros. A vector that holds `NaN` or `Infinity` gives `NaN` numbers.
- * The result is a new number array; the input is not mutated.
+ * back as zeros. A vector that holds `NaN` gives all `NaN`; one that holds
+ * `Infinity` gives `NaN` at the infinite positions and `0` elsewhere. The
+ * result is a new number array; the input is not mutated.
  *
  * @example
  * normalizeVector([3, 4]) // [0.6, 0.8]
