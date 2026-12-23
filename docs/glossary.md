@@ -164,6 +164,12 @@
 
 <br />
 
+<h2 id="file-words">📎 File words</h2>
+
+- **Accept list** — the text of the `accept` attribute of a file input, such as `image/*,.pdf`. `matchesFileAccept` judges a file by it. See [file](./brain/modules/file/README.md).
+- **EXIF orientation** — a number from 1 to 8 in a picture that says how to turn and mirror the stored pixels to show it. `getImageDimensions` returns it. See [file](./brain/modules/file/README.md).
+- **File signature** — the fixed bytes near the start of a file that name its format. `detectFileType` reads them. See [file](./brain/modules/file/README.md).
+
 <h2 id="geo-words">🌍 Geo words</h2>
 
 - **Antimeridian** — the meridian of 180 degrees, opposite Greenwich, where the longitude jumps from 180 to -180.
