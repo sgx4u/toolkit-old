@@ -8,25 +8,23 @@ updated: 2026-12-23
 <div align="center">
 <h1 align="center">🔗 URL 🔗</h1>
 
-<h3 align="center">Builds, compares and matches URLs and query strings.</h3>
+<h3 align="center">Builds, reads, matches and checks URLs, query strings, path patterns and data URLs.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
-    <img src="https://img.shields.io/badge/PLANNED-6b7280?style=for-the-badge&labelColor=353535" alt="Planned" />
 </p>
 </div>
 
 <br />
 
 > [!NOTE]
-> **Planned, not built.** `packages/url` does not exist. This page is the plan for `@sgx4u/url-toolkit`: what it must do, its 32 planned exports, its rules and the tasks that build it. A name or a signature may change while a task builds it; the Goal may not, without the Owner.
+> **19 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/url`](../../../project/url/README.md).
 
 <br />
 
 <h2 id="table-of-contents">📑 Table of contents</h2>
 
 - [Goal](#goal)
-- [Planned exports](#planned-exports)
 - [Code](#code)
 - [Rules](#rules)
 - [Decisions](#decisions)
@@ -40,101 +38,35 @@ updated: 2026-12-23
 
 Callers build and take apart URLs and query strings without gluing text, compare URLs that differ only in form, and match paths such as `/users/:id`.
 
-1. `parseQueryString` and `formatQueryString` keep strings, numbers, booleans and arrays in the `repeat`, `bracket` and `comma` array formats, and skip `null` and `undefined`.
-2. `joinUrl` and `buildUrl` never make a doubled or a missing slash, and encode path parameters and query values.
+1. `parseQueryString` and `formatQueryString` keep strings, numbers, booleans and arrays in the `repeat`, `bracket` and `comma` array formats, skip `null` and `undefined`, and read and write nested keys when asked, with a depth and a key limit and no way to reach a prototype.
+2. `joinUrl` and `buildUrl` never make a doubled or a missing slash, and `buildUrl` encodes path parameters and query values.
 3. `normalizeUrl` gives the same text for URLs that mean the same thing: lower-case scheme and host, no default port, sorted query, resolved dot segments.
-4. `matchPathPattern` returns the typed parameters of `/users/:id`, optional segments and a trailing wildcard, and `formatPathPattern` fills them back in.
-5. `sanitizeUrl` and `isSafeUrlScheme` refuse script schemes, also behind control characters.
+4. `matchPathPattern` returns the typed parameters of `/users/:id`, optional parameters and a trailing wildcard, and `formatPathPattern` fills them back in.
+5. `sanitizeUrl` and `isSafeUrlScheme` refuse script schemes, also behind control characters, and allow relative references.
 6. No function throws on a bad URL: a reader returns `undefined` and a check returns `false`.
+7. An argument with no right answer, such as a bad pattern or a missing path parameter, throws a `RangeError`.
+8. `setQueryParameters` and `removeTrackingParameters` change only the parameters named and keep the text of the rest.
+9. `getPathSegments`, `isExternalUrl` and `withProtocol` read relative references, and take `localhost:3000` as a host.
+10. `matchesUrlPattern` checks a URL against an allowlist where `*` in a host is one whole label.
+11. `formatUrlForDisplay` writes a short readable link that never cuts or disguises the host.
+12. `parseDataUrl` and `formatDataUrl` read and write `data:` URLs as bytes, and `formatMailtoUrl` writes `mailto:` links.
 
-**Out of scope:** checking a URL and a redirect target, which are `isUrl` and `isSafeRedirectUrl` of the [`validate`](../validate/README.md) package; finding URLs in text, which is `extractUrls` of [`string`](../string/README.md); punycode, which is [`encoding`](../encoding/README.md)'s; parsing or resolving a URL, which `URL.parse` does; the registrable domain, which needs the public suffix list; HTTP requests and a router.
-**Done when:** every task below is `done`, the package passes `pnpm check` and its docs match the code.
-
-<br />
-
-<h2 id="planned-exports">🧰 Planned exports</h2>
-
-32 exports. A function that takes one value takes it directly; one that takes several takes one flat object. The task that builds an export decides its exact signature.
-
-- An export that only copies a built-in, or that another package has by then, is left out ([array/D-002](../array/README.md#d-002), [product D-003](../../product.md#d-003)).
-- An export covers the general use case, and an argument that would give a wrong result is a clear error ([product D-004](../../product.md#d-004) and [D-005](../../product.md#d-005)).
-
-<h3 id="reading">🔹 Reading</h3>
-
-Built by [T-001](./T-001-create-the-package.md).
-
-| Export             | What it does                                                   |
-| ------------------ | -------------------------------------------------------------- |
-| `getPathSegments`  | Lists the decoded segments of the path.                        |
-| `getFileName`      | Returns the last path segment.                                 |
-| `getFileExtension` | Returns the extension of the last path segment, in lower case. |
-| `isAbsoluteUrl`    | True for a URL with a scheme.                                  |
-| `isRelativeUrl`    | True for a path, query or fragment reference.                  |
-| `isSameOrigin`     | True when two URLs share scheme, host and port.                |
-| `isExternalUrl`    | True when a URL leaves the given origin.                       |
-
-<h3 id="building">🔹 Building</h3>
-
-Built by [T-001](./T-001-create-the-package.md).
-
-| Export                 | What it does                                                            |
-| ---------------------- | ----------------------------------------------------------------------- |
-| `joinUrl`              | Joins a base and path segments with exactly one slash between them.     |
-| `buildUrl`             | Builds a URL from `base`, `path`, `pathParameters`, `query` and `hash`. |
-| `withTrailingSlash`    | Adds a trailing slash to the path.                                      |
-| `withoutTrailingSlash` | Removes the trailing slash from the path.                               |
-| `withProtocol`         | Adds a scheme when there is none.                                       |
-| `withoutProtocol`      | Removes the scheme and the slashes after it.                            |
-
-<h3 id="query-strings">🔹 Query strings</h3>
-
-Built by [T-002](./T-002-query-strings.md).
-
-| Export                     | What it does                                                                                      |
-| -------------------------- | ------------------------------------------------------------------------------------------------- |
-| `parseQueryString`         | Parses a query string into an object, with array formats and optional number and boolean parsing. |
-| `formatQueryString`        | Writes an object as a query string, with array formats and optional sorting.                      |
-| `getQueryParameter`        | Reads one parameter of a URL, as a string or a list.                                              |
-| `setQueryParameters`       | Returns the URL with parameters added or replaced.                                                |
-| `removeQueryParameters`    | Returns the URL without the named parameters.                                                     |
-| `pickQueryParameters`      | Returns the URL with only the named parameters.                                                   |
-| `removeTrackingParameters` | Removes `utm_*`, `gclid`, `fbclid` and the other known tracking parameters.                       |
-
-<h3 id="normalizing-and-patterns">🔹 Normalizing and patterns</h3>
-
-Built by [T-003](./T-003-normalizing-and-patterns.md).
-
-| Export              | What it does                                                                                      |
-| ------------------- | ------------------------------------------------------------------------------------------------- |
-| `normalizeUrl`      | Returns the canonical form of a URL, with options for the fragment, `www` and the trailing slash. |
-| `areUrlsEqual`      | True when two URLs have the same canonical form.                                                  |
-| `parsePathPattern`  | Parses a pattern such as `/users/:id/*` into tokens.                                              |
-| `matchPathPattern`  | Returns the parameters when a path matches a pattern, or `undefined`.                             |
-| `formatPathPattern` | Fills a pattern with parameters and encodes them.                                                 |
-| `rankPathPatterns`  | Sorts patterns from the most specific to the least.                                               |
-
-<h3 id="safety-and-data-urls">🔹 Safety and data URLs</h3>
-
-Built by [T-004](./T-004-safety-and-data-urls.md).
-
-| Export            | What it does                                                                           |
-| ----------------- | -------------------------------------------------------------------------------------- |
-| `isSafeUrlScheme` | True when the scheme is on an allowlist (`http`, `https`, `mailto`, `tel` by default). |
-| `sanitizeUrl`     | Returns the URL when its scheme is allowed and `about:blank` otherwise.                |
-| `parseDataUrl`    | Returns the media type, the parameters and the bytes of a `data:` URL.                 |
-| `formatDataUrl`   | Writes a `data:` URL from a media type and text or bytes.                              |
-| `parseMailtoUrl`  | Returns the addresses, subject and body of a `mailto:` URL.                            |
-| `formatMailtoUrl` | Writes a `mailto:` URL.                                                                |
+**Out of scope:** checking a URL and a redirect target, which are `isUrl` and `isSafeRedirectUrl` of the [`validate`](../validate/README.md) package, as is `isPublicIp`; hiding secrets in a URL, which is `redactUrl` of [`redact`](../redact/README.md); cleaning the addresses in HTML, which [`html`](../html/README.md) does; finding URLs in text, which is `extractUrls` of [`string`](../string/README.md); punycode, which is [`encoding`](../encoding/README.md)'s; parsing or resolving a URL, which `URL.parse` does; telling whether a URL is absolute, which `URL.canParse` does; file names of a URL; comparing two origins; reading one parameter or a `mailto:` URL; ranking path patterns; the registrable domain ([Q-001](#open-questions)); HTTP requests and a router.
+**Done when:** the package passes `pnpm check` and its docs match the code.
 
 <br />
 
 <h2 id="code">🧩 Code</h2>
 
 ```text
-packages/url/    not created yet; url/T-001 creates it with `pnpm exec turbo gen package`
+packages/url/package.json      name @sgx4u/url-toolkit, one export ".", depends on @sgx4u/encoding-toolkit
+packages/url/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
+packages/url/src/utils/        percent encoding, URL text and path pattern helpers two or more functions share
+packages/url/src/input-sweep.test.ts     every export called with awkward values on frozen input
+packages/url/src/hostile-input.test.ts   every export finishes a 100,000 character input in time
+packages/url/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary
+packages/url/README.md         what it is, install, usage, conventions and the list of exports
 ```
-
-One entry point, `@sgx4u/url-toolkit`, with tree-shakeable named exports that take their options on each call. A large data set is a file of its own in `src/data/`, imported only by the functions that need it.
 
 <br />
 
@@ -143,8 +75,11 @@ One entry point, `@sgx4u/url-toolkit`, with tree-shakeable named exports that ta
 - Follow the toolkit's package rules in [AGENTS.md](../../../../AGENTS.md#project-rules) and the `sgx4u-package-development` skill.
 - Names and types follow [verification/D-001](../verification/README.md#d-001) and [D-002](../verification/README.md#d-002): abbreviations are ordinary words, public shapes are `type`.
 - The package is not published. Until its first release a change carries no changeset. Do not bump the version, publish, tag or edit `release.yml`.
-- Parse with the platform's `URL` and `URLSearchParams`; never with a regular expression for the whole URL.
+- Parse with the platform's `URL` and `URLSearchParams`; never with a regular expression for the whole URL. Editing a query cuts the text at `?` and `#`, so the rest stays as written.
 - The safety checks decide on the parsed URL, after removing tabs, new lines and leading control characters the way browsers do.
+- A name read from outside never reaches a prototype.
+- Every regular expression on caller text is linear, and `src/hostile-input.test.ts` times every export on 100,000 characters.
+- Every export has one ordinary argument in `src/input-sweep.test.ts`, which accepts a return or a `RangeError`.
 
 <br />
 
@@ -158,7 +93,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 **Context.** URLs can be parsed by hand or by the `URL` that every supported runtime has. Hand parsing disagrees with browsers in exactly the cases attackers use.
 
-**Decision.** Every function parses with `URL` and `URLSearchParams`. A function that reads returns `undefined` for input the platform rejects, and a function that checks returns `false`.
+**Decision.** Every function parses with `URL` and `URLSearchParams`. A function that reads returns `undefined` for input the platform rejects, and a function that checks returns `false`. A relative reference is read against a placeholder base where it must be parsed, and written back relative.
 
 **Options.**
 
@@ -168,13 +103,13 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 **Consequences.**
 
-- The registrable domain, such as `example.co.uk`, is out of scope, because it needs the public suffix list as data.
+- The registrable domain, such as `example.co.uk`, is out of scope, because it needs the public suffix list as data. [Q-001](#open-questions) asks whether to build it.
 
 <br />
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-None.
+- ❔ **Q-001 — Should the package have `getRegistrableDomain`?** Raised 2026-12-23. `getRegistrableDomain("https://shop.example.co.uk/a")` would give `"example.co.uk"`, for grouping by company domain, cookie domains and same-site checks, which no short rule can do. [url/D-001](#d-001) leaves it out because it needs the public suffix list. **Recommendation:** build it from that list, kept in its own file under `src/data/`, with an option for private suffixes such as `github.io`. **Default meanwhile:** not built.
 
 <br />
 
@@ -184,12 +119,12 @@ None.
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-| Task                                                                                         | Depends on | Status   |
-| -------------------------------------------------------------------------------------------- | ---------- | -------- |
-| [url/T-001](./T-001-create-the-package.md): Create the url package with reading and building | —          | 🟢 ready |
-| [url/T-002](./T-002-query-strings.md): Add query strings                                     | url/T-001  | ⬜ todo  |
-| [url/T-003](./T-003-normalizing-and-patterns.md): Add normalizing and path patterns          | url/T-001  | ⬜ todo  |
-| [url/T-004](./T-004-safety-and-data-urls.md): Add scheme checks and data URLs                | url/T-001  | ⬜ todo  |
+| Task                                                                                         | Depends on | Status  |
+| -------------------------------------------------------------------------------------------- | ---------- | ------- |
+| [url/T-001](./T-001-create-the-package.md): Create the url package with reading and building | —          | ✅ done |
+| [url/T-002](./T-002-query-strings.md): Add query strings                                     | url/T-001  | ✅ done |
+| [url/T-003](./T-003-normalizing-and-patterns.md): Add normalizing and path patterns          | url/T-001  | ✅ done |
+| [url/T-004](./T-004-safety-and-data-urls.md): Add scheme checks and data URLs                | url/T-001  | ✅ done |
 
 <!-- END GENERATED tasks -->
 
@@ -198,4 +133,4 @@ None.
 <h2 id="zoom">🔭 Zoom</h2>
 
 - Up: [brain](../../README.md) · [product](../../product.md)
-- Manual: none yet; url/T-001 writes `docs/project/url/`
+- Manual: the chapters of [`project/url`](../../../project/url/README.md) that describe this module

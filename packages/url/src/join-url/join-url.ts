@@ -1,0 +1,61 @@
+import { splitUrl } from "../utils/url-text.util.js";
+
+/**
+ * Joins a base and path parts with exactly one slash between them.
+ *
+ * The first part is the base: a full URL, a host or a path. Its leading
+ * slashes stay, so only the base can name the host: slashes and backslashes
+ * at the start of a later part are removed, and after an empty base they
+ * become one slash. A trailing slash of the last path stays. Empty parts are skipped. The queries of all parts are kept in order,
+ * after the path, and so is the last fragment. Tabs and line breaks are
+ * removed, as a browser does. The parts are not encoded and `..` is not
+ * resolved, so encode a value from a user with `encodeURIComponent` or fill
+ * it in with {@link formatPathPattern}.
+ *
+ * @example
+ * joinUrl(["https://example.com/api/", "/users", "42"]) // "https://example.com/api/users/42"
+ * joinUrl(["/", "//evil.com"]) // "/evil.com"
+ * joinUrl(["https://example.com/api?key=1", "users?page=2"]) // "https://example.com/api/users?key=1&page=2"
+ * @see {@link buildUrl} Also fills parameters and writes a query.
+ */
+export function joinUrl(parts: readonly string[]): string {
+    let path = "";
+    let hash: string | undefined;
+    const queries: string[] = [];
+
+    for (const [index, part] of parts.entries()) {
+        const pieces = splitUrl(part.replaceAll(/[\t\n\r]/g, ""));
+        if (pieces.query !== undefined && pieces.query !== "") {
+            queries.push(pieces.query);
+        }
+        hash = pieces.hash ?? hash;
+        if (pieces.path !== "") {
+            path =
+                index === 0
+                    ? pieces.path
+                    : appendPath({ path, next: pieces.path });
+        }
+    }
+
+    const query = queries.length === 0 ? "" : `?${queries.join("&")}`;
+
+    return `${path}${query}${hash === undefined ? "" : `#${hash}`}`;
+}
+
+/** Appends one later part to the path with one slash between them. */
+function appendPath({ path, next }: { path: string; next: string }): string {
+    let start = 0;
+    while (
+        start < next.length &&
+        (next.charCodeAt(start) <= 0x20 || "/\\".includes(next[start]!))
+    ) {
+        start += 1;
+    }
+    let end = path.length;
+    while (end > 0 && "/\\".includes(path[end - 1]!)) end -= 1;
+
+    const rest = next.slice(start);
+    if (path === "") return /^[/\\]/.test(next) ? `/${rest}` : rest;
+
+    return `${path.slice(0, end)}/${rest}`;
+}
