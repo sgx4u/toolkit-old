@@ -35,18 +35,22 @@ type LineType = RangeType & {
 
 /** A line of text that starts at the left margin: at most three spaces in. */
 const marginPattern = /^ {0,3}\S/;
-const fencePattern = /^ {0,3}(`{3,}|~{3,})/;
+/** The marks that open a code fence. A line with a later backtick, such as an inline span of three, opens none. */
+const fencePattern = /^ {0,3}(`{3,}(?!.*`)|~{3,})/;
 /** The `#` marks that open a heading, followed by a space, a tab or the end of the line. */
 const headingPattern = /^ {0,3}(#{1,6})(?=[ \t]|$)/;
 const underlinePattern = /^ {0,3}(=+|-+)[ \t]*$/;
+/** The start of a quote or a list item. A line of dashes under one is a rule, not the underline of a heading. */
+const quoteOrListPattern = /^ {0,3}(?:>|(?:[-+*]|\d{1,9}[.)])(?:[ \t]|$))/;
 /** One cell of a table's separator row, such as `---` or `:-:`. */
 const separatorCellPattern = /^:?-+:?$/;
 
 /**
  * Reads the top-level blocks of a Markdown document.
  *
- * Only blocks that start at the left margin are told apart: a fence or a
- * table inside a list item or a quote is part of that item's `text` block. A
+ * Only blocks that start at the left margin, up to three spaces in, are told
+ * apart, also under a list item. A fence or a table inside a quote, or
+ * indented four spaces or more, is part of the text around it. A
  * fence without a closing line runs to the end of the document. Blank lines
  * before the first block belong to no block.
  */
@@ -99,6 +103,7 @@ export function parseMarkdownBlocks(markdown: string): MarkdownBlockType[] {
         } else if (
             next !== undefined &&
             marginPattern.test(line.text) &&
+            !quoteOrListPattern.test(line.text) &&
             underlinePattern.test(next.text)
         ) {
             lastIndex = index + 1;
@@ -131,7 +136,7 @@ export function parseMarkdownBlocks(markdown: string): MarkdownBlockType[] {
 /** Lists the lines of a text with their spans; each span holds the line break. */
 function listLines(text: string): LineType[] {
     const lines: LineType[] = [];
-    for (const match of text.matchAll(/([^\r\n]*)(\r?\n|$)/g)) {
+    for (const match of text.matchAll(/([^\r\n]*)(\r\n|\r|\n|$)/g)) {
         if (match[0] === "") continue;
         lines.push({
             text: match[1]!,

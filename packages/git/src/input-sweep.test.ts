@@ -12,7 +12,10 @@ import * as gitPackage from "./index.js";
 
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
+    isGitBranchName: "feature/login",
+    isGitIgnored: { path: "src/a.log", rules: "*.log\n!keep.log" },
     parseConventionalCommit: "feat: Hello",
+    parseGitUrl: "git@github.com:sgx4u/toolkit.git",
 };
 
 const awkwardTexts = [

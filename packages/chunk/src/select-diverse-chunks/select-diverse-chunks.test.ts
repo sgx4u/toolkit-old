@@ -221,6 +221,24 @@ describe("selectDiverseChunks", () => {
 
         expect(selectDiverseChunks(options)[0]).toBe(items[0]);
     });
+
+    it("treats a similarity that is not a number as 0", () => {
+        const items = [
+            { embedding: [1e200, 1e200] },
+            { embedding: [Number.NaN, 0] },
+        ];
+
+        expect(
+            selectDiverseChunks({ items, queryEmbedding: [1, 0], limit: 2 }),
+        ).toEqual(items);
+        expect(
+            selectDiverseChunks({
+                items,
+                queryEmbedding: [Number.NaN, 0],
+                limit: 2,
+            }),
+        ).toEqual(items);
+    });
 });
 
 /** Builds a short list from a seed. */
