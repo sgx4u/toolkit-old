@@ -164,6 +164,15 @@
 
 <br />
 
+<h2 id="event-words">📣 Event words</h2>
+
+- **Emitter** — an object that calls the listeners of a named event when `emit` is called. `createEventEmitter` makes one. See [event](./brain/modules/event/README.md).
+- **Observable value** — a value that calls its listeners when it changes. See [event](./brain/modules/event/README.md).
+- **State machine** — a fixed set of states and the events that move from one to another. `createStateMachine` makes a flat one, without states inside states. See [event](./brain/modules/event/README.md).
+- **Store** — an object that holds one state object, changes it by merging fields and calls its listeners. See [event](./brain/modules/event/README.md).
+
+<br />
+
 <h2 id="git-words">🌿 Git words</h2>
 
 - **Conventional commit** — a commit message whose first line is `type(scope)!: description`, with an optional body and footers, as Conventional Commits 1.0.0 defines it. `parseConventionalCommit` reads this form. See [git](./brain/modules/git/README.md).

@@ -53,13 +53,12 @@ Never load for a coding task: `../project/` (the human manual, which retells thi
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-`done 30 · todo 32 · cancelled 0 · ready 10`
+`done 33 · todo 29 · cancelled 0 · ready 9`
 
 | Task                                                                                                                  | Depends on | Status              |
 | --------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------- |
 | [llm/T-001](./modules/llm/T-001-model-streams.md): Add model stream readers                                           | sse/T-001  | 🟢 ready · **next** |
 | [error/T-001](./modules/error/T-001-create-the-package.md): Create the error package with normalizing and assertions  | —          | 🟢 ready            |
-| [event/T-001](./modules/event/T-001-create-the-package.md): Create the event package with its emitter                 | —          | 🟢 ready            |
 | [function/T-001](./modules/function/T-001-create-the-package.md): Create the function package with call control       | —          | 🟢 ready            |
 | [geo/T-001](./modules/geo/T-001-create-the-package.md): Create the geo package with coordinates and distances         | —          | 🟢 ready            |
 | [locale-data/T-001](./modules/locale-data/T-001-create-the-package.md): Create the locale-data package with countries | —          | 🟢 ready            |
@@ -119,35 +118,35 @@ In the order the next-task rule searches them. A module's own tasks come before 
 15. [`embedding`](./modules/embedding/README.md) — the `@sgx4u/embedding-toolkit` package. Its manual is [`../project/embedding/README.md`](../project/embedding/README.md).
 16. [`emoji`](./modules/emoji/README.md) — the `@sgx4u/emoji-toolkit` package. Its manual is [`../project/emoji/README.md`](../project/emoji/README.md).
 17. [`encoding`](./modules/encoding/README.md) — the `@sgx4u/encoding-toolkit` package. Its manual is [`../project/encoding/README.md`](../project/encoding/README.md).
-18. [`git`](./modules/git/README.md) — the `@sgx4u/git-toolkit` package. Its manual is [`../project/git/README.md`](../project/git/README.md).
-19. [`glob`](./modules/glob/README.md) — the `@sgx4u/glob-toolkit` package. Its manual is [`../project/glob/README.md`](../project/glob/README.md).
-20. [`holiday`](./modules/holiday/README.md) — the `@sgx4u/holiday-toolkit` package. Its manual is [`../project/holiday/README.md`](../project/holiday/README.md).
-21. [`html`](./modules/html/README.md) — the `@sgx4u/html-toolkit` package. Its manual is [`../project/html/README.md`](../project/html/README.md).
-22. [`http`](./modules/http/README.md) — the `@sgx4u/http-toolkit` package. Its manual is [`../project/http/README.md`](../project/http/README.md).
-23. [`id`](./modules/id/README.md) — the `@sgx4u/id-toolkit` package. Its manual is [`../project/id/README.md`](../project/id/README.md).
-24. [`india`](./modules/india/README.md) — the `@sgx4u/india-toolkit` package. Its manual is [`../project/india/README.md`](../project/india/README.md).
-25. [`json`](./modules/json/README.md) — the `@sgx4u/json-toolkit` package. Its manual is [`../project/json/README.md`](../project/json/README.md).
-26. [`language`](./modules/language/README.md) — the `@sgx4u/language-toolkit` package. Its manual is [`../project/language/README.md`](../project/language/README.md).
-27. [`llm`](./modules/llm/README.md) — the `@sgx4u/llm-toolkit` package. Its manual is [`../project/llm/README.md`](../project/llm/README.md).
-28. [`markdown`](./modules/markdown/README.md) — the `@sgx4u/markdown-toolkit` package. Its manual is [`../project/markdown/README.md`](../project/markdown/README.md).
-29. [`number`](./modules/number/README.md) — the `@sgx4u/number-toolkit` package. Its manual is [`../project/number/README.md`](../project/number/README.md).
-30. [`object`](./modules/object/README.md) — the `@sgx4u/object-toolkit` package. Its manual is [`../project/object/README.md`](../project/object/README.md).
-31. [`password`](./modules/password/README.md) — the `@sgx4u/password-toolkit` package. Its manual is [`../project/password/README.md`](../project/password/README.md).
-32. [`phone`](./modules/phone/README.md) — the `@sgx4u/phone-toolkit` package. Its manual is [`../project/phone/README.md`](../project/phone/README.md).
-33. [`random`](./modules/random/README.md) — the `@sgx4u/random-toolkit` package. Its manual is [`../project/random/README.md`](../project/random/README.md).
-34. [`redact`](./modules/redact/README.md) — the `@sgx4u/redact-toolkit` package. Its manual is [`../project/redact/README.md`](../project/redact/README.md).
-35. [`search`](./modules/search/README.md) — the `@sgx4u/search-toolkit` package. Its manual is [`../project/search/README.md`](../project/search/README.md).
-36. [`shell`](./modules/shell/README.md) — the `@sgx4u/shell-toolkit` package. Its manual is [`../project/shell/README.md`](../project/shell/README.md).
-37. [`sse`](./modules/sse/README.md) — the `@sgx4u/sse-toolkit` package. Its manual is [`../project/sse/README.md`](../project/sse/README.md).
-38. [`statistics`](./modules/statistics/README.md) — the `@sgx4u/statistics-toolkit` package. Its manual is [`../project/statistics/README.md`](../project/statistics/README.md).
-39. [`string`](./modules/string/README.md) — the `@sgx4u/string-toolkit` package. Its manual is [`../project/string/README.md`](../project/string/README.md).
-40. [`token`](./modules/token/README.md) — the `@sgx4u/token-toolkit` package. Its manual is [`../project/token/README.md`](../project/token/README.md).
-41. [`tree`](./modules/tree/README.md) — the `@sgx4u/tree-toolkit` package. Its manual is [`../project/tree/README.md`](../project/tree/README.md).
-42. [`unicode`](./modules/unicode/README.md) — the `@sgx4u/unicode-toolkit` package. Its manual is [`../project/unicode/README.md`](../project/unicode/README.md).
-43. [`validate`](./modules/validate/README.md) — the `@sgx4u/validate-toolkit` package. Its manual is [`../project/validate/README.md`](../project/validate/README.md).
-44. [`verification`](./modules/verification/README.md) — what "verified" means for a package, and the scripts that check it.
-45. [`error`](./modules/error/README.md) — planned: the `@sgx4u/error-toolkit` package, not built.
-46. [`event`](./modules/event/README.md) — planned: the `@sgx4u/event-toolkit` package, not built.
+18. [`event`](./modules/event/README.md) — the `@sgx4u/event-toolkit` package. Its manual is [`../project/event/README.md`](../project/event/README.md).
+19. [`git`](./modules/git/README.md) — the `@sgx4u/git-toolkit` package. Its manual is [`../project/git/README.md`](../project/git/README.md).
+20. [`glob`](./modules/glob/README.md) — the `@sgx4u/glob-toolkit` package. Its manual is [`../project/glob/README.md`](../project/glob/README.md).
+21. [`holiday`](./modules/holiday/README.md) — the `@sgx4u/holiday-toolkit` package. Its manual is [`../project/holiday/README.md`](../project/holiday/README.md).
+22. [`html`](./modules/html/README.md) — the `@sgx4u/html-toolkit` package. Its manual is [`../project/html/README.md`](../project/html/README.md).
+23. [`http`](./modules/http/README.md) — the `@sgx4u/http-toolkit` package. Its manual is [`../project/http/README.md`](../project/http/README.md).
+24. [`id`](./modules/id/README.md) — the `@sgx4u/id-toolkit` package. Its manual is [`../project/id/README.md`](../project/id/README.md).
+25. [`india`](./modules/india/README.md) — the `@sgx4u/india-toolkit` package. Its manual is [`../project/india/README.md`](../project/india/README.md).
+26. [`json`](./modules/json/README.md) — the `@sgx4u/json-toolkit` package. Its manual is [`../project/json/README.md`](../project/json/README.md).
+27. [`language`](./modules/language/README.md) — the `@sgx4u/language-toolkit` package. Its manual is [`../project/language/README.md`](../project/language/README.md).
+28. [`llm`](./modules/llm/README.md) — the `@sgx4u/llm-toolkit` package. Its manual is [`../project/llm/README.md`](../project/llm/README.md).
+29. [`markdown`](./modules/markdown/README.md) — the `@sgx4u/markdown-toolkit` package. Its manual is [`../project/markdown/README.md`](../project/markdown/README.md).
+30. [`number`](./modules/number/README.md) — the `@sgx4u/number-toolkit` package. Its manual is [`../project/number/README.md`](../project/number/README.md).
+31. [`object`](./modules/object/README.md) — the `@sgx4u/object-toolkit` package. Its manual is [`../project/object/README.md`](../project/object/README.md).
+32. [`password`](./modules/password/README.md) — the `@sgx4u/password-toolkit` package. Its manual is [`../project/password/README.md`](../project/password/README.md).
+33. [`phone`](./modules/phone/README.md) — the `@sgx4u/phone-toolkit` package. Its manual is [`../project/phone/README.md`](../project/phone/README.md).
+34. [`random`](./modules/random/README.md) — the `@sgx4u/random-toolkit` package. Its manual is [`../project/random/README.md`](../project/random/README.md).
+35. [`redact`](./modules/redact/README.md) — the `@sgx4u/redact-toolkit` package. Its manual is [`../project/redact/README.md`](../project/redact/README.md).
+36. [`search`](./modules/search/README.md) — the `@sgx4u/search-toolkit` package. Its manual is [`../project/search/README.md`](../project/search/README.md).
+37. [`shell`](./modules/shell/README.md) — the `@sgx4u/shell-toolkit` package. Its manual is [`../project/shell/README.md`](../project/shell/README.md).
+38. [`sse`](./modules/sse/README.md) — the `@sgx4u/sse-toolkit` package. Its manual is [`../project/sse/README.md`](../project/sse/README.md).
+39. [`statistics`](./modules/statistics/README.md) — the `@sgx4u/statistics-toolkit` package. Its manual is [`../project/statistics/README.md`](../project/statistics/README.md).
+40. [`string`](./modules/string/README.md) — the `@sgx4u/string-toolkit` package. Its manual is [`../project/string/README.md`](../project/string/README.md).
+41. [`token`](./modules/token/README.md) — the `@sgx4u/token-toolkit` package. Its manual is [`../project/token/README.md`](../project/token/README.md).
+42. [`tree`](./modules/tree/README.md) — the `@sgx4u/tree-toolkit` package. Its manual is [`../project/tree/README.md`](../project/tree/README.md).
+43. [`unicode`](./modules/unicode/README.md) — the `@sgx4u/unicode-toolkit` package. Its manual is [`../project/unicode/README.md`](../project/unicode/README.md).
+44. [`validate`](./modules/validate/README.md) — the `@sgx4u/validate-toolkit` package. Its manual is [`../project/validate/README.md`](../project/validate/README.md).
+45. [`verification`](./modules/verification/README.md) — what "verified" means for a package, and the scripts that check it.
+46. [`error`](./modules/error/README.md) — planned: the `@sgx4u/error-toolkit` package, not built.
 47. [`function`](./modules/function/README.md) — planned: the `@sgx4u/function-toolkit` package, not built.
 48. [`geo`](./modules/geo/README.md) — planned: the `@sgx4u/geo-toolkit` package, not built.
 49. [`locale-data`](./modules/locale-data/README.md) — planned: the `@sgx4u/locale-data-toolkit` package, not built.
