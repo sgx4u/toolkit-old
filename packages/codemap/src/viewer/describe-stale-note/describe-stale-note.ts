@@ -13,6 +13,9 @@ const REASONS: Readonly<Record<StaleHashType["hash"], string>> = {
 /** An id every shell, cmd and PowerShell included, reads as one plain argument. */
 const PLAIN_ARGUMENT = /^[\w./:][\w./#:-]*$/u;
 
+/** What a shell may still read inside double quotes. */
+const SPECIAL_IN_DOUBLE_QUOTES = /[$`"\\!]/u;
+
 /**
  * Says why a node's note is stale: what changed, the hashes before and now, and
  * the commands that make it fresh again.
@@ -51,9 +54,15 @@ export function describeStaleNote(
     };
 }
 
-/** A plain id is written bare, so the command works in any shell. */
+/**
+ * A plain id is written bare. Another goes in double quotes, which cmd reads
+ * too, unless it holds a character a shell still reads inside them.
+ */
 function quoteForShell(text: string): string {
-    return PLAIN_ARGUMENT.test(text)
-        ? text
-        : `'${text.replaceAll("'", "'\\''")}'`;
+    if (PLAIN_ARGUMENT.test(text)) {
+        return text;
+    }
+    return SPECIAL_IN_DOUBLE_QUOTES.test(text)
+        ? `'${text.replaceAll("'", "'\\''")}'`
+        : `"${text}"`;
 }

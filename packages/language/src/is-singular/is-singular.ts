@@ -6,6 +6,8 @@ import { singularForm } from "../utils/inflection.util.js";
  * Uncountable words such as `sheep` and `news` are singular. An empty
  * string is not. Comparison ignores case. Nothing throws and the input is
  * not mutated.
+ * The word lists cover common words. A word they do not know follows the
+ * regular rule.
  *
  * @decision The rules are English only, so there is no `locale` option.
  * @example

@@ -45,6 +45,16 @@
 
 <br />
 
+<h2 id="cache-words">🗃️ Cache words</h2>
+
+- **Eviction** — a value leaving a cache: it expired, made room, was replaced or was deleted. See [cache](./brain/modules/cache/README.md).
+- **Least recently used** — the entry that was read or written longest ago, the first to go when a cache is full.
+- **Time to live** — how long a cached value may be used.
+- **Stale value** — a cached value that is past its fresh time and may still be shown while a fresh one loads.
+- **In-flight call** — a call that has started and not settled yet, which later callers can share.
+
+<br />
+
 <h2 id="chunk-words">✂️ Chunk words</h2>
 
 - **Batch** — a group of items that fit a token limit, and optionally an item-count limit, for one model request. See [chunk](./brain/modules/chunk/README.md).
@@ -165,6 +175,25 @@
 - **Polyline** — the compact text form of a path that Google Maps defines.
 - **Tile** — a square of a Web Mercator map, named by its zoom level, column and row.
 
+<h2 id="function-words">🎛️ Function words</h2>
+
+- **Debounce** — to run only after the calls stop for a while. See [function](./brain/modules/function/README.md).
+- **Memoize** — to keep what a function returned and give it again for the same input, without a second run. See [function](./brain/modules/function/README.md).
+- **Throttle** — to run at most once in each stretch of time, however often the calls come. See [function](./brain/modules/function/README.md).
+
+<h2 id="error-words">🚨 Error words</h2>
+
+- **Cause chain** — an error, its `cause`, the cause of that one, and so on. See [error](./brain/modules/error/README.md).
+- **Result** — a plain object that says whether a call worked: `{ ok: true, value }` or `{ ok: false, error }`. See [error](./brain/modules/error/README.md).
+- **Serialized error** — an error written as JSON-safe data: its name, message, code, causes and properties. See [error](./brain/modules/error/README.md).
+
+<h2 id="event-words">📣 Event words</h2>
+
+- **Emitter** — an object that calls the listeners of a named event when `emit` is called. `createEventEmitter` makes one. See [event](./brain/modules/event/README.md).
+- **Observable value** — a value that calls its listeners when it changes. See [event](./brain/modules/event/README.md).
+- **State machine** — a fixed set of states and the events that move from one to another. `createStateMachine` makes a flat one, without states inside states. See [event](./brain/modules/event/README.md).
+- **Store** — an object that holds one state object, changes it by merging fields and calls its listeners. See [event](./brain/modules/event/README.md).
+
 <br />
 
 <h2 id="git-words">🌿 Git words</h2>
@@ -204,6 +233,15 @@
 
 <br />
 
+<h2 id="id-words">🪪 Id words</h2>
+
+- **Check character** — the last character of a readable code, computed from the others, so that a typing mistake is seen. See [id](./brain/modules/id/README.md).
+- **Epoch** — the moment a service's snowflake ids count from. See [id](./brain/modules/id/README.md).
+- **Snowflake id** — a 64-bit id made of a time since an **Epoch**, a worker number and a counter. See [id](./brain/modules/id/README.md).
+- **ULID** — a 26-character id that starts with its creation time and sorts by it. See [id](./brain/modules/id/README.md).
+
+<br />
+
 <h2 id="india-words">🇮🇳 India words</h2>
 
 - **GSTIN** — the 15-character number of a business registered for GST. It holds a state code, a PAN, an entity number and a check character. See [india](./brain/modules/india/README.md).
@@ -225,10 +263,11 @@
 
 <h2 id="language-words">🗣️ Language words</h2>
 
+- **Key phrase** — a run of words with no stop word, punctuation or line break inside it, such as `machine learning`. `extractKeyPhrases` ranks them. See [language](./brain/modules/language/README.md).
 - **Minor unit** — the fraction of a currency, such as a cent or a paisa.
 - **Phonetic code** — a short code for how an English word sounds, so words that sound alike share one. `getSoundex`, `getMetaphone` and `getDoubleMetaphone` return one. See [language](./brain/modules/language/README.md).
 - **Stem** — the part of a word its forms share, such as `run` for `running`. `stemWord` returns the Porter2 stem, which is not always a word.
-- **Stop word** — a word so common that it says little about the subject of a text, such as `the`. `removeStopWords` and `extractKeywords` drop these words.
+- **Stop word** — a word so common that it says little about the subject of a text, such as `the`. `removeStopWords` and `extractKeywords` drop these words, and `extractKeyPhrases` ends a phrase at one.
 
 <br />
 
@@ -242,7 +281,7 @@
 <h2 id="markdown-words">📝 Markdown words</h2>
 
 - **Fenced code block** — a Markdown block opened and closed by a run of at least three backticks or tildes. `extractCodeBlocks` reads these blocks. See [markdown](./brain/modules/markdown/README.md).
-- **Front matter** — the YAML or TOML block at the top of a Markdown file, opened and closed by `---` or `+++`. `splitFrontMatter` separates it from the body, and `extractHeadings` skips the YAML form.
+- **Front matter** — the YAML or TOML block at the top of a Markdown file, opened and closed by `---` or `+++`. `splitFrontMatter` separates it from the body, and `extractHeadings` skips both forms.
 - **Heading anchor** — the GitHub slug of a Markdown heading: lower case, punctuation and images removed, spaces turned to `-`, with `-1`, `-2` and so on when the same slug repeats. `extractHeadings` returns these anchors.
 
 <br />
@@ -308,6 +347,14 @@
 
 <br />
 
+<h2 id="sse-words">📡 SSE words</h2>
+
+- **Server-sent events** — the HTML standard for a response that stays open and sends events as `text/event-stream`. See [sse](./brain/modules/sse/README.md).
+- **Keep-alive comment** — a line that starts with `:`, which carries no event and keeps a quiet connection open.
+- **Last event id** — the last `id` a stream has sent. A client that reconnects sends it as `Last-Event-ID`.
+
+<br />
+
 <h2 id="statistics-words">📊 Statistics words</h2>
 
 - **Geometric mean** — the `n`th root of the product of `n` numbers, equal to the exponential of the mean of their logarithms. See [statistics](./brain/modules/statistics/README.md).
@@ -366,6 +413,14 @@
 - **SEDOL** — a 7-character identifier of a security on the London Stock Exchange, checked by `isSedol`.
 - **LEI** — a 20-character Legal Entity Identifier under ISO 17442, checked by `isLei`.
 - **UPI ID** — a payment address of the form `name@handle`.
+
+<br />
+
+<h2 id="version-words">🔖 Version words</h2>
+
+- **Version** — three numbers, `major.minor.patch`, with an optional pre-release after `-` and build data after `+`, as SemVer 2.0.0 defines it. Comparing and ranges also take one to four numbers, as app stores and browsers write them. See [version](./brain/modules/version/README.md).
+- **Pre-release** — a version that comes before its release, such as `2.0.0-rc.1`.
+- **Version range** — the versions a `package.json` accepts, such as `^1.2.0 || >=3`. `satisfiesVersionRange` tests a version against it.
 
 <br />
 

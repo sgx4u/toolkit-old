@@ -50,11 +50,29 @@ export const commandRegistry: readonly CliCommandType[] = [
     },
     {
         name: "build",
-        description: "Write the map to graph.json in the view folder (--check)",
+        description:
+            "Write the map to graph.json and index.html in the view folder (--check)",
         run: async (context) =>
             (await import("../load-commands/load-commands.js")).runBuildCommand(
                 context,
             ),
+    },
+    {
+        name: "show",
+        description:
+            "Print one node: its note, what it uses and what uses it (--json)",
+        run: async (context) =>
+            (await import("../load-commands/load-commands.js")).runShowCommand(
+                context,
+            ),
+    },
+    {
+        name: "impact",
+        description: "List everything that depends on nodes or files (--json)",
+        run: async (context) =>
+            (
+                await import("../load-commands/load-commands.js")
+            ).runImpactCommand(context),
     },
     {
         name: "docs-check",

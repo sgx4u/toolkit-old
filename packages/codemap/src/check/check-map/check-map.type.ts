@@ -1,8 +1,18 @@
 /** What a finding is about. */
 export type FindingKindType =
-    "drift" | "rename" | "missing" | "stale" | "orphan" | "prose" | "view";
+    | "drift"
+    | "rename"
+    | "missing"
+    | "stale"
+    | "orphan"
+    | "prose"
+    | "view"
+    | "cycle";
 
-/** An error fails `check`; a warning fails it only with `--strict`. */
+/**
+ * An error fails `check`; a warning fails it only with `--strict`, which leaves
+ * a `cycle` warning as it is.
+ */
 export type FindingSeverityType = "error" | "warning";
 
 /** One problem `check` reports. */
