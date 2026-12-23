@@ -1,3 +1,5 @@
+import { isNode } from "./node.util.js";
+
 /** An error object found in a body, and what held it. */
 export type ErrorBodyType = {
     /** The object under `error`. */
@@ -21,22 +23,20 @@ export function readErrorBody(
         return readErrorBody(parseBodyText(value), depth + 1);
     }
     if (Array.isArray(value)) return readErrorBody(value[0], depth + 1);
-    if (!isObject(value)) return undefined;
+    if (!isNode(value)) return undefined;
 
     const { error, message } = value;
     const status =
         typeof value["status"] === "number" ? value["status"] : undefined;
     // The Anthropic SDK keeps the whole body, not the error, under `error`.
     const isBody =
-        isObject(error) &&
-        error["type"] === "error" &&
-        isObject(error["error"]);
-    if (isObject(error) && !isBody) {
+        isNode(error) && error["type"] === "error" && isNode(error["error"]);
+    if (isNode(error) && !isBody) {
         return { error, body: value, status };
     }
     // The Google SDK writes the body as JSON text in `message`.
     const found = readErrorBody(
-        isObject(error) ? error : typeof message === "string" ? message : null,
+        isNode(error) ? error : typeof message === "string" ? message : null,
         depth + 1,
     );
 
@@ -52,9 +52,4 @@ function parseBodyText(text: string): unknown {
     } catch {
         return undefined;
     }
-}
-
-/** Whether `value` is an object and not an array. */
-function isObject(value: unknown): value is Record<string, unknown> {
-    return typeof value === "object" && value !== null && !Array.isArray(value);
 }

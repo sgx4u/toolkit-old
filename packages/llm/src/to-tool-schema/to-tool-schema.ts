@@ -6,10 +6,10 @@ import type {
     ToToolSchemaResultType,
 } from "./to-tool-schema.type.js";
 import { rewriteAnchorReferences } from "../utils/anchor-reference.util.js";
-import { resolvePointer } from "../utils/json-pointer.util.js";
+import { escapeSegment, resolvePointer } from "../utils/json-pointer.util.js";
 import { readSchemaText } from "../utils/schema-text.util.js";
-
-type NodeType = Record<string, unknown>;
+import { isNode } from "../utils/node.util.js";
+import type { NodeType } from "../utils/node.util.js";
 
 type ContextType = {
     rules: ProviderRulesType;
@@ -121,6 +121,10 @@ const ruleSentences: Readonly<Record<string, string>> = {
  * A root that is a `$ref`, or a chain of them, first gets the schema it names
  * copied in, for every provider, with the keywords beside each `$ref`; a
  * definition nothing else names is then left out.
+ * A plain object with a hidden `~standard`, as `z.toJSONSchema()` returns, is
+ * read as the JSON Schema it is, edits included, and `io` does not apply.
+ * Where `definitions` moves into `$defs`, a name both give to different
+ * schemas is renamed in `definitions`, as `name_2`.
  * A tuple a provider cannot write becomes one schema for all its items. OpenAI and Anthropic objects forbid extra properties;
  * OpenAI also lists every property as required and lets the optional ones be
  * null, and gives an object without properties an empty list of them;
@@ -164,6 +168,10 @@ export function toToolSchema({
         rewriteAnchorReferences(root);
         rewriteAnchorReferences(source);
     }
+    if (rules.definitionsAsDefs) {
+        separateDefinitions(root);
+        separateDefinitions(source);
+    }
     const followed = expandRootReference(root);
     expandRootReference(source);
     dropUnusedDefinitions(root, followed);
@@ -194,6 +202,48 @@ export function toToolSchema({
     checkRoot(root, provider === "mcp" && io === "output", context);
 
     return { schema: root, warnings: context.warnings };
+}
+
+/**
+ * Renames a name of the root `definitions` that `$defs` gives another schema,
+ * and the references to it, so that both stay when the two become one.
+ */
+function separateDefinitions(root: NodeType): void {
+    const { definitions, $defs: others } = root;
+    if (!isNode(definitions) || !isNode(others)) return;
+
+    const referrers = listReferrers(root);
+    for (const [name, schema] of Object.entries(definitions)) {
+        const isClashing =
+            Object.hasOwn(others, name) &&
+            JSON.stringify(others[name]) !== JSON.stringify(schema);
+        if (!isClashing) continue;
+
+        let number = 2;
+        while (
+            Object.hasOwn(definitions, `${name}_${number}`) ||
+            Object.hasOwn(others, `${name}_${number}`)
+        ) {
+            number += 1;
+        }
+        const free = `${name}_${number}`;
+        for (const node of referrers) {
+            const [hash, key, segment, ...rest] = String(node["$ref"]).split(
+                "/",
+            );
+            // The segment may be escaped, so it is read as a pointer reads it.
+            const isNamed =
+                hash === "#" &&
+                key === "definitions" &&
+                resolvePointer(`#/${segment}`, { [name]: true }) === true;
+            if (!isNamed) continue;
+
+            const parts = [hash, key, escapeSegment(free), ...rest];
+            node["$ref"] = parts.join("/");
+        }
+        definitions[free] = schema;
+        delete definitions[name];
+    }
 }
 
 /**
@@ -275,7 +325,9 @@ function dropUnusedDefinitions(root: NodeType, followed: string[]): void {
             (one) => definitions[one] === target,
         )!;
         delete definitions[name];
-        const references = listReferences(root);
+        const references = listReferrers(root).map((one) =>
+            String(one["$ref"]),
+        );
         const lost = references.filter(
             (one) => resolvePointer(one, root) === undefined,
         );
@@ -290,19 +342,19 @@ function dropUnusedDefinitions(root: NodeType, followed: string[]): void {
     }
 }
 
-/** Every `$ref` of a schema. */
-function listReferences(root: NodeType): string[] {
-    const references: string[] = [];
+/** Every schema object that has a `$ref`. */
+function listReferrers(root: NodeType): NodeType[] {
+    const referrers: NodeType[] = [];
     const pending: unknown[] = [root];
     for (const value of pending) {
         if (typeof value !== "object" || value === null) continue;
 
-        const { $ref: reference } = value as NodeType;
-        if (typeof reference === "string") references.push(reference);
+        const node = value as NodeType;
+        if (typeof node["$ref"] === "string") referrers.push(node);
         for (const child of Object.values(value)) pending.push(child);
     }
 
-    return references;
+    return referrers;
 }
 
 /** Rewrites one schema object, and those inside it, for the provider. */
@@ -1430,11 +1482,6 @@ function isRecursiveReference(reference: string, root: NodeType): boolean {
     return false;
 }
 
-/** Escapes a name for use in a JSON Pointer. */
-function escapeSegment(name: string): string {
-    return name.replaceAll("~", "~0").replaceAll("/", "~1");
-}
-
 /** Records one change at a keyword. */
 function warn(
     context: ContextType,
@@ -1449,9 +1496,4 @@ function warn(
         action,
         message,
     });
-}
-
-/** Whether `value` is an object that can hold keywords. */
-function isNode(value: unknown): value is NodeType {
-    return typeof value === "object" && value !== null && !Array.isArray(value);
 }

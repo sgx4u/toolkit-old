@@ -20,6 +20,32 @@ describe("readSchemaText", () => {
         expect(readSchemaText(schema, "output")).toBe('{"type":"number"}');
     });
 
+    it("reads a plain object with a hidden ~standard as it is", () => {
+        const schema = Object.defineProperty({ type: "string" }, "~standard", {
+            value: standard(() => ({ type: "number" }))["~standard"],
+        });
+        expect(readSchemaText(schema, "input")).toBe('{"type":"string"}');
+    });
+
+    it.each([
+        ["a plain object that lists it", standard(() => ({ type: "number" }))],
+        [
+            "a function, as an ArkType type is",
+            Object.assign(
+                () => undefined,
+                standard(() => ({ type: "number" })),
+            ),
+        ],
+        [
+            "a class instance that hides it",
+            Object.defineProperty(new (class Schema {})(), "~standard", {
+                value: standard(() => ({ type: "number" }))["~standard"],
+            }),
+        ],
+    ])("asks a library schema: %s", (_, schema) => {
+        expect(readSchemaText(schema, "input")).toBe('{"type":"number"}');
+    });
+
     it("gives undefined for a schema that cannot be written", () => {
         const cycle: Record<string, unknown> = {};
         cycle["self"] = cycle;

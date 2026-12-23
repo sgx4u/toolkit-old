@@ -61,7 +61,7 @@ packages/llm/package.json      name @sgx4u/llm-toolkit, one export ".", scripts
 packages/llm/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
 packages/llm/src/data/         the schema rules and error names of each provider, with their sources and the date checked
 packages/llm/src/types/        the provider and warning types
-packages/llm/src/utils/        code two functions use: finding an error body, the daily quota check, writing a schema as text, reading a JSON Pointer, rewriting `$anchor` references
+packages/llm/src/utils/        code two functions use: finding an error body, the daily quota check, writing a schema as text, reading a JSON Pointer, rewriting `$anchor` references, reading objects and text from JSON
 packages/llm/src/input-sweep.test.ts     the input sweep: every export called with awkward values on frozen input
 packages/llm/src/hostile-input.test.ts   every export finishes a 100,000 character input in time
 packages/llm/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary

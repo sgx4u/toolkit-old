@@ -58,6 +58,8 @@ toToolSchema({
 
 OpenAI strict mode needs every property to be required, so an optional property accepts `null` instead, and a root without a `type` is an object. `restoreToolArguments` takes those nulls out of the model's arguments, using your original schema. With a Standard JSON Schema, `io` picks the input or the output side.
 
+The object `z.toJSONSchema()` returns is read as plain JSON Schema, so your edits to it are kept. A Zod mini schema writes no JSON Schema by itself: pass what `z.toJSONSchema()` returns for it.
+
 <br />
 
 <h2 id="providers">🏷️ What each provider gets</h2>

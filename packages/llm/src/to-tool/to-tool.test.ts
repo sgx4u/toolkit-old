@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import * as z from "zod";
 import { toTool } from "./to-tool.js";
 
 const schema = Object.freeze({ type: "object" });
@@ -280,5 +281,24 @@ describe("toTool with a union at the root", () => {
         expect(tool?.input_schema.type).toBe("object");
         expect(warnings.map(({ path }) => path)).not.toContain("/type");
         expect(warnings.map(({ path }) => path)).toContain("");
+    });
+});
+
+describe("toTool with an edited z.toJSONSchema result", () => {
+    const edited = z.toJSONSchema(z.object({ city: z.string() }));
+    edited.properties!["unit"] = { type: "string" };
+
+    it.each([
+        { provider: "openai", isStrict: true },
+        { provider: "anthropic", isStrict: false },
+        { provider: "mcp", isStrict: true },
+    ] as const)("keeps the edit for $provider", ({ provider, isStrict }) => {
+        const { tool } = toTool({
+            name: "a",
+            schema: edited,
+            provider,
+            strict: isStrict,
+        });
+        expect(readInput(tool)).toHaveProperty("properties.unit");
     });
 });

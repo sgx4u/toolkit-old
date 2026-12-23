@@ -6,8 +6,8 @@ import type {
     LlmUsageType,
     ReadLlmResponseArgumentsType,
 } from "./read-llm-response.type.js";
-
-type NodeType = Record<string, unknown>;
+import { isNode, toNode, toNodes, toText } from "../utils/node.util.js";
+import type { NodeType } from "../utils/node.util.js";
 
 type PartsType = {
     texts: string[];
@@ -488,27 +488,7 @@ function readFinishReason(reason: unknown): LlmFinishReasonType {
         : "other";
 }
 
-/** The objects of a list, or none when it is not a list. */
-function toNodes(value: unknown): NodeType[] {
-    return Array.isArray(value) ? value.filter(isNode) : [];
-}
-
-/** The object, or an empty one. */
-function toNode(value: unknown): NodeType {
-    return isNode(value) ? value : {};
-}
-
-/** The text, or `""`. */
-function toText(value: unknown): string {
-    return typeof value === "string" ? value : "";
-}
-
 /** The count, or 0: Gemini and others leave a zero count out. */
 function toCount(value: unknown): number {
     return typeof value === "number" ? value : 0;
-}
-
-/** Whether `value` is an object and not an array. */
-function isNode(value: unknown): value is NodeType {
-    return typeof value === "object" && value !== null && !Array.isArray(value);
 }

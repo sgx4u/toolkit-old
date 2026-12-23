@@ -1,4 +1,5 @@
-type NodeType = Record<string, unknown>;
+import { escapeSegment } from "./json-pointer.util.js";
+import type { NodeType } from "./node.util.js";
 
 /**
  * Rewrites each `$ref` to an `$anchor` into the JSON Pointer of the schema
@@ -19,8 +20,7 @@ export function rewriteAnchorReferences(root: unknown): void {
         if (typeof anchor === "string") pointers.set(`#${anchor}`, pointer);
         if (typeof reference === "string") referrers.push(node);
         for (const [key, child] of Object.entries(node)) {
-            const segment = key.replaceAll("~", "~0").replaceAll("/", "~1");
-            pending.push([child, `${pointer}/${segment}`]);
+            pending.push([child, `${pointer}/${escapeSegment(key)}`]);
         }
     }
     for (const node of referrers) {

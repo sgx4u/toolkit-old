@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import * as z from "zod";
 import { restoreToolArguments } from "./restore-tool-arguments.js";
 import { toToolSchema } from "../to-tool-schema/to-tool-schema.js";
 
@@ -403,5 +404,15 @@ describe("restoreToolArguments in a union of objects", () => {
             anyOf: [object({ a: text }), object({ a: text, b: text }, ["b"])],
         };
         expect(restore(schema, { a: null, b: null })).toEqual({});
+    });
+});
+
+describe("restoreToolArguments with an edited z.toJSONSchema result", () => {
+    it("reads the edit", () => {
+        const schema = z.toJSONSchema(z.object({ city: z.string() }));
+        schema.properties!["unit"] = { type: "string" };
+        expect(restore(schema, { city: "x", unit: null })).toEqual({
+            city: "x",
+        });
     });
 });

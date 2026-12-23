@@ -12,8 +12,8 @@ import type {
     LlmStreamPartType,
     ReadLlmStreamArgumentsType,
 } from "./read-llm-stream.type.js";
-
-type NodeType = Record<string, unknown>;
+import { isNode, toNode, toNodes, toText } from "../utils/node.util.js";
+import type { NodeType } from "../utils/node.util.js";
 
 /** A tool call whose arguments are still arriving. */
 type PendingCallType = {
@@ -906,24 +906,4 @@ function addUsage(usage: unknown, state: StateType): void {
     if (!isNode(usage)) return;
     const counts = Object.entries(usage).filter(([, value]) => value !== null);
     state.usage = { ...state.usage, ...Object.fromEntries(counts) };
-}
-
-/** The objects of a list, or none when it is not a list. */
-function toNodes(value: unknown): NodeType[] {
-    return Array.isArray(value) ? value.filter(isNode) : [];
-}
-
-/** The object, or an empty one. */
-function toNode(value: unknown): NodeType {
-    return isNode(value) ? value : {};
-}
-
-/** The text, or `""`. */
-function toText(value: unknown): string {
-    return typeof value === "string" ? value : "";
-}
-
-/** Whether `value` is an object and not an array. */
-function isNode(value: unknown): value is NodeType {
-    return typeof value === "object" && value !== null && !Array.isArray(value);
 }

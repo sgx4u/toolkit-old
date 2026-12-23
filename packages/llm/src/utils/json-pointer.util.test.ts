@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolvePointer } from "./json-pointer.util.js";
+import { escapeSegment, resolvePointer } from "./json-pointer.util.js";
 
 describe("resolvePointer", () => {
     const root = {
@@ -20,5 +20,11 @@ describe("resolvePointer", () => {
         ["other.json#/a", undefined],
     ])("reads %s", (reference, expected) => {
         expect(resolvePointer(reference, root)).toBe(expected);
+    });
+});
+
+describe("escapeSegment", () => {
+    it("escapes ~ before /", () => {
+        expect(escapeSegment("a/b~c")).toBe("a~1b~0c");
     });
 });

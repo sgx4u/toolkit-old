@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import * as z from "zod";
+import * as mini from "zod/mini";
 import { toToolSchema } from "./to-tool-schema.js";
 import { resolvePointer } from "../utils/json-pointer.util.js";
 import type { ToolSchemaProviderType } from "../types/tool-schema-provider.type.js";
@@ -1081,5 +1083,104 @@ describe("toToolSchema with OpenAPI 3.0 bounds", () => {
             provider: "gemini",
         });
         expect(JSON.stringify(schema)).not.toContain("true");
+    });
+});
+
+describe("toToolSchema with Zod", () => {
+    const object = z.object({ city: z.string() });
+    const written = {
+        type: "object",
+        properties: { city: { type: "string" } },
+        required: ["city"],
+    };
+    const convert = (schema: object) =>
+        toToolSchema({ schema, provider: "gemini" }).schema;
+
+    it("reads a Zod schema", () => {
+        expect(convert(object)).toEqual(written);
+    });
+
+    it("reads a Zod mini schema through toJSONSchema only", () => {
+        const schema = mini.object({ city: mini.string() });
+        expect(convert(schema)).toBeUndefined();
+        expect(convert(mini.toJSONSchema(schema))).toMatchObject(written);
+    });
+
+    it("keeps a property added to the toJSONSchema result", () => {
+        const schema = z.toJSONSchema(object);
+        schema.properties!["unit"] = { type: "string" };
+        expect(convert(schema)).toHaveProperty("properties.unit");
+        expect(convert({ ...schema })).toEqual(convert(schema));
+    });
+
+    it("keeps what an override of toJSONSchema wrote", () => {
+        const date = z.toJSONSchema(z.object({ day: z.date() }), {
+            unrepresentable: "any",
+            override: ({ zodSchema, jsonSchema }) => {
+                if (zodSchema._zod.def.type === "date") {
+                    jsonSchema.type = "string";
+                }
+            },
+        });
+        expect(convert(date)).toHaveProperty("properties.day.type", "string");
+        const described = z.toJSONSchema(object, {
+            override: ({ jsonSchema }) => {
+                jsonSchema.description = "Where";
+            },
+        });
+        expect(convert(described)).toHaveProperty("description", "Where");
+    });
+});
+
+describe("toToolSchema with a name in definitions and in $defs", () => {
+    const text = { type: "string" };
+    const number = { type: "number" };
+    const schema = {
+        type: "object",
+        properties: {
+            a: { $ref: "#/definitions/a%20b" },
+            b: { $ref: "#/$defs/a b" },
+        },
+        required: ["a", "b"],
+        definitions: { "a b": text, "a b_2": { type: "boolean" } },
+        $defs: { "a b": number },
+    };
+
+    it.each(["openai", "gemini"] as const)("keeps both for %s", (provider) => {
+        const { schema: converted } = toToolSchema({ schema, provider });
+        expect(converted).toMatchObject({
+            properties: {
+                a: { $ref: "#/$defs/a b_3" },
+                b: { $ref: "#/$defs/a b" },
+            },
+            $defs: { "a b": number, "a b_3": text },
+        });
+    });
+
+    it("copies the right one for a root $ref", () => {
+        const { schema: converted } = toToolSchema({
+            schema: {
+                $ref: "#/definitions/X",
+                definitions: {
+                    X: { type: "object", properties: { a: text } },
+                },
+                $defs: { X: number },
+            },
+            provider: "gemini",
+        });
+        expect(converted).toHaveProperty("properties.a.type", "string");
+    });
+
+    it("keeps one of two equal schemas", () => {
+        const { schema: converted } = toToolSchema({
+            schema: {
+                type: "object",
+                properties: { a: { $ref: "#/definitions/X" } },
+                definitions: { X: text },
+                $defs: { X: text },
+            },
+            provider: "gemini",
+        });
+        expect(converted).toHaveProperty("$defs", { X: text });
     });
 });

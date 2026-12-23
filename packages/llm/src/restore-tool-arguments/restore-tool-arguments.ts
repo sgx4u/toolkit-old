@@ -2,8 +2,8 @@ import { rewriteAnchorReferences } from "../utils/anchor-reference.util.js";
 import { resolvePointer } from "../utils/json-pointer.util.js";
 import { readSchemaText } from "../utils/schema-text.util.js";
 import type { RestoreToolArgumentsArgumentsType } from "./restore-tool-arguments.type.js";
-
-type NodeType = Record<string, unknown>;
+import { isNode } from "../utils/node.util.js";
+import type { NodeType } from "../utils/node.util.js";
 
 type ApplicableType = {
     /** Schemas the value has to match. */
@@ -492,9 +492,4 @@ function readsNull(
         typeof reference !== "string" ||
         accepts(resolvePointer(reference, root))
     );
-}
-
-/** Whether `value` is an object that can hold keywords. */
-function isNode(value: unknown): value is NodeType {
-    return typeof value === "object" && value !== null && !Array.isArray(value);
 }
