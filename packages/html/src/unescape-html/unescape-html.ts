@@ -8,7 +8,7 @@ const namedCharacters: ReadonlyMap<string, string> = new Map([
 const maximumReferenceLength = 32;
 
 /**
- * Reverses {@link escapeHtml} and decodes numeric character references.
+ * Reverses `escapeHtml` and decodes numeric character references.
  *
  * `&amp;`, `&lt;`, `&gt;`, `&quot;` and `&#39;` become the original
  * characters. Decimal references such as `&#65;` and hexadecimal

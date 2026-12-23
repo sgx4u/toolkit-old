@@ -15,3 +15,15 @@ export type {
 export { sanitizeHtml } from "./sanitize-html/sanitize-html.js";
 export type { SanitizeHtmlArgumentsType } from "./sanitize-html/sanitize-html.type.js";
 export { stripHtml } from "./strip-html/strip-html.js";
+export { stringifyHtml } from "./stringify-html/stringify-html.js";
+export { findHtmlElements } from "./find-html-elements/find-html-elements.js";
+export type { FindHtmlElementsArgumentsType } from "./find-html-elements/find-html-elements.type.js";
+export { linkifyText } from "./linkify-text/linkify-text.js";
+export type { LinkifyTextArgumentsType } from "./linkify-text/linkify-text.type.js";
+export { truncateHtml } from "./truncate-html/truncate-html.js";
+export type { TruncateHtmlArgumentsType } from "./truncate-html/truncate-html.type.js";
+export { extractHtmlMetadata } from "./extract-html-metadata/extract-html-metadata.js";
+export type {
+    ExtractHtmlMetadataArgumentsType,
+    HtmlMetadataType,
+} from "./extract-html-metadata/extract-html-metadata.type.js";
