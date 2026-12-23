@@ -115,4 +115,27 @@ describe("getLinearRegression", () => {
             { x: 2, y: 3 },
         ]);
     });
+
+    it("does not compile for a key that does not hold a number", () => {
+        const items = [{ n: 1, at: new Date() }];
+        const compileOnly = (): void => {
+            // @ts-expect-error -- `x` must name a number
+            getLinearRegression({ array: items, x: "at", y: "n" });
+            // @ts-expect-error -- `y` must name a number
+            getLinearRegression({ array: items, x: "n", y: "typo" });
+        };
+
+        expect(compileOnly).toBeTypeOf("function");
+    });
+
+    it("keeps rSquared at most 1", () => {
+        const array = [
+            [1, 0.6],
+            [2, 0.8999999999999999],
+            [3, 1.2],
+            [4, 1.5],
+        ] as const;
+
+        expect(getLinearRegression({ array, x: 0, y: 1 })?.rSquared).toBe(1);
+    });
 });
