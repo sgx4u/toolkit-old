@@ -1,4 +1,7 @@
 import type { FindTreePathArgumentsType } from "./find-tree-path.type.js";
+import { createChildrenReader } from "../utils/children.util.js";
+import { readPosition, walkForest } from "../utils/walk.util.js";
+import type { TreeWalkEntryType } from "../utils/walk.util.js";
 
 /**
  * Returns the nodes from the root to the first match in depth-first pre-order.
@@ -9,7 +12,8 @@ import type { FindTreePathArgumentsType } from "./find-tree-path.type.js";
  * forest with no match, gives `undefined`. The result holds the same node
  * objects as the input. The walk uses its own stack, so a tree of 100,000
  * levels does not overflow the call stack. A forest that contains itself is
- * not detected, so the walk does not end. The input is not mutated.
+ * not detected, so the walk does not end. The input is not mutated. The
+ * predicate also gets the node's depth, parent and index.
  *
  * @returns The path from the forest root to the match, or `undefined` when
  * nothing matches.
@@ -29,58 +33,34 @@ export function findTreePath<Item>({
     childrenKey = "children",
     getChildren,
 }: FindTreePathArgumentsType<Item>): Item[] | undefined {
-    const readChildren =
-        getChildren ??
-        ((node: Item): unknown =>
-            (node as Record<string, unknown>)[childrenKey]);
-    const nodes: Item[] = [];
-    const parentOf: number[] = [];
-    const pending: { node: Item; parent: number }[] = [];
-    for (let index = array.length - 1; index >= 0; index -= 1) {
-        pending.push({ node: array[index] as Item, parent: -1 });
-    }
+    let matchEntry = -1;
+    const entries = walkForest(
+        array,
+        createChildrenReader(childrenKey, getChildren),
+        (entry, entryIndex) => {
+            if (!predicate(entry.node, readPosition(entry))) return undefined;
 
-    while (pending.length > 0) {
-        const { node, parent } = pending.pop() as {
-            node: Item;
-            parent: number;
-        };
-        const nodeIndex = nodes.length;
-        nodes.push(node);
-        parentOf.push(parent);
-        if (predicate(node)) return pathTo(nodes, parentOf, nodeIndex);
+            matchEntry = entryIndex;
 
-        const children = readChildren(node);
-        if (!Array.isArray(children)) continue;
+            return "stop";
+        },
+    );
 
-        for (
-            let childIndex = children.length - 1;
-            childIndex >= 0;
-            childIndex -= 1
-        ) {
-            pending.push({
-                node: children[childIndex] as Item,
-                parent: nodeIndex,
-            });
-        }
-    }
-
-    return undefined;
+    return matchEntry < 0 ? undefined : pathTo(entries, matchEntry);
 }
 
-/** Builds the path from the forest root to `nodeIndex`. */
+/** Builds the path from the forest root to one entry. */
 function pathTo<Item>(
-    nodes: readonly Item[],
-    parentOf: readonly number[],
-    nodeIndex: number,
+    entries: readonly TreeWalkEntryType<Item>[],
+    entryIndex: number,
 ): Item[] {
     const path: Item[] = [];
-    let current = nodeIndex;
+    let current = entryIndex;
     while (current >= 0) {
-        path.push(nodes[current] as Item);
-        current = parentOf[current] as number;
+        const entry = entries[current] as TreeWalkEntryType<Item>;
+        path.push(entry.node);
+        current = entry.parentEntry;
     }
-    path.reverse();
 
-    return path;
+    return path.reverse();
 }

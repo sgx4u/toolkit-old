@@ -4,3 +4,15 @@
 # A fake private-key block in the redactSecrets test. Later commits split the
 # key header, so the source no longer holds key-shaped text.
 5c90eaa00e77923e1277dde85bc97d5c96f084a5:packages/string/src/redact-secrets/redact-secrets.test.ts:private-key:98
+
+# RFC 4226 and RFC 6238 test secrets and a token signed with a repeated letter
+# in the crypto examples and tests. A later commit replaced them.
+72baa5377300b1d83fcae89eac4865df8beeeca1:packages/crypto/src/format-one-time-password-uri/format-one-time-password-uri.test.ts:generic-api-key:44
+f9bc6420d43c0e47888009dce141c9216a7544d1:packages/crypto/src/get-hotp-code/get-hotp-code.ts:generic-api-key:18
+f9bc6420d43c0e47888009dce141c9216a7544d1:packages/crypto/src/get-totp-code/get-totp-code.ts:generic-api-key:20
+f9bc6420d43c0e47888009dce141c9216a7544d1:packages/crypto/src/verify-totp-code/verify-totp-code.ts:generic-api-key:24
+f9bc6420d43c0e47888009dce141c9216a7544d1:packages/crypto/src/verify-totp-code/verify-totp-code.ts:generic-api-key:25
+f9bc6420d43c0e47888009dce141c9216a7544d1:packages/crypto/src/verify-signed-token/verify-signed-token.ts:generic-api-key:20
+f9bc6420d43c0e47888009dce141c9216a7544d1:packages/crypto/src/verify-signed-token/verify-signed-token.ts:generic-api-key:21
+f9bc6420d43c0e47888009dce141c9216a7544d1:packages/crypto/src/hostile-input.test.ts:generic-api-key:54
+f9bc6420d43c0e47888009dce141c9216a7544d1:packages/crypto/src/input-sweep.test.ts:generic-api-key:16
