@@ -46,14 +46,14 @@ const sizeLimitConfig = [
         name: "formatSetCookieHeader",
         path: "dist/index.js",
         import: "{ formatSetCookieHeader }",
-        limit: "4.36 kB",
+        limit: "4.37 kB",
         brotli: true,
     },
     {
         name: "isFreshRequest",
         path: "dist/index.js",
         import: "{ isFreshRequest }",
-        limit: "5.02 kB",
+        limit: "5.03 kB",
         brotli: true,
     },
     {
@@ -84,7 +84,7 @@ const sizeLimitConfig = [
         limit: "2.46 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "14.59 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "14.64 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

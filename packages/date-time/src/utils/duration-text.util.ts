@@ -303,7 +303,7 @@ function plainNumber(value: number): string {
 }
 
 /**
- * Writes a duration as `H:mm:ss`.
+ * Writes a duration as `HH:mm:ss`.
  *
  * A fraction of a millisecond is rounded.
  *

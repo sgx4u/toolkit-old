@@ -155,7 +155,7 @@
 
 <h2 id="glob-words">✳️ Glob words</h2>
 
-- **Glob** — a path pattern with `*`, `?`, `**`, character classes and `{a,b}` alternatives. `matchesGlob` tests a path against a glob. See [glob](./brain/modules/glob/README.md).
+- **Glob** — a path pattern with `*`, `?`, `**`, character classes, `{a,b}` alternatives, `{1..5}` ranges and extended groups such as `!(a)`. `matchesGlob` tests a path against a glob. See [glob](./brain/modules/glob/README.md).
 
 <br />
 
@@ -278,6 +278,8 @@
 - **BM25** — a formula that ranks texts for a query by how often its words appear and how rare they are. `rankTexts` uses it.
 - **Cosine similarity** — the cosine of the angle between two vectors, from `-1` (opposite) through `0` (orthogonal) to `1` (the same direction). See [search](./brain/modules/search/README.md).
 - **Fuzzy match** — a candidate whose characters contain a query in order, ranked for a command palette. `findFuzzyMatches` returns these matches.
+- **Search query** — what a person types in a search box: words, `"phrases"`, `-exclusions` and `field:value`. `parseSearchQuery` reads it into terms.
+- **Typo** — a missing, extra, wrong or swapped character. `searchItems` allows a few in longer words.
 - **Reciprocal rank fusion** — combining ranked lists by scoring each item as the sum of `weight / (constant + rank)` over the lists that hold it.
 
 <br />
@@ -344,8 +346,8 @@
 - **Safe redirect** — a redirect target that keeps a browser on the same site, or on a site that is allowed.
 - **Zod-backed check** — a format check whose answer is the one the matching Zod schema gives, with no rule added or removed.
 - **Card brand** — the payment network `getCreditCardBrand` names from the issuer prefix, such as `visa` or `mastercard`.
-- **Parcel carrier** — the carrier `getParcelCarrier` names from a tracking number: `ups`, `fedex`, `usps` or `dhl`.
-- **Tracking number** — a parcel identifier whose format and check digit `isTrackingNumber` accepts for UPS, FedEx, USPS or DHL.
+- **Parcel carrier** — the carrier `getParcelCarrier` names from a tracking number: `ups`, `fedex`, `usps`, `dhl`, `amazon` or `postal`, the postal operator of the country an S10 number ends in.
+- **Tracking number** — a parcel identifier whose format, and check digit where it has one, `isTrackingNumber` accepts for a parcel carrier.
 - **Public IP address** — an IPv4 or IPv6 address that `isPublicIp` accepts as globally reachable. A hostname is resolved first, and the connection is made to the checked address.
 - **Bank code** — the national clearing identifier of a bank or branch, such as a UK sort code, an Australian BSB or an Indian IFSC. A valid shape does not say that the code is issued.
 - **Card expiry** — the month and year through which a payment card stays valid, as `isCardExpiry` reads it.

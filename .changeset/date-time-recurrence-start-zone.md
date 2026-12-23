@@ -1,8 +1,8 @@
 ---
-"@sgx4u/date-time-toolkit": minor
+"@sgx4u/date-time-toolkit": major
 ---
 
-**Pay attention, changed behavior:** `parseRecurrenceRule` returns `undefined`, and `isValidRecurrenceRule` returns `false`, for a `DTSTART` that has both a `TZID` and a `Z`, such as `DTSTART;TZID=America/New_York:20260307T090000Z`. RFC 5545 does not allow the two together. Such a rule was read in the named zone, so its occurrences could be an hour off after a clock change when UTC was meant.
+Breaking: `parseRecurrenceRule` returns `undefined`, and `isValidRecurrenceRule` returns `false`, for a `DTSTART` that has both a `TZID` and a `Z`, such as `DTSTART;TZID=America/New_York:20260307T090000Z`. RFC 5545 does not allow the two together. Such a rule was read in the named zone, so its occurrences could be an hour off after a clock change when UTC was meant.
 
 If you read rules like this, keep only one of the two before the call:
 

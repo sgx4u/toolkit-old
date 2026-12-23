@@ -38,7 +38,7 @@ export function fuseRankings<Item>({
 
     const readKey = resolveIteratee(by);
     const itemByKey = new Map<unknown, Item>();
-    const scoreByKey = new Map<unknown, number>();
+    const partsByKey = new Map<unknown, number[]>();
     const firstSeen: unknown[] = [];
 
     for (let listIndex = 0; listIndex < rankings.length; listIndex += 1) {
@@ -56,18 +56,17 @@ export function fuseRankings<Item>({
                 firstSeen.push(key);
             }
 
-            const rank = index + 1;
-            scoreByKey.set(
-                key,
-                (scoreByKey.get(key) ?? 0) + weight / (constant + rank),
-            );
+            const part = weight / (constant + index + 1);
+            const parts = partsByKey.get(key);
+            if (parts === undefined) partsByKey.set(key, [part]);
+            else parts.push(part);
         }
     }
 
     return firstSeen
         .map((key, order) => ({
             item: itemByKey.get(key) as Item,
-            score: scoreByKey.get(key) as number,
+            score: addInOrder(partsByKey.get(key) as number[]),
             order,
         }))
         .sort((left, right) => {
@@ -76,6 +75,16 @@ export function fuseRankings<Item>({
             return left.order - right.order;
         })
         .map(({ item, score }) => ({ item, score }));
+}
+
+/**
+ * Adds the parts of a score from the smallest, so that the same ranks in
+ * other lists give exactly the same score.
+ */
+function addInOrder(parts: number[]): number {
+    return parts
+        .sort((left, right) => left - right)
+        .reduce((sum, part) => sum + part, 0);
 }
 
 /**

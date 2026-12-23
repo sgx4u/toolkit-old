@@ -48,6 +48,7 @@ import {
  * @see {@link describeRecurrenceRule} Writes the rule in English.
  * @see {@link formatIcsCalendar} Writes events as iCalendar text.
  * @see {@link createCalendarLink} Returns an "add to calendar" URL for one event.
+ * @see {@link parseNaturalRecurrence} Reads a repeat phrase from English.
  */
 export function formatRecurrenceRule(
     rule: RecurrenceRuleType,

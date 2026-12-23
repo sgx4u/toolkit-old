@@ -25,4 +25,10 @@ export type RankTextsArgumentsType = {
      * @defaultValue `"en"`
      */
     locale?: LocaleType;
+    /**
+     * Ignore Latin diacritics, so `e` matches `é`.
+     *
+     * @defaultValue true
+     */
+    ignoreDiacritics?: boolean;
 };

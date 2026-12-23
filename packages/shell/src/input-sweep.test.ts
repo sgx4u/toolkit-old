@@ -12,6 +12,7 @@ import * as shellPackage from "./index.js";
 
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
+    parseShellCommand: "Hello",
     quoteShellArgument: "Hello",
     splitShellArguments: "Hello",
 };
@@ -39,6 +40,7 @@ const awkwardNumbers = [
 const awkwardLocale = "en_US";
 
 const bareStringFunctions = new Set([
+    "parseShellCommand",
     "quoteShellArgument",
     "splitShellArguments",
 ]);
