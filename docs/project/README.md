@@ -45,7 +45,7 @@ Read these first if you will change or release anything; they cover what no sing
 - [`@sgx4u/crypto-toolkit`](./crypto/README.md) — Hashes, signs, encrypts, hashes passwords and makes one-time codes with safe defaults, on Web Crypto only.
 - [`@sgx4u/data-format-toolkit`](./data-format/README.md) — Reads and writes CSV, .env, logfmt and subtitle text.
 - [`@sgx4u/date-time-toolkit`](./date-time/README.md) — Dates, durations, intervals, time zones, business time, holidays, cron, recurrence rules and English date phrases, built on Date and Intl.
-- [`@sgx4u/diff-toolkit`](./diff/README.md) — Compares two texts by line, word or character, and writes, reads and applies unified diffs.
+- [`@sgx4u/diff-toolkit`](./diff/README.md) — Compares two texts by line, word or character, lists the rows of a diff view, and writes, reads, applies and reverts unified diffs.
 - [`@sgx4u/email-toolkit`](./email/README.md) — Reads and writes email addresses and replies, suggests fixes for typos, and spots disposable, free and role addresses.
 - [`@sgx4u/emoji-toolkit`](./emoji/README.md) — Finds, names and searches emoji, sets their skin tone, and turns them into shortcodes such as :smile: and back.
 - [`@sgx4u/encoding-toolkit`](./encoding/README.md) — Encodes and decodes Base64, URL-safe Base64, Base32, hex and Punycode, for text and bytes.
@@ -65,7 +65,7 @@ Read these first if you will change or release anything; they cover what no sing
 - [`@sgx4u/phone-toolkit`](./phone/README.md) — Checks, splits, formats and finds phone numbers of 245 countries and regions.
 - [`@sgx4u/random-toolkit`](./random/README.md) — Random integers, numbers and normal samples, from a seed, from the system's secure source or from Math.random.
 - [`@sgx4u/redact-toolkit`](./redact/README.md) — Masks and redacts personal data and secrets in text, and puts redacted values back.
-- [`@sgx4u/search-toolkit`](./search/README.md) — Searches lists of text: closest and fuzzy matches, BM25 ranking, search query parsing, rank fusion and cosine similarity.
+- [`@sgx4u/search-toolkit`](./search/README.md) — Searches lists of text and objects: typo-tolerant search, query filters, quote finding, fuzzy matches, BM25 ranking and rank fusion.
 - [`@sgx4u/shell-toolkit`](./shell/README.md) — Reads a POSIX shell command line into its commands and arguments, and quotes an argument for one.
 - [`@sgx4u/sse-toolkit`](./sse/README.md) — Reads, writes and serves server-sent events, and keeps a fetch event stream open with reconnects.
 - [`@sgx4u/statistics-toolkit`](./statistics/README.md) — Statistics for lists of numbers: averages, spread, percentiles, histograms, outliers, correlation, regression and chart downsampling.

@@ -1,7 +1,7 @@
 <div align="center">
 <h1 align="center">⚙️ @sgx4u/search-toolkit ⚙️</h1>
 
-<h3 align="center">Searches lists of text: closest and fuzzy matches, BM25 ranking, search query parsing, rank fusion and cosine similarity.</h3>
+<h3 align="center">Searches lists of text and objects: typo-tolerant search, query filters, quote finding, fuzzy matches, BM25 ranking and rank fusion.</h3>
 
 <p align="center">
     <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/search-toolkit` is 7 functions for finding the right text in a list: the closest match to a typed word, fuzzy matches for a command palette, BM25 ranking, reading a search query, fusing rankings, and the cosine similarity of two embeddings. Every function is a named export of one entry point, so a bundler keeps only the ones you import. It depends only on [`@sgx4u/string-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/string#readme), which measures how close two texts are and splits words.
+`@sgx4u/search-toolkit` is 10 functions for finding the right text or item in a list: a search box over objects that allows typos, a filter for a search query, finding a quoted passage in its source, the closest match to a typed word, fuzzy matches for a command palette, BM25 ranking, fusing rankings, and the cosine similarity of two embeddings. Every function is a named export of one entry point, so a bundler keeps only the ones you import. It depends only on [`@sgx4u/string-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/string#readme), which measures how close two texts are and splits words.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -43,11 +43,31 @@ Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`req
 import {
     findClosestMatch,
     findFuzzyMatches,
+    findQuote,
     fuseRankings,
     getCosineSimilarity,
+    matchesSearchQuery,
     parseSearchQuery,
     rankTexts,
+    searchItems,
 } from "@sgx4u/search-toolkit";
+
+searchItems({
+    items: [{ name: "Tax receipt" }, { name: "Recipe book" }],
+    query: "reciept",
+    fields: ["name"],
+}).map((result) => result.item.name);
+// ["Tax receipt"]
+
+matchesSearchQuery({
+    terms: parseSearchQuery("crash -author:bob"),
+    text: "Crash on save",
+    fields: { author: "Ann" },
+});
+// true
+
+findQuote({ quote: '"we ship on friday."', text: "“We ship  on Friday.”" });
+// { start: 0, end: 21 }
 
 findClosestMatch({ text: "cat", candidates: ["dog", "car"] });
 // { text: "car", index: 1, score: 0.8222222222222222 }
@@ -86,23 +106,29 @@ getCosineSimilarity({ first: [1, 0], second: [0, 1] });
 <h2 id="conventions">📏 Conventions</h2>
 
 - **Nothing is mutated.** No function changes its input, and every list or object it makes is a separate one.
+- **Case and accents.** `searchItems` and `matchesSearchQuery` ignore case and Latin accents. `findFuzzyMatches` and `rankTexts` ignore them unless an option says otherwise. `findClosestMatch` and `findClosestMatches` ignore case. `findQuote` ignores case and keeps accents.
+- **Words.** A word needs a letter or a digit, so an emoji is no search word. A script written without spaces, such as Japanese or Thai, needs no break between its words, and a word of another script ends where it begins: `iphone` is found in `新しいiPhoneを買う`. `rankTexts` splits words as `countWords` does. `searchItems` uses the first 64 different words of a query. `findQuote` matches whole words.
+- **Width and encoding.** Full-width letters and digits equal ordinary ones, and an accented letter equals the same letter written as a letter and a mark.
+- **Invisible characters.** Soft hyphens, word joiners, zero-width no-break spaces, zero-width non-joiners and zero-width joiners outside emoji are skipped in every comparison and do not end a word. A zero-width space does.
 - **Few things throw.** `fuseRankings` throws a `RangeError` when `constant` is negative or not finite. Nothing else throws.
 - **Results are ranked.** A list comes back best first. Equal scores keep the order of the input.
-- **Scores belong to one call.** A fuzzy or BM25 score orders the results of one query. Do not compare it with the score of another query.
+- **Scores belong to one call.** A search, fuzzy or BM25 score orders the results of one query. Do not compare it with the score of another query.
 - **Long comparisons are skipped.** `findClosestMatch` and `findClosestMatches` skip a candidate when the two lengths multiply past 16,000,000.
-- **No answer is `undefined`.** `findClosestMatch` with no candidate, and `getCosineSimilarity` of vectors of different lengths or of all zeros, give `undefined`.
+- **No answer is `undefined`.** `findClosestMatch` with no candidate, `findQuote` for a quote that is not there, and `getCosineSimilarity` of vectors of different lengths or of all zeros, give `undefined`.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.
 
 <br />
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/search-toolkit/v1/packages/search/FUNCTIONS.md) lists all 7 in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/search-toolkit/v1/packages/search/FUNCTIONS.md) lists all 10 in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="match">Match</h3>
 
-Find the candidates closest to what was typed.
+Find what was typed in a list or in a text.
 
+- [`searchItems`](https://github.com/sgx4u/toolkit/blob/release/search-toolkit/v1/packages/search/src/search-items/search-items.ts) — Searches a list of objects, as a search box over a table does.
+- [`findQuote`](https://github.com/sgx4u/toolkit/blob/release/search-toolkit/v1/packages/search/src/find-quote/find-quote.ts) — Finds a quoted passage in a source text, to check or highlight a citation.
 - [`findClosestMatch`](https://github.com/sgx4u/toolkit/blob/release/search-toolkit/v1/packages/search/src/find-closest-match/find-closest-match.ts) — Returns the candidate closest to `text`.
 - [`findClosestMatches`](https://github.com/sgx4u/toolkit/blob/release/search-toolkit/v1/packages/search/src/find-closest-matches/find-closest-matches.ts) — Returns the closest candidates, best first.
 - [`findFuzzyMatches`](https://github.com/sgx4u/toolkit/blob/release/search-toolkit/v1/packages/search/src/find-fuzzy-matches/find-fuzzy-matches.ts) — Finds candidates whose characters contain the query in order, best first.
@@ -117,9 +143,10 @@ Order texts by relevance, and join several orders into one.
 
 <h3 id="query">Query</h3>
 
-Read what a person typed in a search box.
+Read what a person typed in a search box, and filter a list with it.
 
 - [`parseSearchQuery`](https://github.com/sgx4u/toolkit/blob/release/search-toolkit/v1/packages/search/src/parse-search-query/parse-search-query.ts) — Reads what people type in a search box, in order.
+- [`matchesSearchQuery`](https://github.com/sgx4u/toolkit/blob/release/search-toolkit/v1/packages/search/src/matches-search-query/matches-search-query.ts) — Whether an item passes a search query, to filter a list with it.
 
 <br />
 
