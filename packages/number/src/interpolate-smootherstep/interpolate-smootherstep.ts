@@ -5,8 +5,8 @@ import { blend, toFinite } from "../utils/interpolation.util.js";
  * Blends from `start` to `end` with a very soft start and stop.
  *
  * The amount is kept within 0 to 1 and eased with `6t⁵ - 15t⁴ + 10t³`, so the
- * speed also starts and ends at zero change. A number that is not finite gives
- * `undefined`.
+ * speed also starts and ends at zero change. An amount or a result that is not
+ * finite gives `undefined`.
  *
  * @example
  * interpolateSmootherstep({ start: 0, end: 100, amount: 0.5 }) // 50
