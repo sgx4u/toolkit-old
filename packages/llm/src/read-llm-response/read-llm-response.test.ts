@@ -157,6 +157,51 @@ describe("readLlmResponse", () => {
         });
     });
 
+    it.each<[LlmProviderType, object]>([
+        [
+            "openai-chat",
+            {
+                choices: [
+                    {
+                        message: {
+                            tool_calls: [
+                                {
+                                    id: "c",
+                                    function: {
+                                        name: "f",
+                                        arguments: { city: "Pune" },
+                                    },
+                                },
+                            ],
+                        },
+                    },
+                ],
+            },
+        ],
+        [
+            "openai",
+            {
+                output: [
+                    {
+                        type: "function_call",
+                        call_id: "c",
+                        name: "f",
+                        arguments: { city: "Pune" },
+                    },
+                ],
+            },
+        ],
+    ])("keeps %s arguments sent as an object", (provider, response) => {
+        expect(read(provider, response)?.toolCalls).toEqual([
+            {
+                id: "c",
+                name: "f",
+                arguments: { city: "Pune" },
+                isValidArguments: true,
+            },
+        ]);
+    });
+
     it("reads a chat completion", () => {
         const response = {
             choices: [

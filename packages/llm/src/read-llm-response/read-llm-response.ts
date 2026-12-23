@@ -451,8 +451,11 @@ function readUsage(
 function readJsonCall(
     id: unknown,
     name: unknown,
-    text: unknown,
+    sent: unknown,
 ): LlmToolCallType {
+    // Some servers send the arguments as an object, not as its JSON text.
+    const text =
+        typeof sent === "object" && sent !== null ? JSON.stringify(sent) : sent;
     const call = createCall(id, name, text);
     // Some servers send no text for a tool without arguments.
     if (text === "") return { ...call, arguments: {} };

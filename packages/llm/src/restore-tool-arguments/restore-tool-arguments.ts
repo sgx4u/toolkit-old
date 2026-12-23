@@ -41,7 +41,8 @@ const depthLimit = 500;
  * property or in a property the schema does not list. Strict mode sends every
  * property of the union branch it picked, so a branch that lists other
  * properties than the object holds is left aside, unless the union sits beside
- * `properties`. In a union whose branches cannot be told apart, a `null` that
+ * `properties`. So is a branch that gives a property another `type` or fixed
+ * value than the object holds. In a union whose branches cannot be told apart, a `null` that
  * one of them allows stays. Objects and arrays are followed through `properties`, `patternProperties`, `items`, `prefixItems`,
  * `allOf`, `anyOf`, `oneOf` and local `$ref`, those to an `$anchor` included,
  * to 500 levels.
@@ -393,20 +394,32 @@ function collectBranch(
     return [...nodes];
 }
 
-/** Whether the type and the fixed values of a schema leave room for a value. */
+/** Whether the types and the fixed values of a schema leave room for a value. */
 function mayMatch(node: NodeType, value: object): boolean {
     const { type, properties } = node;
-    const kind = Array.isArray(value) ? "array" : "object";
-    if (type !== undefined && ![type].flat().includes(kind)) return false;
+    if (!isOfType(value, type)) return false;
     if (!isNode(properties)) return true;
 
     return Object.entries(value).every(([name, item]) => {
         const property = Object.hasOwn(properties, name) && properties[name];
         if (!isNode(property) || item === null) return true;
+        if (!isOfType(item, property["type"])) return false;
         const allowed =
             "const" in property ? [property["const"]] : property["enum"];
         return !Array.isArray(allowed) || allowed.includes(item);
     });
+}
+
+/** Whether a JSON value is of a `type` keyword; any value is when not set. */
+function isOfType(value: unknown, type: unknown): boolean {
+    if (type === undefined) return true;
+    const types = [type].flat();
+    const kind = Array.isArray(value) ? "array" : typeof value;
+
+    return (
+        types.includes(kind) ||
+        (Number.isInteger(value) && types.includes("integer"))
+    );
 }
 
 /** Whether every way of matching the schemas asks for the property. */

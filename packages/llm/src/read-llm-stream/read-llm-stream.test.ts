@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { collectLlmStream } from "../collect-llm-stream/collect-llm-stream.js";
 import { parseLlmError } from "../parse-llm-error/parse-llm-error.js";
+import { readLlmResponse } from "../read-llm-response/read-llm-response.js";
 import type { LlmProviderType } from "../types/llm-provider.type.js";
 import { readLlmStream } from "./read-llm-stream.js";
 import type {
@@ -329,6 +330,45 @@ describe("readLlmStream Chat Completions calls", () => {
     });
 });
 
+describe("readLlmStream calls of compatible servers", () => {
+    it("keeps arguments sent as an object", async () => {
+        const piece = { name: "f", arguments: { city: "Pune" } };
+        const events = [
+            chat({ tool_calls: [{ index: 0, id: "a", function: piece }] }),
+            stop,
+        ];
+        expect((await read("openai-chat", events)).slice(0, 2)).toEqual([
+            delta(0, "a", "f", '{"city":"Pune"}'),
+            toolCall(0, "a", "f", { city: "Pune" }),
+        ]);
+        expect(await readTurn("openai-chat", events)).toMatchObject({
+            tool_calls: [{ function: { arguments: '{"city":"Pune"}' } }],
+        });
+    });
+
+    it("keeps apart calls of one chunk with no index and no id", async () => {
+        const parts = await read("openai-chat", [
+            chat({
+                tool_calls: [
+                    call(undefined, undefined, "f", '{"a":'),
+                    call(undefined, undefined, "g", '{"b":'),
+                ],
+            }),
+            chat({
+                tool_calls: [
+                    call(undefined, undefined, undefined, "1}"),
+                    call(undefined, undefined, undefined, "2}"),
+                ],
+            }),
+            stop,
+        ]);
+        expect(parts.filter((part) => part.type === "toolCall")).toEqual([
+            toolCall(0, undefined, "f", { a: 1 }),
+            toolCall(1, undefined, "g", { b: 2 }),
+        ]);
+    });
+});
+
 describe("readLlmStream calls cut off before their arguments", () => {
     const toolUse = {
         type: "content_block_start",
@@ -591,6 +631,30 @@ describe("readLlmStream turn", () => {
         ]);
     });
 
+    it("keeps the Anthropic compaction block of a whole reply", async () => {
+        const block = {
+            type: "compaction",
+            content: "Summary.",
+            encrypted_content: "e",
+        };
+        const whole = readLlmResponse({
+            response: { type: "message", content: [block] },
+            provider: "anthropic",
+        });
+        const turn = await readTurn("anthropic", [
+            start(0, { type: "compaction", content: null }),
+            next(0, {
+                type: "compaction_delta",
+                content: "Summary.",
+                encrypted_content: "e",
+            }),
+            close(0),
+            { type: "message_stop" },
+        ]);
+        expect(turn).toEqual([block]);
+        expect(turn).toEqual(whole?.turn);
+    });
+
     it("keeps every Gemini part and its thoughtSignature", async () => {
         const chunk = (parts: object[], finishReason?: string): object => ({
             candidates: [{ content: { parts }, finishReason }],
@@ -664,8 +728,8 @@ describe("readLlmStream turn", () => {
             "an Anthropic delta of an unknown kind",
             "anthropic",
             [
-                start(0, { type: "compaction" }),
-                next(0, { type: "compaction_delta", content: "x" }),
+                start(0, { type: "made_up" }),
+                next(0, { type: "made_up_delta", content: "x" }),
                 { type: "message_stop" },
             ],
         ],

@@ -321,6 +321,36 @@ describe("restoreToolArguments in a union of objects", () => {
         ).toEqual({ q: { text: "a", limit: null } });
     });
 
+    it.each<[string, object, unknown]>([
+        ["a string", text, "1"],
+        ["a list", { type: "array", items: text }, []],
+        ["an object", object({}), {}],
+        ["a number", { type: "number" }, 1.5],
+    ])("tells the branches apart by the type of %s", (_, type, id) => {
+        const other = id === "1" ? number : text;
+        const first = object({ id: type, limit: number }, ["id"]);
+        const second = object(
+            { id: other, limit: { type: ["integer", "null"] } },
+            ["id", "limit"],
+        );
+        expect(
+            restore(union(second, first), { q: { id, limit: null } }),
+        ).toEqual({ q: { id } });
+    });
+
+    it("counts a whole number as an integer and as a number", () => {
+        const schema = union(
+            object({ id: number, limit: number }, ["id"]),
+            object({ id: text, limit: { type: ["integer", "null"] } }, [
+                "id",
+                "limit",
+            ]),
+        );
+        expect(restore(schema, { q: { id: 1, limit: null } })).toEqual({
+            q: { id: 1 },
+        });
+    });
+
     it("counts the properties of $ref and allOf in a branch", () => {
         const schema = {
             ...union({ allOf: [{ $ref: "#/$defs/id" }] }, byText),

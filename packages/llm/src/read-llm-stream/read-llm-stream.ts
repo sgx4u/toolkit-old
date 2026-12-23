@@ -419,7 +419,11 @@ function readChatChunk(data: NodeType, state: StateType): void {
         state.isRefused = true;
         addText(toText(refusal), state);
     }
-    for (const call of toNodes(delta["tool_calls"])) readChatCall(call, state);
+    const calls = toNodes(delta["tool_calls"]);
+    for (const [position, call] of calls.entries()) {
+        // Several calls without an index are told apart by where they stand.
+        readChatCall(call, state, calls.length > 1 ? position : undefined);
+    }
     const legacy = delta["function_call"];
     if (isNode(legacy)) {
         readChatCall({ index: "function_call", function: legacy }, state);
@@ -667,12 +671,16 @@ function releaseHeld(state: StateType, isLast: boolean = false): void {
 }
 
 /** Adds one piece of a tool call of Chat Completions. */
-function readChatCall(call: NodeType, state: StateType): void {
+function readChatCall(
+    call: NodeType,
+    state: StateType,
+    position?: number,
+): void {
     const isCustom = call["type"] === "custom" || isNode(call["custom"]);
     const called = toNode(call[isCustom ? "custom" : "function"]);
     const id = toText(call["id"]) || undefined;
     // Some servers send no index: the piece belongs to the call before it.
-    const index = call["index"] ?? state.lastIndex;
+    const index = call["index"] ?? position ?? state.lastIndex;
     let slot = state.slots.get(index) ?? index;
     let pending = state.pending.get(slot);
     // Some send one index for every call, and only the id tells them apart.
@@ -731,7 +739,11 @@ function addArguments(
     value: unknown,
     state: StateType,
 ): void {
-    const argumentsText = toText(value);
+    // Some servers send the arguments as an object, not as its JSON text.
+    const argumentsText =
+        typeof value === "object" && value !== null
+            ? JSON.stringify(value)
+            : toText(value);
     if (argumentsText === "") return;
     pending.texts.push(argumentsText);
     const { index, id, name } = pending;
@@ -812,6 +824,12 @@ function addBlockDelta(
     } else if (type === "citations_delta") {
         if (!Array.isArray(block["citations"])) block["citations"] = [];
         (block["citations"] as unknown[]).push(delta["citation"]);
+    } else if (type === "compaction_delta") {
+        // It holds the whole summary, and the block's opaque data with it.
+        block["content"] = delta["content"];
+        if ("encrypted_content" in delta) {
+            block["encrypted_content"] = delta["encrypted_content"];
+        }
     } else if (type === "input_json_delta") {
         const texts = state.inputs.get(index) ?? [];
         texts.push(toText(delta["partial_json"]));

@@ -188,17 +188,19 @@ describe("parseLlmError", () => {
         expect(parseLlmError(value)).toBeUndefined();
     });
 
-    it("does not retry one request above the per-minute token limit", () => {
-        const error = {
-            message:
-                "Request too large for organization org-x on tokens per min (TPM): Limit 250000, Requested 258762.",
-            type: "tokens",
-            code: "rate_limit_exceeded",
-            param: null,
-        };
-        expect(parseLlmError({ error })).toMatchObject({
-            kind: "invalidRequest",
-            isRetryable: false,
-        });
-    });
+    it.each(["", "gpt-4.1 in ", "gpt-3.5-turbo in "])(
+        "does not retry one request above the token limit of %j",
+        (model) => {
+            const error = {
+                message: `Request too large for ${model}organization org-x on tokens per min (TPM): Limit 250000, Requested 258762.`,
+                type: "tokens",
+                code: "rate_limit_exceeded",
+                param: null,
+            };
+            expect(parseLlmError({ error })).toMatchObject({
+                kind: "invalidRequest",
+                isRetryable: false,
+            });
+        },
+    );
 });

@@ -107,7 +107,7 @@ export const openaiWording: readonly [RegExp, LlmErrorKindType][] = [
 // developer forum shows the message:
 // https://community.openai.com/t/rate-limit-stated-in-error-message-doest-match-my-rate-limit/1248851
 export const openaiOversizeWording: readonly [RegExp, LlmErrorKindType][] = [
-    [/request too large[^.]{0,200}on tokens per min/i, "invalidRequest"],
+    [/request too large.{0,200}?on tokens per min/i, "invalidRequest"],
 ];
 
 // https://platform.claude.com/docs/en/build-with-claude/context-windows
