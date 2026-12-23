@@ -1055,4 +1055,21 @@ describe("toToolSchema keeps valid values valid in a closed object", () => {
         });
         expect(schema).toMatchObject({ required: ["x", "y"] });
     });
+
+    it.each(["openai", "anthropic"] as const)(
+        "lists the properties of two %s unions joined by allOf",
+        (provider) => {
+            const value = property(provider, {
+                allOf: [
+                    { anyOf: [branch("a"), branch("b")] },
+                    { oneOf: [branch("c"), branch("d")] },
+                ],
+            });
+            expect(value).toMatchObject({
+                properties: { a: {}, b: {}, c: {}, d: {} },
+                additionalProperties: false,
+            });
+            expect(value).not.toHaveProperty("anyOf");
+        },
+    );
 });

@@ -365,6 +365,7 @@ function mergeAllOf(
     for (const branch of allOf) {
         collectBranches(branch, path, new Set(), branches, sentences, context);
     }
+    foldSecondUnions(node, branches, path, context);
     const nulls = takeNullable(node, branches);
     const conflicts = new Set<string>();
     for (const branch of branches) {
@@ -391,6 +392,37 @@ function mergeAllOf(
     }
 
     return sentences;
+}
+
+/**
+ * Lists the properties of two or more object unions of an `allOf` in a closed
+ * object, where only one `anyOf` could stay and would forbid the others.
+ */
+function foldSecondUnions(
+    node: NodeType,
+    branches: NodeType[],
+    path: string,
+    context: ContextType,
+): void {
+    if (!context.rules.closedObjects) return;
+
+    const unions = [node, ...branches].filter((one) => {
+        const union = one["anyOf"] ?? one["oneOf"];
+        return (
+            Array.isArray(union) &&
+            union.some(
+                (branch) => readBranch(branch, context).properties.length > 0,
+            )
+        );
+    });
+    if (unions.length < 2) return;
+
+    for (const one of unions) {
+        one["anyOf"] ??= one["oneOf"];
+        delete one["oneOf"];
+        one["properties"] ??= {};
+        foldUnion(one, path, context);
+    }
 }
 
 /** Whether a `$ref` into a property can be, and has to be, copied in. */
