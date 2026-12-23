@@ -66,6 +66,10 @@ const swappedLetters: Readonly<Record<string, string>> = {
     "2": "z",
 };
 
+/** Chinese, Japanese, Korean, and the scripts written without spaces. */
+const shortWordScripts =
+    /[\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}\p{scx=Hangul}\p{scx=Thai}\p{scx=Lao}\p{scx=Khmer}\p{scx=Myanmar}]/u;
+
 // The keys stand in columns, so two keys are neighbours when their columns
 // are. The space keeps the first column of the lower rows free.
 const keyboards: readonly KeyboardType[] = [
@@ -106,8 +110,9 @@ let commonPasswordRanks: RanksType | undefined;
  * written backwards, keyboard walks, repeats, sequences, dates and years, and
  * single characters for the rest. The word list is the one `isCommonPassword`
  * uses, so other dictionary words are not recognised unless they are in
- * `userInputs`. Only the first 100 characters are read. Empty text scores
- * `0`. A high score does not promise that a password is safe: it can be in a
+ * `userInputs`. Only the first 100 characters are read, counted as
+ * `text.length` counts them, so most emoji count as 2 or more. Empty text
+ * scores `0`. A high score does not promise that a password is safe: it can be in a
  * leak. Nothing throws and no input is mutated.
  *
  * @returns A score from 0 to 4, the logarithm of the number of guesses, and what made the password easier to guess.
@@ -142,19 +147,32 @@ export function getPasswordStrength(
     };
 }
 
-/** Ranks the texts of the caller and the words in them, in lowercase. */
+/**
+ * Ranks the texts of the caller and the words in them, in lowercase. Each is
+ * kept in both ways Unicode can write accents.
+ */
 function rankUserInputs(userInputs: readonly string[]): RanksType {
     const ranks = new Map<string, number>();
+    let rank = 0;
     for (const userInput of userInputs) {
-        const text = toAsciiLowerCase(userInput);
-        for (const word of [text, ...text.split(/[^\p{L}\p{N}]+/u)]) {
-            if (word.length > 2 && !ranks.has(word)) {
-                ranks.set(word, ranks.size + 1);
-            }
+        const text = userInput.normalize("NFC").toLowerCase();
+        for (const word of [text, ...text.split(/[^\p{L}\p{M}\p{N}]+/u)]) {
+            if (!isLongEnough(word) || ranks.has(word)) continue;
+            rank += 1;
+            ranks.set(word, rank);
+            ranks.set(word.normalize("NFD"), rank);
         }
     }
 
     return ranks;
+}
+
+/**
+ * Whether a word of the caller is long enough to look for: 3 characters, or
+ * 2 in a script where a whole name is often 2 characters.
+ */
+function isLongEnough(word: string): boolean {
+    return Array.from(word).length >= (shortWordScripts.test(word) ? 2 : 3);
 }
 
 /**
@@ -320,26 +338,35 @@ function factorial(count: number): number {
     return result;
 }
 
+/** A part of the password in lowercase, as each list of words is looked up. */
+type WordType = {
+    /** With every letter in lowercase, as the words of the caller are. */
+    user: string;
+    /** With only `A` through `Z` in lowercase, as the common passwords are. */
+    common: string;
+};
+
 /** Finds common passwords and words of the caller, also backwards and with signs for letters. */
 function findWords(password: string, userRanks: RanksType): MatchType[] {
     const matches: MatchType[] = [];
     const lower = toAsciiLowerCase(password);
+    const longest = findLongestWord(userRanks);
     const addWord = (
         start: number,
         end: number,
-        word: string,
-        factor: number,
+        word: WordType,
+        countFactor: () => number,
         change: PasswordStrengthReasonType[],
     ): void => {
-        const userRank = userRanks.get(word);
-        const rank = userRank ?? readCommonPasswordRanks().get(word);
+        const userRank = userRanks.get(word.user);
+        const rank = userRank ?? readCommonPasswordRanks().get(word.common);
         if (rank === undefined) return;
 
+        const capitals = countCapitalChoices(password.slice(start, end));
         matches.push({
             start,
             end,
-            guesses:
-                rank * factor * countCapitalChoices(password.slice(start, end)),
+            guesses: rank * countFactor() * capitals,
             reasons: [
                 userRank === undefined ? "commonPassword" : "userInput",
                 ...change,
@@ -348,25 +375,50 @@ function findWords(password: string, userRanks: RanksType): MatchType[] {
     };
 
     for (let start = 0; start < password.length; start += 1) {
-        for (let end = start + 1; end <= password.length; end += 1) {
-            const part = lower.slice(start, end);
-            addWord(start, end, part, 1, []);
-            addWord(start, end, Array.from(part).reverse().join(""), 2, [
-                "reversed",
-            ]);
-            if (part.length === 1) continue;
+        const last = Math.min(password.length, start + longest);
+        for (let end = start + 1; end <= last; end += 1) {
+            const part = {
+                user: password.slice(start, end).toLowerCase(),
+                common: lower.slice(start, end),
+            };
+            addWord(start, end, part, () => 1, []);
+            const backwards = {
+                user: reverseText(part.user),
+                common: reverseText(part.common),
+            };
+            addWord(start, end, backwards, () => 2, ["reversed"]);
+            if (end - start === 1) continue;
 
-            for (const choice of [0, 1]) {
-                const word = readSwappedLetters(part, choice);
-                if (word === part) continue;
-                addWord(start, end, word, countSwapChoices(part, word), [
-                    "letterSwap",
-                ]);
+            const userWords = listSwappedWords(part.user);
+            for (const [index, common] of listSwappedWords(
+                part.common,
+            ).entries()) {
+                if (common === part.common) continue;
+                const word = { user: userWords[index] as string, common };
+                addWord(
+                    start,
+                    end,
+                    word,
+                    () => countSwapChoices(part.common, common),
+                    ["letterSwap"],
+                );
             }
         }
     }
 
     return matches;
+}
+
+/** The length of the longest word that can be found. */
+function findLongestWord(userRanks: RanksType): number {
+    let longest = 0;
+    for (const words of [readCommonPasswordRanks(), userRanks]) {
+        for (const word of words.keys()) {
+            longest = Math.max(longest, word.length);
+        }
+    }
+
+    return longest;
 }
 
 /** The common passwords by rank. The map is built on the first call. */
@@ -380,24 +432,31 @@ function readCommonPasswordRanks(): RanksType {
     return commonPasswordRanks;
 }
 
-/** The ways to choose the capitals of a word: 2 for the usual ones, which are the first letter, the last letter or all. */
-function countCapitalChoices(word: string): number {
-    const capitals = word.replace(/[^A-Z]/gu, "").length;
-    if (capitals === 0) return 1;
-    if (/^(?:[A-Z][^A-Z]+|[^A-Z]+[A-Z]|[^a-z]+)$/u.test(word)) return 2;
-
-    return countChoices(capitals, word.replace(/[^a-z]/gu, "").length);
+/** The characters of a text from the last to the first. */
+function reverseText(text: string): string {
+    return Array.from(text).reverse().join("");
 }
 
-/** Replaces each sign with a letter it stands for: the first one, or the second one when there is one. */
-function readSwappedLetters(part: string, choice: number): string {
-    let word = "";
-    for (const character of part) {
-        const letters = swappedLetters[character] ?? character;
-        word += letters.charAt(choice) || letters.charAt(0);
+/** The ways to choose the capitals of a word: 2 for the usual ones, which are the first letter, the last letter or all. */
+function countCapitalChoices(word: string): number {
+    const capitals = word.replace(/\P{Lu}/gu, "").length;
+    if (capitals === 0) return 1;
+    if (/^(?:\p{Lu}\P{Lu}+|\P{Lu}+\p{Lu}|\P{Ll}+)$/u.test(word)) return 2;
+
+    return countChoices(capitals, word.replace(/\P{Ll}/gu, "").length);
+}
+
+/** Every word the signs of a part can stand for. One sign stands for the same letter everywhere. */
+function listSwappedWords(part: string): string[] {
+    let words = [part];
+    for (const [sign, letters] of Object.entries(swappedLetters)) {
+        if (!part.includes(sign)) continue;
+        words = words.flatMap((word) =>
+            Array.from(letters, (letter) => word.replaceAll(sign, letter)),
+        );
     }
 
-    return word;
+    return words;
 }
 
 /** The ways to choose which letters of `word` are written as signs in `part`. */
