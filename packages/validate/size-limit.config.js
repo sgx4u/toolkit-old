@@ -25,7 +25,7 @@ const sizeLimitConfig = [
         name: "isIban",
         path: "dist/index.js",
         import: "{ isIban }",
-        limit: "0.61 kB",
+        limit: "0.63 kB",
         brotli: true,
     },
     {
@@ -59,7 +59,7 @@ const sizeLimitConfig = [
     {
         name: "root",
         path: "dist/index.js",
-        limit: "45.68 kB",
+        limit: "45.66 kB",
         brotli: true,
     },
 ];

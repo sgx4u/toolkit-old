@@ -12,6 +12,7 @@ const hostileLength = 100_000;
 const hostileTexts = [
     "a".repeat(hostileLength),
     `${"a.".repeat(12_500)}${" ".repeat(12_500)}${"<".repeat(12_500)}${"@".repeat(12_500)}${"(".repeat(12_500)}${")".repeat(12_500)}`,
+    `%${"25".repeat(hostileLength / 2)}`,
 ];
 
 const skip = new Set([

@@ -44,7 +44,7 @@ isUuid("550e8400-e29b-41d4-a716-446655440000");
 
 A check reads the text only. `isEmail` does not ask whether the mailbox exists, `isIban` does not ask the bank, and `isJwt` does not verify the signature.
 
-Empty text gives `false` in most checks. It gives `true` in `isBase64` and `isHexadecimal`, because empty text is the encoding of no bytes and holds no character outside the alphabet.
+Empty text gives `false` in most checks. It gives `true` in `isAscii`, `isBase32`, `isBase64` and `isHexadecimal`, because empty text is the encoding of no bytes and holds no character outside the alphabet.
 
 <br />
 
