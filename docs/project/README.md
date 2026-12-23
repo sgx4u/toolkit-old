@@ -5,7 +5,7 @@
 
 <p align="center">
     <img src="https://img.shields.io/badge/START_HERE-2563eb?style=for-the-badge&labelColor=353535" alt="Start here" />
-    <img src="https://img.shields.io/badge/38_PACKAGE_MANUALS-16a34a?style=for-the-badge&labelColor=353535" alt="38 package manuals" />
+    <img src="https://img.shields.io/badge/40_PACKAGE_MANUALS-16a34a?style=for-the-badge&labelColor=353535" alt="40 package manuals" />
 </p>
 </div>
 
