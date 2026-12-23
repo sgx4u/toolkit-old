@@ -188,3 +188,20 @@ describe("htmlToMarkdown tables and marks", () => {
         ).toBe("1. a\n\n   5. b");
     });
 });
+
+describe("htmlToMarkdown of a large page", () => {
+    it.each([
+        ["blocks in one element", `<div>${"<p>a</p>".repeat(150_000)}</div>`],
+        ["lines in one paragraph", `<p>${"a<br><br>".repeat(150_000)}</p>`],
+        [
+            "paragraphs in a caption",
+            `<table><caption>${"<p>a</p>".repeat(150_000)}</caption></table>`,
+        ],
+    ])(
+        "converts 150,000 %s",
+        (_, html) => {
+            expect(htmlToMarkdown(html).split("\n\n")).toHaveLength(150_000);
+        },
+        30_000,
+    );
+});

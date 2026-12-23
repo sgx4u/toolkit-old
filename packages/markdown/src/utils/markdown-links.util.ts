@@ -5,6 +5,11 @@ import {
     readMarkdownBlocks,
     type MarkdownSegmentType,
 } from "./markdown-blocks.util.js";
+import {
+    createLinkTargetState,
+    readLinkTarget,
+    type LinkTargetStateType,
+} from "./link-target.util.js";
 import type { MarkdownLinkType } from "../extract-markdown-links/extract-markdown-links.type.js";
 
 /** The shape of a CommonMark entity or numeric character reference. */
@@ -22,7 +27,8 @@ const MAX_LINK_NESTING = 32;
 
 /** Where a link found in a block takes its address from. */
 type TargetType =
-    | { form: "inline" | "autolink"; start: number; end: number }
+    | { form: "inline"; start: number; end: number }
+    | { form: "autolink"; start: number; end: number; isInLink: boolean }
     | { definition: DefinitionType };
 
 type FoundLinkType = {
@@ -32,9 +38,8 @@ type FoundLinkType = {
 };
 
 type ScanStateType = {
-    noClosingParen: boolean;
+    target: LinkTargetStateType;
     noClosingAngle: boolean;
-    unclosedQuote: string | undefined;
     unclosedCodeLengths: Set<number>;
     searches: Map<string, { from: number; at: number }>;
 };
@@ -47,6 +52,8 @@ export type MarkdownLinkPlaceType = {
     start: number;
     /** Offset after the address. */
     end: number;
+    /** Whether it is an autolink in the text of another link. */
+    isInLink?: boolean;
 };
 
 /** One link and where its address is written. */
@@ -138,6 +145,9 @@ export function locateMarkdownLinks(
                       }
                     : {
                           form: target.form,
+                          ...(target.form === "autolink" && {
+                              isInLink: target.isInLink,
+                          }),
                           start: offsetOf(
                               findPosition(blockLines, segments, target.start),
                           ),
@@ -193,9 +203,8 @@ function scanInline(
     // depth are such openers; an image is not ended.
     let endedBelow = 0;
     const state: ScanStateType = {
-        noClosingParen: false,
+        target: createLinkTargetState(text),
         noClosingAngle: false,
-        unclosedQuote: undefined,
         unclosedCodeLengths: new Set<number>(),
         searches: new Map<string, { from: number; at: number }>(),
     };
@@ -219,6 +228,7 @@ function scanInline(
                     form: "autolink" as const,
                     start: index,
                     end: autolink.next,
+                    isInLink: false,
                 };
                 found.push({ link: autolink.link, start: index, target });
                 index = autolink.next;
@@ -265,6 +275,7 @@ function scanInline(
             const parsed = readLinkAt(text, opener, index, definitions, state);
             if (parsed !== undefined) {
                 const { link, target } = parsed;
+                if (!opener.image) markInLink(found, opener.index);
                 found.push({ link, start: opener.index, target });
                 openers.length = openerIndex;
                 markNested(openers, opener.nested + 1);
@@ -288,6 +299,17 @@ function scanInline(
     }
 }
 
+/** Marks the autolinks found after `start`, which a link holds. */
+function markInLink(found: readonly FoundLinkType[], start: number): void {
+    for (let index = found.length - 1; index >= 0; index -= 1) {
+        const { start: inner, target } = found[index]!;
+        if (inner < start) break;
+        if ("form" in target && target.form === "autolink") {
+            target.isInLink = true;
+        }
+    }
+}
+
 /** Records on the enclosing opener that it holds links `depth` deep. */
 function markNested(openers: LinkOpenerType[], depth: number): void {
     const outer = openers.at(-1);
@@ -307,7 +329,7 @@ function readLinkAt(
     const after = close + 1;
 
     if (text.charAt(after) === "(") {
-        const inline = readInlineTarget(text, after, state);
+        const inline = readDecodedTarget(text, after, state.target);
         if (inline !== undefined) {
             return {
                 link: {
@@ -401,11 +423,11 @@ function readLabel(
     return undefined;
 }
 
-/** An inline destination and optional title after `(`. */
-function readInlineTarget(
+/** An inline destination and optional title after `(`, decoded. */
+function readDecodedTarget(
     text: string,
     open: number,
-    state: ScanStateType,
+    state: LinkTargetStateType,
 ):
     | {
           url: string;
@@ -414,135 +436,17 @@ function readInlineTarget(
           next: number;
       }
     | undefined {
-    if (state.noClosingParen) return undefined;
-    let index = skipMarkdownSpace(text, open + 1);
-    const destination = readDestination(text, index);
-    if (destination === undefined) {
-        if (findNext(text, ")", index, state) === -1) {
-            state.noClosingParen = true;
-        }
-        return undefined;
-    }
-    const target = {
-        form: "inline" as const,
-        start: index,
-        end: destination.next,
-    };
-    index = skipMarkdownSpace(text, destination.next);
-    const title =
-        index > destination.next ? readTitle(text, index, state) : undefined;
-    if (title !== undefined) index = skipMarkdownSpace(text, title.next);
-    if (text.charAt(index) !== ")") {
-        if (findNext(text, ")", index, state) === -1) {
-            state.noClosingParen = true;
-        }
-        return undefined;
-    }
+    const read = readLinkTarget(text, open, state);
+    if (read === undefined) return undefined;
+    const { address, isAngled, start, end, title, next } = read;
+    const url = decodeMarkdown(address);
 
     return {
-        url: destination.url,
-        title: title?.title,
-        target,
-        next: index + 1,
+        url: isAngled ? url.replaceAll(" ", "%20") : url,
+        title: title === undefined ? undefined : decodeMarkdown(title),
+        target: { form: "inline", start, end },
+        next,
     };
-}
-
-/** A destination at `index`. */
-function readDestination(
-    text: string,
-    start: number,
-): { url: string; next: number } | undefined {
-    if (text.charAt(start) === "<") {
-        let index = start + 1;
-        let url = "";
-        while (index < text.length && text.charAt(index) !== ">") {
-            const character = text.charAt(index);
-            if (character === "\n" || character === "<") return undefined;
-            if (
-                character === "\\" &&
-                index + 1 < text.length &&
-                isAsciiPunctuation(text.charAt(index + 1))
-            ) {
-                url += character + text.charAt(index + 1);
-                index += 2;
-                continue;
-            }
-            url += character;
-            index += 1;
-        }
-        if (text.charAt(index) !== ">") return undefined;
-
-        return {
-            url: decodeMarkdown(url).replaceAll(" ", "%20"),
-            next: index + 1,
-        };
-    }
-
-    let index = start;
-    let depth = 0;
-    let url = "";
-    while (index < text.length) {
-        const character = text.charAt(index);
-        if (
-            character === "\\" &&
-            index + 1 < text.length &&
-            isAsciiPunctuation(text.charAt(index + 1))
-        ) {
-            url += character + text.charAt(index + 1);
-            index += 2;
-            continue;
-        }
-        if (character === "(") depth += 1;
-        if (character === ")") {
-            if (depth === 0) break;
-            depth -= 1;
-        }
-        if (character === " " || character === "\t" || character === "\n") {
-            break;
-        }
-        url += character;
-        index += 1;
-    }
-    if (url.length === 0 && text.charAt(index) !== ")") return undefined;
-
-    return { url: decodeMarkdown(url), next: index };
-}
-
-/** A quoted or parenthesized title, or `undefined`. */
-function readTitle(
-    text: string,
-    start: number,
-    state?: ScanStateType,
-): { title: string; next: number } | undefined {
-    const opener = text.charAt(start);
-    const closer = opener === "(" ? ")" : opener;
-    if (opener !== '"' && opener !== "'" && opener !== "(") return undefined;
-    if (state?.unclosedQuote === opener) return undefined;
-    let index = start + 1;
-    let title = "";
-    while (index < text.length) {
-        const character = text.charAt(index);
-        if (
-            character === "\\" &&
-            index + 1 < text.length &&
-            isAsciiPunctuation(text.charAt(index + 1))
-        ) {
-            title += character + text.charAt(index + 1);
-            index += 2;
-            continue;
-        }
-        if (character === closer) {
-            return { title: decodeMarkdown(title), next: index + 1 };
-        }
-        // CommonMark: a title in parentheses cannot hold an unescaped `(`.
-        if (opener === "(" && character === "(") return undefined;
-        title += character;
-        index += 1;
-    }
-
-    if (state !== undefined) state.unclosedQuote = opener;
-
-    return undefined;
 }
 
 /**
@@ -940,21 +844,6 @@ function readEntity(
 /** The form in which two link labels are compared. */
 function normalizeLinkLabel(label: string): string {
     return label.trim().replace(/\s+/g, " ").toLowerCase().toUpperCase();
-}
-
-/** Index of the next non-space. */
-function skipMarkdownSpace(text: string, start: number): number {
-    let index = start;
-    while (
-        index < text.length &&
-        (text.charAt(index) === " " ||
-            text.charAt(index) === "\t" ||
-            text.charAt(index) === "\n")
-    ) {
-        index += 1;
-    }
-
-    return index;
 }
 
 /** Whether `character` is an ASCII letter. */

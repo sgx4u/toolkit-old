@@ -585,7 +585,7 @@ function closeAsHeading(reader: ReaderType, underline: string): boolean {
 
 /** Whether a header row and the line under it start a table. */
 function isTableStart(header: string, delimiter: string): boolean {
-    if (!/^[|:-][-|: ]*$/.test(delimiter)) return false;
+    if (!/^[|:-][-|: \t]*$/.test(delimiter)) return false;
     if (!/[|:]/.test(delimiter) || !delimiter.includes("-")) return false;
     const blank = { row: 0, column: 0 };
     const cells = splitTableRow({ ...blank, text: delimiter });

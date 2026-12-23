@@ -36,7 +36,7 @@ const maximumSpan = 100;
  * A code block takes its language from a `language-` or `lang-` class, or
  * from the `highlight-source-` class GitHub puts around it. A `br` in a
  * table cell is written as `<br>`, and the columns a `colspan` or `rowspan`
- * takes up are left as empty cells. Bold, italic and strikethrough keep
+ * takes up are left as empty cells. A table has at most 100 columns. Bold, italic and strikethrough keep
  * punctuation at their edge outside when a letter follows on the other side,
  * since Markdown cannot write them otherwise.
  * The content of `script`, `style`, `noscript`, `template`, `title`, `svg`,
@@ -86,7 +86,7 @@ function renderBlocks(
     const blocks: string[] = [];
     let run: HtmlNodeType[] = [];
     const endRun = (): void => {
-        blocks.push(...formatParagraphs(renderInline(run, context)));
+        append(blocks, formatParagraphs(renderInline(run, context)));
         run = [];
     };
     for (const node of nodes) {
@@ -96,12 +96,17 @@ function renderBlocks(
         }
         endRun();
         if (!context.ignoredTags.has(node.name)) {
-            blocks.push(...renderBlock(node, context));
+            append(blocks, renderBlock(node, context));
         }
     }
     endRun();
 
     return blocks;
+}
+
+/** Adds `items` to `list`. A spread overflows the stack on a long list. */
+function append(list: string[], items: readonly string[]): void {
+    for (const item of items) list.push(item);
 }
 
 /** Whether an element is a block or wraps one. A link stays in its line. */
@@ -350,7 +355,7 @@ function collectRows(
         }
         if (node.name === "tr") rows.push(node);
         else if (node.name === "caption") {
-            captions.push(...renderBlocks(node.children, context));
+            append(captions, renderBlocks(node.children, context));
         } else collectRows(node, context, rows, captions);
     }
 }

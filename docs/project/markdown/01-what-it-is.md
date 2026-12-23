@@ -13,7 +13,7 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-`@sgx4u/markdown-toolkit` is a set of 13 functions for Markdown as text: list its headings, links and tables, cut it into sections, take out its code blocks and [front matter](../../glossary.md#markdown-words), change its links, turn it into plain text, close a cut-off reply, write code blocks, tables and escaped text, and convert HTML to Markdown. It never changes what you give it, and it never throws. It depends on [`@sgx4u/string-toolkit`](../string/README.md) and [`@sgx4u/html-toolkit`](../html/README.md).
+`@sgx4u/markdown-toolkit` is a set of 13 functions for Markdown as text: list its headings, links and tables, cut it into sections, take out its code blocks and [front matter](../../glossary.md#markdown-words), change its links, turn it into plain text, close a cut-off reply, write code blocks, tables and escaped text, and convert HTML to Markdown. It never changes what you give it, and it never throws an error of its own. It depends on [`@sgx4u/string-toolkit`](../string/README.md) and [`@sgx4u/html-toolkit`](../html/README.md).
 
 <br />
 

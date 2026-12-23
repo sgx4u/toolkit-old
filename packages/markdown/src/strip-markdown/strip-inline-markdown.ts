@@ -1,11 +1,12 @@
+import {
+    createLinkTargetState,
+    readLinkTarget,
+    type LinkTargetStateType,
+} from "../utils/link-target.util.js";
 import type { DelimiterRunType } from "./strip-markdown.type.js";
 
 const whitespaceExpression = /^\s?$/u;
 const punctuationExpression = /[\p{P}\p{S}]/u;
-
-/** The address and the optional title of a link, from its `(` to its `)`. */
-const linkTargetExpression =
-    /^\(\s{0,99}(?:<[^<>\n]*>|(?:[^\s()\\<]|\\.|\([^\s()]*\))*)(?:\s{1,99}(?:"[^"]*"|'[^']*'|\([^()]*\)))?\s{0,99}\)/;
 
 /** An address or an email in angle brackets. */
 const autolinkExpression =
@@ -50,6 +51,7 @@ export function stripInlineMarkdown(
     const failedSearches = new Map<string, number>();
     const brackets = matchBrackets(text);
     const lastCodeFences = findLastCodeFences(text);
+    const targets = createLinkTargetState(text);
 
     let index = 0;
     while (index < text.length) {
@@ -65,6 +67,11 @@ export function stripInlineMarkdown(
         if (character === "\\" && isAsciiPunctuation(text.charAt(index + 1))) {
             parts.push(text.charAt(index + 1));
             index += 2;
+            continue;
+        }
+        // A backslash before a line break is a hard break, not text.
+        if (character === "\\" && text.charAt(index + 1) === "\n") {
+            index += 1;
             continue;
         }
         if (character === "`") {
@@ -102,7 +109,14 @@ export function stripInlineMarkdown(
             const end =
                 close === undefined
                     ? undefined
-                    : findLinkEnd({ text, open, close, brackets, references });
+                    : findLinkEnd({
+                          text,
+                          open,
+                          close,
+                          brackets,
+                          references,
+                          targets,
+                      });
             if (end !== undefined && dropImages && character === "!") {
                 index = end;
                 continue;
@@ -227,15 +241,20 @@ function findLinkEnd({
     close,
     brackets,
     references,
+    targets,
 }: {
     text: string;
     open: number;
     close: number;
     brackets: Map<number, number>;
     references: ReadonlySet<string>;
+    targets: LinkTargetStateType;
 }): number | undefined {
-    const target = linkTargetExpression.exec(text.slice(close + 1));
-    if (target !== null) return close + 1 + target[0].length;
+    const target =
+        text.charAt(close + 1) === "("
+            ? readLinkTarget(text, close + 1, targets)
+            : undefined;
+    if (target !== undefined) return target.next;
     if (references.size === 0) return undefined;
 
     const next = text.charAt(close + 1) === "[" ? close + 1 : undefined;

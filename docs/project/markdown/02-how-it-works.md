@@ -25,7 +25,7 @@
 
 <h2 id="contract">🧊 Your input is never changed, and nothing throws</h2>
 
-No function changes a value you pass in, and none throws. A function takes what its types say, and TypeScript tells you about a wrong call. If your data is not checked yet, such as parsed JSON, check it before the call.
+No function changes a value you pass in, and none throws an error of its own. An error from the `replace` function you give `replaceMarkdownLinks` is passed on. A function takes what its types say, and TypeScript tells you about a wrong call. If your data is not checked yet, such as parsed JSON, check it before the call.
 
 <br />
 

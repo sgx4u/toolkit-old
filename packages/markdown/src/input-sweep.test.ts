@@ -14,16 +14,21 @@ import * as markdownPackage from "./index.js";
 const ordinaryArguments: Record<string, unknown> = {
     closePartialMarkdown: "Hello",
     escapeMarkdown: "Hello",
-    extractCodeBlocks: "Hello",
+    extractCodeBlocks: { text: "```js\n1\n```", language: "js" },
     extractHeadings: "Hello",
     extractMarkdownLinks: "Hello",
     extractMarkdownTables: "Hello",
     formatCodeBlock: { code: "Hello" },
     formatMarkdownTable: { rows: [["Hello"]] },
-    htmlToMarkdown: "<p>Hello</p>",
+    htmlToMarkdown: {
+        html: '<a href="/a">Hello</a>',
+        baseUrl: "https://example.com",
+        includeImages: true,
+        ignoreTags: ["nav"],
+    },
     replaceMarkdownLinks: { markdown: "[a](b)", replace: () => "c" },
     splitFrontMatter: "Hello",
-    splitMarkdownSections: "Hello",
+    splitMarkdownSections: { markdown: "# Hello", maximumLevel: 2 },
     stripMarkdown: "Hello",
 };
 
@@ -52,6 +57,7 @@ const awkwardLocale = "en_US";
 const bareStringFunctions = new Set([
     "extractCodeBlocks",
     "extractHeadings",
+    "htmlToMarkdown",
     "splitMarkdownSections",
     "splitFrontMatter",
 ]);

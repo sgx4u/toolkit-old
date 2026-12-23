@@ -18,8 +18,10 @@ const autolinkAddressExpression = /^[a-z][a-z\d+.-]{1,31}:[^\s<>]*$/i;
  * changed in its definition, so `replace` is called once for each definition
  * in use, with the first link that uses it. Characters that would end an
  * address early, such as a space or an unpaired parenthesis, are
- * percent-encoded. An autolink that can no longer be written as `<...>`
- * becomes `[text](address)`. An error from `replace` is passed on.
+ * percent-encoded. An autolink that can no longer be written as `<...>`,
+ * such as one given a relative address, becomes `[text](address)`, and a `!`
+ * in front of it is escaped. In the text of another link it stays as written
+ * instead, since a link cannot hold a link. An error from `replace` is passed on.
  *
  * @example
  * replaceMarkdownLinks({
@@ -68,7 +70,7 @@ function writeEdit(
     { link, place }: LocatedMarkdownLinkType,
     url: string,
 ): { start: number; end: number; text: string } {
-    const { form, start, end } = place;
+    const { form, start, end, isInLink = false } = place;
     if (form !== "autolink") {
         const isAngled = markdown.charAt(start) === "<";
         return { start, end, text: writeAddress(url, isAngled) };
@@ -83,9 +85,20 @@ function writeEdit(
     if (autolinkAddressExpression.test(url)) {
         return { start, end, text: `<${url}>` };
     }
+    // A link cannot hold a link, so there the autolink stays as written.
+    if (isInLink) return { start, end, text: markdown.slice(start, end) };
     const label = link.text.replaceAll(/[\\`*_[\]<&]/g, "\\$&");
+    const written = `[${label}](${writeAddress(url, false)})`;
+    // A `!` in front would make the link an image.
+    if (
+        /(?<!\\)(?:\\\\)*!$/.test(
+            markdown.slice(Math.max(0, start - 100), start),
+        )
+    ) {
+        return { start: start - 1, end, text: `\\!${written}` };
+    }
 
-    return { start, end, text: `[${label}](${writeAddress(url, false)})` };
+    return { start, end, text: written };
 }
 
 /** An address as a link holds it, between `<` and `>` when it was. */

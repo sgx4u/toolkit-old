@@ -106,3 +106,18 @@ describe("closePartialMarkdown indented code", () => {
         );
     });
 });
+
+describe("closePartialMarkdown cut at a backslash", () => {
+    it.each([
+        ["**bold text\\", "**bold text**"],
+        ["see **C:\\Users\\", "see **C:\\Users**"],
+        ["*a \\", "*a* "],
+        ["**https://a.com/x\\", "**https://a.com/x**"],
+        ["**\\", ""],
+        ["**a\\\\", "**a\\\\**"],
+        ["**run `C:\\", "**run `C:\\`**"],
+        ["C:\\Users\\", "C:\\Users\\"],
+    ])("closes %j", (text, expected) => {
+        expect(closePartialMarkdown(text)).toBe(expected);
+    });
+});

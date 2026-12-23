@@ -78,3 +78,13 @@ describe("extractMarkdownTables", () => {
         expect(extractMarkdownTables(markdown)[0]?.rows).toHaveLength(500);
     });
 });
+
+describe("extractMarkdownTables with tabs", () => {
+    it("reads a divider row that holds tabs", () => {
+        expect(
+            extractMarkdownTables("| a | b |\n|\t---|---|\t\n| 1 | 2 |"),
+        ).toEqual([
+            { header: ["a", "b"], rows: [["1", "2"]], align: ["left", "left"] },
+        ]);
+    });
+});

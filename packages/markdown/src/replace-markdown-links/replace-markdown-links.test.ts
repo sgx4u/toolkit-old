@@ -123,3 +123,21 @@ describe("replaceMarkdownLinks blocks", () => {
         );
     });
 });
+
+describe("replaceMarkdownLinks on an autolink given a relative address", () => {
+    it.each([
+        ["Wow!<https://a.com>", "Wow\\![https://a.com](/x)"],
+        ["Wow\\!<https://a.com>", "Wow\\![https://a.com](/x)"],
+        ["[<https://a.com>](/b)", "[<https://a.com>](/x)"],
+        [
+            "[see <https://a.com>][r]\n\n[r]: /b",
+            "[see <https://a.com>][r]\n\n[r]: /x",
+        ],
+        ["![<https://a.com>](/b)", "![[https://a.com](/x)](/x)"],
+        ["[b] <https://a.com>", "[b] [https://a.com](/x)"],
+    ])("keeps the meaning of %j", (markdown, expected) => {
+        expect(replaceMarkdownLinks({ markdown, replace: () => "/x" })).toBe(
+            expected,
+        );
+    });
+});

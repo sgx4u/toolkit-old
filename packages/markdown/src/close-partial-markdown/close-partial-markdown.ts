@@ -199,6 +199,7 @@ function closeInline(block: string): string {
 
     const state = readInline(block, from);
     dropBrackets(block, state);
+    dropLoneBackslash(block, state);
     dropEmptyMarks(block, state);
     const open = state.marks.filter((mark) => mark.start < state.end);
     const closers =
@@ -492,6 +493,18 @@ function dropBrackets(block: string, state: InlineStateType): void {
             state.removed.add(start);
         }
     }
+}
+
+/**
+ * Removes a backslash that the text ends with, outside code, when a mark is
+ * closed after it, since it would escape that mark.
+ */
+function dropLoneBackslash(block: string, state: InlineStateType): void {
+    if (state.code !== "" || state.marks.length === 0) return;
+    const end = block.trimEnd().length;
+    let start = end;
+    while (block.charAt(start - 1) === "\\") start -= 1;
+    if ((end - start) % 2 === 1) state.removed.add(end - 1);
 }
 
 /** Cuts off the open marks that have no text after them. */

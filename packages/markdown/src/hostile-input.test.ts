@@ -17,6 +17,8 @@ const hostileTexts = [
     "![ ".repeat(Math.floor(hostileLength / 3)),
     "[a](".repeat(25_000),
     "[](".repeat(Math.floor(hostileLength / 3)),
+    `${"[a](".repeat(25_000)} )`,
+    `${"[".repeat(8000)}${'](x "\\"'.repeat(8000)})`,
     "<div>".repeat(hostileLength / 5),
     `${"<ul><li>".repeat(300)}${"<li>a".repeat(15_000)}`,
     `${"<blockquote>".repeat(300)}${"<p>a".repeat(20_000)}`,
