@@ -8,6 +8,7 @@ import type { IsEqualArgumentsType } from "./is-equal.type.js";
  * Primitives are compared like `Object.is`, so `NaN` equals `NaN`. Plain objects, arrays, `Date`,
  * `RegExp`, `Map`, `Set` and typed arrays are compared by content, including ones that contain
  * themselves. An empty array slot reads as `undefined`. Map keys are matched by identity.
+ * Symbol keys are ignored.
  * Functions, class instances and every other object equal only themselves. Data nested deeper than 500 levels gives `false`.
  *
  * @example

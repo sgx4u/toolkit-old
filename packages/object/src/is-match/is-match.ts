@@ -8,7 +8,8 @@ import type { IsMatchArgumentsType } from "./is-match.type.js";
  *
  * Plain objects are matched key by key and may hold more keys. Arrays must have the same length,
  * with each item matching; an empty slot in a pattern array asks for nothing. Other values are compared as `isEqual` does. Data nested deeper than
- * 500 levels gives `false`.
+ * 500 levels gives `false`. Symbol keys of
+ * `source` are ignored, and a class instance as `source` matches only itself.
  *
  * @example
  * isMatch({ object: { id: 1, user: { name: "Ann", age: 30 } }, source: { user: { age: 30 } } });

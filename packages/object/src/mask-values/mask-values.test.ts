@@ -39,4 +39,70 @@ describe("maskValues", () => {
             JSON.stringify(maskValues({ object: deep, keys: ["token"] })),
         ).not.toContain("secret");
     });
+
+    it("masks inside class instances, which become plain objects", () => {
+        class User {
+            name = "Ann";
+            password = "x";
+            auth = { token: "t" };
+        }
+        const result = maskValues({
+            object: { users: [new User()] },
+            keys: ["password"],
+            paths: ["users[0].auth.token"],
+        });
+
+        expect(result).toStrictEqual({
+            users: [{ name: "Ann", password: "***", auth: { token: "***" } }],
+        });
+        expect(
+            maskValues({ object: new User(), keys: ["password"] }),
+        ).toStrictEqual({ name: "Ann", password: "***", auth: { token: "t" } });
+    });
+
+    it("reads an instance through toJSON and keeps the message of an error", () => {
+        class Account {
+            hash = "h";
+            token = "t";
+            toJSON(): object {
+                return { token: this.token };
+            }
+        }
+        class Own {
+            token = "t";
+            toJSON(): this {
+                return this;
+            }
+        }
+        const error = Object.assign(new Error("failed"), { token: "t" });
+        const result = maskValues({
+            object: { account: new Account(), own: new Own(), error },
+            keys: ["token"],
+        });
+
+        expect(result.account).toStrictEqual({ token: "***" });
+        expect(result.own).toStrictEqual({ token: "***" });
+        expect(result.error).toMatchObject({
+            name: "Error",
+            message: "failed",
+            token: "***",
+        });
+    });
+
+    it("keeps built-in values as they are", () => {
+        const object = {
+            at: new Date(0),
+            url: new URL("https://example.com"),
+            map: new Map(),
+            bytes: new Uint8Array([1]),
+            run: (): void => {},
+        };
+        const result = maskValues({ object, keys: ["password"] });
+
+        expect(result.at).toBe(object.at);
+        expect(result.url).toBe(object.url);
+        expect(result.map).toBe(object.map);
+        expect(result.bytes).toBe(object.bytes);
+        expect(result.run).toBe(object.run);
+    });
 });

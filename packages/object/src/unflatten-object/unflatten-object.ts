@@ -15,7 +15,7 @@ import { writePath } from "../utils/write-path.util.js";
  * @see {@link flattenObject}
  */
 export function unflattenObject<Result = Record<string, unknown>>(
-    object: Readonly<Record<string, unknown>>,
+    object: object,
 ): Result {
     const entries = Object.entries(object).map(
         ([path, value]) => [parseObjectPath(path), value] as const,

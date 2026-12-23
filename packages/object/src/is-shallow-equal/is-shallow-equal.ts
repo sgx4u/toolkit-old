@@ -6,6 +6,7 @@ import { isPlainObject } from "../is-plain-object/is-plain-object.js";
  *
  * Two arrays or two plain objects are equal when they hold the same items or keys and each value
  * is the same by `Object.is`. Arrays must also have the same length. Everything else is compared by `Object.is`.
+ * Symbol keys are ignored.
  *
  * @example
  * isShallowEqual({ first: { a: 1 }, second: { a: 1 } });

@@ -19,10 +19,10 @@ import type { MatchesConditionArgumentsType } from "./matches-condition.type.js"
  * case-sensitive. There is no regular expression operator, and no code in a condition is run.
  *
  * Returns `undefined` when the condition is not valid, whatever the object holds: an unknown
- * operator, operators mixed with other keys, an operand of the wrong kind, `undefined`, `NaN` or an
- * invalid `Date` as an operand of an order operator, an empty path, a condition that contains
- * itself, or one nested deeper than 500 levels. `undefined` is falsy, so check for it before you
- * negate the result.
+ * operator, operators mixed with other keys, an operand of the wrong kind, `undefined` as the value
+ * of a path or of any operator or as an item of `$in` or `$nin`, `NaN` or an invalid `Date` as an
+ * operand of an order operator, an empty path, a condition that contains itself, or one nested
+ * deeper than 500 levels. `undefined` is falsy, so check for it before you negate the result.
  *
  * @example
  * matchesCondition({

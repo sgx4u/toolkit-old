@@ -19,7 +19,7 @@ Every function `@sgx4u/object-toolkit` exports. `pnpm functions` writes this fil
 | [`formatObjectPath`](./src/format-object-path/format-object-path.ts)             | Writes path segments as text, with numbers in brackets.                                          |
 | [`freezeDeep`](./src/freeze-deep/freeze-deep.ts)                                 | Freezes a plain object or array and every plain object and array inside it.                      |
 | [`getPath`](./src/get-path/get-path.ts)                                          | Reads the value at a path.                                                                       |
-| [`hasCircularReference`](./src/has-circular-reference/has-circular-reference.ts) | Says whether a value contains itself, so that `JSON.stringify` would fail on it.                 |
+| [`hasCircularReference`](./src/has-circular-reference/has-circular-reference.ts) | Says whether a value contains itself.                                                            |
 | [`hasPath`](./src/has-path/has-path.ts)                                          | Says whether a path exists, even when it holds `undefined`.                                      |
 | [`invert`](./src/invert/invert.ts)                                               | Swaps the keys and values of an object.                                                          |
 | [`invertBy`](./src/invert-by/invert-by.ts)                                       | Lists the keys of an object under the value each one holds.                                      |

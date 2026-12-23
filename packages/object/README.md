@@ -72,6 +72,8 @@ diffObjects({ first: { a: 1 }, second: { a: 2 } });
 
 - **Nothing is mutated, and nothing throws.** No function changes its input; `freezeDeep` is the one that acts on the value you pass, by freezing it. An error your own callback throws reaches you.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time. The condition of `matchesCondition` is data, so it is checked, and one that is not valid gives `undefined`.
+- **Class instances.** A function that copies or searches an object reads a class instance given whole by its own properties, so the result is a plain object without methods; `maskValues` does this at every level. The path writers, such as `setPath` and `unsetPath`, give an instance back unchanged. `cloneDeep`, `freezeDeep` and `sanitizeObject` leave it as it is, and `isEqual` and `diffObjects` take it as equal only to itself.
+- **Symbol keys.** Comparing, diffing and path functions work on string keys and array indexes; symbol keys are ignored.
 - **One path form.** A path is text, such as `"a.b[0].c"`, or a list of segments, such as `["a", "b", 0, "c"]`. `a.b.0` reads an array item too, but creates an object where nothing is there yet. Use the list for a key that holds `.`, `[` or `]`.
 - **No prototype writes.** A path, a merge, `unflattenObject` and `zipObject` skip a `__proto__` key and write own properties only.
 - **Limits.** Nested data is followed to 500 levels, and a path write goes through no array index above 100000, even for an item that exists.
@@ -142,7 +144,7 @@ Compare, copy, freeze, diff and clean values.
 - [`isEmptyObject`](https://github.com/sgx4u/toolkit/blob/release/object-toolkit/v1/packages/object/src/is-empty-object/is-empty-object.ts) — Says whether a value is a plain object without any keys.
 - [`cloneDeep`](https://github.com/sgx4u/toolkit/blob/release/object-toolkit/v1/packages/object/src/clone-deep/clone-deep.ts) — Copies a value and everything nested in it.
 - [`freezeDeep`](https://github.com/sgx4u/toolkit/blob/release/object-toolkit/v1/packages/object/src/freeze-deep/freeze-deep.ts) — Freezes a plain object or array and every plain object and array inside it.
-- [`hasCircularReference`](https://github.com/sgx4u/toolkit/blob/release/object-toolkit/v1/packages/object/src/has-circular-reference/has-circular-reference.ts) — Says whether a value contains itself, so that `JSON.stringify` would fail on it.
+- [`hasCircularReference`](https://github.com/sgx4u/toolkit/blob/release/object-toolkit/v1/packages/object/src/has-circular-reference/has-circular-reference.ts) — Says whether a value contains itself.
 - [`diffObjects`](https://github.com/sgx4u/toolkit/blob/release/object-toolkit/v1/packages/object/src/diff-objects/diff-objects.ts) — Lists what changes `first` into `second`.
 - [`applyObjectPatch`](https://github.com/sgx4u/toolkit/blob/release/object-toolkit/v1/packages/object/src/apply-object-patch/apply-object-patch.ts) — Returns a copy of a value with a list of changes applied in order.
 - [`revertObjectPatch`](https://github.com/sgx4u/toolkit/blob/release/object-toolkit/v1/packages/object/src/revert-object-patch/revert-object-patch.ts) — Returns a copy of a changed value with a list of changes undone.

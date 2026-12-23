@@ -26,4 +26,20 @@ describe("flattenObject", () => {
 
         expect(flattenObject(object)).toEqual({ "a.self": object });
     });
+
+    it("reads a class instance given whole by its own properties", () => {
+        class User {
+            name = "Ann";
+            password = "x";
+            note = "";
+            nick = null;
+        }
+
+        expect(flattenObject(new User())).toStrictEqual({
+            name: "Ann",
+            password: "x",
+            note: "",
+            nick: null,
+        });
+    });
 });

@@ -55,4 +55,22 @@ describe("mergeDeep", () => {
             mergeDeep({ objects: [new Settings(), { a: 1 }] }),
         ).toStrictEqual({ port: 80, a: 1 });
     });
+
+    it("merges many objects without changing them, also around a cycle", () => {
+        const objects = [{ a: { b: [1] } }, { a: { b: [2] } }, { a: { c: 3 } }];
+
+        expect(mergeDeep({ objects, arrays: "concat" })).toStrictEqual({
+            a: { b: [1, 2], c: 3 },
+        });
+        expect(objects[0]).toStrictEqual({ a: { b: [1] } });
+
+        const loop: Record<string, unknown> = { n: 1 };
+        loop["self"] = loop;
+        const merged = mergeDeep<{ n: number; self: { n: number } }>({
+            objects: [loop, { self: { n: 2 } }],
+        });
+
+        expect(merged.n).toBe(1);
+        expect(merged.self.n).toBe(2);
+    });
 });

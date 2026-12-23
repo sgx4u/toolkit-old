@@ -1,10 +1,10 @@
 import { maxDepth } from "../constants/limit.constant.js";
 import { isPlainObject } from "../is-plain-object/is-plain-object.js";
+import type { DeepPartialType } from "../types/deep-partial.type.js";
 import { defineKey } from "../utils/safe-key.util.js";
 import type {
     OmitByArgumentsType,
     OmitByDeepArgumentsType,
-    OmitByDeepResultType,
     OmitByShallowArgumentsType,
 } from "./omit-by.type.js";
 
@@ -12,9 +12,11 @@ import type {
  * Copies an object without the entries that the predicate accepts.
  *
  * The predicate is called once for each own string key, in key order. By default only the top level
- * is read and the values are not copied. With `deep`, it also reads nested plain objects, including
- * the ones inside arrays. Array items are never removed, so indexes stay, and an object left empty
- * stays. A value that contains itself points to its copy, and nothing below 500 levels is changed.
+ * is read and the values are not copied, so an array given as `object` gives a plain object keyed by
+ * index. With `deep`, it also reads nested plain objects, including the ones inside arrays, and
+ * array items are never removed, so indexes stay. An object left empty stays. A value that
+ * contains itself points to its copy, and nothing below 500 levels is changed. A class instance
+ * given as `object` is read by its own properties.
  *
  * @example
  * omitBy({ object: { a: 1, b: 2 }, predicate: (value) => value > 1 });
@@ -37,10 +39,10 @@ export function omitBy<Source extends object>(
 ): Partial<Source>;
 export function omitBy<Source extends object>(
     options: OmitByDeepArgumentsType<Source>,
-): OmitByDeepResultType<Source>;
+): DeepPartialType<Source>;
 export function omitBy<Source extends object>(
     options: OmitByArgumentsType<Source>,
-): OmitByDeepResultType<Source>;
+): DeepPartialType<Source>;
 export function omitBy<Source extends object>({
     object,
     predicate,

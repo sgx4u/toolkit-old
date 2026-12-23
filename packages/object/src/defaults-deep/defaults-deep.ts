@@ -1,4 +1,7 @@
-import type { DefaultsArgumentsType } from "../defaults/defaults.type.js";
+import type {
+    DefaultsArgumentsType,
+    DefaultsDeepResultType,
+} from "../defaults/defaults.type.js";
 import { mergeDeep } from "../merge-deep/merge-deep.js";
 
 /**
@@ -18,6 +21,11 @@ import { mergeDeep } from "../merge-deep/merge-deep.js";
 export function defaultsDeep<Source extends object, Defaults extends object>({
     object,
     defaults: fallbacks,
-}: DefaultsArgumentsType<Source, Defaults>): Source & Defaults {
-    return mergeDeep<Source & Defaults>({ objects: [fallbacks, object] });
+}: DefaultsArgumentsType<Source, Defaults>): DefaultsDeepResultType<
+    Source,
+    Defaults
+> {
+    return mergeDeep<DefaultsDeepResultType<Source, Defaults>>({
+        objects: [fallbacks, object],
+    });
 }

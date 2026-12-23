@@ -39,4 +39,10 @@ describe("diffObjects", () => {
 
         expect(diffObjects({ first, second })).toEqual([]);
     });
+
+    it("lists a very long removal", () => {
+        const first = Array.from({ length: 200_000 }, () => 1);
+
+        expect(diffObjects({ first, second: [] })).toHaveLength(200_000);
+    });
 });

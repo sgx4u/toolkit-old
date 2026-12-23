@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 import { defaultsDeep } from "./defaults-deep.js";
 
 describe("defaultsDeep", () => {
@@ -24,5 +24,20 @@ describe("defaultsDeep", () => {
         expect(
             defaultsDeep({ object: new Settings(), defaults: { host: "h" } }),
         ).toStrictEqual({ host: "h", port: 80 });
+    });
+
+    it("types the value of the object first at every level", () => {
+        const result = defaultsDeep({
+            object: { db: { port: "80" }, name: null } as {
+                db?: { port: string; host?: string; tags?: number[] };
+                name: string | null;
+            },
+            defaults: { db: { port: 80, host: "h", tags: ["a"] }, name: "x" },
+        });
+
+        expectTypeOf(result.name).toEqualTypeOf<string | null>();
+        expectTypeOf(result.db.port).toEqualTypeOf<string | number>();
+        expectTypeOf(result.db.host).toEqualTypeOf<string>();
+        expectTypeOf(result.db.tags).toEqualTypeOf<number[] | string[]>();
     });
 });

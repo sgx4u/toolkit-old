@@ -7,7 +7,8 @@ import { defineKey } from "../utils/safe-key.util.js";
  *
  * Plain objects, arrays, `Date`, `RegExp`, `Map`, `Set` and typed arrays are copied, and
  * references that repeat, including a value inside itself, stay repeated in the copy. Functions,
- * class instances, every other object and anything below 500 levels are taken by reference. A
+ * class instances (also one given as `value`), every other object and anything below 500 levels are
+ * taken by reference. A
  * subclass of `Date`, `RegExp`, `Map`, `Set` or `Array` is copied as the built-in it extends, and a
  * typed array keeps its class, such as a Node `Buffer`. Symbol keys are not copied.
  *

@@ -21,4 +21,18 @@ describe("removeEmptyValues", () => {
             removeEmptyValues({ object: { a: [], b: false, c: { d: null } } }),
         ).toEqual({ b: false, c: { d: null } });
     });
+
+    it("reads a class instance given whole by its own properties", () => {
+        class User {
+            name = "Ann";
+            password = "x";
+            note = "";
+            nick = null;
+        }
+
+        expect(removeEmptyValues({ object: new User() })).toStrictEqual({
+            name: "Ann",
+            password: "x",
+        });
+    });
 });

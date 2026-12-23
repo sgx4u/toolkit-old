@@ -89,6 +89,55 @@ describe("hostile input", () => {
     );
 });
 
+const size = 20_000;
+const keys = Array.from({ length: size }, (_, index) => `k${index}`);
+const full = Object.fromEntries(keys.map((key) => [key, 1]));
+const changed = Object.fromEntries(keys.map((key) => [key, 2]));
+const list = Array.from({ length: size * 10 }, (_, index) => index);
+const patch = objectPackage.diffObjects({
+    first: { nested: full },
+    second: { nested: changed },
+});
+
+/** One call of each export that applies several changes, with very many of them. */
+const manyChanges: Record<string, unknown> = {
+    applyObjectPatch: { object: { nested: full }, patch },
+    applyPathUpdates: {
+        object: { nested: full },
+        updates: Object.fromEntries(keys.map((key) => [`nested.${key}`, 2])),
+    },
+    diffObjects: { first: list, second: [] },
+    mergeDeep: {
+        objects: keys.map((key) => ({ nested: { [key]: [1] }, list: [1] })),
+        arrays: "concat",
+    },
+    omitPaths: {
+        object: { list, nested: full },
+        paths: keys.flatMap((key, index) => [
+            `nested.${key}`,
+            `list[${index * 2}]`,
+        ]),
+    },
+    pickPaths: { object: full, paths: keys },
+    revertObjectPatch: { object: { nested: changed }, patch },
+    unflattenObject: full,
+};
+
+describe("many changes", () => {
+    it.each(Object.keys(manyChanges))("%s takes linear time", (name) => {
+        expectQuickCall(name, manyChanges[name]);
+    });
+
+    it("does not copy a long array for writes it skips", () => {
+        expectQuickCall("applyPathUpdates", {
+            object: { list },
+            updates: Object.fromEntries(
+                keys.map((_, index) => [`list[${100_001 + index}]`, 1]),
+            ),
+        });
+    });
+});
+
 /** Calls an export and checks that it returns in time. */
 function expectQuickCall(name: string, argument: unknown): void {
     const call = (

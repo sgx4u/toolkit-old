@@ -7,7 +7,12 @@ export { convertKeys } from "./convert-keys/convert-keys.js";
 export type { ConvertKeysArgumentsType } from "./convert-keys/convert-keys.type.js";
 export { defaultsDeep } from "./defaults-deep/defaults-deep.js";
 export { defaults } from "./defaults/defaults.js";
-export type { DefaultsArgumentsType } from "./defaults/defaults.type.js";
+export type {
+    DefaultsArgumentsType,
+    DefaultsDeepResultType,
+    DefaultsDeepValueType,
+    DefaultsResultType,
+} from "./defaults/defaults.type.js";
 export { diffObjects } from "./diff-objects/diff-objects.js";
 export { evolve } from "./evolve/evolve.js";
 export type {
@@ -62,7 +67,6 @@ export { omitBy } from "./omit-by/omit-by.js";
 export type {
     OmitByArgumentsType,
     OmitByDeepArgumentsType,
-    OmitByDeepResultType,
     OmitByShallowArgumentsType,
 } from "./omit-by/omit-by.type.js";
 export { omitPaths } from "./omit-paths/omit-paths.js";
@@ -76,7 +80,11 @@ export type { PickPathsArgumentsType } from "./pick-paths/pick-paths.type.js";
 export { pick } from "./pick/pick.js";
 export type { PickArgumentsType } from "./pick/pick.type.js";
 export { removeEmptyValues } from "./remove-empty-values/remove-empty-values.js";
-export type { RemoveEmptyValuesArgumentsType } from "./remove-empty-values/remove-empty-values.type.js";
+export type {
+    RemoveEmptyValuesArgumentsType,
+    RemoveEmptyValuesDeepArgumentsType,
+    RemoveEmptyValuesShallowArgumentsType,
+} from "./remove-empty-values/remove-empty-values.type.js";
 export { renameKeys } from "./rename-keys/rename-keys.js";
 export type {
     RenameKeysArgumentsType,
@@ -93,6 +101,7 @@ export type {
     SplitObjectArgumentsType,
     SplitObjectResultType,
 } from "./split-object/split-object.type.js";
+export type { DeepPartialType } from "./types/deep-partial.type.js";
 export type { ObjectChangeType } from "./types/object-change.type.js";
 export type {
     ObjectPathType,

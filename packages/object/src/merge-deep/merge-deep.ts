@@ -1,10 +1,18 @@
 import { maxDepth } from "../constants/limit.constant.js";
 import { isPlainObject } from "../is-plain-object/is-plain-object.js";
+import { readOwn } from "../utils/read-own.util.js";
 import { defineKey, isUnsafeKey } from "../utils/safe-key.util.js";
 import type {
     ArrayMergeType,
     MergeDeepArgumentsType,
 } from "./merge-deep.type.js";
+
+/** What one call of `mergeDeep` keeps while it works. */
+type MergeStateType = {
+    arrays: ArrayMergeType;
+    owned: WeakSet<object>;
+    hasCycle: boolean;
+};
 
 /**
  * Merges objects into one, following nested plain objects.
@@ -24,49 +32,60 @@ export function mergeDeep<Result = Record<string, unknown>>({
     objects,
     arrays = "replace",
 }: MergeDeepArgumentsType): Result {
+    // The copies made here are written into again, so merging many objects stays linear.
+    const merge: MergeStateType = {
+        arrays,
+        owned: new WeakSet(),
+        hasCycle: false,
+    };
+
     return objects.reduce<unknown>(
         (merged, object) =>
             mergeValue({
                 first: merged,
                 second: readOwn(object),
-                arrays,
+                merge,
                 open: new Map(),
             }),
         {},
     ) as Result;
 }
 
-/** Returns an array or plain object as it is, and the own properties of any other object. */
-function readOwn(object: object): object {
-    return Array.isArray(object) || isPlainObject(object)
-        ? object
-        : { ...object };
-}
-
 /** Returns `second` merged over `first`, without changing either. */
 function mergeValue({
     first,
     second,
-    arrays,
+    merge,
     open,
 }: {
     first: unknown;
     second: unknown;
-    arrays: ArrayMergeType;
+    merge: MergeStateType;
     open: Map<unknown, unknown>;
 }): unknown {
     const isList = Array.isArray(second);
     if (!isList && !isPlainObject(second)) return second;
-    if (open.has(second)) return open.get(second);
+    if (open.has(second)) {
+        // A copy that is held in two places must not be written into again.
+        merge.hasCycle = true;
+        return open.get(second);
+    }
+
     if (open.size >= maxDepth) return second;
 
     const base = (isList ? Array.isArray(first) : isPlainObject(first))
         ? (first as object)
         : undefined;
+    const { arrays, owned } = merge;
     const keepsFirst = base !== undefined && !(isList && arrays === "replace");
-    const target = (
-        isList ? (keepsFirst ? (base as unknown[]).slice() : []) : { ...base }
-    ) as Record<string, unknown>;
+    const isReused = keepsFirst && !merge.hasCycle && owned.has(base);
+    const copyBase = (): unknown => {
+        if (!isList) return { ...base };
+
+        return keepsFirst ? (base as unknown[]).slice() : [];
+    };
+    const target = (isReused ? base : copyBase()) as Record<string, unknown>;
+    owned.add(target);
     const offset =
         isList && arrays === "concat" ? (target as unknown as []).length : 0;
     open.set(second, target);
@@ -83,7 +102,7 @@ function mergeValue({
         defineKey(
             target,
             targetKey,
-            mergeValue({ first: current, second: value, arrays, open }),
+            mergeValue({ first: current, second: value, merge, open }),
         );
     }
 

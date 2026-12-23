@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 import { mapValues } from "./map-values.js";
 
 describe("mapValues", () => {
@@ -9,5 +9,14 @@ describe("mapValues", () => {
             a: 10,
             b: 20,
         });
+    });
+
+    it("keeps an optional key optional in the type", () => {
+        const result = mapValues({
+            object: {} as { readonly a?: number },
+            mapper: String,
+        });
+
+        expectTypeOf(result).toEqualTypeOf<{ a?: string }>();
     });
 });

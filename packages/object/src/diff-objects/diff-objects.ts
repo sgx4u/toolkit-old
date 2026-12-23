@@ -12,6 +12,8 @@ import type { PathSegmentType } from "../types/object-path.type.js";
  * `isEqual` finds different is one change. Removed array items are listed from the last one, so
  * the list can be applied in order. Equal values give `[]`. Data that contains itself or is nested
  * deeper than 500 levels is not compared there again. The values in the list are not copied.
+ * Symbol keys are ignored. Class instances are compared as `isEqual` does, so two different ones
+ * give one change.
  *
  * @example
  * diffObjects({ first: { a: 1, b: 2 }, second: { a: 3 } });
@@ -66,7 +68,11 @@ export function diffObjects({
             }
         }
 
-        changes.push(...(isList ? removed.reverse() : removed));
+        // One push per change: spreading a long list into `push` overflows the call stack.
+        for (const change of isList ? removed.reverse() : removed) {
+            changes.push(change);
+        }
+
         for (const key of Object.keys(right)) {
             if (Object.hasOwn(left, key)) continue;
 

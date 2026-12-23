@@ -15,6 +15,7 @@
 
 - [Your input is never changed, and nothing throws](#contract)
 - [Paths](#paths)
+- [Class instances](#instances)
 - [Comparing and copying](#compare)
 - [Every level](#levels)
 - [Conditions](#conditions)
@@ -47,6 +48,28 @@ A path that cannot be written, such as one into a `Date`, to the `length` of an 
 
 <br />
 
+<h2 id="instances">🏷️ Class instances</h2>
+
+A function that copies or searches an object, such as `removeEmptyValues`, `flattenObject` or `omitPaths`, reads a class instance given whole by its own properties, so you get a plain object without the methods. A path write, such as `setPath`, gives the instance back unchanged, and `cloneDeep`, `freezeDeep` and `sanitizeObject` leave it as it is.
+
+`maskValues` is made for logs, so it looks inside instances at every level. An instance with a `toJSON` method is read through it, as `JSON.stringify` would write it.
+
+```ts
+import { maskValues } from "@sgx4u/object-toolkit";
+
+class Login {
+    name = "ann";
+    password = "secret";
+}
+
+maskValues({ object: { login: new Login() }, keys: ["password"] });
+// { login: { name: "ann", password: "***" } }
+```
+
+Symbol keys are ignored by the comparing, diffing and path functions.
+
+<br />
+
 <h2 id="compare">⚖️ Comparing and copying</h2>
 
 `isEqual` and `cloneDeep` understand plain objects, arrays, `Date`, `RegExp`, `Map`, `Set` and typed arrays, including values that contain themselves. Functions and class instances are compared and copied by reference. Nested data is followed to 500 levels.
@@ -65,7 +88,7 @@ diffObjects({ first: { a: 1, b: 2 }, second: { a: 3 } });
 
 <h2 id="levels">🪆 Every level</h2>
 
-`mapValuesDeep` passes every value that is not a plain object or array through your function. `omitBy` with `deep: true` drops entries at any depth, and never removes an array item.
+`mapValuesDeep` passes every value that is not a plain object or array through your function. `omitBy` with `deep: true` drops entries at any depth, and never removes an array item. The result types of `omitBy` with `deep`, `removeEmptyValues` with `deep`, `pickPaths` and `omitPaths` mark every nested key optional, so TypeScript asks you to check before you read one.
 
 ```ts
 import { mapValuesDeep, omitBy } from "@sgx4u/object-toolkit";

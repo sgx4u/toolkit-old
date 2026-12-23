@@ -28,20 +28,3 @@ export type OmitByDeepArgumentsType<Source extends object> = {
 /** The arguments of `omitBy`. */
 export type OmitByArgumentsType<Source extends object> =
     OmitByShallowArgumentsType<Source> | OmitByDeepArgumentsType<Source>;
-
-/**
- * What `omitBy` returns with `deep`: every nested key can be missing, while array items stay. The
- * fields of a class instance are marked optional too, although they are kept.
- */
-export type OmitByDeepResultType<Value> = Value extends
-    | Date
-    | RegExp
-    | ReadonlyMap<unknown, unknown>
-    | ReadonlySet<unknown>
-    | ((...values: never[]) => unknown)
-    ? Value
-    : Value extends readonly unknown[]
-      ? { [Index in keyof Value]: OmitByDeepResultType<Value[Index]> }
-      : Value extends object
-        ? { [Key in keyof Value]?: OmitByDeepResultType<Value[Key]> }
-        : Value;

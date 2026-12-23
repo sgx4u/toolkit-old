@@ -20,4 +20,14 @@ describe("walkObject", () => {
 
         expect(count).toBe(1);
     });
+
+    it("reads a class instance given whole by its own properties", () => {
+        class Box {
+            size = 1;
+        }
+        const seen: unknown[] = [];
+        walkObject({ object: new Box(), visit: (value) => seen.push(value) });
+
+        expect(seen).toStrictEqual([1]);
+    });
 });

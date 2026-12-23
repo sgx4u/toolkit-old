@@ -2,13 +2,15 @@ import { maxDepth } from "../constants/limit.constant.js";
 import { formatObjectPath } from "../format-object-path/format-object-path.js";
 import { isPlainObject } from "../is-plain-object/is-plain-object.js";
 import type { PathSegmentType } from "../types/object-path.type.js";
+import { readOwn } from "../utils/read-own.util.js";
 
 /**
  * Turns nested objects and arrays into one object keyed by path text.
  *
  * Empty objects, empty arrays and every other value stay as values, and so does a value that
- * contains itself where it repeats, or anything below 500 levels. A key that holds `.`, `[` or `]`
- * is written as it is and does not unflatten back.
+ * contains itself where it repeats, or anything below 500 levels. A class instance given as
+ * `object` is read by its own properties; one nested inside stays as a value. A key that is empty
+ * or holds `.`, `[` or `]` is written as it is and does not unflatten back.
  *
  * @example
  * flattenObject({ a: { b: [1, 2] } });
@@ -19,7 +21,7 @@ import type { PathSegmentType } from "../types/object-path.type.js";
 export function flattenObject(object: object): Record<string, unknown> {
     const entries: [string, unknown][] = [];
     const open = new Set<unknown>();
-    flatten(object, []);
+    flatten(readOwn(object), []);
 
     return Object.fromEntries(entries);
 
