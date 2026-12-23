@@ -31,7 +31,7 @@ type EntryType<Value> = { value: Value; staleAt: number };
  * await rates.get("INR") // { currency: "INR", rate: 83 }
  * @see {@link memoizeAsync} Makes callers wait for the fresh value.
  */
-export function createStaleWhileRevalidateCache<Input, Value>({
+export function createStaleWhileRevalidateCache<Input = void, Value = unknown>({
     load,
     timeToLive,
     maximumStaleTime = Number.POSITIVE_INFINITY,

@@ -10,7 +10,8 @@ export type CreateExpiringValueArgumentsType<Value> = {
     timeToLive: number | ((value: Value) => number);
     /**
      * Milliseconds before the end from which `get` loads a fresh value, 0 or
-     * more. It must be below a `timeToLive` given as a number.
+     * more. It must be below a `timeToLive` given as a number. When the
+     * `timeToLive` function gives no more than this, every `get` loads again.
      *
      * @defaultValue 0
      */

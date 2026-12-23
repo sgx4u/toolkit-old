@@ -145,4 +145,22 @@ describe("createExpiringValue", () => {
         await expect(dropped).rejects.toBe(error);
         expect(onError).not.toHaveBeenCalled();
     });
+
+    it("counts the lifetime from when the load started", async () => {
+        const clock = createClock();
+        const load = vi.fn(async () => {
+            clock.wait(6);
+            return "a";
+        });
+        const value = createExpiringValue({
+            load,
+            timeToLive: 10,
+            now: clock.now,
+        });
+        await value.get();
+        clock.wait(4);
+        await value.get();
+
+        expect(load).toHaveBeenCalledTimes(2);
+    });
 });

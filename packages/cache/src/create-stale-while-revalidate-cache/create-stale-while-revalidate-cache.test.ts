@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import { createStaleWhileRevalidateCache } from "./create-stale-while-revalidate-cache.js";
 import type { CreateStaleWhileRevalidateCacheArgumentsType } from "./create-stale-while-revalidate-cache.type.js";
 
@@ -142,5 +142,35 @@ describe("createStaleWhileRevalidateCache", () => {
             expect(await cache.get("a")).toBe(2);
             expect(load).toHaveBeenCalledTimes(2);
         }
+    });
+
+    it("needs no input when load takes none", async () => {
+        const cache = createStaleWhileRevalidateCache({
+            load: async () => "config",
+            timeToLive: 10,
+        });
+        expectTypeOf(cache.get).returns.toEqualTypeOf<Promise<string>>();
+
+        expect(await cache.get()).toBe("config");
+        cache.invalidate();
+        expect(await cache.get()).toBe("config");
+    });
+
+    it("counts the fresh time from when the result arrives", async () => {
+        let time = 0;
+        const load = vi.fn(async () => {
+            time += 100;
+            return time;
+        });
+        const cache = createStaleWhileRevalidateCache({
+            load,
+            timeToLive: 10,
+            now: () => time,
+        });
+        await cache.get();
+        time += 9;
+
+        expect(await cache.get()).toBe(100);
+        expect(load).toHaveBeenCalledTimes(1);
     });
 });

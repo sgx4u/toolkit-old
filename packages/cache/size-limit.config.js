@@ -4,14 +4,14 @@ const sizeLimitConfig = [
         name: "createCache",
         path: "dist/index.js",
         import: "{ createCache }",
-        limit: "1.01 kB",
+        limit: "1.02 kB",
         brotli: true,
     },
     {
         name: "memoizeAsync",
         path: "dist/index.js",
         import: "{ memoizeAsync }",
-        limit: "1.24 kB",
+        limit: "1.25 kB",
         brotli: true,
     },
     {
@@ -32,7 +32,7 @@ const sizeLimitConfig = [
         name: "createStaleWhileRevalidateCache",
         path: "dist/index.js",
         import: "{ createStaleWhileRevalidateCache }",
-        limit: "1.38 kB",
+        limit: "1.4 kB",
         brotli: true,
     },
     {
@@ -45,7 +45,7 @@ const sizeLimitConfig = [
     {
         name: "root",
         path: "dist/index.js",
-        limit: "2.28 kB",
+        limit: "2.29 kB",
         brotli: true,
     },
 ];

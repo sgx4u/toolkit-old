@@ -82,7 +82,11 @@ export function createStore<Key, Value>(
         const errors: unknown[] = [];
         for (const eviction of evictions) {
             try {
-                onEvict(eviction);
+                const result: unknown = onEvict(eviction);
+                // Nobody waits for an async `onEvict`, so its rejection stops here.
+                Promise.resolve(result).catch(() => {
+                    // The eviction has happened and must stay harmless.
+                });
             } catch (error) {
                 errors.push(error);
             }

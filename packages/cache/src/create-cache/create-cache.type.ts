@@ -46,6 +46,7 @@ export type CreateCacheArgumentsType<Key, Value> = {
      * Called for each value that leaves, after the cache has changed. An error
      * it throws reaches whoever called the cache, once every value that left
      * with it has been reported. Of several errors, the first is thrown.
+     * A promise it returns is not awaited, and its rejection is ignored.
      */
     onEvict?: (eviction: EvictionType<Key, Value>) => void;
     /**

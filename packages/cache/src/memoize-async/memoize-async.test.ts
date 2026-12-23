@@ -123,4 +123,18 @@ describe("memoizeAsync", () => {
         await load(3);
         expect(run).toHaveBeenCalledTimes(3);
     });
+
+    it("counts the time to live from when the result arrives", async () => {
+        let time = 0;
+        const run = vi.fn(async () => {
+            time += 100;
+            return time;
+        });
+        const load = memoizeAsync({ run, timeToLive: 10, now: () => time });
+        await load();
+        time += 9;
+
+        expect(await load()).toBe(100);
+        expect(run).toHaveBeenCalledTimes(1);
+    });
 });

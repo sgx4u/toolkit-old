@@ -26,7 +26,7 @@ type TaskType = { isWrite: boolean; isOvertaken: boolean };
  * `JSON.parse` gives it, so a `Date` returns as text; its shape is not checked
  * against `Value`, so change the `prefix` when the shape changes.
  *
- * @throws {@link RangeError} When `timeToLive` is not above 0. `set` rejects with one for a `NaN` `timeToLive`, and with a `TypeError` for a value JSON cannot write, such as a `BigInt`.
+ * @throws {@link RangeError} When `timeToLive` is not above 0. `set` rejects with one for a `NaN` `timeToLive`, and with a `TypeError` for a `BigInt` or a circular value, which JSON cannot write.
  * @example
  * const items = new Map<string, string>();
  * const drafts = createStorageCache<{ title: string }>({
