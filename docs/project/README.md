@@ -38,6 +38,7 @@ Read these first if you will change or release anything; they cover what no sing
 - [`@sgx4u/astronomy-toolkit`](./astronomy/README.md) — Sunrise, sunset, twilight and the position of the sun for a place, and the phases of the Moon.
 - [`@sgx4u/async-toolkit`](./async/README.md) — Retries, waits, time limits, locks, queues and rate limits for async work, and helpers for async iterables.
 - [`@sgx4u/boolean-toolkit`](./boolean/README.md) — Reads a boolean from text, writes one as a word, and answers questions about lists of booleans and predicates.
+- [`@sgx4u/cache-toolkit`](./cache/README.md) — In-memory and storage caches with a size limit and an expiry, shared async calls and stale-while-revalidate.
 - [`@sgx4u/chunk-toolkit`](./chunk/README.md) — Splits text, Markdown, code, HTML, JSON, tables and transcripts into chunks that fit a token limit, and cuts text, Markdown, JSON or a chat history down to that limit.
 - [`@sgx4u/codemap-toolkit`](./codemap/README.md) — Turns a TypeScript repository into a drill-down code map, checks its agent-written notes and its docs in CI, and draws it as one HTML file.
 - [`@sgx4u/color-toolkit`](./color/README.md) — Reads, converts, adjusts and mixes CSS colors, makes scales and palettes, finds the main colors of an image, and compares colors, also for color-blind eyes.
@@ -50,6 +51,7 @@ Read these first if you will change or release anything; they cover what no sing
 - [`@sgx4u/embedding-toolkit`](./embedding/README.md) — Compares, searches, shrinks and groups embedding vectors in memory, and embeds texts in batches with your own model call.
 - [`@sgx4u/emoji-toolkit`](./emoji/README.md) — Finds, names and searches emoji, sets their skin tone, and turns them into shortcodes such as :smile: and back.
 - [`@sgx4u/encoding-toolkit`](./encoding/README.md) — Encodes and decodes Base64, URL-safe Base64, Base32, hex and Punycode, for text and bytes.
+- [`@sgx4u/event-toolkit`](./event/README.md) — A typed event emitter, observable values, a small store, undo history and a flat state machine.
 - [`@sgx4u/git-toolkit`](./git/README.md) — Reads commit messages and repository URLs, and checks ignore rules and branch names.
 - [`@sgx4u/glob-toolkit`](./glob/README.md) — Matches paths against glob patterns, turns a glob into a regular expression, and escapes names.
 - [`@sgx4u/holiday-toolkit`](./holiday/README.md) — Public holidays of 22 countries by year, with the rules behind them.
@@ -66,7 +68,7 @@ Read these first if you will change or release anything; they cover what no sing
 - [`@sgx4u/password-toolkit`](./password/README.md) — Checks passwords against a policy and a list of common passwords, and scores how hard they are to guess.
 - [`@sgx4u/phone-toolkit`](./phone/README.md) — Checks, splits, formats and finds phone numbers of 245 countries and regions.
 - [`@sgx4u/random-toolkit`](./random/README.md) — Random integers, numbers and normal samples, from a seed, from the system's secure source or from Math.random.
-- [`@sgx4u/redact-toolkit`](./redact/README.md) — Masks and redacts personal data and secrets in text, and puts redacted values back.
+- [`@sgx4u/redact-toolkit`](./redact/README.md) — Masks and redacts personal data and secrets in text, objects and URLs, and puts redacted values back.
 - [`@sgx4u/search-toolkit`](./search/README.md) — Searches lists of text and objects: typo-tolerant search, query filters, quote finding, fuzzy matches, BM25 ranking and rank fusion.
 - [`@sgx4u/shell-toolkit`](./shell/README.md) — Reads a POSIX shell command line into its commands and arguments, and quotes an argument for one.
 - [`@sgx4u/sse-toolkit`](./sse/README.md) — Reads, writes and serves server-sent events, and keeps a fetch event stream open with reconnects.

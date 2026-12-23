@@ -45,6 +45,16 @@
 
 <br />
 
+<h2 id="cache-words">🗃️ Cache words</h2>
+
+- **Eviction** — a value leaving a cache: it expired, made room, was replaced or was deleted. See [cache](./brain/modules/cache/README.md).
+- **Least recently used** — the entry that was read or written longest ago, the first to go when a cache is full.
+- **Time to live** — how long a cached value may be used.
+- **Stale value** — a cached value that is past its fresh time and may still be shown while a fresh one loads.
+- **In-flight call** — a call that has started and not settled yet, which later callers can share.
+
+<br />
+
 <h2 id="chunk-words">✂️ Chunk words</h2>
 
 - **Batch** — a group of items that fit a token limit, and optionally an item-count limit, for one model request. See [chunk](./brain/modules/chunk/README.md).
@@ -151,6 +161,15 @@
 <h2 id="encoding-words">🔐 Encoding words</h2>
 
 - **Punycode** — the ASCII form of an international domain name, such as `xn--bcher-kva` for `bücher`. See [encoding](./brain/modules/encoding/README.md).
+
+<br />
+
+<h2 id="event-words">📣 Event words</h2>
+
+- **Emitter** — an object that calls the listeners of a named event when `emit` is called. `createEventEmitter` makes one. See [event](./brain/modules/event/README.md).
+- **Observable value** — a value that calls its listeners when it changes. See [event](./brain/modules/event/README.md).
+- **State machine** — a fixed set of states and the events that move from one to another. `createStateMachine` makes a flat one, without states inside states. See [event](./brain/modules/event/README.md).
+- **Store** — an object that holds one state object, changes it by merging fields and calls its listeners. See [event](./brain/modules/event/README.md).
 
 <br />
 

@@ -9,6 +9,12 @@ describe("maskPhoneNumber", () => {
         expect(maskPhoneNumber("555-0147")).toBe("***-0147");
     });
 
+    it("masks a number no longer than the visible part whole", () => {
+        expect(maskPhoneNumber("1234")).toBe("****");
+        expect(maskPhoneNumber("12-3")).toBe("**-*");
+        expect(maskPhoneNumber("12345")).toBe("*2345");
+    });
+
     it("reads the options", () => {
         expect(
             maskPhoneNumber({ text: "555-0147", unmaskedEndLength: 2 }),
