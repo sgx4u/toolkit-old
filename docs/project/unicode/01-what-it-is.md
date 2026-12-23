@@ -20,7 +20,7 @@
 <h2 id="what-you-can-do">🧩 What you can do with it</h2>
 
 - List, remove or mark the hidden characters of a text
-- Read the ASCII text hidden in invisible tag characters
+- Read the text hidden in invisible tag characters or variation selectors
 - Compare a new user name with the ones already taken
 - Name the scripts of a text, and catch a mix such as Latin with Cyrillic
 

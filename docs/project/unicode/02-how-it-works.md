@@ -48,6 +48,15 @@ stripHiddenCharacters({ text: "a\u200B\u202Eb", kinds: ["bidi"] });
 // "a\u200Bb"
 ```
 
+`revealHiddenText` reads what was smuggled in: ASCII written as tag characters, or bytes written as variation selectors and read as UTF-8. Selectors count only when two or more stand together, so an ordinary emoji is left alone. Text written in zero width characters is not read, as there is no single way to write it.
+
+```ts
+import { revealHiddenText } from "@sgx4u/unicode-toolkit";
+
+revealHiddenText("\u{1F600}\u{E0162}\u{E0165}\u{E015E}");
+// "run"
+```
+
 <br />
 
 <h2 id="look-alikes">👯 Look-alikes</h2>
@@ -63,6 +72,8 @@ toConfusableSkeleton("m1");
 areConfusable({ first: "paypal", second: "p\u0430ypal" });
 // true
 ```
+
+The table does not hold every look-alike: `0` matches a capital `O` but not `o`, so `g00gle` is not confusable with `google`.
 
 <br />
 

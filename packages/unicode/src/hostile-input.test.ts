@@ -17,6 +17,8 @@ const hostileTexts = [
     "\u{1F600}\uFE0F".repeat(hostileLength / 3),
     "\u0628\u200C".repeat(hostileLength / 2),
     "\u0915\u094D\u200D".repeat(hostileLength / 3),
+    "\uFE0F".repeat(hostileLength),
+    "a\u{E01EF}\u{E01EF}".repeat(hostileLength / 5),
     "\u{E0041}".repeat(hostileLength / 2),
     "\u{1F3F4}\u{E0067}\u{E0062}".repeat(hostileLength / 6),
     `a${"\u0301\u0316".repeat(hostileLength / 2)}`,
