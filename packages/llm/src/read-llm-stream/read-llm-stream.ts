@@ -38,6 +38,14 @@ type ChatMessageType = {
     legacy: PendingCallType | undefined;
 };
 
+/** The Anthropic content block being read. */
+type OpenBlockType = {
+    /** The text and reasoning given from it. */
+    parts: LlmStreamPartType[];
+    /** The block the last reasoning before it came from. */
+    reasoningBlock: unknown;
+};
+
 /** What has been read of one reply so far. */
 type StateType = {
     provider: LlmProviderType;
@@ -50,6 +58,7 @@ type StateType = {
     held: { index: number; toolCall: LlmToolCallType } | undefined;
     /** The content blocks of Anthropic, or the parts of Gemini. */
     blocks: Map<unknown, NodeType>;
+    openBlock: OpenBlockType | undefined;
     /** The JSON text of each Anthropic block that streams its `input`. */
     inputs: Map<unknown, string[]>;
     /** The output items of the Responses API. */
@@ -69,6 +78,9 @@ type StateType = {
     parts: LlmStreamPartType[];
 };
 
+/** The text and reasoning parts of the blocks the API gave up on. */
+export const discardedParts: WeakSet<LlmStreamPartType> = new WeakSet();
+
 const readers: Readonly<
     Record<LlmProviderType, (data: NodeType, state: StateType) => void>
 > = {
@@ -84,7 +96,10 @@ const readers: Readonly<
  *
  * Parts come as they arrive. A `"toolCall"` is given when the provider closes
  * the call or ends the reply, and no call of a cut-off stream is given unless
- * the provider had closed it. When the finish reason is `"length"`, a call may
+ * the provider had closed it. An Anthropic block closed with
+ * `incomplete: true` is discarded: its tool call is not given and it is not in
+ * `turn`, but its text, reasoning and deltas that were already given cannot be
+ * taken back. {@link collectLlmStream} leaves them out. When the finish reason is `"length"`, a call may
  * be cut off and should not be run; one whose arguments never started is not
  * valid. Deltas exist only where the provider streams arguments, so
  * Gemini gives none. `"usage"` comes at most once, after the reply's content,
@@ -190,18 +205,23 @@ export async function* readLlmStream({
     };
 }
 
-/** Names this package's function in the error for an event that is too long. */
+/**
+ * Names this package's function in the range errors of the event reader. An
+ * error of the source passes through as it is.
+ */
 async function* renameRangeError(
     events: AsyncIterable<ServerSentEventType>,
 ): AsyncGenerator<ServerSentEventType, void, undefined> {
     try {
         yield* events;
     } catch (error) {
-        if (!(error instanceof RangeError)) throw error;
-        throw new RangeError(
-            error.message.replace("readServerSentEvents", "readLlmStream"),
-            { cause: error },
-        );
+        const prefix = "readServerSentEvents:";
+        const isFromReader =
+            error instanceof RangeError && error.message.startsWith(prefix);
+        if (!isFromReader) throw error;
+        throw new RangeError(error.message.replace(prefix, "readLlmStream:"), {
+            cause: error,
+        });
     }
 }
 
@@ -214,6 +234,7 @@ function createState(provider: LlmProviderType): StateType {
         lastIndex: undefined,
         held: undefined,
         blocks: new Map(),
+        openBlock: undefined,
         inputs: new Map(),
         output: undefined,
         chat: undefined,
@@ -314,7 +335,7 @@ function readEndReason(state: StateType): LlmFinishReasonType {
     return state.givenCount > 0 ? "toolCalls" : "stop";
 }
 
-/** The error an event reports, in the shape `parseLlmError` reads. */
+/** The error object an event reports. */
 function readSentError(
     eventName: string,
     data: unknown,
@@ -480,10 +501,13 @@ function readMessageEvent(data: NodeType, state: StateType): void {
         const block = toNode(data["content_block"]);
         releaseHeld(state);
         state.blocks.set(index, { ...block });
+        const { reasoningBlock } = state;
+        state.openBlock = { parts: [], reasoningBlock };
         if (block["type"] === "text") addText(toText(block["text"]), state);
         if (block["type"] === "thinking") {
             addReasoning(toText(block["thinking"]), index, state);
         }
+        keepBlockParts(state);
         if (block["type"] !== "tool_use") return;
         const pending = openCall(index, state);
         pending.id = toText(block["id"]) || undefined;
@@ -500,9 +524,9 @@ function readMessageEvent(data: NodeType, state: StateType): void {
             const pending = state.pending.get(index);
             if (pending) addArguments(pending, delta["partial_json"], state);
         }
+        keepBlockParts(state);
     } else if (type === "content_block_stop") {
-        // A block the API gave up on is not part of the reply.
-        if (data["incomplete"] === true) state.blocks.delete(index);
+        if (data["incomplete"] === true) discardBlock(index, state);
         const pending = state.pending.get(index);
         if (pending === undefined) return;
         state.pending.delete(index);
@@ -520,6 +544,25 @@ function readMessageEvent(data: NodeType, state: StateType): void {
     } else if (type === "message_stop") {
         state.isEnded = true;
     }
+}
+
+/** Notes the text and reasoning the open Anthropic block has given. */
+function keepBlockParts(state: StateType): void {
+    for (const part of state.parts) {
+        if (part.type === "text" || part.type === "reasoning") {
+            state.openBlock?.parts.push(part);
+        }
+    }
+}
+
+/** Drops an Anthropic block the API gave up on: it is not part of the reply. */
+function discardBlock(index: unknown, state: StateType): void {
+    state.blocks.delete(index);
+    state.pending.delete(index);
+    if (state.openBlock === undefined) return;
+    for (const part of state.openBlock.parts) discardedParts.add(part);
+    // The next reasoning is set apart only from reasoning that stays.
+    state.reasoningBlock = state.openBlock.reasoningBlock;
 }
 
 /** Reads one `GenerateContentResponse` chunk of Gemini. */
@@ -625,7 +668,8 @@ function releaseHeld(state: StateType, isLast: boolean = false): void {
 
 /** Adds one piece of a tool call of Chat Completions. */
 function readChatCall(call: NodeType, state: StateType): void {
-    const called = toNode(call["function"]);
+    const isCustom = call["type"] === "custom" || isNode(call["custom"]);
+    const called = toNode(call[isCustom ? "custom" : "function"]);
     const id = toText(call["id"]) || undefined;
     // Some servers send no index: the piece belongs to the call before it.
     const index = call["index"] ?? state.lastIndex;
@@ -644,12 +688,13 @@ function readChatCall(call: NodeType, state: StateType): void {
     state.lastIndex = index;
     pending.id ??= id;
     pending.name ||= toText(called["name"]);
+    pending.isFreeText ||= isCustom;
     for (const [key, value] of Object.entries(call)) {
-        if (!["index", "id", "type", "function"].includes(key)) {
+        if (!["index", "id", "type", "function", "custom"].includes(key)) {
             pending.extra[key] = value;
         }
     }
-    addArguments(pending, called["arguments"], state);
+    addArguments(pending, called[isCustom ? "input" : "arguments"], state);
 }
 
 /** Adds a piece of reasoning, a blank line between two blocks of it. */
@@ -813,12 +858,7 @@ function readChatMessage(chat: ChatMessageType): NodeType {
             ]),
         ),
         ...(calls.length > 0 && {
-            tool_calls: calls.map(({ id, name, texts, extra }) => ({
-                id,
-                type: "function",
-                function: { name, arguments: texts.join("") },
-                ...extra,
-            })),
+            tool_calls: calls.map(readChatToolCall),
         }),
         ...(legacy && {
             function_call: {
@@ -826,6 +866,20 @@ function readChatMessage(chat: ChatMessageType): NodeType {
                 arguments: legacy.texts.join(""),
             },
         }),
+    };
+}
+
+/** One call of the assistant message of a Chat Completions stream. */
+function readChatToolCall(call: PendingCallType): NodeType {
+    const { id, name, texts, isFreeText, extra } = call;
+    const text = texts.join("");
+
+    return {
+        id,
+        ...(isFreeText
+            ? { type: "custom", custom: { name, input: text } }
+            : { type: "function", function: { name, arguments: text } }),
+        ...extra,
     };
 }
 

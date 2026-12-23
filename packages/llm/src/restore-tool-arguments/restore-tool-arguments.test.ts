@@ -296,3 +296,52 @@ describe("restoreToolArguments after a union was listed as properties", () => {
         ).toEqual(value);
     });
 });
+
+describe("restoreToolArguments in a union of objects", () => {
+    const number = { type: "integer" };
+    const byId = object({ id: text, limit: number }, ["id"]);
+    const byText = object({ text, limit: { type: ["integer", "null"] } }, [
+        "text",
+        "limit",
+    ]);
+    const union = (first: object, second: object) =>
+        object({ q: { anyOf: [first, second] } }, ["q"]);
+
+    it("tells the branches apart by the properties strict mode sends", () => {
+        expect(
+            restore(union(byId, byText), { q: { id: "1", limit: null } }),
+        ).toEqual({ q: { id: "1" } });
+        expect(
+            restore(union(object({ limit: number }), byText), {
+                q: { limit: null },
+            }),
+        ).toEqual({ q: {} });
+        expect(
+            restore(union(byId, byText), { q: { text: "a", limit: null } }),
+        ).toEqual({ q: { text: "a", limit: null } });
+    });
+
+    it("counts the properties of $ref and allOf in a branch", () => {
+        const schema = {
+            ...union({ allOf: [{ $ref: "#/$defs/id" }] }, byText),
+            $defs: { id: byId },
+        };
+        expect(restore(schema, { q: { id: "1", limit: null } })).toEqual({
+            q: { id: "1" },
+        });
+    });
+
+    it("keeps to the fixed values when no branch lists just the keys", () => {
+        expect(
+            restore(union(byId, byText), { q: { id: "1", limit: null, x: 1 } }),
+        ).toEqual({ q: { id: "1", limit: null, x: 1 } });
+    });
+
+    it("does not judge by keys a union beside properties", () => {
+        const schema = {
+            ...object({}),
+            anyOf: [object({ a: text }), object({ a: text, b: text }, ["b"])],
+        };
+        expect(restore(schema, { a: null, b: null })).toEqual({});
+    });
+});

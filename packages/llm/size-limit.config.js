@@ -39,24 +39,24 @@ const sizeLimitConfig = [
         name: "restoreToolArguments",
         path: "dist/index.js",
         import: "{ restoreToolArguments }",
-        limit: "1.78 kB",
+        limit: "1.95 kB",
         brotli: true,
     },
     {
         name: "readLlmStream",
         path: "dist/index.js",
         import: "{ readLlmStream }",
-        limit: "6.14 kB",
+        limit: "6.34 kB",
         brotli: true,
     },
     {
         name: "collectLlmStream",
         path: "dist/index.js",
         import: "{ collectLlmStream }",
-        limit: "6.25 kB",
+        limit: "6.46 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "14.72 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "15.1 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

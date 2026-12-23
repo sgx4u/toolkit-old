@@ -12,6 +12,8 @@ type ApplicableType = {
     unions: NodeType[][][];
     /** Every branch of those unions, also the ones the value does not match. */
     branches: unknown[];
+    /** Whether a union may sit beside `properties`, as one object for all. */
+    isFolded: boolean;
 };
 
 /** What is needed to find the schema of one property or item. */
@@ -22,6 +24,7 @@ type ChildContextType = {
     root: unknown;
     matches: Map<NodeType, boolean>;
     known: Map<NodeType, unknown>;
+    isFolded: boolean;
 };
 
 const depthLimit = 500;
@@ -35,10 +38,11 @@ const depthLimit = 500;
  * original schema does not require the property and does not accept `null`
  * for it: one `allOf` branch or `$ref` target that refuses it is enough.
  * A `null` the schema allows stays, and so does one in a required
- * property or in a property the schema does not list. In a union whose
- * branches cannot be told apart, a `null` that one of them allows stays.
- * Objects and arrays are
- * followed through `properties`, `patternProperties`, `items`, `prefixItems`,
+ * property or in a property the schema does not list. Strict mode sends every
+ * property of the union branch it picked, so a branch that lists other
+ * properties than the object holds is left aside, unless the union sits beside
+ * `properties`. In a union whose branches cannot be told apart, a `null` that
+ * one of them allows stays. Objects and arrays are followed through `properties`, `patternProperties`, `items`, `prefixItems`,
  * `allOf`, `anyOf`, `oneOf` and local `$ref`, those to an `$anchor` included,
  * to 500 levels.
  *
@@ -79,13 +83,19 @@ function restoreValue(
     if (typeof value !== "object" || value === null || depth >= depthLimit) {
         return value;
     }
-    const applicable: ApplicableType = { all: [], unions: [], branches: [] };
+    const applicable: ApplicableType = {
+        all: [],
+        unions: [],
+        branches: [],
+        isFolded: false,
+    };
     collectSchemas(schemas, value, root, applicable);
     const nodes = [...applicable.all, ...applicable.unions.flat(2)];
     const matches = new Map<NodeType, boolean>();
+    const { isFolded } = applicable;
     const childrenOf = (pick: (node: NodeType) => unknown): unknown[] => {
         const known = new Map<NodeType, unknown>();
-        const context = { pick, value, root, matches, known };
+        const context = { pick, value, root, matches, known, isFolded };
         return schemas
             .map((schema) => readChildSchema(schema, context))
             .filter((child) => child !== undefined);
@@ -101,8 +111,6 @@ function restoreValue(
         );
     }
 
-    // OpenAI gets a union beside `properties` as one list of them all.
-    const isFolded = applicable.all.some((node) => isNode(node["properties"]));
     const entries: [string, unknown][] = [];
     for (const [name, item] of Object.entries(value)) {
         const declared = childrenOf((node) => {
@@ -151,7 +159,13 @@ function readChildSchema(schema: unknown, context: ChildContextType): unknown {
     for (const union of [schema["anyOf"], schema["oneOf"]]) {
         if (!Array.isArray(union)) continue;
 
-        const options = chooseBranches(union, value as object, root, matches)
+        const options = chooseBranches(
+            union,
+            value as object,
+            root,
+            matches,
+            context.isFolded || isNode(schema["properties"]),
+        )
             .map(read)
             .filter(isSaid);
         if (options.length === 1) all.push(options[0]);
@@ -221,11 +235,24 @@ function collectSchemas(
         seen.add(schema);
         applicable.all.push(schema);
         pending.push(...listCombined(schema, root));
+    }
+    // OpenAI gets a union beside `properties` as one list of them all.
+    applicable.isFolded = applicable.all.some((node) =>
+        isNode(node["properties"]),
+    );
+    for (const schema of applicable.all) {
         for (const union of [schema["anyOf"], schema["oneOf"]]) {
             if (!Array.isArray(union) || isRepeated(union, lists)) continue;
 
             for (const branch of union) applicable.branches.push(branch);
-            const branches = chooseBranches(union, value, root, matches);
+            const { isFolded } = applicable;
+            const branches = chooseBranches(
+                union,
+                value,
+                root,
+                matches,
+                isFolded,
+            );
             applicable.unions.push(
                 branches.map((branch) =>
                     collectBranch(branch, value, root, matches),
@@ -259,18 +286,58 @@ function listCombined(node: NodeType, root: unknown): unknown[] {
     return Array.isArray(allOf) ? target.concat(allOf) : target;
 }
 
-/** The branches of a union that leave room for the value, or else all. */
+/**
+ * The branches of a union that leave room for the value, or else all. Of
+ * those, the ones whose properties are not the value's keys are left aside,
+ * unless none would stay or the union was folded into one object.
+ */
 function chooseBranches(
     union: unknown[],
     value: object,
     root: unknown,
     matches: Map<NodeType, boolean>,
+    isFolded: boolean,
 ): unknown[] {
     const matching = union.filter((branch) =>
         isMatching(branch, value, root, matches),
     );
+    const candidates = matching.length > 0 ? matching : union;
+    if (isFolded || Array.isArray(value)) return candidates;
+    const keys = Object.keys(value);
+    const fitting = candidates.filter((branch) =>
+        mayHoldKeys(branch, keys, root),
+    );
 
-    return matching.length > 0 ? matching : union;
+    return fitting.length > 0 ? fitting : candidates;
+}
+
+/**
+ * Whether an object with these keys can come from a strict branch: its
+ * properties, with those of `$ref` and `allOf`, are exactly the keys. A branch
+ * with a union, `patternProperties` or no `properties` may hold any keys.
+ */
+function mayHoldKeys(branch: unknown, keys: string[], root: unknown): boolean {
+    const listed = new Set<string>();
+    const seen = new Set<NodeType>();
+    const pending = [branch];
+    let isListing = false;
+    for (const schema of pending) {
+        if (!isNode(schema) || seen.has(schema)) continue;
+
+        seen.add(schema);
+        const { properties, patternProperties, anyOf, oneOf } = schema;
+        if (anyOf || oneOf || patternProperties) return true;
+        if (isNode(properties)) {
+            isListing = true;
+            for (const name of Object.keys(properties)) listed.add(name);
+        }
+        pending.push(...listCombined(schema, root));
+    }
+
+    return (
+        !isListing ||
+        (keys.length === listed.size && keys.every((key) => listed.has(key)))
+    );
 }
 
 /** Whether a schema, with all it refers to and combines, may hold the value. */
@@ -316,7 +383,10 @@ function collectBranch(
         pending.push(...listCombined(schema, root));
         for (const union of [schema["anyOf"], schema["oneOf"]]) {
             if (!Array.isArray(union) || isRepeated(union, lists)) continue;
-            pending.push(...chooseBranches(union, value, root, matches));
+            const isFolded = isNode(schema["properties"]);
+            pending.push(
+                ...chooseBranches(union, value, root, matches, isFolded),
+            );
         }
     }
 

@@ -132,9 +132,11 @@ await collectLlmStream({
 // }
 ```
 
-Each provider ends a stream its own way: `[DONE]` for Chat Completions, `message_stop` for Anthropic, `response.completed` for the Responses API, and nothing for Gemini. A stream that ends with no marker and no finish reason was cut off, and the reader rejects with `isCutOff`. An error the provider sends in the stream rejects too, and `parseLlmError` reads it. Events the reader does not know are skipped.
+Each provider ends a stream its own way: `[DONE]` for Chat Completions, `message_stop` for Anthropic, `response.completed` for the Responses API, and nothing for Gemini. A stream that ends with no marker and no finish reason was cut off, and the reader rejects with `isCutOff`. An error the provider sends in the stream rejects too: give the caught error itself to `parseLlmError`. Events the reader does not know are skipped.
 
 A streamed `turn` is built from the pieces. Gemini text parts stay as they were split. `turn` is `undefined` when it cannot be built whole: an Anthropic delta of a kind not known, or a Chat Completions stream with a `content` list, `reasoning_details` or audio.
+
+Anthropic can close a block with `incomplete: true`, which means it is discarded. Its tool call is not given and it is not in `turn`, and `collectLlmStream` leaves its text and reasoning out. Parts that `readLlmStream` already gave cannot be taken back.
 
 Leaving the loop early cancels the request's body. A request that failed outright is not an event stream: the rejection carries the `response`, so read its body and give that to `parseLlmError`.
 

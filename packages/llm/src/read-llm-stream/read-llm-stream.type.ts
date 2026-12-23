@@ -54,9 +54,10 @@ export type LlmStreamErrorType = Error & {
     /** Always `"LlmStreamError"`. */
     name: "LlmStreamError";
     /**
-     * The error the provider sent, in the shape `parseLlmError` reads, or
-     * `undefined` when the stream was cut off or holds Gemini arguments
-     * streamed in pieces.
+     * The error object the provider sent, or `undefined` when the stream was
+     * cut off or holds Gemini arguments streamed in pieces. To read it, give
+     * the caught error itself to `parseLlmError`: this field alone is not in
+     * a shape that function reads for every provider.
      */
     error: unknown;
     /** Whether the stream ended before the reply was complete. */

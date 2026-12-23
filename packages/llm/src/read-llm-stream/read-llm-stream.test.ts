@@ -441,6 +441,111 @@ describe("readLlmStream calls cut off before their arguments", () => {
     });
 });
 
+describe("readLlmStream with discarded Anthropic blocks", () => {
+    const block = (
+        index: number,
+        content: object,
+        delta?: object,
+        isIncomplete: boolean = false,
+    ): object[] => [
+        { type: "content_block_start", index, content_block: content },
+        ...(delta ? [{ type: "content_block_delta", index, delta }] : []),
+        {
+            type: "content_block_stop",
+            index,
+            ...(isIncomplete && { incomplete: true }),
+        },
+    ];
+    const text = (index: number, value: string, isIncomplete?: boolean) =>
+        block(
+            index,
+            { type: "text", text: "" },
+            { type: "text_delta", text: value },
+            isIncomplete,
+        );
+    const thinking = (index: number, value: string, isIncomplete?: boolean) =>
+        block(
+            index,
+            { type: "thinking", thinking: "" },
+            { type: "thinking_delta", thinking: value },
+            isIncomplete,
+        );
+    const collect = (events: object[]) =>
+        collectLlmStream({
+            provider: "anthropic",
+            source: [...events, { type: "message_stop" }].map(frame),
+        });
+
+    it.each([
+        ["no input", undefined],
+        ["its input", { type: "input_json_delta", partial_json: '{"a":1}' }],
+    ])("gives no call for a discarded tool block with %s", async (_, delta) => {
+        const tool = { type: "tool_use", id: "t", name: "rm", input: {} };
+        const events = block(0, tool, delta, true);
+        const parts = await read("anthropic", [
+            ...events,
+            { type: "message_stop" },
+        ]);
+        expect(parts.map((part) => part.type)).not.toContain("toolCall");
+        expect(await collect(events)).toMatchObject({
+            toolCalls: [],
+            turn: [],
+        });
+    });
+
+    it("leaves discarded text and reasoning out of the whole reply", async () => {
+        const events = [
+            ...thinking(0, "Lost", true),
+            ...thinking(1, "Kept"),
+            ...text(2, "Yes"),
+            ...thinking(3, "Gone", true),
+            ...text(4, "An ind", true),
+            ...thinking(5, "Also"),
+            ...block(6, { type: "text", text: "start" }, undefined, true),
+        ];
+        expect(await collect(events)).toMatchObject({
+            text: "Yes",
+            reasoning: "Kept\n\nAlso",
+        });
+    });
+});
+
+describe("readLlmStream custom tools of Chat Completions", () => {
+    it("reads a custom tool call as a whole reply does", async () => {
+        const first = {
+            index: 0,
+            id: "c",
+            type: "custom",
+            custom: { name: "sql", input: "select " },
+        };
+        const reply = await collectLlmStream({
+            provider: "openai-chat",
+            source: [
+                chat({ tool_calls: [first] }),
+                chat({ tool_calls: [{ index: 0, custom: { input: "1" } }] }),
+                stop,
+            ].map(frame),
+        });
+        expect(reply.toolCalls).toEqual([
+            {
+                id: "c",
+                name: "sql",
+                arguments: "select 1",
+                isValidArguments: true,
+            },
+        ]);
+        expect(reply.turn).toMatchObject({
+            tool_calls: [
+                {
+                    id: "c",
+                    type: "custom",
+                    custom: { name: "sql", input: "select 1" },
+                },
+            ],
+        });
+    });
+});
+
 describe("readLlmStream turn", () => {
     const start = (index: number, block: object): object => ({
         type: "content_block_start",
@@ -739,6 +844,17 @@ describe("readLlmStream errors", () => {
             isCutOff: false,
             message: expect.stringContaining("streamed"),
         });
+    });
+
+    it("leaves a RangeError of the source as it is", async () => {
+        const thrown = new RangeError("mine");
+        const source = (async function* (): AsyncGenerator<string> {
+            yield frame(chat({ content: "Hi" }));
+            throw thrown;
+        })();
+        await expect(list({ source, provider: "openai-chat" })).rejects.toBe(
+            thrown,
+        );
     });
 
     it("leaves a failed request and an abort to their own errors", async () => {
