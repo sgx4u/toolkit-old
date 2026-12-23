@@ -1,3 +1,5 @@
+import type { ChunkType, CountTokensType } from "../types/chunk.type.js";
+
 /** A span of a text, as `String#slice` counts it: `end` is exclusive. */
 export type RangeType = {
     start: number;
@@ -34,7 +36,21 @@ export function trimRange(text: string, { start, end }: RangeType): RangeType {
     const trimmedLength = slice.trimEnd().length;
     if (trimmedLength === 0) return { start, end: start };
     const firstTextIndex = slice.search(/\S/);
-    const lineStart = slice.lastIndexOf("\n", firstTextIndex) + 1;
+    const indent = slice.slice(0, firstTextIndex);
+    const lineStart =
+        Math.max(indent.lastIndexOf("\n"), indent.lastIndexOf("\r")) + 1;
 
     return { start: start + lineStart, end: start + trimmedLength };
+}
+
+/** Makes the chunk of a span of a text, narrowed by `trimRange`, and counts it. */
+export function createChunk(
+    text: string,
+    countTokens: CountTokensType,
+    span: RangeType,
+): ChunkType {
+    const { start, end } = trimRange(text, span);
+    const chunk = text.slice(start, end);
+
+    return { text: chunk, start, end, tokenCount: countTokens(chunk) };
 }
