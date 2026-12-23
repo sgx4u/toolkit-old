@@ -18,7 +18,7 @@ updated: 2026-12-23
 <br />
 
 > [!NOTE]
-> **37 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/geo`](../../../project/geo/README.md).
+> **36 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/geo`](../../../project/geo/README.md).
 
 <br />
 
@@ -47,10 +47,10 @@ Callers measure and compare places on the earth: how far, in which direction, in
 7. `parseCoordinate` reads decimal degrees and degrees-minutes-seconds with hemisphere letters, and `formatCoordinate` writes both.
 8. A route is worked on with `getNearestPointOnPath`, `getPointAlongPath` and `simplifyPath`.
 9. `toGeoJsonPolygon` and `toGeoJsonFeatureCollection` write GeoJSON, `fromGeoJsonGeometry` reads points, lines, polygons and multi polygons, `coordinateToTile` and `tileToBoundingBox` number map tiles, and `createMapLink` opens a place in a map service.
-10. `isValidCoordinate` checks a value from outside and `convertDistance` converts lengths.
+10. `isValidCoordinate` checks a value from outside.
 11. One entry point, `@sgx4u/geo-toolkit`, with tree-shakeable named exports that take their options on each call.
 
-**Out of scope:** geocoding, routing, map rendering, finding the time zone of a place, projections other than Web Mercator tiles, borders and other geographic data; polygon overlap, union and buffer; plus codes, GPX files, reading a map link, and the zoom or tile list of a box; checking a `latitude, longitude` text, which is `isLatLong` of the [`validate`](../validate/README.md) package. One-line helpers are left out: a single latitude or longitude is `isInRange` and a wrapped longitude `wrapNumber` of [`number`](../number/README.md), a circle test is `getDistance(...) <= radius`, a filter by radius is `maximumDistance`, a speed is a division, and a GeoJSON point or line is one expression.
+**Out of scope:** geocoding, routing, map rendering, finding the time zone of a place, projections other than Web Mercator tiles, converting a length between units, which is `convertUnit` of the [`unit`](../unit/README.md) package, borders and other geographic data; polygon overlap, union and buffer; plus codes, GPX files, reading a map link, and the zoom or tile list of a box; checking a `latitude, longitude` text, which is `isLatLong` of the [`validate`](../validate/README.md) package. One-line helpers are left out: a single latitude or longitude is `isInRange` and a wrapped longitude `wrapNumber` of [`number`](../number/README.md), a circle test is `getDistance(...) <= radius`, a filter by radius is `maximumDistance`, a speed is a division, and a GeoJSON point or line is one expression.
 **Done when:** every task below is `done`, the package passes `pnpm check` and its docs match the code.
 
 <br />

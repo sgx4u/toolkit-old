@@ -13,7 +13,7 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-`@sgx4u/geo-toolkit` is a set of 37 functions for places on the earth. It never changes what you give it, needs no server and no map data, and depends only on `@sgx4u/number-toolkit`.
+`@sgx4u/geo-toolkit` is a set of 36 functions for places on the earth. It never changes what you give it, needs no server and no map data, and depends only on `@sgx4u/number-toolkit`.
 
 <br />
 
@@ -35,6 +35,7 @@ The [Functions section of the package README](../../../packages/geo/README.md#fu
 
 - Geocoding, routing, map drawing, time zones, borders and other geographic data
 - Projections other than the Web Mercator tiles
+- Converting a length from one unit to another, which is `convertUnit` of [`unit`](../unit/README.md)
 - Overlap, union and buffer of polygons, which is the work of a GIS library such as Turf
 - Plus codes, GPX files, reading a place out of a pasted map link, and the zoom or tile list for a box
 - One-line helpers: a circle test is `getDistance(...) <= radius`, a speed is the distance divided by the time, a single latitude or longitude is checked with `isInRange` of [`number`](../number/README.md), and a GeoJSON point or line is one short expression

@@ -17,9 +17,9 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/geo-toolkit` is 37 functions for places on the earth: how far, in which direction, inside which area, which one is nearest, and how to store a point or a path compactly. Every function is a named export of one entry point, so a bundler keeps only the ones you import. Its one dependency is `@sgx4u/number-toolkit`.
+`@sgx4u/geo-toolkit` is 36 functions for places on the earth: how far, in which direction, inside which area, which one is nearest, and how to store a point or a path compactly. Every function is a named export of one entry point, so a bundler keeps only the ones you import. Its one dependency is `@sgx4u/number-toolkit`.
 
-It does not geocode, route or draw maps, and it has no geographic data.
+It does not geocode, route or draw maps, and it has no geographic data. To convert a length from one unit to another, use `convertUnit` of [`@sgx4u/unit-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/unit#readme).
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover.
 
@@ -107,16 +107,15 @@ isPointInPolygon({
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/geo-toolkit/v1/packages/geo/FUNCTIONS.md) lists all 37 in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/geo-toolkit/v1/packages/geo/FUNCTIONS.md) lists all 36 in one table; `pnpm functions` writes it and these lines.
 
-<h3 id="coordinates">Coordinates and units</h3>
+<h3 id="coordinates">Coordinates</h3>
 
-Check, read and write a place, and convert lengths.
+Check, read and write a place.
 
 - [`isValidCoordinate`](https://github.com/sgx4u/toolkit/blob/release/geo-toolkit/v1/packages/geo/src/is-valid-coordinate/is-valid-coordinate.ts) — Checks that a value from outside is a coordinate: an object with a latitude from -90 to 90 and a longitude from -180 to 180.
 - [`parseCoordinate`](https://github.com/sgx4u/toolkit/blob/release/geo-toolkit/v1/packages/geo/src/parse-coordinate/parse-coordinate.ts) — Reads a coordinate typed or pasted as text, in decimal degrees or in degrees, minutes and seconds.
 - [`formatCoordinate`](https://github.com/sgx4u/toolkit/blob/release/geo-toolkit/v1/packages/geo/src/format-coordinate/format-coordinate.ts) — Writes a coordinate as text, latitude first, such as `48.858400, 2.294500` or `48°51′30.2″N, 2°17′40.2″E`.
-- [`convertDistance`](https://github.com/sgx4u/toolkit/blob/release/geo-toolkit/v1/packages/geo/src/convert-distance/convert-distance.ts) — Converts a length between meters, kilometers, miles, nautical miles, feet and yards.
 
 <h3 id="distance">Distance and direction</h3>
 

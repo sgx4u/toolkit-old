@@ -25,7 +25,7 @@
 - Show exchange rates at once and refresh them behind the scenes
 - Keep a draft or a setting in `localStorage` for a day
 
-It is not a shared cache such as Redis, it does not cache HTTP responses by their headers, and it has no other eviction policy than least recently used. A cache without limits for a plain function, and running a function once, belong to a planned `function` package. Limits on how much runs at once, and batching, are in [`async`](../async/README.md). A cache key for an object is `hashJson` of [`json`](../json/README.md).
+It is not a shared cache such as Redis, it does not cache HTTP responses by their headers, and it has no other eviction policy than least recently used. A cache without limits for a plain function, and running a function once, are the work of [`function`](../function/README.md). Limits on how much runs at once, and batching, are in [`async`](../async/README.md). A cache key for an object is `hashJson` of [`json`](../json/README.md).
 
 The [Functions section of the package README](../../../packages/cache/README.md#functions) lists every function.
 

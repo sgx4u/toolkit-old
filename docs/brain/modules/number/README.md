@@ -44,7 +44,7 @@ updated: 2026-12-23
 6. Nothing mutates its input. No answer means `undefined` or `false`; only `allocateByWeights` throws.
 7. One entry point, `@sgx4u/number-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
 
-**Out of scope:** formatting numbers, currencies and percentages, which `Intl.NumberFormat` does (`formatBytes` is here because `Intl` does not pick the unit); averages and other statistics, which are the [`statistics`](../statistics/README.md) package's; random numbers, which are the [`random`](../random/README.md) package's; numbers in words, which are the [`language`](../language/README.md) package's; arbitrary-precision number types: the precise functions take and return ordinary numbers; amounts with a currency, which are planned in the `money` package.
+**Out of scope:** formatting numbers, currencies and percentages, which `Intl.NumberFormat` does (`formatBytes` is here because `Intl` does not pick the unit); averages and other statistics, which are the [`statistics`](../statistics/README.md) package's; random numbers, which are the [`random`](../random/README.md) package's; numbers in words, which are the [`language`](../language/README.md) package's; arbitrary-precision number types: the precise functions take and return ordinary numbers; amounts with a currency, which are the [`money`](../money/README.md) package's.
 **Done when:** the package passes `pnpm check` and its docs match the code.
 
 <br />

@@ -31,8 +31,8 @@ The [Functions section of the package README](../../../packages/random/README.md
 
 <h2 id="what-it-leaves-out">🚫 What it leaves out</h2>
 
-- Identifiers, which are planned for `@sgx4u/id-toolkit`, not yet built
-- Keys, secrets and signed tokens, which are planned for `@sgx4u/crypto-toolkit`, not yet built
+- Identifiers, which are [`@sgx4u/id-toolkit`](../id/README.md)'s
+- Keys, secrets and signed tokens, which are [`@sgx4u/crypto-toolkit`](../crypto/README.md)'s
 - Making passwords, which no package does
 - Shuffling and sampling arrays, which are `@sgx4u/array-toolkit`'s
 

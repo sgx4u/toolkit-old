@@ -12,8 +12,6 @@ export { isValidCoordinate } from "./is-valid-coordinate/is-valid-coordinate.js"
 export { parseCoordinate } from "./parse-coordinate/parse-coordinate.js";
 export { formatCoordinate } from "./format-coordinate/format-coordinate.js";
 export type { FormatCoordinateArgumentsType } from "./format-coordinate/format-coordinate.type.js";
-export { convertDistance } from "./convert-distance/convert-distance.js";
-export type { ConvertDistanceArgumentsType } from "./convert-distance/convert-distance.type.js";
 export { getDistance } from "./get-distance/get-distance.js";
 export type { GetDistanceArgumentsType } from "./get-distance/get-distance.type.js";
 export { getBearing } from "./get-bearing/get-bearing.js";
