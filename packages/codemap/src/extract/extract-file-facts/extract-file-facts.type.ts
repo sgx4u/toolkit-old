@@ -77,6 +77,9 @@ export type HttpFactType = {
     /** `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `OPTIONS`, `HEAD` or `ALL`. */
     method: string;
 
+    /** The further methods the same declaration answers, as in `export { handler as GET, handler as POST }`. */
+    otherMethods?: string[];
+
     /** The controller prefix and the route path joined with one `/`, such as `/bookmarks/:id`. */
     path: string;
 
@@ -113,6 +116,9 @@ export type DeclarationNodeFactType = {
     id: string;
 
     kind: DeclarationKindType;
+
+    /** The name a default export is declared under, such as `Button` for `#default`. */
+    declaredName?: string;
 
     /** The 1-based line of the declaration's name, or of the declaration when it has none. */
     line: number;
@@ -202,7 +208,7 @@ export type FileNodeFactType = {
 
 export type NodeFactType = FileNodeFactType | DeclarationNodeFactType;
 
-/** The declaration facts of one source file, before hashes and edges (extract/T-003, extract/T-004). */
+/** The declaration facts of one source file, with its hashes and the edges it owns. */
 export type FileFactsType = {
     /** The repository-relative path with `/`. */
     file: string;
@@ -235,6 +241,12 @@ export type EdgeFactType = {
 
     /** On an import or re-export edge, when every import between the two files is `import type`. */
     typeOnly?: true;
+
+    /**
+     * On an import edge, when the file loads the other one with `import()` and
+     * never with a static import that is there at run time.
+     */
+    dynamic?: true;
 
     /** On a call edge: `static`, resolved by the type checker. */
     confidence?: "static";

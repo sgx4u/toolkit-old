@@ -545,3 +545,48 @@ describe("codemap check", () => {
         expect((await buildAndCheck(project)).exitCode).toBe(0);
     });
 });
+
+describe("codemap check and import cycles", () => {
+    async function createCycleProject(cycles?: string): Promise<string> {
+        const project = await createCleanProject();
+        const configPath = path.join(
+            project,
+            "docs",
+            "graph",
+            "codemap.config.json",
+        );
+        const config = JSON.parse(await readFile(configPath, "utf8")) as object;
+        await writeFile(
+            configPath,
+            JSON.stringify({ ...config, ...(cycles && { cycles }) }),
+        );
+        await writeFiles(project, {
+            "src/price.ts": `import { other } from "./other";\n${priceSource}export const copy = other;\n`,
+            "src/other.ts":
+                'import { withTax } from "./price";\nexport const other = withTax;\n',
+        });
+        await updateAndFillNotes(project);
+        return project;
+    }
+
+    const finding =
+        "cycle    src/other.ts (import cycle: src/other.ts -> src/price.ts -> src/other.ts)";
+
+    it("warns by default, also with --strict", async () => {
+        const project = await createCycleProject();
+
+        const result = await buildAndCheck(project, "--strict");
+
+        expect(result.exitCode).toBe(0);
+        expect(result.stdout).toContain(`warning  ${finding}`);
+    });
+
+    it('fails with cycles "error" and says nothing with "off"', async () => {
+        const failing = await buildAndCheck(await createCycleProject("error"));
+        const silent = await buildAndCheck(await createCycleProject("off"));
+
+        expect(failing.exitCode).toBe(1);
+        expect(failing.stdout).toContain(`error    ${finding}`);
+        expect(silent.stdout).toBe("codemap check: 0 errors, 0 warnings.\n");
+    });
+});

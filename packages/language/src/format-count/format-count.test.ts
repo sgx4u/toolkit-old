@@ -35,9 +35,22 @@ describe("formatCount", () => {
         expect(formatCount({ text: "\uD800", count: 2 })).toBe("2 \uD800s");
     });
 
+    it("inflects the noun before of and reads a word ending in -is", () => {
+        expect(formatCount({ text: "cup of coffee", count: 2 })).toBe(
+            "2 cups of coffee",
+        );
+        expect(formatCount({ text: "mantis", count: 1 })).toBe("1 mantis");
+    });
+
     it("does not change a frozen arguments object", () => {
         const input = Object.freeze({ text: "apple", count: 2, locale: "en" });
         expect(formatCount(input)).toBe("2 apples");
         expect(input).toEqual({ text: "apple", count: 2, locale: "en" });
+    });
+
+    it("keeps a possessive whole", () => {
+        expect(formatCount({ text: "McDonald's", count: 1 })).toBe(
+            "1 McDonald's",
+        );
     });
 });

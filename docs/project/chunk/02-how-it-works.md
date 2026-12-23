@@ -77,7 +77,7 @@ The same error tells you when `maxTokens` is too small to hold a single characte
 
 <h2 id="tokens">🔢 Counting tokens</h2>
 
-Pass your model's tokenizer as the `countTokens` option for exact sizes. Without it the package uses `estimateTokenCount` of [`@sgx4u/token-toolkit`](../token/README.md): a quarter token for each ASCII character and one for every other character, rounded up. That is on the high side for English and for code, so a limit checked with it is safe. The `countTokens` function of that package counts OpenAI's `o200k_base` encoding exactly, and you can pass it as that option:
+Pass your model's tokenizer as the `countTokens` option for exact sizes. Without it the package uses `estimateTokenCount` of [`@sgx4u/token-toolkit`](../token/README.md): a quick count from the kinds of characters in the text. It is usually on the high side for English, for code and for data such as JSON and CSV, but it is an estimate, so keep a margin below a hard limit. The `countTokens` function of that package counts OpenAI's `o200k_base` encoding exactly, and you can pass it as that option:
 
 ```ts
 import { countTokens, estimateTokenCount } from "@sgx4u/token-toolkit";

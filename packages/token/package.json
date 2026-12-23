@@ -1,7 +1,7 @@
 {
     "name": "@sgx4u/token-toolkit",
     "version": "1.0.0",
-    "description": "Counts the tokens of OpenAI's o200k_base encoding, and estimates a token count from the text length.",
+    "description": "Counts the tokens of OpenAI's o200k_base encoding, and estimates a token count from the characters of a text.",
     "keywords": [
         "token",
         "token-toolkit",
