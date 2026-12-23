@@ -8,10 +8,13 @@ import { configuredHolidaysInYear } from "../utils/configured-holidays.util.js";
  * `date` is the observed day as `YYYY-MM-DD`. The list is the ten general
  * holidays of the Canada Labour Code. Holidays of a single province are left
  * out. Canada Day on a Sunday is observed on Monday, and every other holiday
- * stays on its date. The National Day for Truth and Reconciliation starts in
- * 2021. The list is right from 2021, and Victoria Day is known through 2100.
- * Each holiday is listed with the year of its own date. A year that is not an
- * integer from -271821 to 275760, the `Date` range, returns `undefined`.
+ * stays on its date. Federally regulated employers give a working day before
+ * or after a weekend holiday off instead, and the law does not fix which, so
+ * add yours as a rule. The National Day for Truth and Reconciliation starts
+ * in 2021. The list is right from 2021, and Victoria Day is known through
+ * 2100. Each holiday is listed with the year of its own date. A year that is
+ * not an integer from -271821 to 275760, the `Date` range, returns
+ * `undefined`.
  *
  * @returns The holidays, or `undefined` when `year` is not an integer in the `Date` range.
  * @example

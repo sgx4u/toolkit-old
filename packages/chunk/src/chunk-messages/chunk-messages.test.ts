@@ -64,6 +64,28 @@ describe("chunkMessages", () => {
         ]);
     });
 
+    it("keeps a tool_result block with its tool_use in one chunk", () => {
+        const messages = [
+            { role: "user", content: "What is the weather in Pune?" },
+            { role: "assistant", content: [{ type: "tool_use" }] },
+            { role: "user", content: [{ type: "tool_result" }] },
+            { role: "assistant", content: "Sunny." },
+        ];
+
+        expect(
+            chunkMessages<object>({
+                messages,
+                maxTokens: 2,
+                countTokens: () => 0,
+                overheadTokens: 1,
+            }).map(({ start, end }) => [start, end]),
+        ).toEqual([
+            [0, 1],
+            [1, 3],
+            [3, 4],
+        ]);
+    });
+
     it("keeps a tool result with the call it answers", () => {
         const messages: Message[] = [
             { role: "user", content: "Weather?" },

@@ -71,6 +71,11 @@ const ordinaryArguments: Record<string, unknown> = {
         maxTokens: 12,
         overlapTokens: 3,
     },
+    chunkSegments: {
+        segments: [{ text: "One two three." }, { text: "Four five six." }],
+        maxTokens: 12,
+        overlapTokens: 3,
+    },
     chunkTranscript: {
         transcript:
             "1\n00:00:00,000 --> 00:00:01,000\nHello there.\n\n2\n00:00:01,000 --> 00:00:02,000\nNext cue.",
@@ -85,6 +90,7 @@ const ordinaryArguments: Record<string, unknown> = {
         ],
         maxTokens: 12,
         overlapMessages: 1,
+        overheadTokens: 1,
     },
     // chunkMarkdown also takes the bare document; the unit tests call it so.
     chunkText: {
@@ -125,6 +131,7 @@ const ordinaryArguments: Record<string, unknown> = {
             { role: "assistant", content: "Four five six." },
         ],
         maxTokens: 12,
+        overheadTokens: 1,
     },
     truncateTextToTokens: {
         text: "One two three. Four five six.\n\nSeven eight nine ten.",
@@ -136,7 +143,26 @@ const ordinaryArguments: Record<string, unknown> = {
  * Sizes a caller passes by mistake: zero, a negative, a fraction, one, and a
  * size far above the text.
  */
-const awkwardNumbers = [0, -1, 1.5, 1, 1_000_000];
+const awkwardNumbers = [0, -1, 1.5, 1, 1_000_000, Number.NaN];
+
+/** Lists a caller passes by mistake: an empty one. */
+const awkwardArrays = [[]];
+
+/**
+ * Arguments that reach the fields an ordinary argument cannot hold together
+ * with the ones it has.
+ */
+const otherArguments: Record<string, unknown[]> = {
+    chunkBySimilarity: [
+        {
+            segments: [
+                { text: "One two three.", embedding: [1, 0] },
+                { text: "Four five six.", embedding: [0, 1] },
+            ],
+            percentile: 50,
+        },
+    ],
+};
 
 /** Text a caller passes by mistake: empty, only whitespace, and one character. */
 const awkwardStrings = ["", " \n\n ", "a"];
@@ -172,9 +198,12 @@ describe("input sweep", () => {
                 >
             )[name]!;
 
-            for (const argument of listArguments(
+            const usualArguments = [
                 ordinaryArguments[name],
-                bareTextFunctions.includes(name),
+                ...(otherArguments[name] ?? []),
+            ];
+            for (const argument of usualArguments.flatMap((usual) =>
+                listArguments(usual, bareTextFunctions.includes(name)),
             )) {
                 let thrown: unknown;
                 try {
@@ -198,7 +227,7 @@ describe("input sweep", () => {
 
 /**
  * Lists the ordinary argument and its awkward forms: a string replaced by
- * every awkward string, and each field of an arguments object replaced by
+ * every awkward string, a number or a list likewise, and each field of an arguments object replaced by
  * every awkward value of its kind, or left out when it is optional. Every
  * value is frozen, so a function that changes its input throws a `TypeError`
  * and fails the sweep.
@@ -223,13 +252,24 @@ function listArguments(ordinary: unknown, takesBareText: boolean): unknown[] {
         }
     }
 
-    return variants.map((variant) => Object.freeze(variant));
+    return variants.map(freezeDeeply);
 }
 
-/** The awkward forms of one value: none for a value that is not a string or a number. */
+/** Freezes a value and everything it holds. */
+function freezeDeeply<ValueType>(value: ValueType): ValueType {
+    if (typeof value === "object" && value !== null) {
+        Object.values(value).forEach(freezeDeeply);
+        Object.freeze(value);
+    }
+
+    return value;
+}
+
+/** The awkward forms of one value: none for a value that is not a string, a number or a list. */
 function listAwkwardValues(value: unknown): unknown[] {
     if (typeof value === "string") return awkwardStrings;
     if (typeof value === "number") return awkwardNumbers;
+    if (Array.isArray(value)) return awkwardArrays;
 
     return [];
 }

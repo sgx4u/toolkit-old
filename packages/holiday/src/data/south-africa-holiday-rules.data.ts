@@ -10,7 +10,8 @@ import type { HolidayRuleType } from "@sgx4u/date-time-toolkit";
  * Goodwill. When a holiday falls on a Sunday, the following Monday is
  * a public holiday. The Act took effect on 1 January 1995. gov.za
  * publishes the yearly lists. Days the President declared for one year, for
- * an election or another reason, are listed through 2026.
+ * an election or another reason, are listed through 2026. They are complete
+ * from 2001; one declared from 1995 through 2000 may be missing.
  */
 export const southAfricaHolidayRules: readonly HolidayRuleType[] = [
     {
@@ -88,6 +89,7 @@ export const southAfricaHolidayRules: readonly HolidayRuleType[] = [
         date: {
             kind: "year-table",
             dates: {
+                1995: { year: 1995, month: 11, day: 1 },
                 1999: { year: 1999, month: 6, day: 2 },
                 2004: { year: 2004, month: 4, day: 14 },
                 2006: { year: 2006, month: 3, day: 1 },

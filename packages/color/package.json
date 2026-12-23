@@ -1,10 +1,12 @@
 {
     "name": "@sgx4u/color-toolkit",
     "version": "1.0.0",
-    "description": "Reads and writes CSS colors, blends them, measures their CIEDE2000 difference, and simulates color blindness.",
+    "description": "Reads, converts, adjusts and mixes CSS colors, makes scales and palettes, finds the main colors of an image, and compares colors, also for color-blind eyes.",
     "keywords": [
         "color",
         "color-toolkit",
+        "palette",
+        "oklch",
         "helpers",
         "typescript",
         "utility"

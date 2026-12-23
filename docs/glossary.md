@@ -68,7 +68,10 @@
 <h2 id="color-words">🎨 Color words</h2>
 
 - **CIEDE2000** — the CIE color-difference formula ΔE00. A value near 1 is a just-noticeable difference under controlled viewing. See [color](./brain/modules/color/README.md).
+- **Chroma** — how colorful a color is, apart from its lightness. A gray has none. See [color](./brain/modules/color/README.md).
 - **Color blindness** — a color vision deficiency: protanopia, deuteranopia, tritanopia or achromatopsia.
+- **Gamut** — the colors a screen or color space can show. A color outside the sRGB gamut is brought in by lowering its chroma.
+- **OKLCH** — a color space of lightness, chroma and hue, in which equal steps look equal. OKLab is the same space as two color axes.
 
 <br />
 
@@ -123,6 +126,7 @@
 <h2 id="emoji-words">😀 Emoji words</h2>
 
 - **Shortcode** — a name between colons, such as `:smile:`, that chat apps and GitHub show as an emoji. See [emoji](./brain/modules/emoji/README.md).
+- **Skin tone** — one of five modifiers, light to dark, that changes the color of the people in an emoji. See [emoji](./brain/modules/emoji/README.md).
 
 <br />
 
