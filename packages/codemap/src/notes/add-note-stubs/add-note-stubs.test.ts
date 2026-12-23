@@ -70,6 +70,19 @@ describe("addNoteStubs with CRLF", () => {
 });
 
 describe("addNoteStubs", () => {
+    it("turns an empty `nodes: {}` into a block of stubs", () => {
+        expect(
+            addNoteStubs({
+                text: "schema: 1\nnodes: {} # none yet\nextra: 1\n",
+                notesFilePath: "/notes/a.ts.yml",
+                target: { kind: "file", file: "a.ts" },
+                nodeIds: ["a.ts#a"],
+            }),
+        ).toBe(
+            'schema: 1\nnodes: # none yet\n    "a.ts#a":\n        summary:\n        inputs: {}\n        outputs:\n        rules: []\nextra: 1\n',
+        );
+    });
+
     it("writes a new file with a file stub and sorted node stubs", () => {
         expect(
             stubs(undefined, ["src/a.ts#b", "src/a.ts#A", "src/a.ts#b"]),
@@ -241,7 +254,7 @@ describe("addNoteStubs", () => {
             "schema: [1",
             "- a list",
             "{ schema: 1 }",
-            "schema: 1\nnodes: { }\n",
+            'schema: 1\nnodes: { "src/a.ts#B": {} }\n',
             "schema: 1\nnodes: text\n",
         ]) {
             expect(() => stubs(text, ["src/a.ts#A"])).toThrow(

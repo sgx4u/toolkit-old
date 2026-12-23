@@ -67,6 +67,33 @@ describe("codemap show", () => {
         });
     });
 
+    it("prints a note written over several lines on one", async () => {
+        const project = await createCliProject({
+            ...sources,
+            "docs/graph/notes/src/price.ts.yml": [
+                "schema: 1",
+                "nodes:",
+                '    "src/price.ts#withTax":',
+                "        summary: >",
+                "            Adds the tax",
+                "            to a price.",
+                "        outputs: |",
+                "            The price",
+                "            to pay.",
+                "",
+            ].join("\n"),
+        });
+
+        const { stdout } = await runCommand(project, [
+            "show",
+            "src/price.ts#withTax",
+        ]);
+
+        expect(stdout).toContain(
+            "    Summary: Adds the tax to a price.\n    Outputs: The price to pay.\n",
+        );
+    });
+
     it("counts a file with what it declares", async () => {
         const project = await createCliProject(sources);
 

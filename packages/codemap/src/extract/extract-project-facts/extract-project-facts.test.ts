@@ -98,3 +98,41 @@ it("gives the same facts with and without an unrelated file, first or last", asy
     expect(text).toContain('"returns":"typeof shapes"');
     expect(text).not.toContain("codemap-test-");
 }, 60_000);
+
+it("knows a DTO from a controller of another package", async () => {
+    const directory = await createTemporaryDirectory();
+    const tsconfig = JSON.stringify({
+        compilerOptions: { experimentalDecorators: true },
+        include: ["src"],
+    });
+    const entry = (name: string) => ({ id: `pkg:${name}`, name, path: name });
+    await writeFiles(directory, {
+        "codemap.config.json": JSON.stringify({
+            schema: 1,
+            root: ".",
+            tsconfig: "tsconfig.json",
+            packages: [entry("dto"), entry("api")],
+            include: ["src/**/*.ts"],
+            exclude: [],
+            out: { facts: "facts", notes: "notes", view: "view" },
+        }),
+        "dto/tsconfig.json": tsconfig,
+        "dto/src/create.ts": "export class Create {}",
+        "api/tsconfig.json": tsconfig,
+        "api/src/api.ts": [
+            'import { Body, Controller } from "@nestjs/common";',
+            'import { Create } from "../../dto/src/create";',
+            "@Controller()",
+            "export class Api { add(@Body() body: Create) { return body; } }",
+        ].join("\n"),
+    });
+    const config = await loadConfig({
+        configPath: path.join(directory, "codemap.config.json"),
+    });
+
+    const kinds = extractProjectFacts(config).flatMap((facts) =>
+        facts.nodes.map(({ id, kind }) => [id, kind]),
+    );
+
+    expect(kinds).toContainEqual(["dto/src/create.ts#Create", "nest-dto"]);
+}, 20_000);

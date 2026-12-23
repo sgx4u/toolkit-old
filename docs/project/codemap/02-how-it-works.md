@@ -33,7 +33,9 @@ pnpm codemap:ci                          # in CI
 
 <h2 id="facts">📋 Facts and notes</h2>
 
-Facts are written by the tool, one JSON file per source file: names, kinds, types and hashes, never code. Notes are YAML that people or agents write. Each note records the hashes of the code it was written for, so a changed function makes its note stale until someone reads it again and runs `codemap ack`.
+Facts are written by the tool, one JSON file per source file: names, kinds, types and hashes, never code. Notes are YAML that people or agents write. Each note records the hashes of the code it was written for, so a changed function makes its note stale until someone reads it again and runs `codemap ack`. Each note also records a hash of its own words: `ack --all-edited` leaves a note alone when its code changed and its words did not.
+
+The code is read one package at a time, so the memory the tool needs follows the largest package, not the size of the repository.
 
 <br />
 

@@ -12,15 +12,23 @@ import type { PathsType } from "../read-package-paths/read-package-paths.type.js
  * Opens one config package as a ts-morph project, using the package's tsconfig
  * and, for imports of other packages, `packagePaths`. The tsconfig's own
  * `paths` win over them. A tsconfig without `paths` takes those of the
- * tsconfigs it lists under `references`, as in a Vite setup.
+ * tsconfigs it lists under `references`, as in a Vite setup. With
+ * `isListingOnly`, the files the tsconfig includes are not read up front, for a
+ * pass that looks only at the files it adds itself.
  * @throws {CodemapConfigError} When the package's tsconfig, or one it references for its `paths`, is missing, not a file or not a JSON object. The message names its path, and a command exits `2`.
  */
 export function createProject(options: {
     config: CodemapConfigType;
     sourcePackage: ResolvedPackageType;
     packagePaths?: PathsType | undefined;
+    isListingOnly?: boolean | undefined;
 }): Project {
-    const { config, sourcePackage, packagePaths = {} } = options;
+    const {
+        config,
+        sourcePackage,
+        packagePaths = {},
+        isListingOnly: skipAddingFilesFromTsConfig = false,
+    } = options;
     assertTsconfigFile(config, sourcePackage);
     const tsConfigFilePath = sourcePackage.tsconfig;
     // Read before ts-morph does, which fails on broken JSON with an assertion.
@@ -32,10 +40,14 @@ export function createProject(options: {
         Object.keys(packagePaths).length === 0 &&
         Object.keys(referencedPaths).length === 0
     ) {
-        return new Project({ tsConfigFilePath });
+        return new Project({ tsConfigFilePath, skipAddingFilesFromTsConfig });
     }
     const paths = { ...packagePaths, ...referencedPaths, ...ownPaths };
-    return new Project({ tsConfigFilePath, compilerOptions: { paths } });
+    return new Project({
+        tsConfigFilePath,
+        skipAddingFilesFromTsConfig,
+        compilerOptions: { paths },
+    });
 }
 
 function assertTsconfigFile(

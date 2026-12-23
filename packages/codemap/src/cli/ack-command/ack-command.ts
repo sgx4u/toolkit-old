@@ -45,13 +45,16 @@ export async function runAckCommand(
         return 2;
     }
 
-    const { edited, unedited, empty } = result;
+    const { edited, unedited, empty, skipped } = result;
     stdout.write(
         [
-            `codemap ack: ${edited.length + unedited.length} acknowledged, ${empty.length} not stamped.\n`,
+            `codemap ack: ${edited.length + unedited.length} acknowledged, ${empty.length + skipped.length} not stamped.\n`,
             ...edited.map((id) => `    ${id} (acknowledged)\n`),
             ...unedited.map((id) => `    ${id} (acknowledged without edit)\n`),
             ...empty.map((id) => `    ${id} (empty summary, not stamped)\n`),
+            ...skipped.map(
+                (id) => `    ${id} (code changed, note did not, not stamped)\n`,
+            ),
         ].join(""),
     );
     return selection.kind === "ids" && empty.length > 0 ? 1 : 0;

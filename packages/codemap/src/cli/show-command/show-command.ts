@@ -157,24 +157,24 @@ function formatNode(node: ShownNodeType): string {
         `    ${file}:${line}`,
     ];
     if (note !== null && note.summary !== "") {
-        lines.push(`    Summary: ${note.summary}`);
+        lines.push(`    Summary: ${toOneLine(note.summary)}`);
     }
     if (note !== null && note.rules.length > 0) {
         lines.push(
             "    Rules:",
-            ...note.rules.map((rule) => `        ${rule}`),
+            ...note.rules.map((rule) => `        ${toOneLine(rule)}`),
         );
     }
     if (note !== null && Object.keys(note.inputs).length > 0) {
         lines.push(
             "    Inputs:",
             ...Object.entries(note.inputs).map(
-                ([name, text]) => `        ${name}: ${text}`,
+                ([name, text]) => `        ${name}: ${toOneLine(text)}`,
             ),
         );
     }
     if (note !== null && note.outputs !== "") {
-        lines.push(`    Outputs: ${note.outputs}`);
+        lines.push(`    Outputs: ${toOneLine(note.outputs)}`);
     }
     if (attention.length > 0) {
         lines.push(`    Note needs attention: ${attention.join(", ")}`);
@@ -187,6 +187,11 @@ function formatNode(node: ShownNodeType): string {
     );
 
     return lines.map((text) => `${escapeControls(text)}\n`).join("");
+}
+
+/** A note text written over several lines, such as a YAML block, on one. */
+function toOneLine(text: string): string {
+    return text.trim().replaceAll(/\s*\n\s*/gu, " ");
 }
 
 function formatLinks(title: string, links: readonly ShownLinkType[]): string[] {

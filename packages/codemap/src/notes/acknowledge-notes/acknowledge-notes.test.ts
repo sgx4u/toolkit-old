@@ -38,6 +38,7 @@ describe("acknowledgeNotes", () => {
             edited: [],
             unedited: ["src/a.ts"],
             empty: ["src/a.ts#a"],
+            skipped: [],
         });
         expect(
             await readFile(
@@ -45,7 +46,7 @@ describe("acknowledgeNotes", () => {
                 "utf8",
             ),
         ).toMatch(
-            /^schema: 1\nfile:\n {4}summary: A\.\n {4}reviewed: \{ file: "?[0-9a-f]{12}"? \}\nnodes:\n {4}"src\/a\.ts#a":\n {8}summary:\n$/u,
+            /^schema: 1\nfile:\n {4}summary: A\.\n {4}reviewed:\n {8}file: "?[0-9a-f]{12}"?\n {8}text: "?[0-9a-f]{12}"?\nnodes:\n {4}"src\/a\.ts#a":\n {8}summary:\n$/u,
         );
     });
 });

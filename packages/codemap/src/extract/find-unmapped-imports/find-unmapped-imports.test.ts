@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { createInMemorySourceFiles } from "../../../test/in-memory-source-files.js";
-import { findUnmappedImports } from "./find-unmapped-imports.js";
+import {
+    collectUnmappedImports,
+    formatUnmappedImports,
+} from "./find-unmapped-imports.js";
+import type { UnmappedImportsType } from "./find-unmapped-imports.type.js";
 
-describe("findUnmappedImports", () => {
+describe("collectUnmappedImports", () => {
     it("names each unreached import of a configured package once, with its importers", () => {
         const [first, second] = createInMemorySourceFiles({
             "/repo/src/a.ts": [
@@ -17,17 +21,25 @@ describe("findUnmappedImports", () => {
             "/repo/src/b.ts": 'import "@x/a/gone";',
         });
 
-        expect(
-            findUnmappedImports({
+        const found: UnmappedImportsType = {
+            importers: new Map(),
+            unresolvedAliases: new Set(),
+        };
+        // One call per package, adding to the same findings.
+        for (const [path, sourceFile] of [
+            ["src/a.ts", first!],
+            ["src/b.ts", second!],
+        ] as const) {
+            collectUnmappedImports({
                 root: "/repo",
-                entries: [
-                    { path: "src/a.ts", sourceFile: first! },
-                    { path: "src/b.ts", sourceFile: second! },
-                ],
+                entries: [{ path, sourceFile }],
                 sourcePaths: new Set(["src/a.ts", "src/b.ts"]),
                 packageNames: ["@x/a"],
-            }),
-        ).toEqual([
+                found,
+            });
+        }
+
+        expect(formatUnmappedImports(found)).toEqual([
             'the import "@x/a" does not reach a mapped file, so no use through it is listed (imported by src/a.ts)',
             'the import "@x/a/gone" does not reach a mapped file, so no use through it is listed (imported by src/a.ts and 1 more)',
             'the import "@x/a/user.service" does not reach a mapped file, so no use through it is listed (imported by src/a.ts)',

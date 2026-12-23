@@ -3,6 +3,7 @@ import type { StringLiteral } from "ts-morph";
 import { compareCodeUnits } from "../../utils/compare-code-units.util.js";
 import type { SourceFileEntryType } from "../list-source-files/list-source-files.type.js";
 import { toMappedFilePath } from "../to-mapped-file-path/to-mapped-file-path.js";
+import type { UnmappedImportsType } from "./find-unmapped-imports.type.js";
 
 /** The extensions of a file that is not code. */
 const ASSET_EXTENSIONS =
@@ -21,19 +22,18 @@ const ALIAS_ASSET = new RegExp(`\\.(?:${ASSET_EXTENSIONS})$|\\?`, "u");
 const NAMED_ALIAS_COUNT = 3;
 
 /**
- * Warns of each import of a configured package that does not reach a file on
- * the map, once per specifier, because nothing links the two packages there.
- * One more warning counts the imports that match a tsconfig `paths` alias and
- * resolve to no file.
+ * Adds to `found` each import in some files of a configured package that does
+ * not reach a file on the map, and each import that matches a tsconfig `paths`
+ * alias and resolves to no file.
  */
-export function findUnmappedImports(options: {
+export function collectUnmappedImports(options: {
     root: string;
     entries: readonly SourceFileEntryType[];
     sourcePaths: ReadonlySet<string>;
     packageNames: readonly string[];
-}): string[] {
-    const { root, entries, sourcePaths, packageNames } = options;
-    const importers = new Map<string, Set<string>>();
+    found: UnmappedImportsType;
+}): void {
+    const { root, entries, sourcePaths, packageNames, found } = options;
 
     for (const { path: filePath, sourceFile } of entries) {
         for (const literal of sourceFile.getImportStringLiterals()) {
@@ -50,11 +50,19 @@ export function findUnmappedImports(options: {
             ) {
                 continue;
             }
-            const files = importers.get(specifier) ?? new Set();
-            importers.set(specifier, files.add(filePath));
+            const files = found.importers.get(specifier) ?? new Set();
+            found.importers.set(specifier, files.add(filePath));
         }
     }
+    collectUnresolvedAliases({ entries, packageNames, found });
+}
 
+/**
+ * One warning per specifier of a configured package, because nothing links the
+ * two packages there, then one that counts the unresolved alias imports.
+ */
+export function formatUnmappedImports(found: UnmappedImportsType): string[] {
+    const { importers, unresolvedAliases } = found;
     const warnings = [...importers.keys()]
         .sort(compareCodeUnits)
         .map((specifier) => {
@@ -63,19 +71,39 @@ export function findUnmappedImports(options: {
                 others.length === 0 ? "" : ` and ${others.length} more`;
             return `the import "${specifier}" does not reach a mapped file, so no use through it is listed (imported by ${first}${more})`;
         });
-    return [...warnings, ...findUnresolvedAliases(entries, packageNames)];
+    if (unresolvedAliases.size === 0) {
+        return warnings;
+    }
+    const sorted = [...unresolvedAliases].sort(compareCodeUnits);
+    const named = sorted
+        .slice(0, NAMED_ALIAS_COUNT)
+        .map((specifier) => `"${specifier}"`)
+        .join(", ");
+    const more =
+        sorted.length > NAMED_ALIAS_COUNT
+            ? ` and ${sorted.length - NAMED_ALIAS_COUNT} more`
+            : "";
+    const count =
+        sorted.length === 1
+            ? "1 import matches"
+            : `${sorted.length} imports match`;
+    return [
+        ...warnings,
+        `${count} a tsconfig path alias but no file, so no use through an alias like this is listed: ${named}${more}`,
+    ];
 }
 
-/** One warning for the alias imports that resolve to no file, or none. */
-function findUnresolvedAliases(
-    entries: readonly SourceFileEntryType[],
-    packageNames: readonly string[],
-): string[] {
-    const unresolved = new Set<string>();
+/** Adds the alias imports that resolve to no file. */
+function collectUnresolvedAliases(options: {
+    entries: readonly SourceFileEntryType[];
+    packageNames: readonly string[];
+    found: UnmappedImportsType;
+}): void {
+    const { entries, packageNames, found } = options;
     for (const { sourceFile } of entries) {
-        const options = sourceFile.getProject().compilerOptions.get();
+        const compilerOptions = sourceFile.getProject().compilerOptions.get();
         // `*` alone matches every import, so it says nothing about an alias.
-        const aliases = Object.keys(options.paths ?? {}).filter(
+        const aliases = Object.keys(compilerOptions.paths ?? {}).filter(
             (pattern) => pattern !== "*",
         );
         for (const literal of sourceFile.getImportStringLiterals()) {
@@ -91,33 +119,14 @@ function findUnresolvedAliases(
                 ts.resolveModuleName(
                     specifier,
                     sourceFile.getFilePath(),
-                    options,
+                    compilerOptions,
                     ts.sys,
                 ).resolvedModule === undefined
             ) {
-                unresolved.add(specifier);
+                found.unresolvedAliases.add(specifier);
             }
         }
     }
-    if (unresolved.size === 0) {
-        return [];
-    }
-    const sorted = [...unresolved].sort(compareCodeUnits);
-    const named = sorted
-        .slice(0, NAMED_ALIAS_COUNT)
-        .map((specifier) => `"${specifier}"`)
-        .join(", ");
-    const more =
-        sorted.length > NAMED_ALIAS_COUNT
-            ? ` and ${sorted.length - NAMED_ALIAS_COUNT} more`
-            : "";
-    const count =
-        sorted.length === 1
-            ? "1 import matches"
-            : `${sorted.length} imports match`;
-    return [
-        `${count} a tsconfig path alias but no file, so no use through an alias like this is listed: ${named}${more}`,
-    ];
 }
 
 /** Whether a specifier fits a `paths` pattern, which holds at most one `*`. */

@@ -46,4 +46,20 @@ describe("listAnchors", () => {
             ),
         ]).toEqual(["a--b-c-d-its-lt"]);
     });
+
+    it("keeps what a code span holds, as GitHub does", () => {
+        expect([
+            ...listAnchors(
+                [
+                    "## The `Array<T>` type",
+                    "## The `<Card>` <sub>part</sub>",
+                    "## A [`Map<K, V>`](./map.md) of `&lt;` and ``a ` <b>``",
+                ].join("\n"),
+            ),
+        ]).toEqual([
+            "the-arrayt-type",
+            "the-card-part",
+            "a-mapk-v-of-lt-and-a--b",
+        ]);
+    });
 });

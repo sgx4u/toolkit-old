@@ -100,9 +100,6 @@ const NEXT_HTTP_METHODS = new Set([
     "DELETE",
 ]);
 
-/** How deep a const's type is searched for literal types. */
-const MAXIMUM_LITERAL_DEPTH = 8;
-
 /** A name that starts with a capital letter, as a component's does. */
 const COMPONENT_NAME = /^[A-Z]/u;
 
@@ -673,9 +670,7 @@ function readConstants(
             type: type.isLiteral() ? type.getBaseTypeOfLiteralType() : type,
             enclosingNode: declaration,
             typeNode: declaration.getTypeNode(),
-            widenLiterals:
-                declaration.getTypeNode() === undefined &&
-                hasNestedLiteral(type, declaration),
+            widenLiterals: declaration.getTypeNode() === undefined,
         });
         fact.type = text;
         if (unresolved) {
@@ -724,6 +719,7 @@ function readDestructuredHandlers(
                 type: element.getType(),
                 enclosingNode: element,
                 typeNode: undefined,
+                widenLiterals: true,
             });
             fact.type = text;
             if (unresolved) {
@@ -731,29 +727,6 @@ function readDestructuredHandlers(
             }
             return fact;
         });
-}
-
-/**
- * Whether an inferred type holds a literal type inside a tuple or object, as
- * `as const` makes it, so its text must be widened.
- */
-function hasNestedLiteral(type: Type, node: Node, depth = 0): boolean {
-    if (depth > MAXIMUM_LITERAL_DEPTH) {
-        return false;
-    }
-    const members = type.isTuple()
-        ? type.getTupleElements()
-        : type.isAnonymous()
-          ? type
-                .getProperties()
-                .map((property) => property.getTypeAtLocation(node))
-          : [];
-    return members.some(
-        (member) =>
-            member.isLiteral() ||
-            member.isBooleanLiteral() ||
-            hasNestedLiteral(member, node, depth + 1),
-    );
 }
 
 function readDefaultExpression(

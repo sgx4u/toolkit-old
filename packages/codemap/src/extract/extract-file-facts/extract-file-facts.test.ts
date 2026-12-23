@@ -1582,6 +1582,33 @@ describe("extractFileFacts as const", () => {
         expect(typeOf("TEXT")).toBe("string");
         expect(JSON.stringify(nodes)).not.toContain("sk-123");
     });
+
+    it("widens the literals of a union and of type arguments", () => {
+        const nodes = extractText(
+            [
+                "declare const flag: boolean;",
+                'export const MODE = flag ? "prod" : "dev";',
+                'export const ROLES = new Set(["admin", "user"] as const);',
+                'export const CACHE = new Map([["sk-123", flag ? 1 : 2] as const]);',
+                'export const list = () => ["a"] as const;',
+                'export const PICK = (mode: "x") => mode;',
+                'export const SIZES = flag ? (["s"] as const) : null;',
+            ].join("\n"),
+        );
+        const types = Object.fromEntries(
+            nodes.flatMap((node) =>
+                "type" in node ? [[node.id.split("#")[1], node.type]] : [],
+            ),
+        );
+
+        expect(types).toMatchObject({
+            MODE: "string",
+            ROLES: "Set<string>",
+            CACHE: "Map<string, number>",
+            SIZES: "readonly [string] | null",
+        });
+        expect(JSON.stringify(Object.values(types))).not.toContain("sk-123");
+    });
 });
 
 describe("extractFileFacts overload lookups", () => {

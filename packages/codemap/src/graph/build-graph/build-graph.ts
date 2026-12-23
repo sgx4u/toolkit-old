@@ -21,7 +21,7 @@ import type {
     GraphType,
 } from "./build-graph.type.js";
 
-/** Kinds with nothing inside them, so they open no layer. */
+/** Kinds with nothing inside them, so they open a layer only for their lines. */
 const LEAF_KINDS: ReadonlySet<string> = new Set(["const", "type"]);
 
 /**
@@ -72,7 +72,7 @@ export function buildGraph(options: {
     const sizes = countHeldNodes(tree);
 
     const layers = new Map<string, GraphLayerType>();
-    for (const layerId of listLayerIds({ tree, facts })) {
+    for (const layerId of listLayerIds({ tree, facts, edges })) {
         const isInsideFile = files.has(layerId) || !tree.children.has(layerId);
         const layer = buildLayer({
             layerId,
@@ -115,17 +115,22 @@ function countHeldNodes(tree: GraphTreeType): Map<string, number> {
 }
 
 /**
- * The project, every node that holds others, and every declaration that is more
- * than a value or a type.
+ * The project, every node that holds others, and every declaration, except a
+ * value or a type that nothing is drawn to or from. A `const` that is called,
+ * or that wraps a function, has lines, and its layer is where they are read.
  */
 function listLayerIds(options: {
     tree: GraphTreeType;
     facts: readonly FileFactsType[];
+    edges: ReadonlyMap<string, readonly GraphEdgeType[]>;
 }): string[] {
-    const { tree, facts } = options;
+    const { tree, facts, edges } = options;
     const declarations = facts.flatMap(({ nodes }) =>
         nodes
-            .filter(({ kind }) => kind !== "file" && !LEAF_KINDS.has(kind))
+            .filter(
+                ({ id, kind }) =>
+                    kind !== "file" && (!LEAF_KINDS.has(kind) || edges.has(id)),
+            )
             .map(({ id }) => id),
     );
     return [

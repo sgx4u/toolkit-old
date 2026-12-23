@@ -142,7 +142,9 @@ Agents, or people, write the notes; the tool never does. `update` adds the empty
 schema: 1
 file:
     summary: Works out what a customer pays.
-    reviewed: { file: 3f9a0c21d7b4 }
+    reviewed:
+        file: 3f9a0c21d7b4
+        text: 9e27b4c1a05f
 nodes:
     "src/price.ts#withTax":
         summary: Adds the sales tax to a net price.
@@ -151,16 +153,19 @@ nodes:
         outputs: The price the customer pays.
         rules:
             - A price of zero stays zero.
-        reviewed: { body: 5a0e7c3d19f2, facts: 4c8b2f61a0d9 }
+        reviewed:
+            body: 5a0e7c3d19f2
+            facts: 4c8b2f61a0d9
+            text: d1f4a8e90b36
 ```
 
-| Field      | Meaning                                                                                                |
-| ---------- | ------------------------------------------------------------------------------------------------------ |
-| `summary`  | What it is for. The only field that has to be filled.                                                  |
-| `inputs`   | One line for each parameter or prop that needs an explanation, by name.                                |
-| `outputs`  | What comes back.                                                                                       |
-| `rules`    | The business rules it keeps, one sentence each.                                                        |
-| `reviewed` | The hashes of the code the note was written for. [`codemap ack`](#ack) writes them, never you by hand. |
+| Field      | Meaning                                                                                                 |
+| ---------- | ------------------------------------------------------------------------------------------------------- |
+| `summary`  | What it is for. The only field that has to be filled.                                                   |
+| `inputs`   | One line for each parameter or prop that needs an explanation, by name.                                 |
+| `outputs`  | What comes back.                                                                                        |
+| `rules`    | The business rules it keeps, one sentence each.                                                         |
+| `reviewed` | The hashes of the code and of the note's words when it was reviewed. [`codemap ack`](#ack) writes them. |
 
 The `file` entry has only `summary`, `rules` and `reviewed`. A folder has `notes/_folders/<folder>.yml` with a `summary` and `rules`. The project has `notes/_project.yml`, which can also describe `packages` and name the colour groups of the map:
 
@@ -258,11 +263,11 @@ Reads every source file the config includes and writes one facts file per source
 
 Comments, blank lines, indentation, a formatter's trailing comma and CRLF or LF line endings change none of them. Renaming a local variable changes only `bodyHash`; changing a parameter type changes only `factsHash`.
 
-Each declaration's id is `<path>#<Name>`, and a class member's is `<path>#<Class>.<member>`. An id is unique in its file: a name declared as both a type and a value (an `interface` and a `class` or `const`) is one node, the value's, and two `interface` declarations of one name are one node. A static member whose name an instance member of the same class also has gets `<path>#<Class>.static.<member>`; no other member has a `static` segment. A default export's id ends in `#default`. `export let`, `export var`, members of a `namespace`, a property added to a function as in `Card.Header = …`, and destructured constants, other than the HTTP methods of a `route` file, get no node. A file under any `node_modules` folder is never listed, and a package folder whose name has glob characters, such as `pkg (old)`, is listed as normal. A `const`'s `type` has every literal type widened, `as const` ones included, and no comment ever reaches a fact or a hash. Type text comes from the type checker, with the members of unions, intersections and object types sorted, so an unrelated file cannot change it.
+Each declaration's id is `<path>#<Name>`, and a class member's is `<path>#<Class>.<member>`. An id is unique in its file: a name declared as both a type and a value (an `interface` and a `class` or `const`) is one node, the value's, and two `interface` declarations of one name are one node. A static member whose name an instance member of the same class also has gets `<path>#<Class>.static.<member>`; no other member has a `static` segment. A default export's id ends in `#default`. `export let`, `export var`, members of a `namespace`, a property added to a function as in `Card.Header = …`, and destructured constants, other than the HTTP methods of a `route` file, get no node. A file under any `node_modules` folder is never listed, and a package folder whose name has glob characters, such as `pkg (old)`, is listed as normal. The type the checker infers for a `const` has every literal type widened, inside unions, objects and type arguments too, so `new Set(["a"] as const)` is a `Set<string>`; a type you write on it is kept. No comment ever reaches a fact or a hash. Type text comes from the type checker, with the members of unions, intersections and object types sorted, so an unrelated file cannot change it.
 
 It also lists the file's edges: each import and re-export of another mapped file (`typeOnly` when only types cross), and each call to a mapped declaration, resolved by the type checker. A call of a `const` by its name goes to that `const`, however it is typed or wrapped, and a callable `const` that renames or wraps a function, as `const fast = memo(raw)` does, calls that function. An `import("./file.js")` whose path is written as one string is an import too, marked `dynamic` when the file has no static import of it that stays at run time, so `lazy(() => import("./card.js"))` is listed. A component used as a JSX tag, such as `<Card />`, is a call of that component, and so are a tagged template and a decorator written without parentheses. Reading or writing a property that is a getter or setter calls it, and a class without a constructor calls its base class's. A call it cannot resolve, such as one on an `any` value or through an interface, is counted in `unresolvedCalls` rather than guessed. Calls into packages are left out.
 
-<a id="values"></a>A function passed as a value is not a call: `items.map(format)`, `onClick={save}` and `{ run: format }` add no edge, so `show`, `impact` and the map do not list the code that passes it on. The import between the two files is still listed.
+<a id="values"></a>A function passed as a value is not a call: `items.map(format)`, `onClick={save}` and `{ run: format }` add no edge, so `show`, `impact` and the map do not list the code that passes it on. The import between the two files is still listed. A function run through `.call`, `.apply` or `.bind`, as in `helper.call(scope)`, is not listed either.
 
 NestJS code is recognised by decorators imported from `@nestjs/common`. Modules, controllers, providers, routes and DTOs get their own kinds (`nest-module`, `nest-controller`, `nest-provider`, `nest-route`, `nest-dto`). A route lists its HTTP method and full path, such as `GET /bookmarks/:id`. On the map each method and path is one route, `route:GET /bookmarks/:id`; with more than one package in the config there is one per package, `route:api GET /bookmarks/:id`. A Nest class lists the classes its constructor injects, and a module lists its imports, controllers, providers and exports by id. Anything that cannot be read, such as a provider written as an object, is kept as text and flagged, never guessed.
 
@@ -288,10 +293,11 @@ The lists do not change the exit code. The command takes no arguments besides `-
 
 ```sh
 pnpm exec codemap ack --all-edited
-# codemap ack: 2 acknowledged, 1 not stamped.
+# codemap ack: 2 acknowledged, 2 not stamped.
 #     src/price.ts (acknowledged)
 #     src/price.ts#withTax (acknowledged)
 #     src/cart.ts#total (empty summary, not stamped)
+#     src/cart.ts#count (code changed, note did not, not stamped)
 pnpm exec codemap ack "src/search.ts#rankBy"
 # codemap ack: 1 acknowledged, 0 not stamped.
 #     src/search.ts#rankBy (acknowledged without edit)
@@ -299,7 +305,7 @@ pnpm exec codemap ack "src/search.ts#rankBy"
 
 Marks notes as reviewed against the current code, by setting the hashes under their `reviewed` key. From then on `update` and `check` call such a note stale when its code changes. Only `reviewed` is written; the rest of the file keeps every byte.
 
-- **`--all-edited`** stamps the notes whose `summary`, `inputs`, `outputs` or `rules` differ from git `HEAD`, and the new ones. Staged, unstaged and untracked changes all count. A stale note nobody edited stays stale.
+- **`--all-edited`** stamps the notes whose `summary`, `inputs`, `outputs` or `rules` differ from git `HEAD`, and the new ones. Staged, unstaged and untracked changes all count. A stale note nobody edited stays stale. So does a note whose code changed after its review while its words did not, even when `git` still shows it as edited: `ack` names it as not stamped. A note whose `reviewed` has no `text` hash cannot be told apart this way, and is stamped.
 - **`<id> …`** stamps the named notes, each written as for [`show`](#show). Use it after reading a note that is still true although its code changed. A note that was not edited is printed as `acknowledged without edit`, so a reviewer can see it.
 
 A note with an empty summary is never stamped. Folder and project notes have no hashes, so there is nothing to stamp. The command exits `1` when a named note has an empty summary, and `2` for an unknown id, for `--all-edited` outside a git repository, or for a bad argument; on exit `2` nothing is written.
@@ -318,7 +324,7 @@ Joins the facts and the notes into the map and writes two files to `out.view`:
 - **`graph.json`** holds every layer with its nodes, edges and positions.
 - **`index.html`** draws the map. Open it from disk; it is one file with the styles, the script and the data inside, and its content security policy stops the browser from making any network request. A node whose note is missing or stale has a hatched frame, and a dashed node belongs to another layer.
 
-On the page, double-click a node, or select it and choose **Go inside**, to open what it holds: from the project to a folder, a file and a function. The breadcrumb and the browser's Back button go up again. The address holds the open layer, such as `index.html#dir:src/bookmarks`, so you can share a link to a place.
+On the page, double-click a node, or select it and choose **Go inside**, to open what it holds: from the project to a folder, a file and a function. A `const` that is called, or that wraps a function, opens too, to show those lines. The breadcrumb and the browser's Back button go up again. The address holds the open layer, such as `index.html#dir:src/bookmarks`, so you can share a link to a place.
 
 Selecting a node shows its summary, inputs, return type, rules and the nodes around it on the right. The left side finds and filters:
 

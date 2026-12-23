@@ -148,6 +148,18 @@ function nodeInsertions(options: {
         ];
     }
 
+    if (isMap(nodes) && nodes.flow === true && nodes.items.length === 0) {
+        // `nodes: {}`: the braces go and the stubs become its block mapping.
+        const [start, end] = nodes.range as [number, number, number];
+        return [
+            {
+                offset: lineEnd(text, end - 1),
+                text: missing.map((id) => nodeStub(id, INDENT)).join(""),
+            },
+            { offset: text.slice(0, start).trimEnd().length, end, text: "" },
+        ];
+    }
+
     if (!isMap(nodes) || nodes.flow === true) {
         throw new CodemapNotesError(
             `${notesFilePath} is not a notes file: "nodes" must be a block mapping of node ids.`,

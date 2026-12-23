@@ -92,7 +92,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-- 🟠 **Q-001 — Should `ack --all-edited` restamp a note whose code changed after it was written?** Raised 2026-12-23. A note that was stamped, then went stale before a commit, still differs from `HEAD`, so it is stamped again although nobody reread it. The reviewer recommends skipping a note that has `reviewed` hashes when the code changed since and its text did not, which needs a hash of the note text in `reviewed` and so changes the notes format before 1.0.0. Default applied: no change.
+- 🟠 **Q-001 — Should `ack --all-edited` restamp a note whose code changed after it was written?** Raised 2026-12-23. A note that was stamped, then went stale before a commit, still differs from `HEAD`, so comparing with `HEAD` alone would stamp it again although nobody reread it. Default applied: `reviewed` keeps a `text` hash of the note's words, and `ack --all-edited` skips and names a note whose code changed since its review while its words did not. A note without a `text` hash is stamped.
 
 <br />
 
