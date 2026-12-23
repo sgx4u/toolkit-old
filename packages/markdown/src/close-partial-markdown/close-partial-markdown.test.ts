@@ -148,3 +148,63 @@ describe("closePartialMarkdown of paths and a byte order mark", () => {
         );
     });
 });
+
+describe("closePartialMarkdown of files, definitions and raw HTML", () => {
+    it.each([
+        "Open pages/_app.tsx",
+        "See app/_layout.tsx",
+        "Edit docs/_index.md",
+        "Edit src/*Service.ts",
+        "a/__init__.py",
+        "Go to #_anchor or ?q=*a",
+        "See https://x.io/a_(b)_c?d=*e now.",
+        "Write to _a@x.io or <_a@x.io>",
+        "See [1].\n\n[1]: /docs/_intro",
+        '[a]: /x "see *this"\n[b]: <https://e.com/_y>',
+        "> [a]: /x_",
+        "<!-- TODO rename *args -->",
+        "<!--\n\n**a `b\n",
+        "<pre>\n*a\n</pre>",
+        "<pre>\n*a\n\n_b",
+        "- <!-- *a -->",
+        "a <!-- *b --> c",
+        'a <span title="*b">c</span>',
+    ])("leaves %j as it is", (text) => {
+        expect(closePartialMarkdown(text)).toBe(text);
+    });
+
+    it.each([
+        ["<!-- *a -->\n**b", "<!-- *a -->\n**b**"],
+        ["<pre>\n*a\n</pre>\n\n_b", "<pre>\n*a\n</pre>\n\n_b_"],
+        ["[a]: /x\n**b", "[a]: /x\n**b**"],
+        ["**a <!-- *b -->", "**a <!-- *b -->**"],
+    ])("closes %j", (text, closed) => {
+        expect(closePartialMarkdown(text)).toBe(closed);
+    });
+});
+
+describe("closePartialMarkdown of indented code in lists and quotes", () => {
+    it.each([
+        "- item\n\n      code **x",
+        "1. a\n\n          ```\n",
+        "- a\n  - b\n\n        **x",
+        ">     quoted code **x\n> y\n",
+        ">     quoted code **x",
+        "> a\n>\n>     **x",
+        "-     code **x",
+        "# A\n    **x",
+    ])("leaves %j as it is", (text) => {
+        expect(closePartialMarkdown(text)).toBe(text);
+    });
+
+    it.each([
+        ["- item\n\n  text **x", "- item\n\n  text **x**"],
+        ["- item\n\n    text **x", "- item\n\n    text **x**"],
+        ["- a\n  - b\n\n    **x", "- a\n  - b\n\n    **x**"],
+        ["- a\n\nb\n\n    ```", "- a\n\nb\n\n    ```"],
+        [">     code\n> **y", ">     code\n> **y**"],
+        ["> a\n>\n> **x", "> a\n>\n> **x**"],
+    ])("closes %j", (text, closed) => {
+        expect(closePartialMarkdown(text)).toBe(closed);
+    });
+});

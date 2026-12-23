@@ -248,6 +248,49 @@ describe("htmlToMarkdown against what Markdown would read", () => {
         ["<ul><li>a<ul><li></li></ul></li></ul>", "- a\n\n  - "],
         ["<ul><li>a</li></ul><ul><li>b</li></ul>", "- a\n\n+ b"],
         ["<ol><li>a</li></ol><ol start=3><li>b</li></ol>", "1. a\n\n3) b"],
+        // Bare addresses stay as they are and link to themselves.
+        [
+            "<p>See https://github.com/a/b/blob/main/__init__.py now</p>",
+            "See <https://github.com/a/b/blob/main/__init__.py> now",
+        ],
+        [
+            "<p>https://en.wikipedia.org/wiki/_Test_</p>",
+            "<https://en.wikipedia.org/wiki/_Test_>",
+        ],
+        ["<p>https://x.io/?ids[]=1</p>", "<https://x.io/?ids[]=1>"],
+        ["<p>(http://x.io/a_(b)).</p>", "(<http://x.io/a_(b)>)."],
+        ["<p>www.x.io/_b</p>", "[www.x.io/\\_b](http://www.x.io/_b)"],
+        [
+            "<p>www.x.io/~a~&amp;copy;</p>",
+            "[www.x.io/\\~a\\~&copy](http://www.x.io/~a~&copy);",
+        ],
+        ["<p>See www.x.io/a.</p>", "See www.x.io/a."],
+        ["<p>_a@x.io</p>", "<_a@x.io>"],
+        ["<p>*a_b@x.co.uk*</p>", "\\*<a_b@x.co.uk>\\*"],
+        ["<p>pkg@1.2.3 and a@b</p>", "pkg@1.2.3 and a@b"],
+        ['<a href="/u">https://x.io/_a</a>', "[https://x.io/\\_a](/u)"],
+        // Code that ends in a backslash keeps its closing backtick.
+        ["<p><b><code>C:\\</code></b>drive</p>", "`C:\\`drive"],
+        ["<p><em><code>\\n\\</code></em>a</p>", "`\\n\\`a"],
+        [
+            "<p><code>a\\</code><b><code>x`y</code></b>z</p>",
+            "`a\\`<!---->``x`y``z",
+        ],
+        // Three markers in a row would be a rule.
+        [
+            "<ul><li><ul><li><ul><li></li><li>x</li></ul></li></ul></li></ul>",
+            "-\n  - - \n    - x",
+        ],
+        [
+            "<ul><li>a</li></ul><ul><li><ul><li><ul><li></li></ul></li></ul></li></ul>",
+            "- a\n\n+\n  - - ",
+        ],
+        // A label cannot start a link definition.
+        ['<a href="/u"><code>a]:</code></a>', "[a\\]:](/u)"],
+        ['<a href="/u"><code>a]</code>: b</a>', "[a\\]: b](/u)"],
+        // A dropped mark does not join a character reference.
+        ["<b>&amp;</b>copy;", "&<!---->copy;"],
+        ["<b>&amp;co</b>py;", "**&co**py;"],
     ])("converts %j", (html, markdown) => {
         expect(htmlToMarkdown(html)).toBe(markdown);
     });

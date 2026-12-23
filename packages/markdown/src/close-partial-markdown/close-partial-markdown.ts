@@ -10,15 +10,26 @@ const fenceExpression =
     /^((?:[ \t]{0,3}>)*)([ \t]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)?)(`{3,}|~{3,})(.*)$/;
 
 const quoteExpression = /^(?:[ \t]{0,3}>)*/;
-const listExpression = /^[ \t]*(?:[-*+]|\d{1,9}[.)])(?:[ \t]|$)/;
+/** A list item: its indent, its marker and the spaces after it. */
+const listExpression = /^([ \t]*)([-*+]|\d{1,9}[.)])(?=[ \t]|$)([ \t]*)/;
+
+/** A line that starts an HTML comment, or a block whose content is not Markdown. */
+const rawStartExpression =
+    /^[ \t]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)?<(!--|(?:pre|script|style|textarea)(?=[\s>]|$))/i;
+const commentEndExpression = /-->/;
+const rawEndExpression = /<\/(?:pre|script|style|textarea)>/i;
+
+/** One line of link definitions, whose address and title are not markup. */
+const definitionExpression =
+    /(?:[ \t]{0,3}>)*[ \t]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)?\[(?!\^)(?:\\.|[^\\[\]\r\n])+\]:[ \t]*(?:<[^<>\r\n]*>?|[^\s<]\S*)?(?:[ \t]+(?:"[^"\r\n]*"?|'[^'\r\n]*'?|\([^()\r\n]*\)?))?[ \t]*(?:\r\n?|\n|$)/y;
 
 /** The markers a block starts with, which are not inline markup. */
 const blockStartExpression =
     /^(?:[ \t]{0,3}>)*[ \t]*(?:(?:[-*+]|\d{1,9}[.)])(?:[ \t]+|$)(?:\[[ xX]\][ \t]+)?|#{1,6}(?:[ \t]+|$))?/;
 
-/** A bare address or an angle bracket one, whose `_` and `*` are text. */
+/** A bare address, an angle bracket one or a tag, whose `_` and `*` are text. */
 const addressExpression =
-    /<[a-z][a-z\d+.-]*:[^\s<>]*>|https?:\/\/[^\s<>()[\]`]*[^\s<>()[\]`*_~.,:;!?'"]/iy;
+    /<[a-z][a-z\d+.-]*:[^\s<>]*>|<\/?[a-z][a-z\d-]*(?=[\s/>])[^<>]*>|https?:\/\/[^\s<>[\]`]*[^\s<>[\]`*_~.,:;!?'"]|<[\w.!#$%&'*+/=?^`{|}~-]+@[a-z\d-]+(?:\.[a-z\d-]+)*>/iy;
 
 const spaceExpression = /^\s?$/u;
 const punctuationExpression = /^[\p{P}\p{S}]$/u;
@@ -60,10 +71,12 @@ type InlineStateType = {
  * completed. In the last paragraph, list item, heading or table cell, open
  * bold, italic, strikethrough and code get their closing marks, a mark with
  * nothing after it yet is removed, a link whose address is not finished keeps
- * only its label, and an unfinished image is removed. Markers in code and
- * addresses are left alone, and so are `snake_case`, `2 * 3`, `*.ts`, a path
- * with marks such as `src/**\/*.ts`, and a single `~`. A byte order mark
- * stays at the start. Markdown with every mark paired comes back as it is. A mark with
+ * only its label, and an unfinished image is removed. Markers in code, HTML
+ * comments and tags, `pre`, `script`, `style` and `textarea` blocks, link
+ * definitions and addresses are left alone, and so are `snake_case`, `2 * 3`,
+ * `*.ts`, a path with marks such as `src/**\/*.ts` or `pages/_app.tsx`, and a
+ * single `~`. A byte order mark stays at the start. Markdown with every mark
+ * paired comes back as it is. A mark with
  * no partner is read as one still being written, so a finished text whose last
  * block holds a literal one, such as `a [ b` or `f(*args)`, changes too.
  * Nothing throws.
@@ -89,19 +102,22 @@ function closeText(text: string): string {
     let offset = 0;
     let blockStart = 0;
     let fence: { quote: string; indent: number; marker: string } | undefined;
+    let raw: { end: RegExp; quotes: number } | undefined;
+    /** Where the content of each open list item starts. */
+    let items: number[] = [];
+    let quotes = 0;
     let isFresh = true;
-    let isList = false;
     let isCode = false;
-    let isQuote = false;
     let isEnded = false;
 
     for (const written of lines) {
         const line = written.replace(/[\r\n]+$/, "");
         const lineStart = offset;
         offset += written.length;
+        const quote = quoteExpression.exec(line)![0];
+        const depth = countQuotes(quote);
         if (fence !== undefined) {
-            const quote = quoteExpression.exec(line)![0];
-            if (countQuotes(quote) >= countQuotes(fence.quote)) {
+            if (depth >= countQuotes(fence.quote)) {
                 if (isClosingFence(line.slice(quote.length), fence)) {
                     fence = undefined;
                     blockStart = offset;
@@ -112,41 +128,96 @@ function closeText(text: string): string {
             fence = undefined;
             blockStart = lineStart;
         }
+        if (raw !== undefined && depth >= raw.quotes) {
+            if (raw.end.test(line)) {
+                raw = undefined;
+                blockStart = offset;
+                isFresh = true;
+            }
+            continue;
+        }
+        raw = undefined;
 
+        // What follows the quote marks and the one space after them.
+        const content = line.slice(quote.length).replace(depth ? /^ / : "", "");
+        if (depth !== quotes) items = [];
+        const item = listExpression.exec(content);
+        const width = measureIndent(content);
+        if (content.trim() !== "" && (isFresh || item !== null)) {
+            while (items.length > 0 && width < items.at(-1)!) items.pop();
+        }
         const isIndented: boolean =
-            !isList && (isFresh || isCode) && /^(?: {4}|\t)/.test(line);
+            content.trim() !== "" &&
+            (isFresh || isCode || isEnded) &&
+            width >= (items.at(-1) ?? 0) + 4;
         const opening = isIndented ? null : fenceExpression.exec(line);
         if (opening !== null && !isBacktickInfo(opening[3]!, opening[4]!)) {
-            const [, quote = "", indent = "", marker = ""] = opening;
-            fence = { quote, indent: indent.length, marker };
+            const [, marks = "", indent = "", marker = ""] = opening;
+            fence = { quote: marks, indent: indent.length, marker };
+            if (item !== null) items.push(indent.length);
+            quotes = depth;
             isFresh = true;
+            isCode = false;
             continue;
         }
-        if (line.trim() === "") {
+        if (content.trim() === "") {
             blockStart = offset;
             isFresh = true;
+            quotes = depth;
             continue;
         }
 
-        const isItem = listExpression.test(line);
-        const isQuoted = line.trimStart().startsWith(">");
-        isCode = isIndented;
+        const start = isIndented ? null : rawStartExpression.exec(content);
+        if (start !== null) {
+            const end =
+                start[1] === "!--" ? commentEndExpression : rawEndExpression;
+            if (!end.test(line)) raw = { end, quotes: depth };
+            quotes = depth;
+            isCode = false;
+            isFresh = true;
+            blockStart = offset;
+            continue;
+        }
+
+        // Five spaces after a marker start indented code in the item.
+        const isItemCode: boolean = !isIndented && (item?.[3]!.length ?? 0) > 4;
+        if (!isIndented && item !== null) {
+            const space = isItemCode ? 1 : item[3]!.length || 1;
+            items.push(width + item[2]!.length + space);
+        }
         const isHeading = /^ {0,3}#{1,6}(?:\s|$)/.test(line);
         const isRow = line.trimStart().startsWith("|");
-        const isStart = isItem || isHeading || isRow || isQuoted !== isQuote;
+        const isStart =
+            item !== null ||
+            isHeading ||
+            isRow ||
+            depth !== quotes ||
+            (isCode && !isIndented);
         if (isStart || isEnded) blockStart = lineStart;
         // Nothing carries on from a heading or a table row to the next line.
         isEnded = isHeading || isRow || ruleExpression.test(line);
-        isQuote = isQuoted;
-        isList = isItem || (isList && (!isFresh || line.startsWith(" ")));
+        isCode = isIndented || isItemCode;
+        quotes = depth;
         isFresh = false;
     }
 
     if (fence !== undefined) return closeFence(text, fence);
-    // A last line of indented code is left as it is.
-    if (isCode || blockStart >= text.length) return text;
+    // Unfinished raw HTML and a last line of indented code are left as they are.
+    if (raw !== undefined || isCode || blockStart >= text.length) return text;
 
     return text.slice(0, blockStart) + closeInline(text.slice(blockStart));
+}
+
+/** How many columns of spaces and tabs a line starts with. */
+function measureIndent(line: string): number {
+    let width = 0;
+    for (const character of line) {
+        if (character === " ") width += 1;
+        else if (character === "\t") width += 4 - (width % 4);
+        else break;
+    }
+
+    return width;
 }
 
 /** How many quote marks a line starts with. */
@@ -202,7 +273,7 @@ function closeInline(block: string): string {
     const start = blockStartExpression.exec(block)![0].length;
     const from = block.trimStart().startsWith("|")
         ? Math.max(start, findLastCell(block))
-        : start;
+        : Math.max(start, findDefinitionsEnd(block));
     if (ruleExpression.test(block.trimEnd())) return block;
 
     const state = readInline(block, from);
@@ -239,6 +310,17 @@ function closeInline(block: string): string {
     return `${content}${closers}${body.slice(content.length)}`;
 }
 
+/** Offset after the link definitions that the block starts with. */
+function findDefinitionsEnd(block: string): number {
+    let end = 0;
+    definitionExpression.lastIndex = 0;
+    while (end < block.length && definitionExpression.test(block)) {
+        end = definitionExpression.lastIndex;
+    }
+
+    return end;
+}
+
 /** Offset after the last `|` of a table row that no `\` escapes. */
 function findLastCell(block: string): number {
     let index = block.lastIndexOf("|");
@@ -269,7 +351,10 @@ function readInline(block: string, from: number): InlineStateType {
             character === "<" || character === "h"
                 ? addressExpression.exec(block)?.[0]
                 : undefined;
-        if (address !== undefined) index += address.length;
+        if (block.startsWith("<!--", index)) {
+            const close = block.indexOf("-->", index + 4);
+            index = close === -1 ? block.length : close + 3;
+        } else if (address !== undefined) index += address.length;
         else if (character === "\\") index += 2;
         else if (character === "`") {
             index = readCode(block, index, lastRuns, state);
@@ -436,7 +521,10 @@ function readMark(
         }
     }
     if (left === 0 || (marker === "~" && length === 1)) return end;
-    if (left === length && isPathRun(before, after)) {
+    if (
+        left === length &&
+        isPathRun(block.slice(index, end), before, block.slice(end, end + 64))
+    ) {
         // The `_` of `*_test.go` belongs to the same file name.
         while (block.charAt(end) === "_") end += 1;
         return end;
@@ -455,12 +543,18 @@ function readMark(
 }
 
 /**
- * Whether a run that closes nothing is part of a path or a file pattern, as
- * in `src/*`, `**\/*.ts` or `file.*`, and so opens nothing.
+ * Whether a run that closes nothing is part of a path, a file pattern or an
+ * address, as in `src/*`, `**\/*.ts`, `file.*` or `_a@example.com`, and so
+ * opens nothing. `rest` is the text after the run.
  */
-function isPathRun(before: string, after: string): boolean {
+function isPathRun(run: string, before: string, rest: string): boolean {
+    if (/^[\w.+-]*@[a-z\d-]+\.[a-z]/i.test(rest)) return true;
+    const after = rest.charAt(0);
     const isNameAfter = !/^(?:$|[\s/._*-])/.test(after);
-    if (before === "/" || before === ".") return !isNameAfter;
+    // A name after `/`, `#` or `=` is part of it, as in `pages/_app.tsx`,
+    // but `and/**or` is bold.
+    if (/[/#=]/.test(before)) return !isNameAfter || /^(?:\*|__?)$/.test(run);
+    if (before === ".") return !isNameAfter;
 
     return after === "/" && !wordExpression.test(before);
 }

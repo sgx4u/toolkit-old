@@ -5,6 +5,7 @@ import {
     italicMark,
     readInlinePieces,
     strikeMark,
+    writeText,
     type InlinePieceType,
 } from "./read-inline.js";
 import type { RenderContextType } from "./render-context.js";
@@ -177,7 +178,7 @@ function writeRange({
         const right = end === to ? after : peek(line, end, to, open, isInLink);
         let part: string;
         if (wrapper === undefined) {
-            part = writePiece(line, index);
+            part = writePiece(line, index, isInLink);
         } else if (wrapper.mark === 0) {
             const label = writeRange({
                 line,
@@ -200,8 +201,11 @@ function writeRange({
                 before: `${tail}${delimiter}`,
                 after: `${delimiter}${right}`,
             });
+            const last = line.pieces[end - 1]!;
+            // A `\` at the end of code does not escape the closing backtick.
+            const isCodeEnd = last.kind === "code" && inside.endsWith("`");
             part =
-                wrap(inside, delimiter, tail, right) ??
+                wrap(inside, delimiter, tail, right, isCodeEnd) ??
                 // Without the mark, the inside stands next to other text.
                 writeRange({
                     line,
@@ -228,7 +232,11 @@ function writeRange({
                 parts[last] = parts[last]!.slice(0, -1);
                 part = part.slice(1);
             } else if (
-                isGlued(tail, part, previous.marks & piece.marks & ~open)
+                isGlued(tail, part, {
+                    reopened: previous.marks & piece.marks & ~open,
+                    isAfterCode: previous.kind === "code",
+                }) ||
+                isReference(tail, part)
             ) {
                 part = `<!---->${part}`;
             }
@@ -244,7 +252,8 @@ function writeRange({
             part = `\\${part}`;
         }
         parts.push(part);
-        tail = `${tail}${part}`.slice(-8);
+        // Long enough for the longest character reference.
+        tail = `${tail}${part}`.slice(-40);
         index = end;
     }
 
@@ -256,12 +265,32 @@ function writeRange({
  * would be read as one run at the seam of `tail` and `part`. An empty comment,
  * which shows nothing, keeps them apart.
  */
-function isGlued(tail: string, part: string, reopened: number): boolean {
+function isGlued(
+    tail: string,
+    part: string,
+    { reopened, isAfterCode }: { reopened: number; isAfterCode: boolean },
+): boolean {
     const first = part.charAt(0);
     if (!tail.endsWith(first)) return false;
-    if (first === "`") return tail.at(-2) !== "\\";
+    // In code, a `\` before the closing backtick is text.
+    if (first === "`") return isAfterCode || tail.at(-2) !== "\\";
 
     return reopened !== 0 && /[*~]/.test(first) && tail.at(-2) !== "\\";
+}
+
+/**
+ * Whether `tail` and `part` would together spell a character reference, such
+ * as `&copy;`, which neither of them holds alone.
+ */
+function isReference(tail: string, part: string): boolean {
+    const start = /(?<!\\)&#?[a-z\d]{0,32}$/i.exec(tail)?.[0];
+    const end = /^#?[a-z\d]{0,32};/i.exec(part)?.[0];
+
+    return (
+        start !== undefined &&
+        end !== undefined &&
+        /^&#?[a-z\d]+;$/i.test(`${start}${end}`)
+    );
 }
 
 /** The link or mark that starts at `index` and reaches furthest. */
@@ -322,21 +351,24 @@ function peek(
 
     return isWrapped === undefined && start !== ""
         ? start
-        : `${start}${writePiece(line, index).slice(0, 2)}`;
+        : `${start}${writePiece(line, index, isInLink).slice(0, 2)}`;
 }
 
 /** Writes one piece without its marks and link. */
-function writePiece(line: LineType, index: number): string {
+function writePiece(line: LineType, index: number, isInLink: boolean): string {
     const { kind, text } = line.pieces[index]!;
     if (kind === "break") return line.lineBreak;
     if (kind === "image") return text;
-    if (kind === "code") return writeCode(text);
+    // A `]` in the code of a label can turn the line into a link definition.
+    const isDefinition = isInLink && /\]:|\]$/.test(text);
+    if (kind === "code" && !isDefinition) return writeCode(text);
     if (kind === "space") return " ";
     // What stands around the text decides what has to be escaped.
     const piece = line.pieces[index]!;
     const before = isSpaceBeside(piece, line.pieces[index - 1]) ? " " : "";
     const after = isSpaceBeside(piece, line.pieces[index + 1]) ? " " : "";
-    const escaped = escapeText(`${before}${text}${after}`, line.isTildePaired);
+    const write = isInLink ? escapeText : writeText;
+    const escaped = write(`${before}${text}${after}`, line.isTildePaired);
 
     return escaped.slice(before.length, escaped.length - after.length);
 }
@@ -375,6 +407,7 @@ function wrap(
     mark: string,
     before: string,
     after: string,
+    isCodeEnd: boolean,
 ): string | undefined {
     let inside = text.trim();
     if (inside === "") return text;
@@ -404,8 +437,9 @@ function wrap(
     }
     if (end === "" && wordStartExpression.test(following)) {
         const isEscaped =
+            !isCodeEnd &&
             findRunStart(inside.slice(0, -1), "\\") % 2 !==
-            (inside.length - 1) % 2;
+                (inside.length - 1) % 2;
         const marked = isEscaped ? "" : readEndMarks(inside);
         const rest = inside.slice(0, inside.length - marked.length);
         if (hasOtherMark(marked, mark)) return undefined;

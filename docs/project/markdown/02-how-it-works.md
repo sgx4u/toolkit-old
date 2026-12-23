@@ -66,7 +66,7 @@ extractMarkdownTables("| name |\n| --- |\n| a |");
 
 <h2 id="changing">🔧 Changing a document</h2>
 
-`replaceMarkdownLinks` rewrites only the addresses, so code and every other character stay. `closePartialMarkdown` closes the marks and the code fence that a cut-off text leaves open, and drops a link address that is not finished. A `*` in a path such as `src/**/*.ts` stays text. It guesses: a literal mark with no partner near the end is closed too.
+`replaceMarkdownLinks` rewrites only the addresses, so code and every other character stay. `closePartialMarkdown` closes the marks and the code fence that a cut-off text leaves open, and drops a link address that is not finished. A mark in a path such as `src/**/*.ts` or `pages/_app.tsx`, in an address, a link definition, an HTML comment or a `pre` block stays text. It guesses: a literal mark with no partner near the end is closed too.
 
 ```ts
 import { closePartialMarkdown } from "@sgx4u/markdown-toolkit";
@@ -92,7 +92,7 @@ escapeMarkdown("2 * 3 * 4");
 
 <h2 id="converting">🔁 Converting HTML</h2>
 
-`htmlToMarkdown` keeps headings, lists, links, images, quotes, code and tables, and leaves out scripts and styles. A cell that spans rows or columns leaves empty cells. Some formatting cannot be written in Markdown: punctuation moves outside bold or italic beside a letter, a mark is left out where code or a link stands at that edge, and marks inside code are dropped. The function's own documentation lists what is lost. `ignoreTags` leaves out more, such as a menu.
+`htmlToMarkdown` keeps headings, lists, links, images, quotes, code and tables, and leaves out scripts and styles. A cell that spans rows or columns leaves empty cells. A bare web or email address still links to itself, so it is written as `<https://example.com/a_b>` and not with escapes inside it. Some formatting cannot be written in Markdown: punctuation moves outside bold or italic beside a letter, a mark is left out where code or a link stands at that edge, and marks inside code are dropped. The function's own documentation lists what is lost. `ignoreTags` leaves out more, such as a menu.
 
 ```ts
 import { htmlToMarkdown } from "@sgx4u/markdown-toolkit";

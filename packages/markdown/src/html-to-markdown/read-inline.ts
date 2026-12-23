@@ -236,6 +236,11 @@ function readUrl(
         encodeURIComponent(character),
     );
 
+    return writeDestination(url);
+}
+
+/** An address ready to stand between the `(` and `)` of a link. */
+function writeDestination(url: string): string {
     // Markdown decodes a character reference, which could name a scheme.
     return encodeUnpairedParentheses(url).replaceAll(
         /&(?=#?[a-z\d]+;)/gi,
@@ -268,6 +273,68 @@ export function escapeText(text: string, isTildePaired = false): string {
         .replaceAll(isTildePaired ? /~/g : /~(?=~)|(?<=~)~/g, "\\~")
         .replaceAll(/(?<! )\*|\*(?! )/g, "\\*")
         .replaceAll(/(?<![\p{L}\p{N}])_(?! )|(?<! )_(?![\p{L}\p{N}])/gu, "\\_");
+}
+
+/**
+ * An `http` or `https` address, a `www.` one, or an email address. An email
+ * starts only where its run of characters does, which keeps the scan linear.
+ */
+const bareAddressExpression =
+    /(?<![a-z])https?:\/\/[^\s<>]+|(?<![a-z\d./-])www\.[^\s<>]+|(?<![\w.+%&'*~-])[\w.+%&'*~-]+@(?:[a-z\d-]+\.)+[a-z]{2,}(?![\w-])/gi;
+
+/** Punctuation that ends a sentence or a mark and not an address. */
+const trailingExpression = /^[.,:;!?'"*~\\]$/;
+
+/**
+ * Escapes text that is not in a link, and writes each bare address so that it
+ * links to itself: `<…>` around an `http`, `https` or email address, and a
+ * link for a `www.` address that would need an escape.
+ */
+export function writeText(text: string, isTildePaired: boolean): string {
+    let written = "";
+    let copied = 0;
+    for (const match of text.matchAll(bareAddressExpression)) {
+        const address = trimAddress(match[0]);
+        const isWeb = /^https?:/i.test(address);
+        const isWww = !isWeb && /^www\./i.test(address);
+        // Marks in front of an email are not part of it.
+        const lead = isWeb || isWww ? 0 : /^['*~]*/.exec(address)![0].length;
+        const found = address.slice(lead);
+        const start = match.index + lead;
+        if (/^(?:https?:\/\/|www\.)?$/i.test(found) || found.startsWith("@")) {
+            continue;
+        }
+        const escaped = escapeText(found, isTildePaired);
+        if (isWww && escaped === found) continue;
+        written += escapeText(text.slice(copied, start), isTildePaired);
+        written += isWww
+            ? `[${escaped}](http://${writeDestination(found)})`
+            : `<${found}>`;
+        copied = start + found.length;
+    }
+
+    return written + escapeText(text.slice(copied), isTildePaired);
+}
+
+/**
+ * The address without the punctuation after it, and without a `)` or `]`
+ * that has no partner inside it.
+ */
+function trimAddress(address: string): string {
+    const open = { ")": 0, "]": 0 };
+    for (const character of address) {
+        if (character === "(") open[")"] -= 1;
+        else if (character === "[") open["]"] -= 1;
+        else if (character === ")" || character === "]") open[character] += 1;
+    }
+    let end = address.length;
+    for (; end > 0; end -= 1) {
+        const last = address.charAt(end - 1);
+        if ((last === ")" || last === "]") && open[last] > 0) open[last] -= 1;
+        else if (!trailingExpression.test(last)) break;
+    }
+
+    return address.slice(0, end);
 }
 
 /** The text of nodes as written, with a line break for `br`. */

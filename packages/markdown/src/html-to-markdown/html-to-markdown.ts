@@ -40,7 +40,12 @@ const maximumSpan = 100;
  * takes up are left as empty cells. A list right after a list of its kind
  * gets the other marker. Code spans that touch are written as one, and an
  * empty comment `<!---->` keeps apart what would otherwise be read as one run
- * of backticks, `*` or `~`.
+ * of backticks, `*` or `~`, or as a character reference.
+ *
+ * A bare `http`, `https` or email address in text is written between `<` and
+ * `>`, so that CommonMark and GitHub both link to it as it is. A `www.`
+ * address stays as it is, or is written as a link when it needs an escape. A
+ * nested list whose markers would read as a rule starts on the line below.
  *
  * Some things are lost on purpose, since Markdown cannot write them.
  * Punctuation at the edge of bold, italic or strikethrough stays outside when
@@ -50,7 +55,8 @@ const maximumSpan = 100;
  * heading is one line, and so is a table cell, apart from its `<br>`; blocks
  * inside a link or a cell are joined. A table has at most 100 columns, lists
  * and quotes are not indented past 20 levels, and a link with no content is
- * left out. Bold and italic that start or end inside words within each other
+ * left out. Code in a link that could turn it into a link definition, as in
+ * `a]:`, is written as text. Bold and italic that start or end inside words within each other
  * may be read another way, since CommonMark pairs `*` by its neighbours.
  * The content of `script`, `style`, `noscript`, `template`, `title`, `svg`,
  * `math`, `iframe`, `object`, `embed` and `canvas` is left out, as are
@@ -62,6 +68,7 @@ const maximumSpan = 100;
  *
  * @example
  * htmlToMarkdown("<h1>Hi</h1><p>A <b>bold</b> move.</p>") // "# Hi\n\nA **bold** move."
+ * htmlToMarkdown("<p>See https://x.io/_a</p>") // "See <https://x.io/_a>"
  * htmlToMarkdown("<ul><li>One<ul><li>Two</li></ul></li></ul>") // "- One\n  - Two"
  * htmlToMarkdown("<p><b>Title<br><br>Body</b></p>") // "**Title**\n\n**Body**"
  * htmlToMarkdown({ html: '<a href="/docs">Docs</a>', baseUrl: "https://example.com" }) // "[Docs](https://example.com/docs)"
@@ -130,8 +137,9 @@ function append(list: string[], items: readonly string[]): void {
 /** `block` with the other list marker when `previous` ends in the same one. */
 function separateList(previous: string | undefined, block: string): string {
     if (previous === undefined) return block;
-    if (block.startsWith("- ") && previous.startsWith("- ")) {
-        return block.replaceAll(/^- /gm, "+ ");
+    const isDashed = /^-(?=[ \n]|$)/;
+    if (isDashed.test(block) && isDashed.test(previous)) {
+        return block.replaceAll(/^-(?= |$)/gm, "+");
     }
     const isNumbered = /^\d{1,9}\. /;
     return isNumbered.test(block) && isNumbered.test(previous)
@@ -275,7 +283,12 @@ function renderItem(
         body = `[${tick}] ${body}`;
     }
 
-    return `${marker}${indent(body, marker.length, context).trimStart()}`;
+    const indented = indent(body, marker.length, context);
+    const item = `${marker}${indented.trimStart()}`;
+    // Three markers in a row would be read as a rule.
+    if (!/^(?:- *){3,}(?=\n|$)/.test(item)) return item;
+
+    return `${marker.trimEnd()}\n${indented}`;
 }
 
 /** The checkbox that starts an item, also inside its `p` or `label`. */
