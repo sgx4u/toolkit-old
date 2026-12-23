@@ -25,8 +25,8 @@ const TOKEN_COST = 100;
  * JSON, CSV, UUIDs, ISO dates, URLs, Base64, logs, Markdown tables,
  * TypeScript, Python, CSS and HTML, the estimate is from the exact count to 35%
  * over it. On Russian, Hindi and Arabic it is about three times the count, and
- * on Chinese and Japanese about 30% over. A Latin-script language can be a
- * little under. The estimate can be far under for minified code, random
+ * on Chinese and Japanese about 30% over. It can be a little under for some
+ * Latin-script languages and for minified code, and far under for random
  * letters, long runs of different symbols and some scripts, such as Ethiopic.
  * Other models count differently, so keep a margin below a hard limit.
  *
