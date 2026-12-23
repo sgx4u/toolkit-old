@@ -30,13 +30,13 @@ export type UnifiedDiffHunkType = {
 /** One file of a unified diff. */
 export type UnifiedDiffFileType = {
     /**
-     * Old path with `a/` removed. `undefined` when the old side is
-     * `/dev/null`.
+     * Old path without its `a/` or other git prefix. `undefined` when the old
+     * side is `/dev/null` or the diff names no file.
      */
     oldPath: string | undefined;
     /**
-     * New path with `b/` removed. `undefined` when the new side is
-     * `/dev/null`.
+     * New path without its `b/` or other git prefix. `undefined` when the new
+     * side is `/dev/null` or the diff names no file.
      */
     newPath: string | undefined;
     /** Mode from `old mode` or a `deleted file mode` line. */
@@ -51,8 +51,18 @@ export type UnifiedDiffFileType = {
     renameFrom?: string;
     /** Path from `rename to`. */
     renameTo?: string;
+    /** Path from `copy from`. */
+    copyFrom?: string;
+    /** Path from `copy to`. */
+    copyTo?: string;
     /** `true` when the diff marks the file as binary. */
     isBinary?: boolean;
+    /**
+     * Set when the file is not read completely: the index of the first hunk
+     * that cannot be read or that leaves changed lines behind. Such a file
+     * cannot be applied.
+     */
+    brokenHunkIndex?: number;
     /** Hunks of this file, in order. */
     hunks: UnifiedDiffHunkType[];
 };

@@ -28,5 +28,10 @@ describe("formatBytes", () => {
         expect(
             formatBytes({ bytes: 1, maximumFractionDigits: -1 }),
         ).toBeUndefined();
+        for (const maximumFractionDigits of [1.5, 21]) {
+            expect(
+                formatBytes({ bytes: 1234, maximumFractionDigits }),
+            ).toBeUndefined();
+        }
     });
 });

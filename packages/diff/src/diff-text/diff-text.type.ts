@@ -1,9 +1,9 @@
 /**
  * How `diffText` splits each text before it compares.
  *
- * `"line"` keeps each line ending with its line. `"word"` keeps spaces and
- * punctuation as their own tokens. `"grapheme"` compares what a reader sees
- * as one character.
+ * `"line"` keeps each line ending with its line. `"word"` follows the word
+ * rules of `Intl.Segmenter`, which keep `obj.name` as one word.
+ * `"grapheme"` compares what a reader sees as one character.
  */
 export type DiffTextUnitType = "line" | "word" | "grapheme";
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { isTrackingNumber } from "../is-tracking-number/is-tracking-number.js";
 import { getParcelCarrier } from "./get-parcel-carrier.js";
 
 /** The UPU S10 check digit of eight serial digits. */
@@ -79,7 +80,6 @@ describe("getParcelCarrier", () => {
         "9261292700768711948020",
         "5682 8361 0012 732",
         "9600000000000000000001",
-        "RB123456785GB",
         "RB123456786US",
         "RB123456785XX",
         "3318810010",
@@ -156,5 +156,40 @@ describe("getParcelCarrier", () => {
         const start = performance.now();
         expect(getParcelCarrier("1".repeat(100_000))).toBeUndefined();
         expect(performance.now() - start).toBeLessThan(3000);
+    });
+
+    // Examples of the UPU S10-12 standard, DHL's tracking push reference and
+    // Amazon's shipping push notification guide.
+    it.each([
+        ["EE123456785KR", "postal"],
+        ["RR876543216ER", "postal"],
+        ["VA456789015KG", "postal"],
+        ["CP654321092GM", "postal"],
+        ["CV010000155UA", "postal"],
+        ["EE 876 543 216 CA", "postal"],
+        ["JD014600006281230701", "dhl"],
+        ["jd01 4600 0062 8123 0702", "dhl"],
+        ["TBA123456789000", "amazon"],
+        ["TBA987654321000", "amazon"],
+    ])("reads %s as %s", (text, carrier) => {
+        expect(getParcelCarrier(text)).toBe(carrier);
+        expect(isTrackingNumber({ text, carrier })).toBe(true);
+    });
+
+    it.each([
+        "EE123456784KR",
+        "EE123456785ZZ",
+        "E1123456785KR",
+        "JD01460000628123070",
+        "TBA12345678900",
+        "TBA1234567890000",
+    ])("refuses %s", (text) => {
+        expect(getParcelCarrier(text)).toBeUndefined();
+    });
+
+    it("takes a United States postal number as postal when asked", () => {
+        const text = "RB123456785US";
+        expect(getParcelCarrier(text)).toBe("usps");
+        expect(isTrackingNumber({ text, carrier: "postal" })).toBe(true);
     });
 });

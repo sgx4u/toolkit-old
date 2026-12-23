@@ -12,6 +12,9 @@ import * as phonePackage from "./index.js";
 
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
+    findPhoneNumbers: { text: "Call +1 201 555 0123", countries: ["US"] },
+    formatPartialPhoneNumber: { text: "201555", country: "US" },
+    parsePhoneNumber: { text: "2015550123", country: "US" },
     formatPhoneNumber: {
         text: "2015550123",
         country: "US",
@@ -41,9 +44,8 @@ const awkwardNumbers = [
     Number.POSITIVE_INFINITY,
     Number.MAX_SAFE_INTEGER,
 ];
-const awkwardLocale = "en_US";
 
-const bareStringFunctions = new Set(["isPhoneNumber"]);
+const bareStringFunctions = new Set(["isPhoneNumber", "parsePhoneNumber"]);
 
 const functionNames = Object.entries(phonePackage)
     .filter(([, value]) => typeof value === "function")
@@ -69,20 +71,6 @@ describe("input sweep", () => {
                 name,
                 ordinaryArguments[name],
             )) {
-                if (
-                    argument === undefined &&
-                    (name === "listPostalCodeCountries" ||
-                        name === "listVatCountries" ||
-                        name === "listPhoneNumberCountries" ||
-                        name === "listTaxIdCountries" ||
-                        name === "listNationalIdCountries" ||
-                        name === "listPassportNumberCountries" ||
-                        name === "listLicensePlateCountries" ||
-                        name === "listBankCodeCountries")
-                ) {
-                    call();
-                    continue;
-                }
                 call(argument);
             }
         },
@@ -91,18 +79,17 @@ describe("input sweep", () => {
 
 /** Lists the ordinary argument and its awkward forms, all deeply frozen. */
 function listArguments(name: string, ordinary: unknown): unknown[] {
-    const variants: unknown[] = [ordinary, ...listAwkwardValues(ordinary, "")];
+    const variants: unknown[] = [ordinary, ...listAwkwardValues(ordinary)];
     if (
         typeof ordinary === "object" &&
         ordinary !== null &&
         !Array.isArray(ordinary)
     ) {
         for (const [field, value] of Object.entries(ordinary)) {
-            for (const awkward of listAwkwardValues(value, field)) {
+            for (const awkward of listAwkwardValues(value)) {
                 variants.push({ ...ordinary, [field]: awkward });
             }
         }
-        variants.push({ ...ordinary, locale: awkwardLocale });
     }
     if (typeof ordinary === "string" || bareStringFunctions.has(name)) {
         variants.push(...awkwardTexts);
@@ -117,9 +104,8 @@ function listArguments(name: string, ordinary: unknown): unknown[] {
     return variants.map((variant) => freezeDeep(variant));
 }
 
-/** Awkward forms of one value, chosen from the field name and the value's kind. */
-function listAwkwardValues(value: unknown, field: string): unknown[] {
-    if (field === "locale") return [awkwardLocale, "", "en_US"];
+/** Awkward forms of one value, chosen from its kind. */
+function listAwkwardValues(value: unknown): unknown[] {
     if (typeof value === "string") return awkwardTexts;
     if (typeof value === "number") return awkwardNumbers;
     if (Array.isArray(value)) return [[], [""], ["\uD800"]];

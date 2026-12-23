@@ -1,10 +1,15 @@
 {
     "name": "@sgx4u/statistics-toolkit",
     "version": "1.0.0",
-    "description": "Statistics for lists of numbers: averages, spread, percentiles, histograms, outliers, correlation and regression.",
+    "description": "Statistics for lists of numbers: averages, spread, percentiles, histograms, outliers, correlation, regression and chart downsampling.",
     "keywords": [
         "statistics",
         "statistics-toolkit",
+        "percentile",
+        "histogram",
+        "wilson-score",
+        "downsample",
+        "lttb",
         "helpers",
         "typescript",
         "utility"
