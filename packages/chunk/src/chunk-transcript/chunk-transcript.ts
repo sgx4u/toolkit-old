@@ -1,11 +1,5 @@
-import {
-    listAtoms,
-    packAtoms,
-    paragraphRank,
-    type AtomType,
-} from "../utils/atoms.util.js";
 import { readChunkOptions } from "../utils/chunk-options.util.js";
-import { createFits, trimRange } from "../utils/range.util.js";
+import { chunkTexts } from "../utils/segments.util.js";
 import type {
     ChunkTranscriptArgumentsType,
     TranscriptChunkType,
@@ -53,61 +47,28 @@ const timestampPattern =
  * })
  * // [{ text: "Hello there.", start: 0, end: 1000, tokenCount: 2, speakers: [] }, { text: "Next cue.", start: 1000, end: 2000, tokenCount: 2, speakers: [] }]
  * @see {@link chunkText} Splits a cue that does not fit, and plain text.
+ * @see {@link chunkSegments} Splits segments you have already read, such as a transcript in another format.
  * @see {@link chunkTable} Splits tabular data into chunks.
  */
 export function chunkTranscript(
     input: ChunkTranscriptArgumentsType,
 ): TranscriptChunkType[] {
-    const { maxTokens, overlapTokens, countTokens, locale } = readChunkOptions(
-        "chunkTranscript",
-        input,
-    );
+    const options = readChunkOptions("chunkTranscript", input);
     const cues = parseCues(input.transcript);
     if (cues.length === 0) return [];
 
-    const text = cues.map((cue) => cue.text).join("\n");
-    const fits = createFits(text, countTokens, maxTokens);
-    const atoms: AtomType[] = [];
-    // The cue each atom comes from, by the offset the atom starts and ends at.
-    const cueByStart = new Map<number, number>();
-    const cueByEnd = new Map<number, number>();
-    let cueStart = 0;
-    for (const [index, cue] of cues.entries()) {
-        const cueEnd = Math.min(cueStart + cue.text.length + 1, text.length);
-        const cueAtoms = listAtoms({
-            text,
-            range: { start: cueStart, end: cueEnd },
-            rank: paragraphRank,
-            fits,
-            locale,
-            functionName: "chunkTranscript",
-            maxTokens,
-        });
-        for (const atom of cueAtoms) {
-            atoms.push(atom);
-            cueByStart.set(atom.start, index);
-            cueByEnd.set(atom.end, index);
-        }
-        cueStart = cueEnd;
-    }
-
-    return packAtoms({
-        atoms,
-        fits,
-        overlapFits: createFits(text, countTokens, overlapTokens),
-    }).map((range) => {
-        const chunkCues = cues.slice(
-            cueByStart.get(range.start),
-            cueByEnd.get(range.end)! + 1,
-        );
-        const trimmed = trimRange(text, range);
-        const chunk = text.slice(trimmed.start, trimmed.end);
+    return chunkTexts({
+        texts: cues.map((cue) => cue.text),
+        options,
+        functionName: "chunkTranscript",
+    }).map(({ text, tokenCount, first, last }) => {
+        const chunkCues = cues.slice(first, last + 1);
 
         return {
-            text: chunk,
+            text,
             start: chunkCues[0]!.start,
             end: chunkCues.at(-1)!.end,
-            tokenCount: countTokens(chunk),
+            tokenCount,
             speakers: [...new Set(chunkCues.flatMap((cue) => cue.speakers))],
         };
     });
@@ -173,12 +134,15 @@ function readCueText(payload: string): { text: string; speakers: string[] } {
     return { text: text.trim(), speakers };
 }
 
-/** Decodes the character references WebVTT text may hold. */
+/** Decodes the character references that are common in subtitle text. */
 function decodeCharacters(text: string): string {
     return text
         .replaceAll("&lt;", "<")
         .replaceAll("&gt;", ">")
         .replaceAll("&nbsp;", " ")
+        .replaceAll("&quot;", '"')
+        .replaceAll("&apos;", "'")
+        .replaceAll("&#39;", "'")
         .replaceAll("&lrm;", "\u200E")
         .replaceAll("&rlm;", "\u200F")
         .replaceAll("&amp;", "&");

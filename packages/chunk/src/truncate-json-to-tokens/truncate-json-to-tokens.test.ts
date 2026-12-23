@@ -179,6 +179,24 @@ describe("truncateJsonToTokens", () => {
 
         expect(json).toMatch(/^\{"__proto__":"x+… /);
     });
+
+    it("leaves an array whole when the note would be longer", () => {
+        const value = {
+            a: [1],
+            b: [2],
+            c: [3],
+            d: [4],
+            note: "x".repeat(300),
+        };
+        const { json, tokenCount } = truncateJsonToTokens({
+            value,
+            maxTokens: 80,
+            countTokens: (text) => text.length,
+        });
+
+        expect(tokenCount).toBeLessThanOrEqual(80);
+        expect(JSON.parse(json)).toMatchObject({ a: [1], b: [2] });
+    });
 });
 
 /** Builds a nested JSON value from a seed. */
