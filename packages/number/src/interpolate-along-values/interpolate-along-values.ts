@@ -6,7 +6,7 @@ import { blend, toFinite } from "../utils/interpolation.util.js";
  *
  * The values are evenly spaced from amount 0 to 1. An amount outside that goes
  * on along the first or last pair. One value is the answer for every amount. An
- * empty list, or a number that is not finite, gives `undefined`.
+ * empty list, or an amount or a result that is not finite, gives `undefined`.
  *
  * @example
  * interpolateAlongValues({ values: [0, 10, 100], amount: 0.75 }) // 55

@@ -1,4 +1,5 @@
 export type { RoundingModeType } from "./types/rounding-mode.type.js";
+export type { NumberRangeType } from "./types/number-range.type.js";
 
 export { addPrecise } from "./add-precise/add-precise.js";
 export type { AddPreciseArgumentsType } from "./add-precise/add-precise.type.js";
@@ -36,6 +37,11 @@ export { interpolateAlongValues } from "./interpolate-along-values/interpolate-a
 export type { InterpolateAlongValuesArgumentsType } from "./interpolate-along-values/interpolate-along-values.type.js";
 export { damp } from "./damp/damp.js";
 export type { DampArgumentsType } from "./damp/damp.type.js";
+
+export { mergeRanges } from "./merge-ranges/merge-ranges.js";
+export type { MergeRangesArgumentsType } from "./merge-ranges/merge-ranges.type.js";
+export { getNiceTicks } from "./get-nice-ticks/get-nice-ticks.js";
+export type { GetNiceTicksArgumentsType } from "./get-nice-ticks/get-nice-ticks.type.js";
 
 export { areAlmostEqual } from "./are-almost-equal/are-almost-equal.js";
 export type { AreAlmostEqualArgumentsType } from "./are-almost-equal/are-almost-equal.type.js";
@@ -82,6 +88,11 @@ export type { ParseBytesArgumentsType } from "./parse-bytes/parse-bytes.type.js"
 export { formatBytes } from "./format-bytes/format-bytes.js";
 export type { FormatBytesArgumentsType } from "./format-bytes/format-bytes.type.js";
 export { extractNumbers } from "./extract-numbers/extract-numbers.js";
+export { parseCompactNumber } from "./parse-compact-number/parse-compact-number.js";
+export type { ParseCompactNumberArgumentsType } from "./parse-compact-number/parse-compact-number.type.js";
+export { parseNumberRanges } from "./parse-number-ranges/parse-number-ranges.js";
+export { evaluateExpression } from "./evaluate-expression/evaluate-expression.js";
+export type { EvaluateExpressionArgumentsType } from "./evaluate-expression/evaluate-expression.type.js";
 export { getCurrencySymbol } from "./get-currency-symbol/get-currency-symbol.js";
 export type { GetCurrencySymbolArgumentsType } from "./get-currency-symbol/get-currency-symbol.type.js";
 export { getLocaleNumberSymbols } from "./get-locale-number-symbols/get-locale-number-symbols.js";
