@@ -49,7 +49,7 @@ stack       Node · TypeScript strict, ESM · pnpm + Turborepo · Vitest · tsdo
 layout      libraries under packages/<pkg>, private tooling presets under config/<name>, one docs/ for the repo
 modules     array · astronomy · async · boolean · chunk · codemap · color · contrast · crypto · data-format
             date-time · diff · email · embedding · emoji · encoding · git · glob · holiday · html · http · india · json · language
-            llm · markdown · number · object · password · phone · random · redact · search · shell · statistics
+            llm · markdown · number · object · password · phone · qr-code · random · redact · search · shell · statistics
             string · token · tree · unicode · validate · verification → README.md#modules
 planned     cache · error · event · function · geo · id
             locale-data · money · prompt · sse · types · url, not built yet
