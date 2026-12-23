@@ -2,13 +2,13 @@
 id: tree
 type: module
 code: [packages/tree/]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 <div align="center">
 <h1 align="center">⚙️ Tree ⚙️</h1>
 
-<h3 align="center">Builds, flattens, filters, maps and searches trees of plain objects.</h3>
+<h3 align="center">Builds, edits, sorts, lists, filters, maps, totals and searches trees of plain objects.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
@@ -18,7 +18,7 @@ updated: 2026-12-22
 <br />
 
 > [!NOTE]
-> **5 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/tree`](../../../project/tree/README.md).
+> **12 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/tree`](../../../project/tree/README.md).
 
 <br />
 
@@ -36,12 +36,14 @@ updated: 2026-12-22
 
 <h2 id="goal">🎯 Goal</h2>
 
-1. `buildTree` makes a [forest](../../../glossary.md#tree-words) from items that name a parent. An item whose parent is missing is a root, and no item is dropped, also when parents form a cycle.
-2. `flattenTree` lists the nodes, a parent before its children.
-3. `filterTree` keeps the matches and their ancestors, and `mapTree` keeps the shape.
-4. `findTreePath` gives the nodes from the root to the first match.
-5. Nothing throws and nothing mutates its input.
-6. One entry point, `@sgx4u/tree-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
+1. `buildTree` makes a [forest](../../../glossary.md#tree-words) from items that name a parent. An item whose parent is missing is a root, and no item is dropped, also when parents form a cycle. A number id and its text match.
+2. `buildTreeFromPaths` makes a forest of folders and files from a list of paths.
+3. `flattenTree` lists the nodes, a parent before its children, and `listTreeRows` lists the visible rows of a tree view with their depth and place.
+4. `insertTreeNode`, `moveTreeNode`, `removeTreeNodes` and `sortTree` give an edited copy.
+5. `filterTree` keeps the matches and their ancestors, `mapTree` keeps the shape, and `aggregateTree` computes values from the leaves up.
+6. `findTreePath` gives the nodes from the root to the first match.
+7. Nothing throws and nothing mutates its input.
+8. One entry point, `@sgx4u/tree-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
 
 **Out of scope:** graphs; dependency order, which is `sortTopologically` of the [`array`](../array/README.md) package; the DOM and syntax trees.
 **Done when:** the package passes `pnpm check` and its docs match the code.
@@ -53,7 +55,8 @@ updated: 2026-12-22
 ```text
 packages/tree/package.json      name @sgx4u/tree-toolkit, one export ".", scripts
 packages/tree/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
-packages/tree/src/utils/        readArguments, which takes the bare array or the arguments object
+packages/tree/src/types/        TreeNodePositionType, the depth, parent and index that callbacks get
+packages/tree/src/utils/        the walk, the bottom-up rebuild (fold), placing a node (place), the children reader and the bare-array reader
 packages/tree/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
 packages/tree/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary
 packages/tree/README.md         what it is, install, usage, conventions and the list of exports

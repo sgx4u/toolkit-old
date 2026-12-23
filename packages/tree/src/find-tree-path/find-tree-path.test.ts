@@ -141,4 +141,14 @@ describe("findTreePath", () => {
             expect(path?.at(-1)).toBe(first);
         }
     });
+
+    it("gives the predicate the position of the node", () => {
+        const path = findTreePath({
+            array: [{ id: 1, children: [{ id: 2 }, { id: 3 }] }],
+            predicate: (_node, { depth, parent, index }) =>
+                depth === 1 && parent?.id === 1 && index === 1,
+        });
+
+        expect(path?.map((node) => node.id)).toEqual([1, 3]);
+    });
 });
