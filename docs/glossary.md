@@ -335,8 +335,8 @@
 - **Safe redirect** — a redirect target that keeps a browser on the same site, or on a site that is allowed.
 - **Zod-backed check** — a format check whose answer is the one the matching Zod schema gives, with no rule added or removed.
 - **Card brand** — the payment network `getCreditCardBrand` names from the issuer prefix, such as `visa` or `mastercard`.
-- **Parcel carrier** — the carrier `getParcelCarrier` names from a tracking number: `ups`, `fedex`, `usps` or `dhl`.
-- **Tracking number** — a parcel identifier whose format and check digit `isTrackingNumber` accepts for UPS, FedEx, USPS or DHL.
+- **Parcel carrier** — the carrier `getParcelCarrier` names from a tracking number: `ups`, `fedex`, `usps`, `dhl`, `amazon` or `postal`, the postal operator of the country an S10 number ends in.
+- **Tracking number** — a parcel identifier whose format, and check digit where it has one, `isTrackingNumber` accepts for a parcel carrier.
 - **Public IP address** — an IPv4 or IPv6 address that `isPublicIp` accepts as globally reachable. A hostname is resolved first, and the connection is made to the checked address.
 - **Bank code** — the national clearing identifier of a bank or branch, such as a UK sort code, an Australian BSB or an Indian IFSC. A valid shape does not say that the code is issued.
 - **Card expiry** — the month and year through which a payment card stays valid, as `isCardExpiry` reads it.

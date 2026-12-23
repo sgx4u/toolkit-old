@@ -22,7 +22,7 @@ import type { IsTaxIdArgumentsType } from "./is-tax-id.type.js";
  * isTaxId({ text: "AAPPV82611", country: "IN" }) // false
  * @see {@link listTaxIdCountries} Lists the countries this check knows.
  * @see {@link isNationalId} Checks a national identity number.
- * @see {@link isVat} Checks a VAT number.
+ * @see {@link isVat} Checks a VAT number with its prefix.
  */
 export function isTaxId({ text, country }: IsTaxIdArgumentsType): boolean {
     return matchesIdRules(taxIdRulesByCountry[toAsciiUpperCase(country)], text);

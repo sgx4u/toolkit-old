@@ -1,17 +1,36 @@
 /**
  * Issuer identification prefixes used by `getCreditCardBrand`.
  *
- * Visa, Mastercard, American Express, Discover, Diners Club, JCB,
- * UnionPay, Maestro, RuPay, Mir and Troy prefixes are the ranges in the
- * English Wikipedia article "Payment card number", section "Issuer
- * identification number (IIN)", retrieved 2026-12-21:
- * https://en.wikipedia.org/wiki/Payment_card_number
+ * The sources below were retrieved 2026-12-23.
  *
- * Diners Club `300`–`305` is the published refinement of Wikipedia's
- * `30` used by Braintree `credit-card-type` (MIT). Elo prefixes and
- * Hipercard `606282` are the ranges in that same library, which cites
- * the networks' published BIN lists:
+ * - Visa `4`: Visa, "8-Digit BIN Expansion FAQ" for merchants:
+ *   https://usa.visa.com/content/dam/VCOM/global/partner-with-us/documents/na-enca-visa-numerics-faq-merchants.pdf
+ * - Mastercard `51`–`55` and `2221`–`2720`: Mastercard Developers, BIN
+ *   Lookup support:
+ *   https://developer.mastercard.com/bin-lookup/documentation/support/
+ * - American Express `34` and `37`: American Express, "Get started":
+ *   https://www.americanexpress.com/uk/merchant/get-started.html
+ * - Discover `6011`, `644`–`649`, `622126`–`622925` and `6500`–`6589`,
+ *   Diners Club `300`–`305`, `36`, `38` and `39`, and JCB `3528`–`3589`:
+ *   Discover Global Network, "IIN Range Summary" of 2026:
+ *   https://www.discoverglobalnetwork.com/content/dam/discover/en_us/dgn/docs/IPP-VAR-Enabler-Compliance.pdf
+ * - UnionPay `62`: UnionPay International, card using instructions:
+ *   https://m.unionpayintl.com/en/serviceCenter/cardUsingInstructions/816.shtml
+ * - Troy `9792`: the pattern sent by BKM, which runs Troy, to the W3C
+ *   payments working group in 2019:
+ *   https://lists.w3.org/Archives/Public/public-payments-wg/2019Nov/0036.html
+ *
+ * Elo prefixes and Hipercard `606282` are the ranges in Braintree
+ * `credit-card-type` (MIT), which cites the networks' published BIN
+ * lists. No document of Elo or Hipercard was found to check them:
  * https://github.com/braintree/credit-card-type
+ *
+ * Only the English Wikipedia article "Payment card number", section
+ * "Issuer identification number (IIN)", states these ranges; no document
+ * of the scheme was found: the Maestro prefixes, Mir `2200`–`2204`,
+ * RuPay `353`, `356`, `508`, `60`, `65`, `81` and `82`, and Discover
+ * `6590`–`6599`:
+ * https://en.wikipedia.org/wiki/Payment_card_number
  *
  * Wikipedia text is available under Creative Commons Attribution-ShareAlike
  * 4.0. Braintree `credit-card-type` is MIT:
@@ -37,9 +56,8 @@
  * THE SOFTWARE.
  *
  * JCB `2131` and `1800`, UnionPay `81`, Maestro's broad `50`/`56`–`67`
- * blocks, Troy's Discover co-branded `65` BINs, Elo ranges that appear
- * in only one secondary list, and Hipercard `384`/`60` are left out:
- * they were not confirmed on the Wikipedia table.
+ * blocks, Troy's `65`, `36` and `2205` numbers, Elo ranges that appear in
+ * only one secondary list, and Hipercard `384`/`60` are left out.
  */
 export type CardIinRangeType = {
     brand:
