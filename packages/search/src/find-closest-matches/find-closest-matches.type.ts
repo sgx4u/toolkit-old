@@ -29,4 +29,10 @@ export type FindClosestMatchesArgumentsType = {
      * @defaultValue 5
      */
     limit?: number;
+    /**
+     * Ignore case. The `text` of a match is the candidate as it was passed.
+     *
+     * @defaultValue true
+     */
+    ignoreCase?: boolean;
 };

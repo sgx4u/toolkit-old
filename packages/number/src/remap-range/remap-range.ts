@@ -5,7 +5,7 @@ import { blend, toFinite } from "../utils/interpolation.util.js";
  * Moves a number from one range to the same place in another.
  *
  * A range may run downwards. A value outside the source range goes outside the
- * target range unless `clamp` is set. An empty source range, or a number that
+ * target range unless `clamp` is set. An empty source range, or a result that
  * is not finite, gives `undefined`.
  *
  * @example

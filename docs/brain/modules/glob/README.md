@@ -2,13 +2,13 @@
 id: glob
 type: module
 code: [packages/glob/]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 <div align="center">
 <h1 align="center">⚙️ Glob ⚙️</h1>
 
-<h3 align="center">Matches paths against glob patterns, and turns a glob into a regular expression.</h3>
+<h3 align="center">Matches paths against glob patterns, turns a glob into a regular expression, and escapes names.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
@@ -18,7 +18,7 @@ updated: 2026-12-22
 <br />
 
 > [!NOTE]
-> **2 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/glob`](../../../project/glob/README.md).
+> **3 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/glob`](../../../project/glob/README.md).
 
 <br />
 
@@ -36,10 +36,11 @@ updated: 2026-12-22
 
 <h2 id="goal">🎯 Goal</h2>
 
-1. `matchesGlob` checks a path against one [glob](../../../glossary.md#glob-words) or a list of them, with `*`, `**`, `?`, classes, braces and escapes.
-2. `globToRegExp` builds a regular expression with the same meaning.
-3. Nothing throws and nothing mutates its input.
-4. One entry point, `@sgx4u/glob-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
+1. `matchesGlob` checks a path against one [glob](../../../glossary.md#glob-words) or a list of them with `!` exclusions, with `*`, `**`, `?`, classes, braces, number ranges, extended groups and escapes.
+2. `globToRegExp` builds a regular expression with the same meaning from one pattern.
+3. `escapeGlob` makes a file or folder name match only itself.
+4. Nothing throws and nothing mutates its input.
+5. One entry point, `@sgx4u/glob-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
 
 **Out of scope:** reading folders and files; `.gitignore` files, which have rules of their own.
 **Done when:** the package passes `pnpm check` and its docs match the code.
@@ -51,7 +52,9 @@ updated: 2026-12-22
 ```text
 packages/glob/package.json      name @sgx4u/glob-toolkit, one export ".", scripts
 packages/glob/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
-packages/glob/src/utils/        the brace expansion and the pattern reading both functions share
+packages/glob/src/utils/        brace expansion, pattern reading, case folding and class source, which both share
+packages/glob/src/matches-glob/glob-automaton.ts          the automaton `matchesGlob` runs
+packages/glob/src/glob-to-reg-exp/write-glob-reg-exp.ts   the regular expression writer of `globToRegExp`
 packages/glob/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
 packages/glob/src/hostile-input.test.ts   every export finishes a 100,000 character input in time
 packages/glob/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary
@@ -66,9 +69,9 @@ packages/glob/README.md         what it is, install, usage, conventions and the 
 - Names and types follow [verification/D-001](../verification/README.md#d-001) and [D-002](../verification/README.md#d-002): abbreviations are ordinary words, public shapes are `type`. Size limits are fitted under [verification/D-005](../verification/README.md#d-005).
 - The package is not published. Until its first release a change carries no changeset. Do not bump the version, publish, tag or edit `release.yml`.
 - Types are the contract: no run-time check of a typed argument, no function throws, and no function mutates its input.
-- Both functions read a pattern with the same helper, so they agree on every path.
+- `matchesGlob` and `globToRegExp` read a pattern with the same parser, so they agree on every path the expression is built for.
 - `matchesGlob` simulates an automaton and never builds a backtracking expression.
-- Every regular expression on caller text is linear, and `src/hostile-input.test.ts` times every export on 100,000 characters.
+- Every regular expression on caller text is linear, `globToRegExp` refuses a pattern whose expression could backtrack badly, and `src/hostile-input.test.ts` times every export on 100,000 characters.
 - Every export has one ordinary argument in `src/input-sweep.test.ts`, which calls it with awkward values on frozen input and accepts only a return.
 - A choice about one function is a `@decision` line in that function's JSDoc ([Function documentation](../../../../CONTRIBUTING.md#function-documentation)), not a Rule here. A Rule and a `@decision` line are decided: only the Owner changes one.
 

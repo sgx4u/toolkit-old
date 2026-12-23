@@ -4,8 +4,8 @@ import { blend, toFinite } from "../utils/interpolation.util.js";
 /**
  * Blends from `start` to `end` with a soft start and stop.
  *
- * The amount is kept within 0 to 1 and eased with `3t² - 2t³`. A number that is
- * not finite gives `undefined`.
+ * The amount is kept within 0 to 1 and eased with `3t² - 2t³`. An amount or a
+ * result that is not finite gives `undefined`.
  *
  * @example
  * interpolateSmoothstep({ start: 0, end: 100, amount: 0.25 }) // 15.625

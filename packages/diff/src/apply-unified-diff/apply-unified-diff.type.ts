@@ -9,8 +9,12 @@ export type ApplyUnifiedDiffArgumentsType = {
      */
     patch: string | UnifiedDiffFileType;
     /**
-     * How far from the stated line a hunk may search for its context.
-     * The default searches the whole text.
+     * How far a hunk may search for its context from where it is expected:
+     * its stated line, moved by as much as the hunk before it was. A fraction
+     * is cut to a whole number, and a negative number or `NaN` counts as `0`.
+     * When omitted, the whole text is searched.
+     *
+     * @defaultValue `Number.MAX_SAFE_INTEGER`
      */
     maxOffset?: number;
 };
@@ -24,8 +28,16 @@ export type ApplyUnifiedDiffResultType =
           text: string;
       }
     | {
-          /** `false` when a hunk does not fit. */
+          /**
+           * `false` when the patch cannot be applied: a hunk does not fit,
+           * the patch cannot be read completely, a string holds several files,
+           * the change is binary or has no hunk and no file change, or an
+           * added or deleted file does not match the text.
+           */
           applied: false;
-          /** Index of the first hunk that does not fit. */
+          /**
+           * Index of the first hunk that does not fit or cannot be read, and
+           * `0` when the failure belongs to no single hunk.
+           */
           hunkIndex: number;
       };
