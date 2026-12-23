@@ -13,6 +13,16 @@ describe("parseConventionalCommit", () => {
         ]);
     });
 
+    it("keeps a footer line with no blank line before it in the body", () => {
+        expect(
+            parseConventionalCommit("feat: a\n\nbody\nBREAKING CHANGE: x"),
+        ).toMatchObject({
+            breaking: false,
+            body: "body\nBREAKING CHANGE: x",
+            footers: [],
+        });
+    });
+
     it("keeps a later paragraph in the last footer's value", () => {
         expect(
             parseConventionalCommit(

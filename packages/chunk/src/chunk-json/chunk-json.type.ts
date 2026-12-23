@@ -1,13 +1,11 @@
 import type { CountTokensType } from "../types/chunk.type.js";
 
-/** A value `JSON.stringify` can write, and that `chunkJson` can split. */
-export type JsonValueType =
-    | string
-    | number
-    | boolean
-    | null
-    | JsonValueType[]
-    | { [key: string]: JsonValueType };
+/**
+ * A value `JSON.stringify` can write, and that `chunkJson` can split: a
+ * string, a number, a boolean, `null`, or an object or array, such as one
+ * typed as an `interface`. It is read as `JSON.stringify` writes it.
+ */
+export type JsonValueType = string | number | boolean | null | object;
 
 export type ChunkJsonArgumentsType = {
     /** The JSON value to split. */

@@ -231,4 +231,48 @@ describe("chunkTable", () => {
             chunkTable({ rows: [["a"], ["1"]], format: "csv", delimiter }),
         ).toThrow(new RangeError(message));
     });
+
+    it("moves a word that fits whole in the next row", () => {
+        const chunks = chunkTable({
+            rows: [
+                ["id", "note"],
+                ["abcdefgh", "remarkable"],
+            ],
+            maxTokens: 48,
+            overlapTokens: 0,
+            countTokens: (text) => text.length,
+        });
+
+        expect(chunks.map((chunk) => chunk.text.split("\n").at(-1))).toEqual([
+            "| abcdefgh |  |",
+            "|  | remarkable |",
+        ]);
+    });
+
+    it("splits a cell that holds a long run of spaces", () => {
+        const cell = `a${" ".repeat(100)}b`;
+        const chunks = chunkTable({
+            rows: [["n"], [cell]],
+            format: "csv",
+            maxTokens: 20,
+            overlapTokens: 0,
+            countTokens: (text) => text.length,
+        });
+
+        expect(chunks.map(({ text }) => text.slice(2)).join("")).toBe(cell);
+        for (const { tokenCount } of chunks) {
+            expect(tokenCount).toBeLessThanOrEqual(20);
+        }
+    });
+
+    it("keeps a cell that holds a backslash before a pipe", () => {
+        const [chunk] = chunkTable({
+            rows: [
+                ["pattern", "note"],
+                ["grep 'a\\|b'", "x"],
+            ],
+        });
+
+        expect(chunk!.text).toContain("| grep 'a\\\\\\|b' | x |");
+    });
 });
