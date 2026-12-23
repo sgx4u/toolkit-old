@@ -1,5 +1,8 @@
 export type SeverityType = "error" | "warning";
 
+/** How import cycles are reported; `"off"` leaves them out. */
+export type CyclesLevelType = SeverityType | "off";
+
 export type PackageEntryType = { id: string; name: string; path: string };
 
 /** `codemap.config.json` as written: keys with a default may be left out. */
@@ -15,7 +18,6 @@ export type ConfigFileInputType = {
     require?:
         | {
               summary?: string[] | undefined;
-              optional?: string[] | undefined;
           }
         | undefined;
     staleness?:
@@ -24,6 +26,7 @@ export type ConfigFileInputType = {
               body?: SeverityType | undefined;
           }
         | undefined;
+    cycles?: CyclesLevelType | undefined;
     prose?:
         | {
               maxSentenceLength?: number | undefined;
@@ -45,6 +48,7 @@ export type ConfigFileOutputType = {
     out: { facts: string; notes: string; view: string };
     require: { summary: string[] };
     staleness: { facts: SeverityType; body: SeverityType };
+    cycles: CyclesLevelType;
     prose: { maxSentenceLength: number; forbid: string[] };
     layout: { maxNodesPerLayer: number };
 };

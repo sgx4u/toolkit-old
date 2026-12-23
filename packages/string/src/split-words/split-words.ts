@@ -6,7 +6,7 @@ import type { SplitWordsArgumentsType } from "./split-words.type.js";
  * Splits the text into words for case conversion.
  *
  * The call takes the text itself or one arguments object. Separators are
- * Unicode punctuation, symbols and whitespace. An apostrophe (`'` or `’`)
+ * Unicode punctuation, symbols and whitespace. A soft hyphen is dropped. An apostrophe (`'` or `’`)
  * between two letters is dropped and does not split the word, so `it's` is
  * `its`. A lowercase letter followed by an uppercase letter starts a word.
  * An uppercase run stays together except the last capital that starts a

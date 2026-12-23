@@ -44,3 +44,14 @@ describe("toCapitalCase", () => {
         expect(Date.now() - started).toBeLessThan(3000);
     });
 });
+
+describe("toCapitalCase with keepCapitals", () => {
+    it("keeps words that have inner capitals", () => {
+        expect(
+            toCapitalCase({
+                text: "new iPhone-X from NASA",
+                keepCapitals: true,
+            }),
+        ).toBe("New iPhone X From NASA");
+    });
+});

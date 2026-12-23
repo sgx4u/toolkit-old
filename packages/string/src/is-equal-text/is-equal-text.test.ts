@@ -54,4 +54,11 @@ describe("isEqualText", () => {
         expect(isEqualText({ first: text, second: text })).toBe(true);
         expect(Date.now() - started).toBeLessThan(3000);
     });
+
+    it("reads a long run of combining marks in linear time", () => {
+        const text = `a${"\u0301\u0323".repeat(100_000)}`;
+        const started = Date.now();
+        expect(isEqualText({ first: text, second: text })).toBe(true);
+        expect(Date.now() - started).toBeLessThan(3000);
+    });
 });

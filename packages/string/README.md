@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/string-toolkit` is 127 functions for grapheme-safe text: case, slicing, search and replace, comparison, wrapping, slugs and quoting, built on `Intl`. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
+`@sgx4u/string-toolkit` is 132 functions for grapheme-safe text: case, slicing, search and replace, comparison, wrapping, slugs, quoting, links and text that arrives in pieces, built on `Intl`. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
 
 A subject with rules of its own has its own package:
 
@@ -80,12 +80,12 @@ extractEmails("Write to ada@example.com today");
 How it behaves:
 
 - **Nothing throws.** A value that cannot be used gives `undefined`, `false` or `[]`, as the function's JSDoc says. A text function returns text.
-- **The types are the contract.** A function does not check a typed argument's type at run time. The places a function looks at the kind of a value are the bare form of a call (the bare text and a bare list of texts), a `pattern` that may be a string or a `RegExp`, and a runtime function such as `RegExp.escape`.
+- **The types are the contract.** A function does not check a typed argument's type at run time. The places a function looks at the kind of a value are the bare form of a call (the bare text and a bare list of texts), a `query` that may be one text or a list, the chunks or object of `iterateSentences`, a `pattern` that may be a string or a `RegExp`, and a runtime function such as `RegExp.escape`.
 - **Graphemes by default.** A function that counts or cuts text counts what a reader sees as one character. Pass `unit: "codePoint"` or `unit: "codeUnit"` where the function offers `unit`. A search does not match part of a grapheme, except that `\r` or `\n` is found inside `\r\n`.
 - **No locale means locale-independent rules.** Without `locale`, case mapping uses the locale-independent rules, so the same call gives the same result on every machine. A malformed locale such as `"en_US"` is ignored.
 - **A count is clamped like `slice`.** `NaN` and a negative count are `0`, and a fraction is cut to a whole number.
 - **Options on each call.** Every option is passed on each call. Nothing is stored between calls, and there are no factories.
-- **Argument shape.** A function whose only required argument is the text takes the bare string or one flat object. With two or more required values it takes one flat object. A function with no option at all takes only the bare string.
+- **Argument shape.** A function whose only required argument is the text takes the bare string or one flat object. `iterateSentences` takes the chunks of a stream in the same way, and `iterateLines`, which has no option, takes only the chunks. With two or more required values it takes one flat object. A function with no option at all takes only the bare string.
 - **Nothing is mutated.** No function changes its input, and every array result is a separate array.
 - **Long calls are bounded.** The text a function creates from a count, which is the padding of `pad`, `padStart` and `padEnd` and the prefixes of `indent`, is at most 1,000,000 code units, and the text you pass is never cut. A comparison of two texts whose unit lengths multiply past 16,000,000 has no answer.
 - **Large data only where it is used.** The transliteration and width tables come with the functions that read them. A bundler leaves them out unless you import those functions.
@@ -110,7 +110,7 @@ capitalize({ text: "hello" });
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/FUNCTIONS.md) lists all 127 functions in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/FUNCTIONS.md) lists all 132 functions in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="case">Case</h3>
 
@@ -183,6 +183,7 @@ Find, test and replace text without splitting a grapheme.
 - [`replaceMany`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/replace-many/replace-many.ts) — Replaces many search texts in one pass over the original.
 - [`highlightMatches`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/highlight-matches/highlight-matches.ts) — Wraps literal matches of `query` with `prefix` and `suffix`.
 - [`splitByMatches`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/split-by-matches/split-by-matches.ts) — Splits `text` into the parts that match `query` and the parts that do not.
+- [`getMatchExcerpt`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/get-match-excerpt/get-match-excerpt.ts) — Cuts out the part of a text that holds the most matches of a search, such as the lines under a search result.
 - [`getSubstringBefore`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/get-substring-before/get-substring-before.ts) — Returns the text before the first `separator`.
 - [`getSubstringBeforeLast`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/get-substring-before-last/get-substring-before-last.ts) — Returns the text before the last `separator`.
 - [`getSubstringAfter`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/get-substring-after/get-substring-after.ts) — Returns the text after the first `separator`.
@@ -230,11 +231,13 @@ Trim, pad, wrap and split lines.
 - [`formatTextTable`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/format-text-table/format-text-table.ts) — Lines up rows as a text table for a terminal.
 - [`unwrapText`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/unwrap-text/unwrap-text.ts) — Joins wrapped lines back into paragraphs.
 - [`splitLines`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/split-lines/split-lines.ts) — Splits text on `\n`, `\r\n` and `\r`.
+- [`iterateLines`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/iterate-lines/iterate-lines.ts) — Gives the lines of text that arrives in chunks, one at a time.
 - [`normalizeLineEndings`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/normalize-line-endings/normalize-line-endings.ts) — Rewrites every line ending to one chosen sequence.
 - [`countLines`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/count-lines/count-lines.ts) — Counts lines with the same split as `splitLines`.
 - [`splitWords`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/split-words/split-words.ts) — Splits the text into words for case conversion.
 - [`countWords`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/count-words/count-words.ts) — Counts the words of prose with `Intl.Segmenter`.
 - [`splitSentences`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/split-sentences/split-sentences.ts) — Splits text into sentences with `Intl.Segmenter` and trims each one.
+- [`iterateSentences`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/iterate-sentences/iterate-sentences.ts) — Gives whole sentences as text arrives in chunks, such as the answer of a model that is read aloud or shown as captions.
 - [`countSentences`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/count-sentences/count-sentences.ts) — Counts sentences with the same split as `splitSentences`.
 - [`getReadingTime`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/get-reading-time/get-reading-time.ts) — Estimates how long text takes to read.
 - [`getInitials`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/get-initials/get-initials.ts) — Returns the first grapheme of each word, sliced to `maximumLength`.
@@ -262,15 +265,17 @@ Escape and quote text for code, and turn it into a slug or a file name.
 
 <h3 id="extraction-and-formatting">Extraction and formatting</h3>
 
-Find addresses, URLs, hashtags and mentions, and format identifiers and templates.
+Find email addresses, URLs, hashtags and mentions, or split text around them, and format identifiers and templates. All of them agree on what an address is, and none is read inside a URL.
 
 - [`extractEmails`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/extract-emails/extract-emails.ts) — Finds email addresses in the text.
 - [`extractUrls`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/extract-urls/extract-urls.ts) — Finds URLs in the text.
 - [`extractHashtags`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/extract-hashtags/extract-hashtags.ts) — Finds hashtags in the text.
 - [`extractMentions`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/extract-mentions/extract-mentions.ts) — Finds `@` mentions in the text.
+- [`splitByLinks`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/split-by-links/split-by-links.ts) — Splits text into plain text and the addresses in it, ready to draw as links.
 - [`formatCreditCardNumber`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/format-credit-card-number/format-credit-card-number.ts) — Groups the digits in the text as the card prints them.
 - [`formatIban`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/format-iban/format-iban.ts) — Groups the letters and digits in the text into fours.
-- [`formatSprintf`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/format-sprintf/format-sprintf.ts) — Formats a template with a small `sprintf` subset.
+- [`formatWithPattern`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/format-with-pattern/format-with-pattern.ts) — Puts text into a shape such as `###-##-####`, also while it is typed.
+- [`formatSprintf`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/format-sprintf/format-sprintf.ts) — Formats a template with `printf` specifiers.
 - [`interpolate`](https://github.com/sgx4u/toolkit/blob/release/string-toolkit/v1/packages/string/src/interpolate/interpolate.ts) — Replaces `{name}` or `{{name}}` placeholders with string values.
 
 <h3 id="direction">Direction</h3>

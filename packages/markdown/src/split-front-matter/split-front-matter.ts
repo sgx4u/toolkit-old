@@ -13,8 +13,8 @@ import type {
 /**
  * Separates the front matter at the top of a Markdown file from the rest.
  *
- * YAML uses `---` and TOML uses `+++`. The YAML rule is the one
- * {@link extractHeadings} applies, so the two agree on that form: the
+ * YAML uses `---` and TOML uses `+++`. These are the rules
+ * {@link extractHeadings} applies, so the two agree. A YAML
  * block must start with a `key:` line, after blank lines or after comment
  * lines but not both, which read as a rule and a heading instead. A
  * TOML block only needs its closing `+++` line. The
@@ -28,7 +28,7 @@ import type {
  * // { frontMatter: "title: x\n", body: "# A", format: "yaml" }
  * splitFrontMatter("# A")
  * // { frontMatter: undefined, body: "# A", format: undefined }
- * @see {@link extractHeadings} Skips the same YAML front matter.
+ * @see {@link extractHeadings} Skips the same front matter.
  */
 export function splitFrontMatter(text: string): SplitFrontMatterResultType {
     const hasBom = text.startsWith("\uFEFF");

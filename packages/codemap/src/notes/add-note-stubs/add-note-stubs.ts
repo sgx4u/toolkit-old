@@ -1,5 +1,5 @@
 import { isMap, isScalar } from "yaml";
-import type { Pair, YAMLMap } from "yaml";
+import type { Pair, Scalar, YAMLMap } from "yaml";
 import { NOTES_SCHEMA_VERSION } from "../../constants/notes.constants.js";
 import { compareCodeUnits } from "../../utils/compare-code-units.util.js";
 import {
@@ -20,8 +20,11 @@ import type { NotesTargetType } from "../to-notes-file-path/to-notes-file-path.t
 /** The indent of one level in a notes file, as Prettier writes YAML here. */
 const INDENT = "    ";
 
-/** A piece of text to put into the file at an offset of the original text. */
-type InsertionType = { offset: number; text: string };
+/**
+ * A piece of text to put into the file at an offset of the original text, in
+ * place of what is there up to `end`.
+ */
+type InsertionType = { offset: number; end?: number; text: string };
 
 /**
  * The text of a notes file with a stub added for every note it lacks, or
@@ -106,7 +109,7 @@ export function addNoteStubs(options: {
         result =
             result.slice(0, insertion.offset) +
             withLineEnding(insertion.text, lineEnding) +
-            result.slice(insertion.offset);
+            result.slice(insertion.end ?? insertion.offset);
     }
 
     return result;
@@ -127,12 +130,34 @@ function nodeInsertions(options: {
     }
 
     const nodes = nodesPair.value;
-    if (isScalar(nodes) && (nodes.value === "" || nodes.value === null)) {
-        // `nodes:` with no value: the stubs become its block mapping.
-        const missing = ids.map((id) => nodeStub(id, INDENT)).join("");
-        return missing === ""
-            ? []
-            : [{ offset: lineEnd(text, keyStart(nodesPair)), text: missing }];
+    const missing = ids.filter((id) => !(isMap(nodes) && nodes.has(id)));
+    if (missing.length === 0) {
+        return [];
+    }
+    if (isScalar(nodes) && isEmptyValue(nodes)) {
+        // `nodes:` with no value: the stubs become its block mapping, and a
+        // `~` or `null` written there goes.
+        const [start, end] = nodes.range as [number, number, number];
+        const afterColon = text.slice(0, start).trimEnd().length;
+        return [
+            {
+                offset: lineEnd(text, keyStart(nodesPair)),
+                text: missing.map((id) => nodeStub(id, INDENT)).join(""),
+            },
+            ...(start === end ? [] : [{ offset: afterColon, end, text: "" }]),
+        ];
+    }
+
+    if (isMap(nodes) && nodes.flow === true && nodes.items.length === 0) {
+        // `nodes: {}`: the braces go and the stubs become its block mapping.
+        const [start, end] = nodes.range as [number, number, number];
+        return [
+            {
+                offset: lineEnd(text, end - 1),
+                text: missing.map((id) => nodeStub(id, INDENT)).join(""),
+            },
+            { offset: text.slice(0, start).trimEnd().length, end, text: "" },
+        ];
     }
 
     if (!isMap(nodes) || nodes.flow === true) {
@@ -152,10 +177,7 @@ function nodeInsertions(options: {
               );
 
     const insertions: InsertionType[] = [];
-    for (const id of ids) {
-        if (nodes.has(id)) {
-            continue;
-        }
+    for (const id of missing) {
         const next = existing.find(
             (pair) =>
                 compareCodeUnits(
@@ -179,6 +201,16 @@ function nodeStub(id: string, indent: string): string {
     const inner = indent + INDENT;
     // JSON's double-quoted strings are valid YAML double-quoted scalars.
     return `${indent}${JSON.stringify(id)}:\n${inner}summary:\n${inner}inputs: {}\n${inner}outputs:\n${inner}rules: []\n`;
+}
+
+/** Whether a value of `nodes` says nothing: left out, `~` or `null`. */
+function isEmptyValue(scalar: Scalar): boolean {
+    return (
+        scalar.value === "" ||
+        scalar.value === null ||
+        (scalar.type === "PLAIN" &&
+            /^(~|null|Null|NULL)$/u.test(String(scalar.value)))
+    );
 }
 
 /** The start of the line holding `offset`, moved up over the comment lines right above it. */

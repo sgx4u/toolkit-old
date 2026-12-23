@@ -1,7 +1,7 @@
 ---
 id: product
 type: product
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 <div align="center">
@@ -47,12 +47,12 @@ The human version of this story is the [manual](../project/README.md). The words
 name        sgx4u toolkit: typed TypeScript packages for npm, a pnpm workspace
 stack       Node · TypeScript strict, ESM · pnpm + Turborepo · Vitest · tsdown · Prettier · ESLint · lefthook
 layout      libraries under packages/<pkg>, private tooling presets under config/<name>, one docs/ for the repo
-modules     array · astronomy · async · boolean · chunk · codemap · color · contrast · crypto · data-format
-            date-time · diff · email · embedding · emoji · encoding · git · glob · holiday · html · http · india · json · language
-            llm · markdown · number · object · password · phone · qr-code · random · redact · search · shell · statistics
-            string · token · tree · unicode · validate · verification → README.md#modules
-planned     cache · error · event · function · geo · id
-            locale-data · money · prompt · sse · types · url, not built yet
+modules     array · astronomy · async · boolean · cache · chunk · codemap · color · contrast · crypto
+            data-format · date-time · diff · email · embedding · emoji · encoding · error · event · file
+            function · geo · git · glob · holiday · html · http · id · india · json · language · llm
+            locale-data · markdown · money · number · object · password · phone · prompt · qr-code · random
+            redact · search · shell · sse · statistics · string · token · tree · types · unicode · unit · url
+            validate · version · xml · verification → README.md#modules
 branches    develop (default, PR only) → beta and production · work on task/<module path with - for />-T-nnn
 commands    pnpm check (what CI runs) · pnpm tasks (task board) · full list in AGENTS.md
 ```

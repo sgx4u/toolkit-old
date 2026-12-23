@@ -12,3 +12,14 @@ describe("findOwnerId", () => {
         expect(find("src/a.ts")).toBeUndefined();
     });
 });
+
+describe("findOwnerId on member names with a dot", () => {
+    it.each(["src/a.ts#List.[Symbol.iterator]", "src/a.ts#List.static.of"])(
+        "gives the class of %s",
+        (id) => {
+            const parents = new Map([["src/a.ts#List", "src/a.ts"]]);
+
+            expect(findOwnerId(id, { parents })).toBe("src/a.ts#List");
+        },
+    );
+});

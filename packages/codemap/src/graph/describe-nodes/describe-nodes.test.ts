@@ -23,7 +23,7 @@ function describeAll(
             LIMIT: { kind: "const", type: "number" },
         }),
     ];
-    const routes = deriveRoutes(facts);
+    const routes = deriveRoutes(facts, []);
     return describeNodes({
         tree: buildTree({ facts, packages, routes }),
         facts,

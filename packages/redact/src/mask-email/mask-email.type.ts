@@ -11,8 +11,8 @@ export type MaskEmailArgumentsType = {
     /**
      * Graphemes of the local part left visible at the start.
      *
-     * When the local part is not longer than this length, the local part
-     * is left visible.
+     * When the local part is not longer than this length, all of it is
+     * masked.
      *
      * @defaultValue 1
      */

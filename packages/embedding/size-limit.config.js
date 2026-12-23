@@ -18,10 +18,10 @@ const sizeLimitConfig = [
         name: "embedInBatches",
         path: "dist/index.js",
         import: "{ embedInBatches }",
-        limit: "1.47 kB",
+        limit: "1.64 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "5.51 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "5.68 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

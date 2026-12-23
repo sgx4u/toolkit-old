@@ -157,3 +157,15 @@ describe("highlightMatches", () => {
         ).toBe("a\r<mark>\n</mark>b");
     });
 });
+
+describe("highlightMatches with several queries", () => {
+    it("marks every one, the longest at one place", () => {
+        expect(
+            highlightMatches({
+                text: "cat <catalog>",
+                query: ["cat", "catalog", ""],
+            }),
+        ).toBe("<mark>cat</mark> &lt;<mark>catalog</mark>&gt;");
+        expect(highlightMatches({ text: "a<b", query: [] })).toBe("a&lt;b");
+    });
+});

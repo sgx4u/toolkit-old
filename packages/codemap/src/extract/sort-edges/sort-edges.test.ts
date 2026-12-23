@@ -68,3 +68,32 @@ describe("sortEdges", () => {
         expect(sortEdges([...edges].reverse())).toEqual(sortEdges(edges));
     });
 });
+
+describe("sortEdges with dynamic imports", () => {
+    const edge = (flags: Partial<EdgeFactType>): EdgeFactType => ({
+        from: "src/a.ts",
+        to: "src/b.ts",
+        rel: "imports",
+        ...flags,
+    });
+
+    it("keeps dynamic unless a static import of values is there too", () => {
+        const dynamic = edge({ dynamic: true });
+        const typeOnly = edge({ typeOnly: true });
+
+        for (const edges of [
+            [dynamic, typeOnly, typeOnly],
+            [typeOnly, dynamic],
+            [dynamic, dynamic],
+        ]) {
+            expect(sortEdges(edges)).toEqual([dynamic]);
+        }
+        for (const edges of [
+            [dynamic, edge({})],
+            [edge({}), dynamic],
+            [typeOnly, edge({}), dynamic],
+        ]) {
+            expect(sortEdges(edges)).toEqual([edge({})]);
+        }
+    });
+});
