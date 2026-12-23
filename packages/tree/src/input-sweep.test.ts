@@ -13,6 +13,33 @@ import * as treePackage from "./index.js";
 
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
+    aggregateTree: {
+        array: [{ id: 1, children: [{ id: 2 }] }],
+        aggregator: ({ node }: { node: { id: number } }) => node.id,
+    },
+    buildTreeFromPaths: { paths: ["a/b", "a/c"], separator: "/" },
+    insertTreeNode: {
+        array: [{ id: 1, children: [{ id: 2 }] }],
+        node: { id: 3 },
+        parent: (node: { id: number }) => node.id === 1,
+        index: 0,
+    },
+    listTreeRows: { array: [{ id: 1, children: [{ id: 2 }] }] },
+    moveTreeNode: {
+        array: [{ id: 1, children: [{ id: 2 }] }],
+        source: (node: { id: number }) => node.id === 2,
+        parent: null,
+        index: 0,
+    },
+    removeTreeNodes: {
+        array: [{ id: 1, children: [{ id: 2 }] }],
+        predicate: (node: { id: number }) => node.id === 2,
+    },
+    sortTree: {
+        array: [{ id: 1, children: [{ id: 2 }] }],
+        comparator: (first: { id: number }, second: { id: number }) =>
+            first.id - second.id,
+    },
     buildTree: {
         array: [
             { id: 1, parentId: null },

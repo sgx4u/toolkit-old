@@ -124,6 +124,27 @@ describe("mapTree", () => {
         ]);
     });
 
+    it("gives the mapper the position of the node", () => {
+        const labels: string[] = [];
+        mapTree({
+            array: forest,
+            mapper: (node, { depth, parent, index }) => {
+                labels.push(
+                    `${node.id}:${depth}:${parent?.id ?? "-"}:${index}`,
+                );
+
+                return node;
+            },
+        });
+
+        expect(labels.slice(0, 4)).toEqual([
+            "1:0:-:0",
+            "2:1:1:0",
+            "3:2:2:0",
+            "4:2:2:1",
+        ]);
+    });
+
     it("calls the mapper with the node", () => {
         const seen: number[] = [];
         mapTree({
