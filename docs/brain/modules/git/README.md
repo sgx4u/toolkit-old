@@ -2,13 +2,13 @@
 id: git
 type: module
 code: [packages/git/]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 <div align="center">
 <h1 align="center">⚙️ Git ⚙️</h1>
 
-<h3 align="center">Reads Conventional Commits messages into their type, scope, description and footers.</h3>
+<h3 align="center">Reads commit messages and repository URLs, and checks ignore rules and branch names.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
@@ -18,7 +18,7 @@ updated: 2026-12-22
 <br />
 
 > [!NOTE]
-> **One function, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/git`](../../../project/git/README.md).
+> **Four functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/git`](../../../project/git/README.md).
 
 <br />
 
@@ -37,10 +37,13 @@ updated: 2026-12-22
 <h2 id="goal">🎯 Goal</h2>
 
 1. `parseConventionalCommit` reads a [conventional commit](../../../glossary.md#git-words) into its type, scope, description, body and footers, and says whether it is a breaking change.
-2. Nothing throws and nothing mutates its input.
-3. One entry point, `@sgx4u/git-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
+2. `parseGitUrl` reads the [URL of a remote](../../../glossary.md#git-words) repository, scp form included, into its protocol, host, port, user, owner, name and path, and never returns a password.
+3. `isGitIgnored` answers as git does whether the rules of a `.gitignore` ignore a path.
+4. `isGitBranchName` answers as `git check-ref-format --branch` does for a name written out.
+5. Nothing throws and nothing mutates its input.
+6. One entry point, `@sgx4u/git-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
 
-**Out of scope:** running git; unified diffs, which are the [`diff`](../diff/README.md) package's; deciding the next version of a package.
+**Out of scope:** running git; unified diffs, which are the [`diff`](../diff/README.md) package's; reading several ignore files or the git index; npm shorthands such as `github:owner/name`; deciding the next version of a package.
 **Done when:** the package passes `pnpm check` and its docs match the code.
 
 <br />
