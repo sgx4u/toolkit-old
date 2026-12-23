@@ -100,7 +100,9 @@ None.
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-No tasks yet.
+| Task                                                            | Depends on | Status   |
+| --------------------------------------------------------------- | ---------- | -------- |
+| [llm/T-001](./T-001-model-streams.md): Add model stream readers | sse/T-001  | 🟢 ready |
 
 <!-- END GENERATED tasks -->
 

@@ -8,25 +8,23 @@ updated: 2026-12-23
 <div align="center">
 <h1 align="center">📡 SSE 📡</h1>
 
-<h3 align="center">Reads and writes server-sent events, reconnects, and reads model streams.</h3>
+<h3 align="center">Reads, writes and serves server-sent events, and keeps a fetch event stream open with reconnects.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
-    <img src="https://img.shields.io/badge/PLANNED-6b7280?style=for-the-badge&labelColor=353535" alt="Planned" />
 </p>
 </div>
 
 <br />
 
 > [!NOTE]
-> **Planned, not built.** `packages/sse` does not exist. This page is the plan for `@sgx4u/sse-toolkit`: what it must do, its 18 planned exports, its rules and the tasks that build it. A name or a signature may change while a task builds it; the Goal may not, without the Owner.
+> **8 functions and a set of headers, version 1.0.0, not published.** The package's own README lists every export, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/sse`](../../../project/sse/README.md).
 
 <br />
 
 <h2 id="table-of-contents">📑 Table of contents</h2>
 
 - [Goal](#goal)
-- [Planned exports](#planned-exports)
 - [Code](#code)
 - [Rules](#rules)
 - [Decisions](#decisions)
@@ -38,96 +36,50 @@ updated: 2026-12-23
 
 <h2 id="goal">🎯 Goal</h2>
 
-Callers read a server-sent event stream from any `fetch` response, write one from a server, reconnect after a drop, and read the text of a model's stream without parsing it by hand.
+Callers read a server-sent event stream from any `fetch` response, write one from a server, and reconnect after a drop.
 
-1. The parser follows the HTML standard for `text/event-stream`: every line end, a leading byte order mark, comment lines, multi-line `data`, `event`, `id` and `retry`.
-2. The events are the same however the bytes are split into chunks, including a split inside a multi-byte character or between CR and LF.
-3. `readServerSentEvents` yields events from a `Response` or a stream, stops when its `signal` aborts, and cancels the body when the consumer stops early.
-4. `formatServerSentEvent` writes an event that a standard `EventSource` reads back unchanged, and refuses line breaks in `event` and `id`.
-5. `createServerSentEventResponse` returns a `Response` with the right headers, sends keep-alive comments at an interval, and stops the source when the client disconnects.
-6. `connectServerSentEvents` reconnects with `Last-Event-ID` and the server's `retry` delay, supports POST bodies and headers, and stops for good on a status the caller marks final.
-7. `readLlmStream` yields text, tool-call and usage deltas in one shape from OpenAI-style, Anthropic and Gemini streams, and ends at the provider's end marker.
+1. `parseServerSentEvents` and `createServerSentEventParser` follow the HTML standard for `text/event-stream`: every line end, a leading byte order mark, comment lines, multi-line `data`, `event`, `id` and `retry`.
+2. The events are the same however the bytes are split into pieces, including a split inside a multi-byte character or between CR and LF. One event is at most `maximumEventSize` characters.
+3. `readServerSentEvents` yields events from a `Response`, a stream or an async iterable, stops when its `signal` aborts, and cancels the body when the consumer stops early. A response that is not an event stream is a clear error.
+4. `formatServerSentEvent` writes an event that a standard `EventSource` reads back unchanged, except that line ends in `data` become `\n`, and refuses line breaks in `event` and `id`. `createServerSentEventWriter` and `SERVER_SENT_EVENT_HEADERS` serve a server without a web `Response`.
+5. `createServerSentEventResponse` returns a `Response` with the right headers, sends keep-alive comments at an interval, and closes the source when the client disconnects.
+6. `createServerSentEventChannel` sends each published event to every subscriber, replays what a client with a `Last-Event-ID` missed, and drops a subscriber that falls too far behind. It lives in the memory of one process.
+7. `connectServerSentEvents` reconnects with `Last-Event-ID` and the server's `retry` delay, supports POST bodies and headers, and drops a silent connection after `idleTimeout`. Reconnects are off by default for a method that is not `GET`. A status of 204 stops it, and so does every status that is not 2xx other than 408, 429, 500, 502, 503 and 504, or one the caller marks final.
 
-**Out of scope:** WebSockets, the browser's `EventSource` object, calling a model provider; repairing the JSON inside events, which is the [`json`](../json/README.md) package's; retry beyond reconnecting, which is the [`async`](../async/README.md) package's.
-**Done when:** every task below is `done`, the package passes `pnpm check` and its docs match the code.
+Reading the text, tool calls and usage of a model's stream is planned in the [`llm`](../llm/README.md) package, on top of `readServerSentEvents` ([llm/T-001](../llm/T-001-model-streams.md), Q-002).
 
-<br />
-
-<h2 id="planned-exports">🧰 Planned exports</h2>
-
-18 exports. A function that takes one value takes it directly; one that takes several takes one flat object. The task that builds an export decides its exact signature.
-
-- An export that only copies a built-in, or that another package has by then, is left out ([array/D-002](../array/README.md#d-002), [product D-003](../../product.md#d-003)).
-- An export covers the general use case, and an argument that would give a wrong result is a clear error ([product D-004](../../product.md#d-004) and [D-005](../../product.md#d-005)).
-
-<h3 id="parsing">🔹 Parsing</h3>
-
-Built by [T-001](./T-001-create-the-package.md).
-
-| Export                        | What it does                                                                  |
-| ----------------------------- | ----------------------------------------------------------------------------- |
-| `parseServerSentEvents`       | Parses a whole text into events.                                              |
-| `createServerSentEventParser` | A parser fed chunk by chunk, with `feed`, `flush` and `reset`.                |
-| `createServerSentEventStream` | A `TransformStream` from bytes or text to events.                             |
-| `readServerSentEvents`        | An async iterator of events over a `Response`, a stream or an async iterable. |
-| `parseEventData`              | Parses an event's `data` as JSON and returns `undefined` when it is not JSON. |
-
-<h3 id="writing">🔹 Writing</h3>
-
-Built by [T-002](./T-002-writing.md).
-
-| Export                          | What it does                                                                     |
-| ------------------------------- | -------------------------------------------------------------------------------- |
-| `formatServerSentEvent`         | Writes one event from `data`, `event`, `id` and `retry`.                         |
-| `formatServerSentComment`       | Writes a comment line, used as a keep-alive.                                     |
-| `createServerSentEventWriter`   | A `TransformStream` from events to encoded bytes.                                |
-| `createServerSentEventResponse` | Returns a `Response` that streams an async iterable of events, with a heartbeat. |
-| `SERVER_SENT_EVENT_HEADERS`     | The response headers a stream needs.                                             |
-
-<h3 id="client">🔹 Client</h3>
-
-Built by [T-003](./T-003-client.md).
-
-| Export                      | What it does                                                                     |
-| --------------------------- | -------------------------------------------------------------------------------- |
-| `connectServerSentEvents`   | Opens a stream with `fetch`, yields events, and reconnects with `Last-Event-ID`. |
-| `isServerSentEventResponse` | True when a response has the event-stream content type.                          |
-
-<h3 id="llm-streams">🔹 LLM streams</h3>
-
-Built by [T-004](./T-004-model-streams.md).
-
-| Export                      | What it does                                                                                |
-| --------------------------- | ------------------------------------------------------------------------------------------- |
-| `readLlmStream`             | Yields normalized deltas (`text`, `toolCall`, `usage`, `done`) for a named provider format. |
-| `collectLlmStream`          | Reads a whole stream and returns the full text, tool calls and usage.                       |
-| `parseOpenAiStreamEvent`    | Normalizes one OpenAI-style chat or responses event.                                        |
-| `parseAnthropicStreamEvent` | Normalizes one Anthropic messages event.                                                    |
-| `parseGeminiStreamEvent`    | Normalizes one Gemini event.                                                                |
-| `isDoneEvent`               | True for a provider's end marker, such as `[DONE]`.                                         |
+**Out of scope:** WebSockets, the browser's `EventSource` object, calling a model provider, the JSON shapes of model providers; a second form of the parser as a `TransformStream`; parsing the JSON inside events, which `parseJson` of the [`json`](../json/README.md) package does; a comment writer, since the response sends its own keep-alives; a check of the content type alone, since the readers make it; retry beyond reconnecting, which is the [`async`](../async/README.md) package's.
+**Done when:** the package passes `pnpm check` and its docs match the code.
 
 <br />
 
 <h2 id="code">🧩 Code</h2>
 
 ```text
-packages/sse/    not created yet; sse/T-001 creates it with `pnpm exec turbo gen package`
+packages/sse/package.json      name @sgx4u/sse-toolkit, one export ".", depends on @sgx4u/async-toolkit
+packages/sse/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
+packages/sse/src/utils/        the parser, the read loop, the response check and the header form of an id
+packages/sse/src/types/        the event and response error types
+packages/sse/src/constants/    the response headers
+packages/sse/src/input-sweep.test.ts     the input sweep: every function called with awkward values on frozen input
+packages/sse/src/hostile-input.test.ts   long and unusual input finishes in time
+packages/sse/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary
+packages/sse/README.md         what it is, install, usage, conventions and the list of exports
 ```
 
-One entry point, `@sgx4u/sse-toolkit`, with tree-shakeable named exports that take their options on each call. A large data set is a file of its own in `src/data/`, imported only by the functions that need it.
+`connect-server-sent-events.server.test.ts` runs the client against a real `node:http` server.
 
 <br />
 
 <h2 id="rules">📏 Rules</h2>
 
 - Follow the toolkit's package rules in [AGENTS.md](../../../../AGENTS.md#project-rules) and the `sgx4u-package-development` skill.
-- Names and types follow [verification/D-001](../verification/README.md#d-001) and [D-002](../verification/README.md#d-002): abbreviations are ordinary words, public shapes are `type`.
+- Names and types follow [verification/D-001](../verification/README.md#d-001) and [D-002](../verification/README.md#d-002): abbreviations are ordinary words, public shapes are `type`. Size limits are fitted under [verification/D-005](../verification/README.md#d-005).
 - The package is not published. Until its first release a change carries no changeset. Do not bump the version, publish, tag or edit `release.yml`.
-- One parser serves the text, the chunk and the stream forms.
-- Bytes are decoded with a streaming `TextDecoder`, so a character split across chunks is not corrupted.
-- The model stream readers never throw on an unknown event type; they pass it through as `{ type: "unknown", raw }`, because providers add events.
+- One parser serves the text, the piece and the stream forms.
+- Bytes are decoded with a streaming `TextDecoder`, so a character split across pieces is not corrupted.
 - The reconnect delay is `getBackoffDelay` of the [`async`](../async/README.md) package.
-- Check each provider's current streaming documentation while writing its reader, and link the page in the JSDoc.
+- An argument that would give a wrong result or a loop without a pause is a `RangeError`.
 
 <br />
 
@@ -157,8 +109,8 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-- 🟠 **Q-001 — Which provider formats does the first version cover?** Raised 2026-12-23. Default applied: OpenAI-style chat completions and responses, Anthropic messages and Gemini; others are new tasks.
-- 🟠 **Q-002 — Do the model stream readers belong in the [`llm`](../llm/README.md) package?** Raised 2026-12-23. Default applied: they stay in this plan until the Owner chooses.
+- 🟠 **Q-001 — Which provider formats does the first version of the model stream readers cover?** Raised 2026-12-23. Default applied: OpenAI-style chat completions and responses, Anthropic messages and Gemini; [llm/T-001](../llm/T-001-model-streams.md) holds the work.
+- 🟠 **Q-002 — Do the model stream readers belong in the [`llm`](../llm/README.md) package?** Raised 2026-12-23. Default applied: yes. The subject is a model reply, not the event format, so `readLlmStream` and `collectLlmStream` are planned there ([llm/T-001](../llm/T-001-model-streams.md)) and this package has none.
 
 <br />
 
@@ -168,12 +120,11 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-| Task                                                                               | Depends on | Status   |
-| ---------------------------------------------------------------------------------- | ---------- | -------- |
-| [sse/T-001](./T-001-create-the-package.md): Create the sse package with its parser | —          | 🟢 ready |
-| [sse/T-002](./T-002-writing.md): Add writing events                                | sse/T-001  | ⬜ todo  |
-| [sse/T-003](./T-003-client.md): Add a client that reconnects                       | sse/T-001  | ⬜ todo  |
-| [sse/T-004](./T-004-model-streams.md): Add model stream readers                    | sse/T-001  | ⬜ todo  |
+| Task                                                                               | Depends on | Status  |
+| ---------------------------------------------------------------------------------- | ---------- | ------- |
+| [sse/T-001](./T-001-create-the-package.md): Create the sse package with its parser | —          | ✅ done |
+| [sse/T-002](./T-002-writing.md): Add writing events                                | sse/T-001  | ✅ done |
+| [sse/T-003](./T-003-client.md): Add a client that reconnects                       | sse/T-001  | ✅ done |
 
 <!-- END GENERATED tasks -->
 
@@ -182,4 +133,4 @@ The repo-wide decisions that govern this package live in [product](../../product
 <h2 id="zoom">🔭 Zoom</h2>
 
 - Up: [brain](../../README.md) · [product](../../product.md)
-- Manual: none yet; sse/T-001 writes `docs/project/sse/`
+- Manual: the chapters of [`project/sse`](../../../project/sse/README.md) that describe this module
