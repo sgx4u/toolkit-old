@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { matchesGlob } from "../matches-glob/matches-glob.js";
 import { globToRegExp } from "./glob-to-reg-exp.js";
 
 describe("globToRegExp", () => {
@@ -93,6 +94,28 @@ describe("globToRegExp", () => {
         }
         expect(performance.now() - started).toBeLessThan(5000);
     });
+
+    it("compiles a long pattern that only excludes with a leading !", () => {
+        const pattern = `{1..30}${"/@(a)".repeat(10)}/${"x".repeat(500)}`;
+        const path = `1${"/a".repeat(10)}/${"x".repeat(500)}`;
+        expect(globToRegExp(pattern).test(path)).toBe(true);
+        expect(globToRegExp(`!${pattern}`).test(path)).toBe(false);
+        expect(globToRegExp(`!${pattern}`).test("other")).toBe(true);
+    });
+
+    it("returns a never-matching expression when !(…) copies too much", () => {
+        const pattern = `{1..30}/!(b)${"/@(a)".repeat(10)}/${"x".repeat(500)}`;
+        const path = `1/c${"/a".repeat(10)}/${"x".repeat(500)}`;
+        expect(globToRegExp(pattern).source).toBe("(?!)");
+        expect(matchesGlob({ path, pattern })).toBe(true);
+    });
+
+    it.each(["+(@(jpg|png))", "*(*.)js", "+(x|)"])(
+        "refuses the repeated group %s",
+        (pattern) => {
+            expect(globToRegExp(pattern).source).toBe("(?!)");
+        },
+    );
 
     it("returns a never-matching expression when braces nest deeper than 64", () => {
         expect(globToRegExp(nestedBracePattern(64)).test("b")).toBe(true);

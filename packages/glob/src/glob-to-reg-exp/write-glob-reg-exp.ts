@@ -53,8 +53,7 @@ export function compileGlobRegExp(
         options,
         captures: 0,
         written: 0,
-        // Braces can put a `!` in front of a `(`, as in `{!,a}(b)`.
-        hasNegation: glob.includes("!"),
+        hasNegation: alternatives.some(holdsNegation),
     };
     const sources = alternatives.map((nodes) =>
         writeSequence(writer, nodes, [], "always"),
@@ -73,6 +72,15 @@ export function compileGlobRegExp(
     }
 
     return new RegExp(source, options.ignoreCase ? "i" : "");
+}
+
+/** Whether a `!(…)` group is among `nodes`, at any depth. */
+function holdsNegation(nodes: GlobNodeType[]): boolean {
+    return nodes.some(
+        (node) =>
+            node.kind === "group" &&
+            (node.mark === "!" || node.options.some(holdsNegation)),
+    );
 }
 
 /**

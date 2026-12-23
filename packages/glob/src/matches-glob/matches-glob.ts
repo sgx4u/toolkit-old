@@ -20,7 +20,9 @@ import type { MatchesGlobArgumentsType } from "./matches-glob.type.js";
  * steps. Inside a group, the choices of braces are more options of that
  * group: `!(*.{test,spec}).ts` excludes both, as `!(*.test|*.spec).ts`
  * does. `[abc]`, `[a-z]`, `[!abc]`, `[^abc]` and `[[:digit:]]` match one
- * character and never `/`. The named classes (`alnum`, `alpha`, `ascii`,
+ * character and never `/`. Like `?`, a class takes one UTF-16 code unit, so
+ * it does not match a character such as an emoji, which is two: `[😀]` does
+ * not match `😀`. The named classes (`alnum`, `alpha`, `ascii`,
  * `blank`, `cntrl`, `digit`, `graph`, `lower`, `print`, `punct`, `space`,
  * `upper`, `word`, `xdigit`) hold ASCII characters. `@(a|b)` matches one
  * option, `?(a|b)` at most one, `*(a|b)` any number, `+(a|b)` at least
@@ -57,7 +59,9 @@ import type { MatchesGlobArgumentsType } from "./matches-glob.type.js";
  * an alternative.
  *
  * Each call reads the pattern again. To test many paths against one
- * pattern, {@link globToRegExp} once and `.test` each path is faster.
+ * pattern of your own, {@link globToRegExp} once and `.test` each path is
+ * faster. It refuses some patterns that this function reads, so check
+ * first that the `source` is not `(?!)`.
  *
  * @example
  * matchesGlob({ path: "src/index.ts", pattern: "src/*.ts" }) // true

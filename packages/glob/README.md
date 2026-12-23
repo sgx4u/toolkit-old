@@ -67,10 +67,10 @@ escapeGlob("app/[id]");
 - **A list applies in order.** A `!` pattern takes away what earlier ones matched. A list of only `!` patterns starts with every path.
 - **Braces work inside groups.** `!(*.{test,spec}).ts` is `!(*.test|*.spec).ts`.
 - **A leading `./` is ignored**, in the path and in the pattern.
-- **A leading dot is special.** `*` does not match `.env` unless you pass `dot: true`.
+- **A leading dot is special.** `*` does not match `.env` unless you pass `dot: true`. `**` skips hidden names too, so in `["**/.env*", "!node_modules/**"]` the exclusion does not take away `node_modules/pkg/.env` without it.
 - **`.` and `..` are never matched by a wildcard**, also with `dot: true`.
 - **`matchesGlob` never backtracks.** Its time grows with the length of the pattern, with each brace alternative written out, times the path length.
-- **Limits.** Braces that expand past 256 alternatives, nest deeper than 64 or take more than 1 million characters to expand, a group that braces give more than 256 options, more than 32 `!(…)` groups, groups nested deeper than 64, and a `!(…)` inside `*(…)` or `+(…)` match nothing. `globToRegExp` also gives an expression that matches nothing for a pattern that could backtrack badly; its `source` is then `(?!)`.
+- **Limits.** Braces that expand past 256 alternatives, nest deeper than 64 or take more than 1 million characters to expand, a group that braces give more than 256 options, more than 32 `!(…)` groups, groups nested deeper than 64, and a `!(…)` inside `*(…)` or `+(…)` match nothing. `globToRegExp` also gives an expression that matches nothing for a pattern that could backtrack badly, whose source would be longer than 30,000 characters, or whose `!(…)` copies pass 100,000 pieces; its `source` is then `(?!)`.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.
 
 <br />

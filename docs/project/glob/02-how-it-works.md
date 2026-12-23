@@ -88,7 +88,7 @@ matchesGlob({
 
 <h2 id="regexp">🧵 Regular expressions</h2>
 
-`globToRegExp` takes one pattern and gives an expression that matches the same paths. A regular expression can backtrack for a very long time, so for a pattern where that could happen, such as `+(a|aa)`, it gives an expression that matches nothing, whose `source` is `(?!)`. `matchesGlob` runs those patterns safely.
+`globToRegExp` takes one pattern and gives an expression that matches the same paths. A regular expression can backtrack for a very long time, so for a pattern where that could happen, such as `+(a|aa)`, it gives an expression that matches nothing, whose `source` is `(?!)`. It does the same when the source would be longer than 30,000 characters, or when the copies a `!(…)` needs pass 100,000 pieces. `matchesGlob` runs those patterns safely, and is the one to use for a pattern from someone you do not trust.
 
 <br />
 
