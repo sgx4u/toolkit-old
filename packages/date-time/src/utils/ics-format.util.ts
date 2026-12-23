@@ -9,7 +9,11 @@ import type {
 } from "../types/ics.type.js";
 import { readDateInput } from "./date-input.util.js";
 import { formatIcsDates, type IcsDateFormType } from "./ics-date.util.js";
-import { formatIcsRecurrence, readIcsEnd } from "./ics-event.util.js";
+import {
+    formatIcsRecurrence,
+    readIcsEnd,
+    readIcsSeriesTimeZones,
+} from "./ics-event.util.js";
 import {
     escapeIcsParameter,
     escapeIcsText,
@@ -75,8 +79,14 @@ export function formatIcsText({
     if (stamp === undefined) return undefined;
 
     const written: WrittenEventType[] = [];
+    const seriesZones = readIcsSeriesTimeZones({ events, timeZone });
     for (const event of events) {
-        const result = formatEvent({ event, stamp, timeZone });
+        const result = formatEvent({
+            event,
+            stamp,
+            timeZone,
+            seriesTimeZone: seriesZones.get(event.uid),
+        });
         if (result === undefined) return undefined;
 
         written.push(result);
@@ -114,10 +124,12 @@ function formatEvent({
     event,
     stamp,
     timeZone,
+    seriesTimeZone,
 }: {
     event: IcsCalendarEventType;
     stamp: string;
     timeZone: string;
+    seriesTimeZone: string | undefined;
 }): WrittenEventType | undefined {
     const zone = resolveTimeZone({
         timeZone: event.recurrence?.timeZone ?? event.timeZone ?? timeZone,
@@ -146,7 +158,10 @@ function formatEvent({
         stamp,
         formatIcsDates({ name: "DTSTART", instants: [start], form }),
         ...formatEnd({ event, start, form }),
-        ...formatRecurrenceId({ event, form }),
+        ...formatRecurrenceId({
+            event,
+            form: { ...form, timeZone: seriesTimeZone ?? zone },
+        }),
         ...formatRecurrence({ event, start, form }),
         ...(title === undefined ? [] : [`SUMMARY:${escapeIcsText(title)}`]),
         ...(description === undefined

@@ -39,7 +39,7 @@ const sizeLimitConfig = [
         name: "parseSetCookieHeader",
         path: "dist/index.js",
         import: "{ parseSetCookieHeader }",
-        limit: "3.12 kB",
+        limit: "3.11 kB",
         brotli: true,
     },
     {

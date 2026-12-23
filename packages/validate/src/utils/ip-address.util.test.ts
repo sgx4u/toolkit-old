@@ -65,6 +65,24 @@ describe("parseIpRange", () => {
     });
 });
 
+describe("parsers on generated texts", () => {
+    it("agree with isIp and isIpRange", () => {
+        const texts = generateTexts(20_000);
+        const addresses = texts.filter(
+            (text) => (parseIpAddress(text) !== undefined) !== isIp(text),
+        );
+        const ranges = texts
+            .flatMap((text) => [`${text}/8`, `${text}/64`, `${text}/129`])
+            .filter(
+                (text) =>
+                    (parseIpRange(text) !== undefined) !== isIpRange(text),
+            );
+
+        expect(addresses).toEqual([]);
+        expect(ranges).toEqual([]);
+    });
+});
+
 describe("ipAddressInRange", () => {
     it("matches prefix bits and rejects the other family", () => {
         const address = parseIpAddress("10.1.2.3")!;
@@ -100,3 +118,27 @@ describe("embeddedIpv4Bytes", () => {
         ).toBeUndefined();
     });
 });
+
+/**
+ * Builds `count` texts that look like addresses: groups joined by colons,
+ * with dotted IPv4 parts and `::` in any place. The same texts each run.
+ */
+function generateTexts(count: number): string[] {
+    let seed = 3;
+    const random = (limit: number): number => {
+        seed = (seed * 16_807) % 2_147_483_647;
+        return seed % limit;
+    };
+    const groups = ["0", "1", "ab", "FFFF", "00001", "g", "1.2.3.4", ""];
+
+    return Array.from({ length: count }, () => {
+        const text = Array.from(
+            { length: 1 + random(9) },
+            () => groups[random(groups.length)],
+        ).join(":");
+        if (random(2) === 0) return text;
+
+        const at = random(text.length + 1);
+        return `${text.slice(0, at)}::${text.slice(at)}`;
+    });
+}
