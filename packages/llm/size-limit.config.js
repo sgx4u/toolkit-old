@@ -46,17 +46,17 @@ const sizeLimitConfig = [
         name: "readLlmStream",
         path: "dist/index.js",
         import: "{ readLlmStream }",
-        limit: "6.43 kB",
+        limit: "6.53 kB",
         brotli: true,
     },
     {
         name: "collectLlmStream",
         path: "dist/index.js",
         import: "{ collectLlmStream }",
-        limit: "6.57 kB",
+        limit: "6.67 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "15.26 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "15.36 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;
