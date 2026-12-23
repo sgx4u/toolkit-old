@@ -1,0 +1,22 @@
+import type { ToCaseType } from "../types/words.type.js";
+
+/**
+ * A string literal in camel case (`fooBar`), as `toCamelCase` of
+ * `@sgx4u/string-toolkit` writes it with its default options.
+ *
+ * Words split at separators, at a change from lower to upper case, before the
+ * last capital of an acronym, and between letters and digits. An apostrophe
+ * between letters is dropped. Only ASCII characters separate words; other
+ * symbols stay in their word. A text that is not one literal, or that has 200
+ * characters or more, gives `string`. A union is converted member by member.
+ *
+ * @example
+ * type Name = CamelCase<"XMLHttpRequest">;
+ * // "xmlHttpRequest"
+ *
+ * @see {@link PascalCase}
+ * @see {@link SnakeCase}
+ * @see {@link KebabCase}
+ * @see {@link CamelCaseKeys}
+ */
+export type CamelCase<Text extends string> = ToCaseType<Text, "camel">;

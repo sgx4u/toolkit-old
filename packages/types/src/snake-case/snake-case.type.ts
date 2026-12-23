@@ -1,0 +1,21 @@
+import type { ToCaseType } from "../types/words.type.js";
+
+/**
+ * A string literal in snake case (`foo_bar`), as `toSnakeCase` of
+ * `@sgx4u/string-toolkit` writes it with its default options.
+ *
+ * Words split at separators, at a change from lower to upper case, before the
+ * last capital of an acronym, and between letters and digits. An apostrophe
+ * between letters is dropped. Only ASCII characters separate words; other
+ * symbols stay in their word. A text that is not one literal, or that has 200
+ * characters or more, gives `string`. A union is converted member by member.
+ *
+ * @example
+ * type Name = SnakeCase<"userID">;
+ * // "user_id"
+ *
+ * @see {@link CamelCase}
+ * @see {@link KebabCase}
+ * @see {@link SnakeCaseKeys}
+ */
+export type SnakeCase<Text extends string> = ToCaseType<Text, "snake">;
