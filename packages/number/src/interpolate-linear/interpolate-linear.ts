@@ -5,7 +5,8 @@ import { blend, toFinite } from "../utils/interpolation.util.js";
  * Returns the value a given part of the way from `start` to `end`.
  *
  * This is linear interpolation, or lerp. An amount outside 0 to 1 goes past the
- * ends. A number that is not finite gives `undefined`.
+ * ends. An amount of 1 gives `end`, whatever `start` is. A result that is not
+ * finite gives `undefined`.
  *
  * @example
  * interpolateLinear({ start: 10, end: 20, amount: 0.25 }) // 12.5
