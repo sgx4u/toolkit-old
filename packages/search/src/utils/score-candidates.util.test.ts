@@ -6,6 +6,7 @@ describe("scoreCandidates", () => {
         const matches = scoreCandidates({
             text: "cat",
             algorithm: "jaro-winkler",
+            ignoreCase: true,
             minimumScore: 0.8,
             candidates: ["car", "dog"],
         });
@@ -14,6 +15,7 @@ describe("scoreCandidates", () => {
         const overflow = scoreCandidates({
             text: "a".repeat(4001),
             algorithm: "jaro-winkler",
+            ignoreCase: true,
             minimumScore: 0,
             candidates: ["a".repeat(4001), "cat"],
         });
@@ -26,6 +28,7 @@ describe("scoreCandidates", () => {
             scoreCandidates({
                 text: "cat",
                 algorithm: "dice",
+                ignoreCase: true,
                 minimumScore: 0,
                 candidates,
             }),
