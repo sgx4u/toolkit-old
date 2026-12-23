@@ -26,6 +26,10 @@ const hostileTexts = [
     "( ".repeat(hostileLength / 2),
     "+ ".repeat(hostileLength / 2),
     "0-1-1 ".repeat(Math.floor(hostileLength / 6)),
+    `1 ${"\u200b".repeat(hostileLength)}`,
+    `1 ${"\u200e".repeat(hostileLength)}`,
+    "1/".repeat(hostileLength / 2),
+    "1-2 (".repeat(hostileLength / 5),
 ];
 
 const functionNames = Object.entries(phonePackage)

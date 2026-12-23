@@ -25,17 +25,17 @@ const sizeLimitConfig = [
         name: "formatPartialPhoneNumber",
         path: "dist/index.js",
         import: "{ formatPartialPhoneNumber }",
-        limit: "38.16 kB",
+        limit: "38.14 kB",
         brotli: true,
     },
     {
         name: "findPhoneNumbers",
         path: "dist/index.js",
         import: "{ findPhoneNumbers }",
-        limit: "29.68 kB",
+        limit: "29.98 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "40.68 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "41.04 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

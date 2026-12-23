@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { formatPhoneNumber } from "../format-phone-number/format-phone-number.js";
 import { listPhoneNumberCountries } from "../list-phone-number-countries/list-phone-number-countries.js";
 import { findPhoneNumbers } from "./find-phone-numbers.js";
 
@@ -162,6 +163,111 @@ describe("findPhoneNumbers next to other figures", () => {
     it("keeps numbers written with dots", () => {
         expect(find("022.123.45.67", ["CH"])).toEqual(["022.123.45.67"]);
         expect(find("Tel 201.555.0123.")).toEqual(["201.555.0123"]);
+    });
+});
+
+describe("findPhoneNumbers at the edge of a number", () => {
+    it.each([
+        ["06 12 34 56 78-2", "FR", ["06 12 34 56 78"]],
+        ["+33 6 12 34 56 78-2", "FR", ["+33 6 12 34 56 78"]],
+        ["+355 67 212 3456-2", "AL", ["+355 67 212 3456"]],
+        ["+1 201 555 0123-0124", "DE", []],
+        ["+44 20 7946 0958/59", "US", ["+44 20 7946 0958"]],
+        ["+1 201 555 0123/0124", "US", ["+1 201 555 0123"]],
+        ["+91-9876543210/9876543211", "IN", ["+91-9876543210", "9876543211"]],
+        ["201-555-0123/201-555-0124", "US", ["201-555-0123", "201-555-0124"]],
+        ["27 12 34 56/27 12 34 56", "LU", ["27 12 34 56", "27 12 34 56"]],
+        ["08-12 34 56/08-12 34 56", "SE", ["08-12 34 56", "08-12 34 56"]],
+        ["020 7946 0958/59", "GB", ["020 7946 0958"]],
+        ["020 7946 0958 (24 hours)", "GB", ["020 7946 0958"]],
+        ["020 7946 0958 (2 lines)", "GB", ["020 7946 0958"]],
+        ["201 555 0123 (24 hours)", "US", ["201 555 0123"]],
+    ])("finds the numbers of %j for %s", (text, country, expected) => {
+        expect(find(text, [country])).toEqual(expected);
+    });
+
+    it.each([
+        "4111 1111 1111 1111 (exp 12/27)",
+        "4111 1111 1111 1111 (2",
+        "3782 822463 10005 (12)",
+        "4111-2015-5501-2345 (1)",
+        "4111-1111-1111-1111/12",
+        "Card 4111 1111 1111 1111/123",
+        "Order 112-7654321-1234567 (2)",
+        "05.01.2024 (2)",
+        "05/01/2024 (2)",
+        "2024-01-05 (2)",
+        "Total 1.299,00 (2 items)",
+        "1,299.50 (3)",
+        "$1 299 999 (2)",
+        "Pages 12/45 (3)",
+    ])("finds nothing in %j", (text) => {
+        const countries = [
+            "US",
+            "GB",
+            "DE",
+            "AT",
+            "FR",
+            "IN",
+            "CH",
+            "AR",
+            "CN",
+        ];
+        expect(find(text, countries)).toEqual([]);
+    });
+
+    it("never gives another number for any country's example", () => {
+        const wrong: string[] = [];
+        const missed = new Set<string>();
+        for (const entry of exampleNumbers.split(";")) {
+            const [country, national] = entry.split(":") as [string, string];
+            const e164 = formatPhoneNumber({
+                text: national,
+                country,
+                format: "e164",
+            })!;
+            const international = formatPhoneNumber({
+                text: e164,
+                format: "international",
+            })!;
+            for (const number of [national, international]) {
+                const dashed = number.replaceAll(" ", "-");
+                for (const written of [number, dashed]) {
+                    for (const [after, digits] of [
+                        ["-2", "2"],
+                        ["/59", "59"],
+                        [`/${written}`, ""],
+                        [`/${international}`, ""],
+                        [" (24 hours)", ""],
+                        [" x12", ""],
+                    ] as const) {
+                        const text = `Call ${written}${after}`;
+                        const matches = findPhoneNumbers({
+                            text,
+                            countries: [country],
+                        });
+                        // A figure after a number that varies in length can
+                        // be its last digits.
+                        const allowed = [e164, e164 + digits];
+                        if (matches.length === 0) missed.add(country);
+                        if (
+                            matches.some(
+                                (match) => !allowed.includes(match.e164),
+                            )
+                        ) {
+                            wrong.push(text);
+                        }
+                    }
+                }
+            }
+        }
+        // Gabon drops the leading `0`, so one more digit is a valid number.
+        const other = wrong.filter(
+            (text) => !/06[ -]03[ -]12[ -]34-2/.test(text),
+        );
+        expect(other).toEqual([]);
+        // New Caledonia writes its numbers with dots, as a date is written.
+        expect([...missed]).toEqual(["NC"]);
     });
 });
 

@@ -104,16 +104,22 @@ A whole, valid number is written as `formatPhoneNumber` writes it, unless that w
 
 `findPhoneNumbers` gives each number with its place in the text, so you can turn it into a link. National numbers are found only for the countries you name. An order number can have the same shape as a phone number, so a match without `+` is likely rather than certain.
 
-A number with other figures around it, as in `201-555-0123 24 hours`, is found when it starts with `+` or has its area code in brackets, or has a dash or a dot and either a leading `0` or a second separator. That keeps the groups of a card number from matching.
+A number at the start of a longer stretch of figures is found when it stops before a `/`, before a space and a bracket, or before a dash or dot with one or two digits:
+
+- `+44 20 7946 0958/59` gives `+44 20 7946 0958`
+- `020 7946 0958 (24 hours)` gives `020 7946 0958`
+- `201-555-0123/201-555-0124` gives both numbers
+
+Elsewhere, as in `Room 12 201-555-0123`, a number is found when it starts with `+` or has its area code in brackets, or has a dash or a dot and either a leading `0` or a second dash or dot. That keeps the groups of a card number from matching, and keeps the end of a spaced number from being read as a number of its own.
 
 These figures are not read as a number:
 
 - clock times, such as `10:30`
-- dates, such as `2024-01-05`, `2024/01/05`, `05-01-2024`, `05.01.2024`, `05/01/2024` and `12/05`
+- dates, such as `2024-01-05`, `2024/01/05`, `05-01-2024`, `05.01.2024`, `05/01/2024` and `12/05` (but not one that stands between other figures)
 - amounts, such as `1.299,00`, `30123456,00` and `1,299.50`
 - IPv4 addresses
 
-After a `+` only clock times are set apart this way. Other figures, such as a date written with spaces or a range of years, can look like a number. Where a country's numbers vary in length, a figure after a number can also be read as its last digits, as in `030 123456 24 hours` for Germany.
+After a `+` only clock times are set apart this way. Other figures, such as a date written with spaces or a range of years, can look like a number. Where a country's numbers vary in length, a figure after a number can also be read as its last digits, as in `030 123456 24 hours` or `030 123456/59` for Germany. A number written like a date, such as `20.12.34` in New Caledonia, is found only after a `+`.
 
 ```ts
 import { findPhoneNumbers } from "@sgx4u/phone-toolkit";
