@@ -264,4 +264,28 @@ describe("getCorrelation", () => {
             }),
         ).toBeUndefined();
     });
+
+    it("does not compile for a key that does not hold a number", () => {
+        const items = [{ n: 1, at: new Date() }];
+        const compileOnly = (): void => {
+            // @ts-expect-error -- `x` must name a number
+            getCorrelation({ array: items, x: "at", y: "n" });
+            // @ts-expect-error -- `y` must name a number
+            getCorrelation({ array: items, x: "n", y: "typo" });
+        };
+
+        expect(compileOnly).toBeTypeOf("function");
+    });
+
+    it("stays within -1 through 1", () => {
+        const array = [
+            [1, 0.4],
+            [2, 0.5],
+            [3, 0.6000000000000001],
+        ] as const;
+        const falling = array.map(([x, y]) => [x, -y] as const);
+
+        expect(getCorrelation({ array, x: 0, y: 1 })).toBe(1);
+        expect(getCorrelation({ array: falling, x: 0, y: 1 })).toBe(-1);
+    });
 });
