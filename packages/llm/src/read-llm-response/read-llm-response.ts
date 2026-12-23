@@ -131,6 +131,8 @@ const itemKeys = new Set([
  * readLlmResponse({ response: { error: {} }, provider: "openai" }) // undefined
  * @see {@link restoreToolArguments} Undoes the nulls a strict OpenAI tool gives.
  * @see {@link parseLlmError} Reads an error reply.
+ * @see {@link collectLlmStream} Gives the same shape for a streamed reply.
+ * @see {@link readLlmStream} Reads a streamed reply part by part.
  */
 export function readLlmResponse({
     response,

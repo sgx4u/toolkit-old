@@ -48,6 +48,7 @@ type ReadingType = {
  * })?.kind // "contextTooLong"
  * parseLlmError(new Error("Connection error.")) // undefined
  * @see {@link getGeminiRetryDelay} Reads how long a Gemini error asks to wait.
+ * @see {@link readLlmStream} Rejects with an error this function reads.
  */
 export function parseLlmError(error: unknown): LlmErrorType | undefined {
     const found = readErrorBody(error);
