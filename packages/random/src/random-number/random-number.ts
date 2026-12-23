@@ -3,9 +3,9 @@ import type { RandomNumberArgumentsType } from "./random-number.type.js";
 /**
  * Returns a random number from `lower` up to `upper`.
  *
- * The numbers are spread evenly, and equal bounds give that number. Bounds that
- * are not finite or too far apart, or a `lower` above `upper`, give
- * `undefined`.
+ * The numbers are spread evenly. `upper` does not come out, unless it equals
+ * `lower`: equal bounds give that number. Bounds that are not finite or too far
+ * apart, or a `lower` above `upper`, give `undefined`.
  *
  * @example
  * randomNumber({ lower: 10, upper: 20, random: () => 0.25 }) // 12.5
@@ -20,5 +20,8 @@ export function randomNumber({
     const width = upper - lower;
     if (!(width >= 0 && width < Infinity)) return undefined;
 
-    return lower + random() * width;
+    const value = lower + random() * width;
+
+    // The sum can round up to `upper`, which must not come out.
+    return value < upper ? value : lower;
 }

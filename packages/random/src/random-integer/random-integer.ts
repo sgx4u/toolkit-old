@@ -4,9 +4,13 @@ import { countIntegers } from "../utils/span.util.js";
 /**
  * Returns a random integer from `lower` to `upper`, both included.
  *
- * Every integer of the range is equally likely. Bounds that are not safe
- * integers, or a `lower` above `upper`, give `undefined`. `Math.random` is not
- * for secrets: pass {@link getSecureRandom} for those.
+ * Every integer is equally likely when the range is small next to the number of
+ * values `random` can give. On a very wide range, in the billions for a seeded
+ * source and near `Number.MAX_SAFE_INTEGER` for the others, some integers come
+ * out more often than others. Bounds that are not safe integers, a `lower`
+ * above `upper`, or a range of more than `Number.MAX_SAFE_INTEGER` integers
+ * give `undefined`. `Math.random` is not for secrets: pass
+ * {@link getSecureRandom} for those.
  *
  * @example
  * randomInteger({ lower: 1, upper: 6, random: () => 0 }) // 1

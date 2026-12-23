@@ -36,7 +36,7 @@ export function getVariance<Item>(
     // Welford's running mean keeps equal numbers at a distance of exactly 0.
     let mean = 0;
     let squaredDistances = 0;
-    for (const [index, number] of readNumbers(source).entries()) {
+    for (const [index, number] of readNumbers<Item>(source).entries()) {
         const distance = number - mean;
         mean += distance / (index + 1);
         squaredDistances += distance * (number - mean);
