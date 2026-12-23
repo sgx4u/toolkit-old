@@ -29,6 +29,15 @@ The [Functions section of the package README](../../../packages/random/README.md
 
 <br />
 
+<h2 id="what-it-leaves-out">🚫 What it leaves out</h2>
+
+- Identifiers, which are planned for `@sgx4u/id-toolkit`, not yet built
+- Keys, secrets and signed tokens, which are planned for `@sgx4u/crypto-toolkit`, not yet built
+- Making passwords, which no package does
+- Shuffling and sampling arrays, which are `@sgx4u/array-toolkit`'s
+
+<br />
+
 <h2 id="where-it-stands">📍 Where it stands</h2>
 
 The package is version 1.0.0 and is not on npm.
