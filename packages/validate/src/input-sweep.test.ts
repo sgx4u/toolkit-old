@@ -123,6 +123,25 @@ const awkwardNumbers = [
 ];
 const awkwardLocale = "en_US";
 
+/**
+ * Optional fields of a free type, which the ordinary argument leaves out. Each
+ * entry is a text the function accepts and the awkward values of one field.
+ */
+const optionalFields: Record<string, [string, string, unknown[]][]> = {
+    isCardExpiry: [["12/99", "now", [new Date(Number.NaN), new Date(8.64e15)]]],
+    isIsoDateTime: [["2024-01-01T12:30:00Z", "precision", awkwardNumbers]],
+    isIsoTime: [["12:30:00", "precision", awkwardNumbers]],
+    isSafeRedirectUrl: [
+        [
+            "https://example.org/a",
+            "allowedOrigins",
+            [[], ...awkwardTexts.map((text) => [text])],
+        ],
+    ],
+    isTrackingNumber: [["1Z999AA10123456784", "carrier", awkwardTexts]],
+    isVat: [["DE136695976", "country", awkwardTexts]],
+};
+
 const bareStringFunctions = new Set([
     "isAlpha",
     "isAlphanumeric",
@@ -177,7 +196,6 @@ describe("input sweep", () => {
                     argument === undefined &&
                     (name === "listPostalCodeCountries" ||
                         name === "listVatCountries" ||
-                        name === "listPhoneNumberCountries" ||
                         name === "listTaxIdCountries" ||
                         name === "listNationalIdCountries" ||
                         name === "listPassportNumberCountries" ||
@@ -216,6 +234,14 @@ function listArguments(name: string, ordinary: unknown): unknown[] {
     }
     if (Array.isArray(ordinary)) {
         variants.push([], [""], ["\uD800"], ["x".repeat(10_000)]);
+    }
+
+    for (const [text, field, values] of optionalFields[name] ?? []) {
+        const base =
+            typeof ordinary === "object" ? { ...ordinary, text } : { text };
+        for (const value of values) {
+            variants.push({ ...base, [field]: value });
+        }
     }
 
     return variants.map((variant) => freezeDeep(variant));
