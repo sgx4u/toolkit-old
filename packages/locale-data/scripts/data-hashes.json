@@ -1,11 +1,11 @@
 {
-    "calling-codes.data.ts": "bd1d5d0ac7faa1a0131374f49e1d57162ab568127626eb5765fa5a8899805aa7",
+    "calling-codes.data.ts": "6ec97aee6bbeb4167b2cb572954d2cf1c77929037c8fd2779e3e11bca5491155",
     "codes.type.ts": "df2dbf237b8fc86196a6d57629ee80a6b82acd468b8e0240ec2303b7f830104d",
-    "countries.data.ts": "54b514926c45dde57c71796a26b6d837ed9ede1a1f7664dab2b72c479d5af563",
-    "country-aliases.data.ts": "41878d1e54bf171fab609441e7ff56ee8aba3418968fd3338ae4f9270e95ded0",
-    "country-groups.data.ts": "b43538b8402bb19084b12226dd4c4860e2e0906c7762f2c482ffb21695e62273",
+    "countries.data.ts": "0e6bf6767a50f00e757e75eb5ce23506fa9a9155f3f638acfa901150efc69d04",
+    "country-aliases.data.ts": "41dea0cc5db45c5f3bfb10f24bdfab8873ccd9f5a14d882d82c180f936d74ffb",
+    "country-groups.data.ts": "8f8a44b251274b706afba23843c098ec509b4de5a1b18d409ec608672b6d1bc5",
     "currencies.data.ts": "d852f0f5c8493038e4469ea549c0bc74f504dcf44bcac5991209d3578e9831ec",
-    "languages.data.ts": "0a75037ee3d33f33137beb4b8c4c9206a4e2a1eaab3c8d11516acab8aa9ac95f",
-    "measurement.data.ts": "4aeb94406c32a05c072a451abd01a92eeaf77f68fc69fe82d585ca86e27c53d7",
-    "subdivisions.data.ts": "0da66dd252632ffd460e2fc4214b2b9409e45f3395f0e3bac9f0d9d5657520c9"
+    "languages.data.ts": "73efc02d533c7667e715e60e0b2ee41b38f454d8d26ac03da50b9505c9f0dd81",
+    "measurement.data.ts": "d034d09af0525d6791f92c7030acf1ec89ae791d8aef9474f60281105be537e3",
+    "subdivisions.data.ts": "a0d5ddd9bbbd861ee2322e750ea684ed7218af383ee7e156028ff2f538675f8c"
 }
