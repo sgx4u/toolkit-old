@@ -1,0 +1,97 @@
+import { describe, expect, it, vi } from "vitest";
+import { memoizeAsync } from "./memoize-async.js";
+
+describe("memoizeAsync", () => {
+    it("loads once for calls together and caches the result", async () => {
+        const run = vi.fn(async (id: string) => ({ id }));
+        const getUser = memoizeAsync({ run });
+        const [first, second] = await Promise.all([getUser("1"), getUser("1")]);
+        const third = await getUser("1");
+
+        expect(second).toBe(first);
+        expect(third).toBe(first);
+        expect(run).toHaveBeenCalledTimes(1);
+    });
+
+    it("does not cache a rejection", async () => {
+        const run = vi
+            .fn<() => Promise<number>>()
+            .mockRejectedValueOnce(new Error("down"))
+            .mockResolvedValue(2);
+        const load = memoizeAsync({ run });
+        const both = await Promise.allSettled([load(), load()]);
+
+        expect(both.map(({ status }) => status)).toEqual([
+            "rejected",
+            "rejected",
+        ]);
+        expect(await load()).toBe(2);
+        expect(run).toHaveBeenCalledTimes(2);
+    });
+
+    it("rejects when the function or getKey throws", async () => {
+        const failing = memoizeAsync({
+            run: () => {
+                throw new Error("sync");
+            },
+        });
+        const badKey = memoizeAsync({
+            run: (input: number) => input,
+            getKey: () => {
+                throw new Error("key");
+            },
+        });
+
+        await expect(failing()).rejects.toThrow("sync");
+        await expect(badKey(1)).rejects.toThrow("key");
+    });
+
+    it("caches undefined", async () => {
+        const run = vi.fn(async () => undefined);
+        const load = memoizeAsync({ run });
+        await load();
+        await load();
+
+        expect(run).toHaveBeenCalledTimes(1);
+    });
+
+    it("keys by getKey and expires", async () => {
+        let time = 0;
+        const run = vi.fn(async ({ id }: { id: number }) => id);
+        const load = memoizeAsync({
+            run,
+            getKey: ({ id }) => id,
+            timeToLive: 10,
+            now: () => time,
+        });
+        await load({ id: 1 });
+        await load({ id: 1 });
+        expect(run).toHaveBeenCalledTimes(1);
+        time = 10;
+        await load({ id: 1 });
+
+        expect(run).toHaveBeenCalledTimes(2);
+    });
+
+    it("forgets with delete and clear, a running load included", async () => {
+        let count = 0;
+        const load = memoizeAsync({ run: async () => ++count });
+        const before = load();
+        expect(load.delete()).toBe(true);
+        const after = load();
+
+        expect([await before, await after]).toEqual([1, 2]);
+        expect(await load()).toBe(2);
+        expect(load.delete()).toBe(true);
+        expect(load.delete()).toBe(false);
+        await load();
+        load.clear();
+        expect(await load()).toBe(4);
+    });
+
+    it("throws for a limit that cannot be right", () => {
+        expect(() =>
+            memoizeAsync({ run: async () => 1, maximumSize: 0 }),
+        ).toThrow("memoizeAsync: maximumSize must be");
+    });
+});

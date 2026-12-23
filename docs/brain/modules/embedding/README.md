@@ -165,7 +165,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-- 🟠 **Q-001 — Should `createEmbeddingCache` build on the planned [`cache`](../cache/README.md) package?** Raised 2026-12-23. Default applied: yes, once that package exists; until then it uses a plain `Map`.
+- 🟠 **Q-001 — Should `createEmbeddingCache` build on the [`cache`](../cache/README.md) package?** Raised 2026-12-23. Default applied: yes, once that package exists; until then it uses a plain `Map`.
 
 <br />
 
