@@ -13,18 +13,20 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-`@sgx4u/object-toolkit` is a set of 48 functions for plain objects: choose and reshape their keys, work with nested data by path, and compare, copy, diff and clean values. It never changes what you give it, apart from `freezeDeep` freezing it, and it never throws. It has no dependencies.
+`@sgx4u/object-toolkit` is a set of 50 functions for plain objects: choose and reshape their keys, work with nested data by path, and compare, copy, diff and clean values. It never changes what you give it, apart from `freezeDeep` freezing it, and it never throws. It has no dependencies.
 
 <br />
 
 <h2 id="what-you-can-do">🧩 What you can do with it</h2>
 
 - Keep or drop keys, rename them, and change their case with your own function
+- Change every nested value, or drop entries at any depth
 - Merge objects and fill in defaults
 - Read, write and remove a nested value by its path, without changing the original
 - Flatten nested data to path keys, and build it back
 - Hide tokens and passwords before logging
 - Compare two values, list what changed, and apply or undo the changes
+- Check an object against a rule saved as plain data
 - Deep-copy or deep-freeze a value
 - Remove prototype keys from parsed, untrusted data
 

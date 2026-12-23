@@ -13,7 +13,7 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-`@sgx4u/language-toolkit` is a set of 20 functions for the words of a language: write `2 apples` or `22nd`, find the singular of `mice`, score how hard a text is to read, check whether `Smith` and `Smyth` sound alike, list the keywords of a page, or guess its language. It never changes what you give it, and it never throws. Its one dependency is [`@sgx4u/string-toolkit`](../string/README.md).
+`@sgx4u/language-toolkit` is a set of 22 functions for the words of a language: write `2 apples` or `22nd`, find the singular of `mice`, score how hard a text is to read, check whether `Smith` and `Smyth` sound alike, list the keywords of a page, or guess its language. It never changes what you give it, and it never throws. Its one dependency is [`@sgx4u/string-toolkit`](../string/README.md).
 
 <br />
 
@@ -24,8 +24,11 @@
 - Turn a noun into its plural or singular, and a word into its stem
 - Count syllables and score how hard a text is to read
 - Check whether two names sound alike
-- Drop stop words and list the keywords of a text
+- Drop stop words and list the keywords and key phrases of a text
+- Find offensive words in a username or a comment
 - Guess the language of a text
+
+It does not translate or judge the meaning of a text, so it cannot tell whether a listed word is meant as an insult.
 
 The [Functions section of the package README](../../../packages/language/README.md#functions) lists every function.
 

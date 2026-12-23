@@ -84,4 +84,11 @@ describe("getMetaphone", () => {
         expect(getMetaphone(text)).toBe("B");
         expect(Date.now() - started).toBeLessThan(3000);
     });
+
+    it("drops the C of SCI, SCE and SCY", () => {
+        expect(getMetaphone("science")).toBe("SNS");
+        expect(getMetaphone("scene")).toBe("SN");
+        expect(getMetaphone("scythe")).toBe("S0");
+        expect(getMetaphone("fascia")).toBe("FSX");
+    });
 });
