@@ -15,6 +15,7 @@ const safeArgumentExpression = /^[A-Za-z0-9_./:@%+=,-]+$/;
  * quoteShellArgument("it's") // "'it'\\''s'"
  * quoteShellArgument("") // "''"
  * @see {@link splitShellArguments} Splits a POSIX command line.
+ * @see {@link parseShellCommand} Reads the commands of a line.
  */
 export function quoteShellArgument(text: string): string {
     if (text.length === 0) return "''";
