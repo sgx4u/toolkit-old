@@ -17,6 +17,11 @@ export type CreateServerSentEventResponseArgumentsType = {
      * Ends the response and closes `events`. Give it the request's signal.
      */
     signal?: AbortSignal;
+    /**
+     * Told why the response failed: an error of `events`, or an event that
+     * cannot be written. It is not called when the client goes away.
+     */
+    onError?: (error: unknown) => void;
     /** Further response headers. One of the same name replaces the default. */
     headers?: RequestInit["headers"];
 };

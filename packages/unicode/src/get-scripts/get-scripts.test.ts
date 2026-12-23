@@ -9,6 +9,7 @@ describe("getScripts", () => {
         ["ᎠΩ", ["Cherokee", "Greek"]],
         ["col·lecció", ["Latin"]],
         ["123 ! 😀", []],
+        ["١٢٣", ["Arabic"]],
         ["", []],
         ["\uD800", []],
     ])("lists the scripts of %j", (text, expected) => {

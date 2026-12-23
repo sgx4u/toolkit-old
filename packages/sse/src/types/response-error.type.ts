@@ -4,6 +4,9 @@ export type ServerSentEventResponseErrorType = Error & {
     name: "ServerSentEventResponseError";
     /** The HTTP status of the response. */
     status: number;
-    /** The response. Its body is unread, so you can read the server's message. */
+    /**
+     * The response. In an error that is thrown its body is unread, so you can
+     * read the server's message.
+     */
     response: Response;
 };

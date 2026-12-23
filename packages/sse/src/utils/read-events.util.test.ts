@@ -19,4 +19,26 @@ describe("readEvents", () => {
             name: "TimeoutError",
         });
     });
+
+    it.each([
+        ["a piece", "data: 1\n\ndata: 2\n\n", {}],
+        [
+            "a piece with an event that is too long",
+            "data: 1\n\ndata: 2\n\ndata: 345678\n\n",
+            { maximumEventSize: 8 },
+        ],
+    ])("gives no event after an abort within %s", async (_name, text, more) => {
+        const controller = new AbortController();
+        const events = readEvents({
+            source: [text],
+            reader: createEventReader({ functionName: "caller", ...more }),
+            signal: controller.signal,
+        });
+
+        await expect(events.next()).resolves.toMatchObject({
+            value: { data: "1" },
+        });
+        controller.abort(new Error("stop"));
+        await expect(events.next()).rejects.toThrow("stop");
+    });
 });

@@ -25,4 +25,37 @@ describe("omitPaths", () => {
             list: [0, 1, 2, 4],
         });
     });
+
+    it("reads a class instance given whole by its own properties", () => {
+        class User {
+            name = "Ann";
+            auth = { token: "t", kind: "k" };
+        }
+
+        expect(
+            omitPaths({ object: new User(), paths: ["auth.token"] }),
+        ).toStrictEqual({ name: "Ann", auth: { kind: "k" } });
+        expect(omitPaths({ object: new User(), paths: [] })).toStrictEqual({
+            name: "Ann",
+            auth: { token: "t", kind: "k" },
+        });
+    });
+
+    it("keeps empty slots and returns the input when nothing is removed", () => {
+        const object = { list: new Array<number>(4) };
+        object.list[3] = 3;
+
+        const result = omitPaths({ object, paths: ["list[3].a", "no"] });
+
+        expect(result).toBe(object);
+        const sparse = new Array<number>(3);
+        sparse[1] = 1;
+        sparse[2] = 2;
+        const expected = new Array<number>(2);
+        expected[1] = 1;
+
+        expect(omitPaths({ object: sparse, paths: ["[2]"] })).toStrictEqual(
+            expected,
+        );
+    });
 });

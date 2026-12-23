@@ -1,11 +1,14 @@
+import {
+    createLinkTargetState,
+    readLinkTarget,
+    type LinkTargetStateType,
+} from "../utils/link-target.util.js";
+import { normalizeLinkLabel } from "../utils/link-label.util.js";
+import { isAsciiPunctuation } from "../utils/markdown-block.util.js";
 import type { DelimiterRunType } from "./strip-markdown.type.js";
 
 const whitespaceExpression = /^\s?$/u;
 const punctuationExpression = /[\p{P}\p{S}]/u;
-
-/** The address and the optional title of a link, from its `(` to its `)`. */
-const linkTargetExpression =
-    /^\(\s{0,99}(?:<[^<>\n]*>|(?:[^\s()\\<]|\\.|\([^\s()]*\))*)(?:\s{1,99}(?:"[^"]*"|'[^']*'|\([^()]*\)))?\s{0,99}\)/;
 
 /** An address or an email in angle brackets. */
 const autolinkExpression =
@@ -22,7 +25,7 @@ const referenceExpression =
 /**
  * Removes the inline markers of one paragraph: emphasis, strikethrough, code,
  * links, images and backslash escapes. `references` holds the labels that the
- * document defines, as `normalizeLabel` writes them. With `decodeReference`,
+ * document defines, as `normalizeLinkLabel` writes them. With `decodeReference`,
  * HTML tags outside code are removed too, and it reads each character
  * reference; without it, both stay as they are. An image leaves its alternative
  * text, or nothing with `dropImages`.
@@ -50,6 +53,7 @@ export function stripInlineMarkdown(
     const failedSearches = new Map<string, number>();
     const brackets = matchBrackets(text);
     const lastCodeFences = findLastCodeFences(text);
+    const targets = createLinkTargetState(text);
 
     let index = 0;
     while (index < text.length) {
@@ -65,6 +69,11 @@ export function stripInlineMarkdown(
         if (character === "\\" && isAsciiPunctuation(text.charAt(index + 1))) {
             parts.push(text.charAt(index + 1));
             index += 2;
+            continue;
+        }
+        // A backslash before a line break is a hard break, not text.
+        if (character === "\\" && text.charAt(index + 1) === "\n") {
+            index += 1;
             continue;
         }
         if (character === "`") {
@@ -88,8 +97,12 @@ export function stripInlineMarkdown(
         }
         if (character === "<") {
             const address = matchAt(autolinkExpression, text, index);
-            parts.push(address?.[1] ?? character);
-            index += address?.[0].length ?? 1;
+            // A tag or a comment stays as written, with what is in it.
+            const written = address
+                ? address[0]
+                : (matchAt(htmlExpression, text, index)?.[0] ?? character);
+            parts.push(address?.[1] ?? written);
+            index += written.length;
             continue;
         }
         if (character === "[" || text.startsWith("![", index)) {
@@ -98,7 +111,14 @@ export function stripInlineMarkdown(
             const end =
                 close === undefined
                     ? undefined
-                    : findLinkEnd({ text, open, close, brackets, references });
+                    : findLinkEnd({
+                          text,
+                          open,
+                          close,
+                          brackets,
+                          references,
+                          targets,
+                      });
             if (end !== undefined && dropImages && character === "!") {
                 index = end;
                 continue;
@@ -139,16 +159,6 @@ function matchAt(
     expression.lastIndex = index;
 
     return expression.exec(text);
-}
-
-/**
- * The form in which two link labels are compared.
- *
- * @example
- * normalizeLabel(" The  Label") // "the label"
- */
-export function normalizeLabel(label: string): string {
-    return label.trim().replace(/\s+/g, " ").toLowerCase();
 }
 
 /** The closing `]` of each `[`. A bracket in code or after `\` is text. */
@@ -223,30 +233,41 @@ function findLinkEnd({
     close,
     brackets,
     references,
+    targets,
 }: {
     text: string;
     open: number;
     close: number;
     brackets: Map<number, number>;
     references: ReadonlySet<string>;
+    targets: LinkTargetStateType;
 }): number | undefined {
-    const target = linkTargetExpression.exec(text.slice(close + 1));
-    if (target !== null) return close + 1 + target[0].length;
+    const target =
+        text.charAt(close + 1) === "("
+            ? readLinkTarget(text, close + 1, targets)
+            : undefined;
+    if (target !== undefined) return target.next;
     if (references.size === 0) return undefined;
 
     const next = text.charAt(close + 1) === "[" ? close + 1 : undefined;
     const nextClose = next === undefined ? undefined : brackets.get(next);
-    if (next !== undefined && nextClose !== undefined) {
+    // A label has at most 999 characters, so a longer one is not read.
+    if (
+        next !== undefined &&
+        nextClose !== undefined &&
+        nextClose - next <= 1000
+    ) {
         const label = text.slice(next + 1, nextClose);
-        const isKnown = references.has(
-            normalizeLabel(label || text.slice(open + 1, close)),
-        );
+        const isKnown =
+            (label !== "" || close - open <= 1000) &&
+            references.has(
+                normalizeLinkLabel(label || text.slice(open + 1, close)),
+            );
         if (isKnown) return nextClose + 1;
     }
 
-    // A label has at most 999 characters, so a long one is not read.
     if (close - open > 1000) return undefined;
-    return references.has(normalizeLabel(text.slice(open + 1, close)))
+    return references.has(normalizeLinkLabel(text.slice(open + 1, close)))
         ? close + 1
         : undefined;
 }
@@ -356,9 +377,4 @@ function canPair(opener: DelimiterRunType, closer: DelimiterRunType): boolean {
         (opener.length + closer.length) % 3 !== 0 ||
         (opener.length % 3 === 0 && closer.length % 3 === 0)
     );
-}
-
-/** Whether `character` is ASCII punctuation, which a backslash escapes. */
-function isAsciiPunctuation(character: string): boolean {
-    return /^[!-/:-@[-`{-~]$/.test(character);
 }

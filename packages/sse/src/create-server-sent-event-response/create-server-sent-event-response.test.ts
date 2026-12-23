@@ -1,3 +1,6 @@
+// A Node stream is one of the sources to handle; the package imports none.
+/* eslint-disable no-restricted-imports */
+import { Readable } from "node:stream";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SERVER_SENT_EVENT_HEADERS } from "../constants/server-sent-event-headers.constant.js";
 import { createServerSentEventChannel } from "../create-server-sent-event-channel/create-server-sent-event-channel.js";
@@ -205,4 +208,40 @@ describe("createServerSentEventResponse", () => {
             );
         },
     );
+
+    it.each([
+        [
+            "an error of the source",
+            new ReadableStream<ServerSentEventInputType>({
+                start: (controller) => controller.error(new Error("lost")),
+            }),
+            "lost",
+        ],
+        ["an event that cannot be written", [{ event: "a\nb" }], "event"],
+    ])("tells onError about %s", async (_name, events, message) => {
+        const onError = vi.fn();
+        const response = createServerSentEventResponse({ events, onError });
+
+        await expect(response.text()).rejects.toThrow(message);
+        expect(onError).toHaveBeenCalledOnce();
+        expect(onError.mock.calls[0]![0].message).toContain(message);
+    });
+
+    it("does not call onError when the client goes away", async () => {
+        const onError = vi.fn();
+        const response = createServerSentEventResponse({
+            events: openStream(() => {}),
+            onError,
+        });
+        await response.body!.cancel();
+        expect(onError).not.toHaveBeenCalled();
+    });
+
+    it("destroys a Node stream of events when the client goes away", async () => {
+        const events = new Readable({ objectMode: true, read: () => {} });
+        const response = createServerSentEventResponse({ events });
+        await response.body!.cancel();
+
+        expect(events.destroyed).toBe(true);
+    });
 });

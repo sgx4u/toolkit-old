@@ -14,7 +14,8 @@ type ConfigOptionType =
  *
  * `--config <path>` may appear anywhere and picks the config file, resolved
  * against `cwd`; without it commands use `docs/graph/codemap.config.json`.
- * `--help` and `--version` print and resolve to `0`. Whatever a command throws
+ * `--help` and `--version` print and resolve to `0`; `--help` or `-h` after a
+ * command name prints the same usage and runs nothing. Whatever a command throws
  * is printed to `stderr` as `codemap: <message>` and resolves to `2`, so the
  * promise does not reject. The function never calls `process.exit` and never
  * reads `process`.
@@ -64,6 +65,14 @@ export async function runCli(
             `codemap: unknown command "${commandName}".\n\n${formatUsage(commandRegistry)}`,
         );
         return 2;
+    }
+
+    if (
+        commandArguments.includes("--help") ||
+        commandArguments.includes("-h")
+    ) {
+        stdout.write(formatUsage(commandRegistry));
+        return 0;
     }
 
     const configPath = path.resolve(

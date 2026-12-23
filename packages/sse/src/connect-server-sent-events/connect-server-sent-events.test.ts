@@ -4,6 +4,7 @@ import type {
     ConnectServerSentEventsArgumentsType,
     ServerSentEventReconnectType,
 } from "./connect-server-sent-events.type.js";
+import type { ServerSentEventResponseErrorType } from "../types/response-error.type.js";
 
 type AnswerType = () => Response | Promise<Response>;
 
@@ -141,7 +142,7 @@ describe("connectServerSentEvents", () => {
             throw new TypeError("offline");
         };
         const { fetch } = fakeFetch(
-            () => streamResponse("retry: 7\n\n"),
+            () => streamResponse("retry: 7\ndata: a\n\n"),
             fail,
             fail,
         );
@@ -155,10 +156,70 @@ describe("connectServerSentEvents", () => {
         expect(reconnects.map(({ attempt }) => attempt)).toEqual([1, 2, 3]);
         expect(reconnects[0]).toMatchObject({ delay: 7, error: undefined });
         expect(reconnects[1]!.error).toEqual(new TypeError("offline"));
-        for (const { delay } of reconnects.slice(1)) {
-            expect(delay).toBeGreaterThanOrEqual(3);
-            expect(delay).toBeLessThanOrEqual(7);
-        }
+        // Never shorter than the server asked for, past maximumDelay too.
+        expect(reconnects.slice(1).map(({ delay }) => delay)).toEqual([7, 7]);
+    });
+
+    it.each([
+        ["at least 100 ms after no event", "retry: 0\n\n", 100],
+        ["as sent after an event", "retry: 0\ndata: a\n\n", 0],
+        ["at least 100 ms after an empty stream", "", 100],
+    ])("waits %s", async (_name, text, expected) => {
+        const delays: number[] = [];
+        const { fetch } = fakeFetch(() => streamResponse(text));
+        await readData({
+            fetch,
+            onReconnect: ({ delay }) => delays.push(delay),
+        });
+        expect(delays).toEqual([expected]);
+    });
+
+    it("waits at least 100 ms after a broken stream with no event", async () => {
+        const delays: number[] = [];
+        const { fetch } = fakeFetch(() => streamResponse("", "break"));
+        await readData({
+            fetch,
+            onReconnect: ({ delay }) => delays.push(delay),
+        });
+        expect(delays).toEqual([100]);
+    });
+
+    it("leaves the body unread when no reconnect is left", async () => {
+        const busy = () => new Response("try later", { status: 503 });
+        const { fetch } = fakeFetch(busy, busy);
+        const consumed: boolean[] = [];
+        const error = await readData({
+            fetch,
+            maximumAttempts: 1,
+            onReconnect: ({ error }) =>
+                consumed.push(
+                    (error as ServerSentEventResponseErrorType).response
+                        .bodyUsed,
+                ),
+        }).catch((e) => e);
+        expect(consumed).toEqual([true]);
+        await expect(error.response.text()).resolves.toBe("try later");
+    });
+
+    it.each(["Bearer a\u0001b", "Bearer a\u007fb"])(
+        "makes no request for the header value %j",
+        async (authorization) => {
+            const { calls, fetch } = fakeFetch();
+            await expect(
+                readData({ fetch, headers: { authorization } }),
+            ).rejects.toThrow(
+                new TypeError(
+                    "connectServerSentEvents: headers must hold no control character other than tab, received one in authorization",
+                ),
+            );
+            expect(calls).toHaveLength(0);
+        },
+    );
+
+    it("sends a header value with a tab", async () => {
+        const { calls, fetch } = fakeFetch();
+        await readData({ fetch, headers: { "x-a": "a\tb" } });
+        expect(calls).toHaveLength(1);
     });
 
     it("doubles the wait while it cannot connect", async () => {
@@ -340,6 +401,8 @@ describe("connectServerSentEvents", () => {
         ["a bad address", { url: "not an address" }],
         ["a bad header", { headers: { "a b": "1" } }],
         ["a bad method", { method: "a b" }],
+        ["an address without http://", { url: "localhost:3000/events" }],
+        ["an ftp address", { url: "ftp://localhost/events" }],
     ])("fails at once, without retrying, for %s", async (_name, more) => {
         const fetchSpy = vi.fn();
         vi.stubGlobal("fetch", fetchSpy);
@@ -372,5 +435,26 @@ describe("connectServerSentEvents", () => {
         expect(error).toBeInstanceOf(RangeError);
         expect(error.message).toMatch(message);
         expect(calls).toHaveLength(0);
+    });
+
+    it.each(["a\u0001b", "a\u007fb"])(
+        "fails for the id %j, which no header holds",
+        async (id) => {
+            const { calls, fetch } = fakeFetch(() =>
+                streamResponse(`id: ${id}\ndata: a\n\n`),
+            );
+            await expect(readData({ fetch })).rejects.toThrow(
+                /^connectServerSentEvents: the last event id must hold no control character/,
+            );
+            expect(calls).toHaveLength(1);
+        },
+    );
+
+    it("sends an id with a tab and letters outside ASCII", async () => {
+        const { calls, fetch } = fakeFetch(() =>
+            streamResponse("id: a\té€\ndata: a\n\n"),
+        );
+        await expect(readData({ fetch })).resolves.toEqual(["a"]);
+        expect(calls).toHaveLength(2);
     });
 });

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, expectTypeOf } from "vitest";
 import { pick } from "./pick.js";
 
 describe("pick", () => {
@@ -15,5 +15,11 @@ describe("pick", () => {
                 keys: ["b", "toString"],
             }),
         ).toEqual({});
+    });
+
+    it("types the copy of an array as an object keyed by index", () => {
+        expectTypeOf(pick({ object: [1, 2], keys: [0] })).toEqualTypeOf<
+            Record<string, number>
+        >();
     });
 });

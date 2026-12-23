@@ -50,7 +50,6 @@
 - **Batch** — a group of items that fit a token limit, and optionally an item-count limit, for one model request. See [chunk](./brain/modules/chunk/README.md).
 - **Chunk** — one piece of a text that fits a token limit, with its `start` and `end` offsets in the input. See [chunk](./brain/modules/chunk/README.md).
 - **Cue** — one timed subtitle in SRT or WebVTT, with a start time, an end time and the spoken text.
-- **Embedding** — a vector of numbers that stands for a text, from any model. See [chunk](./brain/modules/chunk/README.md).
 - **Heading path** — the titles of the headings a chunk of Markdown starts under, outermost first.
 - **Maximal marginal relevance** — picking items that are close to a query and unlike the items already picked. See [chunk](./brain/modules/chunk/README.md).
 - **Overlap** — the end of one chunk repeated at the start of the next, at most `overlapTokens` tokens.
@@ -133,6 +132,15 @@
 
 <br />
 
+<h2 id="embedding-words">🧭 Embedding words</h2>
+
+- **Binary vector** — a vector stored as one bit for each number, `1` for a number above 0. `toBinaryVector` writes it.
+- **Embedding** — the list of numbers a model gives for a text, so that texts with a like meaning get like lists. Also called an embedding vector. See [embedding](./brain/modules/embedding/README.md).
+- **Quantization** — storing each number of a vector with fewer bits, such as an 8-bit integer. `quantizeVector` does this.
+- **Zero vector** — a vector whose numbers are all 0. It has no direction, so the embedding package gives it a cosine similarity of `0` with everything.
+
+<br />
+
 <h2 id="emoji-words">😀 Emoji words</h2>
 
 - **Shortcode** — a name between colons, such as `:smile:`, that chat apps and GitHub show as an emoji. See [emoji](./brain/modules/emoji/README.md).
@@ -183,6 +191,15 @@
 
 <br />
 
+<h2 id="id-words">🪪 Id words</h2>
+
+- **Check character** — the last character of a readable code, computed from the others, so that a typing mistake is seen. See [id](./brain/modules/id/README.md).
+- **Epoch** — the moment a service's snowflake ids count from. See [id](./brain/modules/id/README.md).
+- **Snowflake id** — a 64-bit id made of a time since an **Epoch**, a worker number and a counter. See [id](./brain/modules/id/README.md).
+- **ULID** — a 26-character id that starts with its creation time and sorts by it. See [id](./brain/modules/id/README.md).
+
+<br />
+
 <h2 id="india-words">🇮🇳 India words</h2>
 
 - **GSTIN** — the 15-character number of a business registered for GST. It holds a state code, a PAN, an entity number and a check character. See [india](./brain/modules/india/README.md).
@@ -204,10 +221,11 @@
 
 <h2 id="language-words">🗣️ Language words</h2>
 
+- **Key phrase** — a run of words with no stop word, punctuation or line break inside it, such as `machine learning`. `extractKeyPhrases` ranks them. See [language](./brain/modules/language/README.md).
 - **Minor unit** — the fraction of a currency, such as a cent or a paisa.
 - **Phonetic code** — a short code for how an English word sounds, so words that sound alike share one. `getSoundex`, `getMetaphone` and `getDoubleMetaphone` return one. See [language](./brain/modules/language/README.md).
 - **Stem** — the part of a word its forms share, such as `run` for `running`. `stemWord` returns the Porter2 stem, which is not always a word.
-- **Stop word** — a word so common that it says little about the subject of a text, such as `the`. `removeStopWords` and `extractKeywords` drop these words.
+- **Stop word** — a word so common that it says little about the subject of a text, such as `the`. `removeStopWords` and `extractKeywords` drop these words, and `extractKeyPhrases` ends a phrase at one.
 
 <br />
 
@@ -224,7 +242,7 @@
 <h2 id="markdown-words">📝 Markdown words</h2>
 
 - **Fenced code block** — a Markdown block opened and closed by a run of at least three backticks or tildes. `extractCodeBlocks` reads these blocks. See [markdown](./brain/modules/markdown/README.md).
-- **Front matter** — the YAML or TOML block at the top of a Markdown file, opened and closed by `---` or `+++`. `splitFrontMatter` separates it from the body, and `extractHeadings` skips the YAML form.
+- **Front matter** — the YAML or TOML block at the top of a Markdown file, opened and closed by `---` or `+++`. `splitFrontMatter` separates it from the body, and `extractHeadings` skips both forms.
 - **Heading anchor** — the GitHub slug of a Markdown heading: lower case, punctuation and images removed, spaces turned to `-`, with `-1`, `-2` and so on when the same slug repeats. `extractHeadings` returns these anchors.
 
 <br />

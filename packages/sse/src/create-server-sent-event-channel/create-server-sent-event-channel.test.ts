@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createServerSentEventChannel } from "./create-server-sent-event-channel.js";
 import type { ServerSentChannelSubscriptionType } from "./create-server-sent-event-channel.type.js";
 
@@ -90,10 +90,10 @@ describe("createServerSentEventChannel", () => {
         expect(subscription.hasMissedEvents).toBe(false);
     });
 
-    it("keeps 100 events by default and all with Infinity", async () => {
+    it("keeps 1000 events by default and all with Infinity", async () => {
         await expect(
-            readData(closedChannel(300).subscribe({ lastEventId: "" })),
-        ).resolves.toHaveLength(100);
+            readData(closedChannel(1500).subscribe({ lastEventId: "" })),
+        ).resolves.toHaveLength(1000);
         await expect(
             readData(
                 closedChannel(3000, Infinity).subscribe({ lastEventId: "" }),
@@ -192,5 +192,89 @@ describe("createServerSentEventChannel", () => {
         expect(() => createServerSentEventChannel(arguments_)).toThrow(
             RangeError,
         );
+    });
+
+    it("gives a subscriber that fell behind the rest by default", async () => {
+        const channel = createServerSentEventChannel();
+        const slow = channel.subscribe();
+        for (let id = 1; id <= 1500; id += 1) {
+            channel.publish({ data: "x", id: `${id}` });
+        }
+        let lastEventId = "";
+        const read = async () => {
+            for await (const event of slow) lastEventId = event.id;
+        };
+        await expect(read()).rejects.toThrow("fell more than 1000");
+
+        const rest = channel.subscribe({ lastEventId });
+        channel.close();
+        expect(rest.hasMissedEvents).toBe(false);
+        await expect(readData(rest)).resolves.toHaveLength(500);
+    });
+
+    it.each([
+        ["from the oldest kept one", 3, ["b", "c"]],
+        ["from a dropped one over a kept one", 2, ["b", "c"]],
+    ])("replays a repeated id %s", async (_name, historySize, expected) => {
+        const channel = createServerSentEventChannel({ historySize });
+        channel.publish({ data: "a", id: "u1" });
+        channel.publish({ data: "b", id: "u2" });
+        channel.publish({ data: "c", id: "u1" });
+        const subscription = channel.subscribe({ lastEventId: "u1" });
+        channel.close();
+
+        expect(subscription.hasMissedEvents).toBe(false);
+        await expect(readData(subscription)).resolves.toEqual(expected);
+    });
+
+    it.each([
+        ["after close", 10, true],
+        ["after it fell behind", 1, false],
+    ])(
+        "drops the waiting events on an abort %s",
+        async (_name, maximumQueueSize, isClosed) => {
+            const channel = createServerSentEventChannel({ maximumQueueSize });
+            const controller = new AbortController();
+            const subscription = channel.subscribe({
+                signal: controller.signal,
+            });
+            channel.publish({ data: "a" });
+            channel.publish({ data: "b" });
+            if (isClosed) channel.close();
+            controller.abort();
+
+            await expect(subscription.next()).resolves.toMatchObject({
+                done: true,
+            });
+        },
+    );
+
+    it("drops replayed events on an abort of a closed channel", async () => {
+        const channel = createServerSentEventChannel();
+        channel.publish({ data: "a" });
+        channel.close();
+        const controller = new AbortController();
+        const subscription = channel.subscribe({
+            lastEventId: "",
+            signal: controller.signal,
+        });
+        controller.abort();
+
+        await expect(subscription.next()).resolves.toMatchObject({
+            done: true,
+        });
+    });
+
+    it("stops listening once nothing is left to read", async () => {
+        const channel = createServerSentEventChannel();
+        const { signal } = new AbortController();
+        const remove = vi.spyOn(signal, "removeEventListener");
+        const subscription = channel.subscribe({ signal });
+        channel.publish({ data: "a" });
+        channel.close();
+        expect(remove).not.toHaveBeenCalled();
+        await subscription.next();
+
+        expect(remove).toHaveBeenCalled();
     });
 });

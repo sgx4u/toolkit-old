@@ -6,7 +6,7 @@ export type CreateServerSentEventChannelArgumentsType = {
      * How many of the last events are kept for a client that comes back, a
      * whole number of 0 or more, or `Infinity`.
      *
-     * @defaultValue 100
+     * @defaultValue 1000
      */
     historySize?: number;
     /**

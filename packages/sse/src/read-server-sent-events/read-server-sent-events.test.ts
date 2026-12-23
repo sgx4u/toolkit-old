@@ -1,3 +1,6 @@
+// A Node stream is one of the sources to handle; the package imports none.
+/* eslint-disable no-restricted-imports */
+import { Readable } from "node:stream";
 import { describe, expect, it, vi } from "vitest";
 import type { ServerSentEventType } from "../types/server-sent-event.type.js";
 import { readServerSentEvents } from "./read-server-sent-events.js";
@@ -33,6 +36,13 @@ async function readData(
 }
 
 describe("readServerSentEvents", () => {
+    it("reads a whole text", async () => {
+        expect(await readData({ source: "data: a\n\ndata: b\n\n" })).toEqual([
+            "a",
+            "b",
+        ]);
+    });
+
     it("reads a response, a stream and async iterables", async () => {
         const pieces = ["data: a\n", "\ndata: b\n\ndata: cut"];
         const expected = ["a", "b"];
@@ -151,4 +161,25 @@ describe("readServerSentEvents", () => {
         });
         await expect(readData({ source })).rejects.toThrow("broken");
     });
+
+    it.each([
+        ["while it waits", false],
+        ["that had aborted", true],
+    ])(
+        "destroys a Node stream on an abort %s",
+        async (_name, isAbortedFirst) => {
+            const source = new Readable({ read: () => {} });
+            const controller = new AbortController();
+            if (isAbortedFirst) controller.abort();
+            const events = readServerSentEvents({
+                source,
+                signal: controller.signal,
+            });
+            const step = events.next();
+            controller.abort();
+
+            await expect(step).rejects.toMatchObject({ name: "AbortError" });
+            expect(source.destroyed).toBe(true);
+        },
+    );
 });

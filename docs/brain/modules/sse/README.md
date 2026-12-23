@@ -46,7 +46,7 @@ Callers read a server-sent event stream from any `fetch` response, write one fro
 6. `createServerSentEventChannel` sends each published event to every subscriber, replays what a client with a `Last-Event-ID` missed, and drops a subscriber that falls too far behind. It lives in the memory of one process.
 7. `connectServerSentEvents` reconnects with `Last-Event-ID` and the server's `retry` delay, supports POST bodies and headers, and drops a silent connection after `idleTimeout`. Reconnects are off by default for a method that is not `GET`. A status of 204 stops it, and so does every status that is not 2xx other than 408, 429, 500, 502, 503 and 504, or one the caller marks final.
 
-Reading the text, tool calls and usage of a model's stream is the [`llm`](../llm/README.md) package's, on top of `readServerSentEvents` ([llm/T-001](../llm/T-001-model-streams.md), Q-002).
+Reading the text, tool calls and usage of a model's stream is planned in the [`llm`](../llm/README.md) package, on top of `readServerSentEvents` ([llm/T-001](../llm/T-001-model-streams.md), Q-002).
 
 **Out of scope:** WebSockets, the browser's `EventSource` object, calling a model provider, the JSON shapes of model providers; a second form of the parser as a `TransformStream`; parsing the JSON inside events, which `parseJson` of the [`json`](../json/README.md) package does; a comment writer, since the response sends its own keep-alives; a check of the content type alone, since the readers make it; retry beyond reconnecting, which is the [`async`](../async/README.md) package's.
 **Done when:** the package passes `pnpm check` and its docs match the code.
@@ -58,7 +58,7 @@ Reading the text, tool calls and usage of a model's stream is the [`llm`](../llm
 ```text
 packages/sse/package.json      name @sgx4u/sse-toolkit, one export ".", depends on @sgx4u/async-toolkit
 packages/sse/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
-packages/sse/src/utils/        the parser, the read loop, the response check and the header form of an id
+packages/sse/src/utils/        the parser, the read loop, the response check, the header checks and forms, and closing a source
 packages/sse/src/types/        the event and response error types
 packages/sse/src/constants/    the response headers
 packages/sse/src/input-sweep.test.ts     the input sweep: every function called with awkward values on frozen input
@@ -110,7 +110,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 <h2 id="open-questions">❓ Open questions</h2>
 
 - 🟠 **Q-001 — Which provider formats does the first version of the model stream readers cover?** Raised 2026-12-23. Default applied: OpenAI-style chat completions and responses, Anthropic messages and Gemini; [llm/T-001](../llm/T-001-model-streams.md) holds the work.
-- 🟠 **Q-002 — Do the model stream readers belong in the [`llm`](../llm/README.md) package?** Raised 2026-12-23. Default applied: yes. The subject is a model reply, not the event format, so `readLlmStream` and `collectLlmStream` are there ([llm/T-001](../llm/T-001-model-streams.md)) and this package has none.
+- 🟠 **Q-002 — Do the model stream readers belong in the [`llm`](../llm/README.md) package?** Raised 2026-12-23. Default applied: yes. The subject is a model reply, not the event format, so `readLlmStream` and `collectLlmStream` are planned there ([llm/T-001](../llm/T-001-model-streams.md)) and this package has none.
 
 <br />
 

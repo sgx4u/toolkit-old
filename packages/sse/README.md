@@ -46,6 +46,7 @@ import {
     createServerSentEventChannel,
     createServerSentEventResponse,
 } from "@sgx4u/sse-toolkit";
+import type { ServerSentEventInputType } from "@sgx4u/sse-toolkit";
 
 const channel = createServerSentEventChannel();
 
@@ -54,7 +55,19 @@ function handleRequest(request: Request): Response {
         lastEventId: request.headers.get("last-event-id") ?? undefined,
         signal: request.signal,
     });
-    return createServerSentEventResponse({ events, signal: request.signal });
+    return createServerSentEventResponse({
+        // Events the client missed may be gone: tell it to load them again.
+        events: events.hasMissedEvents ? resetFirst(events) : events,
+        signal: request.signal,
+        onError: (error) => console.error(error),
+    });
+}
+
+async function* resetFirst(
+    events: AsyncIterable<ServerSentEventInputType>,
+): AsyncGenerator<ServerSentEventInputType> {
+    yield { event: "reset", data: "" };
+    yield* events;
 }
 
 channel.publish({ event: "price", data: JSON.stringify({ total: 42 }) });
@@ -93,7 +106,9 @@ for await (const { data } of readServerSentEvents({ source: response })) {
 - **Line ends in data become `\n`.** A CR LF or a CR that you send comes back as `\n`.
 - **Reconnects are on for `GET` only.** Sending another request again can repeat paid or unsafe work, so you turn it on with `isReconnectEnabled`.
 - **A response that is not an event stream is an error.** The error carries the status and the response, so you can read what the server said.
-- **A wrong argument is a `RangeError`,** and one event is at most 10,000,000 characters unless you set `maximumEventSize`.
+- **A wrong argument throws.** A number or option out of range is a `RangeError`. A header, method or address that cannot be sent is a `TypeError`.
+- **One event has a size limit.** The piece parser, the reader and the client hold at most 10,000,000 characters for one event, or `maximumEventSize`. `parseServerSentEvents` takes a text that is already in memory and has no limit.
+- **A channel needs a different id for each event.** It makes them when you give none.
 - **Nothing is mutated.** No function changes its input.
 
 <br />

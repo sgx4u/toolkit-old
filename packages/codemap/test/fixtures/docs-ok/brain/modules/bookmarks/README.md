@@ -20,7 +20,7 @@ A decision looks like `<h3 id="d-1">` only in an example.
 
 <!-- BEGIN GENERATED tasks: do not edit by hand, run `pnpm codemap` -->
 
-> 🤖 Generated from the task files by `pnpm codemap`. Do not edit by hand.
+> 🤖 Generated from the task files by `codemap tasks`. Do not edit by hand.
 
 | ID                                            | Task            | Depends on      | Status       |
 | --------------------------------------------- | --------------- | --------------- | ------------ |
