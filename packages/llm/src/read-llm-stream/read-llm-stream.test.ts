@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { collectLlmStream } from "../collect-llm-stream/collect-llm-stream.js";
 import { parseLlmError } from "../parse-llm-error/parse-llm-error.js";
 import type { LlmProviderType } from "../types/llm-provider.type.js";
 import { readLlmStream } from "./read-llm-stream.js";
@@ -246,6 +247,329 @@ describe("readLlmStream parts", () => {
     });
 });
 
+describe("readLlmStream Chat Completions calls", () => {
+    const opening = (index: number | undefined, id: string, name: string) =>
+        call(index, id, name, "");
+    const piece = (index: number | undefined, text: string) =>
+        call(index, undefined, undefined, text);
+
+    it.each<[string, object[][]]>([
+        [
+            "the right index on every piece",
+            [
+                [opening(0, "a", "get")],
+                [piece(0, '{"id":')],
+                [piece(0, "1}")],
+                [opening(1, "b", "rm")],
+                [piece(1, '{"path":')],
+                [piece(1, '"/x"}')],
+            ],
+        ],
+        [
+            "index 0 on every call and the id on the first piece only",
+            [
+                [opening(0, "a", "get")],
+                [piece(0, '{"id":')],
+                [piece(0, "1}")],
+                [opening(0, "b", "rm")],
+                [piece(0, '{"path":')],
+                [piece(0, '"/x"}')],
+            ],
+        ],
+        [
+            "no index at all",
+            [
+                [opening(undefined, "a", "get")],
+                [piece(undefined, '{"id":1}')],
+                [opening(undefined, "b", "rm")],
+                [piece(undefined, '{"path":')],
+                [piece(undefined, '"/x"}')],
+            ],
+        ],
+        [
+            "two calls in one chunk",
+            [
+                [
+                    call(0, "a", "get", '{"id":1}'),
+                    call(1, "b", "rm", '{"path":"/x"}'),
+                ],
+            ],
+        ],
+        [
+            "two calls in one chunk without an index",
+            [
+                [
+                    call(undefined, "a", "get", '{"id":1}'),
+                    call(undefined, "b", "rm", '{"path":"/x"}'),
+                ],
+            ],
+        ],
+    ])("gives each call its own arguments with %s", async (_, chunks) => {
+        const reply = await collectLlmStream({
+            provider: "openai-chat",
+            source: [
+                ...chunks.map((calls) => frame(chat({ tool_calls: calls }))),
+                frame(stop),
+            ],
+        });
+        expect(reply.toolCalls).toEqual([
+            {
+                id: "a",
+                name: "get",
+                arguments: { id: 1 },
+                isValidArguments: true,
+            },
+            {
+                id: "b",
+                name: "rm",
+                arguments: { path: "/x" },
+                isValidArguments: true,
+            },
+        ]);
+    });
+});
+
+describe("readLlmStream calls cut off before their arguments", () => {
+    const toolUse = {
+        type: "content_block_start",
+        index: 0,
+        content_block: { type: "tool_use", id: "t", name: "rm", input: {} },
+    };
+    const item = { type: "function_call", call_id: "t", name: "rm" };
+    const anthropicEnd = (reason: string): object => ({
+        type: "message_delta",
+        delta: { stop_reason: reason },
+    });
+
+    it.each<[string, LlmProviderType, object[]]>([
+        [
+            "Anthropic",
+            "anthropic",
+            [
+                toolUse,
+                { type: "content_block_stop", index: 0 },
+                anthropicEnd("max_tokens"),
+            ],
+        ],
+        [
+            "Anthropic with the block left open",
+            "anthropic",
+            [toolUse, anthropicEnd("max_tokens"), { type: "message_stop" }],
+        ],
+        [
+            "Chat Completions",
+            "openai-chat",
+            [
+                chat({ tool_calls: [call(0, "t", "rm", "")] }),
+                { choices: [{ delta: {}, finish_reason: "length" }] },
+            ],
+        ],
+        [
+            "the Responses API",
+            "openai",
+            [
+                { type: "response.output_item.added", item, output_index: 0 },
+                {
+                    type: "response.output_item.done",
+                    item: { ...item, arguments: "" },
+                    output_index: 0,
+                },
+                {
+                    type: "response.incomplete",
+                    response: {
+                        incomplete_details: { reason: "max_output_tokens" },
+                    },
+                },
+            ],
+        ],
+    ])("is not valid for %s", async (_, provider, events) => {
+        const reply = await collectLlmStream({
+            provider,
+            source: events.map(frame),
+        });
+        expect(reply.toolCalls).toEqual([
+            { id: "t", name: "rm", arguments: {}, isValidArguments: false },
+        ]);
+    });
+
+    it("keeps a call without arguments that the reply went on after", async () => {
+        const reply = await collectLlmStream({
+            provider: "anthropic",
+            source: [
+                toolUse,
+                { type: "content_block_stop", index: 0 },
+                {
+                    type: "content_block_start",
+                    index: 1,
+                    content_block: { type: "text", text: "Then" },
+                },
+                anthropicEnd("max_tokens"),
+                { type: "message_stop" },
+            ].map(frame),
+        });
+        expect(reply.toolCalls).toMatchObject([{ isValidArguments: true }]);
+    });
+
+    it("gives a closed call before it rejects a cut-off stream", async () => {
+        const source = [toolUse, { type: "content_block_stop", index: 0 }];
+        const parts: LlmStreamPartType[] = [];
+        await expect(
+            (async () => {
+                for await (const part of readLlmStream({
+                    provider: "anthropic",
+                    source: source.map(frame),
+                })) {
+                    parts.push(part);
+                }
+            })(),
+        ).rejects.toThrow("before the reply was complete");
+        expect(parts).toEqual([toolCall(0, "t", "rm", {})]);
+    });
+});
+
+describe("readLlmStream turn", () => {
+    const start = (index: number, block: object): object => ({
+        type: "content_block_start",
+        index,
+        content_block: block,
+    });
+    const next = (index: number, value: object): object => ({
+        type: "content_block_delta",
+        index,
+        delta: value,
+    });
+    const close = (index: number): object => ({
+        type: "content_block_stop",
+        index,
+    });
+
+    it("gives the Anthropic content blocks with signatures", async () => {
+        expect(
+            await readTurn("anthropic", [
+                start(0, { type: "thinking", thinking: "", signature: "" }),
+                next(0, { type: "thinking_delta", thinking: "Hm" }),
+                next(0, { type: "thinking_delta", thinking: "m." }),
+                next(0, { type: "signature_delta", signature: "sig" }),
+                close(0),
+                start(1, { type: "redacted_thinking", data: "x" }),
+                close(1),
+                start(2, { type: "text", text: "" }),
+                next(2, { type: "citations_delta", citation: { n: 1 } }),
+                next(2, { type: "text_delta", text: "Hi" }),
+                close(2),
+                start(3, { type: "text", text: "lost" }),
+                { ...close(3), incomplete: true },
+                start(4, { type: "tool_use", id: "t", name: "f", input: {} }),
+                next(4, { type: "input_json_delta", partial_json: '{"a":1}' }),
+                close(4),
+                { type: "message_stop" },
+            ]),
+        ).toEqual([
+            { type: "thinking", thinking: "Hmm.", signature: "sig" },
+            { type: "redacted_thinking", data: "x" },
+            { type: "text", text: "Hi", citations: [{ n: 1 }] },
+            { type: "tool_use", id: "t", name: "f", input: { a: 1 } },
+        ]);
+    });
+
+    it("keeps every Gemini part and its thoughtSignature", async () => {
+        const chunk = (parts: object[], finishReason?: string): object => ({
+            candidates: [{ content: { parts }, finishReason }],
+        });
+        const functionCall = { name: "f", args: {} };
+        expect(
+            await readTurn("gemini", [
+                chunk([{ text: "A" }]),
+                chunk([{ functionCall, thoughtSignature: "s" }]),
+                chunk([{ text: "" }]),
+                chunk([{ text: "", thoughtSignature: "t" }], "STOP"),
+            ]),
+        ).toEqual([
+            { text: "A" },
+            { functionCall, thoughtSignature: "s" },
+            { text: "", thoughtSignature: "t" },
+        ]);
+    });
+
+    it("gives the output items of the Responses API", async () => {
+        const output = [
+            { type: "reasoning", id: "r", encrypted_content: "e" },
+            { type: "function_call", call_id: "c", name: "f", arguments: "{}" },
+        ];
+        expect(
+            await readTurn("openai", [
+                { type: "response.completed", response: { output } },
+            ]),
+        ).toEqual(output);
+    });
+
+    it("builds the assistant message of Chat Completions", async () => {
+        const extra = { google: { thought_signature: "s" } };
+        expect(
+            await readTurn("openai-chat", [
+                chat({ role: "assistant", reasoning: "Th" }),
+                chat({ reasoning: "ink", refusal: "No." }),
+                chat({
+                    tool_calls: [
+                        {
+                            index: 0,
+                            id: "a",
+                            type: "function",
+                            extra_content: extra,
+                            function: { name: "f", arguments: "{}" },
+                        },
+                    ],
+                }),
+                chat({ function_call: { name: "old", arguments: "{}" } }),
+                "[DONE]",
+            ]),
+        ).toEqual({
+            role: "assistant",
+            content: null,
+            refusal: "No.",
+            reasoning: "Think",
+            tool_calls: [
+                {
+                    id: "a",
+                    type: "function",
+                    function: { name: "f", arguments: "{}" },
+                    extra_content: extra,
+                },
+            ],
+            function_call: { name: "old", arguments: "{}" },
+        });
+    });
+
+    it.each<[string, LlmProviderType, object[]]>([
+        [
+            "an Anthropic delta of an unknown kind",
+            "anthropic",
+            [
+                start(0, { type: "compaction" }),
+                next(0, { type: "compaction_delta", content: "x" }),
+                { type: "message_stop" },
+            ],
+        ],
+        [
+            "a content list",
+            "openai-chat",
+            [chat({ content: [{ type: "text", text: "Hi" }] }), stop],
+        ],
+        [
+            "reasoning details",
+            "openai-chat",
+            [chat({ reasoning_details: [{}] }), stop],
+        ],
+        [
+            "a Gemini reply with no parts",
+            "gemini",
+            [{ candidates: [{ finishReason: "STOP" }] }],
+        ],
+    ])("gives no turn for %s", async (_, provider, events) => {
+        expect(await readTurn(provider, events)).toBeUndefined();
+    });
+});
+
 describe("readLlmStream errors", () => {
     it.each<[string, LlmProviderType, string | object, string]>([
         [
@@ -427,6 +751,13 @@ describe("readLlmStream errors", () => {
                 maximumEventSize: 1,
             }),
         ).rejects.toThrow(RangeError);
+        await expect(
+            list({
+                source: [frame(stop)],
+                provider: "openai-chat",
+                maximumEventSize: 1,
+            }),
+        ).rejects.toThrow("readLlmStream:");
     });
 });
 
@@ -464,6 +795,16 @@ describe("readLlmStream source", () => {
     });
 });
 
+/** The turn of a stream of these events. */
+async function readTurn(
+    provider: LlmProviderType,
+    events: (string | object)[],
+): Promise<unknown> {
+    const source = events.map(frame);
+
+    return (await collectLlmStream({ provider, source })).turn;
+}
+
 /** A server-sent event that holds a value as JSON, or a text as it is. */
 function frame(value: string | object): string {
     const data = typeof value === "string" ? value : JSON.stringify(value);
@@ -471,12 +812,21 @@ function frame(value: string | object): string {
     return `data: ${data}\n\n`;
 }
 
-/** Every part of a stream. */
+/** Every part of a stream, without the turn, which other tests read. */
 async function list(
     stream: ReadLlmStreamArgumentsType,
 ): Promise<LlmStreamPartType[]> {
     const parts: LlmStreamPartType[] = [];
-    for await (const part of readLlmStream(stream)) parts.push(part);
+    for await (const part of readLlmStream(stream)) {
+        parts.push(
+            part.type === "finish"
+                ? ({
+                      type: part.type,
+                      finishReason: part.finishReason,
+                  } as LlmStreamPartType)
+                : part,
+        );
+    }
 
     return parts;
 }

@@ -106,6 +106,7 @@ describe("readLlmResponse", () => {
             },
         };
         expect(read("openai", response)).toEqual({
+            turn: response.output,
             text: "Looking.",
             reasoning: "Think.\n\nMore.",
             toolCalls: [
@@ -194,6 +195,7 @@ describe("readLlmResponse", () => {
             },
         };
         expect(read("openai-chat", response)).toEqual({
+            turn: response.choices[0]!.message,
             text: "",
             reasoning: "Think.",
             toolCalls: [
@@ -256,6 +258,7 @@ describe("readLlmResponse", () => {
             },
         };
         expect(read("anthropic", response)).toEqual({
+            turn: response.content,
             text: "It is sunny.",
             reasoning: "Think.",
             toolCalls: [],
@@ -310,6 +313,7 @@ describe("readLlmResponse", () => {
             },
         };
         expect(read("gemini", response)).toEqual({
+            turn: response.candidates[0]!.content.parts,
             text: "Looking.",
             reasoning: "Think.",
             toolCalls: [
@@ -351,5 +355,59 @@ describe("readLlmResponse", () => {
         ["gemini", "text"],
     ] as const)("gives undefined for a %s reply of %j", (provider, value) => {
         expect(read(provider, value)).toBeUndefined();
+    });
+
+    it.each<[LlmProviderType, object]>([
+        [
+            "anthropic",
+            {
+                type: "message",
+                content: [{ type: "tool_use", name: "rm", input: {} }],
+                stop_reason: "max_tokens",
+            },
+        ],
+        [
+            "openai",
+            {
+                status: "incomplete",
+                incomplete_details: { reason: "max_output_tokens" },
+                output: [{ type: "function_call", name: "rm", arguments: "" }],
+            },
+        ],
+        [
+            "openai-chat",
+            {
+                choices: [
+                    {
+                        finish_reason: "length",
+                        message: {
+                            tool_calls: [
+                                { function: { name: "rm", arguments: "" } },
+                            ],
+                        },
+                    },
+                ],
+            },
+        ],
+    ])("marks a %s call cut off before its arguments", (provider, response) => {
+        expect(read(provider, response)?.toolCalls).toMatchObject([
+            { arguments: {}, isValidArguments: false },
+        ]);
+    });
+
+    it("gives the turn of each provider as the reply holds it", () => {
+        const content = [{ type: "thinking", thinking: "", signature: "s" }];
+        const output = [{ type: "reasoning", encrypted_content: "e" }];
+        const message = { content: "Hi", reasoning_content: "r" };
+        const parts = [{ text: "Hi", thoughtSignature: "s" }];
+        expect(read("anthropic", { type: "message", content })?.turn).toBe(
+            content,
+        );
+        expect(read("openai", { output })?.turn).toBe(output);
+        expect(read("openai-chat", { choices: [{ message }] })?.turn).toBe(
+            message,
+        );
+        const candidates = [{ content: { parts } }];
+        expect(read("gemini", { candidates })?.turn).toBe(parts);
     });
 });

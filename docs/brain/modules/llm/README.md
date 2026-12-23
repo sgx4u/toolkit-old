@@ -39,11 +39,11 @@ updated: 2026-12-23
 Callers describe one tool once, send it to any provider, see what the provider could not take, and read the reply, plain or streamed, or the error the same way for each.
 
 1. `toToolSchema` converts a JSON Schema, or a Standard JSON Schema object, to what `openai`, `openai-chat`, `anthropic`, `gemini` or `mcp` accepts, and returns the schema with a list of warnings.
-2. A keyword the provider does not read is removed and its rule is written into `description`. `allOf` is merged without losing properties. Where a provider forbids extra properties, the ones a `$ref` or an `anyOf` brings are listed, or the object is left to the `anyOf` branches. A local `$ref` whose target the conversion moves or removes gets the schema copied in, or is removed with a warning when it is recursive.
+2. A keyword the provider does not read is removed; most of its rules are written into `description`, and some are only reported in the warnings. `allOf` is merged without losing properties. Where a provider forbids extra properties, the ones a `$ref` or an `anyOf` brings are listed, or the object is left to the `anyOf` branches. A local `$ref` whose target the conversion moves or removes gets the schema copied in, or is removed with a warning when it is recursive.
 3. `toTool` returns the provider's tool definition around that schema, strict for OpenAI and Anthropic unless `strict` is `false`.
 4. `getGeminiRetryDelay` reads the retry delay of a Gemini error, and gives `undefined` for a daily quota.
 5. `parseLlmError` reads an error of OpenAI, Anthropic or Gemini as a kind, and says whether a retry may work.
-6. `readLlmResponse` reads a whole reply as text, reasoning, tool calls, finish reason and usage.
+6. `readLlmResponse` reads a whole reply as text, reasoning, tool calls, finish reason and usage, and the assistant turn in the provider's own shape to send back.
 7. `restoreToolArguments` removes the nulls that the OpenAI conversion made possible.
 8. `readLlmStream` gives a streamed reply in parts, with each tool call once its arguments are complete, and `collectLlmStream` gives what `readLlmResponse` gives for the same reply sent whole. An error in the stream and a cut-off stream reject; an unknown event is skipped; leaving early cancels the source.
 9. Nothing mutates its input, and only the stream readers reject. A recursive schema never loops.

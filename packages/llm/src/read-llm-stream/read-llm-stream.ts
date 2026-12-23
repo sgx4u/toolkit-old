@@ -24,6 +24,18 @@ type PendingCallType = {
     /** The arguments to use when no text arrives. */
     input: unknown;
     isFreeText: boolean;
+    /** Fields a server adds to a Chat Completions call. */
+    extra: NodeType;
+};
+
+/** The assistant message of a Chat Completions stream, piece by piece. */
+type ChatMessageType = {
+    contents: string[];
+    refusals: string[];
+    /** The reasoning pieces, under the field the server names them. */
+    reasonings: Record<string, string[]>;
+    calls: PendingCallType[];
+    legacy: PendingCallType | undefined;
 };
 
 /** What has been read of one reply so far. */
@@ -31,7 +43,20 @@ type StateType = {
     provider: LlmProviderType;
     /** The calls not given yet, by the number the provider uses for them. */
     pending: Map<unknown, PendingCallType>;
-    lastSlot: unknown;
+    /** The call each Chat Completions `index` points to, by its key. */
+    slots: Map<unknown, unknown>;
+    lastIndex: unknown;
+    /** A closed call with no arguments, kept until the reply goes on. */
+    held: { index: number; toolCall: LlmToolCallType } | undefined;
+    /** The content blocks of Anthropic, or the parts of Gemini. */
+    blocks: Map<unknown, NodeType>;
+    /** The JSON text of each Anthropic block that streams its `input`. */
+    inputs: Map<unknown, string[]>;
+    /** The output items of the Responses API. */
+    output: unknown;
+    chat: ChatMessageType | undefined;
+    /** Whether something arrived that the turn cannot hold. */
+    isTurnUnknown: boolean;
     callCount: number;
     givenCount: number;
     reasoningBlock: unknown;
@@ -57,13 +82,27 @@ const readers: Readonly<
  * Reads the streamed reply of OpenAI, Anthropic or Gemini one part at a time:
  * text, reasoning, tool calls, token usage and the finish reason.
  *
- * Parts come as they arrive. A `"toolCall"` is given only when its arguments
- * are complete, and no call of a cut-off stream is given unless the provider
- * had closed it. Deltas exist only where the provider streams arguments, so
+ * Parts come as they arrive. A `"toolCall"` is given when the provider closes
+ * the call or ends the reply, and no call of a cut-off stream is given unless
+ * the provider had closed it. When the finish reason is `"length"`, a call may
+ * be cut off and should not be run; one whose arguments never started is not
+ * valid. Deltas exist only where the provider streams arguments, so
  * Gemini gives none. `"usage"` comes at most once, after the reply's content,
  * also before the error of a failed stream when counts had arrived.
  * `"finish"` is the last part, with the finish reasons of
  * {@link readLlmResponse}. Only the first choice or candidate is read.
+ *
+ * The `"finish"` part also has `turn`, the assistant turn to send back in the
+ * next request, as `turn` of {@link readLlmResponse} is: Anthropic content
+ * blocks with their thinking and signatures, the Gemini `parts` with each
+ * `thoughtSignature`, the `output` items of the Responses API, or the
+ * assistant message of Chat Completions with `reasoning_content`,
+ * `reasoning` and the fields a server adds to a tool call. Gemini text parts
+ * stay as they were split. `turn` is `undefined` when it cannot be built
+ * whole: an Anthropic delta of a kind not known, or a Chat Completions stream
+ * with a `content` list, `reasoning_details` or audio. Send it back only when
+ * the finish reason is not `"length"`.
+ *
  * Events it does not know, such as pings and the provider's own tools, are
  * skipped, and so is data that is not a JSON object.
  *
@@ -92,7 +131,8 @@ const readers: Readonly<
  *     "data: [DONE]\n\n",
  * ];
  * for await (const part of readLlmStream({ source, provider: "openai-chat" })) {
- *     part // { type: "text", text: "Hi" }, then { type: "finish", finishReason: "stop" }
+ *     part // { type: "text", text: "Hi" }, then
+ *     // { type: "finish", finishReason: "stop", turn: { role: "assistant", content: "Hi" } }
  * }
  * @see {@link collectLlmStream} Gives the whole reply at once.
  * @see {@link readLlmResponse} Reads a reply that is not streamed.
@@ -108,16 +148,20 @@ export async function* readLlmStream({
     undefined
 > {
     const state = createState(provider);
-    const events = readServerSentEvents({
-        source,
-        ...(signal !== undefined && { signal }),
-        ...(maximumEventSize !== undefined && { maximumEventSize }),
-    });
+    const events = renameRangeError(
+        readServerSentEvents({
+            source,
+            ...(signal !== undefined && { signal }),
+            ...(maximumEventSize !== undefined && { maximumEventSize }),
+        }),
+    );
 
     for await (const event of events) {
         const failure = readEvent(event, state);
         yield* state.parts.splice(0);
         if (failure !== undefined) {
+            releaseHeld(state);
+            yield* state.parts.splice(0);
             yield* readUsagePart(state);
             throw failure;
         }
@@ -125,6 +169,8 @@ export async function* readLlmStream({
     }
 
     if (!state.isEnded && state.finishReason === undefined) {
+        releaseHeld(state);
+        yield* state.parts.splice(0);
         yield* readUsagePart(state);
         throw createStreamError(
             "the stream ended before the reply was complete",
@@ -134,9 +180,29 @@ export async function* readLlmStream({
     }
 
     givePendingCalls(state);
+    releaseHeld(state, true);
     yield* state.parts;
     yield* readUsagePart(state);
-    yield { type: "finish", finishReason: readEndReason(state) };
+    yield {
+        type: "finish",
+        finishReason: readEndReason(state),
+        turn: readTurn(state),
+    };
+}
+
+/** Names this package's function in the error for an event that is too long. */
+async function* renameRangeError(
+    events: AsyncIterable<ServerSentEventType>,
+): AsyncGenerator<ServerSentEventType, void, undefined> {
+    try {
+        yield* events;
+    } catch (error) {
+        if (!(error instanceof RangeError)) throw error;
+        throw new RangeError(
+            error.message.replace("readServerSentEvents", "readLlmStream"),
+            { cause: error },
+        );
+    }
 }
 
 /** The state before the first event. */
@@ -144,7 +210,14 @@ function createState(provider: LlmProviderType): StateType {
     return {
         provider,
         pending: new Map(),
-        lastSlot: undefined,
+        slots: new Map(),
+        lastIndex: undefined,
+        held: undefined,
+        blocks: new Map(),
+        inputs: new Map(),
+        output: undefined,
+        chat: undefined,
+        isTurnUnknown: false,
         callCount: 0,
         givenCount: 0,
         reasoningBlock: undefined,
@@ -306,6 +379,7 @@ function readChatChunk(data: NodeType, state: StateType): void {
     if (choice === undefined) return;
 
     const delta = toNode(choice["delta"]);
+    addChatPiece(delta, state);
     const { content, refusal } = delta;
     const piece = readReply(state.provider, {
         choices: [
@@ -328,6 +402,10 @@ function readChatChunk(data: NodeType, state: StateType): void {
     const legacy = delta["function_call"];
     if (isNode(legacy)) {
         readChatCall({ index: "function_call", function: legacy }, state);
+        state.chat!.legacy = state.pending.get("function_call");
+        state.chat!.calls = state.chat!.calls.filter(
+            (one) => one !== state.chat!.legacy,
+        );
     }
     const reason = choice["finish_reason"];
     if (typeof reason === "string" && reason !== "") {
@@ -335,6 +413,7 @@ function readChatChunk(data: NodeType, state: StateType): void {
             choices: [{ finish_reason: reason, message: {} }],
         })!.finishReason;
         givePendingCalls(state);
+        releaseHeld(state, true);
     }
 }
 
@@ -354,6 +433,7 @@ function readResponsesEvent(data: NodeType, state: StateType): void {
         const block = `${type} ${String(slot)} ${String(data["summary_index"] ?? data["content_index"])}`;
         addReasoning(toText(data["delta"]), block, state);
     } else if (type === "response.output_item.added") {
+        releaseHeld(state);
         openItemCall(toNode(data["item"]), slot, state);
     } else if (
         type === "response.function_call_arguments.delta" ||
@@ -368,7 +448,12 @@ function readResponsesEvent(data: NodeType, state: StateType): void {
         if (call === undefined) return;
         const index = state.pending.get(slot)?.index ?? state.callCount++;
         state.pending.delete(slot);
-        giveCall(index, call, state);
+        releaseHeld(state);
+        if (item["type"] === "function_call" && item["arguments"] === "") {
+            state.held = { index, toolCall: call };
+        } else {
+            giveCall(index, call, state);
+        }
     } else if (
         type === "response.completed" ||
         type === "response.incomplete"
@@ -380,7 +465,9 @@ function readResponsesEvent(data: NodeType, state: StateType): void {
             incomplete_details: response["incomplete_details"],
             output: [],
         })!.finishReason;
+        state.output = response["output"];
         state.isEnded = true;
+        releaseHeld(state, true);
     }
 }
 
@@ -391,6 +478,8 @@ function readMessageEvent(data: NodeType, state: StateType): void {
         addUsage(toNode(data["message"])["usage"], state);
     } else if (type === "content_block_start") {
         const block = toNode(data["content_block"]);
+        releaseHeld(state);
+        state.blocks.set(index, { ...block });
         if (block["type"] === "text") addText(toText(block["text"]), state);
         if (block["type"] === "thinking") {
             addReasoning(toText(block["thinking"]), index, state);
@@ -402,6 +491,7 @@ function readMessageEvent(data: NodeType, state: StateType): void {
         pending.input = block["input"];
     } else if (type === "content_block_delta") {
         const delta = toNode(data["delta"]);
+        addBlockDelta(delta, index, state);
         if (delta["type"] === "text_delta") {
             addText(toText(delta["text"]), state);
         } else if (delta["type"] === "thinking_delta") {
@@ -411,6 +501,8 @@ function readMessageEvent(data: NodeType, state: StateType): void {
             if (pending) addArguments(pending, delta["partial_json"], state);
         }
     } else if (type === "content_block_stop") {
+        // A block the API gave up on is not part of the reply.
+        if (data["incomplete"] === true) state.blocks.delete(index);
         const pending = state.pending.get(index);
         if (pending === undefined) return;
         state.pending.delete(index);
@@ -424,6 +516,7 @@ function readMessageEvent(data: NodeType, state: StateType): void {
             content: [],
             stop_reason: reason,
         })!.finishReason;
+        releaseHeld(state, true);
     } else if (type === "message_stop") {
         state.isEnded = true;
     }
@@ -441,6 +534,9 @@ function readContentChunk(data: NodeType, state: StateType): void {
     if (candidate === undefined) return;
 
     for (const part of toNodes(toNode(candidate["content"])["parts"])) {
+        // Parts are kept as they came: a signed one must not be merged.
+        const isBare = part["text"] === "" && Object.keys(part).length === 1;
+        if (!isBare) state.blocks.set(state.blocks.size, part);
         if (isNode(part["functionCall"])) {
             const call = readReply(state.provider, {
                 candidates: [{ content: { parts: [part] } }],
@@ -503,7 +599,25 @@ function givePendingCall(pending: PendingCallType, state: StateType): void {
             isValidArguments: parsed.isValidArguments,
         };
     }
-    giveCall(index, call, state);
+    releaseHeld(state);
+    if (!isFreeText && text === "") state.held = { index, toolCall: call };
+    else giveCall(index, call, state);
+}
+
+/**
+ * Gives the call that was kept. When the reply ends on it and the token limit
+ * cut the reply off, its arguments were never sent.
+ */
+function releaseHeld(state: StateType, isLast: boolean = false): void {
+    if (state.held === undefined) return;
+    const { index, toolCall } = state.held;
+    state.held = undefined;
+    const isCutOff = isLast && state.finishReason === "length";
+    giveCall(
+        index,
+        isCutOff ? { ...toolCall, isValidArguments: false } : toolCall,
+        state,
+    );
 }
 
 /** Adds one piece of a tool call of Chat Completions. */
@@ -511,17 +625,27 @@ function readChatCall(call: NodeType, state: StateType): void {
     const called = toNode(call["function"]);
     const id = toText(call["id"]) || undefined;
     // Some servers send no index: the piece belongs to the call before it.
-    let slot = call["index"] ?? state.lastSlot;
+    const index = call["index"] ?? state.lastIndex;
+    let slot = state.slots.get(index) ?? index;
     let pending = state.pending.get(slot);
     // Some send one index for every call, and only the id tells them apart.
     if (pending?.id !== undefined && id !== undefined && pending.id !== id) {
         slot = id;
         pending = state.pending.get(slot);
     }
-    pending ??= openCall(slot, state);
-    state.lastSlot = slot;
+    if (pending === undefined) {
+        pending = openCall(slot, state);
+        state.chat?.calls.push(pending);
+    }
+    state.slots.set(index, slot);
+    state.lastIndex = index;
     pending.id ??= id;
     pending.name ||= toText(called["name"]);
+    for (const [key, value] of Object.entries(call)) {
+        if (!["index", "id", "type", "function"].includes(key)) {
+            pending.extra[key] = value;
+        }
+    }
     addArguments(pending, called["arguments"], state);
 }
 
@@ -581,6 +705,7 @@ function openCall(slot: unknown, state: StateType): PendingCallType {
         texts: [],
         input: {},
         isFreeText: false,
+        extra: {},
     };
     state.pending.set(slot, pending);
 
@@ -595,6 +720,110 @@ function giveCall(
 ): void {
     state.givenCount += 1;
     state.parts.push({ type: "toolCall", index, toolCall });
+}
+
+/** Keeps what a Chat Completions delta adds to the assistant message. */
+function addChatPiece(delta: NodeType, state: StateType): void {
+    const chat = (state.chat ??= {
+        contents: [],
+        refusals: [],
+        reasonings: {},
+        calls: [],
+        legacy: undefined,
+    });
+    const { content, refusal } = delta;
+    if (typeof content === "string") chat.contents.push(content);
+    // Lists of parts and these fields have no documented way to be joined.
+    else if (content != null) state.isTurnUnknown = true;
+    if (delta["reasoning_details"] != null || delta["audio"] != null) {
+        state.isTurnUnknown = true;
+    }
+    if (toText(refusal)) chat.refusals.push(toText(refusal));
+    for (const field of ["reasoning_content", "reasoning"]) {
+        const piece = toText(delta[field]);
+        if (piece) (chat.reasonings[field] ??= []).push(piece);
+    }
+}
+
+/** Keeps what a delta adds to an Anthropic content block. */
+function addBlockDelta(
+    delta: NodeType,
+    index: unknown,
+    state: StateType,
+): void {
+    const block = state.blocks.get(index);
+    if (block === undefined) return;
+    const { type } = delta;
+    if (type === "text_delta") {
+        block["text"] = toText(block["text"]) + toText(delta["text"]);
+    } else if (type === "thinking_delta") {
+        block["thinking"] =
+            toText(block["thinking"]) + toText(delta["thinking"]);
+    } else if (type === "signature_delta") {
+        block["signature"] = delta["signature"];
+    } else if (type === "citations_delta") {
+        if (!Array.isArray(block["citations"])) block["citations"] = [];
+        (block["citations"] as unknown[]).push(delta["citation"]);
+    } else if (type === "input_json_delta") {
+        const texts = state.inputs.get(index) ?? [];
+        texts.push(toText(delta["partial_json"]));
+        state.inputs.set(index, texts);
+    } else {
+        state.isTurnUnknown = true;
+    }
+}
+
+/** The assistant turn of the whole stream, in the provider's own shape. */
+function readTurn(state: StateType): unknown {
+    const { provider, blocks, inputs, output, chat } = state;
+    if (state.isTurnUnknown) return undefined;
+    if (provider === "openai") return output;
+    if (provider === "openai-chat") return chat && readChatMessage(chat);
+    if (provider === "gemini") {
+        return blocks.size > 0 ? [...blocks.values()] : undefined;
+    }
+
+    return [...blocks].map(([index, block]) => {
+        const text = inputs.get(index)?.join("");
+        if (!text) return block;
+        try {
+            return { ...block, input: JSON.parse(text) as unknown };
+        } catch {
+            // Cut off: the block keeps the input it started with.
+            return block;
+        }
+    });
+}
+
+/** The assistant message of Chat Completions. */
+function readChatMessage(chat: ChatMessageType): NodeType {
+    const { contents, refusals, reasonings, calls, legacy } = chat;
+
+    return {
+        role: "assistant",
+        content: contents.join("") || null,
+        ...(refusals.length > 0 && { refusal: refusals.join("") }),
+        ...Object.fromEntries(
+            Object.entries(reasonings).map(([field, pieces]) => [
+                field,
+                pieces.join(""),
+            ]),
+        ),
+        ...(calls.length > 0 && {
+            tool_calls: calls.map(({ id, name, texts, extra }) => ({
+                id,
+                type: "function",
+                function: { name, arguments: texts.join("") },
+                ...extra,
+            })),
+        }),
+        ...(legacy && {
+            function_call: {
+                name: legacy.name,
+                arguments: legacy.texts.join(""),
+            },
+        }),
+    };
 }
 
 /** Keeps the counts that arrived, a later one replacing an earlier one. */

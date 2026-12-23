@@ -31,7 +31,8 @@ export type ReadLlmStreamArgumentsType = {
  * One piece of a streamed reply: `"text"` and `"reasoning"` are the next
  * characters of each, `"toolCallDelta"` the next characters of a tool call's
  * arguments, `"toolCall"` a whole call ready to run, `"usage"` the token
- * counts of the reply, and `"finish"` why it ended. `index` numbers the tool
+ * counts of the reply, and `"finish"` why it ended, with `turn` as in
+ * `LlmResponseType`. `index` numbers the tool
  * calls of one reply from 0, so deltas can be matched to their call.
  */
 export type LlmStreamPartType =
@@ -46,7 +47,7 @@ export type LlmStreamPartType =
       }
     | { type: "toolCall"; index: number; toolCall: LlmToolCallType }
     | { type: "usage"; usage: LlmUsageType }
-    | { type: "finish"; finishReason: LlmFinishReasonType };
+    | { type: "finish"; finishReason: LlmFinishReasonType; turn: unknown };
 
 /** The error for a stream that reports an error or ends too early. */
 export type LlmStreamErrorType = Error & {
@@ -54,7 +55,8 @@ export type LlmStreamErrorType = Error & {
     name: "LlmStreamError";
     /**
      * The error the provider sent, in the shape `parseLlmError` reads, or
-     * `undefined` when the stream was cut off.
+     * `undefined` when the stream was cut off or holds Gemini arguments
+     * streamed in pieces.
      */
     error: unknown;
     /** Whether the stream ended before the reply was complete. */

@@ -808,6 +808,10 @@ function removeKeywords(
 
 /** The sentence that keeps the rule of a removed keyword, if it has one. */
 function describeRule(key: string, value: unknown): string | undefined {
+    // OpenAPI 3.0 writes these as a flag beside `minimum` and `maximum`.
+    if (key.startsWith("exclusive") && typeof value === "boolean") {
+        return undefined;
+    }
     // Zod writes the safe integer limits on every integer: no rule is lost.
     const isSafeLimit =
         typeof value === "number" &&

@@ -2,7 +2,7 @@
 export type ToolSchemaWarningType = {
     /** JSON Pointer to the keyword, or `""` for the whole schema. */
     path: string;
-    /** The JSON Schema keyword, or `"nesting"` or `"name"`. */
+    /** The JSON Schema keyword, or `"nesting"`, `"name"` or `"schema"`. */
     keyword: string;
     /**
      * `"dropped"` removed the keyword, `"described"` removed it and wrote its

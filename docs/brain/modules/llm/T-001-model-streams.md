@@ -38,7 +38,7 @@ Callers read the text, tool calls and usage of an OpenAI-style, Anthropic or Gem
 - **In:**
     - `readLlmStream` and `collectLlmStream` in `packages/llm`, built on `readServerSentEvents` of `@sgx4u/sse-toolkit`. Each provider's event reader is private: tool-call arguments arrive in pieces, so one event alone cannot be read.
     - Deltas for text, reasoning, tool calls, usage, the finish reason (complete or cut off) and errors, since a provider can send an error event after status 200.
-    - An unknown event type passes through as `{ type: "unknown", raw }` and never throws.
+    - An unknown event type is skipped and never throws.
     - End markers differ: `[DONE]` for OpenAI chat completions, `message_stop` for Anthropic, and a Gemini stream just ends. A stream that ends with no marker or finish reason is reported as cut off.
     - Check each provider's current streaming documentation while writing its reader, and link the page in the JSDoc.
 - **Out:** `parseOpenAiStreamEvent`, `parseAnthropicStreamEvent`, `parseGeminiStreamEvent` and `isDoneEvent` as exports; other packages, publishing and a changeset.
@@ -85,7 +85,9 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 Moved here from the sse plan: the subject is a model reply, not the event format ([sse Q-002](../sse/README.md#open-questions)). The package depends on `@sgx4u/sse-toolkit` with `workspace:^`. [sse Q-001](../sse/README.md#open-questions) gives the providers to cover.
 
-- An unknown event is skipped, not passed through as `{ type: "unknown", raw }`, which the Scope names: the instruction for this build was to skip it, and the Responses API sends many events that carry nothing a caller reads. [sse/D-001](../sse/README.md#d-001) still says pass through and is `proposed`.
+- An unknown event is skipped, because the Responses API sends many events that carry nothing a caller reads. [sse/D-001](../sse/README.md#d-001), which is `proposed`, still says pass through.
+- The reply and the finish part carry `turn`, the assistant turn in the provider's own shape, so a tool loop can go on. It is `undefined` rather than partial.
+- The Goal of the [module](./README.md#goal) says that only most removed schema rules reach `description`; it said all of them, which the code does not do. For the Owner to confirm.
 - The readers reject on an error or a cut-off stream ([llm Q-001](./README.md#open-questions)).
 - The provider names are those of `readLlmResponse`: `openai` is the Responses API and `openai-chat` Chat Completions.
 - The event formats were read from each provider's documentation on 2026-12-23. No call was made to a live API. The Gemini API reference does not describe an error sent inside a stream; an `error` object in a chunk is read, and any other form ends the stream as cut off.

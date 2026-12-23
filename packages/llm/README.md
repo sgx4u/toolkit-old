@@ -101,6 +101,7 @@ readLlmResponse({
 //     toolCalls: [],
 //     finishReason: "stop",
 //     usage: undefined,
+//     turn: { content: "Hi" },
 // }
 
 // A streamed reply: `response` is what fetch gave for the request.
@@ -113,7 +114,8 @@ for await (const part of readLlmStream({
     provider: "openai-chat",
 })) {
     part;
-    // { type: "text", text: "Hi" }, then { type: "finish", finishReason: "stop" }
+    // { type: "text", text: "Hi" }, then
+    // { type: "finish", finishReason: "stop", turn: { role: "assistant", content: "Hi" } }
 }
 
 // Or wait for the whole reply, in the shape `readLlmResponse` gives.
@@ -129,6 +131,7 @@ await collectLlmStream({
 //     toolCalls: [],
 //     finishReason: "stop",
 //     usage: undefined,
+//     turn: { role: "assistant", content: "Hi" },
 // }
 
 restoreToolArguments({
@@ -153,6 +156,7 @@ parseLlmError({
 <h2 id="conventions">📏 Conventions</h2>
 
 - **Nothing is mutated.** No function changes its input. A schema that cannot be read gives `undefined` with a warning.
+- **A tool loop sends the turn back.** `turn` of a reply is the assistant turn in the provider's own shape, with Anthropic's thinking signatures, Gemini's `thoughtSignature` and the reasoning items of the Responses API. Do not run or send back a call of a reply that ended with `"length"`.
 - **Only a stream rejects.** `readLlmStream` and `collectLlmStream` reject when the reply reports an error, is cut off or cannot be fetched, so part of a reply is never taken for the whole one. No other function throws.
 - **An unknown shape is not guessed.** `readLlmResponse` and `parseLlmError` give `undefined` for a value that is not in a shape they know.
 - **Providers.** `"openai"` is the OpenAI Responses API and `"openai-chat"` Chat Completions, which most OpenAI-compatible servers take.
@@ -163,7 +167,7 @@ parseLlmError({
 - **A `$ref` follows its target.** When the conversion moves or removes what a local `$ref` names, that schema is copied in; a recursive one is removed, with a warning.
 - **Records stay empty on strict tools.** OpenAI and Anthropic allow only listed properties, so for a map such as `z.record(z.string(), z.number())` the model can send only `{}`. Use a list of `key` and `value` objects, or `strict: false`.
 - **Strict can be turned off.** `toTool` takes `strict: false` for OpenAI and Anthropic. Anthropic limits strict tools per request; the JSDoc of `toTool` lists the limits.
-- **Every change is listed.** Each warning names the path, the keyword and what happened. A removed rule is also written into `description`, so the model still reads it.
+- **Every change is listed.** Each warning names the path, the keyword and what happened. Most removed rules are also written into `description`, so the model still reads them. Some, such as which fields go with which variant of a union, `propertyNames` or a record's value schema, are only reported in `warnings`.
 - **Provider rules are dated.** The schema rules were read from each provider's documentation on 2026-12-14 and Anthropic's again on 2026-12-23, the error and reply shapes on 2026-12-23, and the stream events on 2026-12-23. A provider may change them.
 - **A warning is not a rejection.** A root that is not an object, a limit passed or a tool name the provider refuses is reported, and the result is still returned.
 - **Argument shape.** `parseLlmError` and `getGeminiRetryDelay` take the error itself. The others take one flat object.

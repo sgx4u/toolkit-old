@@ -45,7 +45,10 @@ export type LlmToolCallType = {
      * or when it is the free text of an OpenAI custom tool.
      */
     arguments: unknown;
-    /** `false` when the arguments should be JSON and are not. */
+    /**
+     * `false` when the arguments should be JSON and are not, or were never
+     * sent because the token limit cut the reply off.
+     */
     isValidArguments: boolean;
 };
 
@@ -75,4 +78,11 @@ export type LlmResponseType = {
     finishReason: LlmFinishReasonType;
     /** The token counts, or `undefined` when the reply has none. */
     usage: LlmUsageType | undefined;
+    /**
+     * The assistant turn in the provider's own shape, to send back in the next
+     * request: the `content` blocks of Anthropic, the `parts` of Gemini, the
+     * `output` items of the Responses API or the `message` of Chat
+     * Completions. `undefined` when the reply has none.
+     */
+    turn: unknown;
 };

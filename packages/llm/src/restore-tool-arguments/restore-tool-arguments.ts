@@ -14,6 +14,16 @@ type ApplicableType = {
     branches: unknown[];
 };
 
+/** What is needed to find the schema of one property or item. */
+type ChildContextType = {
+    /** The child schema one schema names itself. */
+    pick: (node: NodeType) => unknown;
+    value: unknown;
+    root: unknown;
+    matches: Map<NodeType, boolean>;
+    known: Map<NodeType, unknown>;
+};
+
 const depthLimit = 500;
 
 /**
@@ -23,7 +33,8 @@ const depthLimit = 500;
  * OpenAI strict mode lists every property as required, so the converted
  * schema lets an optional one be `null`. Such a `null` is removed when the
  * original schema does not require the property and does not accept `null`
- * for it. A `null` the schema allows stays, and so does one in a required
+ * for it: one `allOf` branch or `$ref` target that refuses it is enough.
+ * A `null` the schema allows stays, and so does one in a required
  * property or in a property the schema does not list. In a union whose
  * branches cannot be told apart, a `null` that one of them allows stays.
  * Objects and arrays are
@@ -71,11 +82,19 @@ function restoreValue(
     const applicable: ApplicableType = { all: [], unions: [], branches: [] };
     collectSchemas(schemas, value, root, applicable);
     const nodes = [...applicable.all, ...applicable.unions.flat(2)];
+    const matches = new Map<NodeType, boolean>();
+    const childrenOf = (pick: (node: NodeType) => unknown): unknown[] => {
+        const known = new Map<NodeType, unknown>();
+        const context = { pick, value, root, matches, known };
+        return schemas
+            .map((schema) => readChildSchema(schema, context))
+            .filter((child) => child !== undefined);
+    };
     if (Array.isArray(value)) {
         return value.map((item, index) =>
             restoreValue(
                 item,
-                nodes.map((node) => readItemSchema(node, index)),
+                childrenOf((node) => readItemSchema(node, index)),
                 root,
                 depth + 1,
             ),
@@ -86,11 +105,11 @@ function restoreValue(
     const isFolded = applicable.all.some((node) => isNode(node["properties"]));
     const entries: [string, unknown][] = [];
     for (const [name, item] of Object.entries(value)) {
-        const declared = nodes.flatMap((node) => {
+        const declared = childrenOf((node) => {
             const { properties } = node;
             return isNode(properties) && Object.hasOwn(properties, name)
-                ? [properties[name]]
-                : [];
+                ? properties[name]
+                : undefined;
         });
         const matched = nodes.flatMap((node) =>
             listPatternSchemas(node["patternProperties"], name),
@@ -99,7 +118,7 @@ function restoreValue(
             item === null &&
             (declared.length > 0
                 ? !isRequired(name, applicable) &&
-                  !declared.some((one) => acceptsNull(one, root, new Map()))
+                  !declared.every((one) => acceptsNull(one, root, new Map()))
                 : isFolded &&
                   matched.length === 0 &&
                   isListed(name, applicable.branches, root));
@@ -110,6 +129,38 @@ function restoreValue(
     }
 
     return Object.fromEntries(entries);
+}
+
+/**
+ * The schema one property or item of a value has to match under a schema, or
+ * `undefined` when the schema says nothing about it. What `allOf`, `$ref` and
+ * the schema itself say all holds; of a union, one branch that speaks of it.
+ */
+function readChildSchema(schema: unknown, context: ChildContextType): unknown {
+    const { pick, value, root, matches, known } = context;
+    if (!isNode(schema)) return undefined;
+    if (known.has(schema)) return known.get(schema);
+
+    // A schema that leads back to itself adds no rule.
+    known.set(schema, undefined);
+    const read = (one: unknown): unknown => readChildSchema(one, context);
+    const isSaid = (one: unknown): boolean => one !== undefined;
+    const all = [pick(schema), ...listCombined(schema, root).map(read)].filter(
+        isSaid,
+    );
+    for (const union of [schema["anyOf"], schema["oneOf"]]) {
+        if (!Array.isArray(union)) continue;
+
+        const options = chooseBranches(union, value as object, root, matches)
+            .map(read)
+            .filter(isSaid);
+        if (options.length === 1) all.push(options[0]);
+        else if (options.length > 1) all.push({ anyOf: options });
+    }
+    const child = all.length > 1 ? { allOf: all } : all[0];
+    known.set(schema, child);
+
+    return child;
 }
 
 /** Whether any of the schemas, or one they lead to, lists a property. */

@@ -1073,3 +1073,13 @@ describe("toToolSchema keeps valid values valid in a closed object", () => {
         },
     );
 });
+
+describe("toToolSchema with OpenAPI 3.0 bounds", () => {
+    it("does not describe an exclusive flag as a bound", () => {
+        const { schema } = toToolSchema({
+            schema: { type: "number", minimum: 5, exclusiveMinimum: true },
+            provider: "gemini",
+        });
+        expect(JSON.stringify(schema)).not.toContain("true");
+    });
+});

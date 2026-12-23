@@ -31,7 +31,7 @@ No function changes a value you pass in. Only the two stream readers reject, whe
 
 <h2 id="converting">🔁 Converting a schema</h2>
 
-A keyword the provider does not read is removed. What it asked for goes into `description`, and a warning says where it was.
+A keyword the provider does not read is removed, and a warning says where it was. What most of them asked for also goes into `description`. Some rules are only reported in the warning, such as which fields go with which variant of a union, `propertyNames` or a record's value schema.
 
 The branches of `allOf` become one schema, and a local `$ref` among them is copied in. Of two limits the stricter one stays; other values that disagree are left out, with a warning.
 
@@ -96,13 +96,22 @@ readLlmResponse({
 // }
 ```
 
+To go on with a tool loop, send `turn` back with the results. It is the assistant turn as the provider wrote it:
+
+- **Anthropic:** `{ role: "assistant", content: turn }`, thinking blocks and signatures included.
+- **Gemini:** `{ role: "model", parts: turn }`, each `thoughtSignature` on its part.
+- **Responses API:** the items of `turn`, added to `input`.
+- **Chat Completions:** `turn` is the assistant message itself.
+
+When the finish reason is `"length"`, a call may be cut off: do not run it. A last call with no arguments at all is marked not valid.
+
 `toolCalls` lists what your app has to run or answer, also the computer, shell and patch calls of the Responses API and its MCP approval requests. A value that is not a reply of that API gives `undefined`.
 
 <br />
 
 <h2 id="streams">🌊 Reading a streamed reply</h2>
 
-`readLlmStream` takes the response of a streaming request and gives the reply in parts: `text` and `reasoning` as they arrive, `toolCallDelta` pieces of a call's arguments, `toolCall` once a call is complete, then `usage` and `finish`. `collectLlmStream` waits for all of them and gives the value `readLlmResponse` gives for the same reply sent whole.
+`readLlmStream` takes the response of a streaming request and gives the reply in parts: `text` and `reasoning` as they arrive, `toolCallDelta` pieces of a call's arguments, `toolCall` once the provider closes a call, then `usage` and `finish`, which carries `turn`. `collectLlmStream` waits for all of them and gives the value `readLlmResponse` gives for the same reply sent whole.
 
 ```ts
 import { collectLlmStream } from "@sgx4u/llm-toolkit";
@@ -113,10 +122,19 @@ await collectLlmStream({
         'data: {"candidates":[{"content":{"parts":[{"text":"Hi"}]},"finishReason":"STOP"}]}\n\n',
     ],
 });
-// { text: "Hi", reasoning: "", toolCalls: [], finishReason: "stop", usage: undefined }
+// {
+//     text: "Hi",
+//     reasoning: "",
+//     toolCalls: [],
+//     finishReason: "stop",
+//     usage: undefined,
+//     turn: [{ text: "Hi" }],
+// }
 ```
 
 Each provider ends a stream its own way: `[DONE]` for Chat Completions, `message_stop` for Anthropic, `response.completed` for the Responses API, and nothing for Gemini. A stream that ends with no marker and no finish reason was cut off, and the reader rejects with `isCutOff`. An error the provider sends in the stream rejects too, and `parseLlmError` reads it. Events the reader does not know are skipped.
+
+A streamed `turn` is built from the pieces. Gemini text parts stay as they were split. `turn` is `undefined` when it cannot be built whole: an Anthropic delta of a kind not known, or a Chat Completions stream with a `content` list, `reasoning_details` or audio.
 
 Leaving the loop early cancels the request's body. A request that failed outright is not an event stream: the rejection carries the `response`, so read its body and give that to `parseLlmError`.
 

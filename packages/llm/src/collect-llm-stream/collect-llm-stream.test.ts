@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readLlmResponse } from "../read-llm-response/read-llm-response.js";
 import type { LlmProviderType } from "../types/llm-provider.type.js";
+import type { LlmResponseType } from "../read-llm-response/read-llm-response.type.js";
 import { collectLlmStream } from "./collect-llm-stream.js";
 
 type PairType = [LlmProviderType, (string | object)[], object];
@@ -72,6 +73,7 @@ const pairs: PairType[] = [
                 {
                     finish_reason: "tool_calls",
                     message: {
+                        role: "assistant",
                         content: "Namaste 🙏 पुणे",
                         reasoning_content: "Hmm.",
                         tool_calls: [
@@ -155,7 +157,7 @@ const pairs: PairType[] = [
                 type: "response.completed",
                 response: {
                     status: "completed",
-                    output: [],
+                    output: [{ type: "message", content: [{ text: "पुणे 🙏" }] }],
                     usage: {
                         input_tokens: 20,
                         output_tokens: 9,
@@ -295,9 +297,14 @@ const pairs: PairType[] = [
         {
             type: "message",
             content: [
-                { type: "thinking", thinking: "Hmm." },
+                { type: "thinking", thinking: "Hmm.", signature: "s" },
                 { type: "text", text: "पुणे 🙏" },
-                { type: "server_tool_use", name: "web_search", input: {} },
+                {
+                    type: "server_tool_use",
+                    id: "s",
+                    name: "web_search",
+                    input: {},
+                },
                 {
                     type: "tool_use",
                     id: "a",
@@ -390,9 +397,9 @@ describe("collectLlmStream", () => {
     it.each(pairs)(
         "gives for a streamed %s reply what readLlmResponse gives",
         async (provider, events, plain) => {
-            const expected = readLlmResponse({ response: plain, provider });
+            const expected = expectReply(provider, plain);
             const source = events.map(frame);
-            expect(expected?.toolCalls.length).toBeGreaterThan(0);
+            expect(expected.toolCalls?.length).toBeGreaterThan(0);
             expect(await collectLlmStream({ source, provider })).toStrictEqual(
                 expected,
             );
@@ -402,7 +409,7 @@ describe("collectLlmStream", () => {
     it.each(pairs)(
         "reads a %s stream split at every byte, with every line end",
         async (provider, events, plain) => {
-            const expected = readLlmResponse({ response: plain, provider });
+            const expected = expectReply(provider, plain);
             const text = events.map(frame).join("");
             for (const lineEnd of ["\n", "\r\n", "\r"]) {
                 const bytes = new TextEncoder().encode(
@@ -429,6 +436,21 @@ describe("collectLlmStream", () => {
         ).rejects.toMatchObject({ isCutOff: true });
     });
 });
+
+/**
+ * What a stream has to give for a plain reply. The turn of Gemini keeps the
+ * parts as they were split, and the turn of the Responses API is the output of
+ * the last event, so both are checked apart.
+ */
+function expectReply(
+    provider: LlmProviderType,
+    plain: object,
+): Partial<LlmResponseType> {
+    const reply = readLlmResponse({ response: plain, provider })!;
+    const isSame = provider === "anthropic" || provider === "openai-chat";
+
+    return isSame ? reply : { ...reply, turn: expect.any(Array) };
+}
 
 /** A server-sent event that holds a value as JSON, or a text as it is. */
 function frame(value: string | object): string {

@@ -18,7 +18,14 @@ import type { ReadLlmStreamArgumentsType } from "../read-llm-stream/read-llm-str
  *         'data: {"candidates":[{"content":{"parts":[{"text":"Hi"}]},"finishReason":"STOP"}]}\n\n',
  *     ],
  * })
- * // { text: "Hi", reasoning: "", toolCalls: [], finishReason: "stop", usage: undefined }
+ * // { text: "Hi", reasoning: "", toolCalls: [], finishReason: "stop", usage: undefined, turn: [{ text: "Hi" }] }
+ * @example
+ * const reply = await collectLlmStream({ provider: "anthropic", source: response });
+ * if (reply.finishReason === "toolCalls") {
+ *     // The next request holds the turn as it is, then one result for each call.
+ *     messages.push({ role: "assistant", content: reply.turn });
+ *     messages.push({ role: "user", content: results });
+ * }
  * @see {@link readLlmStream} Gives the parts as they arrive.
  * @see {@link readLlmResponse} Reads a reply that is not streamed.
  */
@@ -33,6 +40,7 @@ export async function collectLlmStream(
         toolCalls: [],
         finishReason: "other",
         usage: undefined,
+        turn: undefined,
     };
 
     for await (const part of readLlmStream(stream)) {
@@ -42,6 +50,7 @@ export async function collectLlmStream(
         else if (part.type === "usage") reply.usage = part.usage;
         else if (part.type === "finish") {
             reply.finishReason = part.finishReason;
+            reply.turn = part.turn;
         }
     }
     reply.text = texts.join("");

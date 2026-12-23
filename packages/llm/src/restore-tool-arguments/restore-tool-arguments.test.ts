@@ -244,4 +244,55 @@ describe("restoreToolArguments after a union was listed as properties", () => {
         const either = { oneOf: [{ minLength: 1 }, { maxLength: 9 }] };
         expect(restore(object({ a: either }), { a: null })).toEqual({});
     });
+
+    it.each([
+        [
+            "an override that only describes it",
+            {
+                allOf: [
+                    {
+                        type: "object",
+                        properties: { name: { type: "string" } },
+                    },
+                    { properties: { name: { description: "Display name" } } },
+                ],
+            },
+        ],
+        [
+            "a narrower type beside a nullable one",
+            {
+                allOf: [
+                    { properties: { name: { type: ["string", "null"] } } },
+                    { properties: { name: { type: "string" } } },
+                ],
+            },
+        ],
+        [
+            "a $ref beside properties",
+            {
+                $ref: "#/$defs/base",
+                properties: { name: { description: "Display name" } },
+                $defs: { base: { properties: { name: { type: "string" } } } },
+            },
+        ],
+    ])("removes a null refused through %s", (_, schema) => {
+        expect(
+            restoreToolArguments({ schema, arguments: { name: null } }),
+        ).toEqual({});
+    });
+
+    it("keeps a nested null that one union branch allows", () => {
+        const branch = (type: string) => ({
+            properties: {
+                list: { items: { properties: { x: { type } } } },
+            },
+        });
+        const value = { list: [{ x: null }] };
+        expect(
+            restoreToolArguments({
+                schema: { anyOf: [branch("string"), branch("null")] },
+                arguments: value,
+            }),
+        ).toEqual(value);
+    });
 });

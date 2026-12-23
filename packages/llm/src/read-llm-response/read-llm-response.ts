@@ -15,6 +15,7 @@ type PartsType = {
     toolCalls: LlmToolCallType[];
     finishReason: LlmFinishReasonType;
     usage: LlmUsageType | undefined;
+    turn: unknown;
 };
 
 const readers: Readonly<
@@ -93,6 +94,14 @@ const itemKeys = new Set([
  * candidate is read. Tools the provider runs itself, such as web search, and
  * images and audio are left out.
  *
+ * `turn` is what the next request of a conversation takes, as the reply holds
+ * it: send back `{ role: "assistant", content: turn }` to Anthropic,
+ * `{ role: "model", parts: turn }` to Gemini, the items of `turn` as `input`
+ * of the Responses API, or `turn` as a message of Chat Completions.
+ *
+ * When the finish reason is `"length"`, a tool call may be cut off and should
+ * not be run. A last call with no arguments at all is then not valid.
+ *
  * The computer, shell, apply patch, tool search and video items of the
  * Responses API that your app runs, and an MCP approval request, are tool
  * calls too. Their `name` is the item type, such as `"apply_patch_call"`, and
@@ -127,6 +136,7 @@ const itemKeys = new Set([
  * //     toolCalls: [{ id: "t1", name: "get_weather", arguments: { city: "Pune" }, isValidArguments: true }],
  * //     finishReason: "toolCalls",
  * //     usage: { inputTokens: 120, cachedInputTokens: 100, cacheWriteTokens: 0, outputTokens: 9, reasoningTokens: 0 },
+ * //     turn: [{ type: "tool_use", id: "t1", name: "get_weather", input: { city: "Pune" } }],
  * // }
  * readLlmResponse({ response: { error: {} }, provider: "openai" }) // undefined
  * @see {@link restoreToolArguments} Undoes the nulls a strict OpenAI tool gives.
@@ -153,6 +163,7 @@ export function readLlmResponse({
                 ? "toolCalls"
                 : finishReason,
         usage,
+        turn: parts.turn,
     };
 }
 
@@ -175,6 +186,7 @@ function readResponses(response: NodeType): PartsType | undefined {
             };
         }),
     );
+    parts.turn = output;
     let isRefused = false;
     for (const item of toNodes(output)) {
         if (item["type"] === "function_call") {
@@ -208,6 +220,11 @@ function readResponses(response: NodeType): PartsType | undefined {
     } else if (status === "failed") {
         parts.finishReason = "error";
     }
+    const last = toNodes(output).at(-1);
+    markCutOff(
+        parts,
+        last?.["type"] === "function_call" && last["arguments"] === "",
+    );
 
     return parts;
 }
@@ -260,6 +277,7 @@ function readChatCompletion(response: NodeType): PartsType | undefined {
             };
         }),
     );
+    parts.turn = message;
     const refusal = toText(message["refusal"]);
     readContent(content, parts);
     parts.texts.push(refusal);
@@ -288,6 +306,8 @@ function readChatCompletion(response: NodeType): PartsType | undefined {
     const reason = readFinishReason(choice["finish_reason"]);
     parts.finishReason =
         refusal && reason === "stop" ? "contentFilter" : reason;
+    const last = toNodes(message["tool_calls"]).at(-1) ?? { function: legacy };
+    markCutOff(parts, toNode(last["function"])["arguments"] === "");
 
     return parts;
 }
@@ -327,6 +347,7 @@ function readMessage(response: NodeType): PartsType | undefined {
             };
         }),
     );
+    parts.turn = content;
     for (const block of toNodes(content)) {
         if (block["type"] === "text") {
             parts.texts.push(toText(block["text"]));
@@ -339,6 +360,12 @@ function readMessage(response: NodeType): PartsType | undefined {
         }
     }
     parts.finishReason = readFinishReason(response["stop_reason"]);
+    const last = toNodes(content).at(-1);
+    markCutOff(
+        parts,
+        last?.["type"] === "tool_use" &&
+            Object.keys(toNode(last["input"])).length === 0,
+    );
 
     return parts;
 }
@@ -369,7 +396,9 @@ function readGenerateContent(response: NodeType): PartsType | undefined {
         parts.finishReason = "contentFilter";
         return parts;
     }
-    for (const part of toNodes(toNode(candidate["content"])["parts"])) {
+    const turn = toNode(candidate["content"])["parts"];
+    parts.turn = turn;
+    for (const part of toNodes(turn)) {
         const call = part["functionCall"];
         if (isNode(call)) {
             parts.toolCalls.push(
@@ -393,6 +422,20 @@ function createParts(usage: LlmUsageType | undefined): PartsType {
         toolCalls: [],
         finishReason: "other",
         usage,
+        turn: undefined,
+    };
+}
+
+/**
+ * Marks the last call as not valid when the token limit cut the reply off
+ * before any of its arguments were sent.
+ */
+function markCutOff(parts: PartsType, hasNoArguments: boolean): void {
+    const call = parts.toolCalls.at(-1);
+    if (parts.finishReason !== "length" || !hasNoArguments || !call) return;
+    parts.toolCalls[parts.toolCalls.length - 1] = {
+        ...call,
+        isValidArguments: false,
     };
 }
 
