@@ -5,8 +5,9 @@ import type { UpdatePathArgumentsType } from "./update-path.type.js";
 /**
  * Returns a copy of an object with the value at a path replaced by what a function returns.
  *
- * The function gets `undefined` for a missing path. The write follows the rules of `setPath`, and
- * the function is called even when the path cannot be written.
+ * The function gets `undefined` for a missing path. The write follows the rules of `setPath`, so an
+ * array index above 100000 is not changed. The function is called even when the path cannot be
+ * written.
  *
  * @example
  * updatePath({ object: { a: { n: 1 } }, path: "a.n", update: (n: number = 0) => n + 1 });

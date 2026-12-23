@@ -6,7 +6,9 @@ export type RemoveStopWordsArgumentsType = {
     text: string;
     /**
      * Language of the stop-word list. A tag `Intl` refuses uses English.
-     * An unknown language removes nothing.
+     * A language without a list removes nothing. The lists are `da`, `de`,
+     * `en`, `es`, `fi`, `fr`, `ga`, `hi`, `hu`, `id`, `it`, `nl`, `no`, `pt`,
+     * `ru`, `st`, `sv` and `uk`.
      *
      * @defaultValue `"en"`
      */
