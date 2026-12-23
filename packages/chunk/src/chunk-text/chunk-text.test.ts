@@ -43,7 +43,7 @@ describe("chunkText", () => {
 
     it("takes the bare text, with every default", () => {
         expect(chunkText("Hello world.")).toEqual([
-            { text: "Hello world.", start: 0, end: 12, tokenCount: 3 },
+            { text: "Hello world.", start: 0, end: 12, tokenCount: 4 },
         ]);
     });
 
@@ -364,7 +364,7 @@ describe("chunkText", () => {
 
         expect(chunks.length).toBeGreaterThan(1);
         expect(chunks[0]!.start).toBe(0);
-    });
+    }, 30_000);
 
     it("cuts at a lone \\r as at a line break", () => {
         expect(

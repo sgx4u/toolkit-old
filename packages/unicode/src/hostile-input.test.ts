@@ -17,11 +17,16 @@ const hostileTexts = [
     "\u{1F600}\uFE0F".repeat(hostileLength / 3),
     "\u0628\u200C".repeat(hostileLength / 2),
     "\u0915\u094D\u200D".repeat(hostileLength / 3),
+    "\uFE0F".repeat(hostileLength),
+    "a\u{E01EF}\u{E01EF}".repeat(hostileLength / 5),
     "\u{E0041}".repeat(hostileLength / 2),
     "\u{1F3F4}\u{E0067}\u{E0062}".repeat(hostileLength / 6),
     `a${"\u0301\u0316".repeat(hostileLength / 2)}`,
     `a${"\u0301\u200B\u0316".repeat(hostileLength / 3)}`,
     "\uFDFA".repeat(hostileLength),
+    // Not marks, but their prototypes are.
+    "\uFF9F\u{10EF4}".repeat(hostileLength / 3),
+    "\u309C\u{1D127}".repeat(hostileLength / 3),
     Array.from({ length: hostileLength }, (_, code) =>
         String.fromCodePoint(code),
     ).join(""),

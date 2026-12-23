@@ -5,6 +5,7 @@ import type {
 } from "../../extract/extract-file-facts/extract-file-facts.type.js";
 import type { NotesFileType } from "../../notes/read-notes-file/read-notes-file.type.js";
 import { createNoteEntry } from "../../../test/create-note-entry.js";
+import { shortHash } from "../../utils/short-hash.util.js";
 import { suggestRenames } from "./suggest-renames.js";
 
 function declaration(id: string, bodyHash: string): NodeFactType {
@@ -104,5 +105,62 @@ describe("suggestRenames", () => {
                 { id: "src/old.ts#unreviewed", reason: "node removed" },
             ],
         });
+    });
+});
+
+describe("suggestRenames on code that says nothing", () => {
+    it("gives no hint for an empty body, or a hash another node of the project has", () => {
+        const empty = shortHash("[]");
+        const braces = shortHash(JSON.stringify(["{", "}"]));
+        const orphan = [
+            { id: "src/a.ts#Money", reason: "node removed" as const },
+            { id: "src/a.ts#noop", reason: "node removed" as const },
+            { id: "src/a.ts#twice", reason: "node removed" as const },
+        ];
+        const missing = [
+            { id: "src/b.ts#UserProfile", reason: "no note" as const },
+            { id: "src/b.ts#idle", reason: "no note" as const },
+            { id: "src/b.ts#copy", reason: "no note" as const },
+        ];
+
+        expect(
+            suggestRenames({
+                missing,
+                orphan,
+                facts: [
+                    {
+                        file: "src/b.ts",
+                        fileHash: "file11111111",
+                        edges: [],
+                        nodes: [
+                            declaration("src/b.ts#UserProfile", empty),
+                            declaration("src/b.ts#idle", braces),
+                            declaration("src/b.ts#copy", "body33333333"),
+                            declaration("src/b.ts#original", "body33333333"),
+                        ],
+                    },
+                ],
+                notes: [
+                    {
+                        kind: "file",
+                        file: "src/a.ts",
+                        fileEntry: undefined,
+                        nodes: new Map(
+                            [
+                                ["src/a.ts#Money", empty],
+                                ["src/a.ts#noop", braces],
+                                ["src/a.ts#twice", "body33333333"],
+                            ].map(([id = "", body = ""]) => [
+                                id,
+                                createNoteEntry({
+                                    summary: "X.",
+                                    reviewed: { body },
+                                }),
+                            ]),
+                        ),
+                    },
+                ],
+            }),
+        ).toEqual({ renames: [], missing, orphan });
     });
 });

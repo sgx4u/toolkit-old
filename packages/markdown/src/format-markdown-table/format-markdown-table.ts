@@ -21,6 +21,7 @@ import type { FormatMarkdownTableArgumentsType } from "./format-markdown-table.t
  * formatMarkdownTable({ rows: [["a", "b"]] })
  * // "|     |     |\n| :-- | :-- |\n| a   | b   |"
  * formatMarkdownTable({ rows: [] }) // ""
+ * @see {@link extractMarkdownTables} Reads the tables of a document.
  */
 export function formatMarkdownTable({
     rows,

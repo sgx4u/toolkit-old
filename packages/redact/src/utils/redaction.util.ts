@@ -5,6 +5,7 @@ import type {
     RedactionVaultType,
 } from "../types/redaction.type.js";
 import { builtInFinders } from "./detector.util.js";
+import { separateRanges } from "./range.util.js";
 
 /** The options that say what to find and what to write instead. */
 export type RedactionOptionsType = Omit<
@@ -16,8 +17,8 @@ export type RedactionOptionsType = Omit<
 export type RedactionSpanType = RedactionRangeType & { kind: string };
 
 /**
- * Finds every value, left to right. Of values that overlap, the earliest,
- * then the longest, is kept.
+ * Finds every value, left to right, as ranges that do not overlap. A
+ * no-break or typographic space counts as a space for the built-in kinds.
  *
  * @example
  * findSpans("a@b.co", {}) // [{ kind: "email", start: 0, end: 6 }]
@@ -37,28 +38,36 @@ export function findSpans(
             .map(([kind, find]) => ({
                 kind,
                 find: (input: string) => find(input, phoneCountries),
+                isBuiltIn: true,
             })),
-        ...detectors,
+        ...detectors.map(({ kind, find }) => ({
+            kind,
+            find,
+            isBuiltIn: false,
+        })),
     ];
 
+    // One space stands for another, so every index stays an index into `text`.
+    const spaced = text.replace(/[\u00a0\u2000-\u200a\u202f]/g, " ");
+    const isFindingSecrets = (kinds as string[]).includes("secret");
+
     const found: RedactionSpanType[] = [];
-    for (const { kind, find } of finders) {
-        for (const { start, end } of find(text)) {
-            if (isInside(start, end, text.length)) {
+    for (const { kind, find, isBuiltIn } of finders) {
+        for (const { start, end } of find(isBuiltIn ? spaced : text)) {
+            // `password@host` in a URL is not an address; the secret kind
+            // hides the password.
+            const isUserInformation =
+                isBuiltIn &&
+                isFindingSecrets &&
+                (kind === "email" || kind === "upiId") &&
+                isUrlUserInformation(text, start, end);
+            if (isInside(start, end, text.length) && !isUserInformation) {
                 found.push({ kind, start, end });
             }
         }
     }
-    found.sort(
-        (first, second) => first.start - second.start || second.end - first.end,
-    );
 
-    let occupiedUntil = 0;
-    return found.filter((span) => {
-        if (span.start < occupiedUntil) return false;
-        occupiedUntil = span.end;
-        return true;
-    });
+    return separateRanges(found);
 }
 
 /**
@@ -102,9 +111,11 @@ export function createSpanWriter({
         value: string,
         taken: Set<string>,
     ): string {
+        // A word starts at a capital after a small letter or a digit, and at
+        // the last capital of an acronym: `APIKey` is `API_KEY`.
         const label = kind
             .replace(/[[\]]/g, "")
-            .replace(/[A-Z]/g, "_$&")
+            .replace(/([a-z\d])(?=[A-Z])|([A-Z])(?=[A-Z][a-z])/g, "$1$2_")
             .toUpperCase();
         const key = `${label}\n${value}`;
         const known = placeholdersByValue.get(key);
@@ -149,6 +160,30 @@ export function createSpanWriter({
             return { text: written + text.slice(cursor, to), findings };
         },
     };
+}
+
+/**
+ * Whether a `name@host` match is the end of the user information of a URL,
+ * as in `scheme://user:password@host`.
+ */
+function isUrlUserInformation(
+    text: string,
+    start: number,
+    end: number,
+): boolean {
+    // Room for a user name and a long password, such as a signed token.
+    const before = text.slice(Math.max(0, start - 4096), start);
+    // A user name holds no list or query separator, so an address after a URL
+    // is not taken for part of it. A password may hold one.
+    if (!/:\/\/[^\s/?#"'<>:,;|()[\]{}&=]*(?::[^\s/?#"'<>]*)?$/.test(before)) {
+        return false;
+    }
+
+    // `host:3000,user=` before the match is a port and then a name.
+    if (/:\d{1,5}[,;][\w.-]{0,64}=$/.test(before)) return false;
+
+    // A later `@` means the match is the user name, which may be an address.
+    return !/^[^\s/?#"'<>]{0,512}@/.test(text.slice(end, end + 513));
 }
 
 /** Whether a caller's range names at least one character of the text. */

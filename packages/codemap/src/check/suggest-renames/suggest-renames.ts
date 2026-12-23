@@ -2,10 +2,17 @@ import type { FileFactsType } from "../../extract/extract-file-facts/extract-fil
 import type { NoteIssueType } from "../../notes/classify-notes/classify-notes.type.js";
 import type { NotesFileType } from "../../notes/read-notes-file/read-notes-file.type.js";
 import { compareCodeUnits } from "../../utils/compare-code-units.util.js";
+import { shortHash } from "../../utils/short-hash.util.js";
+
+/** The hashes of no tokens and of `{}`, which say nothing about the code. */
+const EMPTY_HASHES = new Set(
+    [[], ["{", "}"]].map((tokens) => shortHash(JSON.stringify(tokens))),
+);
 
 /**
  * Pairs a missing note with an orphaned one when the orphan was reviewed
- * against the same code the missing node has now: a likely rename.
+ * against the same code the missing node has now: a likely rename. An empty
+ * body, or a hash more than one node of the project has, gives no pair.
  */
 export function suggestRenames(options: {
     missing: readonly NoteIssueType[];
@@ -20,14 +27,19 @@ export function suggestRenames(options: {
     const { missing, orphan, facts, notes } = options;
 
     const currentHashes = new Map<string, string>();
+    const nodeCounts = new Map<string, number>();
     for (const fileFacts of facts) {
         for (const node of fileFacts.nodes) {
-            currentHashes.set(
-                node.id,
+            const [prefix, hash] =
                 node.kind === "file"
-                    ? `file:${fileFacts.fileHash}`
-                    : `body:${node.bodyHash}`,
-            );
+                    ? ["file", fileFacts.fileHash]
+                    : ["body", node.bodyHash];
+            if (EMPTY_HASHES.has(hash)) {
+                continue;
+            }
+            const key = `${prefix}:${hash}`;
+            currentHashes.set(node.id, key);
+            nodeCounts.set(key, (nodeCounts.get(key) ?? 0) + 1);
         }
     }
 
@@ -57,6 +69,7 @@ export function suggestRenames(options: {
         const [to] = missingIds;
         const [from] = orphanIds;
         if (
+            nodeCounts.get(hash) === 1 &&
             missingIds.length === 1 &&
             orphanIds.length === 1 &&
             to !== undefined &&

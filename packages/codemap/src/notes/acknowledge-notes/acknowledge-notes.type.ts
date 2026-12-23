@@ -15,6 +15,9 @@ export type AcknowledgeNotesResultType =
 
           /** Selected notes with an empty summary, never stamped. */
           empty: string[];
+
+          /** Edited notes left alone: the code changed since their review and their words did not. */
+          skipped: string[];
       }
     | { kind: "no-repository" }
     | {

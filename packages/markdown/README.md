@@ -1,7 +1,7 @@
 <div align="center">
 <h1 align="center">⚙️ @sgx4u/markdown-toolkit ⚙️</h1>
 
-<h3 align="center">Reads headings, links, code blocks and front matter from Markdown, strips it to plain text, escapes text for it, writes tables, and converts HTML to Markdown.</h3>
+<h3 align="center">Reads headings, sections, links, tables, code blocks and front matter from Markdown, changes its links, strips it to plain text, closes a cut-off reply, writes code blocks, tables and escaped text, and converts HTML to Markdown.</h3>
 
 <p align="center">
     <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/markdown-toolkit` is 8 functions for Markdown text: read its headings, links, code blocks and front matter, turn it into plain text, escape text so Markdown shows it as it is, write a table, and convert HTML to Markdown. Every function is a named export of one entry point, so a bundler keeps only the ones you import. It depends on [`@sgx4u/string-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/string#readme), which splits lines and measures text, and on [`@sgx4u/html-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/html#readme), which decodes character references and parses HTML.
+`@sgx4u/markdown-toolkit` is 13 functions for Markdown text: read its headings, sections, links, tables, code blocks and front matter, change its links, turn it into plain text, close what a cut-off reply leaves open, write code blocks, tables and escaped text, and convert HTML to Markdown. Every function is a named export of one entry point, so a bundler keeps only the ones you import. It depends on [`@sgx4u/string-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/string#readme), which splits lines and measures text, and on [`@sgx4u/html-toolkit`](https://github.com/sgx4u/toolkit/tree/develop/packages/html#readme), which decodes character references and parses HTML.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -41,10 +41,12 @@ Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`req
 
 ```ts
 import {
+    closePartialMarkdown,
     extractHeadings,
     extractMarkdownLinks,
     formatMarkdownTable,
     htmlToMarkdown,
+    replaceMarkdownLinks,
     stripMarkdown,
 } from "@sgx4u/markdown-toolkit";
 
@@ -82,23 +84,32 @@ htmlToMarkdown({
     baseUrl: "https://example.com",
 });
 // "[Docs](https://example.com/docs)"
+
+closePartialMarkdown("See **the [docs](https://exa");
+// "See **the docs**"
+
+replaceMarkdownLinks({
+    markdown: "[guide](guide.md)",
+    replace: ({ url }) => `https://example.com/${url}`,
+});
+// "[guide](https://example.com/guide.md)"
 ```
 
 <br />
 
 <h2 id="conventions">📏 Conventions</h2>
 
-- **Nothing is mutated, and nothing throws.** No function changes its input, and every list or object it returns is a separate one. Markdown has no invalid text, so every document has an answer, and a document without a heading or a link gives `[]`.
+- **Nothing is mutated, and nothing throws.** No function changes its input, and every list or object it returns is a separate one. Markdown has no invalid text, so every document has an answer, and a document without a heading or a link gives `[]`. An error from the `replace` function of `replaceMarkdownLinks` is passed on.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.
 - **CommonMark and GitHub.** The functions follow CommonMark and the parts GitHub adds, such as tables and heading anchors. Each function's JSDoc names what it leaves out.
 - **Not a safety filter.** Nothing here renders Markdown or makes it safe to put in a page. Use a renderer for that, and clean its output, for example with `sanitizeHtml` of `@sgx4u/html-toolkit`.
-- **Argument shape.** A function with no option takes the bare text. `extractCodeBlocks` takes the bare text or one flat object with `language`, and `htmlToMarkdown` the bare HTML or one with `baseUrl`, `includeImages` and `ignoreTags`.
+- **Argument shape.** A function with no option takes the bare text. `extractCodeBlocks`, `splitMarkdownSections`, `formatCodeBlock` and `htmlToMarkdown` take the bare text or one flat object with their options. `replaceMarkdownLinks` and `formatMarkdownTable` take one flat object.
 
 <br />
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/markdown-toolkit/v1/packages/markdown/FUNCTIONS.md) lists all 8 in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/markdown-toolkit/v1/packages/markdown/FUNCTIONS.md) lists all 13 in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="read">Read</h3>
 
@@ -108,15 +119,20 @@ Take the parts of a Markdown document.
 - [`extractMarkdownLinks`](https://github.com/sgx4u/toolkit/blob/release/markdown-toolkit/v1/packages/markdown/src/extract-markdown-links/extract-markdown-links.ts) — Returns the links and images of a Markdown document, in document order.
 - [`extractCodeBlocks`](https://github.com/sgx4u/toolkit/blob/release/markdown-toolkit/v1/packages/markdown/src/extract-code-blocks/extract-code-blocks.ts) — Returns the fenced code blocks of Markdown text or a model reply.
 - [`splitFrontMatter`](https://github.com/sgx4u/toolkit/blob/release/markdown-toolkit/v1/packages/markdown/src/split-front-matter/split-front-matter.ts) — Separates the front matter at the top of a Markdown file from the rest.
+- [`splitMarkdownSections`](https://github.com/sgx4u/toolkit/blob/release/markdown-toolkit/v1/packages/markdown/src/split-markdown-sections/split-markdown-sections.ts) — Cuts a Markdown document into one section for each heading.
+- [`extractMarkdownTables`](https://github.com/sgx4u/toolkit/blob/release/markdown-toolkit/v1/packages/markdown/src/extract-markdown-tables/extract-markdown-tables.ts) — Returns the tables of a Markdown document, in document order.
 
 <h3 id="convert-and-write">Convert and write</h3>
 
-Turn Markdown into plain text and HTML into Markdown, and write text and tables as Markdown.
+Turn Markdown into plain text and HTML into Markdown, change or complete a document, and write code, text and tables as Markdown.
 
 - [`stripMarkdown`](https://github.com/sgx4u/toolkit/blob/release/markdown-toolkit/v1/packages/markdown/src/strip-markdown/strip-markdown.ts) — Returns the plain text of a Markdown document, for a preview or a search index.
+- [`replaceMarkdownLinks`](https://github.com/sgx4u/toolkit/blob/release/markdown-toolkit/v1/packages/markdown/src/replace-markdown-links/replace-markdown-links.ts) — Changes the addresses of the links and images of a Markdown document.
+- [`closePartialMarkdown`](https://github.com/sgx4u/toolkit/blob/release/markdown-toolkit/v1/packages/markdown/src/close-partial-markdown/close-partial-markdown.ts) — Closes the Markdown that a text cut off in the middle leaves open, so a reply can be shown while it streams.
 - [`htmlToMarkdown`](https://github.com/sgx4u/toolkit/blob/release/markdown-toolkit/v1/packages/markdown/src/html-to-markdown/html-to-markdown.ts) — Converts HTML to Markdown.
 - [`escapeMarkdown`](https://github.com/sgx4u/toolkit/blob/release/markdown-toolkit/v1/packages/markdown/src/escape-markdown/escape-markdown.ts) — Escapes ASCII punctuation so CommonMark renders the text literally.
 - [`formatMarkdownTable`](https://github.com/sgx4u/toolkit/blob/release/markdown-toolkit/v1/packages/markdown/src/format-markdown-table/format-markdown-table.ts) — Writes rows as a GitHub-flavoured Markdown table.
+- [`formatCodeBlock`](https://github.com/sgx4u/toolkit/blob/release/markdown-toolkit/v1/packages/markdown/src/format-code-block/format-code-block.ts) — Writes code as a fenced Markdown code block.
 
 <br />
 

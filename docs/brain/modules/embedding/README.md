@@ -112,7 +112,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-- 🟠 **Q-001 — Should `createEmbeddingCache` build on the planned [`cache`](../cache/README.md) package?** Raised 2026-12-23. Default applied: no. It takes a store from the caller, any object with `get` and `set`, and has a bounded store in memory of its own, so it depends on no other cache.
+- 🟠 **Q-001 — Should `createEmbeddingCache` build on the [`cache`](../cache/README.md) package?** Raised 2026-12-23. Default applied: no. It takes a store from the caller, any object with `get` and `set`, and has a bounded store in memory of its own, so it depends on no other cache.
 
 <br />
 

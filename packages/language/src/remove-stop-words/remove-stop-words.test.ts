@@ -17,6 +17,12 @@ describe("removeStopWords", () => {
         ).toContain("किताब");
     });
 
+    it("drops the elided article and the French stop words", () => {
+        expect(removeStopWords({ text: "l'eau et le feu", locale: "fr" })).toBe(
+            "eau feu",
+        );
+    });
+
     it("keeps a contraction as one word", () => {
         expect(removeStopWords("I don't see the cat’s hat, it’s late")).toBe(
             "see cat’s hat late",
@@ -42,5 +48,16 @@ describe("removeStopWords", () => {
         const started = Date.now();
         expect(removeStopWords(`${"the ".repeat(20_000)}cat`)).toBe("cat");
         expect(Date.now() - started).toBeLessThan(3000);
+    });
+
+    it("drops stop words typed with decomposed accents", () => {
+        const text = "même le café était là".normalize("NFD");
+
+        expect(removeStopWords({ text, locale: "fr" })).toBe(
+            "café là".normalize("NFD"),
+        );
+        expect(
+            removeStopWords({ text: "l’étais".normalize("NFD"), locale: "fr" }),
+        ).toBe("");
     });
 });

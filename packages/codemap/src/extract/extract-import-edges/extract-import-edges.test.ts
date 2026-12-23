@@ -7,6 +7,7 @@ const library = {
     "/repo/src/lib.ts":
         "export const value = 1;\nexport type Shape = { id: string };\nexport default function run() {}\n",
     "/repo/src/other.ts": "export const other = 2;\n",
+    "/repo/src/shapes.ts": "export default interface Box {}\n",
     "/repo/src/globals.d.ts": "export type Global = string;\n",
     "/repo/src/generated/client.ts": "export const client = 3;\n",
     "/repo/node_modules/dep/index.ts": "export const dep = 4;\n",
@@ -15,6 +16,7 @@ const library = {
 function importEdges(
     text: string,
     sourcePaths?: ReadonlySet<string>,
+    isVerbatim = false,
 ): EdgeFactType[] {
     const files = createInMemorySourceFiles({
         ...library,
@@ -24,6 +26,9 @@ function importEdges(
     if (sourceFile === undefined) {
         throw new Error("The subject was created.");
     }
+    sourceFile
+        .getProject()
+        .compilerOptions.set({ verbatimModuleSyntax: isVerbatim });
     return extractImportEdges({
         root: "/repo",
         sourceFile,
@@ -121,5 +126,99 @@ describe("extractImportEdges", () => {
         ).toEqual([
             { from: "src/subject.ts", to: "src/lib.ts", rel: "imports" },
         ]);
+    });
+});
+
+describe("dynamic imports", () => {
+    it("gives an imports edge marked dynamic, also inside lazy()", () => {
+        expect(
+            importEdges(
+                [
+                    "declare function lazy(load: () => unknown): unknown;",
+                    'export const Panel = lazy(() => import("./lib"));',
+                    'export const load = async () => await import("./other.js");',
+                ].join("\n"),
+            ),
+        ).toEqual(
+            ["src/lib.ts", "src/other.ts"].map((to) => ({
+                from: "src/subject.ts",
+                to,
+                rel: "imports",
+                dynamic: true,
+            })),
+        );
+    });
+
+    it("leaves out a path built at run time and a package", () => {
+        expect(
+            importEdges(
+                [
+                    "export const load = (name: string) => import(`./${name}`);",
+                    'export const dep = () => import("missing-package");',
+                ].join("\n"),
+            ),
+        ).toEqual([]);
+    });
+
+    // Each row is what `tsc` emits for the statement: `true` when it drops it.
+    it.each([
+        ['import type { Shape } from "./lib";', true, true],
+        ['import type Box from "./shapes";', true, true],
+        ['import type * as all from "./lib";', true, true],
+        ['export type { Shape } from "./lib";', true, true],
+        ['export type * from "./lib";', true, true],
+        ['export type * as all from "./lib";', true, true],
+        ['import { Shape } from "./lib";', true, false],
+        ['import { Shape as Other } from "./lib";', true, false],
+        ['import { type Shape } from "./lib";', true, false],
+        ['import { type value } from "./lib";', true, false],
+        ['import Box from "./shapes";', true, false],
+        ['import { type default as Box } from "./shapes";', true, false],
+        ['export { Shape } from "./lib";', true, false],
+        ['export { type Shape } from "./lib";', true, false],
+        ['export { type value } from "./lib";', true, false],
+        ['export { default } from "./shapes";', true, false],
+        ['export { type default } from "./shapes";', true, false],
+        ['import { type Shape, value } from "./lib";', false, false],
+        ['import run, { type Shape } from "./lib";', false, false],
+        ['import * as all from "./lib"; all.value;', false, false],
+        ['export { type Shape, value } from "./lib";', false, false],
+        ['export * from "./lib";', false, false],
+        ['export * as all from "./lib";', false, false],
+    ])(
+        "marks %s type-only as tsc erases it",
+        (text, isErased, isErasedVerbatim) => {
+            expect(importEdges(text)[0]?.typeOnly === true).toBe(isErased);
+            expect(
+                importEdges(text, undefined, true)[0]?.typeOnly === true,
+            ).toBe(isErasedVerbatim);
+        },
+    );
+
+    it.each([
+        'import { Shape, value } from "./lib";',
+        'import run, { Shape } from "./lib";',
+        'export { Shape, value } from "./lib";',
+        'import { gone } from "./lib";',
+    ])("takes %s as an import of values", (text) => {
+        expect(importEdges(text)[0]?.typeOnly).toBeUndefined();
+    });
+
+    it("gives a type written as import() a type-only edge", () => {
+        expect(
+            importEdges(
+                [
+                    'let shape: import("./lib").Shape | undefined;',
+                    'export type Lib = typeof import("./lib");',
+                ].join("\n"),
+            ),
+        ).toEqual(
+            Array.from({ length: 2 }, () => ({
+                from: "src/subject.ts",
+                to: "src/lib.ts",
+                rel: "imports",
+                typeOnly: true,
+            })),
+        );
     });
 });
