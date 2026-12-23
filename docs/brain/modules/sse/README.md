@@ -89,7 +89,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h3 id="d-001">⚖️ sse/D-001 · The parser follows the standard, and provider formats sit on top of it</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_PROPOSED-6b7280?style=for-the-badge&labelColor=353535" alt="Status: proposed" /> proposed 2026-12-23, waiting for the Owner
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-23, accepted by the Owner: "accept sse/D-001"
 
 **Context.** Server-sent events are a small standard, but each model provider puts a different JSON shape inside the events, and those shapes change more often than the standard.
 
@@ -97,9 +97,9 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 **Options.**
 
-- **A standard core with provider readers beside it** — preferred: a provider change touches one function.
-- **Provider formats in the `llm` package** — possible under [product D-003](../../product.md#d-003); see Q-002.
-- **No provider formats** — reading model streams is the main reason an app needs this package.
+- **A standard core with provider readers beside it** — chosen: a provider change touches one function.
+- **Provider formats in the `llm` package** — chosen as the place of those readers, under [product D-003](../../product.md#d-003); see Q-002.
+- **No provider formats** — rejected: reading model streams is the main reason an app needs this package.
 
 **Consequences.**
 

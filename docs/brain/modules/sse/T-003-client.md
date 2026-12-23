@@ -80,4 +80,4 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 Built: `connectServerSentEvents` with `idleTimeout`. Left out: `isServerSentEventResponse`, one header check that the client and the reader make themselves. Reconnects are off by default for a method that is not `GET`. Statuses 408, 429, 500, 502, 503 and 504 are tried again; `finalStatuses` ends on any of them. A `Retry-After` header is not read; the wait backs off.
 
-[sse/D-001](./README.md#d-001) is still `proposed`; it waits for the Owner.
+[sse/D-001](./README.md#d-001) is accepted.

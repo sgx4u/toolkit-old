@@ -80,4 +80,4 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 Built: `formatServerSentEvent`, `createServerSentEventResponse`, `createServerSentEventWriter`, `SERVER_SENT_EVENT_HEADERS`, and `createServerSentEventChannel`, added because nothing else on a server answers `Last-Event-ID`. Left out: `formatServerSentComment`, one template string, since the response sends its own keep-alives. Line ends in data become `\n`. A client with no `Last-Event-ID` gets no history; a server passes `""` to send a whole kept reply.
 
-[sse/D-001](./README.md#d-001) is still `proposed`; it waits for the Owner.
+[sse/D-001](./README.md#d-001) is accepted.
