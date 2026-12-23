@@ -1,10 +1,14 @@
 {
     "name": "@sgx4u/data-format-toolkit",
     "version": "1.0.0",
-    "description": "Reads and writes CSV, .env and logfmt text.",
+    "description": "Reads and writes CSV, .env, logfmt and subtitle text.",
     "keywords": [
         "data-format",
         "data-format-toolkit",
+        "csv",
+        "dotenv",
+        "logfmt",
+        "subtitles",
         "helpers",
         "typescript",
         "utility"

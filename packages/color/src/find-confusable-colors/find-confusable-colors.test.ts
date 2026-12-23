@@ -23,6 +23,15 @@ describe("findConfusableColors", () => {
         );
     });
 
+    it("gives undefined for a threshold that is not a number", () => {
+        expect(
+            findConfusableColors({
+                colors: ["#ff0000", "#fe0000"],
+                threshold: Number.NaN,
+            }),
+        ).toBeUndefined();
+    });
+
     it("uses 10 as the default threshold", () => {
         const close = getColorDifference({
             first: "#777777",
