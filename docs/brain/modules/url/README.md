@@ -47,7 +47,7 @@ Callers build and take apart URLs and query strings without gluing text, compare
 7. An argument with no right answer, such as a bad pattern or a missing path parameter, throws a `RangeError`.
 8. `setQueryParameters` and `removeTrackingParameters` change only the parameters named and keep the text of the rest.
 9. `getPathSegments`, `isExternalUrl` and `withProtocol` read relative references. `getPathSegments` and `withProtocol` take `localhost:3000` as a host; `isExternalUrl` reads a link as a browser does, where it is a scheme.
-10. `matchesUrlPattern` checks a URL against an allowlist where `*` in a host is one whole label.
+10. `matchesUrlPattern` checks a URL against an allowlist where `*` in a host is one whole label, and a number when the other labels are numbers.
 11. `formatUrlForDisplay` writes a short readable link that never cuts the host and keeps a host that mixes scripts in punycode.
 12. `parseDataUrl` and `formatDataUrl` read and write `data:` URLs as bytes, and `formatMailtoUrl` writes `mailto:` links.
 
@@ -93,7 +93,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 **Context.** URLs can be parsed by hand or by the `URL` that every supported runtime has. Hand parsing disagrees with browsers in exactly the cases attackers use.
 
-**Decision.** Every function parses with `URL` and `URLSearchParams`. A function that reads returns `undefined` for input the platform rejects, and a function that checks returns `false`. A relative reference is read against a placeholder base where it must be parsed, and written back relative.
+**Decision.** A function that needs to read the parts of a URL uses `URL` and `URLSearchParams`; a function that edits or writes text works on the text. A function that reads returns `undefined` for input the platform rejects, and a function that checks returns `false`. A relative reference is read against a placeholder base where it must be parsed, and written back relative.
 
 **Options.**
 

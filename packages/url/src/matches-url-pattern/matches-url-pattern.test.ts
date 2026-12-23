@@ -17,6 +17,9 @@ describe("matchesUrlPattern", () => {
         ["https://a.com/u/*/p", "https://a.com/u/1/p"],
         ["https://a.com/a%20b", "https://a.com/a b"],
         ["myapp://open/*", "myapp://open/1"],
+        ["http://10.*.*.*", "http://10.1.2.3"],
+        ["http://192.168.*.*", "http://192.168.0.1/a"],
+        ["http://*", "http://intranet"],
     ])("allows by %s the URL %s", (pattern, url) => {
         expect(matchesUrlPattern({ url, patterns: [pattern] })).toBe(true);
     });
@@ -46,6 +49,10 @@ describe("matchesUrlPattern", () => {
         ["https://a.com/u/*", "https://a.com/u/1/2"],
         ["https://a.com/u/*", "https://a.com/u//"],
         ["https://a.com/*.png", "https://a.com/a.jpg"],
+        ["http://10.*.*.*", "http://10.evil.co.uk"],
+        ["http://10.*.*.*", "http://10.a.b.c"],
+        ["http://192.168.*.*", "http://192.168.evil.com"],
+        ["http://10.*.*.*.", "http://10.evil.co.uk."],
     ])("refuses by %s the URL %s", (pattern, url) => {
         expect(matchesUrlPattern({ url, patterns: [pattern] })).toBe(false);
     });

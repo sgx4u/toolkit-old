@@ -1,5 +1,6 @@
 import { decodePercent } from "../utils/percent.util.js";
 import {
+    cleanUrlText,
     isHostWithPort,
     placeholderOrigin,
     readUrl,
@@ -24,8 +25,9 @@ import {
  * @see {@link matchPathPattern} Reads named parameters from a path.
  */
 export function getPathSegments(url: string): string[] | undefined {
+    const text = cleanUrlText(url);
     const parsed = readUrl(
-        isHostWithPort(url) ? `http://${url}` : url,
+        isHostWithPort(text) ? `http://${text}` : text,
         `${placeholderOrigin}/`,
     );
     if (parsed === undefined || !parsed.pathname.startsWith("/")) {

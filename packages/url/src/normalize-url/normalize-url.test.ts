@@ -102,4 +102,14 @@ describe("normalizeUrl", () => {
     ])("writes | in the path of %s as a browser does", (url, expected) => {
         expect(normalizeUrl(url)).toBe(expected);
     });
+
+    it.each([
+        ["/a ?x=1", "/a%20?x=1"],
+        ["a #top", "a%20#top"],
+        ["//a.com/a ?x=1", "//a.com/a%20?x=1"],
+        ["localhost:3000/a ?x=1", "localhost:3000/a%20?x=1"],
+        ["https://a.com/a ?x=1", "https://a.com/a%20?x=1"],
+    ])("keeps a space before the query or fragment of %j", (url, expected) => {
+        expect(normalizeUrl(url)).toBe(expected);
+    });
 });

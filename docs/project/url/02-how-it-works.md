@@ -57,7 +57,7 @@ A signed URL breaks when its text is rewritten, so editing a query changes only 
 
 <h2 id="patterns">🧩 Patterns</h2>
 
-A path pattern has `:name`, `:name?` and a last `*`. A URL pattern also names the scheme and the host, where `*` is one whole label, so a look-alike domain cannot pass.
+A path pattern has `:name`, `:name?` and a last `*`. A URL pattern also names the scheme and the host, where `*` is one whole label, so a look-alike domain cannot pass. In an address such as `10.*.*.*`, it stands for a number only.
 
 ```ts
 import { formatPathPattern, matchesUrlPattern } from "@sgx4u/url-toolkit";
@@ -88,7 +88,7 @@ isExternalUrl({ url: "/\\evil.com", origin: "https://example.com" });
 // true
 ```
 
-`formatUrlForDisplay` never cuts the host and drops a user name that would hide it. An international host that mixes scripts stays in punycode, and Cyrillic and Greek are shown only under their own domains. Accented Latin letters can still look like plain ones.
+`formatUrlForDisplay` never cuts the host and drops a user name that would hide it. A label of an international host is shown in its own letters when it keeps to one of these: Western and Central European Latin, Chinese with Japanese kana, Chinese with Korean Hangul, Arabic, Hebrew, Thai or Devanagari, and Cyrillic or Greek under their own domains. Any other label stays in punycode, such as one in Bengali or Tamil or one that mixes scripts. Accented Latin letters can still look like plain ones.
 
 <br />
 

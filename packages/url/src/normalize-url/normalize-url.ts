@@ -1,4 +1,4 @@
-import { decodeQueryText } from "../utils/percent.util.js";
+import { decodeQueryText, encodePercent } from "../utils/percent.util.js";
 import {
     cleanUrlText,
     isHostWithPort,
@@ -51,14 +51,26 @@ export function normalizeUrl(
 
     const { path, query, hash } = splitUrl(text);
     const forward = path.replaceAll("\\", "/");
+    const kept = encodeEnd(forward);
     const suffix = writeSuffix({ query, hash, settings });
     if (forward.startsWith("//") || isHostWithPort(forward)) {
-        const authority = normalizeAuthority(forward, settings);
+        const authority = normalizeAuthority(kept, settings);
 
         return authority === undefined ? undefined : `${authority}${suffix}`;
     }
 
-    return `${normalizeRelativePath(forward, settings)}${suffix}`;
+    return `${normalizeRelativePath(kept, settings)}${suffix}`;
+}
+
+/**
+ * Encodes the spaces and control characters that end a path before a query or
+ * a fragment, which the platform would cut off a path read on its own.
+ */
+function encodeEnd(path: string): string {
+    let end = path.length;
+    while (end > 0 && path.charCodeAt(end - 1) <= 0x20) end -= 1;
+
+    return `${path.slice(0, end)}${encodePercent(path.slice(end))}`;
 }
 
 /** Normalizes a URL with a scheme. */

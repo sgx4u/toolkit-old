@@ -11,7 +11,7 @@ const sizeLimitConfig = [
         name: "buildUrl",
         path: "dist/index.js",
         import: "{ buildUrl }",
-        limit: "1.55 kB",
+        limit: "1.54 kB",
         brotli: true,
     },
     {
@@ -25,7 +25,7 @@ const sizeLimitConfig = [
         name: "getPathSegments",
         path: "dist/index.js",
         import: "{ getPathSegments }",
-        limit: "0.31 kB",
+        limit: "0.39 kB",
         brotli: true,
     },
     {
@@ -67,7 +67,7 @@ const sizeLimitConfig = [
         name: "matchPathPattern",
         path: "dist/index.js",
         import: "{ matchPathPattern }",
-        limit: "0.84 kB",
+        limit: "0.92 kB",
         brotli: true,
     },
     {
@@ -81,14 +81,14 @@ const sizeLimitConfig = [
         name: "matchesUrlPattern",
         path: "dist/index.js",
         import: "{ matchesUrlPattern }",
-        limit: "0.79 kB",
+        limit: "0.84 kB",
         brotli: true,
     },
     {
         name: "normalizeUrl",
         path: "dist/index.js",
         import: "{ normalizeUrl }",
-        limit: "1.37 kB",
+        limit: "1.42 kB",
         brotli: true,
     },
     {
@@ -136,7 +136,7 @@ const sizeLimitConfig = [
     {
         name: "root",
         path: "dist/index.js",
-        limit: "8.02 kB",
+        limit: "8.09 kB",
         brotli: true,
     },
 ];

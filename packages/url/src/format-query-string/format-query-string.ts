@@ -18,7 +18,8 @@ type WriteSettingsType = Omit<FormatQueryStringArgumentsType, "query"> & {
  * `undefined` and an empty list are left out, and an empty string is written
  * as `a=`. With `nested`, an object is written as `filter[status]=open` with
  * the brackets encoded, and a list that holds objects or lists is written by
- * index, such as `items[0][price]=1`.
+ * index, such as `items[0][price]=1`. A `null` in such a list leaves a gap in
+ * the indexes, so {@link parseQueryString} reads it back as an object.
  *
  * @throws {RangeError} When `query` holds an object, or a list inside a list,
  * and `nested` is not set.

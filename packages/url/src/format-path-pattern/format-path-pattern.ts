@@ -6,12 +6,14 @@ import type { FormatPathPatternArgumentsType } from "./format-path-pattern.type.
  * Fills a path pattern such as `/users/:id` with encoded parameters.
  *
  * Each value is encoded, so a `/` or a `?` in it cannot add a segment or a
- * query. The value of `*` is split at `/` and each part is encoded. Text of
+ * query. The value of `*` is split at `/` and each part is encoded; its empty
+ * parts are left out, so an empty value leaves the segment out. Text of
  * the pattern stays as written, and so do its leading and trailing slash.
  * Parameters the pattern does not name are ignored.
  *
  * @throws {RangeError} When `pattern` is not valid, a required parameter is
- * missing, or a value is empty, `.`, `..`, or a number that is not finite.
+ * missing, the value of a `:name` is empty, `.`, `..` or a number that is not
+ * finite, or a part of the value of `*` is `.` or `..`.
  * @example
  * formatPathPattern({ pattern: "/users/:id/:tab?", parameters: { id: "a b" } }) // "/users/a%20b"
  * formatPathPattern({ pattern: "/files/*", parameters: { "*": "a/b c.txt" } }) // "/files/a/b%20c.txt"

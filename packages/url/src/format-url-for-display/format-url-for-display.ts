@@ -44,11 +44,13 @@ const lookalikeScripts: readonly RegExp[] = [
  * For `http` and `https` the scheme, a user name and password, a leading
  * `www.` and a trailing slash of the path are removed. Escaped letters are
  * shown as letters, while spaces, control characters and characters with a
- * meaning in a URL stay encoded. An international host is shown in its own
- * letters only when each label keeps to one script, and Cyrillic and Greek
- * only under a domain of that script; otherwise it stays in punycode, as does
- * a label with a dotless `ı`. Accented Latin letters can still look like plain
- * ones. `mailto:` and `tel:` give the address. Another URL with a host keeps
+ * meaning in a URL stay encoded. A label of an international host is shown in
+ * its own letters only when it keeps to one of these: Western and Central
+ * European Latin, Chinese with Japanese kana, Chinese with Korean Hangul,
+ * Arabic, Hebrew, Thai or Devanagari, and Cyrillic or Greek under a domain of
+ * that script. Any other label stays in punycode, such as one in Bengali or
+ * Tamil, one that mixes scripts or one with a dotless `ı`. Accented Latin
+ * letters can still look like plain ones. `mailto:` and `tel:` give the address. Another URL with a host keeps
  * its scheme, host and port and loses the user name and password. A relative
  * reference stays relative, and only `//host` and `host:port` are hosts
  * without a scheme: `example.com` is a relative path, so it can be cut and

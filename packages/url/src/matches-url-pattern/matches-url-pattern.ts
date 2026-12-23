@@ -15,7 +15,9 @@ type UrlPatternType = {
  * Use it for image hosts, webhook targets, preview deployments and CORS
  * origins. The scheme, the host and the port must fit: `*.example.com` allows
  * `a.example.com`, never `evil-example.com`, `example.com` or
- * `a.b.example.com`. A pattern without a port allows only the default port.
+ * `a.b.example.com`. When the other labels of a host pattern are all numbers,
+ * `*` stands for a number only, so `10.*.*.*` never allows `10.evil.co.uk`.
+ * A pattern without a port allows only the default port.
  * Paths are compared as the platform writes them, after `.` and `..` are
  * resolved, and a trailing slash is ignored. A path with `..` hidden behind
  * an encoded slash, a URL with a user name or password, a relative reference
@@ -49,9 +51,7 @@ export function matchesUrlPattern(
             pattern.protocol === target.protocol &&
             (pattern.port === "*" || pattern.port === target.port) &&
             pattern.labels.length === labels.length &&
-            pattern.labels.every((label, index) =>
-                label === "*" ? labels[index] !== "" : label === labels[index],
-            ) &&
+            matchesHost(pattern.labels, labels) &&
             (pattern.segments === undefined ||
                 matchesWildcard({
                     pattern: pattern.segments,
@@ -105,6 +105,22 @@ function readPattern(pattern: string): UrlPatternType {
  */
 function isBadLabel(label: string): boolean {
     return label !== "*" && /[*%\s]/.test(label);
+}
+
+/**
+ * Whether the labels of a host fit those of a pattern, which has as many. In
+ * an address such as `10.*.*.*`, a `*` is a number, never part of a name.
+ */
+function matchesHost(pattern: string[], labels: string[]): boolean {
+    const written = pattern.filter((label) => label !== "*");
+    // The empty label is the one a trailing dot makes.
+    const isAddress =
+        written.length > 0 && written.every((label) => /^\d*$/.test(label));
+    const wildcard = isAddress ? /^\d+$/ : /./;
+
+    return pattern.every((label, index) =>
+        label === "*" ? wildcard.test(labels[index]!) : label === labels[index],
+    );
 }
 
 /** The segments of a path, without the one a trailing slash makes. */

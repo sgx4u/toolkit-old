@@ -24,4 +24,9 @@ describe("getPathSegments", () => {
             expect(getPathSegments(url)).toBeUndefined();
         },
     );
+
+    it("reads a host and port with spaces or line breaks around it", () => {
+        expect(getPathSegments(" localhost:3000/a ")).toEqual(["a"]);
+        expect(getPathSegments("local\nhost:3000/a")).toEqual(["a"]);
+    });
 });
