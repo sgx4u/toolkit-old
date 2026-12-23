@@ -3,6 +3,8 @@ import {
     readBigEndian,
     readLittleEndian,
 } from "../utils/bytes.util.js";
+import { readIsoMediaType } from "../utils/iso-media.util.js";
+import { isBitmap, isIcon } from "../utils/picture-header.util.js";
 import type { DetectedFileType } from "./detect-file-type.type.js";
 
 /** The usual extension of each media type that can be detected. */
@@ -120,32 +122,6 @@ const compoundStreams: readonly (readonly [string, string])[] = [
     ["__properties_version1.0", "application/vnd.ms-outlook"],
 ];
 
-/** Brands of an ISO media file that hold a HEVC picture. */
-const heicBrands = ["heic", "heix", "heim", "heis", "hevc", "hevx"];
-
-/** Brands of an ISO media file that is an MP4 video. */
-const mp4Brands = [
-    "isom",
-    "iso2",
-    "iso3",
-    "iso4",
-    "iso5",
-    "iso6",
-    "mp41",
-    "mp42",
-    "mp71",
-    "avc1",
-    "dash",
-    "mmp4",
-    "MSNV",
-    "XAVC",
-    "M4V ",
-    "M4VH",
-    "M4VP",
-    "f4v ",
-    "F4V ",
-];
-
 /** The `mimetype` entries of a ZIP file that name a format. */
 const zipMimeTypes = [
     "application/epub+zip",
@@ -180,7 +156,8 @@ const zipMimeTypes = [
  * They are told apart by the names inside, so a ZIP file whose names do not
  * show which one it is gives `application/zip`. Give the whole file to be sure
  * of this: the start of a file may not yet hold the name that shows a macro. A
- * template has the names of a document and is reported as one.
+ * template is reported as its document: an `.ott` file as ODT, a `.dotx` file
+ * as DOCX.
  *
  * DOC, XLS, PPT and MSG files share one container, and the names in its
  * directory tell them apart. The directory is often near the end, so give the
@@ -262,9 +239,11 @@ function readZipMimeTypeEntry(bytes: Uint8Array): string | undefined {
     const start = 38 + readLittleEndian(bytes, 28, 2);
     const size = readLittleEndian(bytes, 18, 4);
 
-    return zipMimeTypes.find(
-        (mimeType) =>
-            mimeType.length === size && hasText(bytes, start, mimeType),
+    return zipMimeTypes.find((mimeType) =>
+        // A template stores the type of its document with `-template` after it.
+        [mimeType, `${mimeType}-template`].some(
+            (stored) => stored.length === size && hasText(bytes, start, stored),
+        ),
     );
 }
 
@@ -469,15 +448,14 @@ function readTopNames(bytes: Uint8Array, sectorSize: number): Set<string> {
 /** The sectors that hold the directory of an OLE2 container, in order. */
 function readDirectorySectors(bytes: Uint8Array, sectorSize: number): number[] {
     const perSector = sectorSize / 4;
+    const lists = readTableLists(bytes, sectorSize);
     const sectors: number[] = [];
     let sector = readLittleEndian(bytes, 48, 4);
     // The numbers from 0xfffffffa end a chain. A real directory is short.
     while (sector < 0xfffffffa && sectors.length < 1024) {
         sectors.push(sector);
-        // The header lists the first 109 sectors of the allocation table.
         const index = Math.floor(sector / perSector);
-        if (index >= 109) break;
-        const table = readLittleEndian(bytes, 76 + 4 * index, 4);
+        const table = findTableSector(bytes, sectorSize, lists, index);
         const offset = (table + 1) * sectorSize + 4 * (sector % perSector);
         sector = readLittleEndian(bytes, offset, 4);
     }
@@ -485,43 +463,42 @@ function readDirectorySectors(bytes: Uint8Array, sectorSize: number): number[] {
     return sectors;
 }
 
-/** The type of an ISO media file, by the brands of its first box. */
-function readIsoMediaType(bytes: Uint8Array): string | undefined {
-    const size = readBigEndian(bytes, 0, 4);
-    if (size < 12 || size > 4096 || size > bytes.length) return undefined;
-
-    const major = readBrand(bytes, 8);
-    const compatible: string[] = [];
-    for (let offset = 16; offset + 4 <= size; offset += 4) {
-        compatible.push(readBrand(bytes, offset));
+/**
+ * The sectors that go on with the list of the allocation table, for a file too
+ * large for the list in its header (from about 7 MB).
+ */
+function readTableLists(bytes: Uint8Array, sectorSize: number): number[] {
+    const lists = new Set<number>();
+    let sector = readLittleEndian(bytes, 68, 4);
+    // A broken file can loop. 1024 lists already cover gigabytes.
+    while (sector < 0xfffffffa && !lists.has(sector) && lists.size < 1024) {
+        lists.add(sector);
+        // The last number of a list is the sector of the next one.
+        sector = readLittleEndian(bytes, (sector + 2) * sectorSize - 4, 4);
     }
 
-    if (major === "avif" || major === "avis") return "image/avif";
-    if (heicBrands.includes(major)) return "image/heic";
-    if (major === "mif1" || major === "msf1") {
-        if (compatible.includes("avif") || compatible.includes("avis")) {
-            return "image/avif";
-        }
-        const isHeic = compatible.some((brand) => heicBrands.includes(brand));
-        return isHeic ? "image/heic" : "image/heif";
-    }
-    if (major === "qt  ") return "video/quicktime";
-    if (["M4A ", "M4B ", "M4P "].includes(major)) return "audio/mp4";
-    if (major.startsWith("3g2")) return "video/3gpp2";
-    if (major.startsWith("3g")) return "video/3gpp";
-    // Canon raw photos list an MP4 brand as compatible.
-    if (major === "crx ") return undefined;
-
-    const isMp4 = [major, ...compatible].some((brand) =>
-        mp4Brands.includes(brand),
-    );
-
-    return isMp4 ? "video/mp4" : undefined;
+    return [...lists];
 }
 
-/** The four characters of a brand. */
-function readBrand(bytes: Uint8Array, offset: number): string {
-    return String.fromCharCode(...bytes.subarray(offset, offset + 4));
+/**
+ * The sector that holds one part of the allocation table, or `NaN` when no list
+ * names it.
+ */
+function findTableSector(
+    bytes: Uint8Array,
+    sectorSize: number,
+    lists: number[],
+    index: number,
+): number {
+    // The header lists the first 109 parts.
+    if (index < 109) return readLittleEndian(bytes, 76 + 4 * index, 4);
+
+    const perList = sectorSize / 4 - 1;
+    const list = lists[Math.floor((index - 109) / perList)];
+    if (list === undefined) return Number.NaN;
+    const entry = 4 * ((index - 109) % perList);
+
+    return readLittleEndian(bytes, (list + 1) * sectorSize + entry, 4);
 }
 
 /** The type of a RIFF file: WebP, WAV or AVI. */
@@ -565,9 +542,13 @@ function readMatroskaType(bytes: Uint8Array): string | undefined {
 
 /** The type of the sound after an ID3 tag, which is nearly always MP3. */
 function readTaggedAudioType(bytes: Uint8Array): string | undefined {
-    if (bytes.length < 10 || bytes[3]! === 0xff || bytes[4]! === 0xff) {
-        return undefined;
-    }
+    // Versions 2.2 to 2.4 exist. Text that starts with `ID3` has neither byte.
+    const isTag =
+        bytes.length >= 10 &&
+        bytes[3]! >= 2 &&
+        bytes[3]! <= 4 &&
+        bytes[4] === 0;
+    if (!isTag) return undefined;
 
     let size = 0;
     for (let offset = 6; offset < 10; offset++) {
@@ -603,29 +584,6 @@ function readShortSignatureType(bytes: Uint8Array): string | undefined {
     if (isAacFrame(bytes, 0)) return "audio/aac";
 
     return isMpegAudioFrame(bytes) ? "audio/mpeg" : undefined;
-}
-
-/** `BM`, two empty reserved fields and a known size of the header. */
-function isBitmap(bytes: Uint8Array): boolean {
-    return (
-        hasText(bytes, 0, "BM") &&
-        readLittleEndian(bytes, 6, 4) === 0 &&
-        [12, 40, 52, 56, 64, 108, 124].includes(readLittleEndian(bytes, 14, 4))
-    );
-}
-
-/** An icon header whose first picture lies after the list of pictures. */
-function isIcon(bytes: Uint8Array): boolean {
-    const count = readLittleEndian(bytes, 4, 2);
-
-    return (
-        hasText(bytes, 0, "\0\0\x01\0") &&
-        count > 0 &&
-        bytes[9] === 0 &&
-        readLittleEndian(bytes, 10, 2) <= 1 &&
-        readLittleEndian(bytes, 14, 4) > 0 &&
-        readLittleEndian(bytes, 18, 4) >= 6 + 16 * count
-    );
 }
 
 /** `BZh`, the block size and the mark of the first or the last block. */

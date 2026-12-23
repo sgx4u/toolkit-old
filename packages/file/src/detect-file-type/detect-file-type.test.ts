@@ -151,6 +151,49 @@ function compound(names: string[], nested: string[] = []): Uint8Array {
     );
 }
 
+/**
+ * An OLE2 container too large for the table list in its header: the directory
+ * needs the second extra list, and `WordDocument` is in its second sector.
+ */
+function largeCompound({ isLooping = false } = {}): Uint8Array {
+    const directory = (109 + 127) * 128 + 5;
+    const file = new Uint8Array((directory + 3) * 512);
+    const put = (offset: number, ...parts: (string | number[])[]): void =>
+        file.set(bytes(...parts), offset);
+    const sector = (id: number): number => (id + 1) * 512;
+    const entry = (name: string, child: number, right: number): number[] => [
+        ...Array.from(name, (c) => [c.charCodeAt(0), 0]).flat(),
+        ...zero(64 - 2 * name.length),
+        ...le(2 * name.length + 2, 2),
+        1,
+        0,
+        ...le(0xffffffff, 4),
+        ...le(right, 4),
+        ...le(child, 4),
+        ...zero(48),
+    ];
+    const none = 0xffffffff;
+
+    put(0, "\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1", zero(22), le(9, 2));
+    put(48, le(directory, 4));
+    put(68, le(0, 4), le(2, 4));
+    // Extra lists in sectors 0 and 1, the part of the table in sector 2.
+    put(sector(0) + 508, le(isLooping ? 0 : 1, 4));
+    put(sector(1), le(2, 4));
+    put(sector(1) + 508, le(0xfffffffe, 4));
+    put(sector(2) + 4 * 5, le(directory + 1, 4), le(0xfffffffe, 4));
+    put(
+        sector(directory),
+        entry("Root Entry", 1, none),
+        entry("1Table", none, 2),
+        entry("Data", none, 3),
+        entry("CompObj", none, 4),
+    );
+    put(sector(directory + 1), entry("WordDocument", none, none));
+
+    return file;
+}
+
 const openDocument = "application/vnd.oasis.opendocument.";
 
 const samples: [string, Uint8Array, string][] = [
@@ -347,6 +390,8 @@ const unknown: [string, Uint8Array][] = [
     ["another EBML file", bytes([0x1a, 0x45, 0xdf, 0xa3], zero(20))],
     ["a broken ID3 tag", bytes("ID3", [0xff, 0, 0, 0, 0, 0, 0])],
     ["a bad ID3 size", bytes("ID3", [4, 0, 0, 0x80, 0, 0, 0])],
+    ["an ID3 version that does not exist", bytes("ID3", [5, 0], zero(5))],
+    ["an ID3 revision that does not exist", bytes("ID3", [4, 1], zero(5))],
 ];
 
 describe("detectFileType", () => {
@@ -379,6 +424,28 @@ describe("detectFileType", () => {
 
         expect(detectFileType(tar)?.extension).toBe("tar");
     });
+
+    it("follows the table of a large old Office file", () => {
+        expect(detectFileType(largeCompound())?.mimeType).toBe(
+            "application/msword",
+        );
+    });
+
+    it("stops at extra table lists that loop", () => {
+        expect(detectFileType(largeCompound({ isLooping: true }))).toBe(
+            undefined,
+        );
+    });
+
+    it.each(["text", "spreadsheet", "presentation"])(
+        "reports an OpenDocument %s template as its document",
+        (kind) => {
+            const mimeType = `${openDocument}${kind}`;
+            const file = zip([["mimetype", `${mimeType}-template`]]);
+
+            expect(detectFileType(file)?.mimeType).toBe(mimeType);
+        },
+    );
 
     it("does not take the names inside an embedded document", () => {
         const word = compound(["ObjectPool", "WordDocument"], ["Workbook"]);

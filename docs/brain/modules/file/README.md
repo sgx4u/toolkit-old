@@ -73,6 +73,8 @@ updated: 2026-12-23
 packages/file/package.json      name @sgx4u/file-toolkit, one export ".", scripts
 packages/file/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
 packages/file/src/utils/bytes.util.ts   bounded reading of numbers and text from bytes
+packages/file/src/utils/iso-media.util.ts   the type of an ISO media file, by its brands
+packages/file/src/utils/picture-header.util.ts   the checks that know a BMP and an ICO file
 packages/file/src/input-sweep.test.ts   the input sweep: every export called with awkward values
 packages/file/src/hostile-input.test.ts   the readers finish a file of a million bytes made to be slow
 packages/file/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary

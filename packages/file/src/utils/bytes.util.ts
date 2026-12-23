@@ -7,7 +7,7 @@ export function readBigEndian(
     offset: number,
     length: number,
 ): number {
-    if (offset + length > bytes.length) return Number.NaN;
+    if (!(offset + length <= bytes.length)) return Number.NaN;
 
     let value = 0;
     for (let index = offset; index < offset + length; index++) {
@@ -26,7 +26,7 @@ export function readLittleEndian(
     offset: number,
     length: number,
 ): number {
-    if (offset + length > bytes.length) return Number.NaN;
+    if (!(offset + length <= bytes.length)) return Number.NaN;
 
     let value = 0;
     for (let index = offset + length - 1; index >= offset; index--) {

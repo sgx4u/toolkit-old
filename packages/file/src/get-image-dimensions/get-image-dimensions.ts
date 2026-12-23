@@ -3,6 +3,8 @@ import {
     readBigEndian,
     readLittleEndian,
 } from "../utils/bytes.util.js";
+import { readIsoMediaType } from "../utils/iso-media.util.js";
+import { isBitmap, isIcon } from "../utils/picture-header.util.js";
 import type { ImageDimensionsType } from "./get-image-dimensions.type.js";
 
 /** A box of an ISO media file: where its content starts and ends. */
@@ -47,14 +49,16 @@ const svgSearchLength = 65_536;
  * the stored pixels. The mark is read from JPEG, PNG, TIFF, AVIF and HEIC. It
  * is not read from WebP, whose mark comes after the picture data, where
  * browsers ignore it. In a PNG it counts only in front of the picture data,
- * and bytes cut before the mark give the stored size. A GIF gives the size of its screen, and an ICO file its largest
- * picture. A TIFF file gives the size of its first picture.
+ * and bytes cut before the mark give the stored size. A GIF gives the size of
+ * its screen, and an ICO file its largest picture. A TIFF file gives the size
+ * of its first picture.
  *
- * An SVG gives the `width` and `height` of its root tag, in CSS pixels. With
- * only one of them, the other follows from the `viewBox`; with neither, or
- * with `%` or `em` lengths, the size of the `viewBox` is returned. The numbers
- * of an SVG may have a fraction. Only the first 64 KiB of the file is read, so
- * an SVG whose root tag does not end within them gives `undefined`.
+ * An SVG gives the `width` and `height` of its root tag, in CSS pixels. A
+ * length in `%` or `em` is not usable. With only one usable length, the other
+ * follows from the `viewBox`; with none, the size of the `viewBox` is
+ * returned. The numbers of an SVG may have a fraction. Only the first 64 KiB
+ * of the file is read, so an SVG whose root tag does not end within them gives
+ * `undefined`.
  *
  * Anything else gives `undefined`: another format, a header that ends before
  * the size, a size of 0, or bytes that are broken. It never throws.
@@ -69,7 +73,7 @@ export function getImageDimensions(
     bytes: Uint8Array,
 ): ImageDimensionsType | undefined {
     if (hasText(bytes, 0, "\x89PNG\r\n\x1a\n")) return readPng(bytes);
-    if (hasText(bytes, 0, "\xff\xd8")) return readJpeg(bytes);
+    if (hasText(bytes, 0, "\xff\xd8\xff")) return readJpeg(bytes);
     if (hasText(bytes, 0, "GIF87a") || hasText(bytes, 0, "GIF89a")) {
         return toDimensions(
             readLittleEndian(bytes, 6, 2),
@@ -80,8 +84,8 @@ export function getImageDimensions(
         return readWebp(bytes);
     }
     if (hasText(bytes, 4, "ftyp")) return readHeif(bytes);
-    if (hasText(bytes, 0, "BM")) return readBitmap(bytes);
-    if (hasText(bytes, 0, "\0\0\x01\0")) return readIcon(bytes);
+    if (isBitmap(bytes)) return readBitmap(bytes);
+    if (isIcon(bytes)) return readIcon(bytes);
     if (hasText(bytes, 0, "II*\0") || hasText(bytes, 0, "MM\0*")) {
         return readTiff(bytes);
     }
@@ -192,6 +196,8 @@ function readWebp(bytes: Uint8Array): ImageDimensionsType | undefined {
  * of that picture, turned as they say.
  */
 function readHeif(bytes: Uint8Array): ImageDimensionsType | undefined {
+    if (!readIsoMediaType(bytes)?.startsWith("image/")) return undefined;
+
     const meta = readBoxes(bytes, 0, bytes.length).find(
         (box) => box.type === "meta",
     );
@@ -355,7 +361,7 @@ function readBitmap(bytes: Uint8Array): ImageDimensionsType | undefined {
             readLittleEndian(bytes, 20, 2),
         );
     }
-    if (!(headerSize >= 40 && bytes.length >= 26)) return undefined;
+    if (bytes.length < 26) return undefined;
 
     // A negative height means that the rows are stored from the top.
     return toDimensions(

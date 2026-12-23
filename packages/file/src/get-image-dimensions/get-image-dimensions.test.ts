@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { detectFileType } from "../detect-file-type/detect-file-type.js";
 import { getImageDimensions } from "./get-image-dimensions.js";
 
 /** Bytes from parts: text (one byte a character) and numbers. */
@@ -183,7 +184,18 @@ const bitmap = bytes(
     le(2 ** 32 - 480, 4),
 );
 const oldBitmap = bytes("BM", zero(12), le(12, 4), le(640, 2), le(480, 2));
-const icon = bytes([0, 0, 1, 0, 2, 0], [16, 16], zero(14), [0, 0], zero(14));
+// Two entries: width, height, colors, planes, bits, size and offset. A width
+// or height of 0 stands for 256.
+const iconEntry = (side: number): number[] => [
+    side,
+    side,
+    ...le(0, 2),
+    ...le(1, 2),
+    ...le(32, 2),
+    ...le(64, 4),
+    ...le(38, 4),
+];
+const icon = bytes([0, 0, 1, 0, 2, 0], iconEntry(16), iconEntry(0));
 const svg = bytes(
     '\xef\xbb\xbf<?xml version="1.0"?>\n<!-- logo -->\n',
     '<!DOCTYPE svg [<!ENTITY a "b">]>\n<!DOCTYPE svg>',
@@ -324,6 +336,7 @@ describe("getImageDimensions", () => {
         ['<svg width="100%" height="100%" viewBox="0 0 24 12"/>', 24, 12],
         ['<svg width="10em" height="10em" viewBox="0 0 24 12"/>', 24, 12],
         ['<svg width="48" viewBox="0 0 24 12"/>', 48, 24],
+        ['<svg width="100%" height="50" viewBox="0 0 24 12"/>', 100, 50],
         ['<svg height="48" viewBox="0 0 24 12"/>', 96, 48],
         ['<svg data-a="x>y" width = "3" height="4" >', 3, 4],
     ])("reads the size of %s", (text, width, height) => {
@@ -412,5 +425,40 @@ describe("getImageDimensions", () => {
                 expect(result.height).toBeGreaterThan(0);
             }
         }
+    });
+});
+
+describe("ordinary text", () => {
+    it.each([
+        "BMW sales report 2024\nJanuary 120\n",
+        "BMI,height,weight\n22,180,71\n",
+        "GIF87 is the older version of the format.",
+        "RIFF is a container format for audio and video.",
+        "ID3,title,artist\n1,Song,Band\n",
+        "PK is short for primary key.",
+        "II. The second part of the report",
+        "MM/DD/YYYY is a date format",
+        "BZh is how a bzip2 file starts",
+        "OTTO von Guericke, 1602",
+        "true,false,true\n",
+        "The ftyp box names the brand.",
+        "FORM 16 for the year 2024",
+        "OggS starts every Ogg page",
+        "\ufeffname,age\n",
+    ])("is no file type and has no size: %j", (text) => {
+        const file = new TextEncoder().encode(text);
+
+        expect(detectFileType(file)).toBeUndefined();
+        expect(getImageDimensions(file)).toBeUndefined();
+    });
+});
+
+describe("headers that detection refuses", () => {
+    it.each([
+        ["an icon of zeros", bytes("\0\0\x01\0\x01\0", zero(16))],
+        ["a JPEG start without a marker", bytes([0xff, 0xd8, 0])],
+    ])("gives nothing for %s", (_, file) => {
+        expect(detectFileType(file)).toBeUndefined();
+        expect(getImageDimensions(file)).toBeUndefined();
     });
 });

@@ -12,6 +12,8 @@ describe("bytes", () => {
     it("gives NaN past the end", () => {
         expect(readBigEndian(bytes, 3, 2)).toBeNaN();
         expect(readLittleEndian(bytes, 4, 1)).toBeNaN();
+        expect(readBigEndian(bytes, Number.NaN, 4)).toBeNaN();
+        expect(readLittleEndian(bytes, Number.NaN, 4)).toBeNaN();
     });
 
     it("compares characters with bytes", () => {

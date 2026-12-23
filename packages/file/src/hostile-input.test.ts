@@ -32,7 +32,7 @@ const files: [string, Uint8Array][] = [
     ["SVG long name", repeat("<svg ", "a")],
     ["SVG long length", repeat('<svg width="', "1")],
     ["PNG chunks", repeat("\x89PNG\r\n\x1a\n\0\0\0\0IHDR\0\0\0\0", "\0")],
-    ["JPEG stray bytes", repeat("\xff\xd8", "a")],
+    ["JPEG stray bytes", repeat("\xff\xd8\xff\xfe\0\x02", "a")],
     [
         "OLE2 chain that loops",
         repeat(`\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1${"\0".repeat(22)}\x09`, "\0"),
