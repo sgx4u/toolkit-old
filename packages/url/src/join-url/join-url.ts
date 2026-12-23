@@ -1,14 +1,16 @@
-import { splitUrl } from "../utils/url-text.util.js";
+import { cleanUrlText, splitUrl } from "../utils/url-text.util.js";
 
 /**
  * Joins a base and path parts with exactly one slash between them.
  *
  * The first part is the base: a full URL, a host or a path. Its leading
- * slashes stay, so only the base can name the host: slashes and backslashes
- * at the start of a later part are removed, and after an empty base they
- * become one slash. A trailing slash of the last path stays. Empty parts are skipped. The queries of all parts are kept in order,
- * after the path, and so is the last fragment. Tabs and line breaks are
- * removed, as a browser does. The parts are not encoded and `..` is not
+ * slashes stay, and slashes and backslashes at the start of a later part are
+ * removed, so after a base a later part cannot name the host. After an empty
+ * base, leading slashes become one slash, but a part with a scheme, such as
+ * `https://`, is kept as written. A trailing slash of the last path stays.
+ * Empty parts are skipped. The queries of all parts are kept in order, after
+ * the path, and so is the last fragment. Tabs and line breaks are removed, as
+ * a browser does, and so are spaces around the base. The parts are not encoded and `..` is not
  * resolved, so encode a value from a user with `encodeURIComponent` or fill
  * it in with {@link formatPathPattern}.
  *
@@ -24,7 +26,9 @@ export function joinUrl(parts: readonly string[]): string {
     const queries: string[] = [];
 
     for (const [index, part] of parts.entries()) {
-        const pieces = splitUrl(part.replaceAll(/[\t\n\r]/g, ""));
+        const pieces = splitUrl(
+            index === 0 ? cleanUrlText(part) : part.replaceAll(/[\t\n\r]/g, ""),
+        );
         if (pieces.query !== undefined && pieces.query !== "") {
             queries.push(pieces.query);
         }

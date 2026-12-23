@@ -23,7 +23,7 @@
 
 <h2 id="relative">🧭 Full and relative URLs</h2>
 
-An app holds paths far more often than full URLs, so both work, and a relative one stays relative. A host with a port is read as a host.
+An app holds paths far more often than full URLs, so both work, and a relative one stays relative. A host with a port is read as a host, except by the safety checks and `isExternalUrl`, which read a link as a browser does.
 
 ```ts
 import { normalizeUrl, withProtocol } from "@sgx4u/url-toolkit";
@@ -88,7 +88,7 @@ isExternalUrl({ url: "/\\evil.com", origin: "https://example.com" });
 // true
 ```
 
-`formatUrlForDisplay` never cuts the host, drops a user name that would hide it, and shows an international host in its own letters only when that cannot pass for another site.
+`formatUrlForDisplay` never cuts the host and drops a user name that would hide it. An international host that mixes scripts stays in punycode, and Cyrillic and Greek are shown only under their own domains. Accented Latin letters can still look like plain ones.
 
 <br />
 

@@ -1,4 +1,3 @@
-import { decodePercent } from "../utils/percent.util.js";
 import { placeholderOrigin, readUrl } from "../utils/url-text.util.js";
 import type { MatchesUrlPatternArgumentsType } from "./matches-url-pattern.type.js";
 
@@ -108,7 +107,8 @@ function readSegments(pathname: string): string[] {
 
 /** Whether a server that decodes `%2F` would find `..` in the segment. */
 function isHiddenParent(segment: string): boolean {
-    const parts = decodePercent(segment).split(/[/\\]/);
+    // Not `decodePercent`: one escape that is not UTF-8 would hide the rest.
+    const parts = segment.replaceAll(/%2e/gi, ".").split(/%2f|%5c|[/\\]/i);
 
     return parts.length > 1 && parts.includes("..");
 }

@@ -64,4 +64,14 @@ describe("normalizeUrl", () => {
             "//a.co/",
         );
     });
+
+    it.each([
+        "https://a.com/??a=1",
+        "https://a.com/##x",
+        "/a??a=1",
+        "/a##x",
+        "//a.com/??a=1##x",
+    ])("keeps a second ? or # of %s", (url) => {
+        expect(normalizeUrl(url)).toBe(url);
+    });
 });

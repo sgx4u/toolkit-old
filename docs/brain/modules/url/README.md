@@ -46,9 +46,9 @@ Callers build and take apart URLs and query strings without gluing text, compare
 6. No function throws on a bad URL: a reader returns `undefined` and a check returns `false`.
 7. An argument with no right answer, such as a bad pattern or a missing path parameter, throws a `RangeError`.
 8. `setQueryParameters` and `removeTrackingParameters` change only the parameters named and keep the text of the rest.
-9. `getPathSegments`, `isExternalUrl` and `withProtocol` read relative references, and take `localhost:3000` as a host.
+9. `getPathSegments`, `isExternalUrl` and `withProtocol` read relative references. `getPathSegments` and `withProtocol` take `localhost:3000` as a host; `isExternalUrl` reads a link as a browser does, where it is a scheme.
 10. `matchesUrlPattern` checks a URL against an allowlist where `*` in a host is one whole label.
-11. `formatUrlForDisplay` writes a short readable link that never cuts or disguises the host.
+11. `formatUrlForDisplay` writes a short readable link that never cuts the host and keeps a host that mixes scripts in punycode.
 12. `parseDataUrl` and `formatDataUrl` read and write `data:` URLs as bytes, and `formatMailtoUrl` writes `mailto:` links.
 
 **Out of scope:** checking a URL and a redirect target, which are `isUrl` and `isSafeRedirectUrl` of the [`validate`](../validate/README.md) package, as is `isPublicIp`; hiding secrets in a URL, which is `redactUrl` of [`redact`](../redact/README.md); cleaning the addresses in HTML, which [`html`](../html/README.md) does; finding URLs in text, which is `extractUrls` of [`string`](../string/README.md); punycode, which is [`encoding`](../encoding/README.md)'s; parsing or resolving a URL, which `URL.parse` does; telling whether a URL is absolute, which `URL.canParse` does; file names of a URL; comparing two origins; reading one parameter or a `mailto:` URL; ranking path patterns; the registrable domain ([Q-001](#open-questions)); HTTP requests and a router.

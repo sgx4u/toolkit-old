@@ -6,7 +6,8 @@ import type { IsExternalUrlArgumentsType } from "./is-external-url.type.js";
  *
  * Use it to mark outgoing links. The link is read as a browser on a page of
  * `origin` reads it, so `//host` and `/\host` name another site and a path
- * stays on yours. Origins are compared by scheme, host and port, so a
+ * stays on yours. `localhost:3000/a` without `//` is the scheme `localhost`
+ * there, so it is external. Origins are compared by scheme, host and port, so a
  * subdomain and `http` for an `https` site are external. `mailto:`, `tel:`
  * and every other URL without an origin of its own is external. Text the
  * platform cannot read as a URL gives `false`. To check a redirect target,

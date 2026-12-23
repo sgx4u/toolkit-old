@@ -70,8 +70,11 @@ function normalizeAbsolute(
     if (url.host === "" && !url.pathname.startsWith("/")) return url.href;
 
     url.pathname = writeSlash(normalizeEscapes(url.pathname), settings);
-    url.search = normalizeQuery(url.search.slice(1));
-    url.hash = settings.removeHash ? "" : normalizeEscapes(url.hash.slice(1));
+    // The setters drop one leading `?` or `#`, so each gets one of its own.
+    url.search = withMark("?", normalizeQuery(url.search.slice(1)));
+    url.hash = settings.removeHash
+        ? ""
+        : withMark("#", normalizeEscapes(url.hash.slice(1)));
     if (settings.removeWww) url.hostname = removeWwwPrefix(url.hostname);
 
     return url.href;
@@ -133,12 +136,20 @@ function writeSuffix({
     settings: NormalizeSettingsType;
 }): string {
     const url = new URL(placeholderOrigin);
-    url.search = query;
-    url.hash = settings.removeHash ? "" : hash;
+    url.search = withMark("?", query);
+    url.hash = settings.removeHash ? "" : withMark("#", hash);
     const search = normalizeQuery(url.search.slice(1));
     const fragment = normalizeEscapes(url.hash.slice(1));
 
-    return `${search === "" ? "" : `?${search}`}${fragment === "" ? "" : `#${fragment}`}`;
+    return `${withMark("?", search)}${withMark("#", fragment)}`;
+}
+
+/**
+ * The text after its mark, or nothing for empty text. The URL setters drop one
+ * leading mark, so a text that starts with its own keeps it.
+ */
+function withMark(mark: string, text: string): string {
+    return text === "" ? "" : `${mark}${text}`;
 }
 
 /** Normalizes `//host/path` or `host:port/path`, without adding a scheme. */

@@ -1,5 +1,6 @@
 import { toPunycode } from "@sgx4u/encoding-toolkit";
 import { describe, expect, it } from "vitest";
+import { formatMailtoUrl } from "../format-mailto-url/format-mailto-url.js";
 import { formatUrlForDisplay } from "./format-url-for-display.js";
 
 describe("formatUrlForDisplay", () => {
@@ -49,6 +50,36 @@ describe("formatUrlForDisplay", () => {
             );
         },
     );
+
+    it.each([
+        ["wss://trusted.com@evil.com/x", "wss://evil.com…"],
+        ["ftp://files.example.com/a/b", "ftp://files.example.com…"],
+        ["ssh://git:pw@example.com:22/repo", "ssh://example.com:22…"],
+        ["\\\\evil.example.com/a", "evil.example.com…"],
+        ["sms:+15551234567?body=Hello", "sms:+15551234567…"],
+        ["sip:alice@example.com", "sip:alice@example.com"],
+    ])("never cuts or disguises the host of %j", (url, expected) => {
+        expect(formatUrlForDisplay({ url, maximumLength: 10 })).toBe(expected);
+    });
+
+    it("keeps an encoded host of another scheme encoded", () => {
+        expect(formatUrlForDisplay("ssh://аpple.com/x")).toBe(
+            "ssh://%D0%B0pple.com/x",
+        );
+    });
+
+    it("shows the + of an address and of a number", () => {
+        const url = formatMailtoUrl({ to: "john+news@x.com" });
+
+        expect(formatUrlForDisplay(url)).toBe("john+news@x.com");
+        expect(formatUrlForDisplay("tel:%2B15551234")).toBe("+15551234");
+    });
+
+    it("keeps a host with a dotless i in punycode", () => {
+        expect(formatUrlForDisplay("https://wıkipedia.org")).toBe(
+            toPunycode("wıkipedia.org"),
+        );
+    });
 
     it("cuts the rest and never the host", () => {
         const url = "https://example.com/abcdef";

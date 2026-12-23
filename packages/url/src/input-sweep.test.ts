@@ -18,7 +18,10 @@ const ordinaryArguments: Record<string, unknown> = {
     formatMailtoUrl: { to: "a@b.com", subject: "Hi", body: "Hello" },
     formatPathPattern: { pattern: "/a", parameters: {} },
     formatQueryString: { query: { a: "1", b: [1, 2] } },
-    formatUrlForDisplay: "https://www.example.com/a",
+    formatUrlForDisplay: {
+        url: "https://www.example.com/a",
+        maximumLength: 10,
+    },
     getPathSegments: "https://example.com/a",
     isExternalUrl: { url: "/a", origin: "https://example.com" },
     isSafeUrlScheme: "https://example.com",
@@ -27,7 +30,12 @@ const ordinaryArguments: Record<string, unknown> = {
     matchesUrlPattern: { url: "https://a.com", patterns: ["https://a.com"] },
     normalizeUrl: "https://example.com/a?b=1",
     parseDataUrl: "data:,a",
-    parseQueryString: "a=1&b=2",
+    parseQueryString: {
+        text: "a[b]=1&c=2",
+        nested: "bracket",
+        maximumDepth: 5,
+        maximumKeys: 10,
+    },
     removeTrackingParameters: "/a?utm_source=1",
     sanitizeUrl: "https://example.com",
     setQueryParameters: { url: "/a", parameters: { b: "1" } },
@@ -54,7 +62,6 @@ const awkwardNumbers = [
     Number.POSITIVE_INFINITY,
     Number.MAX_SAFE_INTEGER,
 ];
-const awkwardLocale = "en_US";
 
 const functionNames = Object.entries(urlPackage)
     .filter(([, value]) => typeof value === "function")
@@ -92,18 +99,17 @@ describe("input sweep", () => {
 
 /** Lists the ordinary argument and its awkward forms, all deeply frozen. */
 function listArguments(name: string, ordinary: unknown): unknown[] {
-    const variants: unknown[] = [ordinary, ...listAwkwardValues(ordinary, "")];
+    const variants: unknown[] = [ordinary, ...listAwkwardValues(ordinary)];
     if (
         typeof ordinary === "object" &&
         ordinary !== null &&
         !Array.isArray(ordinary)
     ) {
         for (const [field, value] of Object.entries(ordinary)) {
-            for (const awkward of listAwkwardValues(value, field)) {
+            for (const awkward of listAwkwardValues(value)) {
                 variants.push({ ...ordinary, [field]: awkward });
             }
         }
-        variants.push({ ...ordinary, locale: awkwardLocale });
     }
     if (typeof ordinary === "string") {
         variants.push(...awkwardTexts);
@@ -118,9 +124,8 @@ function listArguments(name: string, ordinary: unknown): unknown[] {
     return variants.map((variant) => freezeDeep(variant));
 }
 
-/** Awkward forms of one value, chosen from the field name and the value's kind. */
-function listAwkwardValues(value: unknown, field: string): unknown[] {
-    if (field === "locale") return [awkwardLocale, "", "en_US"];
+/** Awkward forms of one value, chosen from the value's kind. */
+function listAwkwardValues(value: unknown): unknown[] {
     if (typeof value === "string") return awkwardTexts;
     if (typeof value === "number") return awkwardNumbers;
     if (Array.isArray(value)) return [[], [""], ["\uD800"]];

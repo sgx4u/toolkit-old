@@ -61,4 +61,13 @@ describe("isExternalUrl", () => {
             ).toThrow(RangeError);
         },
     );
+
+    it("reads localhost:3000 without // as a scheme", () => {
+        const origin = "http://localhost:3000";
+
+        expect(isExternalUrl({ url: "localhost:3000/a", origin })).toBe(true);
+        expect(isExternalUrl({ url: "//localhost:3000/a", origin })).toBe(
+            false,
+        );
+    });
 });

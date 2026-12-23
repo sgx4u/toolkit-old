@@ -43,4 +43,14 @@ describe("joinUrl", () => {
 
         expect(joinUrl(parts)).toBe("/a/b");
     });
+
+    it("trims the spaces around the base", () => {
+        expect(joinUrl(["  https://a.com/api  ", "users"])).toBe(
+            "https://a.com/api/users",
+        );
+    });
+
+    it("keeps a part with a scheme after an empty base", () => {
+        expect(joinUrl(["", "https://a.com/x"])).toBe("https://a.com/x");
+    });
 });

@@ -28,6 +28,8 @@ const hostileTexts = [
     "https://a.com/" + "?&".repeat(hostileLength / 2),
     "data:" + ";".repeat(hostileLength) + ",a",
     "data:;base64," + "A".repeat(hostileLength),
+    "https://xn--" + "a".repeat(hostileLength),
+    "https://" + "xn--bcher-kva.".repeat(hostileLength / 14),
 ];
 
 /** Each export called with one hostile text in the place a caller puts it. */
@@ -68,6 +70,7 @@ const calls: Record<string, (text: string) => unknown> = {
             nested: "bracket",
             arrayFormat: "comma",
             maximumKeys: Infinity,
+            maximumDepth: Infinity,
         }),
     removeTrackingParameters: (text) =>
         urlPackage.removeTrackingParameters(text),

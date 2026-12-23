@@ -152,4 +152,17 @@ describe("parseQueryString", () => {
             }
         },
     );
+
+    it("gives undefined for a name too deep for any limit", () => {
+        const read = (depth: number) =>
+            parseQueryString({
+                text: `a${"[b]".repeat(depth)}=1`,
+                nested: "bracket",
+                maximumDepth: Infinity,
+            });
+
+        expect(read(1000)).toBeDefined();
+        expect(read(1001)).toBeUndefined();
+        expect(read(100_000)).toBeUndefined();
+    });
 });

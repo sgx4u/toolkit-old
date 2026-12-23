@@ -28,7 +28,7 @@ type ReadSettingsType = Required<
  * is left out, and so is a nested key `__proto__`, `constructor` or
  * `prototype`, so the result cannot reach a prototype. A query with more
  * pairs than `maximumKeys`, or a name deeper than `maximumDepth`, gives
- * `undefined`.
+ * `undefined`, and so does a name deeper than 1,000 keys whatever the limit.
  *
  * @throws {RangeError} When `maximumDepth` or `maximumKeys` is not a positive
  * integer or `Infinity`.
@@ -102,7 +102,8 @@ function addPair({
     ).map(decodeQueryText);
     const { path, isList } = readName({ name, settings });
 
-    if (path.length - 1 > settings.maximumDepth) return false;
+    // Deeper names would overflow the stack when the object is built.
+    if (path.length - 1 > Math.min(settings.maximumDepth, 1000)) return false;
     const isUnsafe = path.some(
         (key) =>
             key === "__proto__" ||

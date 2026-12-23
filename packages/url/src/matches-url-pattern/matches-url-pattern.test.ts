@@ -80,4 +80,16 @@ describe("matchesUrlPattern", () => {
             }),
         ).toThrow("matchesUrlPattern: patterns must be");
     });
+
+    it.each(["%2e%2e%2f%ff", "..%2F%FFsecret", "..%5C%C0", "%ff%2F.%2E"])(
+        "refuses .. next to an escape that is not UTF-8, %s",
+        (segment) => {
+            expect(
+                matchesUrlPattern({
+                    url: `https://a.com/files/${segment}`,
+                    patterns: ["https://a.com/files/**"],
+                }),
+            ).toBe(false);
+        },
+    );
 });

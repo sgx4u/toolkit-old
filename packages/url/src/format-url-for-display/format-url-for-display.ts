@@ -11,9 +11,19 @@ import type { FormatUrlForDisplayArgumentsType } from "./format-url-for-display.
 /** The part that is never cut and the rest. */
 type DisplayPartsType = { head: string; rest: string };
 
+/** Schemes without a host whose address is never cut. */
+const addressSchemes: readonly string[] = [
+    "callto:",
+    "fax:",
+    "sip:",
+    "sips:",
+    "sms:",
+    "xmpp:",
+];
+
 /** Scripts whose letters may be shown together in one host label. */
 const hostScripts: readonly RegExp[] = [
-    /^[a-z\d\-\u00DF-\u00F6\u00F8-\u017F]+$/u,
+    /^[a-z\d\-\u00DF-\u00F6\u00F8-\u0130\u0132-\u017F]+$/u,
     /^[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\u30FC\d-]+$/u,
     /^[\p{sc=Han}\p{sc=Hangul}\d-]+$/u,
     /^[\p{sc=Arabic}\d-]+$/u,
@@ -36,11 +46,14 @@ const lookalikeScripts: readonly RegExp[] = [
  * shown as letters, while spaces, control characters and characters with a
  * meaning in a URL stay encoded. An international host is shown in its own
  * letters only when each label keeps to one script, and Cyrillic and Greek
- * only under a domain of that script; otherwise it stays in punycode, so it
- * cannot look like another site. `mailto:` and `tel:` give the address. A
- * relative reference stays relative. A cut result ends in `…`, and the host
- * or address stays whole. A URL with a scheme that the platform cannot read
- * gives `undefined`. The result is for people, not for a link.
+ * only under a domain of that script; otherwise it stays in punycode, as does
+ * a label with a dotless `ı`. Accented Latin letters can still look like plain
+ * ones. `mailto:` and `tel:` give the address. Another URL with a host keeps
+ * its scheme, host and port and loses the user name and password. A relative
+ * reference stays relative. A cut result ends in `…`, and the host, or the
+ * address of a scheme such as `mailto:` or `sms:`, stays whole. A URL with a
+ * scheme that the platform cannot read gives `undefined`. The result is for
+ * people, not for a link.
  *
  * @throws {RangeError} When `maximumLength` is not a positive integer.
  * @example
@@ -74,7 +87,8 @@ export function formatUrlForDisplay(
 /** Reads the host or address and what follows it, both readable. */
 function readParts(text: string): DisplayPartsType | undefined {
     const isHost = isHostWithPort(text);
-    const isProtocolRelative = text.startsWith("//");
+    // A browser reads backslashes here as slashes, so a host follows.
+    const isProtocolRelative = /^[/\\]{2}/.test(text);
     if (!isHost && !isProtocolRelative && !/^[a-z][a-z\d+.-]*:/i.test(text)) {
         const { path, query, hash } = splitUrl(text);
         const rest = `${trimSlashes(path) || path.slice(0, 1)}${query === undefined ? "" : `?${query}`}${hash === undefined ? "" : `#${hash}`}`;
@@ -86,15 +100,36 @@ function readParts(text: string): DisplayPartsType | undefined {
         isHost ? `http://${text}` : isProtocolRelative ? `http:${text}` : text,
     );
     if (url === undefined) return undefined;
-    const { protocol, hostname, port, pathname, search, hash } = url;
+    const { protocol, host, hostname, port, pathname, search, hash } = url;
+    const portText = port === "" ? "" : `:${port}`;
     if (protocol === "http:" || protocol === "https:") {
+        const name = /^www\.[^.]+\../.test(hostname)
+            ? hostname.slice(4)
+            : hostname;
+
         return {
-            head: `${readHost(hostname)}${port === "" ? "" : `:${port}`}`,
+            head: `${readHost(name)}${portText}`,
             rest: readable(`${trimSlashes(pathname)}${search}${hash}`),
         };
     }
     if (protocol === "mailto:" || protocol === "tel:") {
-        return { head: readable(pathname), rest: readable(search) };
+        // A `+` is part of an address or a number, so it is shown.
+        return {
+            head: readable(pathname).replaceAll("%2B", "+"),
+            rest: readable(search),
+        };
+    }
+    if (host !== "") {
+        return {
+            head: `${protocol}//${readHost(hostname)}${portText}`,
+            rest: readable(`${pathname}${search}${hash}`),
+        };
+    }
+    if (addressSchemes.includes(protocol)) {
+        return {
+            head: `${protocol}${readable(pathname).replaceAll("%2B", "+")}`,
+            rest: readable(`${search}${hash}`),
+        };
     }
 
     return { head: protocol, rest: readable(url.href.slice(protocol.length)) };
@@ -129,9 +164,8 @@ function readable(text: string): string {
         });
 }
 
-/** The host without `www.`, in its own letters when that is safe. */
-function readHost(hostname: string): string {
-    const host = /^www\.[^.]+\../.test(hostname) ? hostname.slice(4) : hostname;
+/** The host in its own letters when that is safe. */
+function readHost(host: string): string {
     const labels = host.split(".");
     const domain = labels.at(-1)!;
     const domainText = fromPunycode(domain) ?? domain;
