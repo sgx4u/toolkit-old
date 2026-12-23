@@ -27,7 +27,7 @@ export type ServerSentEventParserType = {
     flush(): ServerSentEventType[];
     /** Forgets everything, `lastEventId` and `retry` too. */
     reset(): void;
-    /** The last id of the events that a blank line has closed, or `""`. */
+    /** The last id of the events that a blank line or `flush` ended, or `""`. */
     readonly lastEventId: string;
     /** The last `retry` time in milliseconds, or `undefined`. */
     readonly retry: number | undefined;

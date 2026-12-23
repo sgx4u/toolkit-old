@@ -53,7 +53,7 @@ const sizeLimitConfig = [
         name: "readServerSentEvents",
         path: "dist/index.js",
         import: "{ readServerSentEvents }",
-        limit: "1.75 kB",
+        limit: "1.76 kB",
         brotli: true,
     },
     {
@@ -66,7 +66,7 @@ const sizeLimitConfig = [
     {
         name: "root",
         path: "dist/index.js",
-        limit: "4.73 kB",
+        limit: "4.74 kB",
         brotli: true,
     },
 ];

@@ -131,7 +131,10 @@ pipeline(
     },
     response,
     (error) => {
-        if (error) console.error(error);
+        // A client that goes away is no error.
+        if (error && error.code !== "ERR_STREAM_PREMATURE_CLOSE") {
+            console.error(error);
+        }
     },
 );
 ```

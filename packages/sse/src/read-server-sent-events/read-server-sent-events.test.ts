@@ -36,6 +36,13 @@ async function readData(
 }
 
 describe("readServerSentEvents", () => {
+    it("reads a whole text", async () => {
+        expect(await readData({ source: "data: a\n\ndata: b\n\n" })).toEqual([
+            "a",
+            "b",
+        ]);
+    });
+
     it("reads a response, a stream and async iterables", async () => {
         const pieces = ["data: a\n", "\ndata: b\n\ndata: cut"];
         const expected = ["a", "b"];

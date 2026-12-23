@@ -38,7 +38,7 @@ export async function* readServerSentEvents({
     const reader = createEventReader({ functionName, maximumEventSize });
 
     let chunks = source;
-    if ("headers" in source && "ok" in source) {
+    if (typeof source === "object" && "headers" in source && "ok" in source) {
         const response = source as Response;
         if (response.status === 204) return;
         if (!response.ok || !isEventStream(response)) {

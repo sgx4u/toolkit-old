@@ -1,6 +1,5 @@
 import { getBackoffDelay, sleep, withTimeout } from "@sgx4u/async-toolkit";
 import type { ServerSentEventType } from "../types/server-sent-event.type.js";
-import { hasControlCharacter } from "../utils/control-character.util.js";
 import { createEventReader } from "../utils/event-reader.util.js";
 import type { EventReaderType } from "../utils/event-reader.util.js";
 import { toHeaderValue } from "../utils/header-value.util.js";
@@ -235,6 +234,20 @@ function assertRequest({
             );
         }
     }
+}
+
+/**
+ * Reports whether a text holds a control character other than tab, which
+ * `fetch` refuses in a header value.
+ *
+ * @example
+ * hasControlCharacter("a\u0001b") // true
+ * hasControlCharacter("a\tb") // false
+ */
+function hasControlCharacter(text: string): boolean {
+    return Array.from(text).some(
+        (mark) => (mark < " " && mark !== "\t") || mark === "\u007f",
+    );
 }
 
 /**
