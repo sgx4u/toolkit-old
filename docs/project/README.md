@@ -5,7 +5,7 @@
 
 <p align="center">
     <img src="https://img.shields.io/badge/START_HERE-2563eb?style=for-the-badge&labelColor=353535" alt="Start here" />
-    <img src="https://img.shields.io/badge/40_PACKAGE_MANUALS-16a34a?style=for-the-badge&labelColor=353535" alt="40 package manuals" />
+    <img src="https://img.shields.io/badge/41_PACKAGE_MANUALS-16a34a?style=for-the-badge&labelColor=353535" alt="41 package manuals" />
 </p>
 </div>
 
@@ -80,6 +80,7 @@ Read these first if you will change or release anything; they cover what no sing
 - [`@sgx4u/token-toolkit`](./token/README.md) — Counts the tokens of OpenAI's o200k_base encoding, and estimates a token count from the characters of a text.
 - [`@sgx4u/tree-toolkit`](./tree/README.md) — Builds, edits, sorts, lists, filters, maps, totals and searches trees of plain objects.
 - [`@sgx4u/unicode-toolkit`](./unicode/README.md) — Finds, removes and reveals hidden characters, and spots look-alike and mixed-script text.
+- [`@sgx4u/url-toolkit`](./url/README.md) — Builds, reads, matches and checks URLs, query strings, path patterns and data URLs, and finds registrable domains.
 - [`@sgx4u/validate-toolkit`](./validate/README.md) — Format checks for text: email, URL, UUID, IP address, IBAN, card number, postal code and more, with Zod's rules where Zod has the format.
 - [`@sgx4u/version-toolkit`](./version/README.md) — Reads and compares versions, tests them against npm ranges and makes the next one.
 

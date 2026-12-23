@@ -397,6 +397,17 @@
 
 <br />
 
+<h2 id="url-words">🔗 URL words</h2>
+
+- **Data URL** — a `data:` URL that carries its content in itself. See [url](./brain/modules/url/README.md).
+- **Path pattern** — a path with placeholders, such as `/users/:id/*`. `matchPathPattern` reads it and `formatPathPattern` fills it.
+- **Public suffix** — an ending under which names are registered, such as `com`, `co.uk` or `github.io`, as the [Public Suffix List](https://publicsuffix.org) names them.
+- **Registrable domain** — a public suffix and the one label before it, such as `example.co.uk`: the part of a host that somebody registers. See [url](./brain/modules/url/README.md).
+- **Relative reference** — a URL without a scheme, such as `/a?b=1`, `#top` or `//host/path`, that a browser resolves against the current page.
+- **Tracking parameter** — a query parameter that records where a visit came from, such as `utm_source` or `gclid`.
+
+<br />
+
 <h2 id="validate-words">✅ Validate words</h2>
 
 - **Format check** — a function that takes text and answers `true` or `false`: is this text in the format? It reads the text only. See [validate](./brain/modules/validate/README.md).

@@ -53,7 +53,7 @@ Never load for a coding task: `../project/` (the human manual, which retells thi
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-`done 43 · todo 20 · cancelled 0 · ready 6`
+`done 48 · todo 16 · cancelled 0 · ready 5`
 
 | Task                                                                                                                  | Depends on | Status              |
 | --------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------- |
@@ -62,7 +62,6 @@ Never load for a coding task: `../project/` (the human manual, which retells thi
 | [money/T-001](./modules/money/T-001-create-the-package.md): Create the money package with values and arithmetic       | —          | 🟢 ready            |
 | [prompt/T-001](./modules/prompt/T-001-create-the-package.md): Create the prompt package with templates                | —          | 🟢 ready            |
 | [types/T-001](./modules/types/T-001-create-the-package.md): Create the types package with object types                | —          | 🟢 ready            |
-| [url/T-001](./modules/url/T-001-create-the-package.md): Create the url package with reading and building              | —          | 🟢 ready            |
 
 <!-- END GENERATED next-up -->
 
@@ -144,14 +143,14 @@ In the order the next-task rule searches them. A module's own tasks come before 
 44. [`token`](./modules/token/README.md) — the `@sgx4u/token-toolkit` package. Its manual is [`../project/token/README.md`](../project/token/README.md).
 45. [`tree`](./modules/tree/README.md) — the `@sgx4u/tree-toolkit` package. Its manual is [`../project/tree/README.md`](../project/tree/README.md).
 46. [`unicode`](./modules/unicode/README.md) — the `@sgx4u/unicode-toolkit` package. Its manual is [`../project/unicode/README.md`](../project/unicode/README.md).
-47. [`validate`](./modules/validate/README.md) — the `@sgx4u/validate-toolkit` package. Its manual is [`../project/validate/README.md`](../project/validate/README.md).
-48. [`version`](./modules/version/README.md) — the `@sgx4u/version-toolkit` package. Its manual is [`../project/version/README.md`](../project/version/README.md).
-49. [`verification`](./modules/verification/README.md) — what "verified" means for a package, and the scripts that check it.
-50. [`locale-data`](./modules/locale-data/README.md) — planned: the `@sgx4u/locale-data-toolkit` package, not built.
-51. [`money`](./modules/money/README.md) — planned: the `@sgx4u/money-toolkit` package, not built.
-52. [`prompt`](./modules/prompt/README.md) — planned: the `@sgx4u/prompt-toolkit` package, not built.
-53. [`types`](./modules/types/README.md) — planned: the `@sgx4u/types-toolkit` package, not built.
-54. [`url`](./modules/url/README.md) — planned: the `@sgx4u/url-toolkit` package, not built.
+47. [`url`](./modules/url/README.md) — the `@sgx4u/url-toolkit` package. Its manual is [`../project/url/README.md`](../project/url/README.md).
+48. [`validate`](./modules/validate/README.md) — the `@sgx4u/validate-toolkit` package. Its manual is [`../project/validate/README.md`](../project/validate/README.md).
+49. [`version`](./modules/version/README.md) — the `@sgx4u/version-toolkit` package. Its manual is [`../project/version/README.md`](../project/version/README.md).
+50. [`verification`](./modules/verification/README.md) — what "verified" means for a package, and the scripts that check it.
+51. [`locale-data`](./modules/locale-data/README.md) — planned: the `@sgx4u/locale-data-toolkit` package, not built.
+52. [`money`](./modules/money/README.md) — planned: the `@sgx4u/money-toolkit` package, not built.
+53. [`prompt`](./modules/prompt/README.md) — planned: the `@sgx4u/prompt-toolkit` package, not built.
+54. [`types`](./modules/types/README.md) — planned: the `@sgx4u/types-toolkit` package, not built.
 
 A new package joins this list when its module is added. A planned package has a module and tasks but no code and no manual; when its first task is done, it moves up into the list of packages. A module whose decision is still `proposed` is shown as ready, but its tasks wait until the Owner accepts it.
 
