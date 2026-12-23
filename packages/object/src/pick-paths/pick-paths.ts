@@ -1,5 +1,6 @@
 import { maxDepth } from "../constants/limit.constant.js";
 import { parseObjectPath } from "../parse-object-path/parse-object-path.js";
+import type { DeepPartialType } from "../types/deep-partial.type.js";
 import type { PathSegmentType } from "../types/object-path.type.js";
 import { readPath } from "../utils/read-path.util.js";
 import { defineKey, isUnsafeKey } from "../utils/safe-key.util.js";
@@ -21,7 +22,7 @@ import type { PickPathsArgumentsType } from "./pick-paths.type.js";
 export function pickPaths<Source extends object>({
     object,
     paths,
-}: PickPathsArgumentsType<Source>): Partial<Source> {
+}: PickPathsArgumentsType<Source>): DeepPartialType<Source, undefined> {
     const result = emptyLike(object);
     const created = new WeakSet<object>([result]);
     for (const path of paths) {
@@ -33,7 +34,7 @@ export function pickPaths<Source extends object>({
         });
     }
 
-    return result as Partial<Source>;
+    return result as DeepPartialType<Source, undefined>;
 }
 
 /** Copies one path from `source` into `result`, creating containers shaped like the source ones. */

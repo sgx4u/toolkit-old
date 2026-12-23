@@ -5,9 +5,10 @@ let scriptPatterns: [string, RegExp][] | undefined;
 /**
  * Lists the Unicode scripts a text is written in, such as `Latin` or `Greek`.
  *
- * The names are Unicode's, sorted, each given once. Spaces, digits, punctuation
- * and emoji belong to no script, so a text of only those gives `[]`, as an empty
- * text does. A script the runtime does not know yet is not listed.
+ * The names are Unicode's, sorted, each given once. Spaces, ASCII digits, most
+ * punctuation and emoji belong to no script, so a text of only those gives `[]`,
+ * as an empty text does. The digits of a script, such as the Arabic-Indic ones,
+ * belong to it. A script the runtime does not know yet is not listed.
  *
  * @example
  * getScripts("Hello, мир"); // ["Cyrillic", "Latin"]

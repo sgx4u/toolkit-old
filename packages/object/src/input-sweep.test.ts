@@ -44,6 +44,8 @@ const ordinaryArguments: Record<string, unknown> = {
     mapEntries: { object, mapper: () => undefined },
     mapKeys: { object, mapper },
     mapValues: { object, mapper },
+    mapValuesDeep: { object, mapper },
+    matchesCondition: { object, condition: { a: 1, $or: [{ a: 2 }] } },
     maskValues: { object, keys: ["a"], paths: ["b.c"] },
     mergeDeep: { objects: [object, object], arrays: "concat" },
     omit: { object, keys: ["a"] },

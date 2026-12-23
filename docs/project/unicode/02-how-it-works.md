@@ -29,7 +29,7 @@ No function changes a value you pass in, and none throws. A function takes what 
 
 <h2 id="hidden">🫥 Hidden characters</h2>
 
-Each found character has a kind: `tag`, `invisible`, `bidi`, `variation-selector`, `control` or `blank`. Pass `kinds` to act on some of them only. A character that does its normal work, such as the joiner inside a family emoji or between Persian letters, is not found.
+Each found character has a kind: `tag`, `invisible`, `bidi`, `variation-selector`, `control` or `blank`. Pass `kinds` to act on some of them only. A character that does its normal work, such as the joiner inside a family emoji or between Persian letters, is not found. A zero width joiner directly after an Arabic letter is left too, as Persian writes its year mark that way. A zero width non-joiner is also left before an Arabic letter when a letter or digit comes first, as Persian writes it after a number. A hidden character never makes its neighbour ordinary, so stripped text has nothing hidden left.
 
 ```ts
 import {
@@ -48,6 +48,15 @@ stripHiddenCharacters({ text: "a\u200B\u202Eb", kinds: ["bidi"] });
 // "a\u200Bb"
 ```
 
+`revealHiddenText` reads what was smuggled in: ASCII written as tag characters, or bytes written as variation selectors and read as UTF-8. Selectors count only when two or more stand together, so an ordinary emoji is left alone. Text written in zero width characters is not read, as there is no single way to write it.
+
+```ts
+import { revealHiddenText } from "@sgx4u/unicode-toolkit";
+
+revealHiddenText("\u{1F600}\u{E0162}\u{E0165}\u{E015E}");
+// "run"
+```
+
 <br />
 
 <h2 id="look-alikes">👯 Look-alikes</h2>
@@ -64,11 +73,13 @@ areConfusable({ first: "paypal", second: "p\u0430ypal" });
 // true
 ```
 
+The table does not hold every look-alike: `0` matches a capital `O` but not `o`, so `g00gle` is not confusable with `google`.
+
 <br />
 
 <h2 id="scripts">🔤 Scripts</h2>
 
-`isMixedScript` allows Latin together with Japanese, Korean or Chinese writing, and reports every other mix. A name written wholly in look-alike letters of one script is not mixed, so check it with `areConfusable` too.
+`isMixedScript` allows Latin together with Japanese, Korean or Chinese writing, and reports every other mix. A character that only some scripts use, such as the Japanese long vowel mark, counts as one of those scripts. A name written wholly in look-alike letters of one script is not mixed, so check it with `areConfusable` too.
 
 ```ts
 import { getScripts, isMixedScript } from "@sgx4u/unicode-toolkit";

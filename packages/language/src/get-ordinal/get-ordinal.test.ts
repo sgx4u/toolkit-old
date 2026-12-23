@@ -32,4 +32,10 @@ describe("getOrdinal", () => {
         expect(getOrdinal(input)).toBe("21st");
         expect(input).toEqual({ count: 21 });
     });
+
+    it("has no answer for a number written with an exponent", () => {
+        expect(getOrdinal(1e21)).toBeUndefined();
+        expect(getOrdinal(-1e21)).toBeUndefined();
+        expect(getOrdinal(1e20)).toBe("100000000000000000000th");
+    });
 });
