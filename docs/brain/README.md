@@ -53,27 +53,23 @@ Never load for a coding task: `../project/` (the human manual, which retells thi
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-`done 13 · todo 49 · cancelled 0 · ready 17`
+`done 17 · todo 45 · cancelled 0 · ready 13`
 
-| Task                                                                                                                   | Depends on | Status              |
-| ---------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------- |
-| [http/T-001](./modules/http/T-001-statuses-headers-and-errors.md): Add statuses, methods, headers and errors           | —          | 🟢 ready · **next** |
-| [http/T-002](./modules/http/T-002-mime-types.md): Add MIME types                                                       | —          | 🟢 ready            |
-| [http/T-003](./modules/http/T-003-negotiation-and-cookies.md): Add content negotiation and cookies                     | —          | 🟢 ready            |
-| [http/T-004](./modules/http/T-004-caching-ranges-and-authorization.md): Add caching, ranges, authorization and proxies | —          | 🟢 ready            |
-| [cache/T-001](./modules/cache/T-001-create-the-package.md): Create the cache package with its stores                   | —          | 🟢 ready            |
-| [embedding/T-001](./modules/embedding/T-001-create-the-package.md): Create the embedding package with vector math      | —          | 🟢 ready            |
-| [error/T-001](./modules/error/T-001-create-the-package.md): Create the error package with normalizing and assertions   | —          | 🟢 ready            |
-| [event/T-001](./modules/event/T-001-create-the-package.md): Create the event package with its emitter                  | —          | 🟢 ready            |
-| [function/T-001](./modules/function/T-001-create-the-package.md): Create the function package with call control        | —          | 🟢 ready            |
-| [geo/T-001](./modules/geo/T-001-create-the-package.md): Create the geo package with coordinates and distances          | —          | 🟢 ready            |
-| [id/T-001](./modules/id/T-001-create-the-package.md): Create the id package with UUIDs, short ids and tokens           | —          | 🟢 ready            |
-| [locale-data/T-001](./modules/locale-data/T-001-create-the-package.md): Create the locale-data package with countries  | —          | 🟢 ready            |
-| [money/T-001](./modules/money/T-001-create-the-package.md): Create the money package with values and arithmetic        | —          | 🟢 ready            |
-| [prompt/T-001](./modules/prompt/T-001-create-the-package.md): Create the prompt package with templates                 | —          | 🟢 ready            |
-| [sse/T-001](./modules/sse/T-001-create-the-package.md): Create the sse package with its parser                         | —          | 🟢 ready            |
-| [types/T-001](./modules/types/T-001-create-the-package.md): Create the types package with object types                 | —          | 🟢 ready            |
-| [url/T-001](./modules/url/T-001-create-the-package.md): Create the url package with reading and building               | —          | 🟢 ready            |
+| Task                                                                                                                  | Depends on | Status              |
+| --------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------- |
+| [cache/T-001](./modules/cache/T-001-create-the-package.md): Create the cache package with its stores                  | —          | 🟢 ready · **next** |
+| [embedding/T-001](./modules/embedding/T-001-create-the-package.md): Create the embedding package with vector math     | —          | 🟢 ready            |
+| [error/T-001](./modules/error/T-001-create-the-package.md): Create the error package with normalizing and assertions  | —          | 🟢 ready            |
+| [event/T-001](./modules/event/T-001-create-the-package.md): Create the event package with its emitter                 | —          | 🟢 ready            |
+| [function/T-001](./modules/function/T-001-create-the-package.md): Create the function package with call control       | —          | 🟢 ready            |
+| [geo/T-001](./modules/geo/T-001-create-the-package.md): Create the geo package with coordinates and distances         | —          | 🟢 ready            |
+| [id/T-001](./modules/id/T-001-create-the-package.md): Create the id package with UUIDs, short ids and tokens          | —          | 🟢 ready            |
+| [locale-data/T-001](./modules/locale-data/T-001-create-the-package.md): Create the locale-data package with countries | —          | 🟢 ready            |
+| [money/T-001](./modules/money/T-001-create-the-package.md): Create the money package with values and arithmetic       | —          | 🟢 ready            |
+| [prompt/T-001](./modules/prompt/T-001-create-the-package.md): Create the prompt package with templates                | —          | 🟢 ready            |
+| [sse/T-001](./modules/sse/T-001-create-the-package.md): Create the sse package with its parser                        | —          | 🟢 ready            |
+| [types/T-001](./modules/types/T-001-create-the-package.md): Create the types package with object types                | —          | 🟢 ready            |
+| [url/T-001](./modules/url/T-001-create-the-package.md): Create the url package with reading and building              | —          | 🟢 ready            |
 
 <!-- END GENERATED next-up -->
 

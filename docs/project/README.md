@@ -49,11 +49,11 @@ Read these first if you will change or release anything; they cover what no sing
 - [`@sgx4u/email-toolkit`](./email/README.md) — Normalizes email addresses, suggests fixes for typos, and spots disposable, free and role addresses.
 - [`@sgx4u/emoji-toolkit`](./emoji/README.md) — Finds, names and searches emoji, sets their skin tone, and turns them into shortcodes such as :smile: and back.
 - [`@sgx4u/encoding-toolkit`](./encoding/README.md) — Encodes and decodes Base64, URL-safe Base64, Base32, hex and Punycode, for text and bytes.
-- [`@sgx4u/git-toolkit`](./git/README.md) — Reads Conventional Commits messages into their type, scope, description and footers.
+- [`@sgx4u/git-toolkit`](./git/README.md) — Reads commit messages and repository URLs, and checks ignore rules and branch names.
 - [`@sgx4u/glob-toolkit`](./glob/README.md) — Matches paths against glob patterns, and turns a glob into a regular expression.
 - [`@sgx4u/holiday-toolkit`](./holiday/README.md) — Public holidays of 22 countries by year, with the rules behind them.
 - [`@sgx4u/html-toolkit`](./html/README.md) — Escapes and decodes HTML text, parses HTML into a tree, cleans untrusted HTML by an allowlist and takes its readable text.
-- [`@sgx4u/http-toolkit`](./http/README.md) — Reads HTTP headers and statuses: Accept-Language, Link, Retry-After and rate limits.
+- [`@sgx4u/http-toolkit`](./http/README.md) — Reads and writes HTTP headers, cookies, statuses, media types, errors and CORS.
 - [`@sgx4u/india-toolkit`](./india/README.md) — Reads the parts of a PAN, a GSTIN and an IFSC, and the region of an Indian PIN code.
 - [`@sgx4u/json-toolkit`](./json/README.md) — Repairs and parses JSON from language models and streams, and patches, points into, canonicalizes and hashes JSON.
 - [`@sgx4u/language-toolkit`](./language/README.md) — English word forms, numbers in words, syllables, readability and phonetic codes, plus stop words, keywords and language detection.

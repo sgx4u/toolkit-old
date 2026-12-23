@@ -1,3 +1,4 @@
+import { decodeExtendedText } from "../utils/header-text.util.js";
 import type { LinkHeaderEntryType } from "./parse-link-header.type.js";
 
 /**
@@ -23,6 +24,7 @@ import type { LinkHeaderEntryType } from "./parse-link-header.type.js";
  */
 export function parseLinkHeader(header: string): LinkHeaderEntryType[] {
     const links: LinkHeaderEntryType[] = [];
+    const lastClosingQuote = findLastClosingQuote(header);
     let index = 0;
     while (index < header.length) {
         index = skipLinkSpace(header, index);
@@ -32,9 +34,9 @@ export function parseLinkHeader(header: string): LinkHeaderEntryType[] {
             continue;
         }
 
-        const parsed = readLink(header, index);
+        const parsed = readLink(header, index, lastClosingQuote);
         if (parsed === undefined) {
-            index = skipMalformedLink(header, index);
+            index = skipMalformedLink(header, index, lastClosingQuote);
             continue;
         }
 
@@ -49,6 +51,7 @@ export function parseLinkHeader(header: string): LinkHeaderEntryType[] {
 function readLink(
     header: string,
     start: number,
+    lastClosingQuote: number,
 ): { link: LinkHeaderEntryType; next: number } | undefined {
     if (header.charAt(start) !== "<") return undefined;
     const close = findUriEnd(header, start + 1);
@@ -63,7 +66,7 @@ function readLink(
     let index = skipLinkSpace(header, close + 1);
     while (header.charAt(index) === ";") {
         index = skipLinkSpace(header, index + 1);
-        const parameter = readParameter(header, index);
+        const parameter = readParameter(header, index, lastClosingQuote);
         if (parameter === undefined) return undefined;
         index = skipLinkSpace(header, parameter.next);
         if (parameter.name === "rel") {
@@ -71,10 +74,10 @@ function readLink(
                 for (const value of splitRel(parameter.value)) rel.push(value);
             }
         } else if (parameters[parameter.name] === undefined) {
-            parameters[parameter.name] = decodeExtendedValue(
-                parameter.name,
-                parameter.value,
-            );
+            // A name with `*` is encoded; a bad encoding keeps the text.
+            parameters[parameter.name] = parameter.name.endsWith("*")
+                ? (decodeExtendedText(parameter.value) ?? parameter.value)
+                : parameter.value;
         }
     }
 
@@ -102,10 +105,24 @@ function findUriEnd(header: string, start: number): number {
     return -1;
 }
 
+/** Index of the last `"` that no `\` escapes, or `-1`. */
+function findLastClosingQuote(header: string): number {
+    let last = -1;
+    let backslashes = 0;
+    for (let index = 0; index < header.length; index += 1) {
+        const character = header.charAt(index);
+        if (character === '"' && backslashes % 2 === 0) last = index;
+        backslashes = character === "\\" ? backslashes + 1 : 0;
+    }
+
+    return last;
+}
+
 /** One parameter name and value. */
 function readParameter(
     header: string,
     start: number,
+    lastClosingQuote: number,
 ): { name: string; value: string; next: number } | undefined {
     let index = start;
     while (index < header.length && isTokenCharacter(header.charAt(index))) {
@@ -120,7 +137,7 @@ function readParameter(
 
     index = skipLinkSpace(header, index + 1);
     if (header.charAt(index) === '"') {
-        const quoted = readQuoted(header, index);
+        const quoted = readQuoted(header, index, lastClosingQuote);
         if (quoted === undefined) return undefined;
 
         return { name, value: quoted.value, next: quoted.next };
@@ -143,7 +160,10 @@ function readParameter(
 function readQuoted(
     header: string,
     start: number,
+    lastClosingQuote: number,
 ): { value: string; next: number } | undefined {
+    // Without this, each unclosed quote would be read to the end again.
+    if (start >= lastClosingQuote) return undefined;
     let value = "";
     let index = start + 1;
     while (index < header.length) {
@@ -181,67 +201,15 @@ function splitRel(value: string): string[] {
 }
 
 /**
- * Decodes an RFC 8187 `charset'language'value` when `name` ends with `*`
- * and the encoding is valid. Otherwise the raw value is kept.
- */
-function decodeExtendedValue(name: string, value: string): string {
-    if (!name.endsWith("*")) return value;
-    const first = value.indexOf("'");
-    if (first <= 0) return value;
-    const second = value.indexOf("'", first + 1);
-    if (second === -1) return value;
-
-    const charset = value.slice(0, first).toLowerCase();
-    const encoded = value.slice(second + 1);
-    const bytes = decodePercentBytes(encoded);
-    if (bytes === undefined) return value;
-
-    try {
-        return new TextDecoder(charset, { fatal: true }).decode(bytes);
-    } catch {
-        return value;
-    }
-}
-
-/** Percent-decoded bytes, or `undefined` when the encoding is bad. */
-function decodePercentBytes(encoded: string): Uint8Array | undefined {
-    const bytes: number[] = [];
-    for (let index = 0; index < encoded.length; index += 1) {
-        const character = encoded.charAt(index);
-        if (character === "%") {
-            const hex = encoded.slice(index + 1, index + 3);
-            if (hex.length < 2 || !isHex(hex)) return undefined;
-            bytes.push(Number.parseInt(hex, 16));
-            index += 2;
-            continue;
-        }
-        const code = encoded.charCodeAt(index);
-        if (code > 0x7f) return undefined;
-        bytes.push(code);
-    }
-
-    return Uint8Array.from(bytes);
-}
-
-/** Whether `hex` is two hexadecimal digits. */
-function isHex(hex: string): boolean {
-    for (let index = 0; index < hex.length; index += 1) {
-        const character = hex.charAt(index);
-        const digit = character >= "0" && character <= "9";
-        const lower = character >= "a" && character <= "f";
-        const upper = character >= "A" && character <= "F";
-        if (!digit && !lower && !upper) return false;
-    }
-
-    return true;
-}
-
-/**
  * Index after a malformed link, at the next comma outside a closed quote
  * and a closed `<` `>`. An unclosed quote or `<` is read as plain text, so
  * the links after it are still read.
  */
-function skipMalformedLink(header: string, start: number): number {
+function skipMalformedLink(
+    header: string,
+    start: number,
+    lastClosingQuote: number,
+): number {
     let index = start;
     while (index < header.length) {
         const character = header.charAt(index);
@@ -251,7 +219,7 @@ function skipMalformedLink(header: string, start: number): number {
             continue;
         }
         if (character === '"') {
-            const quoted = readQuoted(header, index);
+            const quoted = readQuoted(header, index, lastClosingQuote);
             index = quoted === undefined ? index + 1 : quoted.next;
             continue;
         }
