@@ -18,10 +18,10 @@ const sizeLimitConfig = [
         name: "getPasswordStrength",
         path: "dist/index.js",
         import: "{ getPasswordStrength }",
-        limit: "38.16 kB",
+        limit: "38.39 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "38.4 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "38.64 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

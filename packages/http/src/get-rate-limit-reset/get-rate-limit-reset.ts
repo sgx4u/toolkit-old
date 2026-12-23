@@ -1,8 +1,6 @@
 import { getRetryAfter } from "../get-retry-after/get-retry-after.js";
-import type {
-    GetRateLimitResetArgumentsType,
-    HeaderSourceType,
-} from "./get-rate-limit-reset.type.js";
+import { createHeaderReader } from "../utils/header-source.util.js";
+import type { GetRateLimitResetArgumentsType } from "./get-rate-limit-reset.type.js";
 
 /** Reset headers of OpenAI and Groq: durations such as `6m0s`. */
 const durationHeaders = [
@@ -31,10 +29,14 @@ const unitMilliseconds: Record<string, number> = {
  *
  * It reads `retry-after-ms`, `Retry-After`, the `x-ratelimit-reset-*`
  * durations of OpenAI and Groq, the `anthropic-ratelimit-*-reset` times,
- * `x-ratelimit-reset` (GitHub, epoch seconds) when `x-ratelimit-remaining` is
- * `0`, and the IETF `RateLimit` and `RateLimit-Policy` headers whose quota is
- * used up. A reset of a quota with calls left is ignored. The longest wait
- * wins, and a moment that has passed is `0`. With no header it can read, it
+ * `x-ratelimit-reset-after` (Discord, seconds), and the IETF `RateLimit` and
+ * `RateLimit-Policy` headers whose quota is used up, also in the earlier
+ * form `limit=100, remaining=0, reset=30`. When the matching `-remaining`
+ * header is `0`, it reads `x-ratelimit-reset`, `x-rate-limit-reset` and
+ * `ratelimit-reset`; their size tells their form: from 1000000000000 it is a
+ * time in epoch milliseconds, from 1000000000 a time in epoch seconds, and
+ * below that seconds to wait. A reset of a quota with calls left is ignored.
+ * The longest wait wins, and a moment that has passed is `0`. With no header it can read, it
  * gives `undefined`. Nothing throws and nothing is mutated.
  *
  * @example
@@ -45,6 +47,7 @@ const unitMilliseconds: Record<string, number> = {
  *         "x-ratelimit-reset-tokens": "6m0s",
  *     }),
  * }) // 360000
+ * getRateLimitReset({ headers: { "ratelimit-remaining": "0", "ratelimit-reset": "30" } }) // 30000
  * getRateLimitReset({ headers: {} }) // undefined
  * @see {@link getRetryAfter} Reads one `Retry-After` value.
  * @see {@link isRetryableStatus} Tells whether a status is worth a retry.
@@ -53,7 +56,7 @@ export function getRateLimitReset({
     headers,
     now = Date.now(),
 }: GetRateLimitResetArgumentsType): number | undefined {
-    const read = createReader(headers);
+    const read = createHeaderReader(headers);
     const waits = [
         readNumber(read("retry-after-ms")),
         readRetryAfter(read("retry-after"), now),
@@ -63,7 +66,16 @@ export function getRateLimitReset({
         ...timeHeaders.map((name) =>
             hasQuotaLeft(read, name) ? undefined : readTime(read(name), now),
         ),
-        readEpochReset(read, now),
+        ...["x-ratelimit", "x-rate-limit", "ratelimit"].map((prefix) =>
+            readReset(read, prefix, now),
+        ),
+        ...["x-ratelimit-reset-after", "x-rate-limit-reset-after"].map(
+            (name) =>
+                hasQuotaLeft(read, name.replace("-after", ""))
+                    ? undefined
+                    : readSeconds(read(name)),
+        ),
+        readCombinedHeader(read("ratelimit"), now),
         readQuotaHeader(read("ratelimit")),
         readQuotaHeader(read("ratelimit-policy")),
     ].filter((wait): wait is number => Number.isFinite(wait));
@@ -71,26 +83,6 @@ export function getRateLimitReset({
     return waits.length === 0
         ? undefined
         : Math.max(0, Math.round(Math.max(...waits)));
-}
-
-/** Returns a function that reads one header by its lowercase name. */
-function createReader(
-    headers: HeaderSourceType,
-): (name: string) => string | undefined {
-    if (typeof headers.get === "function") {
-        const source = headers as Headers;
-        return (name) => source.get(name) ?? undefined;
-    }
-
-    const values = new Map(
-        Object.entries(headers as Record<string, unknown>).map(
-            ([name, value]) => [name.toLowerCase(), value],
-        ),
-    );
-    return (name) => {
-        const value = values.get(name);
-        return value === undefined ? undefined : String(value);
-    };
 }
 
 /** Reads a plain non-negative number. */
@@ -148,17 +140,48 @@ function readTime(text: string | undefined, now: number): number | undefined {
     return Math.max(0, Date.parse(trimmed) - now);
 }
 
-/** Reads GitHub's `x-ratelimit-reset`, which counts only with no calls left. */
-function readEpochReset(
+/** Reads a number of seconds as milliseconds. */
+function readSeconds(text: string | undefined): number | undefined {
+    const seconds = readNumber(text);
+    return seconds === undefined ? undefined : seconds * 1000;
+}
+
+/** Reads `<prefix>-reset`, which counts only with no calls left. */
+function readReset(
     read: (name: string) => string | undefined,
+    prefix: string,
     now: number,
 ): number | undefined {
-    if (readNumber(read("x-ratelimit-remaining")) !== 0) return undefined;
-    const seconds = readNumber(read("x-ratelimit-reset"));
+    if (readNumber(read(`${prefix}-remaining`)) !== 0) return undefined;
 
-    return seconds === undefined
-        ? undefined
-        : Math.max(0, seconds * 1000 - now);
+    return readResetWait(readNumber(read(`${prefix}-reset`)), now);
+}
+
+/** Turns a reset number into a wait, telling its form by its size. */
+function readResetWait(
+    reset: number | undefined,
+    now: number,
+): number | undefined {
+    if (reset === undefined) return undefined;
+    if (reset >= 1e12) return reset - now;
+
+    return reset >= 1e9 ? reset * 1000 - now : reset * 1000;
+}
+
+/** Reads the earlier `RateLimit: limit=100, remaining=0, reset=30`. */
+function readCombinedHeader(
+    text: string | undefined,
+    now: number,
+): number | undefined {
+    const values = new Map(
+        text?.split(/[,;]/).map((part) => {
+            const [key = "", value] = part.split("=");
+            return [key.trim().toLowerCase(), readNumber(value)];
+        }),
+    );
+    if (values.get("remaining") !== 0) return undefined;
+
+    return readResetWait(values.get("reset"), now);
 }
 
 /**

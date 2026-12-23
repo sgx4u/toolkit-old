@@ -17,7 +17,7 @@ export type BuildTreeArgumentsType<
     array: readonly Item[];
     /**
      * Property that holds an item's id when `getId` is omitted. Ids compare
-     * with SameValueZero.
+     * with SameValueZero, and a number also matches its text.
      *
      * @defaultValue `"id"`
      */

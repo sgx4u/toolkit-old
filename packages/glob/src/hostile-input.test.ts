@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as globPackage from "./index.js";
+import { globToRegExp, matchesGlob } from "./index.js";
 
 /**
  * The most one call may take. A call whose time grows with the square of the
@@ -17,6 +18,15 @@ const hostileTexts = [
     "![ ".repeat(Math.floor(hostileLength / 3)),
     "[a](".repeat(25_000),
     "[](".repeat(Math.floor(hostileLength / 3)),
+    "@(".repeat(hostileLength / 2),
+    `${"!(".repeat(25_000)}${")".repeat(25_000)}`,
+    "[[:".repeat(Math.floor(hostileLength / 3)),
+    "{1..9}".repeat(Math.floor(hostileLength / 6)),
+    "{1..1}".repeat(Math.floor(hostileLength / 6)),
+    "@(a)".repeat(hostileLength / 4),
+    `!(b)${"@(a)".repeat(7_000)}`,
+    "./".repeat(hostileLength / 2),
+    "!".repeat(hostileLength),
 ];
 
 const functionNames = Object.entries(globPackage)
@@ -42,6 +52,27 @@ describe("hostile input", () => {
             }
         },
     );
+});
+
+describe("hostile pattern", () => {
+    const cases: [pattern: string, path: string][] = [
+        ...hostileTexts.map((text): [string, string] => [text, "aaaaaaaaaaa"]),
+        [`{1..64}${"!(a)".repeat(8)}`, "a".repeat(41)],
+        ["+(σ|ς)b", `${"σ".repeat(40)}!`],
+        ["*(µ|μ)b", `${"µ".repeat(40)}!`],
+        ["+(k|K)b", `${"k".repeat(40)}!`],
+    ];
+
+    it("finishes matchesGlob and the expression of globToRegExp in time", () => {
+        for (const [pattern, path] of cases) {
+            for (const ignoreCase of [false, true]) {
+                const started = performance.now();
+                matchesGlob({ path, pattern, ignoreCase });
+                globToRegExp({ pattern, ignoreCase }).test(path);
+                expect(performance.now() - started).toBeLessThan(timeLimitMs);
+            }
+        }
+    }, 60_000);
 });
 
 /** Builds a typed argument that carries `text` for `name`. */
