@@ -23,7 +23,7 @@
 
 <h2 id="keeping">🧠 Keeping a result</h2>
 
-`once` keeps one result whatever the arguments, `memoize` keeps one for each key, and `memoizeLatest` keeps the last call only. None of them keeps a failure: after a throw or a rejected promise the next call runs again.
+`once` keeps one result whatever the arguments, `memoize` keeps one for each key, and `memoizeLatest` keeps the last call only. None of them keeps a failure: after a throw or a rejected promise the next call runs again. A thenable that is not a `Promise`, such as some database query builders, is kept like any other value.
 
 ```ts
 import { memoize } from "@sgx4u/function-toolkit";
@@ -40,6 +40,8 @@ add(1, 2);
 Without `getKey`, `memoize` takes a function of one argument at most. A second argument would not be part of the key, and the answer for other arguments would come back.
 
 `memoize` keeps every result until `clear`, so use it where the keys are few.
+
+The function you get back from `once`, `memoize`, `memoizeLatest` or `debounceAsync` has the type of yours, so a generic function stays generic. The delayed and grouping functions return something else than yours does, so they keep the parameter types only.
 
 <br />
 
@@ -72,7 +74,7 @@ For work on the screen there is `throttleByAnimationFrame`. A save for each of s
 
 <h2 id="errors">🧯 Delayed runs and errors</h2>
 
-A run that a timer makes has no caller, so its error is not caught by the code that asked for it. Handle errors inside `run`. `debounceAsync` is the exception: every waiting caller gets the result or the error of the run.
+A run that a timer makes has no caller, so its error is not caught by the code that asked for it, and a promise that rejects is left unhandled. Handle errors inside `run`. `debounceAsync` is the exception: every waiting caller gets the result or the error of the run.
 
 A run that has started is not stopped, and an older one can finish after a newer one. Where only the newest answer may be used, pass the calls through `createLatestRunner` of `@sgx4u/async-toolkit`.
 

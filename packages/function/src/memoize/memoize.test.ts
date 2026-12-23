@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import { memoize } from "./memoize.js";
 
 describe("memoize", () => {
@@ -116,5 +116,23 @@ describe("memoize", () => {
         await expect(old).rejects.toThrow("old");
 
         expect(load(1)).toBe(newer);
+    });
+
+    it("keeps the type of run", () => {
+        const identity = memoize(<Value>(value: Value) => value);
+        expectTypeOf(identity(1)).toEqualTypeOf<number>();
+        expectTypeOf(identity("a")).toEqualTypeOf<string>();
+
+        const pair = memoize({
+            run: <Value>(first: Value, second: Value) => [first, second],
+            getKey: (first, second) => `${String(first)},${String(second)}`,
+        });
+        expectTypeOf(pair(1, 2)).toEqualTypeOf<number[]>();
+
+        const square = memoize((value: number) => value * value);
+        expectTypeOf(square.cache).toEqualTypeOf<Map<number, number>>();
+        expectTypeOf(memoize(() => "a").cache).toEqualTypeOf<
+            Map<undefined, string>
+        >();
     });
 });

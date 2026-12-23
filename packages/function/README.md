@@ -67,10 +67,10 @@ pipe(
 
 <h2 id="conventions">📏 Conventions</h2>
 
-- **Full types.** The function you get back is typed from yours, and passes `this` on to it.
-- **A failure is not kept.** `once`, `memoize` and `memoizeLatest` keep no throw and no rejected promise, so the next call tries again.
+- **Full types.** The function you get back is typed from yours, and passes `this` on to it. `once`, `memoize`, `memoizeLatest` and `debounceAsync` have the type of your function, so generics and overloads stay. `debounce`, `throttle`, `throttleByAnimationFrame`, `debounceByKey` and `collectCalls` return something else than your function does, so they keep the parameter types but not generics or overloads.
+- **A failure is not kept.** `once`, `memoize` and `memoizeLatest` keep no throw and no rejected promise, so the next call tries again. A thenable that is not a `Promise`, such as some database query builders, is kept like any other value.
 - **Times are milliseconds.** A `wait` or `interval` below 0 or `NaN`, a `maximumWait` below `wait` and a `maximumSize` that is not a positive integer or `Infinity` give a `RangeError`.
-- **Delayed runs have no caller.** An error of a run that a timer makes is thrown from the timer, or is an unhandled rejection. Handle errors inside `run`. `debounceAsync` is the exception: its callers get the error.
+- **Delayed runs have no caller.** A throw of a run that a timer makes comes out of the timer, and a rejected promise of such a run is not handled for you. Handle errors inside `run`. `debounceAsync` is the exception: its callers get the error.
 - **Clean up.** `cancel` drops what waits, as when a component goes away, and `flush` runs it at once, as before a page is left.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.
 - **Argument shape.** A function that takes one value takes it directly, such as `once(run)`. One that takes several takes one flat object.

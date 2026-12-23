@@ -33,6 +33,34 @@ describe("collectCalls", () => {
         expect(run.mock.calls).toEqual([[[1, 2]], [[3]]]);
     });
 
+    it("throws the error of run from the call that fills the group", () => {
+        const collect = collectCalls({
+            run: () => {
+                throw new Error("down");
+            },
+            wait: 100,
+            maximumSize: 1,
+        });
+
+        expect(() => collect(1)).toThrow("down");
+    });
+
+    it("does not pass a rejection of run to the call that fills the group", () => {
+        const handled = vi.fn();
+        const collect = collectCalls({
+            run: () => {
+                const sent = Promise.reject(new Error("down"));
+                sent.catch(handled);
+
+                return sent;
+            },
+            wait: 100,
+            maximumSize: 1,
+        });
+
+        expect(() => collect(1)).not.toThrow();
+    });
+
     it("returns what run returns on flush, and skips an empty group", () => {
         const run = vi.fn((items: string[]) => items.join());
         const collect = collectCalls({ run, wait: 100 });

@@ -1,3 +1,4 @@
+import type { AnyFunctionType } from "../types/any-function.type.js";
 import { forgetOnReject } from "../utils/forget.util.js";
 import type { MemoizeArgumentsType, MemoizedType } from "./memoize.type.js";
 
@@ -10,7 +11,11 @@ import type { MemoizeArgumentsType, MemoizedType } from "./memoize.type.js";
  * the key `getKey` gives. The key does not include `this`, so give a `getKey`
  * that reads it when one memoized method serves several objects. A call that
  * throws is not kept, and neither is a promise that rejects; calls made while
- * a promise is pending share it.
+ * a promise is pending share it. A thenable that is not a `Promise` is kept
+ * like any other value, even when it rejects.
+ *
+ * The type is that of `run`, so generics and overloads stay. Properties set on
+ * `run` are not copied, and `cache` holds what `run` returns for any argument.
  *
  * Every result stays until `clear` or a delete from `cache`, so use it where
  * the keys are few.
@@ -29,40 +34,42 @@ import type { MemoizeArgumentsType, MemoizedType } from "./memoize.type.js";
  * @see {@link memoizeLatest} Keeps only the last call, so it cannot grow.
  * @see {@link once} Runs one time, whatever the arguments.
  */
-export function memoize<This, Arguments extends [argument?: unknown], Result>(
-    run: (this: This, ...arguments_: Arguments) => Result,
-): MemoizedType<This, Arguments, Result, Arguments[0]>;
-export function memoize<This, Arguments extends unknown[], Result, Key>(
-    memoizeArguments: MemoizeArgumentsType<This, Arguments, Result, Key>,
-): MemoizedType<This, Arguments, Result, Key>;
-export function memoize<This, Arguments extends unknown[], Result, Key>(
-    input:
-        | ((this: This, ...arguments_: Arguments) => Result)
-        | MemoizeArgumentsType<This, Arguments, Result, Key>,
-): MemoizedType<This, Arguments, Result, Key> {
-    const run = typeof input === "function" ? input : input.run;
-    const getKey = typeof input === "function" ? undefined : input.getKey;
+export function memoize<
+    Run extends
+        | ((this: never) => unknown)
+        | ((this: never, argument: never) => unknown),
+>(run: Run): MemoizedType<Run, Parameters<Run>[0]>;
+export function memoize<Run extends AnyFunctionType, Key>(
+    memoizeArguments: MemoizeArgumentsType<Run, Key>,
+): MemoizedType<Run, Key>;
+export function memoize(
+    input: AnyFunctionType | MemoizeArgumentsType<AnyFunctionType, unknown>,
+): unknown {
+    const run = (typeof input === "function" ? input : input.run) as (
+        this: unknown,
+        ...arguments_: unknown[]
+    ) => unknown;
+    const getKey = (typeof input === "function" ? undefined : input.getKey) as
+        typeof run | undefined;
     if (getKey === undefined && run.length > 1) {
         throw new RangeError(
             `memoize: run.length must be at most 1 without getKey, received ${run.length}`,
         );
     }
 
-    const cache = new Map<Key, Result>();
+    const cache = new Map<unknown, unknown>();
 
-    function memoized(this: This, ...arguments_: Arguments): Result {
+    /** Gives the kept result of the key, or runs and keeps it. */
+    function memoized(this: unknown, ...arguments_: unknown[]): unknown {
         // Without a `getKey` only the key is passed on, so no other argument
         // can change the result that is kept for it.
-        const passed = (
-            getKey === undefined ? arguments_.slice(0, 1) : arguments_
-        ) as Arguments;
+        const passed =
+            getKey === undefined ? arguments_.slice(0, 1) : arguments_;
         const key =
-            getKey === undefined
-                ? (passed[0] as Key)
-                : getKey.apply(this, passed);
-        if (cache.has(key)) return cache.get(key) as Result;
+            getKey === undefined ? passed[0] : getKey.apply(this, passed);
+        if (cache.has(key)) return cache.get(key);
 
-        const kept: Result = forgetOnReject(run.apply(this, passed), () => {
+        const kept: unknown = forgetOnReject(run.apply(this, passed), () => {
             if (cache.get(key) === kept) cache.delete(key);
         });
         cache.set(key, kept);

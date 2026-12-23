@@ -70,6 +70,7 @@ export function createDebounced<This, Arguments extends unknown[], Result>({
         else stopTimers();
     }
 
+    /** Restarts the quiet time, and runs or keeps this call. */
     function debounced(
         this: This,
         ...arguments_: Arguments

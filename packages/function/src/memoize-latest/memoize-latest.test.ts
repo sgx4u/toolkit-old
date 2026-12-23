@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import { memoizeLatest } from "./memoize-latest.js";
 
 describe("memoizeLatest", () => {
@@ -83,5 +83,35 @@ describe("memoizeLatest", () => {
         const second = load(1);
         expect(second).not.toBe(first);
         await expect(second).rejects.toThrow("no 1");
+    });
+
+    it("keeps a newer result when an older promise rejects late", async () => {
+        let count = 0;
+        const load = memoizeLatest(async (id: number) => {
+            count += 1;
+            if (count === 1) throw new Error("old");
+
+            return id;
+        });
+        const old = load(1);
+        void load(2);
+        const newer = load(1);
+        await expect(old).rejects.toThrow("old");
+
+        expect(load(1)).toBe(newer);
+    });
+
+    it("keeps the type of run and takes a typed isEqual", () => {
+        const identity = memoizeLatest(<Value>(value: Value) => value);
+        expectTypeOf(identity(1)).toEqualTypeOf<number>();
+        expectTypeOf(identity("a")).toEqualTypeOf<string>();
+
+        const getSize = memoizeLatest({
+            run: (list: number[]) => list.length,
+            isEqual: (previous: number[], next: number[]) =>
+                previous.join() === next.join(),
+        });
+        expectTypeOf(getSize).toEqualTypeOf<(list: number[]) => number>();
+        expect([getSize([1]), getSize([1])]).toEqual([1, 1]);
     });
 });

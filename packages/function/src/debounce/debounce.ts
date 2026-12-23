@@ -13,8 +13,9 @@ import type { DebounceArgumentsType } from "./debounce.type.js";
  * last run so far, which is `undefined` before the first.
  *
  * `cancel` drops the run that waits, as when a component goes away. `flush`
- * runs it at once, as before a page is left. An error of `run` in a delayed
- * run is thrown from the timer, not from a call.
+ * runs it at once, as before a page is left. A throw of `run` in a delayed run
+ * comes out of the timer, not of a call. A rejected promise of such a run is
+ * not thrown anywhere, so handle it inside `run`.
  *
  * @throws {@link RangeError} When `wait` is not a number of at least 0, when `maximumWait` is not a number of at least `wait`, or when `leading` and `trailing` are both off.
  * @example

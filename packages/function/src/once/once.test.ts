@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import { once } from "./once.js";
 
 describe("once", () => {
@@ -82,5 +82,14 @@ describe("once", () => {
         await expect(old).rejects.toThrow("old");
 
         expect(load()).toBe(newer);
+    });
+
+    it("keeps the type of run", () => {
+        const identity = once(<Value>(value: Value) => value);
+        const first: number = identity(1);
+
+        expect(first).toBe(1);
+        expectTypeOf(identity<string>).returns.toEqualTypeOf<string>();
+        expectTypeOf(identity.reset).toEqualTypeOf<() => void>();
     });
 });

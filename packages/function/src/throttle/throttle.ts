@@ -13,8 +13,9 @@ import type { ThrottleArgumentsType } from "./throttle.type.js";
  * the last run so far, which is `undefined` before the first.
  *
  * `cancel` drops the run that waits and ends the interval. `flush` runs the
- * waiting call at once and starts an interval. An error of `run` in a delayed
- * run is thrown from the timer, not from a call.
+ * waiting call at once and starts an interval. A throw of `run` in a delayed
+ * run comes out of the timer, not of a call. A rejected promise of such a run
+ * is not thrown anywhere, so handle it inside `run`.
  *
  * @throws {@link RangeError} When `interval` is not a number of at least 0, or when `leading` and `trailing` are both off.
  * @example
@@ -72,6 +73,7 @@ export function throttle<This, Arguments extends unknown[], Result>({
         result = run.apply(call.context, call.arguments_);
     }
 
+    /** Runs this call at once, or keeps it for the end of the interval. */
     function throttled(
         this: This,
         ...arguments_: Arguments

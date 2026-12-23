@@ -40,7 +40,7 @@ Callers control when and how often a function runs, keep its results, and pass a
 
 1. `debounce` and `throttle` return a function with `cancel`, `flush` and `isPending`, honour `leading` and `trailing`, and keep the parameter types of the wrapped function; `debounce` also has `maximumWait`. `throttleByAnimationFrame` has the same three methods and runs once per frame.
 2. `debounceAsync` settles every waiting call with the result of the run that serves it, `debounceByKey` has a timer for each key, and `collectCalls` hands the items of many calls to one run.
-3. `memoize` keeps a result by the only argument, or by `getKey`, in a `Map` the caller can read and clear; `memoizeLatest` keeps the last call only; `once` returns the first result on every later call. None of them keeps a throw or a rejected promise.
+3. `memoize` keeps a result by the only argument, or by `getKey`, in a `Map` the caller can read and clear; `memoizeLatest` keeps the last call only; `once` returns the first result on every later call. None of them keeps a throw or a rejected promise. These three and `debounceAsync` return the type of the function they are given, so generics and overloads stay; the wrappers that return something else keep its parameter types.
 4. `pipe` types each step against the step before it, and `pipeAsync` accepts async steps.
 5. An argument that would give a wrong result, such as a negative `wait` or a two-parameter function given to `memoize` without `getKey`, is a `RangeError`.
 6. One entry point, `@sgx4u/function-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
@@ -55,7 +55,7 @@ Callers control when and how often a function runs, keep its results, and pass a
 ```text
 packages/function/package.json      name @sgx4u/function-toolkit, one export ".", scripts
 packages/function/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
-packages/function/src/types/        the type of a delayed function, shared by three functions
+packages/function/src/types/        the type of a delayed function and the type of any function
 packages/function/src/utils/        the debounce timers, the wait checks and the dropping of rejected results
 packages/function/src/input-sweep.test.ts   the input sweep: every export called with awkward numbers on frozen arguments
 packages/function/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary

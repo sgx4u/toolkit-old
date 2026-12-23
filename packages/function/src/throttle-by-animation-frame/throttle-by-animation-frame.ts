@@ -57,6 +57,7 @@ export function throttleByAnimationFrame<
         cancelFrame = undefined;
     }
 
+    /** Keeps this call for the next frame. */
     function throttled(
         this: This,
         ...arguments_: Arguments

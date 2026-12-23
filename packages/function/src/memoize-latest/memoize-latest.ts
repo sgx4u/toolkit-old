@@ -1,11 +1,12 @@
+import type { AnyFunctionType } from "../types/any-function.type.js";
 import { forgetOnReject } from "../utils/forget.util.js";
 import type { MemoizeLatestArgumentsType } from "./memoize-latest.type.js";
 
 /** The last call that returned. */
-type LatestCallType<This, Arguments, Result> = {
-    context: This;
-    arguments_: Arguments;
-    result: Result;
+type LatestCallType = {
+    context: unknown;
+    arguments_: unknown[];
+    result: unknown;
 };
 
 /**
@@ -17,7 +18,10 @@ type LatestCallType<This, Arguments, Result> = {
  * `memoizeLatest(run)` is the same as `memoizeLatest({ run })`. Calls are the
  * same when they have as many arguments, each one is equal, and `this` is the
  * same object. An object that was changed in place is still the same object. A
- * call that throws is not kept, and neither is a promise that rejects.
+ * call that throws is not kept, and neither is a promise that rejects. A
+ * thenable that is not a `Promise` is kept like any other value, even when it
+ * rejects. The type is that of `run`, so generics and overloads stay;
+ * properties set on `run` are not copied.
  *
  * @example
  * const getEven = memoizeLatest((list: number[]) =>
@@ -28,25 +32,28 @@ type LatestCallType<This, Arguments, Result> = {
  * getEven(list) === getEven(list) // true
  * @see {@link memoize} Keeps one result for each key.
  */
-export function memoizeLatest<This, Arguments extends unknown[], Result>(
-    run: (this: This, ...arguments_: Arguments) => Result,
-): (this: This, ...arguments_: Arguments) => Result;
-export function memoizeLatest<This, Arguments extends unknown[], Result>(
-    memoizeLatestArguments: MemoizeLatestArgumentsType<This, Arguments, Result>,
-): (this: This, ...arguments_: Arguments) => Result;
-export function memoizeLatest<This, Arguments extends unknown[], Result>(
-    input:
-        | ((this: This, ...arguments_: Arguments) => Result)
-        | MemoizeLatestArgumentsType<This, Arguments, Result>,
-): (this: This, ...arguments_: Arguments) => Result {
-    const {
-        run,
-        isEqual = Object.is,
-    }: MemoizeLatestArgumentsType<This, Arguments, Result> =
-        typeof input === "function" ? { run: input } : input;
-    let latest: LatestCallType<This, Arguments, Result> | undefined;
+export function memoizeLatest<Run extends AnyFunctionType>(run: Run): Run;
+export function memoizeLatest<Run extends AnyFunctionType>(
+    memoizeLatestArguments: MemoizeLatestArgumentsType<Run>,
+): Run;
+export function memoizeLatest(
+    input: AnyFunctionType | MemoizeLatestArgumentsType<AnyFunctionType>,
+): unknown {
+    const options = typeof input === "function" ? { run: input } : input;
+    const run = options.run as (
+        this: unknown,
+        ...arguments_: unknown[]
+    ) => unknown;
+    const isEqual = ((typeof input === "function"
+        ? undefined
+        : input.isEqual) ?? Object.is) as (
+        previous: unknown,
+        next: unknown,
+    ) => boolean;
+    let latest: LatestCallType | undefined;
 
-    return function memoized(this: This, ...arguments_: Arguments): Result {
+    /** Gives the last result again, or runs and keeps this call. */
+    return function memoized(this: unknown, ...arguments_: unknown[]): unknown {
         if (
             latest !== undefined &&
             latest.context === this &&

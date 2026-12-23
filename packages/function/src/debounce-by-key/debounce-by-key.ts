@@ -80,6 +80,7 @@ export function debounceByKey<This, Arguments extends unknown[], Result, Key>({
         return timer === undefined ? [] : [timer];
     }
 
+    /** Passes the call to the timer of its key. */
     function debounced(this: This, ...arguments_: Arguments): void {
         const key = getKey.apply(this, arguments_);
         const timer = waiting.get(key) ?? createTimer(key);

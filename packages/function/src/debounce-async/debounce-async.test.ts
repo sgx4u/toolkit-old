@@ -1,4 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+    afterEach,
+    beforeEach,
+    describe,
+    expect,
+    expectTypeOf,
+    it,
+    vi,
+} from "vitest";
 import { debounceAsync } from "./debounce-async.js";
 
 beforeEach(() => vi.useFakeTimers());
@@ -115,5 +123,17 @@ describe("debounceAsync", () => {
         expect(() => debounceAsync({ run: async () => 1, ...options })).toThrow(
             `debounceAsync: ${message}`,
         );
+    });
+
+    it("keeps the type of run", async () => {
+        const load = debounceAsync({
+            run: async <Value>(value: Value) => value,
+            wait: 0,
+        });
+        const call = load(1);
+        expectTypeOf(call).toEqualTypeOf<Promise<number>>();
+        await vi.advanceTimersByTimeAsync(0);
+
+        await expect(call).resolves.toBe(1);
     });
 });

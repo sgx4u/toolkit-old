@@ -13,9 +13,10 @@ import type {
  * item, or at once when it has `maximumSize` items. `run` is never called with
  * an empty list, and every run gets a list of its own.
  *
- * `flush` sends what waits, as when a page is hidden, and `cancel` drops it. An
- * error of `run` is thrown from the call that filled the group, or from the
- * timer; a rejected promise from a timer run is left to `run` to handle.
+ * `flush` sends what waits, as when a page is hidden, and `cancel` drops it. A
+ * throw of `run` comes out of the call that filled the group, of `flush`, or of
+ * the timer. A promise that rejects reaches only the caller of `flush`, which
+ * gets it back, so handle it inside `run`.
  *
  * `createBatcher` of `@sgx4u/async-toolkit` is for calls that each need their
  * own answer back.
@@ -67,6 +68,7 @@ export function collectCalls<Item, Result>({
         return taken.length === 0 ? undefined : run(taken);
     }
 
+    /** Adds one item, and runs the group when it is full. */
     function collect(item: Item): void {
         items.push(item);
         if (items.length >= maximumSize) flush();
