@@ -53,7 +53,7 @@ Never load for a coding task: `../project/` (the human manual, which retells thi
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-`done 17 · todo 45 · cancelled 0 · ready 13`
+`done 21 · todo 41 · cancelled 0 · ready 12`
 
 | Task                                                                                                                  | Depends on | Status              |
 | --------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------- |
@@ -66,7 +66,6 @@ Never load for a coding task: `../project/` (the human manual, which retells thi
 | [id/T-001](./modules/id/T-001-create-the-package.md): Create the id package with UUIDs, short ids and tokens          | —          | 🟢 ready            |
 | [locale-data/T-001](./modules/locale-data/T-001-create-the-package.md): Create the locale-data package with countries | —          | 🟢 ready            |
 | [money/T-001](./modules/money/T-001-create-the-package.md): Create the money package with values and arithmetic       | —          | 🟢 ready            |
-| [prompt/T-001](./modules/prompt/T-001-create-the-package.md): Create the prompt package with templates                | —          | 🟢 ready            |
 | [sse/T-001](./modules/sse/T-001-create-the-package.md): Create the sse package with its parser                        | —          | 🟢 ready            |
 | [types/T-001](./modules/types/T-001-create-the-package.md): Create the types package with object types                | —          | 🟢 ready            |
 | [url/T-001](./modules/url/T-001-create-the-package.md): Create the url package with reading and building              | —          | 🟢 ready            |
@@ -154,7 +153,7 @@ In the order the next-task rule searches them. A module's own tasks come before 
 47. [`id`](./modules/id/README.md) — planned: the `@sgx4u/id-toolkit` package, not built.
 48. [`locale-data`](./modules/locale-data/README.md) — planned: the `@sgx4u/locale-data-toolkit` package, not built.
 49. [`money`](./modules/money/README.md) — planned: the `@sgx4u/money-toolkit` package, not built.
-50. [`prompt`](./modules/prompt/README.md) — planned: the `@sgx4u/prompt-toolkit` package, not built.
+50. [`prompt`](./modules/prompt/README.md) — the `@sgx4u/prompt-toolkit` package. Its manual is [`../project/prompt/README.md`](../project/prompt/README.md).
 51. [`sse`](./modules/sse/README.md) — planned: the `@sgx4u/sse-toolkit` package, not built.
 52. [`types`](./modules/types/README.md) — planned: the `@sgx4u/types-toolkit` package, not built.
 53. [`url`](./modules/url/README.md) — planned: the `@sgx4u/url-toolkit` package, not built.
