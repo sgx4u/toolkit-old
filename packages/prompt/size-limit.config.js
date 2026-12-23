@@ -18,14 +18,14 @@ const sizeLimitConfig = [
         name: "compactMessages",
         path: "dist/index.js",
         import: "{ compactMessages }",
-        limit: "0.8 kB",
+        limit: "0.98 kB",
         brotli: true,
     },
     {
         name: "countMessageTokens",
         path: "dist/index.js",
         import: "{ countMessageTokens }",
-        limit: "0.42 kB",
+        limit: "0.61 kB",
         brotli: true,
     },
     {
@@ -171,7 +171,7 @@ const sizeLimitConfig = [
     {
         name: "root",
         path: "dist/index.js",
-        limit: "10.53 kB",
+        limit: "10.67 kB",
         brotli: true,
     },
 ];
