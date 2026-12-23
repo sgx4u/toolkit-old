@@ -1,0 +1,116 @@
+import { describe, expect, it } from "vitest";
+import * as idPackage from "./index.js";
+
+/**
+ * The input sweep: every function is called with one ordinary argument and
+ * with the awkward values its types allow. A call may return, or throw the
+ * function's own `RangeError`. Every argument object is frozen, so a mutation
+ * fails too.
+ *
+ * A new function needs one entry in `ordinaryArguments`; the first test fails
+ * until it has one.
+ */
+
+/** One ordinary argument for each function, keyed by its name. */
+const ordinaryArguments: Record<string, unknown> = {
+    createNanoId: { length: 8 },
+    createNumericCode: { length: 6 },
+    createObjectId: {},
+    createPrefixedId: { prefix: "user" },
+    createReadableCode: { length: 8 },
+    createSnowflakeFactory: { workerId: 1, epoch: 0 },
+    createToken: { byteLength: 16 },
+    createUlid: {},
+    createUlidFactory: {},
+    createUuidV5: {
+        namespace: "6ba7b810-9dad-11d1-80b4-00c04fd430c8",
+        name: "a",
+    },
+    createUuidV7: {},
+    createUuidV7Factory: {},
+    decodeBase62: { text: "001", byteLength: 2 },
+    decodeNumericId: { text: "fcNKNl" },
+    encodeBase62: 12n,
+    encodeNumericId: { id: 12 },
+    expandUuid: "02p5oQZoHTv0zeY5yG21K3",
+    getObjectIdTimestamp: "621537ee0000000000000000",
+    getUlidTimestamp: "01ARYZ6S41TSV4RRFFQ69G5FAV",
+    getUuidTimestamp: "017f22e2-79b0-7cc3-98c4-dc0c0c07398f",
+    parsePrefixedId: { text: "user_1" },
+    parseReadableCode: { text: "7KQ4-M9XT" },
+    parseSnowflake: { id: "1", epoch: 0 },
+    shortenUuid: "017f22e2-79b0-7cc3-98c4-dc0c0c07398f",
+};
+
+const awkwardTexts = [
+    "",
+    " ",
+    "\u0000",
+    "\uD800",
+    "\uDC00a",
+    "__proto__",
+    "x".repeat(10_000),
+    "👨‍👩‍👧‍👦",
+    "e\u0301",
+    "\r\n",
+];
+const awkwardNumbers = [
+    0,
+    -1,
+    1.5,
+    Number.NaN,
+    Number.POSITIVE_INFINITY,
+    Number.MAX_SAFE_INTEGER,
+];
+
+const functionNames = Object.entries(idPackage)
+    .filter(([, value]) => typeof value === "function")
+    .map(([name]) => name)
+    .sort();
+
+describe("input sweep", () => {
+    it("has an ordinary argument for every function", () => {
+        expect(Object.keys(ordinaryArguments).sort()).toEqual(functionNames);
+    });
+
+    it.each(functionNames)(
+        "%s returns or throws its own RangeError",
+        async (name) => {
+            const call = (
+                idPackage as unknown as Record<
+                    string,
+                    (argument: unknown) => unknown
+                >
+            )[name]!;
+
+            for (const argument of variantsOf(ordinaryArguments[name])) {
+                try {
+                    const result = call(argument);
+                    // A factory is checked by calling what it makes.
+                    await (typeof result === "function" ? result() : result);
+                } catch (error) {
+                    expect(error).toBeInstanceOf(RangeError);
+                    expect((error as Error).message).toMatch(`${name}`);
+                }
+            }
+        },
+    );
+});
+
+/** The ordinary argument and the awkward ones of the same type. */
+function variantsOf(ordinary: unknown): unknown[] {
+    if (typeof ordinary === "string") return [ordinary, ...awkwardTexts];
+    if (typeof ordinary === "bigint") return [ordinary, 0n, -1n, 1n << 70n];
+
+    const fields = ordinary as Record<string, unknown>;
+    const variants: unknown[] = [Object.freeze({ ...fields })];
+    for (const [key, value] of Object.entries(fields)) {
+        const others =
+            typeof value === "string" ? awkwardTexts : awkwardNumbers;
+        for (const other of others) {
+            variants.push(Object.freeze({ ...fields, [key]: other }));
+        }
+    }
+
+    return variants;
+}
