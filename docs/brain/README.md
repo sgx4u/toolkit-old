@@ -53,7 +53,7 @@ Never load for a coding task: `../project/` (the human manual, which retells thi
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-`done 5 · todo 57 · cancelled 0 · ready 22`
+`done 9 · todo 53 · cancelled 0 · ready 21`
 
 | Task                                                                                                                   | Depends on | Status              |
 | ---------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------- |
@@ -66,7 +66,6 @@ Never load for a coding task: `../project/` (the human manual, which retells thi
 | [http/T-003](./modules/http/T-003-negotiation-and-cookies.md): Add content negotiation and cookies                     | —          | 🟢 ready            |
 | [http/T-004](./modules/http/T-004-caching-ranges-and-authorization.md): Add caching, ranges, authorization and proxies | —          | 🟢 ready            |
 | [cache/T-001](./modules/cache/T-001-create-the-package.md): Create the cache package with its stores                   | —          | 🟢 ready            |
-| [crypto/T-001](./modules/crypto/T-001-create-the-package.md): Create the crypto package with hashing and HMAC          | —          | 🟢 ready            |
 | [embedding/T-001](./modules/embedding/T-001-create-the-package.md): Create the embedding package with vector math      | —          | 🟢 ready            |
 | [error/T-001](./modules/error/T-001-create-the-package.md): Create the error package with normalizing and assertions   | —          | 🟢 ready            |
 | [event/T-001](./modules/event/T-001-create-the-package.md): Create the event package with its emitter                  | —          | 🟢 ready            |
@@ -154,7 +153,7 @@ In the order the next-task rule searches them. A module's own tasks come before 
 38. [`validate`](./modules/validate/README.md) — the `@sgx4u/validate-toolkit` package. Its manual is [`../project/validate/README.md`](../project/validate/README.md).
 39. [`verification`](./modules/verification/README.md) — what "verified" means for a package, and the scripts that check it.
 40. [`cache`](./modules/cache/README.md) — planned: the `@sgx4u/cache-toolkit` package, not built.
-41. [`crypto`](./modules/crypto/README.md) — planned: the `@sgx4u/crypto-toolkit` package, not built.
+41. [`crypto`](./modules/crypto/README.md) — the `@sgx4u/crypto-toolkit` package. Its manual is [`../project/crypto/README.md`](../project/crypto/README.md).
 42. [`embedding`](./modules/embedding/README.md) — planned: the `@sgx4u/embedding-toolkit` package, not built.
 43. [`error`](./modules/error/README.md) — planned: the `@sgx4u/error-toolkit` package, not built.
 44. [`event`](./modules/event/README.md) — planned: the `@sgx4u/event-toolkit` package, not built.
