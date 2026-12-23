@@ -13,6 +13,7 @@
  * escapeMarkdown("a_b") // "a\\_b"
  * escapeMarkdown("    code") // "&#32;   code"
  * @see {@link stripMarkdown} Returns the plain text of a Markdown document.
+ * @see {@link formatCodeBlock} Writes code, which needs no escaping.
  */
 export function escapeMarkdown(text: string): string {
     let escaped = "";

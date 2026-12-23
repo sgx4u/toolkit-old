@@ -56,6 +56,8 @@ const hostileFiles: ReadonlyArray<
         "a page with 100000 unclosed comments",
         { "docs/brain/README.md": "<!--".repeat(100_000) },
     ],
+    ["a truncated tsconfig", { "tsconfig.json": '{ "compilerOptions": { ' }],
+    ["a tsconfig that is a list", { "tsconfig.json": "[]" }],
     [
         "a source file with a syntax error",
         { "src/broken.ts": "export function (" },
@@ -65,6 +67,8 @@ const hostileFiles: ReadonlyArray<
 const commands: readonly (readonly string[])[] = [
     ["update"],
     ["check"],
+    ["show", "src/price.ts#withTax"],
+    ["impact", "src/price.ts"],
     ["check", "--strict", "--format", "markdown"],
     ["ack", "src/price.ts#withTax"],
     ["build"],

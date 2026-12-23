@@ -42,7 +42,9 @@ export async function runBuildCommand(
     }
 
     const config = await loadConfig({ configPath });
-    const facts = extractProjectFacts(config);
+    const facts = extractProjectFacts(config, (message) => {
+        stderr.write(`codemap build: warning: ${message}\n`);
+    });
     const notesTexts = await readNotesTexts(config.out.notes);
     const inputsHash = computeInputsHash({
         configText: await readFile(config.configPath, "utf8"),

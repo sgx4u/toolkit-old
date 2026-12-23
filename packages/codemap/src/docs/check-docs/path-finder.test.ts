@@ -1,8 +1,8 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { writeFiles } from "../../test/cli-project.js";
-import { createTemporaryDirectory } from "../../test/temporary-directory.js";
-import { createPathFinder } from "./path-finder.util.js";
+import { writeFiles } from "../../../test/cli-project.js";
+import { createTemporaryDirectory } from "../../../test/temporary-directory.js";
+import { createPathFinder } from "./path-finder.js";
 
 describe("createPathFinder", () => {
     it("finds files and folders by their exact names, also above the base folder", async () => {
