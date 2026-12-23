@@ -10,7 +10,14 @@ import type { ParseNaturalDateRangeArgumentsType } from "./parse-natural-date-ra
  *
  * The call takes the phrase itself or one arguments object. Recognized
  * ranges include `from Monday to Wednesday`, `Dec 24-26`, `this weekend`,
- * `next week`, `last week`, and `last weekend`. A phrase that is not a
+ * `next week`, `last month`, `this quarter`, and `next year` (`this`,
+ * `next`, and `last` go with `week`, `weekend`, `month`, `quarter`, and
+ * `year`), `last 7 days`, `past 30 days`, `next 2 weeks`, `Q3 2026`,
+ * `December 2026`, `2025`, and `year to date`. Quarters and years are
+ * calendar ones. `last`, `past`, or `next` with a number from 1 to 9999 of
+ * days, weeks, months, or years includes today: `last 7 days` is today and
+ * the 6 days before it, and `next 7 days` is today and the 6 days after it.
+ * `year to date` runs from 1 January through today. A phrase that is not a
  * range, including a single day such as `tomorrow`, gives `undefined`. A
  * span whose last day is before its first, such as `Dec 30-2`, gives
  * `undefined`, and both days of a span are in the same year. In
@@ -48,6 +55,16 @@ import type { ParseNaturalDateRangeArgumentsType } from "./parse-natural-date-ra
  *   timeZone: "UTC",
  * })?.end.toISOString() // "2026-12-27T00:00:00.000Z"
  * parseNaturalDateRange({
+ *   text: "last 7 days",
+ *   now: "2026-11-26T12:00:00Z",
+ *   timeZone: "UTC",
+ * })?.start.toISOString() // "2026-11-20T00:00:00.000Z"
+ * parseNaturalDateRange({
+ *   text: "Q3 2026",
+ *   now: "2026-11-26T12:00:00Z",
+ *   timeZone: "UTC",
+ * })?.end.toISOString() // "2026-10-01T00:00:00.000Z"
+ * parseNaturalDateRange({
  *   text: "tomorrow",
  *   now: "2026-11-26T12:00:00Z",
  *   timeZone: "UTC",
@@ -81,6 +98,7 @@ export function parseNaturalDateRange(
         now,
         timeZone: zone,
         preferFuture,
+        readsPeriods: true,
     });
     if (parsed?.end === undefined) return undefined;
 
