@@ -133,6 +133,15 @@
 
 <br />
 
+<h2 id="embedding-words">🧭 Embedding words</h2>
+
+- **Binary vector** — a vector stored as one bit for each number, `1` for a number above 0. `toBinaryVector` writes it.
+- **Embedding** — the list of numbers a model gives for a text, so that texts with a like meaning get like lists. Also called an embedding vector. See [embedding](./brain/modules/embedding/README.md).
+- **Quantization** — storing each number of a vector with fewer bits, such as an 8-bit integer. `quantizeVector` does this.
+- **Zero vector** — a vector whose numbers are all 0. It has no direction, so the embedding package gives it a cosine similarity of `0` with everything.
+
+<br />
+
 <h2 id="emoji-words">😀 Emoji words</h2>
 
 - **Shortcode** — a name between colons, such as `:smile:`, that chat apps and GitHub show as an emoji. See [emoji](./brain/modules/emoji/README.md).

@@ -8,25 +8,23 @@ updated: 2026-12-23
 <div align="center">
 <h1 align="center">🧭 Embedding 🧭</h1>
 
-<h3 align="center">Compares, searches, shrinks and groups embedding vectors in memory.</h3>
+<h3 align="center">Compares, searches, shrinks and groups embedding vectors in memory, and embeds texts in batches.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
-    <img src="https://img.shields.io/badge/PLANNED-6b7280?style=for-the-badge&labelColor=353535" alt="Planned" />
 </p>
 </div>
 
 <br />
 
 > [!NOTE]
-> **Planned, not built.** `packages/embedding` does not exist. This page is the plan for `@sgx4u/embedding-toolkit`: what it must do, its 29 planned exports, its rules and the tasks that build it. A name or a signature may change while a task builds it; the Goal may not, without the Owner.
+> **19 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/embedding`](../../../project/embedding/README.md).
 
 <br />
 
 <h2 id="table-of-contents">📑 Table of contents</h2>
 
 - [Goal](#goal)
-- [Planned exports](#planned-exports)
 - [Code](#code)
 - [Rules](#rules)
 - [Decisions](#decisions)
@@ -38,93 +36,38 @@ updated: 2026-12-23
 
 <h2 id="goal">🎯 Goal</h2>
 
-Callers compare embedding vectors, find the nearest ones, merge search results, shrink vectors for storage, and embed texts in batches, all in memory.
+Callers compare [embedding vectors](../../../glossary.md#embedding-words), find the nearest ones, merge search results, shrink vectors for storage, and embed texts in batches, all in memory.
 
-1. The distance functions accept number arrays and typed arrays, throw a `RangeError` for different lengths, and never return `NaN` for a zero vector.
-2. `findNearestVectors` returns the `count` best matches in order, with `minimumScore` and a `filter`, and gives the same result as a full sort.
+1. The distance functions accept number arrays and typed arrays, throw a `RangeError` for different lengths, and never return `NaN` for a zero vector. They are `getDotProduct` and `getEuclideanDistance`, with `normalizeVector` and `getMeanVector` beside them.
+2. `findNearestVectors` returns the `count` best matches in order, with `minimumScore` and a `filter`, by cosine similarity, dot product or distance, and gives the same result as a full sort.
 3. `createVectorIndex` adds, removes and searches items by id, normalizes a vector once on insert, and comes back the same through `toJson` and `fromJson`.
-4. `quantizeVector` and `dequantizeVector` keep each value within the stated error, and `truncateDimensions` shortens and normalizes again.
-5. `embedInBatches` groups texts under the item and token limits, calls the caller's `embed` function with a concurrency limit, and returns vectors in the input order.
-6. `clusterVectors` gives the same clusters for the same seed.
+4. `combineScores` merges the scores of several searches by weight, and `deduplicateBySimilarity` drops items that are nearly the same as an earlier one.
+5. `quantizeVector` and `dequantizeVector` keep each value within half a step of the scale, `toBinaryVector` and `getHammingSimilarity` keep one bit for each number, `truncateDimensions` shortens and normalizes again, and `encodeVector` and `decodeVector` write and read Base64 of 32-bit floats.
+6. `clusterVectors` gives the same clusters for the same seed, and `groupBySimilarity` groups alike items without a number of groups, leaving the ones that fit none.
+7. `embedInBatches` groups texts under the item and token limits, calls the caller's `embed` function with a concurrency limit, and returns vectors in the input order. `createEmbeddingCache` sends `embed` only the texts its store does not hold, keyed by model, dimensions and text.
+8. One entry point, `@sgx4u/embedding-toolkit`, with tree-shakeable named exports that take their options on each call.
 
-**Out of scope:** calling an embedding provider, approximate indexes, vector databases; cosine similarity, rank fusion and BM25, which are the [`search`](../search/README.md) package's; splitting text, batching by tokens and picking diverse results, which are the [`chunk`](../chunk/README.md) package's.
+**Out of scope:** calling an embedding provider, approximate indexes, vector databases; cosine similarity of two vectors, rank fusion and BM25, which are the [`search`](../search/README.md) package's; splitting text and picking diverse results, which are the [`chunk`](../chunk/README.md) package's.
+
+What one line of code does, so the package leaves it out: the length of a vector (`Math.hypot`), adding, subtracting and scaling vectors (one `map`), cosine distance (1 minus the similarity), Manhattan distance, a matrix of all similarities, checking that values are vectors of one length, and ranking a whole list (`findNearestVectors` without `count`). Finding outliers depends on a chosen number of clusters and is left to the caller. A cache of answers by meaning is `createVectorIndex` with `minimumScore`, and classifying by examples is `findNearestVectors` over labelled items.
 **Done when:** every task below is `done`, the package passes `pnpm check` and its docs match the code.
-
-<br />
-
-<h2 id="planned-exports">🧰 Planned exports</h2>
-
-29 exports. A function that takes one value takes it directly; one that takes several takes one flat object. The task that builds an export decides its exact signature.
-
-- An export that only copies a built-in, or that another package has by then, is left out ([array/D-002](../array/README.md#d-002), [product D-003](../../product.md#d-003)).
-- An export covers the general use case, and an argument that would give a wrong result is a clear error ([product D-004](../../product.md#d-004) and [D-005](../../product.md#d-005)).
-
-<h3 id="vector-math-and-similarity">🔹 Vector math and similarity</h3>
-
-Built by [T-001](./T-001-create-the-package.md).
-
-| Export                 | What it does                                                       |
-| ---------------------- | ------------------------------------------------------------------ |
-| `getDotProduct`        | Returns the dot product of two vectors.                            |
-| `getMagnitude`         | Returns the length of a vector.                                    |
-| `normalizeVector`      | Returns the vector scaled to length 1.                             |
-| `addVectors`           | Adds vectors item by item.                                         |
-| `subtractVectors`      | Subtracts one vector from another.                                 |
-| `scaleVector`          | Multiplies a vector by a number.                                   |
-| `getMeanVector`        | Returns the average of vectors, with optional weights.             |
-| `getCosineDistance`    | Returns 1 minus the cosine similarity.                             |
-| `getEuclideanDistance` | Returns the straight-line distance.                                |
-| `getManhattanDistance` | Returns the sum of absolute differences.                           |
-| `getSimilarityMatrix`  | Returns the similarity of every pair in a list.                    |
-| `isVector`             | Type guard for a non-empty array or typed array of finite numbers. |
-| `haveSameDimensions`   | True when all vectors have one length.                             |
-
-<h3 id="search-and-reranking">🔹 Search and re-ranking</h3>
-
-Built by [T-002](./T-002-vector-search.md).
-
-| Export                    | What it does                                                                                      |
-| ------------------------- | ------------------------------------------------------------------------------------------------- |
-| `findNearestVectors`      | Returns the best matches for a query vector; options `count`, `metric`, `minimumScore`, `filter`. |
-| `rankBySimilarity`        | Sorts items by similarity to a query vector.                                                      |
-| `createVectorIndex`       | An in-memory index with `add`, `remove`, `search`, `size`, `toJson` and `fromJson`.               |
-| `combineScores`           | Merges normalized scores from two searches by weight, for hybrid search.                          |
-| `deduplicateBySimilarity` | Drops items that are nearly the same as an earlier one.                                           |
-
-<h3 id="storage-and-clustering">🔹 Storage and clustering</h3>
-
-Built by [T-003](./T-003-storage-and-clustering.md).
-
-| Export                 | What it does                                      |
-| ---------------------- | ------------------------------------------------- |
-| `quantizeVector`       | Stores a vector as 8-bit integers with its scale. |
-| `dequantizeVector`     | Restores the float vector.                        |
-| `toBinaryVector`       | Stores a vector as one bit per dimension.         |
-| `getHammingSimilarity` | Compares two binary vectors.                      |
-| `truncateDimensions`   | Keeps the first dimensions and re-normalizes.     |
-| `encodeVector`         | Writes a vector as Base64 of 32-bit floats.       |
-| `decodeVector`         | Reads it back.                                    |
-| `clusterVectors`       | Groups vectors by k-means from a seed.            |
-| `findOutlierVectors`   | Lists the vectors far from every cluster centre.  |
-
-<h3 id="batching">🔹 Batching</h3>
-
-Built by [T-004](./T-004-batching.md).
-
-| Export                 | What it does                                                                                                     |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `embedInBatches`       | Calls the caller's `embed` function per batch, with a concurrency limit, and returns vectors in the input order. |
-| `createEmbeddingCache` | Wraps an `embed` function so a text seen before is not embedded again.                                           |
 
 <br />
 
 <h2 id="code">🧩 Code</h2>
 
 ```text
-packages/embedding/    not created yet; embedding/T-001 creates it with `pnpm exec turbo gen package`
+packages/embedding/package.json      name @sgx4u/embedding-toolkit, one export ".", scripts
+packages/embedding/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
+packages/embedding/src/utils/        vector math, the list of the best matches and the checks the functions share
+packages/embedding/src/types/        the vector, scored item and embed types
+packages/embedding/src/input-sweep.test.ts   the input sweep: every export called with awkward numbers on frozen input
+packages/embedding/src/hostile-input.test.ts   the text readers refuse long hostile text in time
+packages/embedding/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary
+packages/embedding/README.md         what it is, install, usage, conventions and the list of exports
 ```
 
-One entry point, `@sgx4u/embedding-toolkit`, with tree-shakeable named exports that take their options on each call. A large data set is a file of its own in `src/data/`, imported only by the functions that need it.
+The runtime dependencies are [`async`](../async/README.md) for retries, [`chunk`](../chunk/README.md) for batches by tokens, [`encoding`](../encoding/README.md) for Base64 and [`random`](../random/README.md) for the seeded source.
 
 <br />
 
@@ -135,7 +78,10 @@ One entry point, `@sgx4u/embedding-toolkit`, with tree-shakeable named exports t
 - The package is not published. Until its first release a change carries no changeset. Do not bump the version, publish, tag or edit `release.yml`.
 - The package never calls a provider or the network. The caller passes an `embed` function.
 - Every function accepts `number[]` and `Float32Array`, and the hot loops allocate nothing per item.
-- Cosine similarity comes from [`search`](../search/README.md), batching by tokens from [`chunk`](../chunk/README.md), and the seeded source for clustering from [`random`](../random/README.md).
+- Vectors of different lengths are a `RangeError` in every function.
+- A zero vector has no direction: its cosine similarity with anything is `0`, and normalizing it gives zeros. No function gives `NaN` for it.
+- A search, grouping or storage function that would give a wrong result for a `NaN` or `Infinity` component throws a `RangeError`.
+- Cosine similarity of two vectors is `getCosineSimilarity` of [`search`](../search/README.md), and the package exports no other. The loops that compare many vectors compute it in `utils/vector.util.ts`. Batching by tokens comes from [`chunk`](../chunk/README.md), and the seeded source for clustering from [`random`](../random/README.md).
 
 <br />
 
@@ -165,7 +111,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-- 🟠 **Q-001 — Should `createEmbeddingCache` build on the planned [`cache`](../cache/README.md) package?** Raised 2026-12-23. Default applied: yes, once that package exists; until then it uses a plain `Map`.
+- 🟠 **Q-001 — Should `createEmbeddingCache` build on the planned [`cache`](../cache/README.md) package?** Raised 2026-12-23. Default applied: no. It takes a store from the caller, any object with `get` and `set`, and has a bounded store in memory of its own, so it depends on no other cache.
 
 <br />
 
@@ -175,12 +121,12 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-| Task                                                                                            | Depends on      | Status   |
-| ----------------------------------------------------------------------------------------------- | --------------- | -------- |
-| [embedding/T-001](./T-001-create-the-package.md): Create the embedding package with vector math | —               | 🟢 ready |
-| [embedding/T-002](./T-002-vector-search.md): Add nearest-vector search and an index             | embedding/T-001 | ⬜ todo  |
-| [embedding/T-003](./T-003-storage-and-clustering.md): Add vector storage and clustering         | embedding/T-001 | ⬜ todo  |
-| [embedding/T-004](./T-004-batching.md): Add batched embedding                                   | embedding/T-001 | ⬜ todo  |
+| Task                                                                                            | Depends on      | Status  |
+| ----------------------------------------------------------------------------------------------- | --------------- | ------- |
+| [embedding/T-001](./T-001-create-the-package.md): Create the embedding package with vector math | —               | ✅ done |
+| [embedding/T-002](./T-002-vector-search.md): Add nearest-vector search and an index             | embedding/T-001 | ✅ done |
+| [embedding/T-003](./T-003-storage-and-clustering.md): Add vector storage and clustering         | embedding/T-001 | ✅ done |
+| [embedding/T-004](./T-004-batching.md): Add batched embedding                                   | embedding/T-001 | ✅ done |
 
 <!-- END GENERATED tasks -->
 
@@ -189,4 +135,4 @@ The repo-wide decisions that govern this package live in [product](../../product
 <h2 id="zoom">🔭 Zoom</h2>
 
 - Up: [brain](../../README.md) · [product](../../product.md)
-- Manual: none yet; embedding/T-001 writes `docs/project/embedding/`
+- Manual: the chapters of [`project/embedding`](../../../project/embedding/README.md) that describe this module
