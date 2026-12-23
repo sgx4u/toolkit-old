@@ -1,7 +1,7 @@
 <div align="center">
 <h1 align="center">⚙️ @sgx4u/glob-toolkit ⚙️</h1>
 
-<h3 align="center">Matches paths against glob patterns, and turns a glob into a regular expression.</h3>
+<h3 align="center">Matches paths against glob patterns, turns a glob into a regular expression, and escapes names.</h3>
 
 <p align="center">
     <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/glob-toolkit` is 2 functions for glob patterns such as `src/**/*.ts`: check a path against one, and turn one into a regular expression. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
+`@sgx4u/glob-toolkit` is 3 functions for glob patterns such as `src/**/*.ts`: check a path against one or a list, turn one into a regular expression, and escape a file name. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -40,7 +40,7 @@ Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`req
 <h2 id="usage">💡 Usage</h2>
 
 ```ts
-import { globToRegExp, matchesGlob } from "@sgx4u/glob-toolkit";
+import { escapeGlob, globToRegExp, matchesGlob } from "@sgx4u/glob-toolkit";
 
 matchesGlob({ path: "src/index.ts", pattern: "src/*.ts" });
 // true
@@ -50,6 +50,12 @@ matchesGlob({ path: "readme.md", pattern: ["*.ts", "*.md"] });
 
 globToRegExp("*.ts").test("src/index.ts");
 // false
+
+matchesGlob({ path: "src/a.test.ts", pattern: ["src/**", "!src/*.test.ts"] });
+// false
+
+escapeGlob("app/[id]");
+// "app/\\[id\\]"
 ```
 
 <br />
@@ -58,23 +64,28 @@ globToRegExp("*.ts").test("src/index.ts");
 
 - **Nothing is mutated, and nothing throws.** No function changes its input, and every list or object it makes is a separate one.
 - **Paths use `/`.** Turn a Windows `\` into `/` before the call. In a pattern, `\` escapes the next character.
-- **A leading dot is special.** `*` does not match `.env` unless you pass `dot: true`.
-- **Use `matchesGlob` for patterns you did not write.** It runs in time linear in the path. A regular expression made from a stranger's pattern can be slow.
-- **Limits.** A pattern that expands past 256 brace alternatives, or nests braces deeper than 64, matches nothing.
+- **A list applies in order.** A `!` pattern takes away what earlier ones matched. A list of only `!` patterns starts with every path.
+- **Braces work inside groups.** `!(*.{test,spec}).ts` is `!(*.test|*.spec).ts`.
+- **A leading `./` is ignored**, in the path and in the pattern.
+- **A leading dot is special.** `*` does not match `.env` unless you pass `dot: true`. `**` skips hidden names too, so in `["**/.env*", "!node_modules/**"]` the exclusion does not take away `node_modules/pkg/.env` without it.
+- **`.` and `..` are never matched by a wildcard**, also with `dot: true`.
+- **`matchesGlob` never backtracks.** Its time grows with the length of the pattern, with each brace alternative written out, times the path length.
+- **Limits.** Braces that expand past 256 alternatives, nest deeper than 64 or take more than 1 million characters to expand, a group that braces give more than 256 options, more than 32 `!(…)` groups, groups nested deeper than 64, and a `!(…)` inside `*(…)` or `+(…)` match nothing. `globToRegExp` also gives an expression that matches nothing for a pattern that could backtrack badly, whose source would be longer than 30,000 characters, or whose `!(…)` copies pass 100,000 pieces; its `source` is then `(?!)`.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.
 
 <br />
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/glob-toolkit/v1/packages/glob/FUNCTIONS.md) lists all 2 in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/glob-toolkit/v1/packages/glob/FUNCTIONS.md) lists all 3 in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="globs">Globs</h3>
 
-Match a path, or build the expression that does.
+Match a path, build the expression that does, or escape a name.
 
-- [`matchesGlob`](https://github.com/sgx4u/toolkit/blob/release/glob-toolkit/v1/packages/glob/src/matches-glob/matches-glob.ts) — Reports whether `path` matches a glob `pattern`.
+- [`matchesGlob`](https://github.com/sgx4u/toolkit/blob/release/glob-toolkit/v1/packages/glob/src/matches-glob/matches-glob.ts) — Reports whether `path` matches a glob `pattern`, or a list of patterns with `!` exclusions.
 - [`globToRegExp`](https://github.com/sgx4u/toolkit/blob/release/glob-toolkit/v1/packages/glob/src/glob-to-reg-exp/glob-to-reg-exp.ts) — Builds an anchored regular expression from a glob `pattern`.
+- [`escapeGlob`](https://github.com/sgx4u/toolkit/blob/release/glob-toolkit/v1/packages/glob/src/escape-glob/escape-glob.ts) — Escapes the glob characters of `text`, so the pattern matches only that text.
 
 <br />
 
