@@ -1,15 +1,20 @@
+import { removeInvisibleCharacters } from "../utils/invisible-characters.util.js";
 import type {
     ParseSearchQueryArgumentsType,
     SearchQueryTermType,
 } from "./parse-search-query.type.js";
 
-const exclusionExpression = /-(?=[^\s-])/y;
-const fieldExpression = /([^\s:"\u201C\u201D]+):(?=\S)/y;
+// `\s` holds U+FEFF, which is part of a word here, so it is named beside it.
+const exclusionExpression = /-(?=[^\s-]|\uFEFF)/y;
+const fieldExpression = /((?:[^\s:"\u201C\u201D]|\uFEFF)+):(?=\S|\uFEFF)/y;
 const phraseExpression = /["\u201C\u201D]([^"\u201C\u201D]*)["\u201C\u201D]?/y;
+
+/** White space, or an invisible character before a term. */
+const betweenTermsExpression = /\s|[\u00AD\u200C\u2060\uFEFF]|\u200D/;
 
 /** A word, with the quoted value of a name that is no field. */
 const wordExpression =
-    /(?:(?!:["\u201C\u201D])\S)*(?::["\u201C\u201D][^"\u201C\u201D]*["\u201C\u201D]?)?/y;
+    /(?:(?!:["\u201C\u201D])(?:\S|\uFEFF))*(?::["\u201C\u201D][^"\u201C\u201D]*["\u201C\u201D]?)?/y;
 
 /**
  * Reads what people type in a search box, in order.
@@ -22,7 +27,9 @@ const wordExpression =
  * followed by `:` and a value is a field, except that `http://x` and `10:30`
  * stay words. A quote opens a phrase at the start of a term or of a field's
  * value, an unclosed one runs to the end, and curly double quotes work as
- * straight ones. An empty phrase is left out. There are no boolean
+ * straight ones. A soft hyphen or another invisible character inside a word
+ * does not end it and stays in the term's `text`; a field name is read
+ * without them. An empty phrase is left out. There are no boolean
  * operators: `AND` and `OR` are ordinary words. Empty text returns `[]`.
  * The call takes the bare text or one arguments object. Nothing throws and
  * no input is mutated.
@@ -34,6 +41,7 @@ const wordExpression =
  * // [{ text: "hello", isPhrase: false, isExcluded: false, field: "title" }]
  * parseSearchQuery("http://x 10:30")
  * // [{ text: "http://x", isPhrase: false, isExcluded: false }, { text: "10:30", isPhrase: false, isExcluded: false }]
+ * @see {@link matchesSearchQuery} Applies the terms to an item.
  */
 export function parseSearchQuery(
     input: string | ParseSearchQueryArgumentsType,
@@ -42,11 +50,11 @@ export function parseSearchQuery(
         typeof input === "string" ? { text: input } : input;
     const listed =
         fields &&
-        new Map(fields.map((name) => [name.toLowerCase(), name] as const));
+        new Map(fields.map((name) => [toFieldKey(name), name] as const));
     const terms: SearchQueryTermType[] = [];
     let index = 0;
     while (index < text.length) {
-        if (/\s/u.test(text.charAt(index))) {
+        if (betweenTermsExpression.test(text.charAt(index))) {
             index += 1;
             continue;
         }
@@ -62,7 +70,7 @@ export function parseSearchQuery(
         const term = phrase ?? matchAt(wordExpression, text, index)!;
         index += term[0].length;
         const value = phrase?.[1] ?? term[0];
-        if (value === "") continue;
+        if (removeInvisibleCharacters(value) === "") continue;
         terms.push({
             text: value,
             isPhrase: phrase !== undefined,
@@ -94,8 +102,15 @@ function readField(
     isUrl: boolean,
     listed: ReadonlyMap<string, string> | undefined,
 ): string | undefined {
-    if (listed !== undefined) return listed.get(name.toLowerCase());
-    const isField = !isUrl && /^[\w-]+$/.test(name) && !/^\d+$/.test(name);
+    if (listed !== undefined) return listed.get(toFieldKey(name));
+    const visible = removeInvisibleCharacters(name);
+    const isField =
+        !isUrl && /^[\w-]+$/.test(visible) && !/^\d+$/.test(visible);
 
-    return isField ? name : undefined;
+    return isField ? visible : undefined;
+}
+
+/** A field name as it is compared. */
+function toFieldKey(name: string): string {
+    return removeInvisibleCharacters(name).toLowerCase();
 }
