@@ -96,6 +96,18 @@ describe("chunkBySimilarity", () => {
         ]);
     });
 
+    it("does not split when every neighbour distance is the same", () => {
+        const chunks = chunkBySimilarity({
+            segments: [
+                { text: "a", embedding: [1, 14, 0] },
+                { text: "b", embedding: [6, 1, 15] },
+                { text: "a", embedding: [1, 14, 0] },
+            ],
+        });
+
+        expect(chunks.map((chunk) => chunk.text)).toEqual(["a b a"]);
+    });
+
     it("does not split two segments on the default percentile", () => {
         expect(chunkBySimilarity({ segments: [cats, rockets] })).toHaveLength(
             1,
@@ -401,5 +413,5 @@ function percentileSlow(values: readonly number[], percentile: number): number {
     const upper = Math.ceil(rank);
     const weight = rank - lower;
 
-    return sorted[lower]! * (1 - weight) + sorted[upper]! * weight;
+    return sorted[lower]! + (sorted[upper]! - sorted[lower]!) * weight;
 }
