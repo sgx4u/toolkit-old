@@ -2,13 +2,13 @@
 id: email
 type: module
 code: [packages/email/]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 <div align="center">
 <h1 align="center">⚙️ Email ⚙️</h1>
 
-<h3 align="center">Normalizes email addresses, suggests fixes for typos, and spots disposable, free and role addresses.</h3>
+<h3 align="center">Reads and writes email addresses and replies, suggests fixes for typos, and spots disposable, free and role addresses.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
@@ -18,7 +18,7 @@ updated: 2026-12-22
 <br />
 
 > [!NOTE]
-> **5 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/email`](../../../project/email/README.md).
+> **8 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/email`](../../../project/email/README.md).
 
 <br />
 
@@ -39,10 +39,12 @@ updated: 2026-12-22
 1. `getEmailSuggestion` corrects one typing slip in the domain of a large mail provider, and stays silent when the domain can belong to someone else.
 2. `normalizeEmail` writes the [mailbox form](../../../glossary.md#email-words) of an address, by the rules of its provider.
 3. `isDisposableEmail`, `isFreeEmailProvider` and `isRoleEmail` answer from a list.
-4. Nothing throws and nothing mutates its input.
-5. One entry point, `@sgx4u/email-toolkit`, with tree-shakeable named exports that take their options on each call, and one dependency, `@sgx4u/validate-toolkit`, whose `isEmail` decides what an email address is.
+4. `parseEmailAddresses` reads the names and addresses of a recipient list or a header and reports what it refuses, and `formatEmailAddress` writes one without letting a name add a header.
+5. `extractEmailReply` keeps what the sender of a plain-text mail wrote, and gives the whole text when nothing would be left.
+6. Nothing throws and nothing mutates its input.
+7. One entry point, `@sgx4u/email-toolkit`, with tree-shakeable named exports that take their options on each call, and one dependency, `@sgx4u/validate-toolkit`, whose `isEmail` decides what an email address is.
 
-**Out of scope:** checking the format, which is `isEmail` of the [`validate`](../validate/README.md) package; DNS lookups; sending mail; hiding an address, which is the [`redact`](../redact/README.md) package's.
+**Out of scope:** checking the format, which is `isEmail` of the [`validate`](../validate/README.md) package; DNS lookups; sending mail; reading raw MIME, HTML bodies or encoded words; hiding an address, which is the [`redact`](../redact/README.md) package's.
 **Done when:** the package passes `pnpm check` and its docs match the code.
 
 <br />

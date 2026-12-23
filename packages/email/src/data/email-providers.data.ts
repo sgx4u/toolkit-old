@@ -2,6 +2,9 @@
  * The domains of common mail providers that `getEmailSuggestion` can suggest.
  *
  * Collected by hand from the addresses each provider offers or has offered.
+ * `outlook.cm` and `outlook.co` are listed so that they are not read as a slip
+ * of `outlook.com`: their MX records named Microsoft's consumer mail servers
+ * on 2026-12-23. `hotmail.com.mx` accepted no mail that day and is left out.
  */
 export const emailProviderDomains: readonly string[] = [
     "aol.com",
@@ -24,7 +27,6 @@ export const emailProviderDomains: readonly string[] = [
     "hotmail.com.ar",
     "hotmail.com.au",
     "hotmail.com.br",
-    "hotmail.com.mx",
     "hotmail.de",
     "hotmail.es",
     "hotmail.fr",
@@ -45,6 +47,8 @@ export const emailProviderDomains: readonly string[] = [
     "me.com",
     "msn.com",
     "outlook.com",
+    "outlook.cm",
+    "outlook.co",
     "outlook.com.au",
     "outlook.de",
     "outlook.es",
