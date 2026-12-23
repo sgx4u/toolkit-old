@@ -394,6 +394,13 @@
 
 <br />
 
+<h2 id="types-words">🧬 Types words</h2>
+
+- **Branded type** — a base type with a tag, so two values of the same base type cannot be mixed up. `Brand` makes one. See [types](./brain/modules/types/README.md).
+- **Built-in** — a function, date, regular expression, promise, error or other object of the runtime, which the types of this package leave as it is.
+
+<br />
+
 <h2 id="unicode-words">🕵️ Unicode words</h2>
 
 - **Confusable skeleton** — the form that two look-alike texts share, such as `paypal` in Latin letters and with a Cyrillic `а`. See [unicode](./brain/modules/unicode/README.md).
