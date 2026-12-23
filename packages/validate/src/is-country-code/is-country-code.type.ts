@@ -13,4 +13,11 @@ export type IsCountryCodeArgumentsType = {
      * @defaultValue `"either"`
      */
     format?: CountryCodeFormatType;
+    /**
+     * Also accept Kosovo's `XK` and `XKX`. ISO 3166-1 does not assign them,
+     * but the European Union and many address forms use them.
+     *
+     * @defaultValue `false`
+     */
+    isKosovoAllowed?: boolean;
 };
