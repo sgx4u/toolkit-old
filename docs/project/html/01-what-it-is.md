@@ -1,7 +1,7 @@
 <div align="center">
 <h1 align="center">📰 What @sgx4u/html-toolkit Is 📰</h1>
 
-<h3 align="center">Escapes and decodes HTML text, parses HTML into a tree, cleans untrusted HTML by an allowlist and takes its readable text.</h3>
+<h3 align="center">Escapes, parses, searches, cleans, shortens and writes HTML, takes its text and page details, and links the addresses in plain text.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/CHAPTER_1/2-2563eb?style=for-the-badge&labelColor=353535" alt="Chapter 1 of 2" />
@@ -13,7 +13,7 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-`@sgx4u/html-toolkit` is a set of 7 functions that escape text for HTML, read it back, parse HTML, clean untrusted HTML and take its text. It never changes what you give it, it never throws, and it has no dependencies.
+`@sgx4u/html-toolkit` is a set of 12 functions that escape text for HTML, read it back, parse, search, write, clean and shorten HTML, take its text and page details, and link the addresses in plain text. It never changes what you give it, it never throws, and its one dependency is `@sgx4u/string-toolkit`.
 
 <br />
 
@@ -26,8 +26,12 @@
 - Parse a page or a fragment into a tree
 - Keep only the safe part of someone else's HTML
 - Turn HTML into plain text
+- Find the links, prices or tables of a page, change them and write the page back
+- Shorten a description and keep its bold text and links
+- Read the title and picture of a page for a link preview
+- Show a chat message with clickable web and email addresses
 
-It does not render HTML, and it is not the full parser of a browser.
+It does not render HTML, and it is not the full parser of a browser. It knows only simple CSS selectors.
 
 The [Functions section of the package README](../../../packages/html/README.md#functions) lists every function.
 
