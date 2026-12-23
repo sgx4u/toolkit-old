@@ -87,6 +87,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  *
+ * - Capitals and official languages the sources above do not give are listed in
+ *   scripts/sources.json.
+ *
  * Written by scripts/write-data.mjs. Do not edit by hand.
  */
 import type { CountryType } from "../get-country/get-country.type.js";
@@ -447,7 +450,7 @@ export const COUNTRIES: readonly CountryType[] = [
         continent: "SA",
         capital: "Sucre",
         currencies: ["BOB"],
-        languages: ["es", "qu", "ay"],
+        languages: ["es", "qu", "ay", "gn"],
         callingCode: "591",
         topLevelDomain: ".bo",
     },
@@ -612,7 +615,7 @@ export const COUNTRIES: readonly CountryType[] = [
         continent: "EU",
         capital: "Bern",
         currencies: ["CHF"],
-        languages: ["de", "fr", "it"],
+        languages: ["de", "fr", "it", "rm"],
         callingCode: "41",
         topLevelDomain: ".ch",
     },
@@ -730,7 +733,7 @@ export const COUNTRIES: readonly CountryType[] = [
         numeric: "531",
         name: "Curaçao",
         continent: "NA",
-        capital: " Willemstad",
+        capital: "Willemstad",
         currencies: ["XCG"],
         languages: ["nl"],
         callingCode: "599",
@@ -1377,7 +1380,7 @@ export const COUNTRIES: readonly CountryType[] = [
         continent: "AS",
         capital: "Baghdad",
         currencies: ["IQD"],
-        languages: ["ar"],
+        languages: ["ar", "ku"],
         callingCode: "964",
         topLevelDomain: ".iq",
     },
@@ -1591,7 +1594,7 @@ export const COUNTRIES: readonly CountryType[] = [
         numeric: "398",
         name: "Kazakhstan",
         continent: "AS",
-        capital: "Nur-Sultan",
+        capital: "Astana",
         currencies: ["KZT"],
         languages: ["ru", "kk"],
         callingCode: "7",
@@ -1821,7 +1824,7 @@ export const COUNTRIES: readonly CountryType[] = [
         continent: "EU",
         capital: "Skopje",
         currencies: ["MKD"],
-        languages: ["mk"],
+        languages: ["mk", "sq"],
         callingCode: "389",
         topLevelDomain: ".mk",
     },
@@ -1915,7 +1918,7 @@ export const COUNTRIES: readonly CountryType[] = [
         numeric: "500",
         name: "Montserrat",
         continent: "NA",
-        capital: "Plymouth",
+        capital: "Brades",
         currencies: ["XCD"],
         languages: ["en"],
         callingCode: "1",
@@ -2310,7 +2313,7 @@ export const COUNTRIES: readonly CountryType[] = [
         numeric: "585",
         name: "Palau",
         continent: "OC",
-        capital: "Melekeok",
+        capital: "Ngerulmud",
         currencies: ["USD"],
         languages: ["en"],
         callingCode: "680",
@@ -2396,7 +2399,7 @@ export const COUNTRIES: readonly CountryType[] = [
         continent: "AF",
         capital: "Kigali",
         currencies: ["RWF"],
-        languages: ["rw", "en", "fr"],
+        languages: ["rw", "en", "fr", "sw"],
         callingCode: "250",
         topLevelDomain: ".rw",
     },
@@ -3062,7 +3065,7 @@ export const COUNTRIES: readonly CountryType[] = [
         continent: "AF",
         capital: "Pretoria",
         currencies: ["ZAR"],
-        languages: ["en"],
+        languages: ["en", "zu", "xh", "af", "tn", "st", "ts", "ss", "ve", "nr"],
         callingCode: "27",
         topLevelDomain: ".za",
     },
@@ -3086,7 +3089,7 @@ export const COUNTRIES: readonly CountryType[] = [
         continent: "AF",
         capital: "Harare",
         currencies: ["ZWG", "USD"],
-        languages: ["sn", "en", "nd"],
+        languages: ["sn", "en", "nd", "ny", "ve", "tn", "st", "ts", "xh"],
         callingCode: "263",
         topLevelDomain: ".zw",
     },

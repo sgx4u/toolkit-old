@@ -39,8 +39,20 @@
  * - European Economic Area: the European Union, Iceland, Liechtenstein and
  *   Norway. Schengen area: the European Economic Area without Cyprus and Ireland,
  *   and Switzerland.
- * - SEPA: the European Payments Council, EPC409-09 version 7.0 of 22 May 2025.
+ * - SEPA: the European Payments Council, EPC409-09 version 8.0 of
+ *   24 December 2025.
  * - EFTA, the Gulf Cooperation Council and ASEAN: their member states.
+ *
+ * Each list was checked on 2026-12-23 against:
+ *
+ * - europeanUnion: https://european-union.europa.eu/principles-countries-history/eu-countries_en
+ * - eurozone: https://european-union.europa.eu/institutions-law-budget/euro/countries-using-euro_en
+ * - europeanEconomicArea: https://www.efta.int/eea
+ * - europeanFreeTradeAssociation: https://www.efta.int/about-efta/european-free-trade-association
+ * - schengenArea: https://home-affairs.ec.europa.eu/policies/schengen/schengen-area_en
+ * - sepa: https://www.europeanpaymentscouncil.eu/document-library/other/epc-list-sepa-scheme-countries
+ * - gulfCooperationCouncil: https://www.gcc-sg.org/en/AboutUs/Pages/default.aspx
+ * - asean: https://www.meti.gov.sg/trade-international-economic-relations/international-platforms-/association-of-southeast-asian-nations--asean-/
  *
  * Written by scripts/write-data.mjs. Do not edit by hand.
  */

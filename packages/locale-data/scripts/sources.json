@@ -58,7 +58,7 @@
             "Democratic Republic of the Congo",
             "Congo, The Democratic Republic of the"
         ],
-        "CG": ["Republic of the Congo"],
+        "CG": ["Republic of the Congo", "Congo"],
         "CN": ["PRC", "People's Republic of China"],
         "CV": ["Cape Verde"],
         "GB": [
@@ -68,7 +68,11 @@
         ],
         "IE": ["Republic of Ireland"],
         "IR": ["Islamic Republic of Iran", "Iran, Islamic Republic of"],
-        "KP": ["DPRK", "Democratic People's Republic of Korea"],
+        "KP": [
+            "DPRK",
+            "Democratic People's Republic of Korea",
+            "Korea, Democratic People's Republic of"
+        ],
         "KR": ["Republic of Korea", "Korea, Republic of"],
         "LA": ["Lao People's Democratic Republic", "Lao"],
         "MD": ["Republic of Moldova", "Moldova, Republic of"],
@@ -87,11 +91,199 @@
             "United States of America",
             "America"
         ],
-        "VA": ["Vatican", "Holy See"],
+        "VA": ["Vatican", "Holy See", "Holy See (Vatican City State)"],
         "VE": [
             "Bolivarian Republic of Venezuela",
             "Venezuela, Bolivarian Republic of"
         ],
-        "VN": ["Viet Nam"]
+        "VN": ["Viet Nam"],
+        "BQ": ["Bonaire, Sint Eustatius and Saba"],
+        "FK": ["Falkland Islands (Malvinas)"],
+        "FM": [
+            "Federated States of Micronesia",
+            "Micronesia, Federated States of"
+        ],
+        "MF": ["Saint Martin (French part)"],
+        "PS": ["Palestine, State of"],
+        "SX": ["Sint Maarten (Dutch part)"],
+        "TW": ["Taiwan, Province of China"],
+        "VG": ["Virgin Islands, British"],
+        "VI": ["Virgin Islands, U.S."]
+    },
+    "subdivisionNames": [
+        {
+            "note": "Iran: CLDR puts names of other provinces on the codes. Wikidata, English label of the item with this P300 code (CC0), checked 2026-12-23.",
+            "names": {
+                "IR-00": "Markazi",
+                "IR-01": "Gilan",
+                "IR-02": "Mazandaran",
+                "IR-03": "East Azerbaijan",
+                "IR-04": "West Azerbaijan",
+                "IR-05": "Kermanshah",
+                "IR-06": "Khuzestan",
+                "IR-07": "Fars",
+                "IR-08": "Kerman",
+                "IR-09": "Razavi Khorasan",
+                "IR-10": "Isfahan",
+                "IR-11": "Sistan and Baluchestan",
+                "IR-12": "Kurdistan",
+                "IR-13": "Hamadan",
+                "IR-14": "Chaharmahal and Bakhtiari",
+                "IR-15": "Lorestan",
+                "IR-16": "Ilam",
+                "IR-17": "Kohgiluyeh and Boyer-Ahmad",
+                "IR-18": "Bushehr",
+                "IR-19": "Zanjan",
+                "IR-20": "Semnan",
+                "IR-21": "Yazd",
+                "IR-22": "Hormozgan",
+                "IR-23": "Tehran",
+                "IR-24": "Ardabil",
+                "IR-25": "Qom",
+                "IR-26": "Qazvin",
+                "IR-27": "Golestan",
+                "IR-28": "North Khorasan",
+                "IR-29": "South Khorasan",
+                "IR-30": "Alborz"
+            }
+        },
+        {
+            "note": "Morocco: CLDR has the regions of before 2015 on the codes of the present ones. Wikidata, English label of the item with this P300 code (CC0), checked 2026-12-23.",
+            "names": {
+                "MA-10": "Guelmim-Oued Noun",
+                "MA-11": "Laâyoune-Sakia El Hamra",
+                "MA-12": "Dakhla-Oued Ed-Dahab",
+                "MA-01": "Tanger-Tétouan-Al Hoceïma",
+                "MA-02": "Oriental",
+                "MA-03": "Fès-Meknès",
+                "MA-04": "Rabat-Salé-Kénitra",
+                "MA-05": "Béni Mellal-Khénifra",
+                "MA-06": "Casablanca-Settat",
+                "MA-07": "Marrakesh-Safi",
+                "MA-08": "Drâa-Tafilalet",
+                "MA-09": "Souss-Massa"
+            }
+        },
+        {
+            "note": "Nepal: the provinces have names. Wikidata, English label of the item with this P300 code (CC0), checked 2026-12-23.",
+            "names": {
+                "NP-P1": "Koshi",
+                "NP-P2": "Madhesh",
+                "NP-P3": "Bagmati",
+                "NP-P5": "Lumbini",
+                "NP-P7": "Sudurpashchim"
+            }
+        },
+        {
+            "note": "Burkina Faso: the regions were renamed in 2025. Wikidata, English label of the item with this P300 code (CC0), checked 2026-12-23.",
+            "names": {
+                "BF-10": "Yaadga",
+                "BF-11": "Oubri",
+                "BF-12": "Liptako",
+                "BF-13": "Djôrô",
+                "BF-01": "Bankui",
+                "BF-02": "Tannounyan",
+                "BF-03": "Kadiogo",
+                "BF-04": "Nakambé",
+                "BF-05": "Kuilsé",
+                "BF-06": "Nando",
+                "BF-07": "Nazinon",
+                "BF-08": "Goulmou",
+                "BF-09": "Guiriko"
+            }
+        },
+        {
+            "note": "Bangladesh: English spellings changed in 2018. Wikidata, English label of the item with this P300 code (CC0), checked 2026-12-23.",
+            "names": {
+                "BD-10": "Chattogram",
+                "BD-22": "Jashore",
+                "BD-B": "Chattogram Division",
+                "BD-03": "Bogura",
+                "BD-06": "Barishal",
+                "BD-08": "Cumilla"
+            }
+        },
+        {
+            "note": "Ukraine: CLDR has colloquial names of the regions. Wikidata, English label of the item with this P300 code (CC0), checked 2026-12-23.",
+            "names": {
+                "UA-05": "Vinnytsia Oblast",
+                "UA-07": "Volyn Oblast",
+                "UA-09": "Luhansk Oblast",
+                "UA-12": "Dnipropetrovsk Oblast",
+                "UA-14": "Donetsk Oblast",
+                "UA-18": "Zhytomyr Oblast",
+                "UA-21": "Zakarpattia Oblast",
+                "UA-23": "Zaporizhzhia Oblast",
+                "UA-26": "Ivano-Frankivsk Oblast",
+                "UA-32": "Kyiv Oblast",
+                "UA-35": "Kirovohrad Oblast",
+                "UA-46": "Lviv Oblast",
+                "UA-48": "Mykolaiv Oblast",
+                "UA-51": "Odesa Oblast",
+                "UA-53": "Poltava Oblast",
+                "UA-56": "Rivne Oblast",
+                "UA-59": "Sumy Oblast",
+                "UA-61": "Ternopil Oblast",
+                "UA-63": "Kharkiv Oblast",
+                "UA-65": "Kherson Oblast",
+                "UA-68": "Khmelnytskyi Oblast",
+                "UA-71": "Cherkasy Oblast",
+                "UA-74": "Chernihiv Oblast"
+            }
+        },
+        {
+            "note": "Renamed, wrong or missing in CLDR. Wikidata, English label of the item with this P300 code (CC0), checked 2026-12-23.",
+            "names": {
+                "AZ-XA": "Khankendi",
+                "CD-BC": "Kongo Central",
+                "CN-NM": "Inner Mongolia",
+                "NI-AN": "North Caribbean Coast",
+                "NI-AS": "South Caribbean Coast",
+                "NO-54": "Troms og Finnmark",
+                "PH-COM": "Davao de Oro",
+                "UG-331": "Omoro",
+                "VE-X": "La Guaira"
+            }
+        }
+    ],
+    "unnamedSubdivisions": ["CN-HK", "CN-MO", "CN-TW"],
+    "capitals": {
+        "note": "Where GeoNames differs from Wikidata (CC0) or is outdated; checked 2026-12-23. GQ: decree of January 2026.",
+        "names": {
+            "GQ": "Ciudad de la Paz",
+            "KZ": "Astana",
+            "MS": "Brades",
+            "PW": "Ngerulmud"
+        }
+    },
+    "officialLanguages": {
+        "note": "Languages CLDR does not mark as official that the constitution or law makes official in the whole country; checked 2026-12-23.",
+        "codes": {
+            "BO": ["gn"],
+            "CH": ["rm"],
+            "IQ": ["ku"],
+            "MK": ["sq"],
+            "RW": ["sw"],
+            "ZA": ["af", "nr", "ss", "st", "tn", "ts", "ve", "xh", "zu"],
+            "ZW": ["ny", "st", "tn", "ts", "ve", "xh"]
+        }
+    },
+    "groupSources": {
+        "checked": "2026-12-23",
+        "pages": {
+            "europeanUnion": "https://european-union.europa.eu/principles-countries-history/eu-countries_en",
+            "eurozone": "https://european-union.europa.eu/institutions-law-budget/euro/countries-using-euro_en",
+            "europeanEconomicArea": "https://www.efta.int/eea",
+            "europeanFreeTradeAssociation": "https://www.efta.int/about-efta/european-free-trade-association",
+            "schengenArea": "https://home-affairs.ec.europa.eu/policies/schengen/schengen-area_en",
+            "sepa": "https://www.europeanpaymentscouncil.eu/document-library/other/epc-list-sepa-scheme-countries",
+            "gulfCooperationCouncil": "https://www.gcc-sg.org/en/AboutUs/Pages/default.aspx",
+            "asean": "https://www.meti.gov.sg/trade-international-economic-relations/international-platforms-/association-of-southeast-asian-nations--asean-/"
+        }
+    },
+    "pinned": {
+        "geoNames": "f0693bb94cbc5492d0b68fceb54b04b2addd0a710fb2f34e6e19268d61479512",
+        "six": "0a02b74bc807b11dccfb6402d9e9d39b3b0fd0d02d20306172c1b5c69d9cbe36",
+        "libraryOfCongress": "bcda74e0c2bfd302f4431bd6367a4de129b8b0d22877c1b57a2d50f3f0434789"
     }
 }

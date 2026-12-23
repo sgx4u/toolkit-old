@@ -25,6 +25,27 @@ describe("getCountry", () => {
         });
     });
 
+    it("has present capitals without stray space", () => {
+        expect(getCountry("KZ")?.capital).toBe("Astana");
+        expect(getCountry("CW")?.capital).toBe("Willemstad");
+        expect(getCountry("GQ")?.capital).toBe("Ciudad de la Paz");
+        expect(getCountry("MS")?.capital).toBe("Brades");
+        expect(getCountry("PW")?.capital).toBe("Ngerulmud");
+        for (const { capital } of COUNTRIES) {
+            expect(capital).toBe(capital?.trim());
+        }
+    });
+
+    it("lists the languages official in the whole country", () => {
+        expect([...(getCountry("ZA")?.languages ?? [])].sort()).toEqual(
+            "af en nr ss st tn ts ve xh zu".split(" ").sort(),
+        );
+        expect(getCountry("CH")?.languages).toContain("rm");
+        expect(getCountry("IQ")?.languages).toContain("ku");
+        expect(getCountry("IN")?.languages).toEqual(["hi", "en"]);
+        expect(getCountry("ES")?.languages).toEqual(["es"]);
+    });
+
     it("returns undefined for an unknown code", () => {
         for (const code of ["", "UK", "ZZ", "0000", " IN", "constructor"]) {
             expect(getCountry(code)).toBeUndefined();

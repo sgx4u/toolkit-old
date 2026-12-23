@@ -12,7 +12,8 @@ const subdivisionsRead = new Map<CountryCodeType, SubdivisionType[]>();
  * The country is any code `getCountry` reads. The list holds every level of
  * ISO 3166-2: a part of a larger part names it in `parent`, so keep the
  * records without one for the first level, such as the four nations of the
- * United Kingdom. Names are in English. An unknown country, and one with no
+ * United Kingdom. Hong Kong, Macao and Taiwan are countries here, not parts of
+ * China. Names are in English. An unknown country, and one with no
  * parts, gives an empty array. The array is a new one on every call and the
  * records in it are shared.
  *

@@ -22,7 +22,12 @@ export type CountryType = {
     readonly capital?: string;
     /** ISO 4217 codes of the money in use, in the order of the source. */
     readonly currencies: readonly CurrencyCodeType[];
-    /** ISO 639-1 codes of the official languages, the most spoken first. */
+    /**
+     * ISO 639-1 codes of the languages official in the whole country, the most
+     * spoken first. A language official only in a part of it, such as those of
+     * the states of India or Spain, is not listed, and neither is one without
+     * an ISO 639-1 code.
+     */
     readonly languages: readonly LanguageCodeType[];
     /** Telephone country code without `+`, when the country has a numbering plan. */
     readonly callingCode?: string;

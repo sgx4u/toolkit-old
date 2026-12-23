@@ -10,9 +10,13 @@ export type DisplayNameArgumentsType = {
     locale: string | undefined;
 };
 
+/** `tl` and `tw`, which `Intl` names "Filipino" and "Akan". */
+const readAsAnother: ReadonlySet<string> = new Set(["tl", "tw"]);
+
 /**
  * The name of a code in a locale from `Intl.DisplayNames`, or `undefined`
- * when there is no locale or the runtime has no name in it.
+ * when there is no locale, the runtime has no name in it, or it names the code
+ * as another language.
  */
 export function findDisplayName(
     displayNameArguments: DisplayNameArgumentsType,
@@ -21,6 +25,8 @@ export function findDisplayName(
     if (locale === undefined || !isLocaleSupported(functionName, locale)) {
         return undefined;
     }
+
+    if (type === "language" && readAsAnother.has(code)) return undefined;
 
     return new Intl.DisplayNames(locale, { type, fallback: "none" }).of(code);
 }

@@ -8,4 +8,18 @@ describe("toNameKey", () => {
         expect(toNameKey("The Gambia")).toBe("gambia");
         expect(toNameKey(" .-")).toBe("");
     });
+
+    it("reads letters NFKD leaves whole as plain ones", () => {
+        expect(toNameKey("Adıyaman Łódź Đồng Trøndelag")).toBe(
+            "adiyaman lodz dong trondelag",
+        );
+        expect(toNameKey("Hawaiʻi Æ ð þ ħ œ ß")).toBe("hawaii ae d th h oe ss");
+    });
+
+    it("joins dotted initials", () => {
+        expect(toNameKey("U.K.")).toBe("uk");
+        expect(toNameKey("U.A.E")).toBe("uae");
+        expect(toNameKey("Washington D.C.")).toBe("washington dc");
+        expect(toNameKey("St.Lucia")).toBe("saint lucia");
+    });
 });

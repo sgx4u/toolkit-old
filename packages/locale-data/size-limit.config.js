@@ -4,7 +4,7 @@ const sizeLimitConfig = [
         name: "getCountry",
         path: "dist/index.js",
         import: "{ getCountry }",
-        limit: "7.02 kB",
+        limit: "7.08 kB",
         brotli: true,
     },
     {
@@ -32,10 +32,10 @@ const sizeLimitConfig = [
         name: "getSubdivisions",
         path: "dist/index.js",
         import: "{ getSubdivisions }",
-        limit: "42.32 kB",
+        limit: "42.38 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "50.04 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "50.33 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

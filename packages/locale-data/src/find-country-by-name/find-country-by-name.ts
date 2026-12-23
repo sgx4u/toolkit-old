@@ -9,10 +9,12 @@ let countryByName: Map<string, CountryType> | undefined;
  * Returns the country whose English or everyday name matches.
  *
  * Case, accents and punctuation do not count, `&` reads as "and", "St" as
- * "Saint" and a leading "the" is ignored. Everyday and formal names such as
- * "USA", "UK", "South Korea", "Turkey", "Czech Republic" and "Ivory Coast" are
- * known. The whole name must match; part of a name and a code give
- * `undefined`, apart from the codes people use as names, such as "USA".
+ * "Saint" and a leading "the" is ignored. Everyday names such as "USA", "U.K.",
+ * "South Korea", "Turkey", "Czech Republic" and "Ivory Coast" are known, and
+ * the short names of ISO 3166-1 such as "Palestine, State of". Most official
+ * long names, such as "Republic of India", are not. The whole name must match;
+ * part of a name and a code give `undefined`, apart from the codes people use
+ * as names, such as "USA".
  *
  * @example
  * findCountryByName("usa")?.alpha2 // "US"

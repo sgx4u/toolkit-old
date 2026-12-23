@@ -29,7 +29,8 @@ describe("agreement with the validate and phone packages", () => {
     it("holds the currencies isCurrencyCode accepts, and SVC", () => {
         const ours = triples.filter((code) => getCurrency(code) !== undefined);
         const theirs = triples.filter((code) => isCurrencyCode(code));
-        expect(ours).toEqual([...theirs, "SVC"].sort());
+        // isCurrencyCode may or may not accept SVC.
+        expect(ours).toEqual([...new Set([...theirs, "SVC"])].sort());
     });
 
     it("knows every postal code country", () => {

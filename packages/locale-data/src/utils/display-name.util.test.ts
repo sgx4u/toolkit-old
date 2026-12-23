@@ -14,6 +14,19 @@ describe("findDisplayName", () => {
         expect(read("zz")).toBeUndefined();
     });
 
+    it("has no name for a language Intl reads as another", () => {
+        for (const code of ["tl", "tw"]) {
+            expect(
+                findDisplayName({
+                    functionName: "f",
+                    type: "language",
+                    code,
+                    locale: "en",
+                }),
+            ).toBeUndefined();
+        }
+    });
+
     it("rejects a malformed locale", () => {
         expect(() => read("not a locale")).toThrow(
             "f: locale must be a BCP 47 locale, received not a locale",

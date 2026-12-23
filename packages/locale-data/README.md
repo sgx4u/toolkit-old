@@ -98,9 +98,9 @@ The data was checked on 23 December 2026. Each data file holds its notice.
 - **[GeoNames](https://www.geonames.org)**, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): continents, capitals, top-level domains and some country names.
 - **ISO 4217 list one**, published by SIX on 17 September 2026: currency codes, names and minor digits.
 - **ISO 639-2 list of the Library of Congress**: language codes.
-- **Wikidata**, under CC0: the native names CLDR lacks.
+- **Wikidata**, under CC0: the native names CLDR lacks and the subdivision names and capitals that are corrected.
 - **Google libphonenumber** (Apache 2.0) through `@sgx4u/phone-toolkit`: calling codes.
-- **European Payments Council**, EPC409-09 version 7.0: the SEPA area.
+- **European Payments Council**, EPC409-09 version 8.0: the SEPA area.
 
 <br />
 

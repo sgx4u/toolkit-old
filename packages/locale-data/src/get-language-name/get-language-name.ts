@@ -8,12 +8,14 @@ import type { GetLanguageNameArgumentsType } from "./get-language-name.type.js";
  * The call takes the code, or an object with a locale. The code is any code
  * `getLanguage` reads. The name comes from `Intl.DisplayNames`. Without a
  * locale, or when the runtime has no name in it, the result is the English
- * name of the data. An unknown language gives `undefined`.
+ * name of the data. So it is for Tagalog and Twi, which `Intl` names as
+ * Filipino and Akan. An unknown language gives `undefined`.
  *
  * @throws {RangeError} When `locale` is not a BCP 47 locale.
  * @example
  * getLanguageName("de") // "German"
  * getLanguageName({ language: "ger", locale: "es" }) // "alemán"
+ * getLanguageName({ language: "tw", locale: "de" }) // "Twi"
  * getLanguageName("zz") // undefined
  * @see {@link getLanguage} The whole record.
  */

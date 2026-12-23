@@ -4,12 +4,20 @@
  * file was edited by hand.
  *
  * Run it from the package folder: `node scripts/write-data.mjs [cache-folder]`.
- * A file that is already in the cache folder is not downloaded again.
+ * Without a cache folder every source is downloaded again. With one, a file
+ * that is already in it is used. A source without a versioned address is
+ * pinned by the hash in scripts/sources.json: a different file stops the run.
  */
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+    existsSync,
+    mkdirSync,
+    mkdtempSync,
+    readFileSync,
+    writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import process from "node:process";
@@ -26,7 +34,7 @@ const packageFolder = path.resolve(
     "..",
 );
 const cacheFolder = path.resolve(
-    process.argv[2] ?? path.join(tmpdir(), "locale-data-sources"),
+    process.argv[2] ?? mkdtempSync(path.join(tmpdir(), "locale-data-")),
 );
 const sources = JSON.parse(
     readFileSync(path.join(packageFolder, "scripts/sources.json"), "utf8"),
@@ -106,6 +114,21 @@ async function read(url) {
     return text || undefined;
 }
 
+/** Reads a source without a versioned address and checks its pinned hash. */
+async function readPinned(name, url) {
+    const text = await read(url);
+    const hash = createHash("sha256")
+        .update(text?.replaceAll("\r\n", "\n") ?? "")
+        .digest("hex");
+    if (hash !== sources.pinned[name]) {
+        throw new Error(
+            `${url} changed. Review it, then set pinned.${name} to ${hash} and checked to today in scripts/sources.json.`,
+        );
+    }
+
+    return text;
+}
+
 async function readCldr(name) {
     const [pack, ...rest] = name.split("/");
     const text = await read(
@@ -148,18 +171,27 @@ const [territoryNames, codeMappings, currencyData, territoryInfo] = [
     (await supplemental("territoryInfo")).territoryInfo,
 ];
 const geoNames = new Map(
-    (await read("https://download.geonames.org/export/dump/countryInfo.txt"))
+    (
+        await readPinned(
+            "geoNames",
+            "https://download.geonames.org/export/dump/countryInfo.txt",
+        )
+    )
         .split("\n")
         .filter((line) => line !== "" && !line.startsWith("#"))
         .map((line) => line.split("\t"))
         .map((columns) => [columns[0], columns]),
 );
-const sixXml = await read(
+const sixXml = await readPinned(
+    "six",
     "https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml",
 );
 const sixPublished = /Pblshd="([^"]+)"/.exec(sixXml)[1];
 const loc = (
-    await read("https://www.loc.gov/standards/iso639-2/ISO-639-2_utf-8.txt")
+    await readPinned(
+        "libraryOfCongress",
+        "https://www.loc.gov/standards/iso639-2/ISO-639-2_utf-8.txt",
+    )
 )
     .replace(/^\uFEFF/, "")
     .split("\n")
@@ -228,16 +260,22 @@ const alpha2Codes = Object.keys(codeMappings)
     .sort();
 const officialLanguages = (code) => {
     const population = territoryInfo[code]?.languagePopulation ?? {};
-    const codes = Object.entries(population)
-        .filter(([, value]) =>
-            ["official", "de_facto_official"].includes(value._officialStatus),
+    const added = sources.officialLanguages.codes[code] ?? [];
+    const official = Object.entries(population)
+        .filter(
+            ([tag, value]) =>
+                ["official", "de_facto_official"].includes(
+                    value._officialStatus,
+                ) || added.includes(tag),
         )
         .sort(
             (left, right) =>
                 Number(right[1]._populationPercent) -
                 Number(left[1]._populationPercent),
         )
-        .map(([tag]) => tag.split("_")[0])
+        .map(([tag]) => tag);
+    const codes = [...official, ...added]
+        .map((tag) => tag.split("_")[0])
         // Filipino has no ISO 639-1 code; it is written as Tagalog.
         .map((tag) => (tag === "fil" ? "tl" : tag))
         .filter((tag) => languageCodes.has(tag));
@@ -259,7 +297,8 @@ const countries = alpha2Codes.map((code) => {
         numeric: isKosovo ? undefined : codeMappings[code]._numeric,
         name: territoryNames[code],
         continent: columns[8],
-        capital: columns[5] || undefined,
+        capital:
+            sources.capitals.names[code] ?? (columns[5].trim() || undefined),
         currencies: (currencyData[code] ?? [])
             .flatMap((entry) => Object.entries(entry))
             .filter(
@@ -286,7 +325,10 @@ Checked ${sources.checked}. Sources:
 
 - Continent, capital and top-level domain: ${geoNamesNotice}
 
-- Calling codes: ${phoneNotice}`,
+- Calling codes: ${phoneNotice}
+
+- Capitals and official languages the sources above do not give are listed in
+  scripts/sources.json.`,
     `import type { CountryType } from "../get-country/get-country.type.js";
 
 /**
@@ -399,15 +441,25 @@ const containment = (await supplemental("subdivisionContainment"))
 const subdivisionNames = (
     await readCldr("cldr-subdivisions-full/subdivisions/en/en.json")
 ).subdivisions.localeDisplayNames.subdivisions;
+const nameOverrides = new Map(
+    sources.subdivisionNames.flatMap((group) => Object.entries(group.names)),
+);
+const overridden = new Set();
 const subdivisions = {};
 for (const country of alpha2Codes) {
     const entries = [];
     const visit = (parent, parentSuffix) => {
         for (const id of containment[parent]?._contains ?? []) {
             const suffix = id.slice(2).toUpperCase();
-            const name = subdivisionNames[id]?.replace(/[⁰¹²³⁴-⁹]+/g, "");
-            // CN-HK and its like have no name here; they are countries above.
-            if (name === undefined) continue;
+            const code = `${country}-${suffix}`;
+            // CN-HK and its like are countries with a record of their own.
+            if (sources.unnamedSubdivisions.includes(code)) continue;
+            if (nameOverrides.has(code)) overridden.add(code);
+            // Footnote marks of the source are not part of a name.
+            const name = (nameOverrides.get(code) ?? subdivisionNames[id])
+                ?.replace(/[⁰¹²³⁴-⁹†]+/g, "")
+                .trim();
+            if (name === undefined) throw new Error(`No name: ${code}`);
             if (/[;=>]/.test(name)) throw new Error(`Separator in ${name}`);
             entries.push(
                 `${suffix}=${name}${parentSuffix ? `>${parentSuffix}` : ""}`,
@@ -418,11 +470,19 @@ for (const country of alpha2Codes) {
     visit(country);
     if (entries.length > 0) subdivisions[country] = entries.join(";");
 }
+for (const code of nameOverrides.keys()) {
+    if (!overridden.has(code)) throw new Error(`No subdivision: ${code}`);
+}
 writeData(
     "subdivisions.data.ts",
     `The ISO 3166-2 subdivisions of each country, as \`suffix=name\` or
 \`suffix=name>parent suffix\`, joined with ";". Checked ${sources.checked}.
-Source: ${unicodeNotice}`,
+Sources:
+
+- ${unicodeNotice}
+
+- Corrected names: Wikidata (https://www.wikidata.org), under CC0 1.0, listed
+  in scripts/sources.json.`,
     `export const subdivisionsByCountry: Readonly<Record<string, string>> = ${json(subdivisions)};`,
 );
 
@@ -459,8 +519,15 @@ writeData(
 - European Economic Area: the European Union, Iceland, Liechtenstein and
   Norway. Schengen area: the European Economic Area without Cyprus and Ireland,
   and Switzerland.
-- SEPA: the European Payments Council, EPC409-09 version 7.0 of 22 May 2025.
-- EFTA, the Gulf Cooperation Council and ASEAN: their member states.`,
+- SEPA: the European Payments Council, EPC409-09 version 8.0 of
+  24 December 2025.
+- EFTA, the Gulf Cooperation Council and ASEAN: their member states.
+
+Each list was checked on ${sources.groupSources.checked} against:
+
+${Object.entries(sources.groupSources.pages)
+    .map(([group, page]) => `- ${group}: ${page}`)
+    .join("\n")}`,
     `export const countryGroups = ${json(groups)} as const;`,
 );
 

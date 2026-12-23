@@ -13,6 +13,13 @@ describe("findSubdivisionByName", () => {
         expect(find("CA", "Québec")).toBe("CA-QC");
     });
 
+    it("reads names typed with plain letters", () => {
+        expect(find("TR", "Adiyaman")).toBe("TR-02");
+        expect(find("PL", "Lodz")).toBe("PL-10");
+        expect(find("VN", "Dong Nai")).toBe("VN-39");
+        expect(find("NO", "Trondelag")).toBe("NO-50");
+    });
+
     it("reads the code too", () => {
         expect(find("US", " ca ")).toBe("US-CA");
         expect(find("USA", "us-ca")).toBe("US-CA");

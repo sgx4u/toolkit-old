@@ -11,6 +11,8 @@ describe("findCountryByName", () => {
         ["u.s.a.", "US"],
         ["United States of America", "US"],
         ["UK", "GB"],
+        ["U.K.", "GB"],
+        ["U.A.E.", "AE"],
         ["Great Britain", "GB"],
         ["South Korea", "KR"],
         ["North Korea", "KP"],
@@ -28,6 +30,18 @@ describe("findCountryByName", () => {
         ["Trinidad and Tobago", "TT"],
         ["DR Congo", "CD"],
         ["Kosovo", "XK"],
+        ["Bonaire, Sint Eustatius and Saba", "BQ"],
+        ["Congo", "CG"],
+        ["Falkland Islands (Malvinas)", "FK"],
+        ["Micronesia, Federated States of", "FM"],
+        ["Saint Martin (French part)", "MF"],
+        ["Korea, Democratic People's Republic of", "KP"],
+        ["Palestine, State of", "PS"],
+        ["Sint Maarten (Dutch part)", "SX"],
+        ["Taiwan, Province of China", "TW"],
+        ["Holy See (Vatican City State)", "VA"],
+        ["Virgin Islands, British", "VG"],
+        ["Virgin Islands, U.S.", "VI"],
     ])("reads %s as %s", (name, code) => {
         expect(findCountryByName(name)?.alpha2).toBe(code);
     });
