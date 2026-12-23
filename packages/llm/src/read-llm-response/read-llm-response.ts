@@ -39,6 +39,7 @@ const finishReasons: Readonly<Record<string, LlmFinishReasonType>> = {
     max_tokens: "length",
     model_context_window_exceeded: "length",
     length: "length",
+    server_timeout: "length",
     MAX_TOKENS: "length",
     max_output_tokens: "length",
     refusal: "contentFilter",

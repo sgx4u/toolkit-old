@@ -322,6 +322,7 @@ describe("readLlmResponse", () => {
         ["pause_turn", "paused"],
         ["refusal", "contentFilter"],
         ["model_context_window_exceeded", "length"],
+        ["server_timeout", "length"],
         ["schema_enforcement_failed", "error"],
         [null, "other"],
     ])("reads the stop reason %s as %s", (reason, expected) => {

@@ -118,10 +118,13 @@ const ruleSentences: Readonly<Record<string, string>> = {
  * names no schema to begin with stays, with a warning.
  * For OpenAI and Anthropic a root without a `type`, `$ref`, `anyOf` or
  * `allOf` is an object.
+ * A root that is a `$ref`, or a chain of them, first gets the schema it names
+ * copied in, for every provider, with the keywords beside each `$ref`; a
+ * definition nothing else names is then left out.
  * A tuple a provider cannot write becomes one schema for all its items. OpenAI and Anthropic objects forbid extra properties;
  * OpenAI also lists every property as required and lets the optional ones be
  * null, and gives an object without properties an empty list of them;
- * `restoreToolArguments` removes those nulls from a reply. MCP gets an unchanged copy. A root that is not an object, and a
+ * `restoreToolArguments` removes those nulls from a reply. MCP otherwise gets an unchanged copy. A root that is not an object, and a
  * provider limit passed, only add a warning. `schema` is `undefined`, with
  * one warning, when the argument holds itself or is a library schema that
  * writes no JSON Schema. What is nested more than 500 deep becomes `{}`.
@@ -161,6 +164,9 @@ export function toToolSchema({
         rewriteAnchorReferences(root);
         rewriteAnchorReferences(source);
     }
+    const followed = expandRootReference(root);
+    expandRootReference(source);
+    dropUnusedDefinitions(root, followed);
     const context: ContextType = {
         rules,
         warnings: [],
@@ -175,6 +181,10 @@ export function toToolSchema({
             unions: 0,
         },
     };
+    if (followed.length > 0) {
+        const message = "Copied in the referenced schema.";
+        warn(context, "", "$ref", "rewritten", message);
+    }
     if (rules.keywords !== undefined) {
         convertNode(root, "", 1, 0, context);
         // A copy can move what an earlier `$ref` names, so look again.
@@ -184,6 +194,115 @@ export function toToolSchema({
     checkRoot(root, provider === "mcp" && io === "output", context);
 
     return { schema: root, warnings: context.warnings };
+}
+
+/**
+ * Replaces a root `$ref` with a copy of the schema it names, a chain of them
+ * followed, since a tool needs its object at the root. The keywords beside
+ * each `$ref` are kept. Returns the references followed: none, and the root as
+ * it was, when the chain leads back to itself or to no schema.
+ */
+function expandRootReference(root: NodeType): string[] {
+    const { $ref: first } = root;
+    // An `$anchor` is followed as the path of the schema that declares it.
+    if (typeof first === "string" && !first.startsWith("#/")) {
+        rewriteAnchorReferences(root);
+    }
+    const chain = [root];
+    const followed: string[] = [];
+    let schema = root;
+    while (typeof schema["$ref"] === "string") {
+        const reference = schema["$ref"];
+        const target = resolvePointer(reference, root);
+        if (!isNode(target) || chain.includes(target)) return [];
+
+        chain.push(target);
+        followed.push(reference);
+        schema = target;
+    }
+    if (followed.length === 0) return followed;
+
+    let merged = JSON.parse(JSON.stringify(schema)) as NodeType;
+    // The definition keeps its names; a second use of one would clash.
+    delete merged["$anchor"];
+    delete merged["$id"];
+    for (const link of chain.slice(0, -1).reverse()) {
+        const { $ref: _, ...beside } = link;
+        merged = joinBeside(merged, beside);
+    }
+    for (const key of Object.keys(root)) delete root[key];
+    Object.assign(root, merged);
+
+    return followed;
+}
+
+/**
+ * One schema of a `$ref` target and the keywords beside the `$ref`. Where the
+ * two limit the same keyword differently, both are kept under `allOf`.
+ */
+function joinBeside(target: NodeType, beside: NodeType): NodeType {
+    const entries = Object.entries(beside);
+    const isClashing = entries.some(
+        ([key, value]) =>
+            !isAnnotation(key) &&
+            key in target &&
+            JSON.stringify(target[key]) !== JSON.stringify(value),
+    );
+    if (!isClashing) return { ...target, ...beside };
+
+    const annotations = entries.filter(([key]) => isAnnotation(key));
+    const limits = entries.filter(([key]) => !isAnnotation(key));
+
+    return {
+        ...Object.fromEntries(annotations),
+        allOf: [target, Object.fromEntries(limits)],
+    };
+}
+
+/**
+ * Removes the definitions a root `$ref` was expanded from when no other `$ref`
+ * names them, so that they are not sent, and counted, twice.
+ */
+function dropUnusedDefinitions(root: NodeType, followed: string[]): void {
+    for (const reference of followed) {
+        const match = /^#\/(\$defs|definitions)\/[^/]+$/.exec(reference);
+        if (match === null) continue;
+
+        const key = match[1]!;
+        const definitions = root[key] as NodeType;
+        const target = resolvePointer(reference, root) as NodeType;
+        const name = Object.keys(definitions).find(
+            (one) => definitions[one] === target,
+        )!;
+        delete definitions[name];
+        const references = listReferences(root);
+        const lost = references.filter(
+            (one) => resolvePointer(one, root) === undefined,
+        );
+        definitions[name] = target;
+        const isNamed =
+            references.includes(`#${String(target["$anchor"])}`) ||
+            lost.some((one) => resolvePointer(one, root) !== undefined);
+        if (isNamed) continue;
+
+        delete definitions[name];
+        if (Object.keys(definitions).length === 0) delete root[key];
+    }
+}
+
+/** Every `$ref` of a schema. */
+function listReferences(root: NodeType): string[] {
+    const references: string[] = [];
+    const pending: unknown[] = [root];
+    for (const value of pending) {
+        if (typeof value !== "object" || value === null) continue;
+
+        const { $ref: reference } = value as NodeType;
+        if (typeof reference === "string") references.push(reference);
+        for (const child of Object.values(value)) pending.push(child);
+    }
+
+    return references;
 }
 
 /** Rewrites one schema object, and those inside it, for the provider. */

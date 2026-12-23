@@ -78,6 +78,7 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 - 2026-12-23 — Written; not started.
 - 2026-12-23 — Built `readLlmStream` and `collectLlmStream` with tests that split each provider's stream at every byte; checks pass.
+- 2026-12-23 — Fixed from review: a root `$ref` is copied in for every provider, `server_timeout` reads as `"length"`, and a union branch that refuses a required `null` is left aside.
 
 <br />
 

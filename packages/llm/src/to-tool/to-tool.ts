@@ -14,7 +14,7 @@ import type {
  * The schema is converted as `toToolSchema` converts it. `openai` gets a
  * Responses API function tool, `openai-chat` a Chat Completions one, with
  * the function under `function`, and `anthropic` a tool, all three strict
- * unless `strict` is `false`, which copies the schema unchanged; `gemini`
+ * unless `strict` is `false`, which copies the schema as `mcp` gets it; `gemini`
  * gets a function declaration with `parametersJsonSchema`; `mcp` gets a tool
  * with `inputSchema`. A root without a `type` is given `"object"`, except in
  * `parametersJsonSchema`. A name the provider does not accept is kept and

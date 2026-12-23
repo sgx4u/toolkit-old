@@ -5,7 +5,8 @@ import * as llmPackage from "./index.js";
  * The input sweep: every export is called with one ordinary argument and
  * with the awkward values its types allow. A call may only return. Any
  * throw fails, and every argument is frozen so a mutation fails too. A stream
- * reader may only finish or reject with the error for a bad stream.
+ * reader may only finish, or reject with the error for a bad stream, for its
+ * signal or for its `maximumEventSize`.
  *
  * A new export needs one entry in `ordinaryArguments`; the first test fails
  * until it has one.
@@ -16,10 +17,14 @@ const ordinaryArguments: Record<string, unknown> = {
     collectLlmStream: {
         source: ['data: {"choices":[{"finish_reason":"stop"}]}\n\n'],
         provider: "openai-chat",
+        signal: new AbortController().signal,
+        maximumEventSize: 100_000,
     },
     readLlmStream: {
         source: ['data: {"type":"message_stop"}\n\n'],
         provider: "anthropic",
+        signal: new AbortController().signal,
+        maximumEventSize: 100_000,
     },
     getGeminiRetryDelay: {
         error: {
@@ -44,10 +49,13 @@ const ordinaryArguments: Record<string, unknown> = {
     },
     toTool: {
         name: "getWeather",
+        description: "Reads the weather.",
+        strict: true,
         schema: { type: "object", properties: { city: { type: "string" } } },
         provider: "openai",
     },
     toToolSchema: {
+        io: "input",
         schema: { type: "object", properties: { city: { type: "string" } } },
         provider: "anthropic",
     },
@@ -77,6 +85,9 @@ const awkwardLocale = "en_US";
 
 /** Awkward forms of the fields that carry data from outside. */
 const awkwardData: Record<string, unknown[]> = {
+    signal: [undefined, AbortSignal.abort()],
+    io: ["output"],
+    strict: [false],
     source: [
         [],
         [""],
@@ -158,7 +169,13 @@ async function run(
             await result;
         }
     } catch (error) {
-        if ((error as Error).name !== "LlmStreamError") throw error;
+        const { name, message } = error as Error;
+        const isDocumented =
+            name === "LlmStreamError" ||
+            name === "AbortError" ||
+            (name === "RangeError" &&
+                /maximumEventSize|an event must be at most/.test(message));
+        if (!isDocumented) throw error;
     }
 }
 
@@ -205,8 +222,10 @@ function listAwkwardValues(value: unknown, field: string): unknown[] {
 /** Freezes `value` and every nested object and array. */
 function freezeDeep(value: unknown): unknown {
     if (value === null || typeof value !== "object") return value;
-    // A typed array cannot be frozen.
-    if (Object.isFrozen(value) || ArrayBuffer.isView(value)) return value;
+    // A typed array cannot be frozen, and a frozen signal takes no listener.
+    const isLeftOpen =
+        ArrayBuffer.isView(value) || value instanceof AbortSignal;
+    if (Object.isFrozen(value) || isLeftOpen) return value;
     for (const nested of Object.values(value)) freezeDeep(nested);
     return Object.freeze(value);
 }

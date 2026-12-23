@@ -12,7 +12,13 @@ import type {
  * Reads a whole streamed reply of OpenAI, Anthropic or Gemini into the same
  * shape as a reply that is not streamed.
  *
- * The result is what {@link readLlmResponse} gives for that reply. It reads as {@link readLlmStream} does. A stream that reports an error or is
+ * The result has the fields {@link readLlmResponse} gives. `turn` is built
+ * from the pieces, as {@link readLlmStream} tells, so it can differ from the
+ * one of a reply sent whole: Gemini text stays split as it came. The
+ * reasoning of two Gemini thought parts in one chunk is joined with no blank
+ * line between them.
+ *
+ * It reads as {@link readLlmStream} does. A stream that reports an error or is
  * cut off rejects, so a part of a reply is never taken for the whole one. The
  * text, reasoning and tool call of an Anthropic block closed with
  * `incomplete: true` are left out.

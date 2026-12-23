@@ -183,6 +183,8 @@ describe("parseLlmError", () => {
         { error: { code: "rate_limit_exceeded", message: "no" } },
         openai("odd", "odd"),
         openai("toString", "constructor"),
+        // A Responses stream error event without a code, as the reader rejects.
+        { error: { type: "error", code: null, message: "boom", param: null } },
         { response: null, error: null },
     ])("gives undefined for %j", (value) => {
         expect(parseLlmError(value)).toBeUndefined();

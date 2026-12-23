@@ -357,7 +357,7 @@ function isMatching(
     const holds = (one: unknown): boolean =>
         isMatching(one, value, root, matches);
     const result =
-        mayMatch(schema, value) &&
+        mayMatch(schema, value, root) &&
         listCombined(schema, root).every(holds) &&
         [schema["anyOf"], schema["oneOf"]].every(
             (union) => !Array.isArray(union) || union.some(holds),
@@ -394,15 +394,22 @@ function collectBranch(
     return [...nodes];
 }
 
-/** Whether the types and the fixed values of a schema leave room for a value. */
-function mayMatch(node: NodeType, value: object): boolean {
-    const { type, properties } = node;
+/**
+ * Whether the types and the fixed values of a schema leave room for a value. A
+ * required property that does not accept `null` leaves none for a `null`.
+ */
+function mayMatch(node: NodeType, value: object, root: unknown): boolean {
+    const { type, properties, required } = node;
     if (!isOfType(value, type)) return false;
     if (!isNode(properties)) return true;
 
     return Object.entries(value).every(([name, item]) => {
         const property = Object.hasOwn(properties, name) && properties[name];
-        if (!isNode(property) || item === null) return true;
+        if (!isNode(property)) return true;
+        if (item === null) {
+            const isAsked = Array.isArray(required) && required.includes(name);
+            return !isAsked || acceptsNull(property, root, new Map());
+        }
         if (!isOfType(item, property["type"])) return false;
         const allowed =
             "const" in property ? [property["const"]] : property["enum"];

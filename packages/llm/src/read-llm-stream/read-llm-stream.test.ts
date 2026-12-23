@@ -397,6 +397,11 @@ describe("readLlmStream calls cut off before their arguments", () => {
             [toolUse, anthropicEnd("max_tokens"), { type: "message_stop" }],
         ],
         [
+            "Anthropic after a server timeout",
+            "anthropic",
+            [toolUse, anthropicEnd("server_timeout"), { type: "message_stop" }],
+        ],
+        [
             "Chat Completions",
             "openai-chat",
             [

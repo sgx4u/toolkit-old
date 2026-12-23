@@ -37,6 +37,8 @@ The branches of `allOf` become one schema, and a local `$ref` among them is copi
 
 OpenAI and Anthropic forbid extra properties in every object. So that this never forbids a listed one, a `$ref` beside `properties` is merged into them, an `anyOf` beside `properties` is left out and the properties of its branches are listed as optional ones, and an object described only by its `anyOf` branches keeps the `anyOf` alone.
 
+A tool needs its object at the root, so a root that is a `$ref`, as some schema generators write it, first gets the schema it names copied in, for every provider. The keywords beside the `$ref` stay.
+
 Merging, renaming and removing can move what a local `$ref` names. The schema is then copied in where the `$ref` was; a recursive one is removed, with a warning.
 
 ```ts
@@ -111,7 +113,7 @@ When the finish reason is `"length"`, a call may be cut off: do not run it. A la
 
 <h2 id="streams">🌊 Reading a streamed reply</h2>
 
-`readLlmStream` takes the response of a streaming request and gives the reply in parts: `text` and `reasoning` as they arrive, `toolCallDelta` pieces of a call's arguments, `toolCall` once the provider closes a call, then `usage` and `finish`, which carries `turn`. `collectLlmStream` waits for all of them and gives the value `readLlmResponse` gives for the same reply sent whole.
+`readLlmStream` takes the response of a streaming request and gives the reply in parts: `text` and `reasoning` as they arrive, `toolCallDelta` pieces of a call's arguments, `toolCall` once the provider closes a call, then `usage` and `finish`, which carries `turn`. `collectLlmStream` waits for all of them and gives a reply in the shape `readLlmResponse` gives.
 
 ```ts
 import { collectLlmStream } from "@sgx4u/llm-toolkit";
@@ -132,9 +134,9 @@ await collectLlmStream({
 // }
 ```
 
-Each provider ends a stream its own way: `[DONE]` for Chat Completions, `message_stop` for Anthropic, `response.completed` for the Responses API, and nothing for Gemini. A stream that ends with no marker and no finish reason was cut off, and the reader rejects with `isCutOff`. An error the provider sends in the stream rejects too: give the caught error itself to `parseLlmError`. Events the reader does not know are skipped.
+Each provider ends a stream its own way: `[DONE]` for Chat Completions, `message_stop` for Anthropic, `response.completed` for the Responses API, and nothing for Gemini. A stream that ends with no marker and no finish reason was cut off, and the reader rejects with `isCutOff`. An error the provider sends in the stream rejects too: give the caught error itself to `parseLlmError`, which gives `undefined` for an error with no name it knows. Events the reader does not know are skipped.
 
-A streamed `turn` is built from the pieces. Gemini text parts stay as they were split. `turn` is `undefined` when it cannot be built whole: an Anthropic delta of a kind not known, or a Chat Completions stream with a `content` list, `reasoning_details` or audio.
+A streamed `turn` is built from the pieces, so it can differ from the one of the same reply sent whole. Gemini text parts stay as they were split, and two Gemini thought parts in one chunk give reasoning with no blank line between them. `turn` is `undefined` when it cannot be built whole: an Anthropic delta of a kind not known, or a Chat Completions stream with a `content` list, `reasoning_details` or audio.
 
 Anthropic can close a block with `incomplete: true`, which means it is discarded. Its tool call is not given and it is not in `turn`, and `collectLlmStream` leaves its text and reasoning out. Parts that `readLlmStream` already gave cannot be taken back.
 

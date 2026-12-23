@@ -45,7 +45,7 @@ Callers describe one tool once, send it to any provider, see what the provider c
 5. `parseLlmError` reads an error of OpenAI, Anthropic or Gemini as a kind, and says whether a retry may work.
 6. `readLlmResponse` reads a whole reply as text, reasoning, tool calls, finish reason and usage, and the assistant turn in the provider's own shape to send back.
 7. `restoreToolArguments` removes the nulls that the OpenAI conversion made possible.
-8. `readLlmStream` gives a streamed reply in parts, with each tool call once its arguments are complete, and `collectLlmStream` gives what `readLlmResponse` gives for the same reply sent whole. An error in the stream and a cut-off stream reject; an unknown event is skipped; leaving early cancels the source.
+8. `readLlmStream` gives a streamed reply in parts, with each tool call once its arguments are complete, and `collectLlmStream` collects it into the shape `readLlmResponse` gives. An error in the stream and a cut-off stream reject; an unknown event is skipped; leaving early cancels the source.
 9. Nothing mutates its input, and only the stream readers reject. A recursive schema never loops.
 10. One entry point, `@sgx4u/llm-toolkit`, with tree-shakeable named exports and `@sgx4u/sse-toolkit` as its one dependency.
 

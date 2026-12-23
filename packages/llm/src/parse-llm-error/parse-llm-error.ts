@@ -35,7 +35,8 @@ type ReadingType = {
  *
  * The result is `undefined` for a value in none of the three shapes, such as
  * a network error, an HTML page or a body with another layout, and for an
- * unknown name without a status. Nothing throws and no input is mutated.
+ * unknown name without a status, such as an error event in a stream that has
+ * no code. Nothing throws and no input is mutated.
  *
  * @example
  * parseLlmError({

@@ -5,6 +5,155 @@ const schema = Object.freeze({ type: "object" });
 const closed = { type: "object", additionalProperties: false };
 const strict = { ...closed, properties: {}, required: [] };
 
+const city = { type: "string" };
+const place = { type: "object", properties: { city } };
+const tree = (key: string) => ({
+    type: "object",
+    properties: {
+        name: city,
+        children: { type: "array", items: { $ref: `#/${key}/Node` } },
+    },
+});
+const providers = [
+    "openai",
+    "openai-chat",
+    "anthropic",
+    "gemini",
+    "mcp",
+] as const;
+
+/** The schema of a tool definition, wherever its provider keeps it. */
+function readInput(tool: unknown): Record<string, unknown> {
+    const node = tool as Record<string, unknown>;
+    const holder = (node["function"] ?? node) as Record<string, unknown>;
+
+    return (holder["parameters"] ??
+        holder["input_schema"] ??
+        holder["parametersJsonSchema"] ??
+        holder["inputSchema"]) as Record<string, unknown>;
+}
+
+describe("toTool with a root $ref", () => {
+    const cases = providers.flatMap((provider) =>
+        ["$defs", "definitions"].map((key) => [provider, key] as const),
+    );
+
+    it.each(cases)(
+        "copies in a plain model for %s from %s",
+        (provider, key) => {
+            const schema = {
+                $ref: `#/${key}/Args`,
+                description: "d",
+                [key]: { Args: place },
+            };
+            const { tool, warnings } = toTool({ name: "a", schema, provider });
+            const input = readInput(tool);
+
+            expect(input).toMatchObject({ type: "object", description: "d" });
+            expect(input).toHaveProperty("properties.city.type");
+            expect(input).not.toHaveProperty("$ref");
+            expect(input).not.toHaveProperty("$defs");
+            expect(input).not.toHaveProperty("definitions");
+            expect(warnings.map((warning) => warning.message)).toContain(
+                "Copied in the referenced schema.",
+            );
+        },
+    );
+
+    it.each(cases)("copies in a tree model for %s from %s", (provider, key) => {
+        const schema = { $ref: `#/${key}/Node`, [key]: { Node: tree(key) } };
+        const input = readInput(toTool({ name: "a", schema, provider }).tool);
+
+        expect(input).toMatchObject({ type: "object" });
+        expect(input).not.toHaveProperty("$ref");
+        expect(input).toHaveProperty("properties.name");
+        expect(input).toHaveProperty("properties.children.type");
+        const kept =
+            provider === "mcp" || (provider === "anthropic" && key !== "$defs")
+                ? key
+                : "$defs";
+        expect(input).toHaveProperty(`${kept}.Node.properties.name`);
+        if (provider !== "anthropic") {
+            expect(input).toHaveProperty(
+                "properties.children.items.$ref",
+                `#/${kept}/Node`,
+            );
+        } else {
+            expect(input).not.toHaveProperty("properties.children.items.$ref");
+        }
+    });
+
+    it("follows a chain and keeps what stands beside each $ref", () => {
+        const schema = {
+            $ref: "#/$defs/A",
+            title: "t",
+            $defs: {
+                A: { $ref: "#/$defs/B", description: "d" },
+                B: { ...place, description: "own", $anchor: "b" },
+            },
+        };
+        expect(toTool({ name: "a", schema, provider: "mcp" }).tool).toEqual({
+            name: "a",
+            inputSchema: { ...place, description: "d", title: "t" },
+        });
+    });
+
+    it.each([
+        ["an $anchor", "#node", "Node", "node"],
+        ["a pointer written another way", "#/$defs/a%20b", "a b", undefined],
+    ])("keeps a definition that is named by %s", (_, inner, name, anchor) => {
+        const node = {
+            ...(anchor !== undefined && { $anchor: anchor }),
+            type: "object",
+            properties: { next: { $ref: inner } },
+        };
+        const schema = { $ref: `#/$defs/${name}`, $defs: { [name]: node } };
+        const input = readInput(
+            toTool({ name: "a", schema, provider: "mcp" }).tool,
+        );
+        expect(input).toHaveProperty(["$defs", name, "properties", "next"]);
+    });
+
+    it("follows a root $ref to an $anchor", () => {
+        const schema = {
+            $ref: "#args",
+            $defs: { Args: { $anchor: "args", ...place } },
+        };
+        expect(toTool({ name: "a", schema, provider: "mcp" }).tool).toEqual({
+            name: "a",
+            inputSchema: place,
+        });
+    });
+
+    it("keeps both where a keyword beside the $ref disagrees", () => {
+        const beside = { properties: { unit: city }, required: ["unit"] };
+        const schema = {
+            $ref: "#/$defs/A",
+            ...beside,
+            $defs: { A: { ...place, required: ["city"] } },
+        };
+        const input = readInput(
+            toTool({ name: "a", schema, provider: "openai" }).tool,
+        );
+        expect(input["required"]).toEqual(["city", "unit"]);
+        expect(input).toHaveProperty("properties.city.type", "string");
+    });
+
+    it.each([
+        ["itself", { $ref: "#" }],
+        ["itself through a definition", { $ref: "#/$defs/A" }],
+        ["nothing", { $ref: "#/$defs/missing" }],
+        ["another file", { $ref: "https://example.com/a.json" }],
+    ])("warns for a root $ref that leads to %s", (_, root) => {
+        const schema = { ...root, $defs: { A: { $ref: "#/$defs/A" } } };
+        for (const provider of providers) {
+            const { tool, warnings } = toTool({ name: "a", schema, provider });
+            expect(tool).toBeDefined();
+            expect(warnings).not.toEqual([]);
+        }
+    });
+});
+
 describe("toTool", () => {
     it.each([
         [

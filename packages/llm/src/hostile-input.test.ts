@@ -24,10 +24,20 @@ const functionNames = Object.entries(llmPackage)
     .map(([name]) => name)
     .sort();
 
+const streamNames = ["collectLlmStream", "readLlmStream"];
+const providers = ["openai", "openai-chat", "anthropic", "gemini"] as const;
+
+/** Each export, the stream readers once for each provider they read. */
+const cases = functionNames.flatMap((name) =>
+    streamNames.includes(name)
+        ? providers.map((provider) => [name, provider] as const)
+        : [[name, "openai-chat"] as const],
+);
+
 describe("hostile input", () => {
-    it.each(functionNames)(
-        "%s finishes a 100,000 character hostile input",
-        async (name) => {
+    it.each(cases)(
+        "%s finishes a 100,000 character hostile input (%s)",
+        async (name, provider) => {
             const call = (
                 llmPackage as unknown as Record<
                     string,
@@ -36,11 +46,13 @@ describe("hostile input", () => {
             )[name]!;
 
             for (const text of hostileTexts) {
+                const argument = argumentFor(name, text, provider);
                 const started = performance.now();
-                await run(call, argumentFor(name, text));
+                await run(call, argument);
                 expect(performance.now() - started).toBeLessThan(timeLimitMs);
             }
         },
+        hostileTexts.length * timeLimitMs,
     );
 });
 
@@ -65,28 +77,104 @@ async function run(
     }
 }
 
+/** How many small events stand before the long one. */
+const eventCount = 10_000;
+
+/** A reply of many small text events and a long one, for each provider. */
+const eventsFor: Record<
+    (typeof providers)[number],
+    (text: string) => object[]
+> = {
+    openai: (text) => {
+        const item = { type: "function_call", call_id: "c", name: "a" };
+        return [
+            ...repeat({ type: "response.output_text.delta", delta: "a" }),
+            { type: "response.output_text.delta", delta: text },
+            { type: "response.output_item.added", output_index: 1, item },
+            {
+                type: "response.function_call_arguments.delta",
+                output_index: 1,
+                delta: text,
+            },
+            {
+                type: "response.output_item.done",
+                output_index: 1,
+                item: { ...item, arguments: text },
+            },
+            { type: "response.completed", response: { output: [] } },
+        ];
+    },
+    "openai-chat": (text) => {
+        const toolCall = { index: 0, function: { arguments: text } };
+        const delta = { content: text, tool_calls: [toolCall] };
+        return [
+            ...repeat({ choices: [{ delta: { content: "a" } }] }),
+            { choices: [{ delta, finish_reason: "stop" }] },
+        ];
+    },
+    anthropic: (text) => [
+        {
+            type: "content_block_start",
+            index: 0,
+            content_block: { type: "text", text: "" },
+        },
+        ...repeat({
+            type: "content_block_delta",
+            index: 0,
+            delta: { type: "text_delta", text: "a" },
+        }),
+        {
+            type: "content_block_delta",
+            index: 0,
+            delta: { type: "text_delta", text },
+        },
+        {
+            type: "content_block_start",
+            index: 1,
+            content_block: { type: "tool_use", id: "t", name: "a", input: {} },
+        },
+        {
+            type: "content_block_delta",
+            index: 1,
+            delta: { type: "input_json_delta", partial_json: text },
+        },
+        { type: "content_block_stop", index: 1 },
+        { type: "message_delta", delta: { stop_reason: "tool_use" } },
+        { type: "message_stop" },
+    ],
+    gemini: (text) => {
+        const parts = [{ text }, { functionCall: { name: text, args: {} } }];
+        return [
+            ...repeat({
+                candidates: [{ content: { parts: [{ text: "a" }] } }],
+            }),
+            { candidates: [{ content: { parts }, finishReason: "STOP" }] },
+        ];
+    },
+};
+
+/** One event many times. */
+function repeat(event: object): object[] {
+    return Array.from({ length: eventCount }, () => event);
+}
+
 /** Builds a typed argument that carries `text` for `name`. */
-function argumentFor(name: string, text: string): unknown {
+function argumentFor(
+    name: string,
+    text: string,
+    provider: (typeof providers)[number],
+): unknown {
     const schema = {
         type: "string",
         pattern: text,
         properties: { [text]: { $ref: text, description: text } },
     };
-    if (name === "readLlmStream" || name === "collectLlmStream") {
-        const delta = {
-            content: text,
-            tool_calls: [{ index: 0, function: { arguments: text } }],
-        };
-        // Many small events, and one long one.
-        const events = [
-            ...Array.from({ length: 10_000 }, () => ({
-                choices: [{ delta: { content: "a" } }],
-            })),
-            { choices: [{ delta, finish_reason: "stop" }] },
-        ];
+    if (streamNames.includes(name)) {
         return {
-            source: events.map((event) => `data: ${JSON.stringify(event)}\n\n`),
-            provider: "openai-chat",
+            source: eventsFor[provider](text).map(
+                (event) => `data: ${JSON.stringify(event)}\n\n`,
+            ),
+            provider,
         };
     }
     if (name === "parseLlmError") return text;

@@ -367,6 +367,36 @@ describe("restoreToolArguments in a union of objects", () => {
         ).toEqual({ q: { id: "1", limit: null, x: 1 } });
     });
 
+    it("reads a root $ref, recursive or not", () => {
+        const schema = {
+            $ref: "#/$defs/node",
+            description: "d",
+            $defs: {
+                node: object({
+                    name: text,
+                    next: { $ref: "#/$defs/node" },
+                }),
+            },
+        };
+        const value = { name: null, next: { name: "a", next: null } };
+        expect(restore(schema, value)).toEqual({ next: { name: "a" } });
+        const { schema: strict } = toToolSchema({ schema, provider: "openai" });
+        expect(strict).toMatchObject({ required: ["name", "next"] });
+    });
+
+    it("leaves a branch that refuses a null it requires", () => {
+        const first = object({ x: text, y: { type: "number" } });
+        const second = object(
+            { x: { type: ["string", "null"] }, y: { type: "number" } },
+            ["x", "y"],
+        );
+        const schema = object({ q: { anyOf: [first, second] } }, ["q"]);
+        expect(restore(schema, { q: { x: null, y: null } })).toEqual({ q: {} });
+        expect(restore(schema, { q: { x: null, y: 1 } })).toEqual({
+            q: { x: null, y: 1 },
+        });
+    });
+
     it("does not judge by keys a union beside properties", () => {
         const schema = {
             ...object({}),
