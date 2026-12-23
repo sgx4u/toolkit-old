@@ -27,4 +27,21 @@ describe("getGeminiRetryDelay", () => {
     ])("reads %j as %s", (input, expected) => {
         expect(getGeminiRetryDelay(input)).toBe(expected);
     });
+
+    const error = body(info("14s"));
+
+    it.each([
+        ["body text", JSON.stringify(error)],
+        ["an array", [error]],
+        ["an SDK error", { status: 429, message: JSON.stringify(error) }],
+        [
+            "a streamed SDK error",
+            {
+                status: 429,
+                message: `got status: RESOURCE_EXHAUSTED. ${JSON.stringify(error)}`,
+            },
+        ],
+    ])("reads %s", (_, input) => {
+        expect(getGeminiRetryDelay(input)).toBe(14_000);
+    });
 });

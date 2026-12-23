@@ -30,6 +30,8 @@ export type ProviderRulesType = {
     recursion?: "removed" | "warned";
     /** An array without `items` may be rejected. */
     requireItems?: true;
+    /** A property or `items` without a `type` may be rejected. */
+    requireTypes?: true;
     /** The root must be an object and may not be an `anyOf`. */
     objectRoot?: true;
     /** Most levels of nested schemas. */
@@ -45,65 +47,73 @@ export type ProviderRulesType = {
 };
 
 // The rules below were read from each provider's documentation on 2026-12-14.
+
+// https://developers.openai.com/api/docs/guides/structured-outputs
+// https://developers.openai.com/api/docs/guides/function-calling
+// "Array schema missing items" is reported by users, not by the guide:
+// https://community.openai.com/t/1357778
+// So is "schema must have a 'type' key":
+// https://community.openai.com/t/1147207
+const openaiRules: ProviderRulesType = {
+    toolName: /^[A-Za-z0-9_-]{1,64}$/,
+    keywords: [
+        "type",
+        "enum",
+        "const",
+        "anyOf",
+        "description",
+        "title",
+        "pattern",
+        "format",
+        "multipleOf",
+        "maximum",
+        "exclusiveMaximum",
+        "minimum",
+        "exclusiveMinimum",
+        "minItems",
+        "maxItems",
+        "minLength",
+        "maxLength",
+        "properties",
+        "required",
+        "additionalProperties",
+        "items",
+        "$ref",
+        "$defs",
+        "patternProperties",
+    ],
+    formats: [
+        "date-time",
+        "time",
+        "date",
+        "duration",
+        "email",
+        "hostname",
+        "ipv4",
+        "ipv6",
+        "uuid",
+    ],
+    primitiveValuesOnly: true,
+    closedObjects: true,
+    requireEveryProperty: true,
+    definitionsAsDefs: true,
+    refStandsAlone: true,
+    requireItems: true,
+    requireTypes: true,
+    objectRoot: true,
+    maximumDepth: 10,
+    maximumProperties: 5000,
+    maximumEnumValues: 1000,
+};
+
 export const providerRules: Readonly<
     Record<ToolSchemaProviderType, ProviderRulesType>
 > = {
-    // https://developers.openai.com/api/docs/guides/structured-outputs
-    // https://developers.openai.com/api/docs/guides/function-calling
-    // "Array schema missing items" is reported by users, not by the guide:
-    // https://community.openai.com/t/1357778
-    openai: {
-        toolName: /^[A-Za-z0-9_-]{1,64}$/,
-        keywords: [
-            "type",
-            "enum",
-            "const",
-            "anyOf",
-            "description",
-            "title",
-            "pattern",
-            "format",
-            "multipleOf",
-            "maximum",
-            "exclusiveMaximum",
-            "minimum",
-            "exclusiveMinimum",
-            "minItems",
-            "maxItems",
-            "minLength",
-            "maxLength",
-            "properties",
-            "required",
-            "additionalProperties",
-            "items",
-            "$ref",
-            "$defs",
-            "patternProperties",
-        ],
-        formats: [
-            "date-time",
-            "time",
-            "date",
-            "duration",
-            "email",
-            "hostname",
-            "ipv4",
-            "ipv6",
-            "uuid",
-        ],
-        primitiveValuesOnly: true,
-        closedObjects: true,
-        requireEveryProperty: true,
-        definitionsAsDefs: true,
-        refStandsAlone: true,
-        requireItems: true,
-        objectRoot: true,
-        maximumDepth: 10,
-        maximumProperties: 5000,
-        maximumEnumValues: 1000,
-    },
+    openai: openaiRules,
+    "openai-chat": openaiRules,
     // https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools
-    // https://docs.claude.com/en/docs/build-with-claude/structured-outputs
+    // https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules
+    // (read again on 2026-12-23)
     anthropic: {
         toolName: /^[A-Za-z0-9_-]{1,128}$/,
         keywords: [

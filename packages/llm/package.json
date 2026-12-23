@@ -1,10 +1,16 @@
 {
     "name": "@sgx4u/llm-toolkit",
     "version": "1.0.0",
-    "description": "Turns a JSON Schema into the tool definition OpenAI, Anthropic, Gemini or MCP accepts, lists what was lost, and reads a Gemini retry delay.",
+    "description": "Builds tool definitions for OpenAI, Anthropic, Gemini and MCP, and reads the plain and streamed replies and the errors of the model providers.",
     "keywords": [
         "llm",
         "llm-toolkit",
+        "openai",
+        "anthropic",
+        "gemini",
+        "tool-calling",
+        "streaming",
+        "json-schema",
         "helpers",
         "typescript",
         "utility"
@@ -46,6 +52,9 @@
         "lint": "eslint . --max-warnings 0",
         "check:package": "publint && attw --pack . && node ../../scripts/check-size-budget.mjs"
     },
+    "dependencies": {
+        "@sgx4u/sse-toolkit": "workspace:^"
+    },
     "devDependencies": {
         "@arethetypeswrong/cli": "catalog:",
         "@sgx4u/eslint-config": "workspace:*",
@@ -59,7 +68,8 @@
         "size-limit": "catalog:",
         "tsdown": "catalog:",
         "typescript": "catalog:",
-        "vitest": "catalog:"
+        "vitest": "catalog:",
+        "zod": "catalog:"
     },
     "publishConfig": {
         "access": "public"
