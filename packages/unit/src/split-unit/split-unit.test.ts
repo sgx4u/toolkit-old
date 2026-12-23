@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
+import type { SplittableUnitType } from "./split-unit.type.js";
+import { roundNumber } from "@sgx4u/number-toolkit";
 import { convertUnit } from "../convert-unit/convert-unit.js";
 import { splitUnit } from "./split-unit.js";
+import { UNITS } from "../data/units.data.js";
 
 const feetAndInches = ["foot", "inch"] as const;
 
@@ -84,28 +87,95 @@ describe("splitUnit", () => {
         expect(Object.is(parts![1]!.value, 0)).toBe(true);
     });
 
-    it("adds back up to the measure within the rounding", () => {
+    it("adds up and carries for every pair and triple that divides evenly", () => {
         let seed = 7;
-        for (let turn = 0; turn < 500; turn += 1) {
-            seed = (seed * 48_271) % 2_147_483_647;
-            const value = (seed % 10_000_000) / 100 - 50_000;
-            const parts = splitUnit({
-                value,
-                from: "meter",
-                into: ["mile", "foot", "inch"],
-                fractionDigits: 3,
-            })!;
-            const inches =
-                parts[0]!.value * 63_360 +
-                parts[1]!.value * 12 +
-                parts[2]!.value;
-            const exact = convertUnit({ value, from: "meter", to: "inch" })!;
+        let splits = 0;
+        for (const into of getUnitGroups()) {
+            const sizes = into
+                .map((unit) => ({ unit, size: getExactSize(unit) }))
+                .sort((first, second) => (first.size < second.size ? 1 : -1));
+            const isEven = sizes.every(
+                ({ size }, index) =>
+                    index === 0 ||
+                    (sizes[index - 1]!.size % size === 0n &&
+                        sizes[index - 1]!.size > size),
+            );
+            const from = sizes[0]!.unit;
+            const smallest = sizes.at(-1)!;
 
-            expect(Math.abs(inches - exact)).toBeLessThanOrEqual(0.000_501);
-            expect(Math.abs(parts[1]!.value)).toBeLessThan(5280);
-            expect(Math.abs(parts[2]!.value)).toBeLessThan(12);
+            if (!isEven) {
+                expect(splitUnit({ value: 1, from, into })).toBeUndefined();
+                continue;
+            }
+            for (let turn = 0; turn < 40; turn += 1) {
+                seed = (seed * 48_271) % 2_147_483_647;
+                const value = (seed % 10_000) / 1000 - 5;
+                const fractionDigits = turn % 3;
+                const parts = splitUnit({
+                    value,
+                    from,
+                    into,
+                    fractionDigits,
+                })!;
+                const total = roundNumber({
+                    value: convertUnit({ value, from, to: smallest.unit })!,
+                    precision: fractionDigits,
+                })!;
+                const sum = parts.reduce(
+                    (result, part, index) =>
+                        result +
+                        part.value * Number(sizes[index]!.size / smallest.size),
+                    0,
+                );
+
+                expect(parts.map((part) => part.unit)).toEqual(
+                    sizes.map((entry) => entry.unit),
+                );
+                expect(Math.abs(sum - total)).toBeLessThanOrEqual(
+                    Math.abs(total) * 1e-12 + 1e-9,
+                );
+                parts.slice(1).forEach((part, index) => {
+                    expect(Math.abs(part.value)).toBeLessThan(
+                        Number(sizes[index]!.size / sizes[index + 1]!.size),
+                    );
+                });
+                splits += 1;
+            }
         }
+
+        expect(splits).toBeGreaterThan(1000);
     });
+
+    it.each([
+        [5, "meter", ["meter", "foot"]],
+        [7.5, "kilometer", ["mile", "kilometer"]],
+        [32.5, "centimeter", ["inch", "centimeter"]],
+        [29.9, "cubic-foot", ["cubic-foot", "gallon"]],
+        [1, "bar", ["millibar", "hectopascal"]],
+        [1, "bar", ["hectopascal", "millibar"]],
+    ] as const)(
+        "has no answer for %s %s into units that do not divide evenly: %j",
+        (value, from, into) => {
+            expect(splitUnit({ value, from, into })).toBeUndefined();
+        },
+    );
+
+    it.each(["feet", "toString", "__proto__"])(
+        "has no answer for the unit name %s",
+        (name) => {
+            const unit = name as "foot";
+
+            expect(
+                splitUnit({ value: 1, from: "meter", into: [unit, "inch"] }),
+            ).toBeUndefined();
+            expect(
+                splitUnit({ value: 1, from: "meter", into: [unit] }),
+            ).toBeUndefined();
+            expect(
+                splitUnit({ value: 1, from: unit, into: ["inch"] }),
+            ).toBeUndefined();
+        },
+    );
 
     it.each([Number.NaN, Number.POSITIVE_INFINITY, Number.MAX_VALUE])(
         "has no answer for %s",
@@ -146,3 +216,43 @@ describe("splitUnit", () => {
         ).toBeUndefined();
     });
 });
+
+/** Every pair and triple of units of one kind that can be split. */
+function getUnitGroups(): SplittableUnitType[][] {
+    const units = (Object.keys(UNITS) as SplittableUnitType[]).filter(
+        (unit) => !["temperature", "fuel"].includes(UNITS[unit].kind),
+    );
+
+    return units.flatMap((first, index) =>
+        units.slice(index + 1).flatMap((second, offset) => {
+            if (UNITS[second].kind !== UNITS[first].kind) return [];
+
+            const thirds = units
+                .slice(index + offset + 2)
+                .filter((third) => UNITS[third].kind === UNITS[first].kind);
+
+            return [
+                [first, second],
+                ...thirds.map((third) => [first, second, third]),
+            ];
+        }),
+    ) as SplittableUnitType[][];
+}
+
+/** A unit's size as a whole number of 1e-30 base units, without rounding. */
+function getExactSize(unit: SplittableUnitType): bigint {
+    const definition = UNITS[unit] as { factor: number; divisor?: number };
+    const factor = readExact(definition.factor);
+    const divisor = readExact(definition.divisor ?? 1);
+
+    return (factor * 10n ** 30n) / divisor;
+}
+
+/** A factor as a whole number of 1e-30, read from its decimal text. */
+function readExact(value: number): bigint {
+    const [mantissa = "", exponent = "0"] = String(value).split("e");
+    const [whole = "", fraction = ""] = mantissa.split(".");
+    const places = 30 - fraction.length + Number(exponent);
+
+    return BigInt(`${whole}${fraction}`) * 10n ** BigInt(places);
+}

@@ -65,7 +65,7 @@ Every factor is the definition of the unit, not a rounded table value.
 
 <h2 id="decimals">🔢 Decimal results</h2>
 
-Plain JavaScript gives `36.6 * 9 / 5 + 32` as `97.88000000000001`. The package works in decimal, so `convertUnit` gives `97.88`. It does not round; a result with more digits than a number holds can be off in its last digit.
+Plain JavaScript gives `36.6 * 9 / 5 + 32` as `97.88000000000001`. The package works in decimal, so `convertUnit` gives `97.88`. It does not round, and a result can be off in its last digit or two. When one unit is a short decimal number of the other, as 640 acres are a square mile, the value is multiplied or divided by that number once, so 207.3 square miles is `132672` acres.
 
 Fuel use runs both ways: more miles per gallon is less litres per 100 km. `convertUnit` turns one into the other, and 0 has no answer where it would divide by it.
 
@@ -81,6 +81,8 @@ import { splitUnit } from "@sgx4u/unit-toolkit";
 splitUnit({ value: 182.6, from: "centimeter", into: ["foot", "inch"] });
 // [{ unit: "foot", value: 6 }, { unit: "inch", value: 0 }]
 ```
+
+Each larger unit in `into` has to be a whole number, 2 or more, of the next smaller one, as a foot is 12 inches and a stone is 14 pounds. A mile is not a whole number of kilometers, so no parts in the two could add up to the measure with the kilometers staying below a mile. `splitUnit` gives `undefined` for such units, and for two units of the same size, such as millibar and hectopascal.
 
 Parts come largest first, zeros included, and a negative measure gives no part above 0. Temperature and fuel use cannot be split, because their amounts do not add up.
 

@@ -37,8 +37,8 @@ updated: 2026-12-23
 <h2 id="goal">🎯 Goal</h2>
 
 1. `convertUnit` converts a measure between two [units](../../../glossary.md#unit-words) of one kind: length, area, volume, mass, temperature, speed, pressure, energy, power or fuel use. It uses exact factors and decimal arithmetic, and does not round.
-2. `splitUnit` writes one measure in several units of one kind, largest first, such as feet and inches. It rounds the smallest unit first, so the rounding carries, and keeps one sign over all parts.
-3. A unit name is the identifier `Intl.NumberFormat` uses where it has one, and a name in the same style otherwise, so a result can go straight into `Intl`.
+2. `splitUnit` writes one measure in several units of one kind, largest first, such as feet and inches. It rounds the smallest unit first, so the rounding carries, and keeps one sign over all parts. Each larger unit must be a whole number, 2 or more, of the next smaller one, or the answer is `undefined`, because the parts could not add up.
+3. A unit name is the identifier `Intl.NumberFormat` uses where it has one, and a name in the same style otherwise, so a result in a unit `Intl` knows can go straight into it.
 4. Two kinds of measure are refused by the types. A value or a call with no answer gives `undefined`; nothing throws and nothing mutates its input.
 5. One entry point, `@sgx4u/unit-toolkit`, with tree-shakeable named exports. The one runtime dependency is [`number`](../number/README.md), for decimal arithmetic.
 

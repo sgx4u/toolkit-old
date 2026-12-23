@@ -192,6 +192,31 @@ describe("convertUnit", () => {
         ).toBeUndefined();
     });
 
+    it.each([
+        [207.3, "square-mile", "acre", 132_672],
+        [65.19, "square-mile", "square-inch", 261_704_577_024],
+        [132_672, "acre", "square-mile", 207.3],
+    ] as const)(
+        "converts %s %s to %s in one step",
+        (value, from, to, result) => {
+            expect(convertUnit({ value, from, to })).toBe(result);
+        },
+    );
+
+    it.each(["feet", "toString", "__proto__"])(
+        "has no answer for the unit name %s",
+        (name) => {
+            const unit = name as "foot";
+
+            expect(
+                convertUnit({ value: 1, from: unit, to: unit }),
+            ).toBeUndefined();
+            expect(
+                convertUnit({ value: 1, from: "foot", to: unit }),
+            ).toBeUndefined();
+        },
+    );
+
     it("gives names that Intl reads", () => {
         const names: UnitType[] = [
             "kilometer",

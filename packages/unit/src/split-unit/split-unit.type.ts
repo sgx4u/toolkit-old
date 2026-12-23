@@ -21,6 +21,10 @@ export type SplitUnitArgumentsType<
     /**
      * The units to write it in, at least one, each measuring the same thing as
      * `from`. Their order does not matter, and a repeated one counts once.
+     * Each larger one must be a whole number, 2 or more, of the next smaller
+     * one, as a foot is 12 inches. Otherwise the parts could not add up to the
+     * measure, so meter with foot, or two units of the same size, gives
+     * `undefined`.
      */
     into: readonly SameKindUnitType<From>[];
     /**

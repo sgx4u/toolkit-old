@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/unit-toolkit` is 2 functions for the measures an app shows: `convertUnit` turns a measure into another unit, and `splitUnit` writes it in several units, such as 182.6 cm as 5 ft 11.9 in. Unit names are the identifiers `Intl.NumberFormat` uses, so a result can go straight into it. Every function is a named export of one entry point, so a bundler keeps only the ones you import. Its one dependency is `@sgx4u/number-toolkit`, for decimal arithmetic.
+`@sgx4u/unit-toolkit` is 2 functions for the measures an app shows: `convertUnit` turns a measure into another unit, and `splitUnit` writes it in several units, such as 182.6 cm as 5 ft 11.9 in. Where `Intl.NumberFormat` has an identifier for a unit, the name is that identifier, so a result can go straight into it; `Intl` throws for the other names. Every function is a named export of one entry point, so a bundler keeps only the ones you import. Its one dependency is `@sgx4u/number-toolkit`, for decimal arithmetic.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover.
 
@@ -51,7 +51,7 @@ convertUnit({ value: 5, from: "mile", to: "kilometer" });
 splitUnit({ value: 80, from: "kilogram", into: ["stone", "pound"] });
 // [{ unit: "stone", value: 12 }, { unit: "pound", value: 8 }]
 
-// A result goes straight into Intl.
+// Intl knows these units, so each part goes straight into it.
 const parts = splitUnit({
     value: 182.6,
     from: "centimeter",
@@ -74,6 +74,7 @@ parts
 - **US and imperial volumes.** `"gallon"` and `"fluid-ounce"` are the US measures, as in `Intl`. Other US volumes end in `-us` and every imperial one in `-imperial`. For fuel, `"mile-per-gallon"` uses the US gallon.
 - **One kind at a time.** The types refuse a conversion between two kinds of measure. At run time it gives `undefined`.
 - **No answer is `undefined`.** A value that is not finite or too large, two kinds of measure, or a division by 0 gives `undefined`. No function throws or changes its input.
+- **Split units divide evenly.** Each larger unit of `into` is a whole number, 2 or more, of the next smaller one, as a foot is 12 inches. Otherwise the parts could not add up, so `splitUnit` gives `undefined`, for meter with foot as for two units of the same size.
 - **Results are not rounded** by `convertUnit`. `splitUnit` rounds the smallest unit, to whole numbers unless you set `fractionDigits`.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.
 - **Left out.** Money, time zones, calendar durations, data sizes (`formatBytes` and `parseBytes` of `@sgx4u/number-toolkit`), and units you define yourself.

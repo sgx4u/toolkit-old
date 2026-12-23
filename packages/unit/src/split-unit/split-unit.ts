@@ -19,9 +19,15 @@ import { UNITS } from "../data/units.data.js";
  * The parts come back from the largest unit to the smallest, one for every
  * unit of `into`, zeros included. The measure is rounded in the smallest unit
  * first, halves away from zero, so it is never 5 ft 12 in. A negative measure
- * gives no part above 0. A value that is not finite or too large, no unit in
- * `into`, a unit that measures something else than `from`, temperature, fuel
- * use, or `fractionDigits` outside its range gives `undefined`.
+ * gives no part above 0.
+ *
+ * Each larger unit of `into` must be a whole number, 2 or more, of the next
+ * smaller one: a foot is 12 inches, but a meter is not a whole number of feet.
+ * Otherwise no parts would both add up to the measure and stay below the next
+ * unit, so the answer is `undefined`. Two units of the same size give it too.
+ * So does a value that is not finite or too large, no unit in `into`, a name
+ * that is not a unit, a unit that measures something else than `from`,
+ * temperature, fuel use, or `fractionDigits` outside its range.
  *
  * @returns Parts you can pass to `Intl.NumberFormat` one by one, when `Intl`
  * knows their units.
@@ -87,24 +93,46 @@ export function splitUnit<From extends SplittableUnitType>({
 
 /**
  * Orders units from the largest to the smallest, or gives `undefined` when
- * their amounts do not add up or they measure different things.
+ * a name is not a unit, their amounts do not add up, they measure different
+ * things, or one is not a whole number of the next.
  */
 function sortBySize<Unit extends SameKindUnitType<SplittableUnitType>>(
     units: Unit[],
 ): Unit[] | undefined {
-    const kind = UNITS[units[0]!]?.kind;
-    const isSplittable = units.every((unit) => {
-        const definition = UNITS[unit];
+    if (!units.every((unit) => Object.hasOwn(UNITS, unit))) return undefined;
 
-        return (
-            definition?.kind === kind &&
+    const kind = UNITS[units[0]!]?.kind;
+    const isSplittable = units.every(
+        (unit) =>
+            UNITS[unit].kind === kind &&
             kind !== "temperature" &&
-            kind !== "fuel"
-        );
-    });
+            kind !== "fuel",
+    );
     if (!isSplittable) return undefined;
 
-    return units.sort((first, second) => getSize(second) - getSize(first));
+    const sorted = units.sort(
+        (first, second) => getSize(second) - getSize(first),
+    );
+
+    return sorted.every(
+        (unit, index) => index === 0 || holdsWhole(sorted[index - 1]!, unit),
+    )
+        ? sorted
+        : undefined;
+}
+
+/** Whether one `larger` is a whole number of `smaller`, 2 or more. */
+function holdsWhole(
+    larger: SameKindUnitType<SplittableUnitType>,
+    smaller: SameKindUnitType<SplittableUnitType>,
+): boolean {
+    const count = convertUnit({
+        value: 1,
+        from: larger as UnitType,
+        to: smaller,
+    })!;
+
+    return Number.isInteger(count) && count > 1;
 }
 
 /** How many base units one of a unit is. */

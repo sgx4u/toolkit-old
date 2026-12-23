@@ -27,8 +27,10 @@ type RatioDefinitionType = Exclude<
  *
  * It converts length, area, volume, mass, temperature, speed, pressure,
  * energy, power and fuel use, with the exact factors of the standards. The
- * arithmetic is decimal, so 36.6 °C is `97.88` °F. The result is not rounded;
- * one with more digits than a number holds can be off in its last digit.
+ * arithmetic is decimal, so 36.6 °C is `97.88` °F. The result is not rounded,
+ * and it can be off in its last digit or two. When one unit is a short decimal
+ * number of the other, as 640 acres are a square mile, the value is multiplied
+ * or divided by that number once.
  * A value that is not finite, two units that measure different things, or a
  * result too large for a number gives `undefined`. So does 0 when the
  * conversion divides by it: 0 L/100 km has no value in miles per gallon.
@@ -44,14 +46,14 @@ export function convertUnit<From extends UnitType>({
     from,
     to,
 }: ConvertUnitArgumentsType<From>): number | undefined {
+    // Names read from outside may not be units, such as "feet" or "toString".
+    if (!Object.hasOwn(UNITS, from) || !Object.hasOwn(UNITS, to)) {
+        return undefined;
+    }
+
     const source = UNITS[from];
     const target = UNITS[to];
-    // A name the types do not allow has no definition.
-    if (
-        source === undefined ||
-        source.kind !== target?.kind ||
-        !Number.isFinite(value)
-    ) {
+    if (source.kind !== target.kind || !Number.isFinite(value)) {
         return undefined;
     }
     if ((from as UnitType) === to) return value;
@@ -112,17 +114,32 @@ function convertRatio(
     // A unit such as L/100 km goes down when the others go up.
     const isSourceInverse = source.isInverse === true;
     if (isSourceInverse !== (target.isInverse === true)) {
+        const [dividend, divisor] = isSourceInverse
+            ? [top, bottom]
+            : [bottom, top];
+        const quotient = divideExactly(dividend, divisor);
+        if (quotient !== undefined) {
+            return dividePrecise({ first: quotient, second: value });
+        }
+
         const product = multiplyPrecise({
             first: value,
-            second: isSourceInverse ? bottom : top,
+            second: divisor,
         });
 
         return product === undefined
             ? undefined
-            : dividePrecise({
-                  first: isSourceInverse ? top : bottom,
-                  second: product,
-              });
+            : dividePrecise({ first: dividend, second: product });
+    }
+
+    // One step with an exact number, so only the result is ever rounded.
+    const times = divideExactly(top, bottom);
+    if (times !== undefined) {
+        return multiplyPrecise({ first: value, second: times });
+    }
+    const parts = divideExactly(bottom, top);
+    if (parts !== undefined) {
+        return dividePrecise({ first: value, second: parts });
     }
 
     const product = multiplyPrecise({ first: value, second: top });
@@ -130,4 +147,17 @@ function convertRatio(
     return product === undefined
         ? undefined
         : dividePrecise({ first: product, second: bottom });
+}
+
+/**
+ * Divides two factors, or gives `undefined` when the quotient has no short
+ * decimal form, so that it would have to be rounded.
+ */
+function divideExactly(dividend: number, divisor: number): number | undefined {
+    const quotient = dividePrecise({ first: dividend, second: divisor })!;
+    const isExact =
+        Number(quotient.toPrecision(12)) === quotient &&
+        multiplyPrecise({ first: quotient, second: divisor }) === dividend;
+
+    return isExact ? quotient : undefined;
 }
