@@ -1,24 +1,30 @@
+import { readAnsiQuoted } from "../utils/read-ansi-quoted.util.js";
+
 /**
  * Splits a command line as a POSIX shell does, without expansion.
  *
  * A space, a tab or a line feed separates arguments; a carriage return is
  * an ordinary character, as in a POSIX shell. Single quotes keep every
- * character literally. Double quotes keep every character except that a
+ * character literally. `$'...'` reads the escapes bash defines, such as
+ * `\n`, `\'` and `\u00e9`, as bash, zsh and POSIX.1-2024 do; some older
+ * shells, such as `dash`, do not. Double quotes keep every character except that a
  * backslash escapes `$`, a backtick, `"` and `\`. A backslash outside
  * quotes escapes the next character. A backslash before a line feed,
  * outside single quotes, is removed with it, so the line continues. An
  * unquoted `#` at the start of an argument starts a comment that runs to
  * the end of the line. Adjacent parts join, so `a"b"'c'` is `abc`. There is no expansion, globbing or operator: `|`, `;`, `&` and
- * `$x` are plain characters. An unclosed quote or a trailing lone
- * backslash gives `undefined`. Empty or blank text gives `[]`. Nothing
+ * `$x` are plain characters. An unclosed quote, a trailing lone backslash
+ * or a `$'...'` whose bytes are not UTF-8 gives `undefined`. Empty or blank text gives `[]`. Nothing
  * throws and no input is mutated.
  *
  * @example
  * splitShellArguments("echo hello") // ["echo", "hello"]
  * splitShellArguments("a\"b\"'c'") // ["abc"]
+ * splitShellArguments("$'it\\'s'") // ["it's"]
  * splitShellArguments("'unclosed") // undefined
  * splitShellArguments("   ") // []
  * @see {@link quoteShellArgument} Quotes one argument so this function reads it back.
+ * @see {@link parseShellCommand} Reads the commands of a line and what joins them.
  */
 export function splitShellArguments(text: string): string[] | undefined {
     const parts: string[] = [];
@@ -93,11 +99,36 @@ function readShellArgument(
             continue;
         }
 
+        if (character === "$") {
+            const dollar = readDollar(text, index);
+            if (dollar === undefined) return undefined;
+            value += dollar.value;
+            index = dollar.next;
+            continue;
+        }
+
         value += character;
         index += 1;
     }
 
     return { value, next: index, started };
+}
+
+/**
+ * What the `$` at `from` starts: a `$'...'` quote, the pair `$$`, or a
+ * plain `$`.
+ */
+function readDollar(
+    text: string,
+    from: number,
+): { value: string; next: number } | undefined {
+    let next = from + 1;
+    while (text.startsWith("\\\n", next)) next += 2;
+    if (text.charAt(next) === "'") return readAnsiQuoted(text, next + 1);
+    // The second `$` of `$$` does not open a quote.
+    if (text.charAt(next) === "$") return { value: "$$", next: next + 1 };
+
+    return { value: "$", next: from + 1 };
 }
 
 /** The body of a single-quoted run, including the closing quote index. */
