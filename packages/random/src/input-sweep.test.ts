@@ -54,35 +54,18 @@ describe("input sweep", () => {
         expect(Object.keys(ordinaryArguments).sort()).toEqual(functionNames);
     });
 
-    it.each(functionNames)(
-        "%s returns or throws its own RangeError",
-        (name) => {
-            const call = (
-                randomPackage as unknown as Record<
-                    string,
-                    (...arguments_: unknown[]) => unknown
-                >
-            )[name]!;
+    it.each(functionNames)("%s only returns", (name) => {
+        const call = (
+            randomPackage as unknown as Record<
+                string,
+                (...arguments_: unknown[]) => unknown
+            >
+        )[name]!;
 
-            for (const argument of listArguments(
-                name,
-                ordinaryArguments[name],
-            )) {
-                let thrown: unknown;
-                try {
-                    call(argument);
-                } catch (error) {
-                    thrown = error;
-                }
-
-                if (thrown === undefined) continue;
-                expect(thrown).toBeInstanceOf(RangeError);
-                expect((thrown as RangeError).message).toMatch(
-                    new RegExp(`^${name}: `),
-                );
-            }
-        },
-    );
+        for (const argument of listArguments(name, ordinaryArguments[name])) {
+            expect(() => call(argument)).not.toThrow();
+        }
+    });
 });
 
 /** Lists the ordinary argument and its awkward forms, all deeply frozen. */
