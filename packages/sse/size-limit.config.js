@@ -4,14 +4,14 @@ const sizeLimitConfig = [
         name: "connectServerSentEvents",
         path: "dist/index.js",
         import: "{ connectServerSentEvents }",
-        limit: "2.95 kB",
+        limit: "3.08 kB",
         brotli: true,
     },
     {
         name: "createServerSentEventChannel",
         path: "dist/index.js",
         import: "{ createServerSentEventChannel }",
-        limit: "1.39 kB",
+        limit: "1.4 kB",
         brotli: true,
     },
     {
@@ -25,7 +25,7 @@ const sizeLimitConfig = [
         name: "createServerSentEventResponse",
         path: "dist/index.js",
         import: "{ createServerSentEventResponse }",
-        limit: "1.17 kB",
+        limit: "1.2 kB",
         brotli: true,
     },
     {
@@ -53,7 +53,7 @@ const sizeLimitConfig = [
         name: "readServerSentEvents",
         path: "dist/index.js",
         import: "{ readServerSentEvents }",
-        limit: "1.67 kB",
+        limit: "1.75 kB",
         brotli: true,
     },
     {
@@ -66,7 +66,7 @@ const sizeLimitConfig = [
     {
         name: "root",
         path: "dist/index.js",
-        limit: "4.64 kB",
+        limit: "4.73 kB",
         brotli: true,
     },
 ];

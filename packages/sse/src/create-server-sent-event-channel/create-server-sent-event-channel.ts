@@ -42,9 +42,9 @@ type QueueType<Item> = {
  * an id with letters outside ASCII. After `close`, a new subscriber still gets
  * the kept events it asks for.
  *
- * Give each event its own id. With a repeated id, replay starts after the
- * oldest kept one, so a client may get an event twice but none that is kept is
- * left out.
+ * Give each event its own id, with no space or tab at either end, which a
+ * header drops. With a repeated id, replay starts after the oldest kept one, so
+ * a client may get an event twice but none that is kept is left out.
  *
  * The history and the subscribers live in the memory of one process. With
  * several servers, a client has to come back to the same one.
@@ -230,7 +230,7 @@ function createSubscription({
     let replayed = queue.size;
     let isFinished = isClosed;
     let error: Error | undefined;
-    let stopListening: (() => void) | undefined;
+    let stopListening = (): void => undefined;
 
     const subscriber: SubscriberType = {
         deliver(event) {
@@ -253,7 +253,12 @@ function createSubscription({
     function leave(): void {
         isFinished = true;
         subscribers.delete(subscriber);
-        stopListening?.();
+        release();
+    }
+
+    /** Stops listening to the signal once nothing is left for it to drop. */
+    function release(): void {
+        if (isFinished && queue.size === 0) stopListening();
     }
 
     /** Leaves the channel and ends every wait. */
@@ -276,14 +281,11 @@ function createSubscription({
         finish();
     }
 
-    if (!isFinished) {
-        subscribers.add(subscriber);
-        stopListening = onAbort({ signal, listener: cancel });
-        // A signal that had already aborted leaves nothing to listen to.
-        if (isFinished) stopListening();
-    } else if (signal?.aborted === true) {
-        cancel();
-    }
+    if (!isFinished) subscribers.add(subscriber);
+    stopListening = onAbort({ signal, listener: cancel });
+    // A closed channel with nothing kept, or a signal that had already aborted,
+    // leaves nothing to listen to.
+    release();
 
     return {
         hasMissedEvents,
@@ -291,6 +293,7 @@ function createSubscription({
             const value = queue.shift();
             if (value !== undefined) {
                 if (replayed > 0) replayed -= 1;
+                release();
                 return Promise.resolve({ done: false, value });
             }
             if (error !== undefined) {

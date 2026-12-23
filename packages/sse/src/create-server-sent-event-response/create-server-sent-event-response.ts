@@ -3,6 +3,7 @@ import type { AsyncItemsType } from "@sgx4u/async-toolkit";
 import { SERVER_SENT_EVENT_HEADERS } from "../constants/server-sent-event-headers.constant.js";
 import { formatServerSentEvent } from "../format-server-sent-event/format-server-sent-event.js";
 import type { ServerSentEventInputType } from "../types/server-sent-event.type.js";
+import { destroySource } from "../utils/destroy-source.util.js";
 import type { CreateServerSentEventResponseArgumentsType } from "./create-server-sent-event-response.type.js";
 
 /**
@@ -12,7 +13,7 @@ import type { CreateServerSentEventResponseArgumentsType } from "./create-server
  * {@link formatServerSentEvent} does, and takes the next one only when the
  * client has room for it. The body ends when `events` ends. When the client
  * goes away, which cancels the body, or when `signal` aborts, `events` is
- * closed. A stream and a channel subscription close at once; an async
+ * closed. A stream, a Node stream too, and a channel subscription close at once; an async
  * generator that is waiting closes when its wait ends, so give your own waits
  * the same signal. An error of `events`, or an event that cannot be written,
  * fails the body, and the client sees a broken connection. `onError` is told
@@ -78,6 +79,7 @@ function createBody({
 
     /** Tells the source that no more events are wanted, without waiting. */
     function closeSource(): void {
+        destroySource(events);
         void source.return?.().catch(() => undefined);
     }
 

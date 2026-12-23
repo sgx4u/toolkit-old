@@ -58,7 +58,7 @@ Reading the text, tool calls and usage of a model's stream is planned in the [`l
 ```text
 packages/sse/package.json      name @sgx4u/sse-toolkit, one export ".", depends on @sgx4u/async-toolkit
 packages/sse/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
-packages/sse/src/utils/        the parser, the read loop, the response check and the header form of an id
+packages/sse/src/utils/        the parser, the read loop, the response check, the header checks and forms, and closing a source
 packages/sse/src/types/        the event and response error types
 packages/sse/src/constants/    the response headers
 packages/sse/src/input-sweep.test.ts     the input sweep: every function called with awkward values on frozen input

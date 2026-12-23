@@ -106,7 +106,7 @@ for await (const { data } of readServerSentEvents({ source: response })) {
 - **Line ends in data become `\n`.** A CR LF or a CR that you send comes back as `\n`.
 - **Reconnects are on for `GET` only.** Sending another request again can repeat paid or unsafe work, so you turn it on with `isReconnectEnabled`.
 - **A response that is not an event stream is an error.** The error carries the status and the response, so you can read what the server said.
-- **A wrong argument is a `RangeError`.**
+- **A wrong argument throws.** A number or option out of range is a `RangeError`. A header, method or address that cannot be sent is a `TypeError`.
 - **One event has a size limit.** The piece parser, the reader and the client hold at most 10,000,000 characters for one event, or `maximumEventSize`. `parseServerSentEvents` takes a text that is already in memory and has no limit.
 - **A channel needs a different id for each event.** It makes them when you give none.
 - **Nothing is mutated.** No function changes its input.

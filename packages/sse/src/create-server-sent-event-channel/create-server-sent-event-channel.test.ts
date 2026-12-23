@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createServerSentEventChannel } from "./create-server-sent-event-channel.js";
 import type { ServerSentChannelSubscriptionType } from "./create-server-sent-event-channel.type.js";
 
@@ -225,5 +225,56 @@ describe("createServerSentEventChannel", () => {
 
         expect(subscription.hasMissedEvents).toBe(false);
         await expect(readData(subscription)).resolves.toEqual(expected);
+    });
+
+    it.each([
+        ["after close", 10, true],
+        ["after it fell behind", 1, false],
+    ])(
+        "drops the waiting events on an abort %s",
+        async (_name, maximumQueueSize, isClosed) => {
+            const channel = createServerSentEventChannel({ maximumQueueSize });
+            const controller = new AbortController();
+            const subscription = channel.subscribe({
+                signal: controller.signal,
+            });
+            channel.publish({ data: "a" });
+            channel.publish({ data: "b" });
+            if (isClosed) channel.close();
+            controller.abort();
+
+            await expect(subscription.next()).resolves.toMatchObject({
+                done: true,
+            });
+        },
+    );
+
+    it("drops replayed events on an abort of a closed channel", async () => {
+        const channel = createServerSentEventChannel();
+        channel.publish({ data: "a" });
+        channel.close();
+        const controller = new AbortController();
+        const subscription = channel.subscribe({
+            lastEventId: "",
+            signal: controller.signal,
+        });
+        controller.abort();
+
+        await expect(subscription.next()).resolves.toMatchObject({
+            done: true,
+        });
+    });
+
+    it("stops listening once nothing is left to read", async () => {
+        const channel = createServerSentEventChannel();
+        const { signal } = new AbortController();
+        const remove = vi.spyOn(signal, "removeEventListener");
+        const subscription = channel.subscribe({ signal });
+        channel.publish({ data: "a" });
+        channel.close();
+        expect(remove).not.toHaveBeenCalled();
+        await subscription.next();
+
+        expect(remove).toHaveBeenCalled();
     });
 });

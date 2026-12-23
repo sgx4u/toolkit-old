@@ -4,7 +4,11 @@ export type ServerSentEventReconnectType = {
     attempt: number;
     /** Milliseconds the client waits before it connects. */
     delay: number;
-    /** Why the last connection ended, or `undefined` when the server closed it. */
+    /**
+     * Why the last connection ended, or `undefined` when the server closed it.
+     * For a status that is tried again it is a
+     * `ServerSentEventResponseErrorType` whose response body is consumed.
+     */
     error: unknown;
 };
 
@@ -20,7 +24,7 @@ export type ConnectServerSentEventsArgumentsType = {
     method?: string;
     /**
      * Request headers. `accept` is set to `text/event-stream` when you set
-     * none, and `last-event-id` once the stream has sent an id.
+     * none, and `last-event-id` once there is a last id.
      */
     headers?: RequestInit["headers"];
     /** The request body. With reconnects on it must not be a stream. */
@@ -48,15 +52,16 @@ export type ConnectServerSentEventsArgumentsType = {
     /**
      * Milliseconds to wait before a reconnect while the server has sent no
      * `retry:`. The wait is a random time from half of it to all of it, and
-     * doubles while the reconnects keep failing. A number above 0. A `retry:`
-     * below 100 is raised to 100 after a connection that gave no event.
+     * doubles while the reconnects keep failing. A number above 0. After a
+     * connection that opened and gave no event the wait is at least 100.
      *
      * @defaultValue 1000
      */
     baseDelay?: number;
     /**
-     * The longest wait in milliseconds that the doubling reaches. A longer
-     * `retry:` time of the server is still kept. A number above 0.
+     * The longest wait in milliseconds, also when `baseDelay` is more. No wait
+     * is shorter than a `retry:` time of the server, even a longer one. A
+     * number above 0.
      *
      * @defaultValue 30000
      */

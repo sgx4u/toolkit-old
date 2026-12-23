@@ -10,8 +10,9 @@ import type { ReadServerSentEventsArgumentsType } from "./read-server-sent-event
  * It parses as {@link parseServerSentEvents} does, so an event that the stream
  * ends without closing is dropped. A `Response` must have a 2xx status and the
  * content type `text/event-stream`; a status of 204 gives no events. Leaving
- * the loop early cancels the stream, and so does an abort or an error. It does
- * not reconnect. Use it for the answer of a `POST`, such as a model's reply.
+ * the loop early cancels the stream, and so does an abort or an error. A Node
+ * stream is destroyed. An async generator that is waiting closes when its wait
+ * ends, so give your own waits the same signal. It does not reconnect. Use it for the answer of a `POST`, such as a model's reply.
  *
  * @throws {RangeError} As a rejection of the loop, when `maximumEventSize` is not above 0 or one event is longer than it.
  * @throws As a rejection of the loop, a {@link ServerSentEventResponseErrorType} for a response that is not an event stream, the reason of `signal`, or the error of the source.

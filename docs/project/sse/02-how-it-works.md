@@ -60,13 +60,13 @@ for await (const { data } of readServerSentEvents({
 }
 ```
 
-Leaving the loop cancels the request's body.
+Leaving the loop, an abort or an error cancels the response's body, and a Node stream is destroyed. An async generator that is waiting closes when its wait ends.
 
 <br />
 
 <h2 id="serving">📤 Serving events</h2>
 
-`createServerSentEventResponse` takes an iterable, an async iterable or a stream of events. It sends a comment after 15 quiet seconds, reads the next event only when the client has room, and closes the source when the client goes away. An async generator that is waiting closes when its wait ends, so give your own waits the request's signal. An error of the source breaks the response, and `onError` is told why.
+`createServerSentEventResponse` takes an iterable, an async iterable or a stream of events. It sends a comment after 15 quiet seconds, reads the next event only when the client has room, and closes the source when the client goes away. A stream, a Node stream too, and a channel subscription close at once. An async generator that is waiting closes when its wait ends, so give your own waits the request's signal. An error of the source breaks the response, and `onError` is told why.
 
 ```ts
 import { createServerSentEventResponse } from "@sgx4u/sse-toolkit";
@@ -94,9 +94,9 @@ A subscriber that falls more than 1000 events behind gets an error. Its connecti
 `connectServerSentEvents` is `fetch` with a loop around it.
 
 - A network error, a silent connection (`idleTimeout`), a status of 408, 429, 500, 502, 503 or 504, and a stream the server closes all lead to a reconnect.
-- The wait is the server's `retry:` time, or about `baseDelay`, and doubles while it keeps failing. After a connection that gave no event it is at least 100 milliseconds.
+- The wait is the server's `retry:` time, or about `baseDelay` when it sent none, and grows while it keeps failing. It is never shorter than `retry:`, and at least 100 milliseconds after a connection that opened and gave no event.
 - A status of 204 ends the loop. Other statuses and a response that is not an event stream end it with an error.
-- An address that `fetch` cannot open, such as one without `http://`, is an error at once.
+- A header value with a control character, and an address that is not `http:`, `https:`, `data:` or `blob:`, such as one without `http://`, are an error at once. What `fetch` refuses for another reason, such as a blocked port, is tried again like a lost network.
 - Reconnects are off for any method but `GET`, because sending a request again can repeat paid or unsafe work. `isReconnectEnabled` changes that.
 
 Because a `GET` reconnects after the server closes the stream, leave the loop on your last event, or answer 204 when there is nothing more.
@@ -105,24 +105,38 @@ Because a `GET` reconnects after the server closes the stream, leave the loop on
 
 <h2 id="node">🧱 Servers without a web Response</h2>
 
-Express and NestJS give you a Node response. Set the headers and send the events through the writer. `pipeline` cancels the events when the client goes away, and an event that cannot be written fails only that response. This sends no keep-alives.
+Express and NestJS give you a Node response. Set the headers, send them at once so that the client sees the stream open before the first event, and write each event as it comes. The events may be a channel subscription, an async generator or a list. Give the subscription, or your own waits, a signal that aborts when the response closes, so that they end when the client goes away. An event that cannot be written fails only that response. This sends no keep-alives.
 
 ```ts
 import { pipeline, Readable } from "node:stream";
 import {
-    createServerSentEventWriter,
+    formatServerSentEvent,
     SERVER_SENT_EVENT_HEADERS,
 } from "@sgx4u/sse-toolkit";
+import type { ServerSentEventInputType } from "@sgx4u/sse-toolkit";
+
+const controller = new AbortController();
+response.on("close", () => controller.abort());
+const events = channel.subscribe({
+    lastEventId: request.headers["last-event-id"] as string | undefined,
+    signal: controller.signal,
+});
 
 response.writeHead(200, SERVER_SENT_EVENT_HEADERS);
+response.flushHeaders();
 pipeline(
-    Readable.fromWeb(events.pipeThrough(createServerSentEventWriter())),
+    Readable.from(events),
+    async function* (source: AsyncIterable<ServerSentEventInputType>) {
+        for await (const event of source) yield formatServerSentEvent(event);
+    },
     response,
     (error) => {
         if (error) console.error(error);
     },
 );
 ```
+
+When your events are already a web stream, `createServerSentEventWriter` turns them into bytes.
 
 <br />
 

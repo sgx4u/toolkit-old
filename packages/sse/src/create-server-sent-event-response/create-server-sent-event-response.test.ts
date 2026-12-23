@@ -1,3 +1,6 @@
+// A Node stream is one of the sources to handle; the package imports none.
+/* eslint-disable no-restricted-imports */
+import { Readable } from "node:stream";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SERVER_SENT_EVENT_HEADERS } from "../constants/server-sent-event-headers.constant.js";
 import { createServerSentEventChannel } from "../create-server-sent-event-channel/create-server-sent-event-channel.js";
@@ -232,5 +235,13 @@ describe("createServerSentEventResponse", () => {
         });
         await response.body!.cancel();
         expect(onError).not.toHaveBeenCalled();
+    });
+
+    it("destroys a Node stream of events when the client goes away", async () => {
+        const events = new Readable({ objectMode: true, read: () => {} });
+        const response = createServerSentEventResponse({ events });
+        await response.body!.cancel();
+
+        expect(events.destroyed).toBe(true);
     });
 });
