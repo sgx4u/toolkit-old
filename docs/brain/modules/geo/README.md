@@ -97,7 +97,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h3 id="d-001">⚖️ geo/D-001 · Coordinates are `{ latitude, longitude }` in degrees, and distances are metres</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_PROPOSED-6b7280?style=for-the-badge&labelColor=353535" alt="Status: proposed" /> proposed 2026-12-23, waiting for the Owner
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-23, accepted by the Owner: "What you would recommend will be the best decision"
 
 **Context.** Libraries disagree on the order of a coordinate pair: GeoJSON writes longitude first, most map SDKs latitude first. A swapped pair is a silent bug.
 
@@ -105,9 +105,9 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 **Options.**
 
-- **Named fields** — preferred: the order cannot be swapped, and the shape matches the browser's geolocation data.
-- **`[longitude, latitude]` tuples** — a caller who thinks latitude first gets wrong answers with no error.
-- **Both** — a tuple is ambiguous, so the function would have to guess.
+- **Named fields** — chosen: the order cannot be swapped, and the shape matches the browser's geolocation data.
+- **`[longitude, latitude]` tuples** — rejected: a caller who thinks latitude first gets wrong answers with no error.
+- **Both** — rejected: a tuple is ambiguous, so the function would have to guess.
 
 **Consequences.**
 
@@ -117,7 +117,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-- 🟠 **Q-001 — Does the first version include the ellipsoid distance?** Raised 2026-12-23. Default applied: yes, behind `accurate: true` by Karney's method; the default stays haversine.
+- ✅ **Q-001 — Does the first version include the ellipsoid distance?** Raised 2026-12-23. Answered by the Owner on 2026-12-23: "What you would recommend will be the best decision". Applied: yes, behind `accurate: true` by Karney's method; the default stays haversine.
 
 <br />
 

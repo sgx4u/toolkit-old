@@ -88,7 +88,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h3 id="d-001">⚖️ crypto/D-001 · The package uses Web Crypto only, and hashes passwords with PBKDF2</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_PROPOSED-6b7280?style=for-the-badge&labelColor=353535" alt="Status: proposed" /> proposed 2026-12-23, waiting for the Owner
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-23, accepted by the Owner: "What you would recommend will be the best decision"
 
 **Context.** The package must run on Node, in browsers and on edge runtimes. Web Crypto is the only cryptography all three share, and it has PBKDF2 but neither argon2 nor bcrypt.
 
@@ -96,9 +96,9 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 **Options.**
 
-- **Web Crypto only, PBKDF2 for passwords** — preferred: one code path on every runtime and no native or WebAssembly dependency.
-- **`node:crypto` with scrypt** — it does not run in a browser or on most edge runtimes.
-- **argon2 as WebAssembly** — a large dependency and a loading step for a small package.
+- **Web Crypto only, PBKDF2 for passwords** — chosen: one code path on every runtime and no native or WebAssembly dependency.
+- **`node:crypto` with scrypt** — rejected: it does not run in a browser or on most edge runtimes.
+- **argon2 as WebAssembly** — rejected: a large dependency and a loading step for a small package.
 
 **Consequences.**
 
@@ -108,9 +108,9 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-- 🟠 **Q-001 — Should the first version sign and verify HS256 JWTs?** Raised 2026-12-23. Default applied: no; only `decodeJwt`. Signed tokens use the package's own compact format.
-- 🟠 **Q-002 — May one-time codes use HMAC-SHA-1 by default?** Raised 2026-12-23. The Rules name SHA-256 as the default, while RFC 4226 is defined with SHA-1 and many authenticator apps know no other. Default applied: SHA-1 for `getHotpCode`, `getTotpCode`, `verifyTotpCode` and `formatOneTimePasswordUri`, with SHA-256 and SHA-512 as options.
-- 🟠 **Q-003 — What happens on a runtime that refuses 600,000 PBKDF2 iterations, as Cloudflare Workers does?** Raised 2026-12-23. Default applied: a clear error and no silent fallback; the caller may pass a lower `iterations`, down to 1,000. A stored hash that asks for more than 10,000,000 is not checked.
+- ✅ **Q-001 — Should the first version sign and verify HS256 JWTs?** Raised 2026-12-23. Answered by the Owner on 2026-12-23: "What you would recommend will be the best decision". Applied: no; only `decodeJwt`. Signed tokens use the package's own compact format.
+- ✅ **Q-002 — May one-time codes use HMAC-SHA-1 by default?** Raised 2026-12-23. The Rules name SHA-256 as the default, while RFC 4226 is defined with SHA-1 and many authenticator apps know no other. Answered by the Owner on 2026-12-23: "What you would recommend will be the best decision". Applied: SHA-1 for `getHotpCode`, `getTotpCode`, `verifyTotpCode` and `formatOneTimePasswordUri`, with SHA-256 and SHA-512 as options.
+- ✅ **Q-003 — What happens on a runtime that refuses 600,000 PBKDF2 iterations, as Cloudflare Workers does?** Raised 2026-12-23. Answered by the Owner on 2026-12-23: "What you would recommend will be the best decision". Applied: a clear error and no silent fallback; the caller may pass a lower `iterations`, down to 1,000. A stored hash that asks for more than 10,000,000 is not checked.
 
 <br />
 

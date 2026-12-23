@@ -81,4 +81,4 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 Left out: `formatContentType` and `formatCookieHeader` are one template string and a short join, `splitSetCookieHeader` is covered by `Headers.getSetCookie()`, and `createExpiredCookie` is `formatSetCookieHeader` with `maxAge: 0`.
 
-[http/D-001](./README.md#d-001) is still `proposed`.
+[http/D-001](./README.md#d-001) is accepted.

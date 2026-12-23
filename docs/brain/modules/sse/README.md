@@ -110,8 +110,8 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-- 🟠 **Q-001 — Which provider formats does the first version of the model stream readers cover?** Raised 2026-12-23. Default applied: OpenAI-style chat completions and responses, Anthropic messages and Gemini; [llm/T-001](../llm/T-001-model-streams.md) holds the work.
-- 🟠 **Q-002 — Do the model stream readers belong in the [`llm`](../llm/README.md) package?** Raised 2026-12-23. Default applied: yes. The subject is a model reply, not the event format, so `readLlmStream` and `collectLlmStream` are there ([llm/T-001](../llm/T-001-model-streams.md)) and this package has none.
+- ✅ **Q-001 — Which provider formats does the first version of the model stream readers cover?** Raised 2026-12-23. Answered by the Owner on 2026-12-23: "What you would recommend will be the best decision". Applied: OpenAI-style chat completions and responses, Anthropic messages and Gemini; [llm/T-001](../llm/T-001-model-streams.md) holds the work.
+- ✅ **Q-002 — Do the model stream readers belong in the [`llm`](../llm/README.md) package?** Raised 2026-12-23. Answered by the Owner on 2026-12-23: "What you would recommend will be the best decision". Applied: yes. The subject is a model reply, not the event format, so `readLlmStream` and `collectLlmStream` are there ([llm/T-001](../llm/T-001-model-streams.md)) and this package has none.
 
 <br />
 

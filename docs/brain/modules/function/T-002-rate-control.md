@@ -80,4 +80,4 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 Nothing planned is left out. `debounceByKey` and `collectCalls` were not in the plan. `createBatcher` of `async` loads a value per key, and `collectCalls` hands over items that need no answer.
 
-[function/D-001](./README.md#d-001) is still `proposed`; the code follows it.
+[function/D-001](./README.md#d-001) is accepted; the code follows it.

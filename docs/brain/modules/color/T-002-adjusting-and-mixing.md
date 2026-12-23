@@ -80,4 +80,4 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 Left out: `toGrayscale`, which is `desaturate` with an amount of 1, and `invertColor`, which is one line over `parseColor` and seldom what a design needs. `mixColors` and the scales take a `space` option; the adjustments work in OKLCH only, and `setColorChannel` covers the other spaces.
 
-[color/D-001](./README.md#d-001) is `proposed`. The task was built on the instruction to do it; the decision's preferred option is applied and waits for the Owner.
+[color/D-001](./README.md#d-001) is accepted; the code follows it.

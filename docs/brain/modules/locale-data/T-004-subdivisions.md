@@ -78,4 +78,4 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 <h2 id="handoff">🤝 Handoff</h2>
 
-Built: `getSubdivisions`, `getSubdivision` and, beyond the plan, `findSubdivisionByName`. Left out: `listSubdivisionCountries`, which says little when the data covers every country that CLDR names parts for. Names are the English ones of CLDR, corrected from Wikidata where CLDR is outdated or wrong; the entries CLDR names only as countries, such as `CN-HK`, are not subdivisions here. [locale-data/D-001](./README.md#d-001) is still `proposed`; the package follows it, and the Owner asked for this work.
+Built: `getSubdivisions`, `getSubdivision` and, beyond the plan, `findSubdivisionByName`. Left out: `listSubdivisionCountries`, which says little when the data covers every country that CLDR names parts for. Names are the English ones of CLDR, corrected from Wikidata where CLDR is outdated or wrong; the entries CLDR names only as countries, such as `CN-HK`, are not subdivisions here. [locale-data/D-001](./README.md#d-001) is accepted; the package follows it, and the Owner asked for this work.

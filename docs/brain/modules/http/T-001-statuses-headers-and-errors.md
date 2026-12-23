@@ -86,4 +86,4 @@ Left out:
 - `normalizeHeaderName`, `HTTP_METHODS` and `HTTP_HEADERS`: `toLowerCase()` and constants that repeat a string literal.
 - `mergeHeaders` and `createHttpError`: a short loop over `Headers`, and the constructor again.
 
-[http/D-001](./README.md#d-001) is still `proposed`.
+[http/D-001](./README.md#d-001) is accepted.

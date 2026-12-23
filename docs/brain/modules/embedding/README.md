@@ -92,7 +92,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h3 id="d-001">⚖️ embedding/D-001 · The package does exact vector math in memory, with no provider call</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_PROPOSED-6b7280?style=for-the-badge&labelColor=353535" alt="Status: proposed" /> proposed 2026-12-23, waiting for the Owner
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-23, accepted by the Owner: "What you would recommend will be the best decision"
 
 **Context.** An app with up to a few hundred thousand vectors can search them exactly in memory. Beyond that it needs a vector database. Embedding providers each have an SDK and change often.
 
@@ -100,9 +100,9 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 **Options.**
 
-- **Exact search, `embed` from the caller** — preferred: small, always the same answer, and it covers the common case.
-- **An approximate index** — a large data structure that a vector database does better.
-- **Built-in provider clients** — they go stale and bring SDK dependencies.
+- **Exact search, `embed` from the caller** — chosen: small, always the same answer, and it covers the common case.
+- **An approximate index** — rejected: a large data structure that a vector database does better.
+- **Built-in provider clients** — rejected: they go stale and bring SDK dependencies.
 
 **Consequences.**
 
@@ -112,7 +112,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-- 🟠 **Q-001 — Should `createEmbeddingCache` build on the [`cache`](../cache/README.md) package?** Raised 2026-12-23. Default applied: no. It takes a store from the caller, any object with `get` and `set`, and has a bounded store in memory of its own, so it depends on no other cache.
+- ✅ **Q-001 — Should `createEmbeddingCache` build on the [`cache`](../cache/README.md) package?** Raised 2026-12-23. Answered by the Owner on 2026-12-23: "What you would recommend will be the best decision". Applied: no. It takes a store from the caller, any object with `get` and `set`, and has a bounded store in memory of its own, so it depends on no other cache.
 
 <br />
 

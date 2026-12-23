@@ -79,6 +79,6 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 <h2 id="handoff">🤝 Handoff</h2>
 
-[geo/D-001](./README.md#d-001) stays `proposed`. A box over the antimeridian has `west > east`, stated in the module Rules.
+[geo/D-001](./README.md#d-001) is accepted. A box over the antimeridian has `west > east`, stated in the module Rules.
 
 Left out: `isPointInCircle` (`getDistance(...) <= radius`; the Goal does not name it). `filterWithinRadius` is the `maximumDistance` option of `sortByDistance`, and the Goal sentence says so; the Owner is asked to confirm. `getDistanceToLine` is `getNearestPointOnPath`, which also gives the place. Added beyond the plan, from the task's instructions: `getNearestPointOnPath`, `getPointAlongPath` and `doBoundingBoxesIntersect`.

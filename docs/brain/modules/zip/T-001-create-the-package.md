@@ -77,4 +77,4 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 <h2 id="handoff">🤝 Handoff</h2>
 
-Windows PowerShell 5.1's `Compress-Archive` writes backslashes for files in folders, so `readZip` reads them as `/` ([Q-001](./README.md#open-questions), for the Owner to confirm). `tar -C folder .` writes a `./` entry for the folder itself, which `readZip` leaves out like any folder. A name without the UTF-8 mark is read as UTF-8 when it is valid UTF-8, because macOS tools write such names, and as code page 437 otherwise.
+Windows PowerShell 5.1's `Compress-Archive` writes backslashes for files in folders, so `readZip` reads them as `/` ([Q-001](./README.md#open-questions)). `tar -C folder .` writes a `./` entry for the folder itself, which `readZip` leaves out like any folder. A name without the UTF-8 mark is read as UTF-8 when it is valid UTF-8, because macOS tools write such names, and as code page 437 otherwise.

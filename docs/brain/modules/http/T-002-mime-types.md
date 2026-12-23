@@ -82,4 +82,4 @@ Left out: `parseMimeType`, because `parseContentType` of [T-003](./T-003-negotia
 
 The table in `src/data/mime-types.data.ts` is written by hand, not by a script from a pinned source, because the package takes no third-party dependency to read one from.
 
-[http/D-001](./README.md#d-001) is still `proposed`.
+[http/D-001](./README.md#d-001) is accepted.

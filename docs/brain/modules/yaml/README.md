@@ -83,7 +83,8 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-None.
+- ✅ **Q-001 — Is `<<` merged without being asked for?** Raised 2026-12-23. Answered by the Owner on 2026-12-23: "What you would recommend will be the best decision". No. `<<` is an ordinary key, as YAML 1.2 says, and `hasMergeKeys: true` merges it. A merge nobody asked for would give another value than the text states.
+- ✅ **Q-002 — May a closing `]` or `}` stand at the column of its key?** Raised 2026-12-23. Answered by the Owner on 2026-12-23: "What you would recommend will be the best decision". Yes. YAML 1.2 asks for more indentation, but many files are written this way and the meaning is clear. It is the one place where the reader accepts more than YAML 1.2.
 
 <br />
 

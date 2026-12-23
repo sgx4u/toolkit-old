@@ -191,3 +191,5 @@ Owner: `@sgx4u`
 <h2 id="license">📄 License</h2>
 
 [MIT](https://github.com/sgx4u/toolkit/blob/develop/LICENSE) © 2026 Subhajit Ghosh
+
+The MIT licence covers the code. The Public Suffix List in `src/data/public-suffixes.data.ts`, which `getRegistrableDomain` reads, stays under the [Mozilla Public License 2.0](https://mozilla.org/MPL/2.0/).

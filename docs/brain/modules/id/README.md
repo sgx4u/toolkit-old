@@ -86,7 +86,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h3 id="d-001">⚖️ id/D-001 · Ids come from the secure random source; checking them stays in validate</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_PROPOSED-6b7280?style=for-the-badge&labelColor=353535" alt="Status: proposed" /> proposed 2026-12-23, waiting for the Owner
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-23, accepted by the Owner: "What you would recommend will be the best decision"
 
 **Context.** The [`validate`](../validate/README.md) package checks the shape of UUIDs, ULIDs, nano ids and CUIDs, but nothing in the toolkit creates one. Ids are often used as values nobody can guess, so the random source matters.
 
@@ -94,8 +94,8 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 **Options.**
 
-- **Create here, check in `validate`** — preferred: no function exists twice.
-- **Fall back to `Math.random` where there is no secure source** — an id that looks random but can be guessed is a security defect.
+- **Create here, check in `validate`** — chosen: no function exists twice.
+- **Fall back to `Math.random` where there is no secure source** — rejected: an id that looks random but can be guessed is a security defect.
 
 **Consequences.**
 
@@ -105,7 +105,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-- 🟠 **Q-001 — Should the default body of a prefixed id be a version 7 UUID in Base62 or a nano id?** Raised 2026-12-23. Default applied: a version 7 UUID in Base62: it sorts by time and is 22 characters.
+- ✅ **Q-001 — Should the default body of a prefixed id be a version 7 UUID in Base62 or a nano id?** Raised 2026-12-23. Answered by the Owner on 2026-12-23: "What you would recommend will be the best decision". Applied: a version 7 UUID in Base62: it sorts by time and is 22 characters.
 
 <br />
 

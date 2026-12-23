@@ -78,8 +78,8 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 <h2 id="handoff">🤝 Handoff</h2>
 
-[event/D-001](./README.md#d-001) is still `proposed`; the work was built on it.
+[event/D-001](./README.md#d-001) is accepted; the work was built on it.
 
-`createHistory` and `waitFor` were not in the plan. `persistStore` is not built: it is [Q-002](./README.md#open-questions).
+`createHistory` and `waitFor` were not in the plan. `persistStore` is not built here: [event/T-004](./T-004-persist-a-store.md) holds it.
 
 A computed value takes only values and stores of this package, because it has to know when one of them changes without listening to it.

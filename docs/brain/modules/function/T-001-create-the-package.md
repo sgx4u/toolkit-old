@@ -89,4 +89,4 @@ Left out, see [Q-001](./README.md#open-questions):
 
 `memoize` takes a function of at most one argument unless `getKey` is given, so it cannot give the result of other arguments. The types refuse a second or rest parameter. At run time a `length` over 1 throws, and so does a call with a second argument, except the `(item, index, list)` call of an array method, because `length` does not count defaulted and rest parameters.
 
-[function/D-001](./README.md#d-001) is still `proposed`; the code follows it.
+[function/D-001](./README.md#d-001) is accepted; the code follows it.

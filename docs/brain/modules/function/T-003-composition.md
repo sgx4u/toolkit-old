@@ -84,4 +84,4 @@ Left out, see [Q-001](./README.md#open-questions):
 - `partialRight`, `flipArguments`, `limitArguments` and `spreadArguments`: each is one arrow function, better typed.
 - `curry`: it loses generics, overloads and optional arguments.
 
-[function/D-001](./README.md#d-001) is still `proposed`; the code follows it.
+[function/D-001](./README.md#d-001) is accepted; the code follows it.

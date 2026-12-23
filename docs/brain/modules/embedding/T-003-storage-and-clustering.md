@@ -82,4 +82,4 @@ Left out: `findOutlierVectors`, which is rarely needed and depends on a chosen n
 
 `groupBySimilarity` is added beside `clusterVectors`, which needs a number of clusters and places every item in one. `quantizeVector` uses a scale with no offset, so cosine similarity works on the integers. `clusterVectors` compares by direction.
 
-[embedding/D-001](./README.md#d-001) is still `proposed`; the work follows it, and the Owner asked for the build.
+[embedding/D-001](./README.md#d-001) is accepted; the work follows it, and the Owner asked for the build.

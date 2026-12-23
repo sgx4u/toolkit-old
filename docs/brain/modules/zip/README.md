@@ -83,7 +83,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-- 🟠 **Q-001 — Should `readZip` read a backslash as `/`?** Windows PowerShell 5.1's `Compress-Archive` and old .NET Framework tools write it for files in folders. Raised by `zip/T-001` on 2026-12-23. Answered by the default applied, for the Owner to confirm: `\` is read as `/` and a leading `./`, as `tar` writes it, is dropped, both before the path is checked.
+- ✅ **Q-001 — Should `readZip` read a backslash as `/`?** Windows PowerShell 5.1's `Compress-Archive` and old .NET Framework tools write it for files in folders. Raised by `zip/T-001` on 2026-12-23. Answered by the Owner on 2026-12-23: "What you would recommend will be the best decision". Yes: `\` is read as `/` and a leading `./`, as `tar` writes it, is dropped, both before the path is checked.
 
 <br />
 

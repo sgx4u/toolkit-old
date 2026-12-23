@@ -84,4 +84,4 @@ Left out:
 
 Every method of `createStorageCache` returns a promise, also over `localStorage`: a blocked storage cannot say whether it would have answered directly.
 
-[cache/D-001](./README.md#d-001) is still `proposed`; the package is built on it. The [open questions](./README.md#open-questions) each have a default.
+[cache/D-001](./README.md#d-001) is accepted; the package is built on it. The [open questions](./README.md#open-questions) are answered with the defaults the code has.

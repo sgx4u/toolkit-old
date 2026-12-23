@@ -91,7 +91,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h3 id="d-001">⚖️ color/D-001 · Colors are adjusted and mixed in OKLCH</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_PROPOSED-6b7280?style=for-the-badge&labelColor=353535" alt="Status: proposed" /> proposed 2026-12-23, waiting for the Owner
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-23, accepted by the Owner: "What you would recommend will be the best decision"
 
 **Context.** Lighten, darken and mix need a default space. Equal HSL steps do not look equal between hues.
 
@@ -99,8 +99,8 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 **Options.**
 
-- **OKLCH** — preferred: equal steps look equal, and the conversion is in the package.
-- **HSL** — equal steps differ visibly between hues.
+- **OKLCH** — chosen: equal steps look equal, and the conversion is in the package.
+- **HSL** — rejected: equal steps differ visibly between hues.
 
 **Consequences.**
 

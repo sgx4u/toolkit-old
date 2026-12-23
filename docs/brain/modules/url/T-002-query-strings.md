@@ -80,4 +80,4 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 Left out: `getQueryParameter` (`searchParams.get`, or `parseQueryString`), `removeQueryParameters` (`setQueryParameters` with `undefined`) and `pickQueryParameters` (rare). Nested keys are an option of the two query string functions.
 
-[url/D-001](./README.md#d-001) is still `proposed`; the code follows it and waits for the Owner to accept or change it.
+[url/D-001](./README.md#d-001) is accepted; the code follows it.

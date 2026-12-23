@@ -78,4 +78,4 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 <h2 id="handoff">🤝 Handoff</h2>
 
-Built: `LANGUAGES`, `getLanguage`, `listLanguages` and `getLanguageName`. Left out: `isLanguageCode`, a check that belongs beside `isCountryCode` in `validate`, and `getCountryLanguages`, the `languages` field of a country. Official languages without an ISO 639-1 code are not listed, and Filipino is written as `tl`. [locale-data/D-001](./README.md#d-001) is still `proposed`; the package follows it, and the Owner asked for this work.
+Built: `LANGUAGES`, `getLanguage`, `listLanguages` and `getLanguageName`. Left out: `isLanguageCode`, a check that belongs beside `isCountryCode` in `validate`, and `getCountryLanguages`, the `languages` field of a country. Official languages without an ISO 639-1 code are not listed, and Filipino is written as `tl`. [locale-data/D-001](./README.md#d-001) is accepted; the package follows it, and the Owner asked for this work.

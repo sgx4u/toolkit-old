@@ -76,4 +76,4 @@ Newest last.
 
 <h2 id="handoff">🤝 Handoff</h2>
 
-[file/D-001](./README.md#d-001) is `proposed`. Left out, each with its reason under [Scope](./README.md#scope): `replaceFileExtension`, safe names, size helpers, binary detection, a combined file check, metadata removal, browser paths, ZIP reading and writing, and the old Office formats. The package depends on `@sgx4u/http-toolkit`, which is published first.
+[file/D-001](./README.md#d-001) is accepted. Left out, each with its reason under [Scope](./README.md#scope): `replaceFileExtension`, safe names, size helpers, binary detection, a combined file check, metadata removal, browser paths, ZIP reading and writing, and the old Office formats. The package depends on `@sgx4u/http-toolkit`, which is published first.

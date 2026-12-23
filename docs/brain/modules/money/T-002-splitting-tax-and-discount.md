@@ -82,4 +82,4 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 The module's rounding [Rule](./README.md#rules) and Goal 6 say that a single result is rounded once, and that each line amount, discount and tax is rounded as it is reported. `sumLineItems` and `applyDiscounts` work this way, so that their listed parts add up.
 
-[money/D-001](./README.md#d-001) is still `proposed`; the code follows it.
+[money/D-001](./README.md#d-001) is accepted; the code follows it.

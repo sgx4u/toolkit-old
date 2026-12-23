@@ -82,7 +82,7 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 <h2 id="handoff">🤝 Handoff</h2>
 
-[id/D-001](./README.md#d-001) stays `proposed`; the code follows its preferred option. Built beyond the plan: `createUuidV7Factory`, `createReadableCode` and `parseReadableCode`.
+[id/D-001](./README.md#d-001) is accepted; the code follows it. Built beyond the plan: `createUuidV7Factory`, `createReadableCode` and `parseReadableCode`.
 
 Left out:
 

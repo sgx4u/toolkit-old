@@ -83,4 +83,4 @@ Left out: `parseEntityTag`, `formatEntityTag` and `formatContentRange` are rarel
 
 `getClientIpAddress` reads only the header named in `headerName`, `x-forwarded-for` by default: a proxy adds to one of the two, so a client could choose the address through the other.
 
-[http/D-001](./README.md#d-001) is still `proposed`.
+[http/D-001](./README.md#d-001) is accepted.

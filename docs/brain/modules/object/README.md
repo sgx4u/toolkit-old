@@ -88,7 +88,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-- 🟠 **Q-001 — Should the array index limit block changes to items that exist?** Raised 2026-12-23. A path write to an item above `maxArrayIndex` does nothing, so `diffObjects` then `applyObjectPatch` can lose a change in a large array. Recommended: apply the limit only when a write would make the array longer, which changes the Rule above. Default applied: the Rule stays, and the JSDoc of the path writers says it.
+- ✅ **Q-001 — Should the array index limit block changes to items that exist?** Raised 2026-12-23. A path write to an item above `maxArrayIndex` does nothing, so `diffObjects` then `applyObjectPatch` can lose a change in a large array. Answered by the Owner on 2026-12-23: "What you would recommend will be the best decision". No: the limit applies only when a write would make the array longer. [object/T-001](./T-001-write-to-existing-items.md) builds it and changes the Rule above; until then the code and the JSDoc of the path writers have the limit for every item.
 
 <br />
 
@@ -98,7 +98,9 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-No tasks yet.
+| Task                                                                                         | Depends on | Status   |
+| -------------------------------------------------------------------------------------------- | ---------- | -------- |
+| [object/T-001](./T-001-write-to-existing-items.md): Write to existing items of a large array | —          | 🟢 ready |
 
 <!-- END GENERATED tasks -->
 

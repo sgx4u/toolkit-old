@@ -80,4 +80,4 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 One `getHarmonyColors` with a `harmony` option stands for `getComplementaryColor`, `getAnalogousColors`, `getTriadicColors`, `getTetradicColors` and `getSplitComplementaryColors`. Left out: `getRandomColor`, which has little general use; `createCategoricalPalette` gives different colors that stay the same between runs. `getColorAtPosition` reads one place of a gradient or heat map, and `getDominantColors` reads the main colors of an image.
 
-[color/D-001](./README.md#d-001) is `proposed`. The task was built on the instruction to do it; the decision's preferred option is applied and waits for the Owner.
+[color/D-001](./README.md#d-001) is accepted; the code follows it.

@@ -80,4 +80,4 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 Left out: `isLightColor` and `isDarkColor`. Which text reads better on a color is `getMostReadableColor` of the `contrast` package with black and white.
 
-[color/D-001](./README.md#d-001) is `proposed`. The task was built on the instruction to do it; the decision's preferred option is applied and waits for the Owner.
+[color/D-001](./README.md#d-001) is accepted; the code follows it.

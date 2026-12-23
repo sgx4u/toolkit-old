@@ -81,4 +81,4 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 <h2 id="handoff">🤝 Handoff</h2>
 
-Built: `COUNTRIES`, `getCountry`, `findCountryByName`, `listCountries`, `getCountryName`, `getCountryFlag`, `CONTINENTS`, and, beyond the plan, `isCountryInGroup`, `getCountryGroups` and `getMeasurementSystem`. Left out: `convertCountryCode` and `getContinent`, because each reads one field of `getCountry`. The sources and licences are under [Q-001](./README.md#open-questions). [locale-data/D-001](./README.md#d-001) is still `proposed`; the package follows it, and the Owner asked for this work.
+Built: `COUNTRIES`, `getCountry`, `findCountryByName`, `listCountries`, `getCountryName`, `getCountryFlag`, `CONTINENTS`, and, beyond the plan, `isCountryInGroup`, `getCountryGroups` and `getMeasurementSystem`. Left out: `convertCountryCode` and `getContinent`, because each reads one field of `getCountry`. The sources and licences are under [Q-001](./README.md#open-questions). [locale-data/D-001](./README.md#d-001) is accepted; the package follows it, and the Owner asked for this work.

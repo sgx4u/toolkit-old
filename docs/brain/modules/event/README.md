@@ -48,7 +48,7 @@ Callers let parts of an app talk without importing each other: emit typed events
 8. `createStateMachine` moves only along declared transitions, runs guards and actions in a fixed order, and ignores an event the current state does not handle; `getNextState` computes the same transition as a pure function.
 9. Stores, observable values, computed values, histories and state machines have `waitFor`, which resolves with the first value that passes a test.
 
-**Out of scope:** nested and parallel states, actors and persistence (use XState), streams and operators (use RxJS), messages between tabs or processes, React hooks. Also left out: event names matching patterns, which `onAny` with a test covers; removing an `EventTarget` listener, which the `signal` of `addEventListener` does; a typed `EventTarget`, where the emitter is the typed way; collecting clean-up functions, which `DisposableStack` does; checking a machine definition or listing the events of a state, which the types and `can` cover. Saving a store to storage is [Q-002](#open-questions).
+**Out of scope:** nested and parallel states, actors and persistence (use XState), streams and operators (use RxJS), messages between tabs or processes, React hooks. Also left out: event names matching patterns, which `onAny` with a test covers; removing an `EventTarget` listener, which the `signal` of `addEventListener` does; a typed `EventTarget`, where the emitter is the typed way; collecting clean-up functions, which `DisposableStack` does; checking a machine definition or listing the events of a state, which the types and `can` cover. Saving a store to storage is planned in [event/T-004](./T-004-persist-a-store.md).
 **Done when:** every task below is `done`, the package passes `pnpm check` and its docs match the code.
 
 <br />
@@ -90,7 +90,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h3 id="d-001">⚖️ event/D-001 · The package is a typed emitter, a store and a flat state machine</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_PROPOSED-6b7280?style=for-the-badge&labelColor=353535" alt="Status: proposed" /> proposed 2026-12-23, waiting for the Owner
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-23, accepted by the Owner: "What you would recommend will be the best decision"
 
 **Context.** Events, shared state and state machines are each a small tool, and each has a large library that does much more.
 
@@ -98,9 +98,9 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 **Options.**
 
-- **Three small tools in one package** — preferred: they share the subscribe and unsubscribe helpers, and a bundler keeps only the one an app imports.
-- **Three packages** — [product D-003](../../product.md#d-003) allows it, if the Owner sees three subjects here.
-- **Wrap XState or RxJS** — a large dependency for a small job.
+- **Three small tools in one package** — chosen: they share the subscribe and unsubscribe helpers, and a bundler keeps only the one an app imports.
+- **Three packages** — rejected: [product D-003](../../product.md#d-003) would allow it, but the three are one subject, telling listeners about a change, and share their code.
+- **Wrap XState or RxJS** — rejected: a large dependency for a small job.
 
 **Consequences.**
 
@@ -110,9 +110,9 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-- 🟠 **Q-001 — Should an emitter throw listener errors again by default?** Raised 2026-12-23. Default applied: yes, after every listener ran, as one error (an `AggregateError` for several), unless `onError` is given.
-- 🟠 **Q-002 — Should the package have `persistStore`?** Raised 2026-12-23. It would load a store from a storage with `getItem`, `setItem` and `removeItem`, save its changes, and handle a version, a migration, the fields to keep and damaged data. The Goal's "persistence" exclusion reads as being about state machines. Recommendation: yes, in this package, with the storage passed in. Default applied: it is not built.
-- 🟠 **Q-003 — What should `emit` or a change do with a rejected promise of a listener when there is no `onError`?** Raised 2026-12-23. Default applied: nothing, so it stays unhandled, which ends a Node process. The other choice is to log it and go on.
+- ✅ **Q-001 — Should an emitter throw listener errors again by default?** Raised 2026-12-23. Answered by the Owner on 2026-12-23: "What you would recommend will be the best decision". Applied: yes, after every listener ran, as one error (an `AggregateError` for several), unless `onError` is given.
+- ✅ **Q-002 — Should the package have `persistStore`?** Raised 2026-12-23. It would load a store from a storage with `getItem`, `setItem` and `removeItem`, save its changes, and handle a version, a migration, the fields to keep and damaged data. The Goal's "persistence" exclusion reads as being about state machines. Answered by the Owner on 2026-12-23: "What you would recommend will be the best decision". Yes, in this package, with the storage passed in; [event/T-004](./T-004-persist-a-store.md) builds it.
+- ✅ **Q-003 — What should `emit` or a change do with a rejected promise of a listener when there is no `onError`?** Raised 2026-12-23. Answered by the Owner on 2026-12-23: "What you would recommend will be the best decision". Applied: nothing, so it stays unhandled, which ends a Node process. The other choice is to log it and go on.
 
 <br />
 
@@ -122,11 +122,12 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-| Task                                                                                    | Depends on  | Status  |
-| --------------------------------------------------------------------------------------- | ----------- | ------- |
-| [event/T-001](./T-001-create-the-package.md): Create the event package with its emitter | —           | ✅ done |
-| [event/T-002](./T-002-store.md): Add observable values and a store                      | event/T-001 | ✅ done |
-| [event/T-003](./T-003-state-machine.md): Add a flat state machine                       | event/T-001 | ✅ done |
+| Task                                                                                    | Depends on  | Status   |
+| --------------------------------------------------------------------------------------- | ----------- | -------- |
+| [event/T-001](./T-001-create-the-package.md): Create the event package with its emitter | —           | ✅ done  |
+| [event/T-002](./T-002-store.md): Add observable values and a store                      | event/T-001 | ✅ done  |
+| [event/T-003](./T-003-state-machine.md): Add a flat state machine                       | event/T-001 | ✅ done  |
+| [event/T-004](./T-004-persist-a-store.md): Save a store to storage                      | —           | 🟢 ready |
 
 <!-- END GENERATED tasks -->
 
