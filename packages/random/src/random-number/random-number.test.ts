@@ -9,6 +9,21 @@ describe("randomNumber", () => {
         expect(randomNumber({ lower: 3, upper: 3 })).toBe(3);
     });
 
+    it.each([
+        [10, 20],
+        [1_798_000_000_000, 1_798_000_001_000],
+        [-20, -10],
+    ])("leaves %s to %s without its end after rounding", (lower, upper) => {
+        const value = randomNumber({
+            lower,
+            upper,
+            random: () => 1 - 2 ** -53,
+        });
+
+        expect(value).toBeGreaterThanOrEqual(lower);
+        expect(value).toBeLessThan(upper);
+    });
+
     it("stays in the range with Math.random", () => {
         const value = randomNumber({ lower: -1, upper: 1 });
 

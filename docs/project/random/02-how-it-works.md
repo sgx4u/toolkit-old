@@ -22,7 +22,7 @@
 
 <h2 id="contract">🧊 Nothing throws</h2>
 
-No function changes a value you pass in, and none throws. Bounds that are reversed or not finite give `undefined`.
+No function changes a value you pass in, and none throws. Bounds that are reversed or not finite give `undefined`, and so does a range too wide to work with.
 
 ```ts
 import { randomInteger } from "@sgx4u/random-toolkit";
