@@ -1,0 +1,196 @@
+import { callListener, reportError, throwCollected } from "./listener.util.js";
+import type { ValueListenerType } from "../types/observable.type.js";
+
+/** How one value is read, compared and reported. */
+type ChannelArgumentsType<Value> = {
+    read: () => Value;
+    isEqual: (value: Value, nextValue: Value) => boolean;
+    onError: ((error: unknown) => void) | undefined;
+    /** Runs when the first listener or dependent arrives; returns the undo. */
+    connect?: () => () => void;
+};
+
+/** The listeners of one value, and the computed values built on it. */
+export type ChannelType<Value> = {
+    subscribe: (listener: ValueListenerType<Value>) => () => void;
+    watch: (dependent: MarkableType) => () => void;
+    mark: (stamp: number) => void;
+    deliver: (errors: unknown[]) => void;
+};
+
+/** A channel as seen by the value it depends on, or by the queue. */
+type MarkableType = {
+    mark: (stamp: number) => void;
+    deliver: (errors: unknown[]) => void;
+};
+
+/** How often one value may notify before its listeners count as a loop. */
+const MAXIMUM_ROUNDS = 10_000;
+
+const pending = new Set<MarkableType>();
+const channels = new WeakMap<object, MarkableType & ChannelType<never>>();
+let depth = 0;
+let isDelivering = false;
+let version = 0;
+
+/**
+ * Creates the listeners of one value. A listener hears of a change only when
+ * the value differs from the one the listeners last heard of.
+ */
+export function createChannel<Value>({
+    read,
+    isEqual,
+    onError,
+    connect,
+}: ChannelArgumentsType<Value>): ChannelType<Value> {
+    const listeners = new Set<{ listener: ValueListenerType<Value> }>();
+    const dependents = new Set<MarkableType>();
+    let disconnect: (() => void) | undefined;
+    let heard: Value;
+    let markedStamp = 0;
+
+    const channel: ChannelType<Value> = {
+        subscribe: (listener) => {
+            open();
+            if (listeners.size === 0) {
+                try {
+                    heard = read();
+                } catch (error) {
+                    close();
+                    throw error;
+                }
+            }
+            const entry = { listener };
+            listeners.add(entry);
+
+            return () => {
+                if (listeners.delete(entry)) close();
+            };
+        },
+        watch: (dependent) => {
+            open();
+            dependents.add(dependent);
+
+            return () => {
+                if (dependents.delete(dependent)) close();
+            };
+        },
+        mark: (stamp) => {
+            if (markedStamp === stamp) return;
+            markedStamp = stamp;
+            if (listeners.size > 0) pending.add(channel);
+            for (const dependent of dependents) dependent.mark(stamp);
+        },
+        deliver: (errors) => {
+            if (listeners.size === 0) return;
+            let value: Value;
+            const previousValue = heard;
+            try {
+                value = read();
+                if (isEqual(previousValue, value)) return;
+            } catch (error) {
+                reportError({ error, onError, errors });
+                return;
+            }
+            heard = value;
+            for (const { listener } of Array.from(listeners)) {
+                callListener({
+                    call: () => listener(value, previousValue),
+                    onError,
+                    errors,
+                });
+            }
+        },
+    };
+
+    return channel;
+
+    /** Connects to the sources when nothing used this channel before. */
+    function open(): void {
+        if (listeners.size === 0 && dependents.size === 0) {
+            disconnect = connect?.();
+        }
+    }
+
+    /** Lets go of the sources when nothing uses this channel. */
+    function close(): void {
+        if (listeners.size > 0 || dependents.size > 0) return;
+        disconnect?.();
+        disconnect = undefined;
+    }
+}
+
+/** Records that the value of `channel` may have changed. */
+export function markChanged<Value>(channel: ChannelType<Value>): void {
+    version += 1;
+    channel.mark(version);
+}
+
+/** A number that grows with every change of any value. */
+export function getVersion(): number {
+    return version;
+}
+
+/** Remembers which channel belongs to a public object. */
+export function registerSource<Value>(
+    source: object,
+    channel: ChannelType<Value>,
+): void {
+    channels.set(source, channel as ChannelType<never> & MarkableType);
+}
+
+/** Returns the channel of a public object of this package. */
+export function getSourceChannel(source: object): ChannelType<never> {
+    const channel = channels.get(source);
+    if (channel === undefined) {
+        throw new TypeError(
+            "createComputedValue: sources must be values or stores of this package",
+        );
+    }
+
+    return channel;
+}
+
+/**
+ * Runs `run` and tells listeners about its changes once it has ended. Inside
+ * another batch or a listener the outer call tells them.
+ */
+export function runBatch<Result>(run: () => Result): Result {
+    const errors: unknown[] = [];
+    let result: Result | undefined;
+    depth += 1;
+    try {
+        result = run();
+    } catch (error) {
+        errors.push(error);
+    }
+    depth -= 1;
+    deliverPending(errors);
+    throwCollected(errors);
+
+    return result as Result;
+}
+
+/** Tells the listeners of every changed value, in the order of the changes. */
+function deliverPending(errors: unknown[]): void {
+    if (depth > 0 || isDelivering) return;
+    isDelivering = true;
+    const rounds = new Map<MarkableType, number>();
+    // A value that a listener changes is added again, and the loop sees it.
+    for (const channel of pending) {
+        pending.delete(channel);
+        const round = (rounds.get(channel) ?? 0) + 1;
+        if (round > MAXIMUM_ROUNDS) {
+            errors.push(
+                new Error(
+                    `Listeners changed a value ${MAXIMUM_ROUNDS} times in a row`,
+                ),
+            );
+            pending.clear();
+            break;
+        }
+        rounds.set(channel, round);
+        channel.deliver(errors);
+    }
+    isDelivering = false;
+}

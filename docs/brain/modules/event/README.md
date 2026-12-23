@@ -8,25 +8,23 @@ updated: 2026-12-23
 <div align="center">
 <h1 align="center">📣 Event 📣</h1>
 
-<h3 align="center">A typed event emitter, a small store and a flat state machine.</h3>
+<h3 align="center">A typed event emitter, observable values, a small store, undo history and a flat state machine.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
-    <img src="https://img.shields.io/badge/PLANNED-6b7280?style=for-the-badge&labelColor=353535" alt="Planned" />
 </p>
 </div>
 
 <br />
 
 > [!NOTE]
-> **Planned, not built.** `packages/event` does not exist. This page is the plan for `@sgx4u/event-toolkit`: what it must do, its 17 planned exports, its rules and the tasks that build it. A name or a signature may change while a task builds it; the Goal may not, without the Owner.
+> **11 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/event`](../../../project/event/README.md).
 
 <br />
 
 <h2 id="table-of-contents">📑 Table of contents</h2>
 
 - [Goal](#goal)
-- [Planned exports](#planned-exports)
 - [Code](#code)
 - [Rules](#rules)
 - [Decisions](#decisions)
@@ -40,79 +38,34 @@ updated: 2026-12-23
 
 Callers let parts of an app talk without importing each other: emit typed events, watch a value change, keep shared state in a small store, and model a flow as a state machine.
 
-1. `createEventEmitter` checks event names and payloads at compile time; `on` returns an unsubscribe function, and a listener added or removed during an emit does not disturb that emit.
-2. A listener that throws does not stop the other listeners; the error goes to `onError`, or is thrown again after all listeners ran.
+1. `createEventEmitter` checks event names and payloads at compile time; `on`, `once` and `onAny` return an unsubscribe function, and a listener added or removed during an emit does not disturb that emit.
+2. A listener that throws does not stop the other listeners; the error goes to `onError`, or is thrown again after all listeners ran. A rejected promise of a listener goes to `onError`, and without one it stays unhandled.
 3. `emitAsync` awaits listeners in series or in parallel, and `waitFor` resolves with the next payload or rejects when its signal aborts.
-4. `createObservableValue` notifies subscribers only when the value changes by `equals`, and `createComputedValue` recomputes only when a source changed.
-5. `createStore` has `getState`, `setState`, `subscribe` and `select`, and works with React's `useSyncExternalStore` without an adapter.
-6. `createStateMachine` moves only along declared transitions, runs guards and actions in a fixed order, and ignores an event the current state does not handle; `getNextState` computes the same transition as a pure function.
+4. `listenOnce` resolves with the next event of an `EventTarget`, and `iterateEvents` reads the events of an emitter or an `EventTarget` in a `for await` loop, with a limit on unread events and a stated rule for which one is dropped.
+5. `createObservableValue` notifies subscribers only when the value changes by `isEqual`, `createComputedValue` recomputes only when a source changed, `createSelector` memoizes derived data, and `batchUpdates` notifies once for several changes.
+6. `createStore` has `getState`, `setState`, `subscribe`, `select` and `reset`, and works with React's `useSyncExternalStore` without an adapter.
+7. `createHistory` is an observable value with undo, redo, a limit on the steps and grouped changes.
+8. `createStateMachine` moves only along declared transitions, runs guards and actions in a fixed order, and ignores an event the current state does not handle; `getNextState` computes the same transition as a pure function.
+9. Stores, observable values, computed values, histories and state machines have `waitFor`, which resolves with the first value that passes a test.
 
-**Out of scope:** nested and parallel states, actors and persistence (use XState), streams and operators (use RxJS), messages between tabs or processes, React hooks.
+**Out of scope:** nested and parallel states, actors and persistence (use XState), streams and operators (use RxJS), messages between tabs or processes, React hooks. Also left out: event names matching patterns, which `onAny` with a test covers; removing an `EventTarget` listener, which the `signal` of `addEventListener` does; a typed `EventTarget`, where the emitter is the typed way; collecting clean-up functions, which `DisposableStack` does; checking a machine definition or listing the events of a state, which the types and `can` cover. Saving a store to storage is [Q-002](#open-questions).
 **Done when:** every task below is `done`, the package passes `pnpm check` and its docs match the code.
-
-<br />
-
-<h2 id="planned-exports">🧰 Planned exports</h2>
-
-17 exports. A function that takes one value takes it directly; one that takes several takes one flat object. The task that builds an export decides its exact signature.
-
-- An export that only copies a built-in, or that another package has by then, is left out ([array/D-002](../array/README.md#d-002), [product D-003](../../product.md#d-003)).
-- An export covers the general use case, and an argument that would give a wrong result is a clear error ([product D-004](../../product.md#d-004) and [D-005](../../product.md#d-005)).
-
-<h3 id="emitter">🔹 Emitter</h3>
-
-Built by [T-001](./T-001-create-the-package.md).
-
-| Export                 | What it does                                                                                                    |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `createEventEmitter`   | A typed emitter with `on`, `once`, `off`, `emit`, `emitAsync`, `onAny`, `waitFor`, `listenerCount` and `clear`. |
-| `createTopicEmitter`   | An emitter whose event names match patterns such as `user.*`.                                                   |
-| `combineUnsubscribers` | Returns one function that calls several unsubscribe functions.                                                  |
-| `createDisposer`       | Collects clean-up functions and runs them once, in reverse order.                                               |
-
-<h3 id="event-targets">🔹 Event targets</h3>
-
-Built by [T-001](./T-001-create-the-package.md).
-
-| Export                   | What it does                                                                 |
-| ------------------------ | ---------------------------------------------------------------------------- |
-| `listen`                 | Adds a listener to any `EventTarget` and returns a function that removes it. |
-| `listenOnce`             | Resolves with the next event of an `EventTarget`, with a signal.             |
-| `createTypedEventTarget` | An `EventTarget` whose event names and details are typed.                    |
-| `toAsyncIterator`        | Yields the events of an emitter or an `EventTarget` until a signal aborts.   |
-
-<h3 id="observable-values-and-store">🔹 Observable values and store</h3>
-
-Built by [T-002](./T-002-store.md).
-
-| Export                  | What it does                                                          |
-| ----------------------- | --------------------------------------------------------------------- |
-| `createObservableValue` | A value with `get`, `set`, `update` and `subscribe`.                  |
-| `createComputedValue`   | A read-only value derived from other observable values.               |
-| `createStore`           | State with `getState`, `setState`, `subscribe`, `select` and `reset`. |
-| `createSelector`        | A memoized function from state to a derived value.                    |
-| `batchUpdates`          | Runs several updates and notifies subscribers once.                   |
-
-<h3 id="state-machine">🔹 State machine</h3>
-
-Built by [T-003](./T-003-state-machine.md).
-
-| Export                  | What it does                                                                       |
-| ----------------------- | ---------------------------------------------------------------------------------- |
-| `createStateMachine`    | A machine with `send`, `getState`, `getContext`, `can`, `matches` and `subscribe`. |
-| `getNextState`          | Returns the state and context after an event, without running a machine.           |
-| `checkStateMachine`     | Lists unknown targets, unreachable states and states with no way out.              |
-| `getStateMachineEvents` | Lists the events a state handles.                                                  |
 
 <br />
 
 <h2 id="code">🧩 Code</h2>
 
 ```text
-packages/event/    not created yet; event/T-001 creates it with `pnpm exec turbo gen package`
+packages/event/package.json      name @sgx4u/event-toolkit, one export ".", scripts
+packages/event/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
+packages/event/src/utils/        the listener calls and errors, the change queue, held values, waiting, limits and transitions
+packages/event/src/types/        the listener and state machine types that several functions share
+packages/event/src/input-sweep.test.ts   the input sweep: every export called with awkward values
+packages/event/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary
+packages/event/README.md         what it is, install, usage, conventions and the list of exports
 ```
 
-One entry point, `@sgx4u/event-toolkit`, with tree-shakeable named exports that take their options on each call. A large data set is a file of its own in `src/data/`, imported only by the functions that need it.
+One entry point, `@sgx4u/event-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
 
 <br />
 
@@ -124,6 +77,10 @@ One entry point, `@sgx4u/event-toolkit`, with tree-shakeable named exports that 
 - No runtime dependency, and nothing touches the DOM beyond the standard `EventTarget`.
 - Listeners run in the order they were added, on a copy of the list taken when the emit started.
 - Every subscribe-style function returns an unsubscribe function; none needs a `this`.
+- Every listener is called through `utils/listener.util.ts`, and every change of a held value goes through `utils/channel.util.ts`, which queues it, so `batchUpdates` covers all of them.
+- Types are the contract: no run-time check of a typed argument. A `RangeError` says that a limit is not a positive integer or `Infinity`, and no function mutates its input.
+- Every export has one sweep in `src/input-sweep.test.ts`.
+- A choice about one function is a `@decision` line in that function's JSDoc ([Function documentation](../../../../CONTRIBUTING.md#function-documentation)), not a Rule here. A Rule and a `@decision` line are decided: only the Owner changes one.
 
 <br />
 
@@ -147,13 +104,15 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 **Consequences.**
 
-- A flow that needs nested or parallel states uses XState. The README says where the line is.
+- A flow that needs nested or parallel states uses XState. The manual says where the line is.
 
 <br />
 
 <h2 id="open-questions">❓ Open questions</h2>
 
 - 🟠 **Q-001 — Should an emitter throw listener errors again by default?** Raised 2026-12-23. Default applied: yes, after every listener ran, as one error (an `AggregateError` for several), unless `onError` is given.
+- 🟠 **Q-002 — Should the package have `persistStore`?** Raised 2026-12-23. It would load a store from a storage with `getItem`, `setItem` and `removeItem`, save its changes, and handle a version, a migration, the fields to keep and damaged data. The Goal's "persistence" exclusion reads as being about state machines. Recommendation: yes, in this package, with the storage passed in. Default applied: it is not built.
+- 🟠 **Q-003 — What should `emit` or a change do with a rejected promise of a listener when there is no `onError`?** Raised 2026-12-23. Default applied: nothing, so it stays unhandled, which ends a Node process. The other choice is to log it and go on.
 
 <br />
 
@@ -163,11 +122,11 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-| Task                                                                                    | Depends on  | Status   |
-| --------------------------------------------------------------------------------------- | ----------- | -------- |
-| [event/T-001](./T-001-create-the-package.md): Create the event package with its emitter | —           | 🟢 ready |
-| [event/T-002](./T-002-store.md): Add observable values and a store                      | event/T-001 | ⬜ todo  |
-| [event/T-003](./T-003-state-machine.md): Add a flat state machine                       | event/T-001 | ⬜ todo  |
+| Task                                                                                    | Depends on  | Status  |
+| --------------------------------------------------------------------------------------- | ----------- | ------- |
+| [event/T-001](./T-001-create-the-package.md): Create the event package with its emitter | —           | ✅ done |
+| [event/T-002](./T-002-store.md): Add observable values and a store                      | event/T-001 | ✅ done |
+| [event/T-003](./T-003-state-machine.md): Add a flat state machine                       | event/T-001 | ✅ done |
 
 <!-- END GENERATED tasks -->
 
@@ -176,4 +135,4 @@ The repo-wide decisions that govern this package live in [product](../../product
 <h2 id="zoom">🔭 Zoom</h2>
 
 - Up: [brain](../../README.md) · [product](../../product.md)
-- Manual: none yet; event/T-001 writes `docs/project/event/`
+- Manual: the chapters of [`project/event`](../../../project/event/README.md) that describe this module

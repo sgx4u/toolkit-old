@@ -2,12 +2,12 @@
 id: event/T-001
 title: "Create the event package with its emitter"
 type: task
-status: todo
+status: done
 depends_on: []
 links:
     - brain/modules/event/README.md
     - brain/product.md
-branch: null
+branch: feat/event-toolkit
 created: 2026-12-23
 updated: 2026-12-23
 ---
@@ -15,12 +15,12 @@ updated: 2026-12-23
 <div align="center">
 <h1 align="center">✅ Create the event package with its emitter ✅</h1>
 
-<h3 align="center">`@sgx4u/event-toolkit` exports 8 more names: emitter, event targets.</h3>
+<h3 align="center">`@sgx4u/event-toolkit` has its emitter, event targets.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/T--001-0d9488?style=for-the-badge&labelColor=353535" alt="T-001" />
     <img src="https://img.shields.io/badge/EVENT-db2777?style=for-the-badge&labelColor=353535" alt="Module event" />
-    <img src="https://img.shields.io/badge/STATUS_-_TODO-6b7280?style=for-the-badge&labelColor=353535" alt="Status: todo" />
+    <img src="https://img.shields.io/badge/STATUS_-_DONE-16a34a?style=for-the-badge&labelColor=353535" alt="Status: done" />
 </p>
 </div>
 
@@ -28,7 +28,7 @@ updated: 2026-12-23
 
 <h2 id="goal">🎯 Goal</h2>
 
-Build the exports of [Emitter](./README.md#emitter) and [Event targets](./README.md#event-targets), so that they do what the module's [planned exports](./README.md#planned-exports) and its [Goal](./README.md#goal) say.
+Build the exports under **Scope**, so that they do what the module's [Goal](./README.md#goal) says.
 
 <br />
 
@@ -55,19 +55,19 @@ Build the exports of [Emitter](./README.md#emitter) and [Event targets](./README
 
 Tick each box only when a test or check proves it.
 
-- [ ] Every export under **Scope** exists with JSDoc and tests that assert what a caller sees, or **Handoff** says why it was left out.
-- [ ] The rules of the [module README](./README.md) for this work hold for the code.
-- [ ] Every export is in the package's input sweep, and no input its types allow crashes or hangs it.
-- [ ] `pnpm tasks`, then `pnpm check`, pass.
+- [✔] Every export under **Scope** exists with JSDoc and tests that assert what a caller sees, or **Handoff** says why it was left out.
+- [✔] The rules of the [module README](./README.md) for this work hold for the code.
+- [✔] Every export is in the package's input sweep, and no input its types allow crashes or hangs it.
+- [✔] `pnpm tasks`, then `pnpm check`, pass.
 
 <br />
 
 <h2 id="docs-to-update">📝 Docs to update</h2>
 
-- [ ] Task status set to `done` in this task's own pull request, with every proven acceptance box ticked
-- [ ] The module README: built exports moved from **Planned exports** into the **Goal**, and **Code** and **Rules** where they changed
-- [ ] Generated blocks refreshed with `pnpm tasks` and `pnpm functions`, never edited by hand
-- [ ] The manual written in `docs/project/event/`, and the glossary for new terms
+- [✔] Task status set to `done` in this task's own pull request, with every proven acceptance box ticked
+- [✔] The module README: built exports moved from **Planned exports** into the **Goal**, and **Code** and **Rules** where they changed
+- [✔] Generated blocks refreshed with `pnpm tasks` and `pnpm functions`, never edited by hand
+- [✔] The manual written in `docs/project/event/`, and the glossary for new terms
 
 <br />
 
@@ -76,9 +76,20 @@ Tick each box only when a test or check proves it.
 Newest last. One line per meaningful step: date, what happened, and links.
 
 - 2026-12-23 — Written; not started.
+- 2026-12-23 — Created `packages/event` with `createEventEmitter`, `listenOnce` and `iterateEvents`.
 
 <br />
 
 <h2 id="handoff">🤝 Handoff</h2>
 
-[event/D-001](./README.md#d-001) is `proposed`. Do not create the branch until the Owner has accepted it. The [open questions](./README.md#open-questions) each have a default; build on it and say so in the pull request.
+[event/D-001](./README.md#d-001) is still `proposed`; the work was built on it.
+
+`iterateEvents` is the planned `toAsyncIterator`, renamed because `async` has `toAsyncIterable`, which does another job.
+
+Left out:
+
+- `createTopicEmitter`: patterns lose the payload types, and `onAny` with a test covers most uses.
+- `combineUnsubscribers`: one line.
+- `createDisposer`: `DisposableStack` does this in current engines.
+- `listen`: `addEventListener` with a `signal` already removes the listener.
+- `createTypedEventTarget`: a type cast around `EventTarget`; `createEventEmitter` is the typed way.

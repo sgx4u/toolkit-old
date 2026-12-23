@@ -1,0 +1,128 @@
+import { describe, expect, it, vi } from "vitest";
+import { createStateMachine } from "./create-state-machine.js";
+
+/** The events of the test machine. */
+type Event = { type: "start" } | { type: "done"; size: number };
+
+/** A machine that loads and counts. */
+function createLoader(onError?: (error: unknown) => void) {
+    return createStateMachine<"idle" | "loading", { total: number }, Event>({
+        initialState: "idle",
+        initialContext: { total: 0 },
+        states: {
+            idle: { on: { start: "loading" } },
+            loading: {
+                on: {
+                    done: {
+                        target: "idle",
+                        guard: ({ event }) => event.size > 0,
+                        action: ({ context, event }) => ({
+                            total: context.total + event.size,
+                        }),
+                    },
+                },
+            },
+        },
+        ...(onError && { onError }),
+    });
+}
+
+describe("createStateMachine", () => {
+    it("moves along the declared transitions and ignores other events", () => {
+        const { send, getState, getContext, can, matches, subscribe } =
+            createLoader();
+        const listener = vi.fn();
+        subscribe(listener);
+        const context = getContext();
+
+        send({ type: "done", size: 3 });
+        expect(getState()).toBe("idle");
+        expect(can({ type: "start" })).toBe(true);
+        expect(can({ type: "done", size: 3 })).toBe(false);
+        send({ type: "start" });
+        expect(matches("loading")).toBe(true);
+        expect(matches("idle")).toBe(false);
+        expect(matches("idle", "loading")).toBe(true);
+        expect(getContext()).toBe(context);
+        expect(can({ type: "done", size: 0 })).toBe(false);
+        send({ type: "done", size: 3 });
+
+        expect(getContext()).toEqual({ total: 3 });
+        expect(listener.mock.calls).toEqual([
+            [
+                { state: "loading", context },
+                { state: "idle", context },
+            ],
+            [
+                { state: "idle", context: { total: 3 } },
+                { state: "loading", context },
+            ],
+        ]);
+    });
+
+    it("lets a listener send the next event", () => {
+        const machine = createLoader();
+        const states: string[] = [];
+        machine.subscribe(({ state }) => {
+            states.push(state);
+            if (state === "loading") machine.send({ type: "done", size: 1 });
+        });
+        machine.subscribe(({ state }) => states.push(`second ${state}`));
+
+        machine.send({ type: "start" });
+
+        expect(states).toEqual([
+            "loading",
+            "second loading",
+            "idle",
+            "second idle",
+        ]);
+    });
+
+    it("stays where it was when an action throws or sends", () => {
+        const machine = createStateMachine({
+            initialState: "a",
+            states: {
+                a: {
+                    on: {
+                        go: {
+                            target: "b",
+                            action: () => {
+                                machine.send({ type: "go" });
+                            },
+                        },
+                    },
+                },
+                b: {},
+            },
+        });
+
+        expect(() => machine.send({ type: "go" })).toThrow(
+            "cannot be called from a guard or an action",
+        );
+        expect(machine.getState()).toBe("a");
+        expect(machine.getContext()).toBeUndefined();
+        expect(() => machine.send({ type: "go" })).toThrow("cannot be called");
+    });
+
+    it("waits for a state", async () => {
+        const machine = createLoader();
+        const loading = machine.waitFor(({ state }) => state === "loading");
+
+        machine.send({ type: "start" });
+
+        await expect(loading).resolves.toMatchObject({ state: "loading" });
+    });
+
+    it("gives what a listener throws to onError", () => {
+        const onError = vi.fn();
+        const machine = createLoader(onError);
+        machine.subscribe(() => {
+            throw new Error("bad");
+        });
+
+        machine.send({ type: "start" });
+
+        expect(onError).toHaveBeenCalledTimes(1);
+    });
+});
