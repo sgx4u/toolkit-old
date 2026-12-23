@@ -446,4 +446,48 @@ describe("chunkHtml", () => {
             expect(chunk.tokenCount).toBeLessThanOrEqual(80);
         }
     });
+
+    it("splits a preformatted text of very many lines", () => {
+        const html = `<pre>${"A line of a log.\n".repeat(130_000)}</pre>`;
+
+        expect(
+            chunkHtml({ html, maxTokens: 100, overlapTokens: 0 }).length,
+        ).toBeGreaterThan(1);
+    });
+
+    it("reads an apostrophe in an unquoted value as part of the value", () => {
+        for (const html of [
+            "<div data-n=O'Brien><p>one two three</p></div><p>four five six</p>",
+            "<p title=it's>one two three</p><p title=it's>four five six</p>",
+            "<a href=x?q='y><p>one two three</p></a><p>four five six</p>",
+        ]) {
+            const chunks = chunkHtml({
+                html,
+                maxTokens: 40,
+                overlapTokens: 0,
+                countTokens: (text) => text.length,
+            });
+
+            for (const { text } of chunks) {
+                expect(text).toMatch(/^<.*>$/s);
+                expect(text.match(/<p[\s>]/g)?.length).toBe(
+                    text.match(/<\/p>/g)?.length,
+                );
+            }
+        }
+    });
+
+    it("splits text under 5,000 nested open tags", () => {
+        const chunks = chunkHtml({
+            html: `${"<b>".repeat(5000)}one two`,
+            maxTokens: 1,
+            overlapTokens: 0,
+            countTokens: (text) => text.split(" ").length,
+        });
+
+        expect(chunks.map(({ start, end }) => [start, end])).toEqual([
+            [15000, 15003],
+            [15004, 15007],
+        ]);
+    });
 });

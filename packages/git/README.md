@@ -1,7 +1,7 @@
 <div align="center">
 <h1 align="center">⚙️ @sgx4u/git-toolkit ⚙️</h1>
 
-<h3 align="center">Reads Conventional Commits messages into their type, scope, description and footers.</h3>
+<h3 align="center">Reads commit messages and repository URLs, and checks ignore rules and branch names.</h3>
 
 <p align="center">
     <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/git-toolkit` is one function today: it reads a commit message written by Conventional Commits 1.0.0. It is a named export of one entry point. There are no dependencies.
+`@sgx4u/git-toolkit` is four functions for the text git works with: a commit message written by Conventional Commits 1.0.0, the URL of a repository, the rules of a `.gitignore` and the name of a branch. Each one is a named export of one entry point. There are no dependencies, and nothing runs git.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -40,7 +40,12 @@ Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`req
 <h2 id="usage">💡 Usage</h2>
 
 ```ts
-import { parseConventionalCommit } from "@sgx4u/git-toolkit";
+import {
+    isGitBranchName,
+    isGitIgnored,
+    parseConventionalCommit,
+    parseGitUrl,
+} from "@sgx4u/git-toolkit";
 
 parseConventionalCommit("feat(parser): add logfmt");
 // {
@@ -57,6 +62,15 @@ parseConventionalCommit("fix!: drop the old API")?.breaking;
 
 parseConventionalCommit("not a commit");
 // undefined
+
+parseGitUrl("git@github.com:sgx4u/toolkit.git")?.path;
+// "sgx4u/toolkit"
+
+isGitIgnored({ path: "logs/app.log", rules: "*.log\n!keep.log" });
+// true
+
+isGitBranchName("-delete");
+// false
 ```
 
 <br />
@@ -64,8 +78,8 @@ parseConventionalCommit("not a commit");
 <h2 id="conventions">📏 Conventions</h2>
 
 - **Nothing is mutated, and nothing throws.** No function changes its input, and every list or object it makes is a separate one.
-- **No answer is `undefined`.** A message whose first line is not `type(scope): description` gives `undefined`, so the function is also a check.
-- **The specification decides.** `!` marks a breaking change, and a body starts after a blank line.
+- **No answer is `undefined`.** A message whose first line is not `type(scope): description`, or text that is not the URL of a remote repository, gives `undefined`, so these readers are also checks.
+- **The specification decides.** `!` marks a breaking change, and a body starts after a blank line. Ignore rules and branch names are judged as git judges them.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.
 
 <br />
@@ -79,6 +93,19 @@ Every function links to its source file, where its JSDoc holds the description, 
 Read a commit message.
 
 - [`parseConventionalCommit`](https://github.com/sgx4u/toolkit/blob/release/git-toolkit/v1/packages/git/src/parse-conventional-commit/parse-conventional-commit.ts) — Reads a Conventional Commits 1.0.0 message.
+
+<h3 id="repositories">Repositories</h3>
+
+Read the URL of a repository.
+
+- [`parseGitUrl`](https://github.com/sgx4u/toolkit/blob/release/git-toolkit/v1/packages/git/src/parse-git-url/parse-git-url.ts) — Reads the URL of a remote git repository into its host, owner and name.
+
+<h3 id="ignore-rules-and-branches">Ignore rules and branches</h3>
+
+Answer as git would, without running it.
+
+- [`isGitIgnored`](https://github.com/sgx4u/toolkit/blob/release/git-toolkit/v1/packages/git/src/is-git-ignored/is-git-ignored.ts) — Reports whether the rules of a `.gitignore` file ignore a path.
+- [`isGitBranchName`](https://github.com/sgx4u/toolkit/blob/release/git-toolkit/v1/packages/git/src/is-git-branch-name/is-git-branch-name.ts) — Reports whether `name` can be the name of a git branch.
 
 <br />
 

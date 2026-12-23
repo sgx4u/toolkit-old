@@ -17,7 +17,20 @@ const hostileTexts = [
     "![ ".repeat(Math.floor(hostileLength / 3)),
     "[a](".repeat(25_000),
     "[](".repeat(Math.floor(hostileLength / 3)),
+    "a/".repeat(hostileLength / 2),
+    "[[:".repeat(Math.floor(hostileLength / 3)),
+    "*\n".repeat(hostileLength / 2),
+    "**/".repeat(Math.floor(hostileLength / 3)),
+    `git@${"a.".repeat(hostileLength / 2)}`,
 ];
+
+/** The arguments of the exports that do not take the text alone. */
+const hostileArguments: Record<string, (text: string) => unknown[]> = {
+    isGitIgnored: (text) => [
+        { path: text, rules: "*.log\nbuild/\n/src/**/x" },
+        { path: "src/a.ts", rules: text },
+    ],
+};
 
 const functionNames = Object.entries(gitPackage)
     .filter(([, value]) => typeof value === "function")
@@ -36,9 +49,14 @@ describe("hostile input", () => {
             )[name]!;
 
             for (const text of hostileTexts) {
-                const started = performance.now();
-                expect(() => call(text)).not.toThrow();
-                expect(performance.now() - started).toBeLessThan(timeLimitMs);
+                const list = hostileArguments[name]?.(text) ?? [text];
+                for (const argument of list) {
+                    const started = performance.now();
+                    expect(() => call(argument)).not.toThrow();
+                    expect(performance.now() - started).toBeLessThan(
+                        timeLimitMs,
+                    );
+                }
             }
         },
     );
