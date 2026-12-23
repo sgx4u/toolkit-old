@@ -1,4 +1,8 @@
 import type { FilterTreeArgumentsType } from "./filter-tree.type.js";
+import { createChildrenReader } from "../utils/children.util.js";
+import { copyNode, foldForest } from "../utils/fold.util.js";
+import { readPosition, walkForest } from "../utils/walk.util.js";
+import type { TreeWalkEntryType } from "../utils/walk.util.js";
 
 /**
  * Filters a forest, keeping the ancestors of every match.
@@ -10,7 +14,8 @@ import type { FilterTreeArgumentsType } from "./filter-tree.type.js";
  * children are missing or not an array is a leaf. An empty forest, and a
  * forest with no match, give `[]`. The walk uses its own stack, so a tree of
  * 100,000 levels does not overflow the call stack. A forest that contains
- * itself is not detected, so the walk does not end.
+ * itself is not detected, so the walk does not end. The predicate also gets
+ * the node's depth, parent and index in the input forest.
  *
  * @example
  * filterTree({
@@ -22,6 +27,7 @@ import type { FilterTreeArgumentsType } from "./filter-tree.type.js";
  * @see {@link findTreePath} Returns the path to the first matching node.
  * @see {@link buildTree} Builds a forest from flat items with an id and a parent id.
  * @see {@link mapTree} Maps every node and keeps the same shape.
+ * @see {@link removeTreeNodes} Removes matching nodes and their descendants.
  */
 export function filterTree<Item>({
     array,
@@ -30,82 +36,24 @@ export function filterTree<Item>({
     getChildren,
     keepDescendants = false,
 }: FilterTreeArgumentsType<Item>): Item[] {
-    const readChildren =
-        getChildren ??
-        ((node: Item): unknown =>
-            (node as Record<string, unknown>)[childrenKey]);
-    const nodes: Item[] = [];
-    const parentOf: number[] = [];
-    const childrenOf: number[][] = [];
-    const rootIndexes: number[] = [];
-    const pending: { node: Item; parent: number }[] = [];
-    for (let index = array.length - 1; index >= 0; index -= 1) {
-        pending.push({ node: array[index] as Item, parent: -1 });
-    }
-
-    while (pending.length > 0) {
-        const { node, parent } = pending.pop() as {
-            node: Item;
-            parent: number;
-        };
-        const index = nodes.length;
-        nodes.push(node);
-        parentOf.push(parent);
-        childrenOf.push([]);
-        if (parent >= 0) childrenOf[parent]?.push(index);
-        else rootIndexes.push(index);
-
-        const children = readChildren(node);
-        if (!Array.isArray(children)) continue;
-
-        for (
-            let childIndex = children.length - 1;
-            childIndex >= 0;
-            childIndex -= 1
-        ) {
-            pending.push({
-                node: children[childIndex] as Item,
-                parent: index,
-            });
-        }
-    }
-
-    const matched = nodes.map((node) => Boolean(predicate(node)));
-    const underMatch = matched.slice();
+    const entries = walkForest(
+        array,
+        createChildrenReader(childrenKey, getChildren),
+    );
+    const matched = entries.map((entry) =>
+        Boolean(predicate(entry.node, readPosition(entry))),
+    );
     if (keepDescendants) {
-        for (let index = 0; index < nodes.length; index += 1) {
-            const parent = parentOf[index] as number;
-            if (parent >= 0 && underMatch[parent]) underMatch[index] = true;
+        for (let index = 0; index < entries.length; index += 1) {
+            const parent = (entries[index] as TreeWalkEntryType<Item>)
+                .parentEntry;
+            if (parent >= 0 && matched[parent]) matched[index] = true;
         }
     }
 
-    const kept = underMatch.slice();
-    for (let index = nodes.length - 1; index >= 0; index -= 1) {
-        if (!kept[index]) continue;
-
-        const parent = parentOf[index] as number;
-        if (parent >= 0) kept[parent] = true;
-    }
-
-    const copies: (Item | undefined)[] = nodes.map(() => undefined);
-    for (let index = nodes.length - 1; index >= 0; index -= 1) {
-        if (!kept[index]) continue;
-
-        const children: Item[] = [];
-        for (const child of childrenOf[index] as number[]) {
-            if (kept[child]) children.push(copies[child] as Item);
-        }
-
-        copies[index] = {
-            ...(nodes[index] as object),
-            [childrenKey]: children,
-        } as Item;
-    }
-
-    const result: Item[] = [];
-    for (const index of rootIndexes) {
-        if (kept[index]) result.push(copies[index] as Item);
-    }
-
-    return result;
+    return foldForest<Item, Item>(entries, (entry, children, entryIndex) =>
+        matched[entryIndex] || children.length > 0
+            ? copyNode(entry.node, childrenKey, children)
+            : undefined,
+    );
 }

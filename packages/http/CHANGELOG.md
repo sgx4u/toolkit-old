@@ -4,4 +4,4 @@
 
 ### Major Changes
 
-- First release: 6 functions that read HTTP headers and statuses: `Accept-Language`, the choice of a language from it, `Link`, `Retry-After`, the rate-limit headers, and whether a status is worth a retry. The package ships ESM and CommonJS with types, has no dependencies and needs Node 22.12 or newer.
+- First release: 37 functions, the `HttpError` class and `HTTP_STATUS` for the data around an HTTP request: statuses and errors, media types, content negotiation, cookies, caching and ranges, authorization, links and proxies, CORS and a Content Security Policy, retries and rate limits. The package ships ESM and CommonJS with types, depends only on `@sgx4u/date-time-toolkit` and `@sgx4u/encoding-toolkit`, and needs Node 22.12 or newer.
