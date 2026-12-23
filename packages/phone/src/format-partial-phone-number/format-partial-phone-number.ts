@@ -30,15 +30,17 @@ const longestNumber = 17;
  * Groups a telephone number while it is being typed.
  *
  * Call it with everything typed so far, on each key press. Text with a `+` is
- * grouped in international form once the calling code is complete. Other text
- * is grouped as `country` writes its numbers, with or without the trunk prefix,
- * such as the `0` in `020 7946`. A whole, valid
- * number is written as `formatPhoneNumber` writes it, unless that would add or
- * drop a digit. When the text has an opening bracket and no closing one, the
- * result does not close it, so a field can be edited backwards. The digits stay ungrouped when there are too
- * few of them to pick a rule, when no rule fits, or when there are more than
- * the plan allows. The result has the same digits as the text, so the number is
- * not checked: use `isPhoneNumber` for that. Empty text gives `""`.
+ * grouped in international form once the calling code is complete, with a
+ * trunk prefix after the code in brackets, as in `+44 (0)20`. Other text is
+ * grouped as `country` writes its numbers, with or without the trunk prefix,
+ * such as the `0` in `020 7946`. A whole, valid number is written as
+ * `formatPhoneNumber` writes it, unless that would add or drop a digit. When
+ * the text has an opening bracket and no closing one, the result does not
+ * close it, so a field can be edited backwards. The digits stay ungrouped when
+ * there are too few of them to pick a rule, when no rule fits, or when there
+ * are more than the plan allows. The result has the same digits as the text,
+ * so the number is not checked: use `isPhoneNumber` for that. Empty text gives
+ * `""`.
  *
  * @example
  * formatPartialPhoneNumber({ text: "201555", country: "US" }) // "(201) 555"
