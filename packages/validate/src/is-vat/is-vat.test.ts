@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { isNationalId } from "../is-national-id/is-national-id.js";
 import { isTaxId } from "../is-tax-id/is-tax-id.js";
 import { isVat } from "./is-vat.js";
 
@@ -13,6 +14,13 @@ describe("isVat", () => {
         expect(isVat("NL123456782B01")).toBe(true);
         expect(isVat("NL123456783B01")).toBe(false);
         expect(isVat({ text: "0428759497", country: "BE" })).toBe(true);
+    });
+
+    it("needs digits after X, Y or Z in a Spanish number", () => {
+        expect(isVat("ESX2482300W")).toBe(true);
+        expect(isVat("ESXAAAAAAAT")).toBe(false);
+        expect(isTaxId({ text: "X!!!!!!!T", country: "ES" })).toBe(false);
+        expect(isNationalId({ text: "XABCDEFGT", country: "ES" })).toBe(false);
     });
 
     it("uses patterns for other prefixes", () => {

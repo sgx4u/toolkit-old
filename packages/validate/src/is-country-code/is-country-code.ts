@@ -16,7 +16,8 @@ let alpha3: Set<string> | undefined;
  * defaults to `"either"`, which accepts alpha-2 and alpha-3. Matching
  * ignores ASCII case. The table holds the assigned codes only: a
  * withdrawn code such as `SU`, `EU`, and empty text give `false`. Kosovo's
- * user-assigned `XK` and `XKX` give `false` unless `isKosovoAllowed` is `true`. A `format` outside the type gives `false`. The
+ * user-assigned `XK` and `XKX` give `false` unless `allowKosovo` is `true`. A
+ * `format` outside the type gives `false`. The
  * table is shipped with the package, so the answer does not depend on
  * the runtime's `Intl` data. Nothing throws and no input is mutated.
  *
@@ -25,7 +26,7 @@ let alpha3: Set<string> | undefined;
  * isCountryCode("usa") // true
  * isCountryCode({ text: "US", format: "alpha-3" }) // false
  * isCountryCode("XK") // false
- * isCountryCode({ text: "XK", isKosovoAllowed: true }) // true
+ * isCountryCode({ text: "XK", allowKosovo: true }) // true
  * @see {@link isCurrencyCode} Checks an ISO 4217 currency code.
  * @see {@link isLanguageTag} Checks a well-formed BCP 47 language tag.
  */
@@ -35,10 +36,10 @@ export function isCountryCode(
     const {
         text,
         format = "either",
-        isKosovoAllowed = false,
+        allowKosovo = false,
     } = readTextArguments<IsCountryCodeArgumentsType>(input);
     const code = toAsciiUpperCase(text);
-    if (isKosovoAllowed && isKosovoCode(code, format)) return true;
+    if (allowKosovo && isKosovoCode(code, format)) return true;
     if (format === "alpha-2") return readAlpha2().has(code);
     if (format === "alpha-3") return readAlpha3().has(code);
     if (format === "either") {

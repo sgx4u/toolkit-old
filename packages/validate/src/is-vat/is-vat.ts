@@ -15,8 +15,10 @@ const rulesByCode = /* @__PURE__ */ new Map<string, VatCountryRuleType>(
  * Reports whether text is a VAT number for a known prefix.
  *
  * The call takes the text itself or one arguments object. The country is the
- * first two letters, unless `country` is passed. Spaces, dots, and hyphens
- * are ignored. The prefixes are those of the EU member states, `GB`, `XI` for
+ * first two letters, unless `country` is passed. Spaces, dots and hyphens are
+ * ignored, and so are the other separators `isTaxId` allows for that
+ * country, such as the `/` of a German number. Full-width and Arabic digits
+ * are read as digits. The prefixes are those of the EU member states, `GB`, `XI` for
  * Northern Ireland, `CH` and `NO`. Greece is `EL`; `GR` is an unknown prefix.
  * The number passes the rule `isTaxId` has for it, with its check digits, so
  * the two agree. A Swiss number ends in `MWST`, `TVA`, `IVA` or `TPV` and a
@@ -28,6 +30,7 @@ const rulesByCode = /* @__PURE__ */ new Map<string, VatCountryRuleType>(
  * @example
  * isVat("DE136695976") // true
  * isVat("DE136695977") // false
+ * isVat("DE136/695976") // true
  * isVat("CHE-116.281.710 MWST") // true
  * isVat("NO923609016MVA") // true
  * isVat({ text: "0428759497", country: "BE" }) // true

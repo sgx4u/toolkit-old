@@ -143,9 +143,15 @@ function parseIpv6Bytes(text: string): number[] | undefined {
 
     const headText = double === -1 ? text : text.slice(0, double);
     const tailText = double === -1 ? "" : text.slice(double + 2);
-    const head = parseIpv6Side(headText, double !== -1);
+    const head = parseIpv6Side(headText, {
+        allowEmpty: double !== -1,
+        allowIpv4: double === -1,
+    });
     if (head === undefined) return undefined;
-    const tail = double === -1 ? [] : parseIpv6Side(tailText, true);
+    const tail =
+        double === -1
+            ? []
+            : parseIpv6Side(tailText, { allowEmpty: true, allowIpv4: true });
     if (tail === undefined) return undefined;
 
     if (double === -1) {
@@ -166,10 +172,12 @@ function parseIpv6Bytes(text: string): number[] | undefined {
  * Parses one side of an IPv6 address into bytes.
  *
  * `allowEmpty` is true for the empty side of a leading or trailing `::`.
+ * `allowIpv4` is true for the side that ends the address, the only place
+ * a dotted IPv4 may stand.
  */
 function parseIpv6Side(
     text: string,
-    allowEmpty: boolean,
+    { allowEmpty, allowIpv4 }: { allowEmpty: boolean; allowIpv4: boolean },
 ): number[] | undefined {
     if (text.length === 0) return allowEmpty ? [] : undefined;
 
@@ -179,7 +187,7 @@ function parseIpv6Side(
         const part = parts[index]!;
         if (part.length === 0) return undefined;
         if (part.indexOf(".") !== -1) {
-            if (index !== parts.length - 1) return undefined;
+            if (!allowIpv4 || index !== parts.length - 1) return undefined;
 
             const ipv4Bytes = parseIpv4Bytes(part);
             if (ipv4Bytes === undefined) return undefined;

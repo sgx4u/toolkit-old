@@ -177,7 +177,6 @@ describe("input sweep", () => {
                     argument === undefined &&
                     (name === "listPostalCodeCountries" ||
                         name === "listVatCountries" ||
-                        name === "listPhoneNumberCountries" ||
                         name === "listTaxIdCountries" ||
                         name === "listNationalIdCountries" ||
                         name === "listPassportNumberCountries" ||

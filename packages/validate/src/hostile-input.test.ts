@@ -17,7 +17,6 @@ const hostileTexts = [
 const skip = new Set([
     "listPostalCodeCountries",
     "listVatCountries",
-    "listPhoneNumberCountries",
     "listTaxIdCountries",
     "listNationalIdCountries",
     "listPassportNumberCountries",
@@ -56,10 +55,6 @@ function argumentFor(name: string, text: string): unknown {
     if (name === "isHash") return { text, algorithm: "md5" };
     if (name === "isIpInRange") return { text, range: "10.0.0.0/8" };
     if (name === "isPostalCode") return { text, country: "US" };
-    if (name === "isPhoneNumber") return { text, country: "US" };
-    if (name === "formatPhoneNumber") {
-        return { text, country: "US", format: "e164" };
-    }
     if (name === "isSafeRedirectUrl") {
         return { text, origin: "https://example.com" };
     }

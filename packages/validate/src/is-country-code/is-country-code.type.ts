@@ -19,5 +19,5 @@ export type IsCountryCodeArgumentsType = {
      *
      * @defaultValue `false`
      */
-    isKosovoAllowed?: boolean;
+    allowKosovo?: boolean;
 };
