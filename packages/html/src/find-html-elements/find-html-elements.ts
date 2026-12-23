@@ -73,7 +73,7 @@ function parseSelector(
     selector: string,
 ): (CompoundType & { isFirst: boolean; isLast: boolean })[] | undefined {
     const text = selector.trim();
-    const combinator = /[\t\n\f\r ]*([>,])[\t\n\f\r ]*|[\t\n\f\r ]+/y;
+    const combinator = /[\t\n\f\r ]*(?:([>,])[\t\n\f\r ]*)?/y;
     const compounds: (CompoundType & {
         isFirst: boolean;
         isLast: boolean;
@@ -91,7 +91,7 @@ function parseSelector(
         const isLast = index === text.length || match?.[1] === ",";
         compounds.push({ ...read.compound, isChild, isFirst, isLast });
         if (index === text.length) return compounds;
-        if (match === null) return undefined;
+        if (!match?.[0]) return undefined;
 
         index = combinator.lastIndex;
         isFirst = isLast;
@@ -106,7 +106,7 @@ function readCompound(
 ): { compound: CompoundType; end: number } | undefined {
     const tag = new RegExp(`\\*|${identifier}`, "y");
     const part = new RegExp(
-        `([#.])(${identifier})|\\[\\s*(${identifier}(?::${identifier})?)\\s*(?:=\\s*(?:"([^"\\\\]*)"|'([^'\\\\]*)'|(${identifier}))\\s*)?\\]`,
+        `([#.])(${identifier})|\\[\\s*(${identifier}(?::${identifier})?)(?:\\s*=\\s*(?:"([^"\\\\]*)"|'([^'\\\\]*)'|(${identifier})))?\\s*\\]`,
         "y",
     );
     const compound: CompoundType = {
