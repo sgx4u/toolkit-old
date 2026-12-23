@@ -13,6 +13,35 @@ const severitySchema = z.enum(["error", "warning"], {
     error: 'must be "error" or "warning"',
 });
 
+/** What `require.summary` can list: the node kinds, and two words for groups of them. */
+const requiredKindSchema = z.enum(
+    [
+        "file",
+        "folder",
+        "exported",
+        "internal-function",
+        "function",
+        "class",
+        "method",
+        "type",
+        "const",
+        "react-component",
+        "hook",
+        "next-page",
+        "next-layout",
+        "next-route-handler",
+        "nest-module",
+        "nest-controller",
+        "nest-provider",
+        "nest-route",
+        "nest-dto",
+    ],
+    {
+        error: (issue) =>
+            `${JSON.stringify(issue.input)} is not a node kind, "exported" or "internal-function"`,
+    },
+);
+
 const nonEmptyStringSchema = z.string().min(1, "must not be empty");
 
 const packageSchema = z.strictObject({
@@ -29,7 +58,7 @@ const packageSchema = z.strictObject({
 
 /**
  * The shape of `codemap.config.json`, with the defaults for `require`,
- * `staleness`, `prose` and `layout`.
+ * `staleness`, `cycles`, `prose` and `layout`.
  */
 export const configSchema: z.ZodType<
     ConfigFileOutputType,
@@ -52,6 +81,19 @@ export const configSchema: z.ZodType<
         packages: z
             .array(packageSchema)
             .min(1, "must list at least one package")
+            .superRefine((packages, context) => {
+                const seen = new Set<string>();
+                packages.forEach(({ id }, index) => {
+                    if (seen.has(id)) {
+                        context.addIssue({
+                            code: "custom",
+                            path: [index, "id"],
+                            message: `must be unique, "${id}" is already used`,
+                        });
+                    }
+                    seen.add(id);
+                });
+            })
             .describe("The packages to map."),
         include: z
             .array(nonEmptyStringSchema)
@@ -70,8 +112,8 @@ export const configSchema: z.ZodType<
         require: z
             .strictObject({
                 summary: z
-                    .array(nonEmptyStringSchema)
-                    .default(() => [
+                    .array(requiredKindSchema)
+                    .default((): z.infer<typeof requiredKindSchema>[] => [
                         "exported",
                         "nest-route",
                         "react-component",
@@ -89,6 +131,12 @@ export const configSchema: z.ZodType<
             })
             .prefault({})
             .describe("How a stale note is reported."),
+        cycles: z
+            .enum(["off", "warning", "error"], {
+                error: 'must be "off", "warning" or "error"',
+            })
+            .default("warning")
+            .describe("How `check` reports files that import each other."),
         prose: z
             .strictObject({
                 maxSentenceLength: z

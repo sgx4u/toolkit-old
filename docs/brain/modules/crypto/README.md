@@ -46,7 +46,7 @@ Callers hash, sign, verify, encrypt and create one-time codes with safe defaults
 6. `hashPassword` returns one string that holds the algorithm, iterations, salt and hash, and `verifyPassword` reads the parameters back from it and says when a rehash is due.
 7. `verifyWebhookSignature` checks Standard Webhooks, Stripe, GitHub and Slack signatures, with a replay window where the sender signs a time.
 
-**Out of scope:** algorithms of our own, MD5 and SHA-1 for security use, argon2, bcrypt and scrypt, asymmetric signatures and JWT signing, TLS, key storage; random ids and strings, which are planned for [`id`](../id/README.md); the strength of a password, which is the [`password`](../password/README.md) package's.
+**Out of scope:** algorithms of our own, MD5 and SHA-1 for security use, argon2, bcrypt and scrypt, asymmetric signatures and JWT signing, TLS, key storage; random ids and strings, which are the [`id`](../id/README.md) package's; the strength of a password, which is the [`password`](../password/README.md) package's.
 **Done when:** every task below is `done`, the package passes `pnpm check` and its docs match the code.
 
 <br />

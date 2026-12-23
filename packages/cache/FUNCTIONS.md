@@ -1,0 +1,12 @@
+# Function reference
+
+Every function `@sgx4u/cache-toolkit` exports. `pnpm functions` writes this file from the summary of each function's JSDoc; do not edit it by hand. Each name links to its source: the comment above the function gives its behaviour, errors and examples, and the type file beside it documents each argument.
+
+| Function                                                                                                              | What it does                                                                                                                                    |
+| --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`createCache`](./src/create-cache/create-cache.ts)                                                                   | Returns an in-memory cache that evicts the entry used longest ago and forgets values that are too old.                                          |
+| [`createExpiringValue`](./src/create-expiring-value/create-expiring-value.ts)                                         | Keeps one loaded value, such as an access token, and loads it again shortly before it expires.                                                  |
+| [`createStaleWhileRevalidateCache`](./src/create-stale-while-revalidate-cache/create-stale-while-revalidate-cache.ts) | Returns a cache that answers at once with a stale value and loads the fresh one in the background.                                              |
+| [`createStorageCache`](./src/create-storage-cache/create-storage-cache.ts)                                            | Returns a cache that keeps values as JSON, with an expiry, in `localStorage` or any store with `getItem`, `setItem` and `removeItem`.           |
+| [`memoizeAsync`](./src/memoize-async/memoize-async.ts)                                                                | Returns a cached form of an async function: a result is kept by its key, and calls that arrive while it loads share that one load.              |
+| [`shareInFlight`](./src/share-in-flight/share-in-flight.ts)                                                           | Returns a form of an async function in which calls with the same key that arrive while one is running share its promise, so the work runs once. |

@@ -59,11 +59,14 @@ export type CodemapConfigType = {
     /** Output folders, absolute. */
     out: { facts: string; notes: string; view: string };
 
-    /** Node kinds that must have a note, and kinds that may. */
+    /** Node kinds that must have a note. */
     require: { summary: string[] };
 
     /** How a stale note is reported: by its facts hash, and by its file body hash. */
     staleness: { facts: ConfigSeverityType; body: ConfigSeverityType };
+
+    /** How `check` reports files that import each other; `"off"` leaves them out. */
+    cycles: ConfigSeverityType | "off";
 
     /** Rules for the sentences in notes. */
     prose: { maxSentenceLength: number; forbid: string[] };

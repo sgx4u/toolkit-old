@@ -17,6 +17,8 @@ describe("findHiddenCharacters", () => {
         ["a\uFE0F", "variation-selector"],
         ["a\u{E0100}", "variation-selector"],
         ["a\u180B", "variation-selector"],
+        ["a.\uFE00", "variation-selector"],
+        ["\u201C\uFE02", "variation-selector"],
         ["+\u{E0100}", "variation-selector"],
         ["1\uFE0F", "variation-selector"],
         ["\u2764\uFE0F\uFE0F", "variation-selector"],
@@ -26,6 +28,10 @@ describe("findHiddenCharacters", () => {
         ["\u3164", "blank"],
         ["\u2800", "blank"],
         ["\uFFA0", "blank"],
+        ["a\u180E", "invisible"],
+        ["\u1820\u180E ", "invisible"],
+        ["a\u200Cb", "invisible"],
+        ["a \u200C\u0647\u0627", "invisible"],
     ])("lists one character of %j as %s", (text, kind) => {
         const found = findHiddenCharacters(text);
 
@@ -49,9 +55,57 @@ describe("findHiddenCharacters", () => {
         "\u845B\u{E0100}",
         "\u2229\uFE00",
         "\u1820\u180B",
+        "\u1820\u182F\u180E\u1820",
+        "\u1820\u180B\u200D\u1820",
+        "\u06F1\u06F3\u06F9\u06F0\u200C\u0647\u0627",
+        "PDF\u200C\u0647\u0627",
+        "\u0800\u200F.",
+        "\u{10D00}\u200F.",
+        "\u{10D00}\u200C\u{10D01}",
+        "\uA98F\u200C\uA992",
+        "\u1B13\u200C\u1B14",
+        "\u1A20\u200C\u1A21",
+        "\u{11107}\u200C\u{11108}",
+        "\uABC0\u200C\uABC1",
+        "\u{11380}\u200C\u{11381}",
+        "\u{16D43}\u200D\u{16D44}",
         "a\u00A0b\u3000c",
+        "\u06F1\u06F4\u06F0\u06F0 \u0647\u200D",
+        "\u0647\u200D.",
+        "\u1A15\u1A17\u200D\u1A10",
+        "\u201C\uFE00\u597D\u201D\uFE01",
+        "\u597D\u3002\uFE00\uFF0C\uFE01",
     ])("allows the ordinary use in %j", (text) => {
         expect(findHiddenCharacters(text)).toEqual([]);
+    });
+
+    it.each([
+        ["\u2800\uFE0F", 2],
+        ["\u17B4\u200D", 2],
+        ["\u180B\u180B", 2],
+        ["\u1820\u180B\u180B\u180B", 2],
+        ["\u0628\u200C\u17B4", 2],
+        ["\u0647\u200D\u200D", 1],
+        ["\u3002\uFE00\uFE00", 1],
+    ])(
+        "lets no hidden character make another ordinary in %j",
+        (text, count) => {
+            expect(findHiddenCharacters(text)).toHaveLength(count);
+        },
+    );
+
+    it("judges a neighbour of a kind not asked for the same way", () => {
+        const text = "\u17B4\u200D";
+
+        expect(
+            findHiddenCharacters({ text, kinds: ["invisible"] }),
+        ).toHaveLength(2);
+        expect(
+            findHiddenCharacters({
+                text: "\u2800\uFE0F",
+                kinds: ["variation-selector"],
+            }),
+        ).toHaveLength(1);
     });
 
     it("gives the place, the code point and the name", () => {

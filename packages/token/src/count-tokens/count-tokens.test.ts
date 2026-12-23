@@ -60,6 +60,20 @@ describe("countTokens", () => {
         expect(Date.now() - started).toBeLessThan(5_000);
     });
 
+    it("counts a piece that is a whole token of the vocabulary as 1", () => {
+        expect(countTokens(" international")).toBe(1);
+        expect(countTokens("function")).toBe(1);
+        // Not ASCII: these two characters are not the two bytes of `é`.
+        expect(countTokens("Ã©")).toBe(2);
+    });
+
+    it("throws a RangeError for a run too long for the regular expression", () => {
+        expect(() => countTokens("中".repeat(5_000_000))).toThrow(RangeError);
+        expect(() => countTokens(`€ ${"a".repeat(5_000_000)}`)).toThrow(
+            RangeError,
+        );
+    });
+
     it("reads whitespace as the encoding does", () => {
         // A byte order mark is not whitespace for the encoding, and U+0085 is.
         expect(countTokens("\uFEFFx \u0085 y")).toBe(5);

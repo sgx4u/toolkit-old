@@ -18,6 +18,7 @@ import type { GetPathArgumentsType } from "./get-path.type.js";
  *
  * @see {@link hasPath}
  * @see {@link setPath}
+ * @see {@link matchesCondition}
  */
 export function getPath<Value = unknown>({
     object,

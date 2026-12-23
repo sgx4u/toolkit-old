@@ -66,6 +66,47 @@ describe("codemap init", () => {
         ]);
     });
 
+    it("includes a root lib or components folder that holds TypeScript", async () => {
+        await createWorkspace();
+        await writeFiles(root, {
+            "packages/api/lib/math/add.ts": source,
+            "packages/web/components/types.d.ts": "export {};\n",
+            "packages/web/lib/node_modules/dep/index.ts": source,
+        });
+
+        await runCommand(root, ["init"]);
+
+        const { include } = await loadConfig({ cwd: root });
+        expect(include).toEqual([
+            "src/**/*.ts",
+            "src/**/*.tsx",
+            "app/**/*.ts",
+            "app/**/*.tsx",
+            "lib/**/*.ts",
+            "lib/**/*.tsx",
+        ]);
+    });
+
+    it("reads and keeps a package.json saved with a byte order mark", async () => {
+        await writeFiles(root, {
+            "package.json": '\uFEFF{\n  "name": "solo"\n}\n',
+            "tsconfig.json": "{}",
+            "src/next.ts": source,
+        });
+
+        const result = await runCommand(root, ["init", "--write-scripts"]);
+
+        expect(result.exitCode).toBe(0);
+        const text = await readFile(path.join(root, "package.json"), "utf8");
+        expect(text.startsWith('\uFEFF{\n  "name": "solo",')).toBe(true);
+        const configPath = path.join(root, configFile);
+        const config = await readFile(configPath, "utf8");
+        await writeFiles(root, { [configFile]: `\uFEFF${config}` });
+        expect((await loadConfig({ cwd: root })).packages).toMatchObject([
+            { id: "pkg:solo" },
+        ]);
+    });
+
     it("lets update, build and check run without a config error", async () => {
         await createWorkspace();
         await runCommand(root, ["init"]);

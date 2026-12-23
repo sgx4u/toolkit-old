@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+    createDefinitionScanState,
     expandMarkdownTabs,
     findTomlFrontMatterEnd,
     findYamlFrontMatterEnd,
+    readDefinition,
 } from "./markdown-block.util.js";
 
 describe("markdown block", () => {
@@ -27,5 +29,25 @@ describe("markdown block", () => {
         expect(findTomlFrontMatterEnd(["+++", "+++", "# A"])).toBe(2);
         expect(findTomlFrontMatterEnd(["+++", 'title = "x"', "# A"])).toBe(0);
         expect(findTomlFrontMatterEnd(["# A", "+++", "+++"])).toBe(0);
+    });
+});
+
+describe("readDefinition", () => {
+    const read = (...lines: string[]) =>
+        readDefinition(lines, 0, createDefinitionScanState());
+
+    it("gives the address and the title as written", () => {
+        expect(read("[a]: <b c>", '"d\\"e"')).toMatchObject({
+            label: "a",
+            url: "b c",
+            isAngled: true,
+            title: 'd\\"e',
+            next: 2,
+        });
+    });
+
+    it("reads no definition from a sentence or a footnote", () => {
+        expect(read("[Note]: save your work")).toBeUndefined();
+        expect(read("[^1]: a")).toBeUndefined();
     });
 });
