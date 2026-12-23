@@ -1832,3 +1832,30 @@ describe("extractFileFacts on wrapped exports", () => {
         });
     });
 });
+
+describe("extractFileFacts return types", () => {
+    it("keeps a written type predicate or assertion", () => {
+        const nodes = extractText(
+            [
+                "export type Item = { id: string };",
+                'export function isKey(v: unknown): v is  "b" | "a" { return true; }',
+                "export function assertSet(v: unknown): asserts v {}",
+                "export function assertItem(v: unknown): asserts v is Item {}",
+                "export const isItem = (v: unknown): v is Item[] => true;",
+                "export class Node {",
+                "    isItem(): this is Node & Item { return true; }",
+                "}",
+            ].join("\n"),
+        );
+
+        expect(
+            nodes.flatMap((node) => ("returns" in node ? [node.returns] : [])),
+        ).toEqual([
+            'v is "a" | "b"',
+            "asserts v",
+            "asserts v is Item",
+            "v is Item[]",
+            "this is Item & Node",
+        ]);
+    });
+});

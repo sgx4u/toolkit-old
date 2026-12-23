@@ -18,7 +18,6 @@ export type ConfigFileInputType = {
     require?:
         | {
               summary?: string[] | undefined;
-              optional?: string[] | undefined;
           }
         | undefined;
     staleness?:

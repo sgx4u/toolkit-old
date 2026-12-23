@@ -12,8 +12,9 @@ import { toMappedFilePath } from "../to-mapped-file-path/to-mapped-file-path.js"
 /**
  * Reads a file's `imports` and `reexports` edges to other files on the map,
  * `import("…")` of a written path included, as a value or as a type. An import
- * or re-export is type-only when it says so, or when every name it brings in is
- * a type and `verbatimModuleSyntax` is off, which lets TypeScript erase it.
+ * or re-export is type-only when the whole statement says so, as `import type`
+ * does. With `verbatimModuleSyntax` off, it also is when every name it brings
+ * in is a type, or says `type`, because TypeScript then erases it.
  */
 export function extractImportEdges(options: {
     root: string;
@@ -80,20 +81,18 @@ function isTypeOnlyImport(
     declaration: ImportDeclaration,
     isVerbatim: boolean,
 ): boolean {
-    if (declaration.isTypeOnly()) {
-        return true;
+    // Verbatim output keeps `import {} from "…"` for `{ type Name }`.
+    if (declaration.isTypeOnly() || isVerbatim) {
+        return declaration.isTypeOnly();
     }
     const defaultImport = declaration.getDefaultImport();
     const names = declaration.getNamedImports();
     return (
         declaration.getNamespaceImport() === undefined &&
         (defaultImport !== undefined || names.length > 0) &&
-        (defaultImport === undefined ||
-            (!isVerbatim && isTypeName(defaultImport))) &&
+        (defaultImport === undefined || isTypeName(defaultImport)) &&
         names.every(
-            (name) =>
-                name.isTypeOnly() ||
-                (!isVerbatim && isTypeName(name.getNameNode())),
+            (name) => name.isTypeOnly() || isTypeName(name.getNameNode()),
         )
     );
 }
@@ -102,17 +101,15 @@ function isTypeOnlyExport(
     declaration: ExportDeclaration,
     isVerbatim: boolean,
 ): boolean {
-    if (declaration.isTypeOnly()) {
-        return true;
+    if (declaration.isTypeOnly() || isVerbatim) {
+        return declaration.isTypeOnly();
     }
     const names = declaration.getNamedExports();
     return (
         declaration.getNamespaceExport() === undefined &&
         names.length > 0 &&
         names.every(
-            (name) =>
-                name.isTypeOnly() ||
-                (!isVerbatim && isTypeName(name.getNameNode())),
+            (name) => name.isTypeOnly() || isTypeName(name.getNameNode()),
         )
     );
 }

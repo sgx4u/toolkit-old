@@ -62,4 +62,37 @@ describe("listAnchors", () => {
             "a-mapk-v-of-lt-and-a--b",
         ]);
     });
+
+    it.each([
+        ["Setup\n-----", ["setup"]],
+        ["Big Title\n===", ["big-title"]],
+        ["Two\nlines\n---", ["twolines"]],
+        ["`codemap`\n---", ["codemap"]],
+        [
+            "> ## Quoted\n> Under\n> ---\n> > # Deep",
+            ["quoted", "under", "deep"],
+        ],
+        ["- ## Item\n1. ## Numbered", ["item", "numbered"]],
+        ["- text\n\n  ## Inside\n  Also\n  ---", ["inside", "also"]],
+        ["- a\n  - ## Nested", ["nested"]],
+        ["## _Goal_\n## __bold__ and ___both___", ["goal", "bold-and-both"]],
+        ["## a_b, snake_case_ and _x_y", ["a_b-snake_case_-and-_x_y"]],
+        ["## `__init__` _and `a_b`_", ["__init__-and-a_b"]],
+    ])("reads the headings of %j", (page, anchors) => {
+        expect([...listAnchors(page)]).toEqual(anchors);
+    });
+
+    it.each([
+        "Text\n\n---",
+        "- item\n---",
+        "> quote\n---",
+        "| a |\n---",
+        "<br />\n---",
+        "```\nx\n```\n---",
+        "    code\n---",
+        "***\n---",
+        "---\nid: x\n---",
+    ])("sees no heading in %j", (page) => {
+        expect([...listAnchors(page)]).toEqual([]);
+    });
 });

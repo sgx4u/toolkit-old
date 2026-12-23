@@ -985,12 +985,31 @@ function addReturnType(
         getReturnTypeNode: () => TypeNode | undefined;
     },
 ): void {
+    const returnTypeNode = signature.getReturnTypeNode();
+    // The checker gives a predicate as `boolean` or `void`, so the written
+    // one is kept, with the type after `is` read like any other.
+    const predicate = Node.isTypePredicate(returnTypeNode)
+        ? returnTypeNode
+        : undefined;
+    const typeNode =
+        predicate === undefined ? returnTypeNode : predicate.getTypeNode();
+    // `asserts value` names no type.
+    if (predicate !== undefined && typeNode === undefined) {
+        fact.returns = formatTypeText(readSourceText(predicate));
+        return;
+    }
     const { text, unresolved } = readTypeText({
-        type: signature.getReturnType(),
+        type:
+            predicate === undefined
+                ? signature.getReturnType()
+                : (typeNode as TypeNode).getType(),
         enclosingNode: signature,
-        typeNode: signature.getReturnTypeNode(),
+        typeNode,
     });
-    fact.returns = text;
+    fact.returns =
+        predicate === undefined
+            ? text
+            : `${predicate.hasAssertsModifier() ? "asserts " : ""}${predicate.getParameterNameNode().getText()} is ${text}`;
     if (unresolved) {
         fact.returnsUnresolved = true;
     }

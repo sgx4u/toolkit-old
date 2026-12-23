@@ -67,8 +67,12 @@ packages/codemap/src/docs/      the docs checks and generated blocks
 packages/codemap/src/query/     who uses whom, for `show` and `impact`
 packages/codemap/src/init/      package detection, the config and the scripts
 packages/codemap/schema/        the JSON Schema of the config, written by the build
+packages/codemap/src/utils/     helpers that two or more folders use
+packages/codemap/src/constants/ schema versions, file names, paths and labels
 packages/codemap/test/          fixtures and test helpers; e2e/ holds the browser tests
 ```
+
+Schema versions, file names and paths stay in `constants/`, also with one user, because that is where a reader looks for them.
 
 <br />
 

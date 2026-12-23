@@ -7,6 +7,7 @@ const library = {
     "/repo/src/lib.ts":
         "export const value = 1;\nexport type Shape = { id: string };\nexport default function run() {}\n",
     "/repo/src/other.ts": "export const other = 2;\n",
+    "/repo/src/shapes.ts": "export default interface Box {}\n",
     "/repo/src/globals.d.ts": "export type Global = string;\n",
     "/repo/src/generated/client.ts": "export const client = 3;\n",
     "/repo/node_modules/dep/index.ts": "export const dep = 4;\n",
@@ -159,14 +160,40 @@ describe("dynamic imports", () => {
         ).toEqual([]);
     });
 
+    // Each row is what `tsc` emits for the statement: `true` when it drops it.
     it.each([
-        'import { Shape } from "./lib";',
-        'import { Shape as Other } from "./lib";',
-        'export { Shape } from "./lib";',
-    ])("takes %s as type-only unless verbatimModuleSyntax is on", (text) => {
-        expect(importEdges(text)[0]?.typeOnly).toBe(true);
-        expect(importEdges(text, undefined, true)[0]?.typeOnly).toBeUndefined();
-    });
+        ['import type { Shape } from "./lib";', true, true],
+        ['import type Box from "./shapes";', true, true],
+        ['import type * as all from "./lib";', true, true],
+        ['export type { Shape } from "./lib";', true, true],
+        ['export type * from "./lib";', true, true],
+        ['export type * as all from "./lib";', true, true],
+        ['import { Shape } from "./lib";', true, false],
+        ['import { Shape as Other } from "./lib";', true, false],
+        ['import { type Shape } from "./lib";', true, false],
+        ['import { type value } from "./lib";', true, false],
+        ['import Box from "./shapes";', true, false],
+        ['import { type default as Box } from "./shapes";', true, false],
+        ['export { Shape } from "./lib";', true, false],
+        ['export { type Shape } from "./lib";', true, false],
+        ['export { type value } from "./lib";', true, false],
+        ['export { default } from "./shapes";', true, false],
+        ['export { type default } from "./shapes";', true, false],
+        ['import { type Shape, value } from "./lib";', false, false],
+        ['import run, { type Shape } from "./lib";', false, false],
+        ['import * as all from "./lib"; all.value;', false, false],
+        ['export { type Shape, value } from "./lib";', false, false],
+        ['export * from "./lib";', false, false],
+        ['export * as all from "./lib";', false, false],
+    ])(
+        "marks %s type-only as tsc erases it",
+        (text, isErased, isErasedVerbatim) => {
+            expect(importEdges(text)[0]?.typeOnly === true).toBe(isErased);
+            expect(
+                importEdges(text, undefined, true)[0]?.typeOnly === true,
+            ).toBe(isErasedVerbatim);
+        },
+    );
 
     it.each([
         'import { Shape, value } from "./lib";',
