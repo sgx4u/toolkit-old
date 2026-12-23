@@ -87,6 +87,16 @@
 
 <br />
 
+<h2 id="crypto-words">🔐 Crypto words</h2>
+
+- **Constant-time comparison** — a comparison whose time does not show where two secrets differ. See [crypto](./brain/modules/crypto/README.md).
+- **HMAC** — a signature made with a shared secret (RFC 2104). Whoever has the secret can make it and check it.
+- **Nonce** — a number used once. Each encryption here draws a random 96-bit one.
+- **One-time code** — a short code from a shared secret and a counter (HOTP) or the time (TOTP), as an authenticator app shows.
+- **PBKDF2** — a slow function that turns a password and a salt into a hash, repeated for a set number of iterations.
+
+<br />
+
 <h2 id="data-format-words">🗂️ Data format words</h2>
 
 - **Logfmt** — one line of `key=value` fields, with quoted values and bare keys. `parseLogfmt` reads a line and `formatLogfmt` writes one. See [data-format](./brain/modules/data-format/README.md).
@@ -160,6 +170,7 @@
 
 - **Allowlist** — the elements, attributes and schemes `sanitizeHtml` keeps. Everything else is removed.
 - **Character reference** — a way to write a character in HTML by name or number, such as `&amp;` or `&#38;`. Also called an entity. See [html](./brain/modules/html/README.md).
+- **Selector** — a short CSS pattern such as `div > a[href]` that says which elements are meant.
 - **Sanitize** — to rewrite untrusted HTML so that it cannot run a script.
 
 <br />
@@ -300,7 +311,7 @@
 
 <h2 id="tree-words">🌳 Tree words</h2>
 
-- **Forest** — a list of trees. Every function of the tree package takes one, because a menu or a comment list has several roots. See [tree](./brain/modules/tree/README.md).
+- **Forest** — a list of trees. The tree package takes and returns forests, because a menu or a comment list has several roots; `buildTree` makes one from flat items and `buildTreeFromPaths` from paths. See [tree](./brain/modules/tree/README.md).
 
 <br />
 
