@@ -26,4 +26,36 @@ describe("flattenObject", () => {
 
         expect(flattenObject(object)).toEqual({ "a.self": object });
     });
+
+    it("reads a class instance given whole by its own properties", () => {
+        class User {
+            name = "Ann";
+            password = "x";
+            note = "";
+            nick = null;
+        }
+
+        expect(flattenObject(new User())).toStrictEqual({
+            name: "Ann",
+            password: "x",
+            note: "",
+            nick: null,
+        });
+    });
+
+    it("flattens an object of a loop once", () => {
+        const loop: Record<string, unknown> = { id: 1 };
+        loop["self"] = loop;
+        const shared = { id: 2 };
+
+        expect(
+            flattenObject({ a: loop, b: loop, c: shared, d: shared }),
+        ).toEqual({
+            "a.id": 1,
+            "a.self": loop,
+            b: loop,
+            "c.id": 2,
+            "d.id": 2,
+        });
+    });
 });

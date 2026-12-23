@@ -52,4 +52,20 @@ describe("cloneDeep", () => {
         expect(copy["a"]).toBe(copy["b"]);
         expect(Object.getPrototypeOf(copy)).toBeNull();
     });
+
+    it("copies the bytes of a Node Buffer and keeps its class", () => {
+        const buffer = Buffer.from("abc");
+        const copy = cloneDeep(buffer);
+        copy[0] = 90;
+
+        expect(buffer.toString()).toBe("abc");
+        expect(copy.toString()).toBe("Zbc");
+        expect(Buffer.isBuffer(copy)).toBe(true);
+
+        const floats = new Float64Array([1.5]);
+        const copied = cloneDeep(floats);
+        copied[0] = 2;
+
+        expect(floats[0]).toBe(1.5);
+    });
 });

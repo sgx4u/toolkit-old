@@ -1,5 +1,6 @@
 import { maxDepth } from "../constants/limit.constant.js";
 import { isPlainObject } from "../is-plain-object/is-plain-object.js";
+import { addPair } from "../utils/add-pair.util.js";
 import type { IsEqualArgumentsType } from "./is-equal.type.js";
 
 /**
@@ -7,8 +8,12 @@ import type { IsEqualArgumentsType } from "./is-equal.type.js";
  *
  * Primitives are compared like `Object.is`, so `NaN` equals `NaN`. Plain objects, arrays, `Date`,
  * `RegExp`, `Map`, `Set` and typed arrays are compared by content, including ones that contain
- * themselves. Map keys are matched by identity. Functions, class instances and every other object
- * equal only themselves. Data nested deeper than 500 levels gives `false`.
+ * themselves. An empty array slot reads as `undefined`. Map keys are matched by identity.
+ * Symbol keys are ignored.
+ * Functions, class instances and every other object equal only themselves. Data nested deeper than
+ * 500 levels gives `false`; each link of a chain, such as a long linked list, is one level.
+ * Two sets of objects are compared quickly when equal members come in the same order; otherwise
+ * the time can grow with the square of their size.
  *
  * @example
  * isEqual({ first: { a: [1, NaN] }, second: { a: [1, NaN] } });
@@ -19,14 +24,20 @@ import type { IsEqualArgumentsType } from "./is-equal.type.js";
  * @see {@link diffObjects}
  */
 export function isEqual({ first, second }: IsEqualArgumentsType): boolean {
-    return areEqual(first, second, new Map(), 0);
+    return areEqual(first, second, { pairs: new Map(), added: [] }, 0);
 }
 
-/** Compares two values, taking a pair that is already being compared as equal. */
+/** The pairs of objects taken as equal, in the order they were added. */
+type KnownPairsType = {
+    pairs: Map<object, Set<object>>;
+    added: [object, object][];
+};
+
+/** Compares two values, taking a pair that is being or was compared as equal. */
 function areEqual(
     first: unknown,
     second: unknown,
-    open: Map<unknown, unknown>,
+    known: KnownPairsType,
     depth: number,
 ): boolean {
     if (Object.is(first, second)) return true;
@@ -39,15 +50,21 @@ function areEqual(
         return false;
     }
 
-    if (open.get(first) === second) return true;
-    if (depth >= maxDepth) return false;
+    const count = known.added.length;
+    if (!addPair(known.pairs, first, second)) return true;
 
-    const previous = open.get(first);
-    open.set(first, second);
-    const equal = areSameContent(first, second, (left, right) =>
-        areEqual(left, right, open, depth + 1),
-    );
-    open.set(first, previous);
+    known.added.push([first, second]);
+    const equal =
+        depth < maxDepth &&
+        areSameContent(first, second, (left, right) =>
+            areEqual(left, right, known, depth + 1),
+        );
+    // Pairs found equal inside a failed match may have relied on it, such as in a `Set`.
+    if (!equal) {
+        for (const [left, right] of known.added.splice(count)) {
+            known.pairs.get(left)!.delete(right);
+        }
+    }
 
     return equal;
 }
@@ -62,7 +79,9 @@ function areSameContent(
         return (
             Array.isArray(second) &&
             first.length === second.length &&
-            first.every((item, index) => equals(item, second[index]))
+            // `findIndex` visits empty slots, which `every` skips.
+            first.findIndex((item, index) => !equals(item, second[index])) ===
+                -1
         );
     }
 

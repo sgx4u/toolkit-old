@@ -1,11 +1,11 @@
 /** The arguments of `invertBy`. */
-export type InvertByArgumentsType<Value> = {
+export type InvertByArgumentsType<Source extends object> = {
     /** The object to invert. */
-    object: Readonly<Record<string, Value>>;
+    object: Source;
     /**
      * Returns the group of a value.
      *
      * @defaultValue `String`
      */
-    toKey?: (value: Value) => string;
+    toKey?: (value: Source[keyof Source]) => string;
 };

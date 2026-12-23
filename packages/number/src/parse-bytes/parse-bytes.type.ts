@@ -3,7 +3,8 @@ export type ParseBytesArgumentsType = {
     text: string;
     /**
      * Whether `kB`, `MB` and the like are steps of 1024, as memory is counted.
-     * `KiB`, `MiB` and the like are always steps of 1024.
+     * `KiB`, `MiB` and the like, and a single letter such as `M`, are always
+     * steps of 1024.
      *
      * @defaultValue `false`
      */

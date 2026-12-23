@@ -1,10 +1,16 @@
 {
     "name": "@sgx4u/search-toolkit",
     "version": "1.0.0",
-    "description": "Searches lists of text: closest and fuzzy matches, BM25 ranking, search query parsing, rank fusion and cosine similarity.",
+    "description": "Searches lists of text and objects: typo-tolerant search, query filters, quote finding, fuzzy matches, BM25 ranking and rank fusion.",
     "keywords": [
         "search",
         "search-toolkit",
+        "fuzzy-search",
+        "full-text-search",
+        "typo-tolerance",
+        "autocomplete",
+        "bm25",
+        "citation",
         "helpers",
         "typescript",
         "utility"

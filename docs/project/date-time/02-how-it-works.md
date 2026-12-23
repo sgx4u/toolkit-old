@@ -21,6 +21,8 @@
 - [Months, weekdays and intervals](#calendar)
 - [Wall time and disambiguation](#wall-time)
 - [Long calls are bounded](#bounds)
+- [English phrases](#phrases)
+- [Calendar events](#events)
 - [What you can import](#import)
 
 <br />
@@ -260,12 +262,68 @@ A call that could run very long gives `undefined` above its bound, so a mistake 
 - `getNextCronRuns` and `getPreviousCronRuns` take `count` from 1 through 1000. They search 400 years and return the runs they find there, which can be fewer than `count`.
 - `listRecurrenceOccurrences` takes `limit` from 1 through 10,000,000 (default 1000). A `bySetPosition` rule that reads more than a million steps gives `undefined`.
 - `getNextRecurrenceOccurrence` and `getPreviousRecurrenceOccurrence` search 400 years, times the interval for a daily or longer rule.
+- `listCalendarEventOccurrences` takes the same `limit`.
 - `listDatesInInterval`, `listBusinessDaysInInterval`, `splitInterval`, `divideInterval`, `findAvailableSlots`, `findIntervalConflicts` and `bucketDatesByUnit` stop at 100,000 results. Slots also stop after 100,000 steps.
 - `addBusinessHours` and `differenceInBusinessHours` stop after 25,000 working days.
 - `getTimeZoneTransitions` refuses an interval longer than 50 years.
 - `getNextOpeningTime` and `getNextClosingTime` search 400 days.
 - `findCommonWorkingHours` refuses a window longer than 366 days and stops at 100,000 stretches.
 - `getNextTimeZoneTransition` and `getPreviousTimeZoneTransition` search two years.
+
+<br />
+
+<h2 id="phrases">💬 English phrases</h2>
+
+`parseNaturalDate` reads one moment and `parseNaturalDateRange` reads a half-open range. A week, month, quarter or year named with `this`, `next` or `last` is a calendar one. `last 7 days` and `next 2 weeks` include today. `parseNaturalRecurrence` reads how something repeats into a [recurrence rule](../../glossary.md#date-time-words). Text that is not understood gives `undefined`.
+
+```ts
+import {
+    parseNaturalDateRange,
+    parseNaturalRecurrence,
+} from "@sgx4u/date-time-toolkit";
+
+parseNaturalDateRange({
+    text: "last 7 days",
+    now: "2026-11-26T12:00:00Z",
+    timeZone: "UTC",
+})?.start.toISOString();
+// "2026-11-20T00:00:00.000Z"
+
+parseNaturalRecurrence({
+    text: "every weekday at 9am",
+    start: "2026-11-28T00:00:00Z",
+    timeZone: "UTC",
+})?.start.toISOString();
+// "2026-11-30T09:00:00.000Z"
+```
+
+<br />
+
+<h2 id="events">🗓️ Calendar events</h2>
+
+`parseIcsCalendar` reads the events of a `.ics` file. `listCalendarEventOccurrences` turns them into what a calendar view shows between two moments: each repeat of a series, without the excluded dates, with moved occurrences in their new place. Pass both calls the same `timeZone`. A change to every later occurrence (`RANGE=THISANDFUTURE`) is not read.
+
+```ts
+import {
+    listCalendarEventOccurrences,
+    parseIcsCalendar,
+} from "@sgx4u/date-time-toolkit";
+
+const events = parseIcsCalendar({
+    value: "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:a@example.com\r\nDTSTART:20261126T090000Z\r\nRRULE:FREQ=DAILY;COUNT=2\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+    timeZone: "UTC",
+});
+
+listCalendarEventOccurrences({
+    events: events ?? [],
+    start: "2026-11-01",
+    end: "2026-12-01",
+    timeZone: "UTC",
+})?.map((occurrence) => occurrence.start.toISOString());
+// ["2026-11-26T09:00:00.000Z", "2026-11-27T09:00:00.000Z"]
+```
+
+Outlook and Exchange name zones the Windows way. `getTimeZoneOfWindowsName("India Standard Time")` gives the IANA zone, and the calendar reader takes these names on its own.
 
 <br />
 
