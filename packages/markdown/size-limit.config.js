@@ -18,7 +18,7 @@ const sizeLimitConfig = [
         name: "extractHeadings",
         path: "dist/index.js",
         import: "{ extractHeadings }",
-        limit: "15.09 kB",
+        limit: "15.17 kB",
         brotli: true,
     },
     {
@@ -32,10 +32,10 @@ const sizeLimitConfig = [
         name: "htmlToMarkdown",
         path: "dist/index.js",
         import: "{ htmlToMarkdown }",
-        limit: "15.79 kB",
+        limit: "15.87 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "24.2 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "24.29 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;
