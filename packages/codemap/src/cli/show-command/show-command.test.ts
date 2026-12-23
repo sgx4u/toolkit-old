@@ -148,3 +148,29 @@ describe("codemap show", () => {
         );
     });
 });
+
+describe("codemap show of a default export", () => {
+    it("finds it, and its members, by the declared name", async () => {
+        const project = await createCliProject({
+            "src/button.ts": [
+                "class Button {",
+                "    render(): string { return ''; }",
+                "}",
+                "export default Button;",
+                "",
+            ].join("\n"),
+        });
+
+        for (const [name, id] of [
+            ["src/button.ts#Button", "src/button.ts#default"],
+            ["src/button.ts#Button.render", "src/button.ts#default.render"],
+        ] as const) {
+            const { exitCode, stdout } = await runCommand(project, [
+                "show",
+                name,
+            ]);
+            expect(exitCode).toBe(0);
+            expect(stdout.split("\n")[0]).toBe(`codemap show: ${id}`);
+        }
+    });
+});

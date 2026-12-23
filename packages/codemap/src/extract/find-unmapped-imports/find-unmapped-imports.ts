@@ -4,12 +4,18 @@ import { compareCodeUnits } from "../../utils/compare-code-units.util.js";
 import type { SourceFileEntryType } from "../list-source-files/list-source-files.type.js";
 import { toMappedFilePath } from "../to-mapped-file-path/to-mapped-file-path.js";
 
-/** A subpath that ends in an extension of no script, such as `./theme.css`. */
-const ASSET = /\.(?![cm]?[jt]sx?$)\w+$/u;
+/** The extensions of a file that is not code. */
+const ASSET_EXTENSIONS =
+    "css|scss|sass|less|svg|png|jpe?g|gif|webp|avif|ico|json|woff2?|ttf|otf|eot|md|mdx|txt|html|ya?ml|csv|pdf|mp3|mp4|webm|wasm|node|graphql|vue|svelte|astro";
 
-/** A file an alias import may name that is not code, with any `?query`. */
-const ALIAS_ASSET =
-    /\.(?:css|scss|sass|less|svg|png|jpe?g|gif|webp|avif|ico|json|woff2?|ttf|md|mdx|txt|wasm|graphql|vue|svelte|astro)$|\?/u;
+/**
+ * A subpath that names a file that is not code, such as `./theme.css`. A dot
+ * alone does not make one: `./user.service` is code.
+ */
+const ASSET = new RegExp(`\\.(?:${ASSET_EXTENSIONS})$`, "u");
+
+/** A file an alias import may name that is not code, or any `?query`. */
+const ALIAS_ASSET = new RegExp(`\\.(?:${ASSET_EXTENSIONS})$|\\?`, "u");
 
 /** How many unresolved alias imports the warning names. */
 const NAMED_ALIAS_COUNT = 3;

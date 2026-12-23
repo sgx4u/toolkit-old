@@ -45,6 +45,9 @@ export function buildUsageGraph(
                 file,
                 line: node.line,
                 exported: node.kind === "file" ? undefined : node.exported,
+                ...(node.kind !== "file" && node.declaredName !== undefined
+                    ? { declaredName: node.declaredName }
+                    : {}),
             });
             if (node.kind !== "file") {
                 ids.push(node.id);

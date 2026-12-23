@@ -18,6 +18,9 @@ export type UsageNodeType = {
 
     line: number;
 
+    /** The name a default export is declared under. */
+    declaredName?: string;
+
     /** Whether the file exports it; `undefined` for a file. */
     exported: boolean | undefined;
 };

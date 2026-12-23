@@ -12,6 +12,7 @@ describe("findUnmappedImports", () => {
                 'import "@x/a/theme.css";',
                 'import "@x/ab";',
                 'import "react";',
+                'import "@x/a/user.service";',
             ].join("\n"),
             "/repo/src/b.ts": 'import "@x/a/gone";',
         });
@@ -29,6 +30,7 @@ describe("findUnmappedImports", () => {
         ).toEqual([
             'the import "@x/a" does not reach a mapped file, so no use through it is listed (imported by src/a.ts)',
             'the import "@x/a/gone" does not reach a mapped file, so no use through it is listed (imported by src/a.ts and 1 more)',
+            'the import "@x/a/user.service" does not reach a mapped file, so no use through it is listed (imported by src/a.ts)',
         ]);
     });
 });

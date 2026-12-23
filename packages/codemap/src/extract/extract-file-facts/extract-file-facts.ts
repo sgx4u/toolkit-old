@@ -914,8 +914,21 @@ function createNode(options: {
         exported,
     };
 
+    const declaredName = id.endsWith("#default")
+        ? readDeclaredName(node)
+        : undefined;
+    if (declaredName !== undefined) {
+        draft.declaredName = declaredName;
+    }
+
     context.hashSources.set(draft, hashSource);
     return draft;
+}
+
+/** The name a declaration is written with, as `function Button` is. */
+function readDeclaredName(node: Node): string | undefined {
+    const nameNode = Node.hasName(node) ? node.getNameNode() : undefined;
+    return Node.isIdentifier(nameNode) ? nameNode.getText() : undefined;
 }
 
 function addHashes(

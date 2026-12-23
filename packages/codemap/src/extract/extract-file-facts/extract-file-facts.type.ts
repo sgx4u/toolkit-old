@@ -117,6 +117,9 @@ export type DeclarationNodeFactType = {
 
     kind: DeclarationKindType;
 
+    /** The name a default export is declared under, such as `Button` for `#default`. */
+    declaredName?: string;
+
     /** The 1-based line of the declaration's name, or of the declaration when it has none. */
     line: number;
 

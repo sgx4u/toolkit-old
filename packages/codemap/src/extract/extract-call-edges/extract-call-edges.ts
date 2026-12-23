@@ -45,7 +45,10 @@ type CallTargetType =
  * Reads a file's `calls` edges: each call whose target the type checker
  * resolves to a declaration on the map, from the declaration that makes the
  * call (the file, for a top-level call) to the one it calls. A component used
- * as a JSX tag is called by the declaration that renders it. A tagged template
+ * as a JSX tag is called by the declaration that renders it. A call of a
+ * constant by its name goes to that constant, whatever gave it its type, and a
+ * constant that is another function, renamed or wrapped as in `memo(raw)`,
+ * calls that function. A tagged template
  * and a decorator written without parentheses are calls too, reading or writing
  * a property calls its getter or setter, and a class without a constructor
  * calls its base class's.
@@ -91,7 +94,101 @@ export function extractCallEdges(options: {
         }
     }
 
+    for (const [node, from] of callers) {
+        for (const declaration of listWrappedFunctions(node)) {
+            const options = { root, callerNode: node, sourcePaths };
+            const target = resolveDeclarationTarget({
+                ...options,
+                declaration,
+            });
+            if (target.kind === "node" && target.id !== from) {
+                edges.push({
+                    from,
+                    to: target.id,
+                    rel: "calls",
+                    confidence: "static",
+                });
+            }
+        }
+    }
+
     return { edges, unresolvedCalls };
+}
+
+/**
+ * The functions of the project that a constant stands for: the one it is
+ * another name of, or those passed to the call that makes it, as in
+ * `memo(raw)` or `withAuth(cache(load))`. A constant that cannot be called,
+ * such as `items.map(toId)`, stands for none.
+ */
+function listWrappedFunctions(node: Node): Node[] {
+    if (!Node.isVariableDeclaration(node) || !isCallable(node)) {
+        return [];
+    }
+    return listNamedValues(node.getInitializer())
+        .map((name) => findValueDeclaration(name))
+        .filter(
+            (declaration): declaration is Node =>
+                Node.isFunctionDeclaration(declaration) ||
+                (Node.isVariableDeclaration(declaration) &&
+                    isCallable(declaration)),
+        );
+}
+
+/** Whether a value can be called; one of an unknown type may be. */
+function isCallable(node: Node): boolean {
+    const type = node.getType();
+    return type.isAny() || type.getCallSignatures().length > 0;
+}
+
+/** The names an expression is made of: itself, or the arguments of its calls. */
+function listNamedValues(expression: Node | undefined): Node[] {
+    const value = skipTypeWrappers(expression);
+    if (Node.isCallExpression(value)) {
+        return value
+            .getArguments()
+            .flatMap((argument) => listNamedValues(argument));
+    }
+    return Node.isIdentifier(value) || Node.isPropertyAccessExpression(value)
+        ? [value]
+        : [];
+}
+
+/** An expression without brackets, `!`, `as` or `satisfies` around it. */
+function skipTypeWrappers(expression: Node | undefined): Node | undefined {
+    return Node.isParenthesizedExpression(expression) ||
+        Node.isNonNullExpression(expression) ||
+        Node.isAsExpression(expression) ||
+        Node.isSatisfiesExpression(expression) ||
+        Node.isTypeAssertion(expression)
+        ? skipTypeWrappers(expression.getExpression())
+        : expression;
+}
+
+/**
+ * The constant a call names, as `typed()` or `handlers.typed()` through a
+ * namespace import. The type checker's signature points at the constant's type,
+ * or at a function written or wrapped inside it, so it cannot be used.
+ */
+function findCalledConstant(
+    call: CallExpression | TaggedTemplateExpression,
+): Node | undefined {
+    const callee = skipTypeWrappers(
+        Node.isTaggedTemplateExpression(call)
+            ? call.getTag()
+            : call.getExpression(),
+    );
+    if (
+        !Node.isIdentifier(callee) &&
+        !Node.isPropertyAccessExpression(callee)
+    ) {
+        return undefined;
+    }
+    const declaration = findValueDeclaration(callee);
+    return Node.isVariableDeclaration(declaration) &&
+        isMappedDeclaration(declaration)
+        ? declaration
+        : undefined;
 }
 
 function isUse(node: Node): node is UseType {
@@ -188,6 +285,15 @@ function resolveCallTarget(options: {
             constructed: Node.isNewExpression(call)
                 ? call.getExpression()
                 : findEnclosingClass(call)?.getExtends()?.getExpression(),
+            callerNode,
+            sourcePaths,
+        });
+    }
+    const constant = findCalledConstant(call);
+    if (constant !== undefined) {
+        return resolveDeclarationTarget({
+            root,
+            declaration: constant,
             callerNode,
             sourcePaths,
         });

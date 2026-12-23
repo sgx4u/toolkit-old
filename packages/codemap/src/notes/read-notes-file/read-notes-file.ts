@@ -30,7 +30,7 @@ const entrySchema = z.union([
         inputs: inputsSchema.optional(),
         outputs: z.string().optional(),
         rules: rulesSchema.optional(),
-        reviewed: reviewedSchema.optional(),
+        reviewed: z.union([z.literal(""), reviewedSchema]).optional(),
     }),
 ]);
 
@@ -182,7 +182,7 @@ function toEntry(written: z.infer<typeof entrySchema>): NoteEntryType {
     const reviewed: NoteEntryType["reviewed"] = {};
 
     for (const key of ["facts", "body", "file"] as const) {
-        const hash = entry.reviewed?.[key];
+        const hash = entry.reviewed === "" ? undefined : entry.reviewed?.[key];
         if (hash !== undefined) {
             reviewed[key] = hash;
         }

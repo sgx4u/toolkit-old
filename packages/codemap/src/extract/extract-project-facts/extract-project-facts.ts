@@ -1,5 +1,6 @@
 import { CodemapConfigError } from "../../config/codemap-config-error/codemap-config-error.js";
 import type { CodemapConfigType } from "../../config/load-config/load-config.type.js";
+import { orderDeclaredTypes } from "../order-declared-types/order-declared-types.js";
 import { createProject } from "../create-project/create-project.js";
 import { extractFileFacts } from "../extract-file-facts/extract-file-facts.js";
 import type { FileFactsType } from "../extract-file-facts/extract-file-facts.type.js";
@@ -27,11 +28,9 @@ export function extractProjectFacts(
             sourcePackage,
             packagePaths: paths,
         });
-        for (const entry of listSourceFiles({
-            config,
-            sourcePackage,
-            project,
-        })) {
+        const listed = listSourceFiles({ config, sourcePackage, project });
+        orderDeclaredTypes(project);
+        for (const entry of listed) {
             if (!entries.has(entry.path)) {
                 entries.set(entry.path, entry);
             }

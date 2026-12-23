@@ -34,7 +34,7 @@ export function buildGraph(options: {
     notes: readonly NotesFileType[];
 }): GraphType {
     const { config, facts, notes } = options;
-    const routes = deriveRoutes(facts);
+    const routes = deriveRoutes(facts, config.packages);
     const tree = buildTree({ facts, packages: config.packages, routes });
 
     const descriptions = describeNodes({

@@ -517,3 +517,104 @@ describe("component tags", () => {
         });
     });
 });
+
+describe("calls of typed and wrapped constants", () => {
+    const constants = {
+        "/repo/node_modules/dep/index.d.ts": [
+            "export type Handler = (value: number) => number;",
+            "export declare function wrap<Value>(value: Value): Value;",
+        ].join("\n"),
+        "/repo/src/constants.ts": [
+            'import { wrap } from "../node_modules/dep";',
+            'import type { Handler as Packaged } from "../node_modules/dep";',
+            "export type Handler = (value: number) => number;",
+            "export const typed: Handler = (value) => value;",
+            "export const annotated: (value: number) => number = (value) => value;",
+            "export const satisfied = ((value: number) => value) satisfies Handler;",
+            "export const cached = wrap(async (value: number) => value);",
+            "export function raw(value: number) { return value; }",
+            "export const wrapped = wrap(raw);",
+            "export const packaged: Packaged = (value) => value;",
+            "export const alias = raw;",
+            "export const list = [1].map(raw);",
+        ].join("\n"),
+        "/repo/src/barrel.ts": [
+            'export * from "./constants";',
+            'export { typed as renamed } from "./constants";',
+        ].join("\n"),
+    };
+    const NAMES = [
+        "typed",
+        "annotated",
+        "satisfied",
+        "cached",
+        "wrapped",
+        "packaged",
+    ];
+
+    function readCalls(subject: string, filePath = "/repo/src/subject.ts") {
+        const files = createInMemorySourceFiles({
+            ...constants,
+            [filePath]: subject,
+        });
+        const sourceFile = files.find(
+            (file) => file.getFilePath() === filePath,
+        );
+        if (sourceFile === undefined) {
+            throw new Error("The subject was created.");
+        }
+        const facts = extractFileFacts({
+            root: "/repo",
+            entry: { path: filePath.slice("/repo/".length), sourceFile },
+        });
+        return {
+            targets: facts.edges
+                .filter((edge) => edge.rel === "calls")
+                .map((edge) => `${edge.from.split("#")[1]} ${edge.to}`),
+            unresolvedCalls: facts.unresolvedCalls,
+        };
+    }
+
+    const expected = NAMES.map((name) => `run src/constants.ts#${name}`);
+
+    it.each([
+        ["an import", `import { ${NAMES.join(", ")} } from "./constants";`, ""],
+        ["a re-export", `import { ${NAMES.join(", ")} } from "./barrel";`, ""],
+        ["a namespace import", 'import * as ns from "./constants";', "ns."],
+        ["a namespace of a barrel", 'import * as ns from "./barrel";', "ns."],
+    ])("goes to the constant through %s", (_name, importLine, prefix) => {
+        const calls = NAMES.map((name) => `void ${prefix}${name}(1);`);
+        const { targets, unresolvedCalls } = readCalls(
+            `${importLine}\nexport function run() { ${calls.join(" ")} }`,
+        );
+        expect(targets.sort()).toEqual([...expected].sort());
+        expect(unresolvedCalls).toBeUndefined();
+    });
+
+    it("follows a renamed re-export and brackets around the name", () => {
+        expect(
+            readCalls(
+                'import { renamed } from "./barrel";\nexport function run() { (renamed)!(1); }',
+            ).targets,
+        ).toEqual(["run src/constants.ts#typed"]);
+    });
+
+    it("finds a constant of the same file", () => {
+        expect(
+            readCalls(
+                "const inner: () => void = () => {};\nexport function run() { inner(); }",
+            ).targets,
+        ).toEqual(["run src/subject.ts#inner"]);
+    });
+
+    it("links a wrapping or renaming constant to the function it stands for", () => {
+        const { targets } = readCalls(
+            constants["/repo/src/constants.ts"],
+            "/repo/src/constants.ts",
+        );
+        expect(targets).toEqual([
+            "alias src/constants.ts#raw",
+            "wrapped src/constants.ts#raw",
+        ]);
+    });
+});

@@ -296,6 +296,7 @@ describe("extractFileFacts on the Shelf fixture", () => {
             {
                 id: "src/app/bookmarks/[id]/page.tsx#default",
                 kind: "next-page",
+                declaredName: "BookmarkPage",
                 line: 19,
                 exported: true,
                 props: [{ name: "params", type: "Promise<{ id: string; }>" }],
@@ -1380,7 +1381,7 @@ describe("extractFileFacts edges on the Shelf fixture", () => {
 
         expect(lines).toHaveLength(96);
         expect(shortHash(lines.sort(compareCodeUnits).join("\n"))).toBe(
-            "661f543be9fe",
+            "7e7a712cfdee",
         );
     });
 
@@ -1572,7 +1573,7 @@ describe("extractFileFacts as const", () => {
                 }
             ).type;
         expect(typeOf("SETTINGS")).toBe(
-            '{ readonly token: string; readonly "a-b": number; readonly n: { readonly on: boolean; readonly big: bigint; readonly neg: number; }; }',
+            '{ readonly "a-b": number; readonly n: { readonly big: bigint; readonly neg: number; readonly on: boolean; }; readonly token: string; }',
         );
         expect(typeOf("LIST")).toBe("readonly [string, number, boolean]");
         expect(typeOf("ALIAS")).toBe("readonly [string, number, boolean]");

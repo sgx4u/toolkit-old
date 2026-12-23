@@ -11,15 +11,23 @@ const COMPARED_LENGTH = 200;
 
 /**
  * Finds the node a typed name means: an id as written, or a path from the
- * working folder, with `#Name` for a declaration.
+ * working folder, with `#Name` for a declaration. `aliases` are further names,
+ * each with the id it stands for.
  */
 export function findNodeId(options: {
     name: string;
     ids: ReadonlySet<string>;
     root: string;
     cwd: string;
+    aliases?: ReadonlyMap<string, string>;
 }): FoundNodeType {
-    const { name, ids, root, cwd } = options;
+    const {
+        name,
+        ids,
+        root,
+        cwd,
+        aliases = new Map<string, string>(),
+    } = options;
     if (ids.has(name)) {
         return { id: name };
     }
@@ -30,7 +38,9 @@ export function findNodeId(options: {
         `${file.replace(/^\.\//u, "")}${suffix}`,
         `${toRepoPath({ root, filePath: path.resolve(cwd, file) }) ?? ""}${suffix}`,
     ];
-    const id = candidates.find((candidate) => ids.has(candidate));
+    const id =
+        candidates.find((candidate) => ids.has(candidate)) ??
+        candidates.map((candidate) => aliases.get(candidate)).find(Boolean);
 
     return id === undefined
         ? { id: undefined, closest: findClosestIds(name, ids) }
