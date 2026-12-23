@@ -53,23 +53,22 @@ Never load for a coding task: `../project/` (the human manual, which retells thi
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-`done 17 · todo 45 · cancelled 0 · ready 13`
+`done 21 · todo 41 · cancelled 0 · ready 12`
 
-| Task                                                                                                                  | Depends on | Status              |
-| --------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------- |
-| [cache/T-001](./modules/cache/T-001-create-the-package.md): Create the cache package with its stores                  | —          | 🟢 ready · **next** |
-| [embedding/T-001](./modules/embedding/T-001-create-the-package.md): Create the embedding package with vector math     | —          | 🟢 ready            |
-| [error/T-001](./modules/error/T-001-create-the-package.md): Create the error package with normalizing and assertions  | —          | 🟢 ready            |
-| [event/T-001](./modules/event/T-001-create-the-package.md): Create the event package with its emitter                 | —          | 🟢 ready            |
-| [function/T-001](./modules/function/T-001-create-the-package.md): Create the function package with call control       | —          | 🟢 ready            |
-| [geo/T-001](./modules/geo/T-001-create-the-package.md): Create the geo package with coordinates and distances         | —          | 🟢 ready            |
-| [id/T-001](./modules/id/T-001-create-the-package.md): Create the id package with UUIDs, short ids and tokens          | —          | 🟢 ready            |
-| [locale-data/T-001](./modules/locale-data/T-001-create-the-package.md): Create the locale-data package with countries | —          | 🟢 ready            |
-| [money/T-001](./modules/money/T-001-create-the-package.md): Create the money package with values and arithmetic       | —          | 🟢 ready            |
-| [prompt/T-001](./modules/prompt/T-001-create-the-package.md): Create the prompt package with templates                | —          | 🟢 ready            |
-| [sse/T-001](./modules/sse/T-001-create-the-package.md): Create the sse package with its parser                        | —          | 🟢 ready            |
-| [types/T-001](./modules/types/T-001-create-the-package.md): Create the types package with object types                | —          | 🟢 ready            |
-| [url/T-001](./modules/url/T-001-create-the-package.md): Create the url package with reading and building              | —          | 🟢 ready            |
+| Task                                                                                                                 | Depends on | Status              |
+| -------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------- |
+| [cache/T-001](./modules/cache/T-001-create-the-package.md): Create the cache package with its stores                 | —          | 🟢 ready · **next** |
+| [embedding/T-001](./modules/embedding/T-001-create-the-package.md): Create the embedding package with vector math    | —          | 🟢 ready            |
+| [error/T-001](./modules/error/T-001-create-the-package.md): Create the error package with normalizing and assertions | —          | 🟢 ready            |
+| [event/T-001](./modules/event/T-001-create-the-package.md): Create the event package with its emitter                | —          | 🟢 ready            |
+| [function/T-001](./modules/function/T-001-create-the-package.md): Create the function package with call control      | —          | 🟢 ready            |
+| [geo/T-001](./modules/geo/T-001-create-the-package.md): Create the geo package with coordinates and distances        | —          | 🟢 ready            |
+| [id/T-001](./modules/id/T-001-create-the-package.md): Create the id package with UUIDs, short ids and tokens         | —          | 🟢 ready            |
+| [money/T-001](./modules/money/T-001-create-the-package.md): Create the money package with values and arithmetic      | —          | 🟢 ready            |
+| [prompt/T-001](./modules/prompt/T-001-create-the-package.md): Create the prompt package with templates               | —          | 🟢 ready            |
+| [sse/T-001](./modules/sse/T-001-create-the-package.md): Create the sse package with its parser                       | —          | 🟢 ready            |
+| [types/T-001](./modules/types/T-001-create-the-package.md): Create the types package with object types               | —          | 🟢 ready            |
+| [url/T-001](./modules/url/T-001-create-the-package.md): Create the url package with reading and building             | —          | 🟢 ready            |
 
 <!-- END GENERATED next-up -->
 
@@ -152,7 +151,7 @@ In the order the next-task rule searches them. A module's own tasks come before 
 45. [`function`](./modules/function/README.md) — planned: the `@sgx4u/function-toolkit` package, not built.
 46. [`geo`](./modules/geo/README.md) — planned: the `@sgx4u/geo-toolkit` package, not built.
 47. [`id`](./modules/id/README.md) — planned: the `@sgx4u/id-toolkit` package, not built.
-48. [`locale-data`](./modules/locale-data/README.md) — planned: the `@sgx4u/locale-data-toolkit` package, not built.
+48. [`locale-data`](./modules/locale-data/README.md) — the `@sgx4u/locale-data-toolkit` package. Its manual is [`../project/locale-data/README.md`](../project/locale-data/README.md).
 49. [`money`](./modules/money/README.md) — planned: the `@sgx4u/money-toolkit` package, not built.
 50. [`prompt`](./modules/prompt/README.md) — planned: the `@sgx4u/prompt-toolkit` package, not built.
 51. [`sse`](./modules/sse/README.md) — planned: the `@sgx4u/sse-toolkit` package, not built.

@@ -58,6 +58,7 @@ Read these first if you will change or release anything; they cover what no sing
 - [`@sgx4u/json-toolkit`](./json/README.md) — Repairs and parses JSON from language models and streams, and patches, points into, canonicalizes and hashes JSON.
 - [`@sgx4u/language-toolkit`](./language/README.md) — English word forms, numbers in words, syllables, readability and phonetic codes, plus stop words, keywords and language detection.
 - [`@sgx4u/llm-toolkit`](./llm/README.md) — Turns a JSON Schema into the tool definition OpenAI, Anthropic, Gemini or MCP accepts, lists what was lost, and reads a Gemini retry delay.
+- [`@sgx4u/locale-data-toolkit`](./locale-data/README.md) — Countries, currencies, calling codes, languages and subdivisions as typed data, with names in any locale.
 - [`@sgx4u/markdown-toolkit`](./markdown/README.md) — Reads headings, links, code blocks and front matter from Markdown, strips it to plain text, escapes text for it, writes tables, and converts HTML to Markdown.
 - [`@sgx4u/number-toolkit`](./number/README.md) — Decimal arithmetic, rounding, interpolation and percentages, numbers read from text, Roman numerals, and a total split by weights.
 - [`@sgx4u/object-toolkit`](./object/README.md) — Reads, writes, merges, compares and reshapes plain objects by key or by path, without changing them.
