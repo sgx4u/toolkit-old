@@ -53,6 +53,7 @@ Read these first if you will change or release anything; they cover what no sing
 - [`@sgx4u/encoding-toolkit`](./encoding/README.md) — Encodes and decodes Base64, URL-safe Base64, Base32, hex and Punycode, for text and bytes.
 - [`@sgx4u/error-toolkit`](./error/README.md) — Turns any thrown value into an error, returns typed results, and writes errors as JSON.
 - [`@sgx4u/event-toolkit`](./event/README.md) — A typed event emitter, observable values, a small store, undo history and a flat state machine.
+- [`@sgx4u/function-toolkit`](./function/README.md) — Runs a function once, keeps its results, delays or limits its runs, and passes a value through functions.
 - [`@sgx4u/git-toolkit`](./git/README.md) — Reads commit messages and repository URLs, and checks ignore rules and branch names.
 - [`@sgx4u/glob-toolkit`](./glob/README.md) — Matches paths against glob patterns, turns a glob into a regular expression, and escapes names.
 - [`@sgx4u/holiday-toolkit`](./holiday/README.md) — Public holidays of 22 countries by year, with the rules behind them.
