@@ -46,9 +46,10 @@ export function createRedactionStream(
         let cut = isLast ? buffer.length : findCut(buffer);
         if (cut <= offset) return "";
 
-        const spans = findSpans(buffer, input).filter(
-            (span) => span.start >= offset,
-        );
+        // A value that began in written text is hidden from here on.
+        const spans = findSpans(buffer, input)
+            .filter((span) => span.end > offset)
+            .map((span) => ({ ...span, start: Math.max(span.start, offset) }));
         cut =
             spans.find((span) => span.start < cut && span.end > cut)?.start ??
             cut;

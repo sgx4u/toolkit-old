@@ -330,3 +330,16 @@ describe("redactSecrets, more shapes", () => {
         expect(redactSecrets(token)).toBe("[REDACTED]");
     });
 });
+
+describe("redactSecrets, long values", () => {
+    it("replaces a long URL password and a long Bearer value whole", () => {
+        const long = "a1".repeat(6000);
+        expect(redactSecrets(`db://admin:${long}@host`)).toBe(
+            "db://admin:[REDACTED]@host",
+        );
+        expect(redactSecrets(`Bearer ${long}`)).toBe("Bearer [REDACTED]");
+        expect(redactSecrets(`Authorization: Token ${long}`)).toBe(
+            "Authorization: Token [REDACTED]",
+        );
+    });
+});

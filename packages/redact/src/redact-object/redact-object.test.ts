@@ -383,3 +383,63 @@ describe("redactObject", () => {
         });
     });
 });
+
+describe("redactObject, loops and plural names", () => {
+    it("writes each object of a loop once", () => {
+        const nodes = Array.from(
+            { length: 30 },
+            (): Record<string, unknown> => ({}),
+        );
+        for (const node of nodes) {
+            nodes.forEach((other, index) => {
+                node[`n${index}`] = other;
+            });
+        }
+        const { value } = redactObject({ value: nodes });
+        expect(JSON.stringify(value).length).toBeLessThan(20_000);
+    });
+
+    it("marks a later reference to an object of a loop", () => {
+        const first: Record<string, unknown> = {};
+        const second = { back: first };
+        const third = { on: second };
+        first.second = second;
+        first.third = third;
+        const own: Record<string, unknown> = {};
+        own.own = own;
+        const shared = { a: 1 };
+
+        expect(
+            redactObject({
+                value: [first, second, third, third, own, own, shared, shared],
+            }).value,
+        ).toEqual([
+            { second: { back: "[Circular]" }, third: { on: "[Circular]" } },
+            "[Circular]",
+            "[Circular]",
+            "[Circular]",
+            { own: "[Circular]" },
+            "[Circular]",
+            { a: 1 },
+            { a: 1 },
+        ]);
+    });
+
+    it("hides plural key names, but not tokens", () => {
+        expect(
+            redactObject({
+                value: {
+                    apiKeys: ["a"],
+                    api_keys: "b",
+                    privateKeys: ["c"],
+                    tokens: 3,
+                },
+            }).value,
+        ).toEqual({
+            apiKeys: "[REDACTED]",
+            api_keys: "[REDACTED]",
+            privateKeys: "[REDACTED]",
+            tokens: 3,
+        });
+    });
+});

@@ -1,5 +1,6 @@
 import { secretPatterns } from "../data/secret-patterns.data.js";
 import type { SecretKindType } from "../redact-secrets/redact-secrets.type.js";
+import { separateRanges } from "./range.util.js";
 
 /** One secret found in a text. */
 export type SecretMatchType = {
@@ -10,29 +11,19 @@ export type SecretMatchType = {
 };
 
 /**
- * Finds every secret with a shape of its own, left to right. Of matches that
- * overlap, the earliest, then the longest, is kept.
+ * Finds every secret with a shape of its own, left to right. Matches do not
+ * overlap: one that runs past another starts where that one ends.
  *
  * @example
  * findSecrets("no secret here") // []
  */
 export function findSecrets(text: string): SecretMatchType[] {
     const found = [...findPrivateKeyMatches(text), ...findPatternMatches(text)];
-    found.sort((first, second) =>
-        first.start === second.start
-            ? second.end - first.end
-            : first.start - second.start,
-    );
 
-    const kept: SecretMatchType[] = [];
-    let occupiedUntil = 0;
-    for (const match of found) {
-        if (match.start < occupiedUntil) continue;
-        kept.push(match);
-        occupiedUntil = match.end;
-    }
-
-    return kept;
+    return separateRanges(found).map((match) => ({
+        ...match,
+        matched: text.slice(match.start, match.end),
+    }));
 }
 
 /** PEM private-key blocks, found with a linear scan. */

@@ -11,18 +11,24 @@ import type {
     RedactionKindType,
     RedactionRangeType,
 } from "../types/redaction.type.js";
-import { atStart } from "./boundary.util.js";
+import { atStart, countEscapeCharacters } from "./boundary.util.js";
 import { findSecrets } from "./secret.util.js";
 
-/** Returns the part of a shape match that is a real value, if any. */
-type ConfirmType = (value: string) => RedactionRangeType | undefined;
+/**
+ * Returns the part of a shape match that is a real value, if any. `before` is
+ * the character in front of the match.
+ */
+type ConfirmType = (
+    value: string,
+    before: string,
+) => RedactionRangeType | undefined;
 
 // Every expression is linear: a run can only be entered at its start, or the
 // match has a fixed longest length.
 const emailShape =
-    /(?<![\p{L}\p{M}\p{N}_'+.-])[\p{L}\p{M}\p{N}_'+.-]+@[\p{Script=Latin}\p{M}\d.-]+/gu;
+    /(?<![\p{L}\p{M}\p{N}_'+.-])[\p{L}\p{M}\p{N}_'+.-]+(?:@|%40)[\p{Script=Latin}\p{M}\d.-]+/gu;
 const creditCardShape = /* @__PURE__ */ atStart(
-    /(?:\d{4}([ -])\d{4}\1\d{4}\1\d{4}|\d{4}([ -])\d{6}\2\d{4,5}|\d{13,19})(?!\d)/g,
+    /(?:\d{4}([ -])\d{4}\1\d{4}\1\d{4}(?:\1\d{3}(?!\d))?|\d{4}([ -])\d{6}\2\d{4,5}|\d{13,19})(?!\d)/g,
     "\\d",
 );
 const aadhaarShape = /* @__PURE__ */ atStart(
@@ -37,11 +43,11 @@ const ibanShape = /* @__PURE__ */ atStart(
     /[A-Za-z]{2}\d{2}(?: ?[A-Za-z0-9]){11,30}(?![A-Za-z0-9])/g,
 );
 const ssnShape = /* @__PURE__ */ atStart(
-    /\d{3}([ -])\d{2}\1\d{4}(?![\w-])/g,
+    /\d{3}([ -])\d{2}\1\d{4}(?!\w|-\d)/g,
     "\\w+-",
 );
 const macAddressShape = /* @__PURE__ */ atStart(
-    /(?<!(?<!\w)[0-9A-Fa-f]{2}[:-])(?:[0-9A-Fa-f]{2}([:-])(?:[0-9A-Fa-f]{2}\1){4}[0-9A-Fa-f]{2}|[0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4})(?![\w:-]|\.\w)/g,
+    /(?<!(?<!\w)[0-9A-Fa-f]{2}[:-])(?:[0-9A-Fa-f]{2}([:-])(?:[0-9A-Fa-f]{2}\1){4}[0-9A-Fa-f]{2}|[0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4})(?!\w|[:-][0-9A-Fa-f]{2}(?![0-9A-Za-z])|\.(?:[0-9A-Fa-f]{2}){1,2}(?![0-9A-Za-z]))/g,
     "\\w.-",
 );
 const ipv4Shape = /* @__PURE__ */ atStart(
@@ -80,6 +86,8 @@ export const builtInShapes: readonly RegExp[] = [
 
 // A shorter run of digits without `+` is too often a date or an amount.
 const shortestNationalNumber = 8;
+// The length of a card number of four groups of four digits, with separators.
+const sixteenDigitLength = 19;
 // The most trailing groups of digits dropped to find the end of a number.
 const mostDroppedGroups = 3;
 
@@ -92,9 +100,10 @@ export const builtInFinders: Record<
     (text: string, phoneCountries: string[]) => RedactionRangeType[]
 > = {
     secret: (text) => findSecrets(text),
-    email: (text) => findShapes(text, emailShape, confirmEmail),
-    creditCard: (text) =>
-        findShapes(text, creditCardShape, confirmWhole(isCreditCard)),
+    email: (text) => findShapes(text, emailShape, afterEscape(confirmEmail)),
+    // Digit groups may read as a number that starts before the real one, so
+    // the next group is tried too.
+    creditCard: (text) => findShapes(text, creditCardShape, confirmCard, true),
     aadhaar: (text) =>
         findShapes(
             text,
@@ -102,6 +111,7 @@ export const builtInFinders: Record<
             confirmWhole((value) =>
                 isNationalId({ text: value, country: "IN" }),
             ),
+            true,
         ),
     pan: (text) =>
         findShapes(
@@ -110,11 +120,7 @@ export const builtInFinders: Record<
             confirmWhole((value) => isTaxId({ text: value, country: "IN" })),
         ),
     upiId: (text) =>
-        findShapes(
-            text,
-            upiIdShape,
-            confirmWhole(() => true),
-        ),
+        findShapes(text, upiIdShape, afterEscape(confirmWhole(() => true))),
     iban: (text) => findShapes(text, ibanShape, confirmIban),
     ssn: (text) =>
         findShapes(
@@ -144,17 +150,19 @@ export const builtInFinders: Record<
 /**
  * Every confirmed match of `shape`. After a match that is not confirmed, the
  * search goes on one character later, so a value inside it is still found.
+ * With `isOverlapping`, it does so after a confirmed match too.
  */
 function findShapes(
     text: string,
     shape: RegExp,
     confirm: ConfirmType,
+    isOverlapping = false,
 ): RedactionRangeType[] {
     const expression = new RegExp(shape);
     const ranges: RedactionRangeType[] = [];
     let match = expression.exec(text);
     while (match !== null) {
-        const found = confirm(match[0]);
+        const found = confirm(match[0], text.charAt(match.index - 1));
         if (found === undefined) {
             expression.lastIndex = match.index + 1;
         } else {
@@ -162,7 +170,8 @@ function findShapes(
                 start: match.index + found.start,
                 end: match.index + found.end,
             });
-            expression.lastIndex = match.index + found.end;
+            expression.lastIndex =
+                match.index + (isOverlapping ? 1 : found.end);
         }
         match = expression.exec(text);
     }
@@ -171,27 +180,73 @@ function findShapes(
 }
 
 /** Confirms a match only as a whole. */
-function confirmWhole(isValid: (value: string) => boolean): ConfirmType {
+function confirmWhole(
+    isValid: (value: string) => boolean,
+): (value: string) => RedactionRangeType | undefined {
     return (value) =>
         isValid(value) ? { start: 0, end: value.length } : undefined;
+}
+
+/**
+ * Leaves the letter or digits of an escape, such as `\n` or `%3D`, out of a
+ * value that starts inside it.
+ */
+function afterEscape(
+    confirm: (value: string) => RedactionRangeType | undefined,
+): ConfirmType {
+    return (value, before) => {
+        const skipped = countEscapeCharacters(before, value);
+        const found = confirm(value.slice(skipped));
+
+        return (
+            found && {
+                start: found.start + skipped,
+                end: found.end + skipped,
+            }
+        );
+    };
+}
+
+/**
+ * Confirms a card number. Three digits after four groups of four are part of
+ * it only when all of them pass as one number.
+ */
+function confirmCard(value: string): RedactionRangeType | undefined {
+    if (isCreditCard(value)) return { start: 0, end: value.length };
+    const shorter = value.slice(0, sixteenDigitLength);
+    const isGrouped = /^\d{4}[ -]\d{4}[ -]/.test(value);
+
+    return isGrouped && isCreditCard(shorter)
+        ? { start: 0, end: shorter.length }
+        : undefined;
 }
 
 /**
  * Confirms an email address, without quotes or dots around it. A letter with
  * an accent, or of another alphabet, counts as a letter. When the whole run is
  * not an address, the part after the last such letter is tried, since text in
- * a language without spaces may stand right before an address.
+ * a language without spaces may stand right before an address. The `@` may be
+ * written as `%40`, as in a URL.
  */
 function confirmEmail(value: string): RedactionRangeType | undefined {
+    if (value.includes("%40")) {
+        const found = confirmEmail(value.replace("%40", "@"));
+
+        // `%40` is two characters longer than `@`.
+        return found && { start: found.start, end: found.end + 2 };
+    }
+
+    const at = value.indexOf("@");
     let start = 0;
     while (value[start] === "." || value[start] === "'") start += 1;
-    let end = value.length;
+    // No domain holds two dots in a row, so the address ends before them.
+    const dots = value.indexOf("..", at);
+    let end = dots === -1 ? value.length : dots;
     while (value[end - 1] === "." || value[end - 1] === "-") end -= 1;
     // `isEmail` knows ASCII only, so one ASCII letter stands for any other.
     const plain = value.replace(/\P{ASCII}/gu, "a");
     if (isEmail(plain.slice(start, end))) return { start, end };
 
-    const at = value.indexOf("@");
     for (let index = at - 1; index >= start; index -= 1) {
         if (value.charCodeAt(index) <= 127) continue;
         let rest = index + 1;

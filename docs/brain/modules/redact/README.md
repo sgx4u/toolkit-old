@@ -57,7 +57,7 @@ packages/redact/package.json      name @sgx4u/redact-toolkit, one export ".", sc
 packages/redact/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
 packages/redact/src/data/         the shapes of the known secrets and where each comes from
 packages/redact/src/types/        the types the redaction functions share
-packages/redact/src/utils/        toCount, masking, the start of a match, the secret, value and URL finders, secret names and the placeholder writer
+packages/redact/src/utils/        toCount, masking, the start of a match, the secret, value and URL finders, the rule for ranges that overlap, secret names and the placeholder writer
 packages/redact/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
 packages/redact/src/hostile-input.test.ts   every export finishes a 100,000 character input in time
 packages/redact/src/hostile-shapes.test.ts   every expression finishes inputs made from its own pieces

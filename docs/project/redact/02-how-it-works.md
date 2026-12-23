@@ -60,7 +60,7 @@ restoreText({ text, vault });
 // "Mail jane@example.com"
 ```
 
-A phone number written with `+` is always found. Without `+` it is found only for the countries you name in `phoneCountries`. Where two finds overlap, the one that starts first wins, then the longer one.
+A valid phone number written with `+` needs no country, but it is missed when a letter, a digit or `_` touches it. Without `+` a number is found only for the countries you name in `phoneCountries`. Where two finds overlap, the one that starts first, then the longer one, is replaced whole, and the other is replaced from where it ends, so no part of either stays visible. A card number after other digits can so come out as two placeholders.
 
 <br />
 
@@ -72,7 +72,7 @@ A phone number written with `+` is always found. Without `+` it is found only fo
 
 <h2 id="objects">🗂️ Objects and URLs</h2>
 
-`redactObject` copies a request, an error or a tool result. A `fetch` request or response is copied without its body, and an object held in two places is copied once. The value under a secret name, such as `password`, `authorization` or `apiKey`, is hidden whole and is not kept in the vault. Every other string is searched as `redactText` does. What cannot be read, such as a getter that throws or a reference back to a parent, becomes a marker. Numbers under ordinary names stay.
+`redactObject` copies a request, an error or a tool result. A `fetch` request or response is copied without its body, and an object held in two places is copied once. An object that is part of a loop is written at its first place only. The value under a secret name, such as `password`, `authorization` or `apiKey`, is hidden whole and is not kept in the vault. Every other string is searched as `redactText` does. What cannot be read or copied, such as a getter that throws or a reference back to a parent, becomes a marker. Numbers under ordinary names stay.
 
 Secrets and personal data are also found right after an escape, such as the `\n` of a JSON string or the `%3D` of an encoded URL.
 
@@ -105,7 +105,7 @@ anonymizeIpAddress("2001:db8:1:2::7");
 
 <h2 id="limits">⚠️ What redactSecrets cannot see</h2>
 
-A key from a known service has a prefix, and a URL password or a `Bearer` value has a place of its own, so they are found. A password that is an ordinary word in a sentence looks like any other word, so it stays. Keep such values out of the text in the first place.
+A key from a known service has a prefix, and a URL password or a `Bearer` value has a place of its own, so they are found. A password that is an ordinary word in a sentence looks like any other word, so it stays. Keep such values out of the text in the first place. A URL password that holds `/`, `?` or `#` without percent-encoding is found only with at most 256 characters on each side of the first such mark.
 
 ```ts
 import { redactSecrets } from "@sgx4u/redact-toolkit";

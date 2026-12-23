@@ -65,11 +65,10 @@ export type SecretPatternType = {
 };
 
 /**
- * Patterns in match order. A later overlapping match is dropped.
+ * Patterns in match order. `findSecrets` settles matches that overlap.
  *
- * Each expression is global and linear: a prefix, a bounded run, or a
- * delimiter pair. A run that can start again inside itself has a longest
- * length, so a JSON Web Token header over 4,096 characters is not found.
+ * Each expression is global and linear: a prefix, a run, or a delimiter
+ * pair. A run that can start again inside itself has a longest length, so a JSON Web Token header over 4,096 characters is not found.
  */
 export const secretPatterns: readonly SecretPatternType[] =
     /* @__PURE__ */ listSecretPatterns();
@@ -294,12 +293,12 @@ function listSecretPatterns(): SecretPatternType[] {
         {
             kind: "authorization",
             expression:
-                /authorization["']?[ \t]{0,8}[:=][ \t]{0,8}["']?(?:bearer|basic|token|apikey)\s{1,8}([\w.~+/=|:!%-]{1,8192})/dgi,
+                /authorization["']?[ \t]{0,8}[:=][ \t]{0,8}["']?(?:bearer|basic|token|apikey)\s{1,8}([\w.~+/=|:!%-]+)/dgi,
         },
         // `Bearer` without the header name, when the value looks like a token.
         {
             kind: "authorization",
-            expression: atStart(/bearer\s{1,8}([\w.~+/=|:!%-]{8,8192})/dgi),
+            expression: atStart(/bearer\s{1,8}([\w.~+/=|:!%-]{8,})/dgi),
             // Words such as `authentication/authorization` are prose.
             isSecret: (value) =>
                 !/^[a-z]+(?:\/[a-z]+)*$/.test(value) &&
@@ -308,14 +307,13 @@ function listSecretPatterns(): SecretPatternType[] {
         // `Basic` without the header name, when the value is `user:password`.
         {
             kind: "authorization",
-            expression: atStart(/basic\s{1,8}([A-Za-z0-9+/]{4,8192}={0,2})/dgi),
+            expression: atStart(/basic\s{1,8}([A-Za-z0-9+/]{4,}={0,2})/dgi),
             isSecret: isBasicCredentials,
         },
         // The password of `scheme://user:password@host`.
         {
             kind: "urlPassword",
-            expression:
-                /:\/\/[^\s/?#"'<>:[]{0,256}:([^\s/?#"'<>]{1,512})(?=@)/dg,
+            expression: /:\/\/[^\s/?#"'<>:[]{0,256}:([^\s/?#"'<>]+)(?=@)/dg,
         },
         // A password that holds `/`, `?` or `#` without percent-encoding.
         {

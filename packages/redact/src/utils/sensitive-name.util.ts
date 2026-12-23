@@ -2,7 +2,7 @@ import { safeDecode } from "./decode.util.js";
 
 // A name that ends in one of these holds a secret, whatever comes before it.
 const secretEnding =
-    /(?:token|secret|secrets|password|passwords|passwd|passphrase|apikey|signature|secretkey|secretkeybase|accesskey|privatekey|encryptionkey|signingkey|subscriptionkey|credential|credentials|cookie|cookies|authorization)$/;
+    /(?:token|secret|secrets|password|passwords|passwd|passphrase|apikey|apikeys|signature|secretkey|secretkeybase|accesskey|privatekey|privatekeys|encryptionkey|signingkey|subscriptionkey|credential|credentials|cookie|cookies|authorization)$/;
 const secretNames = new Set([
     "pass",
     "pwd",

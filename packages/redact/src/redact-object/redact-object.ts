@@ -20,6 +20,21 @@ type ContentType =
     | { type: "list"; items: unknown[] }
     | { type: "record"; entries: [string, unknown][] };
 
+/**
+ * How far the walk of one object got, to tell whether it is part of a loop:
+ * Tarjan's algorithm for strongly connected components.
+ */
+type VisitType = {
+    /** The place of the object in the order of the walk. */
+    order: number;
+    /** The earliest `order` of an unfinished object it leads back to. */
+    lowest: number;
+    /** Whether the loop it may belong to is not fully walked. */
+    isOpen: boolean;
+    /** Whether it can be reached from itself. */
+    isLooping: boolean;
+};
+
 // Deeper than real data, and far from the end of the call stack.
 const greatestDepth = 100;
 const unreadable = "[Unreadable]";
@@ -36,8 +51,8 @@ const unreadable = "[Unreadable]";
  * `passphrase`, `api_key`, `signature`, `secret_key`, `secret_key_base`,
  * `access_key`, `private_key`, `encryption_key`, `signing_key`,
  * `subscription_key`, `credential`, `cookie` or `authorization`, also in the
- * plural for `secret`, `password`, `credential` and `cookie`. Case, `-`, `_`,
- * `.` and spaces do not count.
+ * plural for `secret`, `password`, `api_key`, `private_key`, `credential` and
+ * `cookie`. Case, `-`, `_`, `.` and spaces do not count.
  * `null`, `undefined`, `""` and booleans stay. The same holds for
  * the value of a `[name, value]` pair in a list, of a `rawHeaders` list and
  * of a `{ name, value }` or `{ key, value }` object whose name is secret.
@@ -62,8 +77,10 @@ const unreadable = "[Unreadable]";
  * `[Circular]`, data more than 100 levels deep `[Too deep]`, and what cannot
  * be read `[Unreadable]`. An object held in two places is copied once: both
  * places hold the same copy, and `findings` lists what is in it at the first
- * place only. `JSON.stringify` still writes it at each place, which can be
- * very long for many objects that all point at each other. Nothing is mutated and nothing throws, except an
+ * place only. An object that is part of a loop is copied at the first place,
+ * and each later reference to it is `[Circular]`. `JSON.stringify` writes a
+ * shared copy at each place, which can be very long when many objects share
+ * others level after level. Nothing is mutated and nothing throws, except an
  * error thrown by your own `find` or `replacement`.
  *
  * @example
@@ -96,7 +113,12 @@ export function redactObject(
         ],
     };
     const findings: RedactObjectFindingType[] = [];
-    const parents = new Set<object>();
+    const visits = new Map<object, VisitType>();
+    // The objects being walked, the innermost last.
+    const parents: VisitType[] = [];
+    // Those, and the finished ones whose loop is not fully walked.
+    const open: VisitType[] = [];
+    let walked = 0;
     // The copy of each object, one for each way a list is read, so that an
     // object held in many places is walked once.
     const copies = new Map<object, Map<string, unknown>>();
@@ -143,7 +165,16 @@ export function redactObject(
         if (typeof source === "function") return "[Function]";
         if (typeof source === "symbol") return "[Symbol]";
         if (typeof source !== "object" || source === null) return source;
-        if (parents.has(source)) return "[Circular]";
+        const seen = visits.get(source);
+        if (seen?.isOpen === true) {
+            // It leads here and this leads back to it.
+            seen.isLooping = true;
+            const parent = parents.at(-1) as VisitType;
+            parent.lowest = Math.min(parent.lowest, seen.order);
+
+            return "[Circular]";
+        }
+        if (seen?.isLooping === true) return "[Circular]";
         if (path.length >= greatestDepth) return "[Too deep]";
 
         // Under `rawHeaders` or inside a list, a list can hide more.
@@ -154,7 +185,16 @@ export function redactObject(
         if (known.has(context)) return known.get(context);
 
         const content = readContent(source);
-        parents.add(source);
+        walked += 1;
+        const visit: VisitType = {
+            order: walked,
+            lowest: walked,
+            isOpen: true,
+            isLooping: false,
+        };
+        visits.set(source, visit);
+        parents.push(visit);
+        open.push(visit);
         let result: unknown;
         if (content.type === "list") {
             result = copyList(content.items, path, name);
@@ -163,10 +203,27 @@ export function redactObject(
         } else {
             result = copy(content.value, path, name);
         }
-        parents.delete(source);
+        parents.pop();
+        closeVisit(visit);
         copies.set(source, known.set(context, result));
 
         return result;
+    }
+
+    /** Ends the walk of an object, and of its loop when it began there. */
+    function closeVisit(visit: VisitType): void {
+        if (visit.lowest < visit.order) {
+            const parent = parents.at(-1) as VisitType;
+            parent.lowest = Math.min(parent.lowest, visit.lowest);
+
+            return;
+        }
+
+        const loop = open.splice(open.lastIndexOf(visit));
+        for (const member of loop) {
+            member.isOpen = false;
+            member.isLooping ||= loop.length > 1;
+        }
     }
 
     /** The redacted copy of a list, also of one that holds header pairs. */

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { restoreText } from "../restore-text/restore-text.js";
 import { redactText } from "./redact-text.js";
 
 // An empty piece inside the fake token, so that secret scanners do not read
@@ -215,5 +216,56 @@ describe("redactText, more kinds", () => {
     ])("names the placeholder of the kind %s", (kind, expected) => {
         const detectors = [{ kind, find: () => [{ start: 0, end: 2 }] }];
         expect(redactText({ text: "ab", detectors }).text).toBe(expected);
+    });
+});
+
+describe("redactText, values that overlap", () => {
+    it.each([
+        ["+1 202 555 0147 4111 1111 1111 1111", []],
+        ["SSN 123-45-6789 4111 1111 1111 1111", []],
+        ["Order 98 4111 1111 1111 1111", ["IN"]],
+        ["0147 4111 1111 1111 1111", []],
+    ])("leaves no digit of a card in %s", (text, phoneCountries) => {
+        const result = redactText({ text, phoneCountries });
+        expect(result.text).toMatch(/^(?:SSN |Order )?(?:\[[A-Z_]+_\d\])+$/);
+        expect(restoreText(result)).toBe(text);
+    });
+});
+
+describe("redactText, values before and after other text", () => {
+    it("keeps the host of a URL with a long password", () => {
+        const url = `db://admin:${"a1".repeat(900)}@db.example.com/app`;
+        expect(redactText(url).text).toBe(
+            "db://admin:[SECRET_1]@db.example.com/app",
+        );
+    });
+
+    it.each([
+        ["jane@example.com...thanks", "[EMAIL_1]...thanks"],
+        ["mail jane@example.com..Bye", "mail [EMAIL_1]..Bye"],
+        [String.raw`hi\njane@example.com`, String.raw`hi\n[EMAIL_1]`],
+        [
+            "to%3Djane@example.com and jane@example.com",
+            "to%3D[EMAIL_1] and [EMAIL_1]",
+        ],
+        [String.raw`hi\njane@okaxis`, String.raw`hi\n[UPI_ID_1]`],
+        ["to%3Djane@okaxis", "to%3D[UPI_ID_1]"],
+        ["u=jane%40example.com&x=1", "u=[EMAIL_1]&x=1"],
+        ["to%3Djane%40example.com.", "to%3D[EMAIL_1]."],
+        [
+            "STA 00:1b:44:11:3a:b7: authenticated",
+            "STA [MAC_ADDRESS_1]: authenticated",
+        ],
+        ["00:1b:44:11:3a:b7-connected", "[MAC_ADDRESS_1]-connected"],
+        ["00:1b:44:11:3a:b7.Thanks", "[MAC_ADDRESS_1].Thanks"],
+        ["00:1b:44:11:3a:b7:aa", "00:1b:44:11:3a:b7:aa"],
+        ["001a.2b3c.4d5e.abcd", "001a.2b3c.4d5e.abcd"],
+        ["SSN 123-45-6789-verified", "SSN [SSN_1]-verified"],
+        ["card 6200 0000 0000 0000 000.", "card [CREDIT_CARD_1]."],
+        ["card 4111 1111 1111 1111 123", "card [CREDIT_CARD_1] 123"],
+    ])("redacts %s", (text, expected) => {
+        const result = redactText(text);
+        expect(result.text).toBe(expected);
+        expect(restoreText(result)).toBe(text);
     });
 });

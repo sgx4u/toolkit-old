@@ -5,6 +5,7 @@ import type {
     RedactionVaultType,
 } from "../types/redaction.type.js";
 import { builtInFinders } from "./detector.util.js";
+import { separateRanges } from "./range.util.js";
 
 /** The options that say what to find and what to write instead. */
 export type RedactionOptionsType = Omit<
@@ -16,9 +17,8 @@ export type RedactionOptionsType = Omit<
 export type RedactionSpanType = RedactionRangeType & { kind: string };
 
 /**
- * Finds every value, left to right. Of values that overlap, the earliest,
- * then the longest, is kept. A no-break or typographic space counts as a
- * space for the built-in kinds.
+ * Finds every value, left to right, as ranges that do not overlap. A
+ * no-break or typographic space counts as a space for the built-in kinds.
  *
  * @example
  * findSpans("a@b.co", {}) // [{ kind: "email", start: 0, end: 6 }]
@@ -66,16 +66,8 @@ export function findSpans(
             }
         }
     }
-    found.sort(
-        (first, second) => first.start - second.start || second.end - first.end,
-    );
 
-    let occupiedUntil = 0;
-    return found.filter((span) => {
-        if (span.start < occupiedUntil) return false;
-        occupiedUntil = span.end;
-        return true;
-    });
+    return separateRanges(found);
 }
 
 /**
@@ -179,8 +171,8 @@ function isUrlUserInformation(
     start: number,
     end: number,
 ): boolean {
-    // The longest scheme separator, user name and colon before a password.
-    const before = text.slice(Math.max(0, start - 520), start);
+    // Room for a user name and a long password, such as a signed token.
+    const before = text.slice(Math.max(0, start - 4096), start);
     // A user name holds no list or query separator, so an address after a URL
     // is not taken for part of it. A password may hold one.
     if (!/:\/\/[^\s/?#"'<>:,;|()[\]{}&=]*(?::[^\s/?#"'<>]*)?$/.test(before)) {

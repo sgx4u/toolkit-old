@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { redactText } from "../redact-text/redact-text.js";
 import { createRedactionStream } from "./create-redaction-stream.js";
+import { restoreText } from "../restore-text/restore-text.js";
 
 /** Writes the chunks through a stream and joins what comes out. */
 async function run(
@@ -84,4 +85,24 @@ describe("createRedactionStream, values with context", () => {
             );
         },
     );
+});
+
+describe("createRedactionStream, values that overlap", () => {
+    it("writes what redactText writes, in any chunks", async () => {
+        const text = `${"word ".repeat(80)}SSN 123-45-6789 4111 1111 1111 1111 ${"word ".repeat(80)}`;
+        for (const size of [1, 7, 300]) {
+            const { stream, vault } = createRedactionStream();
+            const writer = stream.writable.getWriter();
+            const read = new Response(
+                stream.readable.pipeThrough(new TextEncoderStream()),
+            ).text();
+            for (let index = 0; index < text.length; index += size) {
+                void writer.write(text.slice(index, index + size));
+            }
+            void writer.close();
+            const written = await read;
+            expect(written).toBe(redactText(text).text);
+            expect(restoreText({ text: written, vault })).toBe(text);
+        }
+    });
 });
