@@ -62,7 +62,7 @@ quoteShellArgument("hello world");
 
 - **Nothing is mutated, and nothing throws.** No function changes its input, and every list or object it makes is a separate one.
 - **POSIX shells only.** The rules are those of `sh` and `bash`. Windows `cmd.exe` and PowerShell quote differently and are not covered.
-- **Nothing is expanded and nothing runs.** `parseShellCommand` marks a command with a variable, a glob, braces or a tilde. To `splitShellArguments`, those and `|` and `;` are plain characters.
+- **Nothing is expanded and nothing runs.** `parseShellCommand` marks a command with a variable, a glob, braces, a tilde or a `$'...'` word. To `splitShellArguments`, those and `|` and `;` are plain characters.
 - **Not read is `undefined`.** A reader gives `undefined` for text it cannot read, so refuse such a command.
 - **Checking is not sandboxing.** A program you allow can run others, such as `sh -c`, `xargs` or a package script.
 - **Quoting reads back.** `splitShellArguments` gives back the text `quoteShellArgument` was given.

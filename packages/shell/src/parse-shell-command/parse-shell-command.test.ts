@@ -57,6 +57,30 @@ describe("parseShellCommand", () => {
         ]);
     });
 
+    it("reads escapes inside double quotes", () => {
+        expect(listArguments(String.raw`echo "a\"b\$c\\d\q"`)).toEqual([
+            ["echo", String.raw`a"b$c\d\q`],
+        ]);
+    });
+
+    it("sets hasExpansion for $'...', which dash reads differently", () => {
+        for (const text of [
+            "a $'--dry-run'",
+            "a x$'y'z",
+            "A=$'x' a",
+            "A=$'x'",
+            "a > $'log'",
+            "> $'log'",
+        ]) {
+            expect(parseFirst(text)?.hasExpansion, text).toBe(true);
+        }
+        expect(parseFirst("a $'--dry-run'")?.arguments).toEqual([
+            "a",
+            "--dry-run",
+        ]);
+        expect(parseFirst(`a "$'x'" '$'`)?.hasExpansion).toBe(false);
+    });
+
     it("gives [] for empty, blank and comment-only text", () => {
         for (const text of ["", "  \t ", "\n\n", "# rm -rf /", " \\\n "]) {
             expect(parseShellCommand(text)).toEqual([]);
@@ -85,6 +109,8 @@ describe("parseShellCommand", () => {
             "a $\\\n(b)",
             'a "$\\\n(b)"',
             "a $\\\n\\\n(b)",
+            "a &\\\n>>f",
+            "a $\\\nx",
         ]) {
             expect(parseShellCommand(text)).toBeUndefined();
         }
@@ -170,6 +196,14 @@ describe("parseShellCommand", () => {
         }
     });
 
+    it.each(
+        "! [[ ]] { } case coproc do done elif else esac fi for function if in select then time until while".split(
+            " ",
+        ),
+    )("does not read a command that starts with %j", (word) => {
+        expect(parseShellCommand(`${word} x`)).toBeUndefined();
+    });
+
     it.each([
         "'a",
         '"a',
@@ -232,6 +266,7 @@ describe("parseShellCommand", () => {
         "10>x a",
         "$'ls' -l",
         "a $'\\'' b",
+        "a $'\\xff'",
         "a\u0000b",
         "a\r\nb",
         'a "$\r(b)"',

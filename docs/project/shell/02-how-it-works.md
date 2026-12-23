@@ -82,6 +82,8 @@ isAllowed("ls; rm -rf /"); // false
 isAllowed("ls $(rm -rf /)"); // false
 ```
 
+`hasExpansion` is true when the words that run may differ from the ones given: for a variable, a glob, braces or a tilde, and for a `$'...'` word. Bash decodes `$'--dry-run'` to `--dry-run`, but `dash`, which is `/bin/sh` on Ubuntu and Debian, passes `$--dry-run`. So `isAllowed` above refuses such a line, though its values can still be read.
+
 It reads plain commands only. Command substitutions, subshells, here-documents, `if` and loops, and text with a carriage return give `undefined`. The JSDoc lists every case.
 
 An allowed program can still run others, as `xargs` and `npm test` do. The check covers the text of the line, not what the programs do.

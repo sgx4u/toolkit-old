@@ -59,8 +59,7 @@ type PieceType = { value: string; next: number; hasExpansion: boolean };
  * arguments, its redirections and the operator after it: `&&`, `||`, `|`,
  * `;` or `&`. A line break separates commands as `;` does. Comments are
  * dropped, lines ending in a backslash are joined, and quotes are read as a
- * shell reads them, with `$'...'` read as bash does (a `sh` such as `dash`
- * keeps the `$` and the escapes of such a word as text). Empty, blank or
+ * shell reads them, with `$'...'` read as bash does. Empty, blank or
  * comment-only text gives `[]`.
  *
  * Text that is not fully read gives `undefined`, so refuse it. That is an
@@ -78,11 +77,15 @@ type PieceType = { value: string; next: number; hasExpansion: boolean };
  * - `NAME+=`, `NAME[...]=`, `{name}>` and a descriptor of several digits
  * - `$'...'` in a program name, or with `\'` in it, because `dash` would run
  *   another program or end the quote elsewhere
+ * - a `$'...'` whose bytes or escapes are not text, such as `$'\xff'`
  * - a NUL or a carriage return anywhere, which some shells such as Git Bash
  *   drop, so change CRLF line ends to LF first
  * - a backslash line break right after `$`, `&`, `|`, `;`, `<` or `>`
  *
- * A variable, a glob, braces or a tilde sets `hasExpansion`.
+ * A variable, a glob, braces or a tilde sets `hasExpansion`. So does a
+ * `$'...'` in an argument, an assignment or a redirection: a `sh` such as
+ * `dash` keeps its `$` and its escapes as text, so `$'--dry-run'` reaches the
+ * program as `$--dry-run` there. The value given is what bash reads.
  *
  * This reads the text of the line only. It does not say that a command is
  * safe. A program you allow can run others (`sh -c`, `eval`, `xargs`,
@@ -408,7 +411,8 @@ function readPiece(text: string, index: number): PieceType | undefined {
         // `sh` shells without this quote end it at the first `'`.
         if (quoted?.next !== text.indexOf("'", index + 2) + 1) return undefined;
 
-        return { ...quoted, hasExpansion: false };
+        // `dash` reads a `$` and then plain single quotes.
+        return { ...quoted, hasExpansion: true };
     }
     if (text.charAt(index + 1) === '"') return undefined;
 

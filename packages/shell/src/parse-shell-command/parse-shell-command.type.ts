@@ -19,7 +19,8 @@ export type ShellCommandType = {
      * a variable or another `$` parameter, a glob (`*`, `?`, `[...]`), braces
      * (`{a,b}`) or a tilde. The words are given as written, so the program,
      * the arguments and the files that really run may differ from them, and
-     * one word may become several.
+     * one word may become several. Also true for a `$'...'` word, which
+     * bash reads as given here and a `sh` such as `dash` does not.
      */
     hasExpansion: boolean;
 };
