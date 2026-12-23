@@ -39,7 +39,7 @@ updated: 2026-12-23
 Callers describe one tool once, send it to any provider, see what the provider could not take, and read the reply or the error the same way for each.
 
 1. `toToolSchema` converts a JSON Schema, or a Standard JSON Schema object, to what `openai`, `openai-chat`, `anthropic`, `gemini` or `mcp` accepts, and returns the schema with a list of warnings.
-2. A keyword the provider does not read is removed and its rule is written into `description`. `allOf` is merged without losing properties.
+2. A keyword the provider does not read is removed and its rule is written into `description`. `allOf` is merged without losing properties. A local `$ref` whose target the conversion moves or removes gets the schema copied in, or is removed with a warning when it is recursive.
 3. `toTool` returns the provider's tool definition around that schema, strict for OpenAI and Anthropic unless `strict` is `false`.
 4. `getGeminiRetryDelay` reads the retry delay of a Gemini error, and gives `undefined` for a daily quota.
 5. `parseLlmError` reads an error of OpenAI, Anthropic or Gemini as a kind, and says whether a retry may work.
@@ -60,7 +60,7 @@ packages/llm/package.json      name @sgx4u/llm-toolkit, one export ".", scripts
 packages/llm/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
 packages/llm/src/data/         the schema rules and error names of each provider, with their sources and the date checked
 packages/llm/src/types/        the provider and warning types
-packages/llm/src/utils/        code two functions use: finding an error body, the daily quota check, writing a schema as text
+packages/llm/src/utils/        code two functions use: finding an error body, the daily quota check, writing a schema as text, reading a JSON Pointer
 packages/llm/src/input-sweep.test.ts     the input sweep: every export called with awkward values on frozen input
 packages/llm/src/hostile-input.test.ts   every export finishes a 100,000 character input in time
 packages/llm/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary

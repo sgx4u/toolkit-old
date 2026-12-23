@@ -1,4 +1,5 @@
 import { rewriteAnchorReferences } from "../utils/anchor-reference.util.js";
+import { resolvePointer } from "../utils/json-pointer.util.js";
 import { readSchemaText } from "../utils/schema-text.util.js";
 import type { RestoreToolArgumentsArgumentsType } from "./restore-tool-arguments.type.js";
 
@@ -22,8 +23,9 @@ const depthLimit = 500;
  * original schema does not require the property and does not accept `null`
  * for it. A `null` the schema allows stays, and so does one in a required
  * property or in a property the schema does not list. Objects and arrays are
- * followed through `properties`, `items`, `prefixItems`, `allOf`, `anyOf`,
- * `oneOf` and local `$ref`, those to an `$anchor` included, to 500 levels.
+ * followed through `properties`, `patternProperties`, `items`, `prefixItems`,
+ * `allOf`, `anyOf`, `oneOf` and local `$ref`, those to an `$anchor` included,
+ * to 500 levels.
  *
  * The result is a copy. The arguments come back as they are when the schema
  * cannot be read. Nothing throws and no input is mutated.
@@ -84,6 +86,9 @@ function restoreValue(
                 ? [properties[name]]
                 : [];
         });
+        const matched = nodes.flatMap((node) =>
+            listPatternSchemas(node["patternProperties"], name),
+        );
         const isAdded =
             item === null &&
             declared.length > 0 &&
@@ -91,10 +96,33 @@ function restoreValue(
             !declared.some((one) => acceptsNull(one, root, new Map()));
         if (isAdded) continue;
 
-        entries.push([name, restoreValue(item, declared, root, depth + 1)]);
+        const under = [...declared, ...matched];
+        entries.push([name, restoreValue(item, under, root, depth + 1)]);
     }
 
     return Object.fromEntries(entries);
+}
+
+/** The schemas of the `patternProperties` whose pattern a name matches. */
+function listPatternSchemas(patterns: unknown, name: string): unknown[] {
+    if (!isNode(patterns)) return [];
+
+    return Object.entries(patterns)
+        .filter(([pattern]) => isNameMatched(pattern, name))
+        .map(([, schema]) => schema);
+}
+
+/** Whether a JSON Schema pattern matches a name; a broken one does not. */
+function isNameMatched(pattern: string, name: string): boolean {
+    for (const flags of ["u", ""]) {
+        try {
+            return new RegExp(pattern, flags).test(name);
+        } catch {
+            // Without the `u` flag more patterns can be read.
+        }
+    }
+
+    return false;
 }
 
 /** Gathers the schemas and those they refer to or combine, for one value. */
@@ -294,19 +322,6 @@ function readsNull(
         typeof reference !== "string" ||
         accepts(resolvePointer(reference, root))
     );
-}
-
-/** The value a `#/…` pointer names, or `undefined`. */
-function resolvePointer(reference: string, root: unknown): unknown {
-    if (reference !== "#" && !reference.startsWith("#/")) return undefined;
-    let value = root;
-    for (const segment of reference.split("/").slice(1)) {
-        const name = segment.replaceAll("~1", "/").replaceAll("~0", "~");
-        if (typeof value !== "object" || value === null) return undefined;
-        value = (value as NodeType)[name];
-    }
-
-    return value;
 }
 
 /** Whether `value` is an object that can hold keywords. */

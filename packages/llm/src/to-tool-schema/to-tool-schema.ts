@@ -6,6 +6,7 @@ import type {
     ToToolSchemaResultType,
 } from "./to-tool-schema.type.js";
 import { rewriteAnchorReferences } from "../utils/anchor-reference.util.js";
+import { resolvePointer } from "../utils/json-pointer.util.js";
 import { readSchemaText } from "../utils/schema-text.util.js";
 
 type NodeType = Record<string, unknown>;
@@ -108,13 +109,18 @@ const ruleSentences: Readonly<Record<string, string>> = {
  * Anthropic keeps an `allOf` it accepts when a merge would lose a value.
  * A `$ref` to an `$anchor` is written as a path, and for OpenAI a `$ref` into
  * a property is copied in, so that it does not accept the `null` added there.
+ * A local `$ref` whose target the conversion moved or removed gets that
+ * schema copied in; a recursive one is removed, with a warning. A `$ref` that
+ * names no schema to begin with stays, with a warning.
+ * For OpenAI and Anthropic a root without a `type`, `$ref`, `anyOf` or
+ * `allOf` is an object.
  * A tuple a provider cannot write becomes one schema for all its items. OpenAI and Anthropic objects forbid extra properties;
  * OpenAI also lists every property as required and lets the optional ones be
  * null, and gives an object without properties an empty list of them;
  * `restoreToolArguments` removes those nulls from a reply. MCP gets an unchanged copy. A root that is not an object, and a
  * provider limit passed, only add a warning. `schema` is `undefined`, with
  * one warning, when the argument holds itself or is a library schema that
- * writes no JSON Schema. A schema nested more than 500 deep becomes `{}`.
+ * writes no JSON Schema. What is nested more than 500 deep becomes `{}`.
  * Nothing throws and no input is mutated.
  *
  * @example
@@ -167,6 +173,8 @@ export function toToolSchema({
     };
     if (rules.keywords !== undefined) {
         convertNode(root, "", 1, 0, context);
+        // A copy can move what an earlier `$ref` names, so look again.
+        while (settleReferences(root, "", 1, 0, root, context));
         checkLimits(context);
     }
     checkRoot(root, provider === "mcp" && io === "output", context);
@@ -188,23 +196,18 @@ function convertNode(
         return;
     }
     delete node["$schema"];
-    const nullable = node["nullable"] === true;
+    const isOwnNullable = node["nullable"] === true;
     delete node["nullable"];
     inlinePropertyReference(node, path, context);
     const conflicts = mergeAllOf(node, path, context);
+    // A merged `allOf` may bring a `nullable` of its own.
+    const nullable = isOwnNullable || node["nullable"] === true;
+    delete node["nullable"];
     rewriteKeywords(node, path, context);
     const sentences = [
         ...new Set([...conflicts, ...removeKeywords(node, path, context)]),
     ];
-    // Only objects and arrays are levels of nesting; a plain value is not.
-    const isLevel =
-        ["object", "array"].some((type) =>
-            [node["type"]].flat().includes(type),
-        ) ||
-        "properties" in node ||
-        "items" in node ||
-        "prefixItems" in node;
-    const ownLevel = isLevel ? level + 1 : level;
+    const ownLevel = countLevel(node, level);
     context.counts.depth = Math.max(context.counts.depth, ownLevel);
     convertChildren(node, path, depth, ownLevel, context);
     moveDefinitions(node, path, context);
@@ -225,6 +228,19 @@ function convertNode(
     countNode(node, path, context);
 }
 
+/** The levels of nesting with this schema: plain values are not a level. */
+function countLevel(node: NodeType, level: number): number {
+    const isLevel =
+        ["object", "array"].some((type) =>
+            [node["type"]].flat().includes(type),
+        ) ||
+        "properties" in node ||
+        "items" in node ||
+        "prefixItems" in node;
+
+    return isLevel ? level + 1 : level;
+}
+
 /**
  * Copies in the target of a `$ref` that points into a property, where OpenAI
  * would otherwise make both accept the `null` of the optional one.
@@ -237,7 +253,7 @@ function inlinePropertyReference(
     if (!context.rules.requireEveryProperty) return;
 
     let reference = node["$ref"];
-    while (typeof reference === "string" && /\/properties\//.test(reference)) {
+    while (isPropertyReference(reference)) {
         const target = context.isRecursive(reference)
             ? undefined
             : copyTarget(reference, context);
@@ -265,6 +281,11 @@ function inlinePropertyReference(
         );
         reference = node["$ref"];
     }
+}
+
+/** Whether a `$ref` points into a property. */
+function isPropertyReference(reference: unknown): reference is string {
+    return typeof reference === "string" && reference.includes("/properties/");
 }
 
 /** A copy of the schema a local `$ref` names, while the limit allows one. */
@@ -300,9 +321,12 @@ function mergeAllOf(
     if (
         isNode(only) &&
         !("allOf" in only) &&
-        Object.keys(node).every(isAnnotation)
+        Object.keys(node).every(isAnnotation) &&
+        !mustBeCopied(only["$ref"], context)
     ) {
         Object.assign(node, only, { ...node });
+        // A recursive `$ref` into a property stays, with a warning.
+        inlinePropertyReference(node, path, context);
         return [];
     }
 
@@ -316,6 +340,7 @@ function mergeAllOf(
     for (const branch of allOf) {
         collectBranches(branch, path, new Set(), branches, sentences, context);
     }
+    const nulls = takeNullable(node, branches);
     const conflicts = new Set<string>();
     for (const branch of branches) {
         for (const [key, value] of Object.entries(branch)) {
@@ -329,6 +354,11 @@ function mergeAllOf(
         context.warnings.pop();
         return [];
     }
+    if (nulls === "kept") node["nullable"] = true;
+    if (nulls === "dropped") {
+        const message = "Not every allOf branch accepts null.";
+        warn(context, path, "nullable", "dropped", message);
+    }
     for (const key of conflicts) {
         const action = key in node ? "warned" : "dropped";
         const disagreement = `The allOf branches disagree on ${key}.`;
@@ -336,6 +366,39 @@ function mergeAllOf(
     }
 
     return sentences;
+}
+
+/** Whether a `$ref` into a property can be, and has to be, copied in. */
+function mustBeCopied(reference: unknown, context: ContextType): boolean {
+    return (
+        context.rules.requireEveryProperty === true &&
+        isPropertyReference(reference) &&
+        !context.isRecursive(reference)
+    );
+}
+
+/**
+ * Takes `nullable` out of the branches. It is kept when every schema that
+ * gives a type accepts `null`.
+ */
+function takeNullable(
+    node: NodeType,
+    branches: NodeType[],
+): "kept" | "dropped" | undefined {
+    if (!branches.some((branch) => branch["nullable"] === true)) {
+        return undefined;
+    }
+    const typed = [node, ...branches].filter((one) => "type" in one);
+    const isKept =
+        typed.length > 0 &&
+        typed.every(
+            (one) =>
+                one["nullable"] === true ||
+                [one["type"]].flat().includes("null"),
+        );
+    for (const branch of branches) delete branch["nullable"];
+
+    return isKept ? "kept" : "dropped";
 }
 
 /** Whether the provider accepts these branches as they are. */
@@ -724,17 +787,16 @@ function convertChildren(
     level: number,
     context: ContextType,
 ): void {
-    for (const [key, value] of Object.entries(node)) {
+    for (const [segment, child] of listChildren(node)) {
+        convertNode(child, `${path}/${segment}`, depth + 1, level, context);
+    }
+}
+
+/** The schemas a schema holds, each with its path from it. */
+function listChildren(node: NodeType): [string, NodeType][] {
+    return Object.entries(node).flatMap(([key, value]) => {
         let children: [string, unknown][] = [];
-        if (
-            [
-                "properties",
-                "patternProperties",
-                "$defs",
-                "definitions",
-            ].includes(key) &&
-            isNode(value)
-        ) {
+        if (namedSchemaKeys.has(key) && isNode(value)) {
             children = Object.entries(value).map(([name, child]) => [
                 `${key}/${escapeSegment(name)}`,
                 child,
@@ -746,13 +808,11 @@ function convertChildren(
         } else if (key === "items" || key === "additionalProperties") {
             children = [[key, value]];
         }
-        for (const [segment, child] of children) {
-            if (isNode(child)) {
-                const childPath = `${path}/${segment}`;
-                convertNode(child, childPath, depth + 1, level, context);
-            }
-        }
-    }
+
+        return children.filter((entry): entry is [string, NodeType] =>
+            isNode(entry[1]),
+        );
+    });
 }
 
 /** Moves `definitions` into `$defs` and points the references there. */
@@ -779,6 +839,21 @@ function moveDefinitions(
 /** Forbids extra properties, and lists every property where that is needed. */
 function closeObject(node: NodeType, path: string, context: ContextType): void {
     const { rules } = context;
+    const says = ["type", "$ref", "anyOf", "allOf"];
+    if (
+        path === "" &&
+        rules.closedObjects &&
+        !says.some((key) => key in node)
+    ) {
+        node["type"] = "object";
+        warn(
+            context,
+            path,
+            "type",
+            "rewritten",
+            "Set the root type to object.",
+        );
+    }
     const isObject =
         [node["type"]].flat().includes("object") ||
         isNode(node["properties"]) ||
@@ -911,6 +986,100 @@ function countNode(node: NodeType, path: string, context: ContextType): void {
     }
 }
 
+/**
+ * Makes every local `$ref` of the converted schema point at a schema. The
+ * conversion moves, renames and removes schemas, so a target that is gone is
+ * copied from the source schema. Returns whether anything changed.
+ */
+function settleReferences(
+    node: NodeType,
+    path: string,
+    depth: number,
+    level: number,
+    root: NodeType,
+    context: ContextType,
+): boolean {
+    let isChanged = false;
+    while (
+        isBroken(node["$ref"], root) &&
+        restoreTarget(node, path, depth, level, context)
+    ) {
+        isChanged = true;
+    }
+    const ownLevel = countLevel(node, level);
+    for (const [segment, child] of listChildren(node)) {
+        const at = `${path}/${segment}`;
+        if (settleReferences(child, at, depth + 1, ownLevel, root, context)) {
+            isChanged = true;
+        }
+    }
+
+    return isChanged;
+}
+
+/** Whether a local `$ref` names no schema. */
+function isBroken(reference: unknown, root: NodeType): boolean {
+    return (
+        typeof reference === "string" &&
+        (reference === "#" || reference.startsWith("#/")) &&
+        !isNode(resolvePointer(reference, root))
+    );
+}
+
+/**
+ * Puts the converted target in the place of a broken `$ref`, or removes it.
+ * A `$ref` that named no schema to begin with stays, and `false` is returned.
+ */
+function restoreTarget(
+    node: NodeType,
+    path: string,
+    depth: number,
+    level: number,
+    context: ContextType,
+): boolean {
+    let reference = node["$ref"] as string;
+    // `definitions` may have been renamed in the reference and not the source.
+    if (!isNode(resolvePointer(reference, context.source))) {
+        reference = reference.replace("#/$defs/", "#/definitions/");
+    }
+    if (!isNode(resolvePointer(reference, context.source))) {
+        const at = `${path}/$ref`;
+        if (!context.warnings.some((warning) => warning.path === at)) {
+            warn(context, path, "$ref", "warned", "This $ref names no schema.");
+        }
+        return false;
+    }
+    const isRecursive = context.isRecursive(reference);
+    const target = isRecursive ? undefined : copyTarget(reference, context);
+    const { $ref: _, ...own } = node;
+    delete node["$ref"];
+    if (target === undefined) {
+        const message = isRecursive
+            ? "The target of this recursive $ref is gone, so it was removed."
+            : "The target of this $ref could not be copied in, so it was removed.";
+        warn(context, path, "$ref", "dropped", message);
+        return true;
+    }
+
+    for (const key of Object.keys(own)) delete node[key];
+    Object.assign(
+        node,
+        Object.keys(own).every(isAnnotation)
+            ? { ...target, ...own }
+            : { allOf: [target, own] },
+    );
+    warn(
+        context,
+        path,
+        "$ref",
+        "rewritten",
+        "Copied in the referenced schema.",
+    );
+    convertNode(node, path, depth, level, context);
+
+    return true;
+}
+
 /** Warns for each provider limit the whole schema passes. */
 function checkLimits(context: ContextType): void {
     const { counts, rules } = context;
@@ -981,18 +1150,6 @@ function isRecursiveReference(reference: string, root: NodeType): boolean {
     }
 
     return false;
-}
-
-/** The value a `#/…` pointer names, or `undefined`. */
-function resolvePointer(reference: string, root: NodeType): unknown {
-    let value: unknown = root;
-    for (const segment of reference.split("/").slice(1)) {
-        const name = segment.replaceAll("~1", "/").replaceAll("~0", "~");
-        if (!isNode(value) && !Array.isArray(value)) return undefined;
-        value = (value as NodeType)[name];
-    }
-
-    return value;
 }
 
 /** Escapes a name for use in a JSON Pointer. */

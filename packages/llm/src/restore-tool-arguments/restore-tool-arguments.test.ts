@@ -178,3 +178,44 @@ describe("restoreToolArguments", () => {
         expect(restore(schema, { a: null })).toEqual({});
     });
 });
+
+describe("restoreToolArguments with patterns and repeated unions", () => {
+    const entry = { type: "object", properties: { k: { type: "string" } } };
+
+    it("removes added nulls under patternProperties", () => {
+        const map = {
+            type: "object",
+            patternProperties: { "^x": entry, "(": entry, "\\-y": entry },
+        };
+        expect(
+            restoreToolArguments({
+                schema: { type: "object", properties: { m: map } },
+                arguments: {
+                    m: { x1: { k: null }, "-y": { k: null }, z: { k: null } },
+                },
+            }),
+        ).toEqual({ m: { x1: {}, "-y": {}, z: { k: null } } });
+    });
+
+    it("keeps a null the model sent for a pattern name itself", () => {
+        expect(
+            restoreToolArguments({
+                schema: { patternProperties: { "^x": { type: "string" } } },
+                arguments: { x1: null },
+            }),
+        ).toEqual({ x1: null });
+    });
+
+    it("looks once at a union that lists the same references again", () => {
+        const union = [{ $ref: "#/$defs/a" }, { $ref: "#/$defs/b" }];
+        expect(
+            restoreToolArguments({
+                schema: {
+                    allOf: [{ anyOf: union }, { anyOf: union }],
+                    $defs: { a: entry, b: { type: "string" } },
+                },
+                arguments: { k: null },
+            }),
+        ).toEqual({});
+    });
+});

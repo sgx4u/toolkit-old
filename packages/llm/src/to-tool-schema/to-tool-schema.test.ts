@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { toToolSchema } from "./to-tool-schema.js";
+import { resolvePointer } from "../utils/json-pointer.util.js";
 import type { ToolSchemaProviderType } from "../types/tool-schema-provider.type.js";
 
 /** Converts one property schema inside an object that requires it. */
@@ -623,4 +624,272 @@ describe("toToolSchema", () => {
             expect(warnings.at(-1)?.path).toBe("/properties");
         },
     );
+});
+
+const address = {
+    type: "object",
+    properties: { city: { type: "string" } },
+    required: ["city"],
+};
+
+/** An object schema that requires all it lists. */
+function holding(properties: Record<string, object>): object {
+    return { type: "object", properties, required: Object.keys(properties) };
+}
+
+/** Schemas whose `$ref` targets a conversion moves, renames or removes. */
+const referenceShapes: Readonly<Record<string, object>> = {
+    "a merged allOf branch": {
+        allOf: [
+            holding({ home: address }),
+            holding({ work: { $ref: "#/allOf/0/properties/home" } }),
+        ],
+    },
+    "a renamed oneOf": holding({
+        a: { oneOf: [address, { type: "null" }] },
+        b: { $ref: "#/properties/a/oneOf/0" },
+    }),
+    "a dropped second oneOf": holding({
+        a: { anyOf: [address], oneOf: [address] },
+        b: { $ref: "#/properties/a/oneOf/0" },
+    }),
+    "a tuple position": holding({
+        a: { type: "array", prefixItems: [address, { type: "string" }] },
+        b: { $ref: "#/properties/a/prefixItems/0" },
+    }),
+    "a draft-07 tuple position": holding({
+        a: { type: "array", items: [address, { type: "string" }] },
+        b: { $ref: "#/properties/a/items/0" },
+    }),
+    "a removed keyword": holding({
+        a: { type: "array", items: {}, contains: address },
+        b: { $ref: "#/properties/a/contains" },
+    }),
+    "an anchor in an allOf branch": {
+        allOf: [
+            holding({ home: { ...address, $anchor: "address" } }),
+            holding({ work: { $ref: "#address" } }),
+        ],
+    },
+    "nested definitions": holding({
+        a: { ...address, definitions: { id: { type: "string" } } },
+        b: { $ref: "#/properties/a/definitions/id" },
+    }),
+    "definitions inside definitions": {
+        ...holding({ a: { $ref: "#/definitions/x/definitions/y" } }),
+        definitions: {
+            x: { ...address, definitions: { y: { type: "string" } } },
+        },
+    },
+    "a keyword no provider reads": {
+        ...holding({ a: { $ref: "#/components/address" } }),
+        components: { address },
+    },
+    "a root reference to such a keyword": {
+        $ref: "#/components/address",
+        components: { address },
+    },
+    "a schema for extra properties": holding({
+        a: { type: "object", additionalProperties: address },
+        b: { $ref: "#/properties/a/additionalProperties" },
+    }),
+    "a sibling of the reference": holding({
+        a: { oneOf: [address] },
+        b: { $ref: "#/properties/a/oneOf/0", description: "Work." },
+    }),
+    "a chain of moved targets": {
+        allOf: [
+            holding({ a: address }),
+            holding({ b: { $ref: "#/allOf/0/properties/a" } }),
+            holding({ c: { $ref: "#/allOf/1/properties/b" } }),
+        ],
+    },
+    "a recursive schema in an allOf branch": {
+        allOf: [
+            holding({
+                tree: {
+                    type: "object",
+                    properties: {
+                        next: { $ref: "#/allOf/0/properties/tree" },
+                    },
+                },
+            }),
+        ],
+    },
+    "a recursive schema behind a removed keyword": {
+        ...holding({ a: { $ref: "#/components/node" } }),
+        components: {
+            node: holding({ next: { $ref: "#/components/node" } }),
+        },
+    },
+    "an escaped name": {
+        ...holding({ a: { $ref: "#/$defs/List%3Cid%3E" } }),
+        $defs: { "List<id>": { type: "string" } },
+    },
+};
+
+/** Every local `$ref` of a schema that names no schema. */
+function listBrokenReferences(value: unknown, root: unknown): string[] {
+    if (typeof value !== "object" || value === null) return [];
+    const reference = (value as { $ref?: unknown }).$ref;
+    const isBroken =
+        typeof reference === "string" &&
+        typeof resolvePointer(reference, root) !== "object";
+
+    return [
+        ...(isBroken ? [reference] : []),
+        ...Object.values(value).flatMap((child) =>
+            listBrokenReferences(child, root),
+        ),
+    ];
+}
+
+describe("toToolSchema references", () => {
+    const providers = [
+        "openai",
+        "openai-chat",
+        "anthropic",
+        "gemini",
+        "mcp",
+    ] as const;
+
+    it.each(Object.entries(referenceShapes))(
+        "leaves every $ref of %s resolving",
+        (name, schema) => {
+            for (const provider of providers) {
+                // MCP copies the schema as it is, a missing target included.
+                if (provider === "mcp") continue;
+                const result = toToolSchema({ schema, provider });
+                expect(
+                    listBrokenReferences(result.schema, result.schema),
+                    `${provider}: ${name}`,
+                ).toEqual([]);
+            }
+        },
+    );
+
+    it("copies a moved target in, converted", () => {
+        const { schema, warnings } = toToolSchema({
+            schema: referenceShapes["a merged allOf branch"]!,
+            provider: "anthropic",
+        });
+        const closed = { ...address, additionalProperties: false };
+        expect(schema?.["properties"]).toEqual({ home: closed, work: closed });
+        expect(warnings).toContainEqual(
+            expect.objectContaining({
+                path: "/properties/work/$ref",
+                action: "rewritten",
+            }),
+        );
+    });
+
+    it("keeps a $ref that names no schema, with a warning", () => {
+        const { schema, warnings } = toToolSchema({
+            schema: holding({ a: { $ref: "#/$defs/missing" } }),
+            provider: "anthropic",
+        });
+        expect(schema).toMatchObject({
+            properties: { a: { $ref: "#/$defs/missing" } },
+        });
+        expect(warnings).toContainEqual(
+            expect.objectContaining({ keyword: "$ref", action: "warned" }),
+        );
+    });
+
+    it("removes a recursive $ref whose target is gone, with a warning", () => {
+        const { warnings } = toToolSchema({
+            schema: referenceShapes[
+                "a recursive schema behind a removed keyword"
+            ]!,
+            provider: "gemini",
+        });
+        expect(warnings).toContainEqual(
+            expect.objectContaining({ keyword: "$ref", action: "dropped" }),
+        );
+    });
+});
+
+describe("toToolSchema roots and branches", () => {
+    it.each([
+        {},
+        { title: "Ping", description: "No arguments." },
+        { $schema: "https://json-schema.org/draft/2020-12/schema" },
+        { required: ["a"] },
+    ])("closes the strict root %j", (schema) => {
+        const closed = { type: "object", additionalProperties: false };
+        for (const provider of ["openai", "openai-chat"] as const) {
+            expect(toToolSchema({ schema, provider }).schema).toMatchObject({
+                ...closed,
+                properties: {},
+                required: [],
+            });
+        }
+        const result = toToolSchema({ schema, provider: "anthropic" });
+        expect(result.schema).toMatchObject(closed);
+    });
+
+    it("keeps nullable when every typed allOf branch allows null", () => {
+        const text = { type: "string", nullable: true };
+        expect(
+            property("gemini", { allOf: [text, { ...text, minLength: 1 }] }),
+        ).toMatchObject({ type: ["string", "null"] });
+        const result = toToolSchema({
+            schema: { allOf: [text, { type: "string" }] },
+            provider: "gemini",
+        });
+        expect(result.schema).toEqual({ type: "string" });
+        expect(result.warnings).toContainEqual(
+            expect.objectContaining({ keyword: "nullable", action: "dropped" }),
+        );
+    });
+
+    it("copies in an allOf-wrapped $ref into a property for OpenAI", () => {
+        const { schema } = toToolSchema({
+            schema: {
+                type: "object",
+                properties: {
+                    a: { type: "string" },
+                    b: { allOf: [{ $ref: "#/properties/a" }] },
+                },
+                required: ["b"],
+            },
+            provider: "openai",
+        });
+        expect(schema).toMatchObject({
+            properties: { b: { type: "string" } },
+        });
+    });
+
+    it("warns for a recursive allOf-wrapped $ref into a property", () => {
+        const { warnings } = toToolSchema({
+            schema: {
+                type: "object",
+                properties: {
+                    a: {
+                        type: "object",
+                        properties: {
+                            next: { allOf: [{ $ref: "#/properties/a" }] },
+                        },
+                    },
+                },
+            },
+            provider: "openai",
+        });
+        expect(warnings).toContainEqual(
+            expect.objectContaining({ keyword: "$ref", action: "warned" }),
+        );
+    });
+
+    it("leaves out a const that the enum beside it refuses", () => {
+        const { schema, warnings } = toToolSchema({
+            schema: { allOf: [{ const: "a" }, { enum: ["b"] }] },
+            provider: "gemini",
+        });
+        expect(schema).toEqual({
+            description: 'Must be "a" and one of ["b"].',
+        });
+        expect(warnings).toContainEqual(
+            expect.objectContaining({ keyword: "enum", action: "dropped" }),
+        );
+    });
 });

@@ -100,3 +100,20 @@ describe("toTool", () => {
         expect(result.warnings).toHaveLength(1);
     });
 });
+
+describe("toTool with a schema that says nothing", () => {
+    it.each(["openai", "openai-chat", "anthropic"] as const)(
+        "gives %s a closed object and no root warning",
+        (provider) => {
+            const { tool, warnings } = toTool({
+                name: "ping",
+                schema: {},
+                provider,
+            });
+            expect(JSON.stringify(tool)).toContain(
+                '"additionalProperties":false',
+            );
+            expect(warnings.every(({ path }) => path !== "")).toBe(true);
+        },
+    );
+});
