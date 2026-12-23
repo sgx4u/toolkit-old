@@ -281,6 +281,119 @@ describe("parseYaml", () => {
         },
     );
 
+    it.each([
+        ["x: &a\n  y: &a 2\nz: *a", { x: { y: 2 }, z: 2 }],
+        ["[&a [&a x], *a]", [["x"], "x"]],
+        ["x: &a\n  &a k: v\nz: *a", { x: { k: "v" }, z: "k" }],
+        ["x: &a {&a k: v}\nz: *a", { x: { k: "v" }, z: "k" }],
+        ["x: &a\n  - &a [1]\nz: *a", { x: [[1]], z: [1] }],
+    ])("gives an alias the latest anchor of its name in %j", (text, value) => {
+        expect(parseYaml(text)).toEqual({ success: true, value });
+    });
+
+    it("merges the latest anchor of a name", () => {
+        const text = "x: &a\n  y: &a {p: 1}\nz: {<<: *a}";
+
+        expect(parseYaml({ text, hasMergeKeys: true })).toMatchObject({
+            value: { z: { p: 1 } },
+        });
+    });
+
+    // The lines after the bad one show that the reader's place is not reported.
+    const rest = "\n\n\n# c\n\nz: 1\n";
+
+    it.each([
+        ["a: 1\na: 2\n", 2],
+        [`a: 1\nb: 2\na: 3${rest}`, 3],
+        [`k: !!bool${rest}`, 1],
+        [`k: !!int |\n  x${rest}`, 1],
+        [`k: !!int\n\n  x${rest}`, 1],
+        [`k: !!map\n  - a${rest}`, 1],
+        [`k: !!seq\n\n  b: 1${rest}`, 1],
+        [`- !!float${rest}`, 1],
+        [`[!!int\n]${rest}`, 1],
+        [`a: 1\na:\n  - 1\n  - 2${rest}`, 2],
+        [`a: 1\na: |\n  x${rest}`, 2],
+        [`{a: 1,\n a: [\n  2]}${rest}`, 2],
+        [`{3.10\n\n: x}${rest}`, 1],
+        [`{~\n}${rest}`, 1],
+        [`{[a]\n}${rest}`, 1],
+        [`{*x\n\n: 1}${rest}`, 1],
+        [`{9007199254740993\n}${rest}`, 1],
+        [`[\n a]: b${rest}`, 1],
+        [`["a\n b": 1]${rest}`, 1],
+        [`a: 1\n"b\n c": 2${rest}`, 2],
+        [`a: 1\nfoo\n  bar\nc: 2${rest}`, 2],
+        [`a: 1\nb: "x\n  y\n\n\n`, 2],
+        [`a: 'x\n\n---\n'${rest}`, 1],
+        [`a: [1,${rest.replaceAll("\nz", "\n z")}`, 1],
+        [`a: [1, [2],\n\n`, 1],
+        [`a: {b: [\n\n`, 1],
+        [`a: [\n  {b: 1\n\n`, 2],
+        [`- [a,\n...\n]${rest}`, 1],
+        [`--- |2\n  x${rest}`, 1],
+        [`a: |\n     \n\n  x${rest}`, 2],
+        ["%YAML 1.2\n", 1],
+        [`%YAML 1.2${rest}`, 1],
+    ])("names the line of what is wrong in %j", (text, line) => {
+        expect(parseYaml(text)).toMatchObject({ success: false, line });
+    });
+
+    it.each([
+        [`a:\n  <<: 1\n  c: 2\n  d: 3`, 2],
+        [`<<: {a: 1}\n<<: {b: 2}${rest}`, 2],
+        [`a: 1\n<<:\n  - {b: 1}\n  - 2${rest}`, 2],
+        [`{<<: 1,\n b: 2}${rest}`, 1],
+    ])("names the line of a refused merge in %j", (text, line) => {
+        expect(parseYaml({ text, hasMergeKeys: true })).toMatchObject({
+            success: false,
+            line,
+        });
+    });
+
+    it("reads a tag on the line after its anchor in []", () => {
+        expect(parseYaml("[&a\n !!str 1, *a]")).toEqual({
+            success: true,
+            value: ["1", "1"],
+        });
+    });
+
+    it.each([
+        ["key: [\n  a,\n  b\n]\nnext: 1", { key: ["a", "b"], next: 1 }],
+        ["key: {\n  a: 1\n}", { key: { a: 1 } }],
+        [
+            "a:\n  b:\n    c: [\n      1,\n    ] # end\n    d: {\n    }\n",
+            { a: { b: { c: [1], d: {} } } },
+        ],
+        ["- k: [\n    [x\n  ]\n  ]\n  j: 1", [{ k: [["x"]], j: 1 }]],
+        ["- [\n  a\n]", [["a"]]],
+    ])("reads a closing mark at the column of its key: %j", (text, value) => {
+        expect(parseYaml(text)).toEqual({ success: true, value });
+    });
+
+    it.each(["a:\n  b: [\n    1\n]", "a: [\n  1\n, 2]"])(
+        "refuses %j, which is not indented enough",
+        (text) => {
+            expect(parseYaml(text)).toMatchObject({
+                reason: "a line inside [] or {} is not indented enough",
+            });
+        },
+    );
+
+    it("reads 500 levels and a key of 1024 characters", () => {
+        const key = "a".repeat(1024);
+
+        expect(parseYaml(`${"- ".repeat(500)}a`).success).toBe(true);
+        expect(parseYaml(`${"[".repeat(500)}${"]".repeat(500)}`).success).toBe(
+            true,
+        );
+        expect(parseYaml(`${key}: 1`)).toEqual({
+            success: true,
+            value: { [key]: 1 },
+        });
+        expect(parseYaml(`[${key}: 1]`).success).toBe(true);
+    });
+
     it("refuses aliases that expand to too much", () => {
         const names = "abcdefghij";
         const lines = [...names].map((name, index) =>

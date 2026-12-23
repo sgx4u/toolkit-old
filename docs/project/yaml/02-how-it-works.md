@@ -32,6 +32,10 @@ parseYaml("image: !Ref AmiId");
 // { success: false, reason: "the tag !Ref is not read", line: 1 }
 ```
 
+The line is the line of what is wrong: a repeated key, a tag its value does not fit, or the place where an unclosed quote or bracket opens.
+
+One thing is read that YAML 1.2 asks to be written differently: a closing `]` or `}` may stand at the column of its key.
+
 <br />
 
 <h2 id="types">🔤 Types</h2>

@@ -10,6 +10,8 @@ export type YamlCursorType = {
     lineStart: number;
     /** The number of the current line, from 1. */
     line: number;
+    /** The line where the innermost open `[]` or `{}` starts. */
+    flowLine: number;
     /** The spaces before the current content line, or -1 at a document end. */
     indent: number;
     /** Whether a tab stands before the content of the current line. */
@@ -62,6 +64,7 @@ export function createCursor(
         position: 0,
         lineStart: 0,
         line: 1,
+        flowLine: 1,
         indent: -1,
         hasTabIndent: false,
         depth: 0,
@@ -73,9 +76,16 @@ export function createCursor(
     };
 }
 
-/** Stops the reading with a reason at the current line. */
-export function refuse(cursor: YamlCursorType, reason: string): never {
-    throw new YamlRefusal(reason, cursor.line);
+/**
+ * Stops the reading with a reason. `line` is the line of what is wrong, when
+ * the reader has moved past it.
+ */
+export function refuse(
+    cursor: YamlCursorType,
+    reason: string,
+    line: number = cursor.line,
+): never {
+    throw new YamlRefusal(reason, line);
 }
 
 /** Reports whether a character is a space or a tab. */

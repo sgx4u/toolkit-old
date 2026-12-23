@@ -9,7 +9,10 @@ function read(text: string): unknown {
 
 describe("readProperties", () => {
     it("reads an anchor and a core tag", () => {
-        expect(read("&a !!str x")).toEqual({ anchor: "a", tag: "str" });
+        expect(read("&a !!str x")).toEqual({
+            anchor: "a",
+            tag: { name: "str", line: 1 },
+        });
     });
 
     it.each(["&a &b x", "!!str !!int x", "!!str> x", "!local x", "& x"])(

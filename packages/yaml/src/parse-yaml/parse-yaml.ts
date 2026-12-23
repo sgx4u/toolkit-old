@@ -17,7 +17,8 @@ import type {
  * is a list or a map, an empty or `null` key, a repeated key, a tab as
  * indentation, a whole number above `Number.MAX_SAFE_INTEGER`, nesting deeper
  * than 500 levels and aliases that expand to more than about a million values
- * and characters. A text that is not YAML is refused too. Nothing throws.
+ * and characters. A text that is not YAML is refused too, except that a
+ * closing `]` or `}` may stand at the column of its key. Nothing throws.
  *
  * The call takes the bare text or one arguments object.
  *

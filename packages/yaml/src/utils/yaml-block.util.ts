@@ -19,6 +19,7 @@ import {
     createMap,
     createScalar,
     openCollection,
+    type YamlKeyType,
     type YamlPropertiesType,
     type YamlScalarType,
 } from "./yaml-node.util.js";
@@ -41,16 +42,11 @@ type BlockPlaceType = {
     isMapValue: boolean;
 };
 
-/** A key that was read, up to and including its colon. */
-type KeyType = {
-    key: string;
-    isMerge: boolean;
-};
-
 /** A scalar or an alias that may turn out to be a key. */
 type InlineType = {
     scalar?: YamlScalarType;
     alias?: string;
+    line: number;
     isOneLine: boolean;
     length: number;
     isKey: boolean;
@@ -81,7 +77,11 @@ export function readBlockValue(
                 isDash(cursor);
             return isList
                 ? readBlockList(cursor, parentIndent, outer)
-                : createScalar(cursor, outer, { text: "", isPlain: true });
+                : createScalar(cursor, outer, {
+                      text: "",
+                      isPlain: true,
+                      line: cursor.line,
+                  });
         }
 
         inner = readProperties(cursor, false);
@@ -109,12 +109,14 @@ export function readBlockValue(
     const item = readInline(cursor, parentIndent);
     if (item.isKey) {
         if (!canStart) refuse(cursor, "a map cannot start here");
+        // The map opens before its first key, whose anchor is the later one.
+        const close = openCollection(cursor, outer, "map");
         const first = finishKey(cursor, item, inner);
-        return readBlockMap(cursor, column, outer, first);
+        return readBlockMap(cursor, column, close, first);
     }
 
-    addProperty(cursor, inner, "anchor", outer.anchor);
-    addProperty(cursor, inner, "tag", outer.tag);
+    addProperty(cursor, inner, "anchor", outer.anchor, item.line);
+    addProperty(cursor, inner, "tag", outer.tag, item.line);
     let value: YamlValueType;
     if (item.alias === undefined) {
         value = createScalar(cursor, inner, item.scalar!);
@@ -185,8 +187,10 @@ function readTextBlock(
     parentIndent: number,
     properties: YamlPropertiesType,
 ): YamlValueType {
+    const { line } = cursor;
     const text = readBlockScalar(cursor, parentIndent);
-    const value = createScalar(cursor, properties, { text, isPlain: false });
+    const scalar = { text, isPlain: false, line };
+    const value = createScalar(cursor, properties, scalar);
     skipToContent(cursor);
     return value;
 }
@@ -197,10 +201,11 @@ function readFlowValue(
     parentIndent: number,
     properties: YamlPropertiesType,
 ): YamlValueType {
+    const { line } = cursor;
     const value = readFlowCollection(cursor, parentIndent, properties);
     skipSpaces(cursor);
     if (cursor.text[cursor.position] === ":") {
-        refuse(cursor, "a key must be text");
+        refuse(cursor, "a key must be text", line);
     }
 
     endLine(cursor);
@@ -217,12 +222,11 @@ function readInline(cursor: YamlCursorType, parentIndent: number): InlineType {
         cursor.position++;
         alias = readName(cursor);
     } else if (character === '"' || character === "'") {
-        scalar = { text: readQuoted(cursor, parentIndent), isPlain: false };
+        const text = readQuoted(cursor, parentIndent);
+        scalar = { text, isPlain: false, line };
     } else {
-        scalar = {
-            text: readPlain(cursor, parentIndent, false),
-            isPlain: true,
-        };
+        const text = readPlain(cursor, parentIndent, false);
+        scalar = { text, isPlain: true, line };
     }
 
     const isOneLine = cursor.line === line;
@@ -235,6 +239,7 @@ function readInline(cursor: YamlCursorType, parentIndent: number): InlineType {
     if (!isKey) cursor.position = end;
     return {
         ...(alias === undefined ? { scalar: scalar! } : { alias }),
+        line,
         isOneLine,
         length,
         isKey,
@@ -246,32 +251,36 @@ function finishKey(
     cursor: YamlCursorType,
     item: InlineType,
     properties: YamlPropertiesType,
-): KeyType {
-    if (!item.isOneLine) refuse(cursor, "a key spans lines");
-    if (item.length > maximumKeyLength) refuse(cursor, "a key is too long");
+): YamlKeyType {
+    const { line } = item;
+    if (!item.isOneLine) refuse(cursor, "a key spans lines", line);
+    if (item.length > maximumKeyLength) {
+        refuse(cursor, "a key is too long", line);
+    }
+
     cursor.position++;
     if (item.alias !== undefined) {
         if (properties.anchor !== undefined || properties.tag !== undefined) {
             refuse(cursor, "an alias cannot have an anchor or a tag");
         }
 
-        return { key: createAliasKey(cursor, item.alias), isMerge: false };
+        const key = createAliasKey(cursor, item.alias, line);
+        return { key, isMerge: false, line };
     }
 
     const key = createKey(cursor, properties, item.scalar!);
     const isMerge =
         item.scalar!.isPlain && properties.tag === undefined && key === "<<";
-    return { key, isMerge };
+    return { key, isMerge, line };
 }
 
 /** Reads a map whose keys stand at `indent`, after its first key. */
 function readBlockMap(
     cursor: YamlCursorType,
     indent: number,
-    properties: YamlPropertiesType,
-    first: KeyType,
+    close: (value: YamlValueType) => YamlValueType,
+    first: YamlKeyType,
 ): YamlValueType {
-    const close = openCollection(cursor, properties, "map");
     const map = createMap();
     let entry = first;
     for (;;) {
@@ -281,7 +290,7 @@ function readBlockMap(
             canCompact: false,
             isMapValue: true,
         });
-        addEntry(cursor, map, entry.key, value, entry.isMerge);
+        addEntry(cursor, map, entry, value);
         if (!isSameIndent(cursor, indent)) return close(map.value);
 
         entry = readKey(cursor, indent);
@@ -289,7 +298,7 @@ function readBlockMap(
 }
 
 /** Reads the next key of a map. */
-function readKey(cursor: YamlCursorType, indent: number): KeyType {
+function readKey(cursor: YamlCursorType, indent: number): YamlKeyType {
     const properties = readProperties(cursor, false);
     const character = cursor.text[cursor.position]!;
     if (isDash(cursor) || isBlank(character) || "|>[{".includes(character)) {
@@ -297,7 +306,10 @@ function readKey(cursor: YamlCursorType, indent: number): KeyType {
     }
 
     const item = readInline(cursor, indent);
-    if (!item.isKey) refuse(cursor, "expected a key with a colon");
+    if (!item.isKey) {
+        refuse(cursor, "expected a key with a colon", item.line);
+    }
+
     return finishKey(cursor, item, properties);
 }
 

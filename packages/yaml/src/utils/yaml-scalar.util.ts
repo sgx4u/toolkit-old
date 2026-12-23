@@ -149,12 +149,16 @@ export function readQuoted(
     parentIndent: number,
 ): string {
     const quote = cursor.text[cursor.position]!;
+    const openLine = cursor.line;
     cursor.position++;
     const parts: string[] = [];
     let start = cursor.position;
     for (;;) {
         const character = cursor.text[cursor.position];
-        if (character === undefined) refuse(cursor, "a quote is not closed");
+        if (character === undefined) {
+            refuse(cursor, "a quote is not closed", openLine);
+        }
+
         if (character === quote) {
             parts.push(cursor.text.slice(start, cursor.position));
             cursor.position++;
@@ -170,11 +174,11 @@ export function readQuoted(
 
         if (character === "\n") {
             parts.push(trimEnd(cursor.text, start, cursor.position));
-            parts.push(foldQuotedBreak(cursor, parentIndent));
+            parts.push(foldQuotedBreak(cursor, parentIndent, openLine));
             start = cursor.position;
         } else if (quote === '"' && character === "\\") {
             parts.push(cursor.text.slice(start, cursor.position));
-            parts.push(readEscape(cursor, parentIndent));
+            parts.push(readEscape(cursor, parentIndent, openLine));
             start = cursor.position;
         } else {
             cursor.position++;
@@ -190,19 +194,33 @@ function trimEnd(text: string, start: number, end: number): string {
 }
 
 /** Moves to the next text of a quoted scalar and returns what the break means. */
-function foldQuotedBreak(cursor: YamlCursorType, parentIndent: number): string {
+function foldQuotedBreak(
+    cursor: YamlCursorType,
+    parentIndent: number,
+    openLine: number,
+): string {
     let breaks = 0;
     while (cursor.text[cursor.position] === "\n") {
         takeBreak(cursor);
         breaks++;
         if (isDocumentMark(cursor.text, cursor.position)) {
-            refuse(cursor, "a quote is not closed before a document mark");
+            refuse(
+                cursor,
+                "a quote is not closed before a document mark",
+                openLine,
+            );
         }
 
         while (cursor.text[cursor.position] === " ") cursor.position++;
         const indent = cursor.position - cursor.lineStart;
         skipSpaces(cursor);
-        if (cursor.text[cursor.position] !== "\n" && indent <= parentIndent) {
+        const character = cursor.text[cursor.position];
+        // At the end of the text, the quote is what is wrong.
+        if (
+            character !== "\n" &&
+            character !== undefined &&
+            indent <= parentIndent
+        ) {
             refuse(cursor, "a line of quoted text is not indented enough");
         }
     }
@@ -211,11 +229,15 @@ function foldQuotedBreak(cursor: YamlCursorType, parentIndent: number): string {
 }
 
 /** Reads a backslash escape of double quoted text. */
-function readEscape(cursor: YamlCursorType, parentIndent: number): string {
+function readEscape(
+    cursor: YamlCursorType,
+    parentIndent: number,
+    openLine: number,
+): string {
     const name = cursor.text[cursor.position + 1] ?? "";
     if (name === "\n") {
         cursor.position++;
-        const folded = foldQuotedBreak(cursor, parentIndent);
+        const folded = foldQuotedBreak(cursor, parentIndent, openLine);
         return folded === " " ? "" : folded;
     }
 
@@ -247,10 +269,15 @@ export function readBlockScalar(
     parentIndent: number,
 ): string {
     const isFolded = cursor.text[cursor.position] === ">";
+    const headerLine = cursor.line;
     cursor.position++;
     const { chomping, indentMark } = readBlockHeader(cursor);
     if (indentMark > 0 && parentIndent < 0) {
-        refuse(cursor, "an indentation mark on a top level block is not read");
+        refuse(
+            cursor,
+            "an indentation mark on a top level block is not read",
+            headerLine,
+        );
     }
 
     const lines = readBlockLines(
@@ -314,6 +341,7 @@ function readBlockLines(
     const lines: string[] = [];
     let indent = givenIndent;
     let widestEmpty = 0;
+    let widestLine = 0;
     while (cursor.position < text.length) {
         const start = cursor.position;
         let position = start;
@@ -335,14 +363,21 @@ function readBlockLines(
 
             if (spaces === 0 && isDocumentMark(text, start)) break;
             if (widestEmpty > spaces) {
-                refuse(cursor, "an empty line of a text block is too wide");
+                refuse(
+                    cursor,
+                    "an empty line of a text block is too wide",
+                    widestLine,
+                );
             }
 
             indent = spaces;
         }
 
         if (indent === undefined) {
-            widestEmpty = Math.max(widestEmpty, spaces);
+            if (spaces > widestEmpty) {
+                widestEmpty = spaces;
+                widestLine = cursor.line;
+            }
         } else if (spaces < indent && !isEmpty) {
             if (character === "\t") refuse(cursor, "a tab cannot indent");
             break;

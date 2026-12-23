@@ -24,7 +24,8 @@ export function readProperties(
             cursor.position++;
             addProperty(cursor, properties, "anchor", readName(cursor));
         } else if (character === "!") {
-            addProperty(cursor, properties, "tag", readTag(cursor));
+            const tag = { name: readTag(cursor), line: cursor.line };
+            addProperty(cursor, properties, "tag", tag);
         } else {
             return properties;
         }
@@ -37,15 +38,16 @@ export function readProperties(
 }
 
 /** Sets an anchor or a tag, and refuses a second one. */
-export function addProperty(
+export function addProperty<Name extends keyof YamlPropertiesType>(
     cursor: YamlCursorType,
     properties: YamlPropertiesType,
-    name: keyof YamlPropertiesType,
-    value: string | undefined,
+    name: Name,
+    value: YamlPropertiesType[Name],
+    line: number = cursor.line,
 ): void {
     if (value === undefined) return;
     if (properties[name] !== undefined) {
-        refuse(cursor, `a value has two ${name}s`);
+        refuse(cursor, `a value has two ${name}s`, line);
     }
 
     properties[name] = value;

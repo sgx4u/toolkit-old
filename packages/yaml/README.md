@@ -19,7 +19,7 @@
 
 `@sgx4u/yaml-toolkit` reads and writes YAML, for config files, CI workflows, Compose files, manifests, OpenAPI files and the front matter of documents. It has no dependencies.
 
-**It does not read all of YAML.** A text is read exactly as YAML 1.2 reads it, or it is refused with a reason and a line number; see [what is refused](#refused). A tool that must read any YAML its users have needs a full library, such as `yaml`.
+**It does not read all of YAML.** A text is read exactly as YAML 1.2 reads it, or it is refused with a reason and a line number; see [what is refused](#refused). The one allowance is a [closing mark at the column of its key](#closing-mark). A tool that must read any YAML its users have needs a full library, such as `yaml`.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover.
 
@@ -78,7 +78,7 @@ The front matter of a Markdown file is YAML. `splitFrontMatter` of `@sgx4u/markd
 Valid YAML that is refused:
 
 - Keys written with `?`, keys that are lists or maps, and empty or `null` keys.
-- A number, date or boolean key that is not in its plain form, such as `3.10:`; quote it.
+- A number or boolean key that is not in its plain form, such as `3.10:`; quote it.
 - Tags outside the core schema, such as `!Ref`, `!reference`, `!!binary` and `!!set`.
 - Directives other than `%YAML 1.2`.
 - An indentation digit after `|` or `>` on a block that is the whole document.
@@ -87,15 +87,18 @@ Valid YAML that is refused:
 - Nesting deeper than 500 levels, and aliases that expand to more than 1,000,000 values and characters.
 - A control character, a lone surrogate, and `U+007F` or a byte order mark outside quotes.
 
-Some readers accept a closing `]` or `}` that stands no further right than its key. YAML 1.2 does not, so it is refused:
-
-```yaml
-branches: [main] # indent this line
-```
-
 Template files, such as Helm charts with `{{ }}` outside quotes, are not YAML until they are rendered.
 
 Of the public [YAML test suite](https://github.com/yaml/yaml-test-suite), 240 of the 279 valid cases that have an expected value are read with that value, and the other 39 are refused. The 94 invalid cases are all refused. The suite has 29 more valid cases whose values have no JSON form, and 2 of them are read.
+
+<h3 id="closing-mark">A closing mark at its key's column</h3>
+
+A closing `]` or `}` may stand at the column of the key, or of the `- `, that opened it. YAML 1.2 asks for it to be indented further, but the meaning is clear and many files are written this way.
+
+```yaml
+steps:
+    branches: [main]
+```
 
 <br />
 

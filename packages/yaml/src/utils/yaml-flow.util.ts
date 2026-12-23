@@ -21,12 +21,18 @@ import {
     type YamlPropertiesType,
     type YamlScalarType,
 } from "./yaml-node.util.js";
-import { readName, readProperties } from "./yaml-properties.util.js";
+import {
+    addProperty,
+    readName,
+    readProperties,
+} from "./yaml-properties.util.js";
 import { readPlain, readQuoted } from "./yaml-scalar.util.js";
 
 /** One item inside `[]` or `{}`, before it is used as a key or a value. */
 type FlowItemType = {
     properties: YamlPropertiesType;
+    /** Where it starts, past its anchor and tag. */
+    line: number;
     scalar?: YamlScalarType;
     alias?: string;
     collection?: YamlValueType;
@@ -38,9 +44,14 @@ export function readFlowCollection(
     parentIndent: number,
     properties: YamlPropertiesType,
 ): YamlValueType {
-    return cursor.text[cursor.position] === "["
-        ? readFlowList(cursor, parentIndent, properties)
-        : readFlowMap(cursor, parentIndent, properties);
+    const outerLine = cursor.flowLine;
+    cursor.flowLine = cursor.line;
+    const value =
+        cursor.text[cursor.position] === "["
+            ? readFlowList(cursor, parentIndent, properties)
+            : readFlowMap(cursor, parentIndent, properties);
+    cursor.flowLine = outerLine;
+    return value;
 }
 
 /** Reads a `[]` list; `key: value` inside it is a map of one entry. */
@@ -58,9 +69,12 @@ function readFlowList(
         const itemEnd = cursor.position;
         skipSpaces(cursor);
         if (isColon(cursor, item)) {
-            if (cursor.line !== line) refuse(cursor, "a key spans lines");
+            if (cursor.line !== line) {
+                refuse(cursor, "a key spans lines", line);
+            }
+
             if (cursor.position - position > maximumKeyLength) {
-                refuse(cursor, "a key is too long");
+                refuse(cursor, "a key is too long", line);
             }
 
             const closePair = openCollection(cursor, {}, "map");
@@ -119,15 +133,22 @@ function skipFlowSpace(cursor: YamlCursorType, parentIndent: number): void {
 
         takeBreak(cursor);
         if (isDocumentMark(cursor.text, cursor.position)) {
-            refuse(cursor, "[] or {} is not closed before a document mark");
+            refuse(
+                cursor,
+                "[] or {} is not closed before a document mark",
+                cursor.flowLine,
+            );
         }
 
         while (cursor.text[cursor.position] === " ") cursor.position++;
         const indent = cursor.position - cursor.lineStart;
         skipSpaces(cursor);
         const character = cursor.text[cursor.position];
+        // A closing mark may stand at the column of the key that opened it.
+        const isClosing = character === "]" || character === "}";
         if (
             indent <= parentIndent &&
+            !(isClosing && indent === parentIndent) &&
             character !== "\n" &&
             character !== "#" &&
             character !== undefined
@@ -142,16 +163,14 @@ function readFlowItem(
     cursor: YamlCursorType,
     parentIndent: number,
 ): FlowItemType {
-    const properties = readProperties(cursor, true);
-    if (properties.anchor !== undefined || properties.tag !== undefined) {
-        skipFlowSpace(cursor, parentIndent);
-    }
-
+    const properties = readFlowProperties(cursor, parentIndent);
+    const { line } = cursor;
     const character = cursor.text[cursor.position];
-    if (character === undefined) refuse(cursor, "[] or {} is not closed");
+    if (character === undefined) refuseUnclosed(cursor);
     if (character === "[" || character === "{") {
         return {
             properties,
+            line,
             collection: readFlowCollection(cursor, parentIndent, properties),
         };
     }
@@ -162,12 +181,12 @@ function readFlowItem(
         }
 
         cursor.position++;
-        return { properties, alias: readName(cursor) };
+        return { properties, line, alias: readName(cursor) };
     }
 
     if (character === '"' || character === "'") {
         const text = readQuoted(cursor, parentIndent);
-        return { properties, scalar: { text, isPlain: false } };
+        return { properties, line, scalar: { text, isPlain: false, line } };
     }
 
     // An anchor or a tag may stand before an empty value.
@@ -178,7 +197,24 @@ function readFlowItem(
             character === "}" ||
             (character === ":" && isBlank(cursor.text[cursor.position + 1])));
     const text = isEmpty ? "" : readPlain(cursor, parentIndent, true);
-    return { properties, scalar: { text, isPlain: true } };
+    return { properties, line, scalar: { text, isPlain: true, line } };
+}
+
+/** Reads the anchor and the tag of an item, which may be on two lines. */
+function readFlowProperties(
+    cursor: YamlCursorType,
+    parentIndent: number,
+): YamlPropertiesType {
+    const properties = readProperties(cursor, true);
+    let found = properties;
+    while (found.anchor !== undefined || found.tag !== undefined) {
+        skipFlowSpace(cursor, parentIndent);
+        found = readProperties(cursor, true);
+        addProperty(cursor, properties, "anchor", found.anchor);
+        addProperty(cursor, properties, "tag", found.tag);
+    }
+
+    return properties;
 }
 
 /** Reports whether a `:` here ends a key inside `[]` or `{}`. */
@@ -197,12 +233,15 @@ function readFlowEntry(
     map: ReturnType<typeof createMap>,
     item: FlowItemType,
 ): void {
-    if (item.collection !== undefined) refuse(cursor, "a key must be text");
+    const { line } = item;
+    if (item.collection !== undefined) {
+        refuse(cursor, "a key must be text", line);
+    }
 
     const key =
         item.alias === undefined
             ? createKey(cursor, item.properties, item.scalar!)
-            : createAliasKey(cursor, item.alias);
+            : createAliasKey(cursor, item.alias, line);
     let value: YamlValueType = null;
     if (isColon(cursor, item)) {
         cursor.position++;
@@ -217,7 +256,7 @@ function readFlowEntry(
         item.scalar?.isPlain === true &&
         item.properties.tag === undefined &&
         key === "<<";
-    addEntry(cursor, map, key, value, isMerge);
+    addEntry(cursor, map, { key, isMerge, line }, value);
 }
 
 /** Gives an item its value. */
@@ -236,6 +275,11 @@ function takeSeparator(
     skipFlowSpace(cursor, parentIndent);
     const character = cursor.text[cursor.position];
     if (character === ",") cursor.position++;
-    else if (character === undefined) refuse(cursor, "[] or {} is not closed");
+    else if (character === undefined) refuseUnclosed(cursor);
     else if (character !== mark) refuse(cursor, `expected , or ${mark}`);
+}
+
+/** Stops the reading at a text that ends inside `[]` or `{}`. */
+function refuseUnclosed(cursor: YamlCursorType): never {
+    refuse(cursor, "[] or {} is not closed", cursor.flowLine);
 }

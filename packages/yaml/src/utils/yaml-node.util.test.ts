@@ -6,9 +6,9 @@ describe("the YAML values", () => {
     it("types plain text and records its anchor", () => {
         const cursor = createCursor("", false);
 
-        expect(
-            createScalar(cursor, { anchor: "a" }, { text: "1", isPlain: true }),
-        ).toBe(1);
+        const scalar = { text: "1", isPlain: true, line: 1 };
+
+        expect(createScalar(cursor, { anchor: "a" }, scalar)).toBe(1);
         expect(createAlias(cursor, "a")).toBe(1);
     });
 

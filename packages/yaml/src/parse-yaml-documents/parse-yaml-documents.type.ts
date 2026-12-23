@@ -13,6 +13,12 @@ export type ParseYamlDocumentsResultType =
           success: false;
           /** Why it was refused. */
           reason: string;
-          /** The line where reading stopped, from 1. */
+          /**
+           * The line of what is wrong, from 1. It is the line where a quote,
+           * `[` or `{` that is not closed opens; the line of a refused or
+           * repeated key, also when what a `<<` key holds is refused; the
+           * line of a tag its value does not fit; and the line of a directive
+           * with no `---`.
+           */
           line: number;
       };

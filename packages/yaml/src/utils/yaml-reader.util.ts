@@ -88,15 +88,18 @@ function readDocument(
     cursor: YamlCursorType,
     isClosed: boolean,
 ): YamlValueType {
-    let hasDirective = false;
+    let directiveLine: number | undefined;
     while (
         isClosed &&
         cursor.position === cursor.lineStart &&
         cursor.text[cursor.position] === "%"
     ) {
-        if (hasDirective) refuse(cursor, "a directive is repeated");
+        if (directiveLine !== undefined) {
+            refuse(cursor, "a directive is repeated");
+        }
+
+        directiveLine = cursor.line;
         readDirective(cursor);
-        hasDirective = true;
     }
 
     cursor.anchors.clear();
@@ -105,8 +108,9 @@ function readDocument(
         cursor.text[cursor.position] === "-" &&
         isDocumentMark(cursor.text, cursor.position);
     if (hasStart) cursor.position += 3;
-    else if (hasDirective) refuse(cursor, "--- must follow a directive");
-    else if (!isClosed) refuse(cursor, "--- is missing before a document");
+    else if (directiveLine !== undefined) {
+        refuse(cursor, "--- must follow a directive", directiveLine);
+    } else if (!isClosed) refuse(cursor, "--- is missing before a document");
 
     return readBlockValue(cursor, {
         parentIndent: -1,

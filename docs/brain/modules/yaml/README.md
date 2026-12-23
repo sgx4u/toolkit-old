@@ -39,7 +39,7 @@ updated: 2026-12-23
 Callers read the YAML of config files, workflows, manifests and front matter into plain values, and write values as YAML.
 
 1. `parseYaml` reads one document by the core schema of YAML 1.2, and `parseYamlDocuments` reads several. Each returns `success` with the value, or a reason and a line number.
-2. A text is read exactly as YAML 1.2 reads it, or refused. It is never read as something else.
+2. A text is read exactly as YAML 1.2 reads it, or refused. It is never read as something else. A closing `]` or `}` at the column of its key is read too, although YAML 1.2 asks for more indentation.
 3. `<<` merges maps only with `hasMergeKeys`.
 4. `formatYaml` writes a JSON value that YAML 1.1 and 1.2 readers read back the same.
 5. Nothing mutates its input, and nothing throws.
@@ -68,7 +68,7 @@ packages/yaml/README.md           what it is, install, usage, conventions, what 
 <h2 id="rules">📏 Rules</h2>
 
 - Follow the toolkit's package rules in [AGENTS.md](../../../../AGENTS.md#project-rules) and the `sgx4u-package-development` skill.
-- A text is read exactly as YAML 1.2 reads it, or refused. A change that reads more must keep this, checked against the YAML test suite.
+- A text is read exactly as YAML 1.2 reads it, or refused. The one allowance is a closing `]` or `}` at the column of its key. A change that reads more must keep this, checked against the YAML test suite.
 - The reader reads in one pass, and a recursion is bounded by the depth limit. Every regular expression on caller text is linear.
 - `formatYaml` quotes whenever in doubt: an extra pair of quotes costs nothing, and a plain word read as another type is a fault.
 - The package is not published. Until its first release a change carries no changeset.
