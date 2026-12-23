@@ -1,0 +1,55 @@
+import { describe, expect, it } from "vitest";
+import { COUNTRIES } from "../data/countries.data.js";
+import { countryAliases } from "../data/country-aliases.data.js";
+import { toNameKey } from "../utils/name-key.util.js";
+import { findCountryByName } from "./find-country-by-name.js";
+
+describe("findCountryByName", () => {
+    it.each([
+        ["India", "IN"],
+        ["USA", "US"],
+        ["u.s.a.", "US"],
+        ["United States of America", "US"],
+        ["UK", "GB"],
+        ["Great Britain", "GB"],
+        ["South Korea", "KR"],
+        ["North Korea", "KP"],
+        ["Turkey", "TR"],
+        ["Türkiye", "TR"],
+        ["Czech Republic", "CZ"],
+        ["Ivory Coast", "CI"],
+        ["Russian Federation", "RU"],
+        ["Viet Nam", "VN"],
+        ["Burma", "MM"],
+        ["Holland", "NL"],
+        ["Hong Kong", "HK"],
+        ["the netherlands", "NL"],
+        ["Saint Lucia", "LC"],
+        ["Trinidad and Tobago", "TT"],
+        ["DR Congo", "CD"],
+        ["Kosovo", "XK"],
+    ])("reads %s as %s", (name, code) => {
+        expect(findCountryByName(name)?.alpha2).toBe(code);
+    });
+
+    it("returns undefined for a name it does not know", () => {
+        for (const name of ["", "  ", "Korea Kingdom", "Unit", "IN"]) {
+            expect(findCountryByName(name)).toBeUndefined();
+        }
+    });
+
+    it("gives each name to one country only", () => {
+        const owners = new Map<string, string>();
+        for (const country of COUNTRIES) {
+            const aliases = countryAliases[country.alpha2]?.split("|") ?? [];
+            for (const name of [country.name, ...aliases]) {
+                const key = toNameKey(name);
+                expect([name, owners.get(key) ?? country.alpha2]).toEqual([
+                    name,
+                    country.alpha2,
+                ]);
+                owners.set(key, country.alpha2);
+            }
+        }
+    });
+});

@@ -1,0 +1,49 @@
+import { describe, expect, it } from "vitest";
+import { COUNTRIES } from "../data/countries.data.js";
+import { getCountry } from "./get-country.js";
+
+describe("getCountry", () => {
+    it("reads alpha-2, alpha-3 and numeric codes in any case", () => {
+        for (const code of ["IN", "in", "ind", "IND", "356"]) {
+            expect(getCountry(code)?.name).toBe("India");
+        }
+        expect(getCountry("8")?.alpha2).toBe("AL");
+    });
+
+    it("returns the whole record", () => {
+        expect(getCountry("IN")).toEqual({
+            alpha2: "IN",
+            alpha3: "IND",
+            numeric: "356",
+            name: "India",
+            continent: "AS",
+            capital: "New Delhi",
+            currencies: ["INR"],
+            languages: ["hi", "en"],
+            callingCode: "91",
+            topLevelDomain: ".in",
+        });
+    });
+
+    it("returns undefined for an unknown code", () => {
+        for (const code of ["", "UK", "ZZ", "0000", " IN", "constructor"]) {
+            expect(getCountry(code)).toBeUndefined();
+        }
+    });
+
+    it("lists Kosovo under its user-assigned code", () => {
+        expect(getCountry("XK")).toMatchObject({
+            alpha3: "XKX",
+            name: "Kosovo",
+            currencies: ["EUR"],
+        });
+        expect(getCountry("XK")?.numeric).toBeUndefined();
+    });
+
+    it("holds the 249 countries of ISO 3166-1 and Kosovo", () => {
+        expect(COUNTRIES).toHaveLength(250);
+        expect(new Set(COUNTRIES.map((country) => country.alpha3)).size).toBe(
+            250,
+        );
+    });
+});
