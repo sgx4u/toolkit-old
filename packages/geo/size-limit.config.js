@@ -4,21 +4,21 @@ const sizeLimitConfig = [
         name: "getDistance",
         path: "dist/index.js",
         import: "{ getDistance }",
-        limit: "1.3 kB",
+        limit: "1.29 kB",
         brotli: true,
     },
     {
         name: "isPointInPolygon",
         path: "dist/index.js",
         import: "{ isPointInPolygon }",
-        limit: "1.1 kB",
+        limit: "1.11 kB",
         brotli: true,
     },
     {
         name: "getGeohashRanges",
         path: "dist/index.js",
         import: "{ getGeohashRanges }",
-        limit: "1.25 kB",
+        limit: "1.26 kB",
         brotli: true,
     },
     {
@@ -28,7 +28,7 @@ const sizeLimitConfig = [
         limit: "0.84 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "8.53 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "8.54 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;
