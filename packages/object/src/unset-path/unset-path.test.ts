@@ -31,4 +31,16 @@ describe("unsetPath", () => {
             },
         );
     });
+
+    it("removes an item, and a value inside one, at any index", () => {
+        const list = Array.from({ length: 100_010 }, () => ({ n: 1 }));
+
+        expect(
+            unsetPath({ object: { list }, path: "list[100005].n" })
+                .list[100_005],
+        ).toEqual({});
+        expect(
+            unsetPath({ object: { list }, path: "list[100005]" }).list,
+        ).toHaveLength(100_009);
+    });
 });

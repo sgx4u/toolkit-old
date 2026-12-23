@@ -74,7 +74,7 @@ packages/object/README.md         what it is, install, usage, conventions and th
 - The package is not published. Until its first release a change carries no changeset. Do not bump the version, publish, tag or edit `release.yml`.
 - Types are the contract: no run-time check of a typed argument, no function throws, and only `freezeDeep` changes the value it is given.
 - A write that goes through a path, a merge, an unflatten or a zip skips `__proto__`, decided in `utils/safe-key.util.ts`. Copies of keys use own properties, never plain assignment of a caller's key.
-- Recursion over caller data stops at `maxDepth`, and a path write stops at `maxArrayIndex`, both in `constants/limit.constant.ts`.
+- Recursion over caller data stops at `maxDepth`, and a path write above `maxArrayIndex` never makes an array longer, both in `constants/limit.constant.ts`.
 - Every export has one ordinary argument in `src/input-sweep.test.ts`, which calls it with awkward values on frozen input and accepts only a return.
 - A choice about one function is a `@decision` line in that function's JSDoc ([Function documentation](../../../../CONTRIBUTING.md#function-documentation)), not a Rule here. A Rule and a `@decision` line are decided: only the Owner changes one.
 
@@ -88,7 +88,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-- ✅ **Q-001 — Should the array index limit block changes to items that exist?** Raised 2026-12-23. A path write to an item above `maxArrayIndex` does nothing, so `diffObjects` then `applyObjectPatch` can lose a change in a large array. Answered by the Owner on 2026-12-23: "What you would recommend will be the best decision". No: the limit applies only when a write would make the array longer. [object/T-001](./T-001-write-to-existing-items.md) builds it and changes the Rule above; until then the code and the JSDoc of the path writers have the limit for every item.
+- ✅ **Q-001 — Should the array index limit block changes to items that exist?** Raised 2026-12-23. A path write to an item above `maxArrayIndex` does nothing, so `diffObjects` then `applyObjectPatch` can lose a change in a large array. Answered by the Owner on 2026-12-23: "What you would recommend will be the best decision". No: the limit applies only when a write would make the array longer. [object/T-001](./T-001-write-to-existing-items.md) built it.
 
 <br />
 
@@ -98,9 +98,9 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-| Task                                                                                         | Depends on | Status   |
-| -------------------------------------------------------------------------------------------- | ---------- | -------- |
-| [object/T-001](./T-001-write-to-existing-items.md): Write to existing items of a large array | —          | 🟢 ready |
+| Task                                                                                         | Depends on | Status  |
+| -------------------------------------------------------------------------------------------- | ---------- | ------- |
+| [object/T-001](./T-001-write-to-existing-items.md): Write to existing items of a large array | —          | ✅ done |
 
 <!-- END GENERATED tasks -->
 

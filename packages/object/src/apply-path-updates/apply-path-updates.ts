@@ -6,8 +6,8 @@ import type { ApplyPathUpdatesArgumentsType } from "./apply-path-updates.type.js
  * Returns a copy of an object with several values written at their paths.
  *
  * The writes happen in key order and each follows the rules of `setPath`, so one that cannot be
- * written is skipped, such as one to an array index above 100000. A class instance given as `object` comes back
- * unchanged.
+ * written is skipped, such as one through `__proto__`. A class instance given as `object` comes
+ * back unchanged.
  *
  * @example
  * applyPathUpdates({ object: { a: 1 }, updates: { "b.c": 2, a: 3 } });

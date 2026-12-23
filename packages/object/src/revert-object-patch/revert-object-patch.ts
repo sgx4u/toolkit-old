@@ -6,7 +6,7 @@ import type { ObjectChangeType } from "../types/object-change.type.js";
  * Returns a copy of a changed value with a list of changes undone.
  *
  * `object` is the value after the changes. An object key that comes back goes to the end of its
- * object. As in `applyObjectPatch`, a change at or inside an array item above index 100000 can be
+ * object. As in `applyObjectPatch`, a change that would make an array longer than 100001 items is
  * skipped, and so is a change inside a class instance given as `object`.
  *
  * @example

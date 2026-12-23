@@ -67,4 +67,44 @@ describe("setPath", () => {
             expect(setPath({ object, path: "a.length.b", value })).toBe(object);
         },
     );
+
+    it("writes to and inside an item that exists at any index", () => {
+        const list: unknown[] = Array.from({ length: 100_010 }, () => ({
+            n: 1,
+        }));
+
+        const inside = setPath({
+            object: { list },
+            path: "list[100005].n",
+            value: 2,
+        });
+        const whole = setPath({ object: list, path: [100_009], value: 3 });
+
+        expect(inside.list[100_005]).toEqual({ n: 2 });
+        expect(list[100_005]).toEqual({ n: 1 });
+        expect(whole).toHaveLength(100_010);
+        expect(whole[100_009]).toBe(3);
+    });
+
+    it("does not make an array longer than 100001 items", () => {
+        const long = { list: Array.from({ length: 100_001 }, () => 1) };
+
+        expect(setPath({ object: long, path: "list[100001]", value: 1 })).toBe(
+            long,
+        );
+        expect(
+            setPath({ object: long, path: "list[100001].n", value: 1 }),
+        ).toBe(long);
+
+        const short = { list: [1] };
+        expect(setPath({ object: short, path: "list[100001]", value: 1 })).toBe(
+            short,
+        );
+        expect(
+            setPath({ object: short, path: "list[100000]", value: 1 }).list,
+        ).toHaveLength(100_001);
+        expect(setPath({ object: short, path: "new[100001]", value: 1 })).toBe(
+            short,
+        );
+    });
 });

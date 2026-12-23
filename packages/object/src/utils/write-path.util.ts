@@ -100,13 +100,10 @@ export function canRemove(
     if (segments.some(isUnsafeKey)) return false;
 
     let value = target;
-    return segments.every((key, index) => {
+    return segments.every((key) => {
         if (!isContainer(value) || !Object.hasOwn(value, key)) return false;
         if (Array.isArray(value)) {
-            const position = Number(key);
-            const isLast = index === segments.length - 1;
-            if (String(position >>> 0) !== String(key)) return false;
-            if (!isLast && position > maxArrayIndex) return false;
+            if (String(Number(key) >>> 0) !== String(key)) return false;
         }
 
         value = (value as Record<PathSegmentType, unknown>)[key];
@@ -121,10 +118,13 @@ function canWrite(root: object, segments: readonly PathSegmentType[]): boolean {
 
     let container: object | undefined = root;
     return segments.every((key, index) => {
-        // Writing `length` would resize the array, or throw for a value that is not a length.
+        // Writing `length` would resize the array, or throw for a value that is not a length, and a
+        // high index past the end would make the array huge.
         if (
             Array.isArray(container) &&
-            (key === "length" || Number(key) > maxArrayIndex)
+            (key === "length" ||
+                (Number(key) > maxArrayIndex &&
+                    Number(key) >= container.length))
         ) {
             return false;
         }
