@@ -50,7 +50,10 @@ function correlate(
     const { sumSquaredX, sumSquaredY, sumProducts } = moments;
     if (sumSquaredX === 0 || sumSquaredY === 0) return undefined;
 
-    return sumProducts / Math.sqrt(sumSquaredX * sumSquaredY);
+    // Rounding can put a straight line just outside -1 through 1.
+    const correlation = sumProducts / Math.sqrt(sumSquaredX * sumSquaredY);
+
+    return Math.min(Math.max(correlation, -1), 1);
 }
 
 /** Moments of the average ranks of `x` and of `y`. */
