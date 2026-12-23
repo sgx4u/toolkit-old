@@ -105,12 +105,12 @@ Measure, scale and average vectors.
 Make vectors smaller and write them as text.
 
 - [`quantizeVector`](https://github.com/sgx4u/toolkit/blob/release/embedding-toolkit/v1/packages/embedding/src/quantize-vector/quantize-vector.ts) — Stores a vector as 8-bit integers with one scale, a quarter of the size of 32-bit floats.
-- [`dequantizeVector`](https://github.com/sgx4u/toolkit/blob/release/embedding-toolkit/v1/packages/embedding/src/dequantize-vector/dequantize-vector.ts) — Restores the numbers of a vector stored by {@link quantizeVector}.
+- [`dequantizeVector`](https://github.com/sgx4u/toolkit/blob/release/embedding-toolkit/v1/packages/embedding/src/dequantize-vector/dequantize-vector.ts) — Restores the numbers of a vector stored as 8-bit integers.
 - [`toBinaryVector`](https://github.com/sgx4u/toolkit/blob/release/embedding-toolkit/v1/packages/embedding/src/to-binary-vector/to-binary-vector.ts) — Stores a vector as one bit for each number, 32 times smaller than 32-bit floats.
 - [`getHammingSimilarity`](https://github.com/sgx4u/toolkit/blob/release/embedding-toolkit/v1/packages/embedding/src/get-hamming-similarity/get-hamming-similarity.ts) — Returns the share of bits that two binary vectors have in common.
 - [`truncateDimensions`](https://github.com/sgx4u/toolkit/blob/release/embedding-toolkit/v1/packages/embedding/src/truncate-dimensions/truncate-dimensions.ts) — Keeps the first numbers of a vector and scales the result to length 1 again.
 - [`encodeVector`](https://github.com/sgx4u/toolkit/blob/release/embedding-toolkit/v1/packages/embedding/src/encode-vector/encode-vector.ts) — Writes a vector as Base64 of 32-bit floats, a third of the size of its JSON.
-- [`decodeVector`](https://github.com/sgx4u/toolkit/blob/release/embedding-toolkit/v1/packages/embedding/src/decode-vector/decode-vector.ts) — Reads a vector from Base64 of 32-bit floats, as {@link encodeVector} writes it and embedding APIs send it.
+- [`decodeVector`](https://github.com/sgx4u/toolkit/blob/release/embedding-toolkit/v1/packages/embedding/src/decode-vector/decode-vector.ts) — Reads a vector from Base64 of 32-bit floats, the form embedding APIs send.
 
 <h3 id="grouping">Grouping</h3>
 

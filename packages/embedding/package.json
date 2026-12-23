@@ -39,6 +39,7 @@
         "dist",
         "src",
         "!src/**/*.test.ts",
+        "!src/utils/random-vectors.util.ts",
         "README.md",
         "FUNCTIONS.md",
         "CHANGELOG.md"

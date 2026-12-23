@@ -47,22 +47,17 @@ export function createEmbeddingCache<Vector extends CachedVectorType>({
         );
         const textsByKey = new Map(keys.map((key, at) => [key, texts[at]!]));
 
+        const entries = Array.from(textsByKey);
+        const stored = await Promise.all(entries.map(([key]) => kept.get(key)));
         const vectors = new Map<string, Vector>();
-        const missing: [string, string][] = [];
-        await Promise.all(
-            Array.from(textsByKey, async ([key, text]) => {
-                const vector = await kept.get(key);
-                if (vector == null) missing.push([key, text]);
-                else vectors.set(key, vector);
-            }),
-        );
+        const missing = entries.filter(([key], at) => {
+            const vector = stored[at];
+            if (vector != null) vectors.set(key, vector);
+
+            return vector == null;
+        });
 
         if (missing.length > 0) {
-            // A slow store answers in any order; `embed` gets the input order.
-            const order = new Map(
-                Array.from(textsByKey.keys(), (k, i) => [k, i]),
-            );
-            missing.sort(([a], [b]) => order.get(a)! - order.get(b)!);
             const asked = missing.map(([, text]) => text);
             const made = await embed(asked.slice(), { signal });
             assertVectorCount("createEmbeddingCache", made, asked);

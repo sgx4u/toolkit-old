@@ -1,8 +1,7 @@
 import { decodeBase64ToBytes } from "@sgx4u/encoding-toolkit";
 
 /**
- * Reads a vector from Base64 of 32-bit floats, as {@link encodeVector} writes
- * it and embedding APIs send it.
+ * Reads a vector from Base64 of 32-bit floats, the form embedding APIs send.
  *
  * Text that is not Base64, or whose bytes are not a whole number of floats,
  * gives `undefined`. An empty text is an empty vector. Nothing throws.

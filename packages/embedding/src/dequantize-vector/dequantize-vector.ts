@@ -1,7 +1,7 @@
 import type { DequantizeVectorArgumentsType } from "./dequantize-vector.type.js";
 
 /**
- * Restores the numbers of a vector stored by {@link quantizeVector}.
+ * Restores the numbers of a vector stored as 8-bit integers.
  *
  * Each number is the stored integer times `scale`, within half of `scale` of
  * the original. The result is a new number array.
