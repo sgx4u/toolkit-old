@@ -167,6 +167,63 @@ describe("truncateMessagesToTokens", () => {
             }),
         ).toEqual([messages[0], messages[2]]);
     });
+
+    it("keeps a tool_result block with its tool_use", () => {
+        const messages = [
+            { role: "user", content: "What is the weather in Pune?" },
+            { role: "assistant", content: [{ type: "tool_use" }] },
+            { role: "user", content: [{ type: "tool_result" }] },
+            { role: "assistant", content: "Sunny." },
+        ];
+        const keep = (maxTokens: number): object[] =>
+            truncateMessagesToTokens<object>({
+                messages,
+                maxTokens,
+                countTokens: () => 0,
+                overheadTokens: 1,
+            });
+
+        expect(keep(3)).toEqual(messages.slice(1));
+        expect(keep(2)).toEqual(messages.slice(3));
+    });
+
+    it("keeps parallel function calls with all of their outputs", () => {
+        const messages = [
+            { role: "user", content: "Weather in Pune and Delhi?" },
+            { type: "function_call", call_id: "a" },
+            { type: "function_call", call_id: "b" },
+            { type: "function_call_output", call_id: "a" },
+            { type: "function_call_output", call_id: "b" },
+            { role: "assistant", content: "Both sunny." },
+        ];
+        const keep = (maxTokens: number): object[] =>
+            truncateMessagesToTokens<object>({
+                messages,
+                maxTokens,
+                countTokens: () => 0,
+                overheadTokens: 1,
+            });
+
+        expect(keep(5)).toEqual(messages.slice(1));
+        expect(keep(4)).toEqual(messages.slice(5));
+    });
+
+    it("does not start the kept run at a tool result by default", () => {
+        const messages = [
+            { role: "system", content: "Rules." },
+            { role: "user", content: "Weather?" },
+            { role: "assistant", content: "Calling." },
+            { role: "tool", content: "Sunny." },
+        ];
+        const countTokens = (text: string) => text.length;
+
+        expect(
+            truncateMessagesToTokens({ messages, maxTokens: 22, countTokens }),
+        ).toEqual([messages[0], messages[2], messages[3]]);
+        expect(() =>
+            truncateMessagesToTokens({ messages, maxTokens: 14, countTokens }),
+        ).toThrow(RangeError);
+    });
 });
 
 /** Builds a short history from a seed. */

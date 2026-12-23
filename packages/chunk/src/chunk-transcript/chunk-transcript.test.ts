@@ -194,4 +194,13 @@ describe("chunkTranscript", () => {
 
         expect(performance.now() - startedAt).toBeLessThan(1000);
     });
+
+    it("decodes quotes and apostrophes", () => {
+        const [chunk] = chunkTranscript({
+            transcript:
+                "00:00.000 --> 00:01.000\n&quot;It&#39;s Ann&apos;s&quot;",
+        });
+
+        expect(chunk!.text).toBe("\"It's Ann's\"");
+    });
 });

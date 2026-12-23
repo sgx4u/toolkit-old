@@ -15,6 +15,9 @@
 
 - [Your input is never changed, and nothing throws](#contract)
 - [Breaking changes](#breaking)
+- [Repository URLs](#urls)
+- [Ignore rules](#ignore)
+- [Branch names](#branches)
 - [What you can import](#import)
 
 <br />
@@ -43,6 +46,47 @@ parseConventionalCommit(
 //     body: undefined,
 //     footers: [{ token: "BREAKING CHANGE", value: "id is now key" }],
 // }
+```
+
+<br />
+
+<h2 id="urls">🔗 Repository URLs</h2>
+
+`parseGitUrl` reads `https`, `http`, `ssh`, `git`, `git+https`, `git+http` and `git+ssh` URLs, and the short `user@host:path` form that `new URL` cannot read, also after `git+ssh://` as npm writes it. It never returns a password. A local path gives `undefined`. So does a URL whose name would not be safe as a folder name, and a host or user that starts with `-`. A token written as the user name comes back as `user`, so do not log the whole result.
+
+```ts
+import { parseGitUrl } from "@sgx4u/git-toolkit";
+
+parseGitUrl("git@gitlab.com:group/subgroup/app.git")?.owner; // "group/subgroup"
+parseGitUrl("../app"); // undefined
+```
+
+<br />
+
+<h2 id="ignore">🙈 Ignore rules</h2>
+
+`isGitIgnored` takes a path relative to the folder of the rules, with `/` between its parts, and the text of the rules or their lines. End the path with `/` when it is a folder. The last matching rule wins, and nothing inside an ignored folder comes back. It reads one set of rules: combine several ignore files yourself.
+
+```ts
+import { isGitIgnored } from "@sgx4u/git-toolkit";
+
+const rules = "node_modules/\n*.log\n!keep.log";
+
+isGitIgnored({ path: "node_modules/a/index.js", rules }); // true
+isGitIgnored({ path: "keep.log", rules }); // false
+```
+
+<br />
+
+<h2 id="branches">🌿 Branch names</h2>
+
+`isGitBranchName` gives the answer of `git check-ref-format --branch`. A name it accepts never starts with `-`, so git does not read it as an option. A shell may still need it quoted.
+
+```ts
+import { isGitBranchName } from "@sgx4u/git-toolkit";
+
+isGitBranchName("feature/login"); // true
+isGitBranchName("fix: login"); // false
 ```
 
 <br />

@@ -11,9 +11,10 @@ import { configuredHolidaysInYear } from "../utils/configured-holidays.util.js";
  * Australia Day, Christmas Day and Boxing Day on a weekend are observed on
  * the next free weekday, and Anzac Day stays on 25 April. The National Day of
  * Mourning of 22 September 2022 is included. The substitute days are those
- * declared for 2024 to 2026; in another year a state can differ. Each holiday
- * is listed with the year of its own date. A year that is not an integer from
- * -271821 to 275760, the `Date` range, returns `undefined`.
+ * declared from 2014 to 2026; in a later year a state can differ. The list is
+ * right from 2014. Each holiday is listed with the year of its own date. A
+ * year that is not an integer from -271821 to 275760, the `Date` range,
+ * returns `undefined`.
  *
  * @returns The holidays, or `undefined` when `year` is not an integer in the `Date` range.
  * @example
