@@ -21,7 +21,7 @@ export type SanitizeHtmlArgumentsType = {
     /**
      * The schemes an address may have. A relative address is always kept.
      *
-     * @defaultValue `["http", "https", "mailto"]`
+     * @defaultValue `["http", "https", "mailto", "tel"]`
      */
     allowedSchemes?: readonly string[];
 };
