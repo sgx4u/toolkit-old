@@ -102,4 +102,21 @@ describe("parseNumberWords", () => {
             }
         },
     );
+
+    it.each([
+        1e14,
+        1e14 + 50_000_000,
+        123_456_789_012_345,
+        Number.MAX_SAFE_INTEGER,
+        -Number.MAX_SAFE_INTEGER,
+    ])("reads back %d in the Indian system", (count) => {
+        const text = spellNumber({ count, system: "indian" })!;
+        expect(parseNumberWords(text)).toBe(count);
+    });
+
+    it("reads a crore of crores and no larger repeat", () => {
+        expect(parseNumberWords("one crore crore")).toBe(1e14);
+        expect(parseNumberWords("one crore crore crore")).toBeUndefined();
+        expect(parseNumberWords("one lakh two lakh")).toBeUndefined();
+    });
 });

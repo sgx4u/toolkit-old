@@ -38,8 +38,8 @@ updated: 2026-12-23
 
 Callers write correct English around a word or a number, measure and compare words, and find out what a text is about and which language it is in.
 
-1. `pluralize`, `singularize`, `isPlural`, `isSingular` and `getIndefiniteArticle` follow English spelling and its irregular words. `stemWord` is the Porter2 stemmer.
-2. `formatCount`, `getOrdinal` and `spellNumber` write a number with its noun, as an ordinal and in words. `spellCurrency` writes an amount of money, and `parseNumberWords` reads number words back. Both directions know the international scales and lakh and crore.
+1. `pluralize`, `singularize`, `isPlural`, `isSingular` and `getIndefiniteArticle` follow English spelling and its irregular words. In a phrase the last word is inflected, or the noun before `of`. `stemWord` is the Porter2 stemmer.
+2. `formatCount`, `getOrdinal` and `spellNumber` write a number with its noun, as an ordinal and in words. `spellCurrency` writes an amount of money, with the ISO 4217 decimal places of each currency it names, and `parseNumberWords` reads number words back. Both directions know the international scales and lakh and crore.
 3. `countSyllables` uses a spelling rule and the words that rule gets wrong. `getReadabilityScore` uses it for the Flesch scores.
 4. `getSoundex`, `getMetaphone` and `getDoubleMetaphone` give a [phonetic code](../../../glossary.md#language-words), and `soundsAlike` compares two words by one of them.
 5. `removeStopWords` and `extractKeywords` drop the [stop words](../../../glossary.md#language-words) of `locale`. A language without a list keeps every word. `extractKeyPhrases` ranks runs of words between stop words, punctuation and line breaks, as RAKE does.

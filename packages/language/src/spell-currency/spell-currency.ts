@@ -55,10 +55,24 @@ const unitNames: ReadonlyMap<string, UnitNamesType> = new Map([
 ]);
 
 /**
+ * The ISO 4217 decimal places of the named codes that do not have two. `Intl`
+ * differs between runtimes and shows none for `PKR` or `IDR`.
+ */
+const namedMinorDigits: ReadonlyMap<string, number> = new Map([
+    ["BHD", 3],
+    ["CLP", 0],
+    ["JPY", 0],
+    ["KRW", 0],
+    ["KWD", 3],
+    ["VND", 0],
+]);
+
+/**
  * Writes an amount of money in English words.
  *
  * The amount is rounded to the minor unit of the currency, such as two
- * decimals for `USD` and none for `JPY`, as `Intl` lists them.
+ * decimals for `USD`, three for `KWD` and none for `JPY`. The codes with unit
+ * names follow ISO 4217, and another code follows the runtime's `Intl`.
  *
  * These codes have unit names: `AED`, `ARS`, `AUD`, `BDT`, `BHD`, `BRL`,
  * `CAD`, `CHF`, `CLP`, `CNY`, `COP`, `DKK`, `EGP`, `EUR`, `GBP`, `GHS`,
@@ -66,9 +80,9 @@ const unitNames: ReadonlyMap<string, UnitNamesType> = new Map([
  * `MYR`, `NGN`, `NOK`, `NPR`, `NZD`, `PHP`, `PKR`, `PLN`, `QAR`, `RUB`,
  * `SAR`, `SEK`, `SGD`, `THB`, `TRY`, `TWD`, `USD`, `VND` and `ZAR`. For
  * these an amount under one is written in the minor unit alone, such as
- * `"fifty cents"`. Another code is written as it is, with `minor unit` for
- * its fraction. A code that is not
- * three letters, `NaN` and an amount past the safe integer range give
+ * `"fifty cents"`, unless the currency has none, as `CLP`, `JPY`, `KRW` and
+ * `VND` have not. Another code is written as it is, with `minor unit` for its
+ * fraction. A code that is not three letters, `NaN` and an amount past the safe integer range give
  * `undefined`. Nothing throws and no input is mutated.
  *
  * @example
@@ -120,8 +134,10 @@ export function spellCurrency({
     return isNegative ? `minus ${words}` : words;
 }
 
-/** The decimal places `Intl` shows for the currency. */
+/** The decimal places of the currency. */
 function countMinorDigits(code: string): number {
+    if (unitNames.has(code)) return namedMinorDigits.get(code) ?? 2;
+
     const format = new Intl.NumberFormat("en", {
         style: "currency",
         currency: code,

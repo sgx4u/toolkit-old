@@ -21,6 +21,11 @@ describe("spellCurrency", () => {
         [1.001, "KWD", "one dinar and one fils"],
         [2.5, "XYZ", "two XYZ and fifty minor units"],
         [3, "CHF", "three francs"],
+        [1.5, "PKR", "one rupee and fifty paisa"],
+        [0.4, "PKR", "forty paisa"],
+        [0.25, "IDR", "twenty-five sen"],
+        [1.5, "COP", "one peso and fifty centavos"],
+        [1.5, "CLP", "two pesos"],
     ])("writes %d %s", (amount, currency, expected) => {
         expect(spellCurrency({ amount, currency })).toBe(expected);
     });

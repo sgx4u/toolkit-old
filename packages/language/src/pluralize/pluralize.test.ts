@@ -145,6 +145,68 @@ describe("pluralize", () => {
         expect(pluralize({ text, count: 1 })).toBe(expected);
     });
 
+    it.each([
+        ["cup of coffee", "cups of coffee"],
+        ["a point of view", "a points of view"],
+        ["chief of staff", "chiefs of staff"],
+        ["man of war", "men of war"],
+        ["Statue of Liberty", "Statues of Liberty"],
+        ["CUP OF TEA", "CUPS OF TEA"],
+        ["piece of information", "pieces of information"],
+    ])("inflects the noun before of in %j", (text, plural) => {
+        expect(pluralize(text)).toBe(plural);
+        expect(pluralize(plural)).toBe(plural);
+        expect(pluralize({ text: plural, count: 1 })).toBe(text);
+        expect(isPlural(plural)).toBe(true);
+    });
+
+    it.each([
+        ["box ", "boxes ", "box "],
+        ["cat.", "cats.", "cat."],
+        ["(dog)", "(dogs)", "(dog)"],
+        ["city?!\n", "cities?!\n", "city?!\n"],
+        ["Ph.D.", "Ph.D.s", "Ph.D."],
+        [" ", " ", " "],
+    ])("keeps what follows the noun in %j", (text, plural, singular) => {
+        expect(pluralize(text)).toBe(plural);
+        expect(singularize(plural.startsWith("Ph") ? text : plural)).toBe(
+            singular,
+        );
+    });
+
+    it.each(
+        (
+            "metropolis mantis penis testis ibis cannabis acropolis hubris " +
+            "epidermis aegis marquis chamois precis proboscis glottis clematis " +
+            "portcullis syphilis arthritis bronchitis necktie magpie auntie " +
+            "hippie birdie sweetie collie sortie indie walkie-talkie flu tofu " +
+            "tiramisu sudoku couscous thermos sassafras gravitas subconscious " +
+            "gumshoe pickaxe spinach cosmos"
+        ).split(" "),
+    )("reads %s as a singular that survives the plural", (noun) => {
+        expect(singularize(noun)).toBe(noun);
+        expect(singularize(pluralize(noun))).toBe(noun);
+        expect(isSingular(noun)).toBe(true);
+    });
+
+    it.each([
+        ["cirrhoses", "cirrhosis"],
+        ["hypnoses", "hypnosis"],
+        ["neuroses", "neurosis"],
+        ["roses", "rose"],
+        ["doses", "dose"],
+        ["gasps", "gasp"],
+        ["gases", "gas"],
+    ])("reads %s as the plural of %s", (plural, singular) => {
+        expect(singularize(plural)).toBe(singular);
+    });
+
+    it("reads a very long compound without overflowing the stack", () => {
+        const tails = "-in-law".repeat(15_000);
+        expect(pluralize(`mother${tails}`)).toBe(`mothers${tails}`);
+        expect(singularize(`mothers${tails}`)).toBe(`mother${tails}`);
+    });
+
     it("does not change a frozen arguments object", () => {
         const input = Object.freeze({ text: "cat", count: 2 });
         expect(pluralize(input)).toBe("cats");

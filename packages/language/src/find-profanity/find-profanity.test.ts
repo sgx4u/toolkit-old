@@ -17,6 +17,18 @@ describe("findProfanity", () => {
         expect(text.slice(6, 10)).toBe("SHIT");
     });
 
+    it("finds a long word quickly in text written without spaces", () => {
+        const word = "\u30d0".repeat(100);
+        const started = Date.now();
+        const matches = findProfanity({
+            text: "\u30d0".repeat(100_000),
+            locale: "ja",
+            extraWords: [word],
+        });
+        expect(matches.length).toBeGreaterThan(0);
+        expect(Date.now() - started).toBeLessThan(2000);
+    });
+
     it.each([
         "A class in Scunthorpe",
         "The assassin passed the assessment in Essex and Sussex",

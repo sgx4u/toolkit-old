@@ -33,6 +33,8 @@ No function changes a value you pass in, and none throws. A function takes what 
 
 The word forms, number words, syllables, readability scores and phonetic codes follow English. `removeStopWords`, `extractKeywords` and `extractKeyPhrases` take a `locale` for the list of [stop words](../../glossary.md#language-words), and `formatCount` takes one for its number. A language without a list keeps every word, and a malformed locale such as `"en_US"` is read as English.
 
+`pluralize`, `singularize` and `formatCount` inflect the last word of a phrase, and in an `X of Y` phrase the noun before `of`, so `cup of coffee` becomes `cups of coffee`. Spaces and punctuation after the noun are kept.
+
 ```ts
 import {
     getIndefiniteArticle,
@@ -58,7 +60,7 @@ removeStopWords("the cat and the hat");
 
 <h2 id="numbers">🔢 Numbers in words</h2>
 
-Large numbers follow millions unless you ask for `system: "indian"`, which groups by lakh and crore. `parseNumberWords` reads both, and gives `undefined` for text that is not one number.
+Large numbers follow millions unless you ask for `system: "indian"`, which groups by lakh and crore. `parseNumberWords` reads both, and gives `undefined` for text that is not one number. `spellCurrency` rounds to the ISO 4217 decimal places of each currency it names, on every runtime.
 
 ```ts
 import {

@@ -16,12 +16,18 @@ type SearchType = {
     indexes: readonly WordIndexType[];
     /** The words to let through. */
     allowed: ReadonlySet<string>;
-    /** The caller's words. */
-    extra: ReadonlySet<string>;
-    /** The length of the longest of the caller's words. */
-    longestExtra: number;
+    /** The caller's words, letter by letter. */
+    extra: LetterTreeType;
     /** Splits text written without spaces. */
     segmenter: Intl.Segmenter;
+};
+
+/** Words stored letter by letter, so that one pass over a text reads them. */
+type LetterTreeType = {
+    /** Whether a word ends here. */
+    isWord: boolean;
+    /** The next letters. */
+    next: Map<string, LetterTreeType>;
 };
 
 /** The characters read in place of a letter. */
@@ -99,11 +105,7 @@ export function findProfanity(
     const search: SearchType = {
         indexes,
         allowed,
-        extra: new Set(extra),
-        longestExtra: extra.reduce(
-            (longest, word) => Math.max(longest, word.length),
-            0,
-        ),
+        extra: buildLetterTree(extra),
         segmenter: new Intl.Segmenter(tags ?? "en", { granularity: "word" }),
     };
 
@@ -138,6 +140,25 @@ function buildIndex(words: readonly string[]): WordIndexType {
     }
 
     return index;
+}
+
+/** The words as one tree of letters. */
+function buildLetterTree(words: readonly string[]): LetterTreeType {
+    const root: LetterTreeType = { isWord: false, next: new Map() };
+    for (const word of words) {
+        let node = root;
+        for (const letter of word) {
+            let child = node.next.get(letter);
+            if (child === undefined) {
+                child = { isWord: false, next: new Map() };
+                node.next.set(letter, child);
+            }
+            node = child;
+        }
+        if (node !== root) node.isWord = true;
+    }
+
+    return root;
 }
 
 /** The index of the built-in list, built on the first call. */
@@ -185,7 +206,7 @@ function matchSegments(part: string, search: SearchType): ProfanityMatchType[] {
     let next = 0;
     for (const [position, { segment, index }] of segments.entries()) {
         if (index < next) continue;
-        const end = findExtraEnd(part, segments, position, search);
+        const end = findExtraEnd(segments, position, search);
         if (end !== undefined) {
             const word = toPlainForm(part.slice(index, end));
             if (!search.allowed.has(word)) {
@@ -211,17 +232,20 @@ function matchSegments(part: string, search: SearchType): ProfanityMatchType[] {
  * at `position` and ends with a segment.
  */
 function findExtraEnd(
-    part: string,
     segments: readonly Intl.SegmentData[],
     position: number,
-    { extra, longestExtra }: SearchType,
+    { extra }: SearchType,
 ): number | undefined {
-    const start = segments[position]!.index;
+    let node = extra;
     let found: number | undefined;
     for (let last = position; last < segments.length; last += 1) {
-        const end = segments[last]!.index + segments[last]!.segment.length;
-        if (end - start > longestExtra) break;
-        if (extra.has(toPlainForm(part.slice(start, end)))) found = end;
+        const { segment, index } = segments[last]!;
+        for (const letter of toPlainForm(segment)) {
+            const child = node.next.get(letter);
+            if (child === undefined) return found;
+            node = child;
+        }
+        if (node.isWord) found = index + segment.length;
     }
 
     return found;

@@ -20,7 +20,7 @@ const localeAliases: Readonly<Record<string, string>> = {
  *
  * @example
  * listContentWords("don't feed the cats", undefined) // ["feed", "cats"]
- * listContentWords("l'eau est froide", "fr") // ["eau", "froide"]
+ * listContentWords("l'eau et le feu", "fr") // ["eau", "feu"]
  */
 export function listContentWords(
     text: string,

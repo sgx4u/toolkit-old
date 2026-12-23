@@ -34,14 +34,22 @@ const headCompounds = /^(?:passers?-by|runners?-up|hangers?-on|lookers?-on)$/u;
 const vowelAcronymSet = /* @__PURE__ */ new Set(vowelAcronyms);
 const spokenAcronymSet = /* @__PURE__ */ new Set(spokenAcronyms);
 
-/**
- * `glass`, `analysis`, `status`, `radius`, `nucleus`, and three-letter words
- * such as `yes`.
- */
-const singularInSExpression = /(?:ss|sis|[^aou]us|^[^aeiou][aeiou]s)$/u;
+/** What can follow a word: spaces and sentence punctuation. */
+const trailingExpression = /[\s.,;:!?…"'”’)\]}]/u;
 
-/** Plurals of nouns in `-sis`, such as `analyses` and `hypotheses`. */
-const sisPluralExpression = /(?:ly|the|gno|mpha|cri|oa|ellip|synop)ses$/u;
+/** The ` of ` of a phrase such as `cup of coffee`. */
+const ofExpression = /(?<=\S)\s+of\s+(?=\S)/iu;
+
+/**
+ * `glass`, `analysis`, `status`, `radius`, `nucleus`, `arthritis`,
+ * `metropolis`, `serious`, and three-letter words such as `yes`.
+ */
+const singularInSExpression =
+    /(?:ss|sis|itis|polis|[^aou]us|[ieu]ous|^[^aeiou][aeiou]s)$/u;
+
+/** Plurals of nouns in `-sis`, such as `analyses` and `neuroses`. */
+const sisPluralExpression =
+    /(?:ly|the|gno|mpha|cri|oa|ellip|synop|cirrho|necro|neuro|fibro|sclero|oporo|psycho|thrombo|symbio|metamorpho|^osmo|hypno|gene|tuberculo)ses$/u;
 
 /**
  * `caches` and `headaches`, whose singular keeps the `e`. `beaches` has a vowel
@@ -53,7 +61,8 @@ const achePluralExpression = /(?:^|[^aeiou])aches$/u;
  * Plurals that add `es`: `glasses`, `wishes`, `boxes`, `waltzes`, `churches`,
  * `viruses`, `cargoes`.
  */
-const addedEsExpression = /(?:ss|sh|x|tz|zz|ch|[^aeou]us|[^aeiou]o)es$/u;
+const addedEsExpression =
+    /(?:ss|sh|x|tz|zz|ch|itis|polis|[ieu]ous|[^aeou]us|[^aeiou]o)es$/u;
 
 /** Words that start with a vowel letter and a "you" or "w" sound. */
 const consonantSoundExpression =
@@ -95,9 +104,13 @@ export function englishArticle(word: string): string {
 
 /**
  * The singular form of `word`, keeping the caller's casing. In a phrase the
- * last word is read.
+ * last word is read, or the word before ` of `. Spaces and punctuation after
+ * the noun are kept.
  */
 export function singularForm(word: string): string {
+    const rest = splitRest(word);
+    if (rest !== undefined) return singularForm(rest.noun) + rest.rest;
+
     const phrase = splitPhrase(word);
     if (phrase !== undefined) return phrase.head + singularForm(phrase.last);
 
@@ -114,9 +127,13 @@ export function singularForm(word: string): string {
  *
  * The word is reduced to a singular first, so a plural input is not
  * pluralized twice. A second plural such as `cacti` stays. In a phrase the
- * last word is read.
+ * last word is read, or the word before ` of `. Spaces and punctuation after
+ * the noun are kept.
  */
 export function pluralForm(word: string): string {
+    const rest = splitRest(word);
+    if (rest !== undefined) return pluralForm(rest.noun) + rest.rest;
+
     const phrase = splitPhrase(word);
     if (phrase !== undefined) return phrase.head + pluralForm(phrase.last);
 
@@ -138,6 +155,26 @@ export function pluralForm(word: string): string {
         original: word,
         replacement: toPluralLower(singular),
     });
+}
+
+/**
+ * Splits off what follows the noun that is inflected: ` of ` and the words
+ * after it, or else spaces and punctuation at the end. The dot of an
+ * abbreviation such as `Ph.D.` stays on the noun.
+ */
+function splitRest(word: string): { noun: string; rest: string } | undefined {
+    let end = ofExpression.exec(word)?.index;
+    if (end === undefined) {
+        end = word.length;
+        while (end > 0 && trailingExpression.test(word.charAt(end - 1))) {
+            end -= 1;
+        }
+        const last = word.slice(word.lastIndexOf(" ", end - 1) + 1, end);
+        if (word.charAt(end) === "." && last.includes(".")) return undefined;
+    }
+    if (end === word.length) return undefined;
+
+    return { noun: word.slice(0, end), rest: word.slice(end) };
 }
 
 /**
@@ -163,17 +200,21 @@ function splitHeadCompound(
     word: string,
 ): { head: string; tail: string } | undefined {
     const lower = word.toLowerCase();
-    const tail =
-        headCompoundTails.find((end) => lower.endsWith(end)) ??
-        (headCompounds.test(lower)
-            ? lower.slice(lower.lastIndexOf("-"))
-            : undefined);
-    if (tail === undefined || lower.length === tail.length) return undefined;
+    let end = lower.length;
+    let tail: string | undefined;
+    // A loop, so that a long run of tails cannot overflow the call stack.
+    do {
+        tail = headCompoundTails.find(
+            (ending) => end > ending.length && lower.endsWith(ending, end),
+        );
+        end -= tail?.length ?? 0;
+    } while (tail !== undefined);
+    if (end === lower.length && headCompounds.test(lower)) {
+        end = lower.lastIndexOf("-");
+    }
+    if (end === lower.length) return undefined;
 
-    return {
-        head: word.slice(0, -tail.length),
-        tail: word.slice(-tail.length),
-    };
+    return { head: word.slice(0, end), tail: word.slice(end) };
 }
 
 /**
@@ -236,7 +277,9 @@ function toSingularLower(word: string): string {
     if (singularInSSet.has(lower)) return lower;
 
     const withoutS = lower.slice(0, -1);
-    if (singularInESet.has(withoutS) || singularInUSet.has(withoutS)) {
+    // The last part of `walkie-talkie` is looked up.
+    const lastPart = withoutS.slice(withoutS.lastIndexOf("-") + 1);
+    if (singularInESet.has(lastPart) || singularInUSet.has(withoutS)) {
         return withoutS;
     }
 
@@ -248,7 +291,7 @@ function toSingularLower(word: string): string {
 
     const withoutEs = lower.slice(0, -2);
     if (
-        singularInSSet.has(withoutEs) ||
+        (lower.endsWith("es") && singularInSSet.has(withoutEs)) ||
         (addedEsExpression.test(lower) && !achePluralExpression.test(lower))
     ) {
         return withoutEs;
@@ -289,7 +332,8 @@ function irregularPlural(singular: string): string {
 
 /** Lowercase plural form of a singular word. */
 function toPluralLower(singular: string): string {
-    if (uncountableSet.has(singular)) return singular;
+    // A text of punctuation alone has no noun.
+    if (singular === "" || uncountableSet.has(singular)) return singular;
 
     const irregular = singularToPlural.get(singular);
     if (irregular !== undefined) return irregular;

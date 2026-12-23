@@ -17,6 +17,12 @@ describe("removeStopWords", () => {
         ).toContain("किताब");
     });
 
+    it("drops the elided article and the French stop words", () => {
+        expect(removeStopWords({ text: "l'eau et le feu", locale: "fr" })).toBe(
+            "eau feu",
+        );
+    });
+
     it("keeps a contraction as one word", () => {
         expect(removeStopWords("I don't see the cat’s hat, it’s late")).toBe(
             "see cat’s hat late",

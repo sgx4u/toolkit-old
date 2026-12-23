@@ -6,6 +6,9 @@ import {
 } from "../data/number-words.data.js";
 import { toOrdinalWord } from "../utils/number-words.util.js";
 
+/** The one scale whose count can hold the same scale. */
+const crore = 10_000_000;
+
 type TokenType = { kind: "unit" | "hundred" | "scale"; value: number };
 
 /** Every cardinal and ordinal word with what it counts. */
@@ -21,7 +24,8 @@ const vocabulary: ReadonlyMap<string, TokenType> =
  * counts as one before `hundred`, a scale or `dozen`, and a last word
  * `dozen` counts twelve. Digits can stand before scale words, such as
  * `3 million` or `2.5 lakh`. Their commas must group thousands, or lakhs
- * and crores, so a decimal comma such as `2,50 million` is not read. Any
+ * and crores, so a decimal comma such as `2,50 million` is not read. A count
+ * of crores can hold crores, as `spellNumber` writes large Indian numbers. Any
  * other text, words that do not form one number such as `"one two"`, and a
  * whole number past the safe integer range give `undefined`. Nothing throws.
  *
@@ -184,7 +188,9 @@ function readWhole(words: readonly string[]): number | undefined {
             unitLimit = 100;
         } else {
             let count = current;
-            while ((groups.at(-1)?.scale ?? Infinity) < token.value) {
+            // A count of crores can hold crores, as in "one crore crore".
+            const limit = token.value === crore ? crore + 1 : token.value;
+            while ((groups.at(-1)?.scale ?? Infinity) < limit) {
                 count += groups.pop()!.value;
             }
             const previous = groups.at(-1)?.scale;
