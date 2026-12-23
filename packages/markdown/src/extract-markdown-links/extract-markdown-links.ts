@@ -37,6 +37,7 @@ import type { MarkdownLinkType } from "./extract-markdown-links.type.js";
  * this function skips those, as CommonMark does. A definition whose label
  * starts with `^` is a footnote of GitHub and is not read. A space in an
  * angle-bracket destination is kept as `%20`.
+ * An address with parentheses nested more than 32 deep is not a link.
  * A tab may separate a destination from its title, as the spec allows;
  * commonmark.js does not treat that tab as whitespace. A backslash
  * escapes only ASCII punctuation. An angle-bracket destination cannot
