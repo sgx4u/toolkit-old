@@ -1,7 +1,7 @@
 ---
 id: brain
 type: brain-entry
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 <div align="center">
@@ -53,7 +53,7 @@ Never load for a coding task: `../project/` (the human manual, which retells thi
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-`done 64 · todo 3 · cancelled 0 · ready 3`
+`done 65 · todo 3 · cancelled 0 · ready 3`
 
 | Task                                                                                                      | Depends on  | Status              |
 | --------------------------------------------------------------------------------------------------------- | ----------- | ------------------- |
@@ -149,7 +149,8 @@ In the order the next-task rule searches them. A module's own tasks come before 
 52. [`url`](./modules/url/README.md) — the `@sgx4u/url-toolkit` package. Its manual is [`../project/url/README.md`](../project/url/README.md).
 53. [`validate`](./modules/validate/README.md) — the `@sgx4u/validate-toolkit` package. Its manual is [`../project/validate/README.md`](../project/validate/README.md).
 54. [`version`](./modules/version/README.md) — the `@sgx4u/version-toolkit` package. Its manual is [`../project/version/README.md`](../project/version/README.md).
-55. [`verification`](./modules/verification/README.md) — what "verified" means for a package, and the scripts that check it.
+55. [`xml`](./modules/xml/README.md) — the `@sgx4u/xml-toolkit` package. Its manual is [`../project/xml/README.md`](../project/xml/README.md).
+56. [`verification`](./modules/verification/README.md) — what "verified" means for a package, and the scripts that check it.
 
 A new package joins this list when its module is added. A planned package has a module and tasks but no code and no manual; when its first task is done, it moves up into the list of packages. A module whose decision is still `proposed` is shown as ready, but its tasks wait until the Owner accepts it.
 

@@ -88,6 +88,7 @@ Read these first if you will change or release anything; they cover what no sing
 - [`@sgx4u/url-toolkit`](./url/README.md) — Builds, reads, matches and checks URLs, query strings, path patterns and data URLs, and finds registrable domains.
 - [`@sgx4u/validate-toolkit`](./validate/README.md) — Format checks for text: email, URL, UUID, IP address, IBAN, card number, postal code and more, with Zod's rules where Zod has the format.
 - [`@sgx4u/version-toolkit`](./version/README.md) — Reads and compares versions, tests them against npm ranges and makes the next one.
+- [`@sgx4u/xml-toolkit`](./xml/README.md) — Reads XML into a tree, finds elements in it, and writes a tree back as XML.
 
 <br />
 

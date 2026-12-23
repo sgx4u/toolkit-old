@@ -485,6 +485,14 @@
 
 <br />
 
+<h2 id="xml-words">📰 XML words</h2>
+
+- **CDATA section** — text between `<![CDATA[` and `]]>`, in which `<` and `&` stand for themselves. See [xml](./brain/modules/xml/README.md).
+- **DOCTYPE** — the `<!DOCTYPE …>` part of a document, which can declare entities. The XML package skips it.
+- **Well formed** — text that follows the writing rules of XML, such as one root element and every start tag closed.
+
+<br />
+
 <h2 id="docs-words">🧭 Docs and workflow words</h2>
 
 - **Full checks** — `pnpm tasks`, then `pnpm check`. A task's acceptance line "full checks pass" means both. See [`AGENTS.md`](../AGENTS.md#commands).
