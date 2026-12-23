@@ -79,7 +79,7 @@ The one runtime dependency is [`number`](../number/README.md).
 - Names and types follow [verification/D-001](../verification/README.md#d-001) and [D-002](../verification/README.md#d-002): abbreviations are ordinary words, public shapes are `type`. Size limits are fitted under [verification/D-005](../verification/README.md#d-005).
 - The package is not published. Until its first release a change carries no changeset. Do not bump the version, publish, tag or edit `release.yml`.
 - A coordinate is `{ latitude, longitude }` in degrees. GeoJSON order, longitude first, appears only in the GeoJSON shapes.
-- Distances are meters unless a `unit` is given. The earth radius is the mean radius, 6,371,008.8 m.
+- Distances are meters unless a `unit` is given. A unit has the name `Intl.NumberFormat` uses with `style: "unit"`: `"meter"`, `"kilometer"`, `"mile"`, `"foot"`, `"yard"`, and `"nautical-mile"` in the same style, which `Intl` does not know. The earth radius is the mean radius, 6,371,008.8 m.
 - A box is `{ south, west, north, east }`. A box over the antimeridian has `west` greater than `east`.
 - A latitude outside -90 to 90, a value that is not finite or a length below 0 throws a `RangeError`, `<function>: <argument> must be <requirement>, received <value>`. A longitude outside -180 to 180 is wrapped, except in a box. The distance of `getPointAlongPath` is instead held to the ends of the path.
 - A reader of text or GeoJSON from outside gives `undefined` for what it cannot read.
@@ -101,7 +101,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 **Context.** Libraries disagree on the order of a coordinate pair: GeoJSON writes longitude first, most map SDKs latitude first. A swapped pair is a silent bug.
 
-**Decision.** Every function takes and returns `{ latitude, longitude }` in degrees. Tuples appear only at the GeoJSON boundary. Distances are in metres by default, with a `unit` option.
+**Decision.** Every function takes and returns `{ latitude, longitude }` in degrees. Tuples appear only at the GeoJSON boundary. Distances are in metres by default, with a `unit` option that takes the names `Intl.NumberFormat` uses, and `"nautical-mile"`.
 
 **Options.**
 

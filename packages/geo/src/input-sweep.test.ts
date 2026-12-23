@@ -23,7 +23,7 @@ const ordinaryArguments: Record<string, unknown> = {
         format: "degreesMinutesSeconds",
         precision: 2,
     },
-    convertDistance: { distance: 1, from: "miles", to: "feet" },
+    convertDistance: { distance: 1, from: "mile", to: "foot" },
     getDistance: {
         from: { latitude: 10, longitude: 20 },
         to: { latitude: 11, longitude: 21 },

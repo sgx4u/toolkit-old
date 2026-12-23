@@ -24,9 +24,13 @@ export type BoundingBoxType = {
     east: number;
 };
 
-/** A unit of length. */
+/**
+ * A unit of length, by the name `Intl.NumberFormat` uses with `style: "unit"`.
+ * `Intl` has no nautical mile: `"nautical-mile"` is written in the same style,
+ * and giving it to `Intl` throws a `RangeError`.
+ */
 export type DistanceUnitType =
-    "meters" | "kilometers" | "miles" | "nauticalMiles" | "feet" | "yards";
+    "meter" | "kilometer" | "mile" | "nautical-mile" | "foot" | "yard";
 
 /**
  * An area: one ring of corners, a list of rings (the outline and then its

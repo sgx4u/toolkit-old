@@ -39,14 +39,14 @@ const mostCells = 16;
  * @throws {RangeError} When the centre is not a coordinate or `radius` is not
  * a finite number of 0 or more.
  * @example
- * getGeohashRanges({ center: { latitude: 48.8584, longitude: 2.2945 }, radius: 1, unit: "kilometers" }) // [{ start: "u09tg", end: "u09tgzzzzzzzzzzzzzzz" }, { start: "u09tu", end: "u09tuzzzzzzzzzzzzzzz" }, { start: "u09w5", end: "u09w5zzzzzzzzzzzzzzz" }, { start: "u09wh", end: "u09whzzzzzzzzzzzzzzz" }]
+ * getGeohashRanges({ center: { latitude: 48.8584, longitude: 2.2945 }, radius: 1, unit: "kilometer" }) // [{ start: "u09tg", end: "u09tgzzzzzzzzzzzzzzz" }, { start: "u09tu", end: "u09tuzzzzzzzzzzzzzzz" }, { start: "u09w5", end: "u09w5zzzzzzzzzzzzzzz" }, { start: "u09wh", end: "u09whzzzzzzzzzzzzzzz" }]
  * @see {@link sortByDistance} Keeps the results within the radius.
  * @see {@link getBoundingBoxAround} Gives the box of the same circle.
  */
 export function getGeohashRanges({
     center,
     radius,
-    unit = "meters",
+    unit = "meter",
 }: GetGeohashRangesArgumentsType): GeohashRangeType[] {
     const functionName = "getGeohashRanges";
     const point = readCoordinate(center, {

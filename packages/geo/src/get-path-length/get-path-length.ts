@@ -13,13 +13,13 @@ import type { GetPathLengthArgumentsType } from "./get-path-length.type.js";
  *
  * @throws {RangeError} When a point of the path is not a coordinate.
  * @example
- * getPathLength({ path: [{ latitude: 0, longitude: 0 }, { latitude: 0, longitude: 1 }, { latitude: 1, longitude: 1 }], unit: "kilometers" }) // 222.3901604670658
+ * getPathLength({ path: [{ latitude: 0, longitude: 0 }, { latitude: 0, longitude: 1 }, { latitude: 1, longitude: 1 }], unit: "kilometer" }) // 222.3901604670658
  * @see {@link getDistance} Measures one step.
  * @see {@link getPointAlongPath} Finds the place at a distance along a path.
  */
 export function getPathLength({
     path,
-    unit = "meters",
+    unit = "meter",
     accurate = false,
 }: GetPathLengthArgumentsType): number {
     const points = readPath(path, {

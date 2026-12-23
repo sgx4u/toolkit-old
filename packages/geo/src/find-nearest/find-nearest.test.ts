@@ -14,7 +14,7 @@ describe("findNearest", () => {
             items: shops,
             coordinate: { latitude: 0, longitude: 179 },
             getCoordinate,
-            unit: "kilometers",
+            unit: "kilometer",
         })!;
 
         expect(found.item).toBe(shops[1]);

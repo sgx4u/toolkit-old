@@ -25,7 +25,7 @@
 
 <h2 id="coordinates">📌 Coordinates</h2>
 
-A place is `{ latitude, longitude }` in degrees, so the two cannot be swapped by mistake. GeoJSON writes longitude first; only the GeoJSON functions use that order. Distances are meters unless you give a `unit`.
+A place is `{ latitude, longitude }` in degrees, so the two cannot be swapped by mistake. GeoJSON writes longitude first; only the GeoJSON functions use that order. Distances are meters unless you give a `unit`. A unit has the name `Intl.NumberFormat` uses, such as `"kilometer"` or `"mile"`, so it goes straight into it. The one `Intl` does not know is `"nautical-mile"`.
 
 ```ts
 import { fromGeoJsonGeometry, parseCoordinate } from "@sgx4u/geo-toolkit";
@@ -97,7 +97,7 @@ encodeGeohash({ coordinate: { latitude: 48.8584, longitude: 2.2945 } });
 getGeohashRanges({
     center: { latitude: 48.8584, longitude: 2.2945 },
     radius: 1,
-    unit: "kilometers",
+    unit: "kilometer",
 });
 // [
 //     { start: "u09tg", end: "u09tgzzzzzzzzzzzzzzz" },

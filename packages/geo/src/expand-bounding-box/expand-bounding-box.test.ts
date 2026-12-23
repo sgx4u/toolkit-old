@@ -8,7 +8,7 @@ describe("expandBoundingBox", () => {
         const grown = expandBoundingBox({
             box,
             distance: 111.1950802335329,
-            unit: "kilometers",
+            unit: "kilometer",
         });
 
         expect(grown.south).toBeCloseTo(58, 9);

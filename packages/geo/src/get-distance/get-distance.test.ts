@@ -7,7 +7,7 @@ const newYork = { latitude: 40.6892, longitude: -74.0445 };
 describe("getDistance", () => {
     it("gives the great-circle distance", () => {
         expect(
-            getDistance({ from: london, to: newYork, unit: "kilometers" }),
+            getDistance({ from: london, to: newYork, unit: "kilometer" }),
         ).toBeCloseTo(5574.84, 1);
     });
 

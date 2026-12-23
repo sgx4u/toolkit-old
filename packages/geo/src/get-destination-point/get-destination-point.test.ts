@@ -42,7 +42,7 @@ describe("getDestinationPoint", () => {
             from: { latitude: 0, longitude: 0 },
             bearing: 90,
             distance: Number.MAX_VALUE,
-            unit: "miles",
+            unit: "mile",
         });
 
         expect(reached.latitude).toBeCloseTo(0, 9);

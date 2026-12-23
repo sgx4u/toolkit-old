@@ -18,7 +18,7 @@ export type SortByDistanceArgumentsType<Item> = {
     /**
      * Unit of `maximumDistance` and of the distances in the result.
      *
-     * @defaultValue `"meters"`
+     * @defaultValue `"meter"`
      */
     unit?: DistanceUnitType;
 };

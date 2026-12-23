@@ -10,7 +10,7 @@ import type { ConvertDistanceArgumentsType } from "./convert-distance.type.js";
  *
  * @throws {RangeError} When `distance` is not a finite number.
  * @example
- * convertDistance({ distance: 5, from: "kilometers", to: "miles" }) // 3.1068559611866697
+ * convertDistance({ distance: 5, from: "kilometer", to: "mile" }) // 3.1068559611866697
  * @see {@link getDistance} Measures a distance in any of these units.
  */
 export function convertDistance({

@@ -9,7 +9,7 @@ const path = [
 
 describe("getPathLength", () => {
     it("adds the steps, over the antimeridian and to a pole", () => {
-        expect(getPathLength({ path, unit: "kilometers" })).toBeCloseTo(
+        expect(getPathLength({ path, unit: "kilometer" })).toBeCloseTo(
             92 * 111.1950802335329,
             6,
         );

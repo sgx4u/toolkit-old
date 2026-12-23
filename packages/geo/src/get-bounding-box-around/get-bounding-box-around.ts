@@ -16,14 +16,14 @@ import type { GetBoundingBoxAroundArgumentsType } from "./get-bounding-box-aroun
  * @throws {RangeError} When the centre is not a coordinate or `radius` is not
  * a finite number of 0 or more.
  * @example
- * getBoundingBoxAround({ center: { latitude: 0, longitude: 179.9 }, radius: 100, unit: "kilometers" }) // { south: -0.899320363724538, west: 179.00067963627546, north: 0.899320363724538, east: -179.20067963627548 }
+ * getBoundingBoxAround({ center: { latitude: 0, longitude: 179.9 }, radius: 100, unit: "kilometer" }) // { south: -0.899320363724538, west: 179.00067963627546, north: 0.899320363724538, east: -179.20067963627548 }
  * @see {@link isInBoundingBox} Tests a place against the box.
  * @see {@link getGeohashRanges} Gives database ranges for the same circle.
  */
 export function getBoundingBoxAround({
     center,
     radius,
-    unit = "meters",
+    unit = "meter",
 }: GetBoundingBoxAroundArgumentsType): BoundingBoxType {
     const functionName = "getBoundingBoxAround";
     const { latitude, longitude } = readCoordinate(center, {

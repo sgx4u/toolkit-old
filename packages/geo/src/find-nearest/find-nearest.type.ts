@@ -11,7 +11,7 @@ export type FindNearestArgumentsType<Item> = {
     /**
      * Unit of the distance in the result.
      *
-     * @defaultValue `"meters"`
+     * @defaultValue `"meter"`
      */
     unit?: DistanceUnitType;
 };

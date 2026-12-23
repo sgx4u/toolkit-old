@@ -9,7 +9,7 @@ export type GetDistanceArgumentsType = {
     /**
      * Unit of the result.
      *
-     * @defaultValue `"meters"`
+     * @defaultValue `"meter"`
      */
     unit?: DistanceUnitType;
     /**

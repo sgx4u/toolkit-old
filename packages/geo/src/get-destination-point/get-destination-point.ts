@@ -15,14 +15,14 @@ import type { GetDestinationPointArgumentsType } from "./get-destination-point.t
  * @throws {RangeError} When the start is not a coordinate, `bearing` is not
  * finite or `distance` is not a finite number of 0 or more.
  * @example
- * getDestinationPoint({ from: { latitude: 0, longitude: 179.5 }, bearing: 90, distance: 100, unit: "kilometers" }) // { latitude: 5.506522912913065e-17, longitude: -179.6006796362755 }
+ * getDestinationPoint({ from: { latitude: 0, longitude: 179.5 }, bearing: 90, distance: 100, unit: "kilometer" }) // { latitude: 5.506522912913065e-17, longitude: -179.6006796362755 }
  * @see {@link getBearing} Gives the bearing to a place.
  */
 export function getDestinationPoint({
     from,
     bearing,
     distance,
-    unit = "meters",
+    unit = "meter",
 }: GetDestinationPointArgumentsType): CoordinateType {
     const functionName = "getDestinationPoint";
     const start = readCoordinate(from, { functionName, argument: "from" });

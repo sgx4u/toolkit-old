@@ -25,7 +25,7 @@ describe("simplifyPath", () => {
         const result = simplifyPath({
             path,
             tolerance: 2,
-            unit: "kilometers",
+            unit: "kilometer",
         });
 
         expect(result.length).toBeLessThan(path.length);

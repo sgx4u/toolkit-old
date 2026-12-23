@@ -24,7 +24,7 @@ import type { SimplifyPathArgumentsType } from "./simplify-path.type.js";
 export function simplifyPath<Item extends CoordinateType>({
     path,
     tolerance,
-    unit = "meters",
+    unit = "meter",
 }: SimplifyPathArgumentsType<Item>): Item[] {
     const functionName = "simplifyPath";
     const points = readPath(path, { functionName, argument: "path" }).map(

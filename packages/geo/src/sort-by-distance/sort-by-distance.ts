@@ -13,7 +13,7 @@ import type { SortByDistanceArgumentsType } from "./sort-by-distance.type.js";
  * @throws {RangeError} When the place or the coordinate of an item is not a
  * coordinate, or `maximumDistance` is not a finite number of 0 or more.
  * @example
- * sortByDistance({ items: ["far", "near"], coordinate: { latitude: 0, longitude: 0 }, getCoordinate: (name) => ({ latitude: 0, longitude: name === "far" ? 2 : 1 }), maximumDistance: 150, unit: "kilometers" }) // [{ item: "near", distance: 111.1950802335329 }]
+ * sortByDistance({ items: ["far", "near"], coordinate: { latitude: 0, longitude: 0 }, getCoordinate: (name) => ({ latitude: 0, longitude: name === "far" ? 2 : 1 }), maximumDistance: 150, unit: "kilometer" }) // [{ item: "near", distance: 111.1950802335329 }]
  * @see {@link findNearest} Gives only the nearest item.
  */
 export function sortByDistance<Item>({
@@ -21,7 +21,7 @@ export function sortByDistance<Item>({
     coordinate,
     getCoordinate,
     maximumDistance,
-    unit = "meters",
+    unit = "meter",
 }: SortByDistanceArgumentsType<Item>): ItemDistanceType<Item>[] {
     const functionName = "sortByDistance";
     const from = readCoordinate(coordinate, {

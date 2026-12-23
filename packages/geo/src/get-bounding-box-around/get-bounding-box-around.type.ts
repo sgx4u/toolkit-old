@@ -9,7 +9,7 @@ export type GetBoundingBoxAroundArgumentsType = {
     /**
      * Unit of `radius`.
      *
-     * @defaultValue `"meters"`
+     * @defaultValue `"meter"`
      */
     unit?: DistanceUnitType;
 };

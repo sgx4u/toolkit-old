@@ -9,7 +9,7 @@ export type GetGeohashRangesArgumentsType = {
     /**
      * Unit of `radius`.
      *
-     * @defaultValue `"meters"`
+     * @defaultValue `"meter"`
      */
     unit?: DistanceUnitType;
 };

@@ -9,7 +9,7 @@ export type ExpandBoundingBoxArgumentsType = {
     /**
      * Unit of `distance`.
      *
-     * @defaultValue `"meters"`
+     * @defaultValue `"meter"`
      */
     unit?: DistanceUnitType;
 };

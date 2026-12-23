@@ -20,14 +20,14 @@ import type {
  * @throws {RangeError} When the place or a point of the path is not a
  * coordinate.
  * @example
- * getNearestPointOnPath({ coordinate: { latitude: 1, longitude: 1 }, path: [{ latitude: 0, longitude: 0 }, { latitude: 0, longitude: 2 }], unit: "kilometers" }) // { coordinate: { latitude: 0, longitude: 0.9999999999999999 }, distance: 111.1950802335329, segmentIndex: 0, distanceAlongPath: 111.19508023353289 }
+ * getNearestPointOnPath({ coordinate: { latitude: 1, longitude: 1 }, path: [{ latitude: 0, longitude: 0 }, { latitude: 0, longitude: 2 }], unit: "kilometer" }) // { coordinate: { latitude: 0, longitude: 0.9999999999999999 }, distance: 111.1950802335329, segmentIndex: 0, distanceAlongPath: 111.19508023353289 }
  * @see {@link getPointAlongPath} Does the reverse: from a distance to a place.
  * @see {@link simplifyPath} Removes points a path does not need.
  */
 export function getNearestPointOnPath({
     coordinate,
     path,
-    unit = "meters",
+    unit = "meter",
 }: GetNearestPointOnPathArgumentsType): NearestPathPointType | undefined {
     const functionName = "getNearestPointOnPath";
     const target = toVector(

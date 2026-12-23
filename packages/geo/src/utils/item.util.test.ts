@@ -9,7 +9,7 @@ describe("items", () => {
             functionName: "test",
             from: { latitude: 0, longitude: 0 },
             getCoordinate,
-            unit: "kilometers",
+            unit: "kilometer",
         });
 
         expect(first!.distance).toBeCloseTo(111.195, 3);

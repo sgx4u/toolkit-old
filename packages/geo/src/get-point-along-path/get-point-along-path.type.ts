@@ -12,7 +12,7 @@ export type GetPointAlongPathArgumentsType = {
     /**
      * Unit of `distance`.
      *
-     * @defaultValue `"meters"`
+     * @defaultValue `"meter"`
      */
     unit?: DistanceUnitType;
 };

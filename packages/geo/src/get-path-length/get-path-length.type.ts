@@ -7,7 +7,7 @@ export type GetPathLengthArgumentsType = {
     /**
      * Unit of the result.
      *
-     * @defaultValue `"meters"`
+     * @defaultValue `"meter"`
      */
     unit?: DistanceUnitType;
     /**

@@ -32,7 +32,7 @@ const vertexTolerance = 1e-10;
 export function getPointAlongPath({
     path,
     distance,
-    unit = "meters",
+    unit = "meter",
 }: GetPointAlongPathArgumentsType): PathPointType | undefined {
     const functionName = "getPointAlongPath";
     const points = readPath(path, { functionName, argument: "path" });

@@ -17,7 +17,7 @@ import type { GetDistanceArgumentsType } from "./get-distance.type.js";
  * @throws {RangeError} When a latitude is not from -90 to 90 or a longitude is
  * not finite.
  * @example
- * getDistance({ from: { latitude: 51.4775, longitude: -0.4614 }, to: { latitude: 40.6413, longitude: -73.7781 }, unit: "kilometers" }) // 5539.29427483737
+ * getDistance({ from: { latitude: 51.4775, longitude: -0.4614 }, to: { latitude: 40.6413, longitude: -73.7781 }, unit: "kilometer" }) // 5539.29427483737
  * getDistance({ from: { latitude: 0, longitude: 0 }, to: { latitude: 0, longitude: 1 }, accurate: true }) // 111319.49079327357
  * @see {@link getPathLength} Adds up the distances along a path.
  * @see {@link getBearing} Gives the direction.
@@ -25,7 +25,7 @@ import type { GetDistanceArgumentsType } from "./get-distance.type.js";
 export function getDistance({
     from,
     to,
-    unit = "meters",
+    unit = "meter",
     accurate = false,
 }: GetDistanceArgumentsType): number {
     const functionName = "getDistance";

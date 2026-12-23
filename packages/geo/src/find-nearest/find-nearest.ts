@@ -14,14 +14,14 @@ import type {
  * @throws {RangeError} When the place or the coordinate of an item is not a
  * coordinate.
  * @example
- * findNearest({ items: [{ name: "Pune", latitude: 18.52, longitude: 73.86 }, { name: "Goa", latitude: 15.3, longitude: 74.12 }], coordinate: { latitude: 19.08, longitude: 72.88 }, getCoordinate: (city) => city, unit: "kilometers" }) // { item: { name: "Pune", latitude: 18.52, longitude: 73.86 }, distance: 120.49391932064073 }
+ * findNearest({ items: [{ name: "Pune", latitude: 18.52, longitude: 73.86 }, { name: "Goa", latitude: 15.3, longitude: 74.12 }], coordinate: { latitude: 19.08, longitude: 72.88 }, getCoordinate: (city) => city, unit: "kilometer" }) // { item: { name: "Pune", latitude: 18.52, longitude: 73.86 }, distance: 120.49391932064073 }
  * @see {@link sortByDistance} Gives every item, nearest first.
  */
 export function findNearest<Item>({
     items,
     coordinate,
     getCoordinate,
-    unit = "meters",
+    unit = "meter",
 }: FindNearestArgumentsType<Item>): ItemDistanceType<Item> | undefined {
     const functionName = "findNearest";
     const from = readCoordinate(coordinate, {

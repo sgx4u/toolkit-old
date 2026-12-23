@@ -12,7 +12,7 @@ export type SimplifyPathArgumentsType<Item extends CoordinateType> = {
     /**
      * Unit of `tolerance`.
      *
-     * @defaultValue `"meters"`
+     * @defaultValue `"meter"`
      */
     unit?: DistanceUnitType;
 };

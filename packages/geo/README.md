@@ -52,8 +52,15 @@ import {
 const london = { latitude: 51.5007, longitude: -0.1246 };
 const paris = { latitude: 48.8584, longitude: 2.2945 };
 
-getDistance({ from: london, to: paris, unit: "kilometers" });
+const distance = getDistance({ from: london, to: paris, unit: "kilometer" });
 // about 340.5
+
+new Intl.NumberFormat("en-GB", {
+    style: "unit",
+    unit: "kilometer",
+    maximumFractionDigits: 1,
+}).format(distance);
+// "340.5 km"
 
 encodeGeohash({ coordinate: paris, length: 7 });
 // "u09tunq"
@@ -68,7 +75,7 @@ sortByDistance({
     coordinate: { latitude: 51.4545, longitude: -0.9781 },
     getCoordinate: (shop) => shop.at,
     maximumDistance: 100,
-    unit: "kilometers",
+    unit: "kilometer",
 }).map(({ item }) => item.name);
 // ["London"]
 
@@ -88,7 +95,8 @@ isPointInPolygon({
 <h2 id="conventions">📏 Conventions</h2>
 
 - **Named fields.** A place is `{ latitude, longitude }` in degrees. Longitude comes first only inside GeoJSON.
-- **Meters.** Distances are meters unless you give a `unit`: `"kilometers"`, `"miles"`, `"nauticalMiles"`, `"feet"` or `"yards"`. Areas are square meters.
+- **Meters.** Distances are meters unless you give a `unit`: `"kilometer"`, `"mile"`, `"nautical-mile"`, `"foot"` or `"yard"`. Areas are square meters.
+- **Unit names.** They are the names `Intl.NumberFormat` uses with `style: "unit"`, so a unit goes straight into it. `Intl` has no nautical mile, so write that label yourself.
 - **A sphere by default.** The earth has the mean radius 6,371,008.8 m. `getDistance` and `getPathLength` take `accurate: true` to measure on the WGS 84 ellipsoid.
 - **The antimeridian.** A box that crosses it has `west` greater than `east`. A longitude outside -180 to 180 is wrapped, except in a box.
 - **Clear errors.** A latitude outside -90 to 90, a coordinate or box side that is not a finite number, or a negative radius throws a `RangeError` that names the function and the argument.
