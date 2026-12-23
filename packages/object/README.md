@@ -78,7 +78,7 @@ diffObjects({ first: { a: 1 }, second: { a: 2 } });
 - **Symbol keys.** Comparing, diffing and path functions work on string keys and array indexes; symbol keys are ignored.
 - **One path form.** A path is text, such as `"a.b[0].c"`, or a list of segments, such as `["a", "b", 0, "c"]`. `a.b.0` reads an array item too, but creates an object where nothing is there yet. Use the list for a key that holds `.`, `[` or `]`.
 - **No prototype writes.** A path, a merge, `unflattenObject` and `zipObject` skip a `__proto__` key and write own properties only.
-- **Limits.** Nested data is followed to 500 levels, and a path write goes through no array index above 100000, even for an item that exists.
+- **Limits.** Nested data is followed to 500 levels, and a path write goes through no array index above 100000, even for an item that exists. Each link of a chain counts as a level, so a long linked list can pass the limit.
 - **Argument shape.** A function with one value takes it bare. Every other function takes one flat object.
 
 <br />

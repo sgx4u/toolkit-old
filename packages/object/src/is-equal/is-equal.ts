@@ -10,7 +10,10 @@ import type { IsEqualArgumentsType } from "./is-equal.type.js";
  * `RegExp`, `Map`, `Set` and typed arrays are compared by content, including ones that contain
  * themselves. An empty array slot reads as `undefined`. Map keys are matched by identity.
  * Symbol keys are ignored.
- * Functions, class instances and every other object equal only themselves. Data nested deeper than 500 levels gives `false`.
+ * Functions, class instances and every other object equal only themselves. Data nested deeper than
+ * 500 levels gives `false`; each link of a chain, such as a long linked list, is one level.
+ * Two sets of objects are compared quickly when equal members come in the same order; otherwise
+ * the time can grow with the square of their size.
  *
  * @example
  * isEqual({ first: { a: [1, NaN] }, second: { a: [1, NaN] } });

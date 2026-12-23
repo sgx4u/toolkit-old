@@ -13,8 +13,8 @@ import { createLoopTracker } from "../utils/loop-tracker.util.js";
  * `isEqual` finds different is one change. Removed array items are listed from the last one, so
  * the list can be applied in order. Equal values give `[]`. Two objects held by two keys are
  * compared at both places. Two objects that are part of a loop are compared only once, so their
- * changes are listed at one path. Data nested deeper than 500 levels is not compared. The values in
- * the list are not copied.
+ * changes are listed at one path. Data nested deeper than 500 levels is not compared; each link of a
+ * chain, such as a long linked list, is one level. The values in the list are not copied.
  * Symbol keys are ignored. Class instances are compared as `isEqual` does, so two different ones
  * give one change.
  *

@@ -10,6 +10,9 @@ import type {
  * Keys keep their order, and a key that is not listed keeps its name. When two keys end up with the
  * same name, the later one wins.
  *
+ * The result type lists the renamed keys when each new name is one exact literal, as in a mapping
+ * written inline. Otherwise it is a record of the values.
+ *
  * @example
  * renameKeys({ object: { id: 1, nm: "Ann" }, keys: { nm: "name" } });
  * // { id: 1, name: "Ann" }

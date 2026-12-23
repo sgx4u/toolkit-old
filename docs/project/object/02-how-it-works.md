@@ -72,7 +72,7 @@ Symbol keys are ignored by the comparing, diffing and path functions.
 
 <h2 id="compare">⚖️ Comparing and copying</h2>
 
-`isEqual` and `cloneDeep` understand plain objects, arrays, `Date`, `RegExp`, `Map`, `Set` and typed arrays, including values that contain themselves. Functions and class instances are compared and copied by reference. Nested data is followed to 500 levels.
+`isEqual` and `cloneDeep` understand plain objects, arrays, `Date`, `RegExp`, `Map`, `Set` and typed arrays, including values that contain themselves. Functions and class instances are compared and copied by reference. Nested data is followed to 500 levels, and each link of a chain counts as one, so a long linked list can pass the limit.
 
 Records often link to each other, such as users and their friends. A function that walks data enters an object that is part of such a loop only once: `walkObject` and `flattenObject` meet it again as a plain value, and `diffObjects` lists its changes under one path. An object held by two keys without a loop is read at both places.
 
