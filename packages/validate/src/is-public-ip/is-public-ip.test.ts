@@ -103,6 +103,11 @@ describe("isPublicIp", () => {
         }
     });
 
+    it("rejects a dotted IPv4 part in front of ::", () => {
+        expect(isPublicIp("36.0.1.1::")).toBe(false);
+        expect(isPublicIp("1:36.0.1.1::1")).toBe(false);
+    });
+
     it("rejects hostnames, zone ids and odd IPv4 forms", () => {
         expect(isPublicIp("example.com")).toBe(false);
         expect(isPublicIp("fe80::1%eth0")).toBe(false);

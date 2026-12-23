@@ -184,3 +184,67 @@ function bruteBestScore(query: string, text: string): number | undefined {
 
     return best;
 }
+
+describe("findFuzzyMatches in other scripts", () => {
+    it("reads a final sigma as a sigma and Korean parts as syllables", () => {
+        const matched = (query: string, text: string): number =>
+            findFuzzyMatches({ query, candidates: [text] }).length;
+        expect(matched("ΟΔΟΣ", "οδος Αθηνάς")).toBe(1);
+        expect(matched("한글", "한글".normalize("NFD"))).toBe(1);
+        expect(matched("한글".normalize("NFD"), "한글")).toBe(1);
+    });
+
+    it("starts a word where a script without spaces meets another", () => {
+        const matches = findFuzzyMatches({
+            query: "p",
+            candidates: ["ああxp", "ああpx"],
+        });
+
+        expect(matches.map((match) => match.text)).toEqual([
+            "ああpx",
+            "ああxp",
+        ]);
+        expect(matches[0]?.score).toBeGreaterThan(matches[1]!.score + 5);
+    });
+
+    it("reads full-width letters as ordinary ones", () => {
+        expect(
+            findFuzzyMatches({ query: "abc", candidates: ["ＡＢＣ"] })[0]
+                ?.ranges,
+        ).toEqual([{ start: 0, end: 3 }]);
+    });
+});
+
+describe("findFuzzyMatches options and two-letter characters", () => {
+    const found = (options: Parameters<typeof findFuzzyMatches>[0]): string[] =>
+        findFuzzyMatches(options).map((match) => match.text);
+
+    it("compares case when ignoreCase is false", () => {
+        const candidates = ["Git", "git"];
+
+        expect(found({ query: "G", candidates, ignoreCase: false })).toEqual([
+            "Git",
+        ]);
+    });
+
+    it("compares accents when ignoreDiacritics is false", () => {
+        const candidates = ["Cafe", "Café", "Groß"];
+
+        expect(
+            found({ query: "é", candidates, ignoreDiacritics: false }),
+        ).toEqual(["Café"]);
+        expect(
+            found({ query: "ss", candidates, ignoreDiacritics: false }),
+        ).toEqual([]);
+    });
+
+    it("highlights the whole character for one of its two letters", () => {
+        expect(
+            findFuzzyMatches({ query: "aße", candidates: ["Straße"] })[0]
+                ?.ranges,
+        ).toEqual([{ start: 3, end: 6 }]);
+        expect(
+            findFuzzyMatches({ query: "os", candidates: ["Groß"] })[0]?.ranges,
+        ).toEqual([{ start: 2, end: 4 }]);
+    });
+});
