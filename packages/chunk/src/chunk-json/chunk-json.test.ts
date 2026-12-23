@@ -212,4 +212,15 @@ describe("chunkJson", () => {
         );
         expect(chunkJson({ value: { a: "" }, maxTokens: 2 })).toHaveLength(1);
     });
+
+    it("accepts a value typed as an interface, with an undefined key", () => {
+        // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
+        interface UserType {
+            name: string;
+            nickname?: string | undefined;
+        }
+        const user: UserType = { name: "Ada", nickname: undefined };
+
+        expect(chunkJson({ value: user })[0]!.text).toBe('{"name":"Ada"}');
+    });
 });

@@ -1,6 +1,7 @@
 import { estimateTokenCount } from "@sgx4u/token-toolkit";
 import { assertMaxTokens } from "../utils/chunk-options.util.js";
 import { cosineSimilarity } from "../utils/cosine-similarity.util.js";
+import { findLastFit } from "../utils/last-fit.util.js";
 import type {
     ChunkBySimilarityArgumentsType,
     SimilarityChunkType,
@@ -39,6 +40,7 @@ import type {
  *     threshold: 0.5,
  * }).map((chunk) => chunk.text)
  * // ["Cats sit. Cats sleep.", "Rockets fly."]
+ * @see {@link chunkSegments} Splits segments by size alone, without embeddings.
  * @see {@link selectDiverseChunks} Picks items that match a query and differ from each other.
  * @see {@link chunkMessages} Splits a chat history between messages, with the same `start` and `end`.
  * @see {@link chunkText} Splits a plain text into chunks that fit a token limit.
@@ -165,30 +167,6 @@ function findGroupEnd(
     return end;
 }
 
-/**
- * The largest number above `from` and up to `limit` that `fits`, or `from`
- * when `from + 1` does not. The step doubles until a try fails and then
- * halves, so a long run is not counted again for every segment.
- */
-function findLastFit(
-    from: number,
-    limit: number,
-    fits: (candidate: number) => boolean,
-): number {
-    let fitting = from;
-    let step = 1;
-    while (fitting + step <= limit && fits(fitting + step)) {
-        fitting += step;
-        step *= 2;
-    }
-    while (step > 1) {
-        step /= 2;
-        if (fitting + step <= limit && fits(fitting + step)) fitting += step;
-    }
-
-    return fitting;
-}
-
 /** Joins the texts of segments from `start` up to, not including, `end`. */
 function joinSegments(
     segments: readonly SimilaritySegmentType[],
@@ -246,7 +224,8 @@ function percentileOf(values: readonly number[], percentile: number): number {
     const upper = Math.ceil(rank);
     const weight = rank - lower;
 
-    return sorted[lower]! * (1 - weight) + sorted[upper]! * weight;
+    // Written this way so that two equal values give that value exactly.
+    return sorted[lower]! + (sorted[upper]! - sorted[lower]!) * weight;
 }
 
 /**
