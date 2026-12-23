@@ -27,7 +27,7 @@ type ConfirmType = (
 // Every expression is linear: a run can only be entered at its start, or the
 // match has a fixed longest length.
 const emailShape =
-    /(?<![\p{L}\p{M}\p{N}_'+.-])[\p{L}\p{M}\p{N}_'+.-]+(?:@|%40)[\p{Script=Latin}\p{M}\d.-]+/gu;
+    /(?<![\p{L}\p{M}\p{N}_'+.-])[\p{L}\p{M}\p{N}_'+.-]+(?:@|%40)[\p{L}\p{M}\d.-]+/gu;
 const creditCardShape = /* @__PURE__ */ atStart(
     /(?:\d{4}([ -])\d{4}\1\d{4}\1\d{4}(?:\1\d{3}(?!\d))?|\d{4}([ -])\d{6}\2\d{4,5}|\d{13,19})(?!\d)/g,
     "\\d",
@@ -38,7 +38,7 @@ const aadhaarShape = /* @__PURE__ */ atStart(
 );
 const panShape = /* @__PURE__ */ atStart(/[A-Z]{5}\d{4}[A-Z](?![A-Za-z0-9])/g);
 const upiIdShape =
-    /(?<![\w.-])[\w.-]{2,}@[A-Za-z]{2,}(?![A-Za-z0-9]|[.-][A-Za-z0-9])/g;
+    /(?<![\w.-])[\w.-]{2,}@[A-Za-z]{2,}(?![A-Za-z0-9]|[.-][A-Za-z0-9]|--[A-Za-z0-9])/g;
 // Country code, check digits and up to 30 more, in groups or in one run.
 const ibanShape = /* @__PURE__ */ atStart(
     /[A-Za-z]{2}\d{2}(?: ?[A-Za-z0-9]){11,30}(?![A-Za-z0-9])/g,
@@ -89,6 +89,8 @@ export const builtInShapes: readonly RegExp[] = [
 const shortestNationalNumber = 8;
 // The length of a card number of four groups of four digits, with separators.
 const sixteenDigitLength = 19;
+// A letter that is not Latin.
+const otherLetter = /[^\P{L}\p{Script=Latin}]/u;
 // The most trailing groups of digits dropped to find the end of a number.
 const mostDroppedGroups = 3;
 
@@ -210,9 +212,12 @@ function afterEscape(
 
 /**
  * Confirms a card number. Three digits after four groups of four are part of
- * it only when all of them pass as one number.
+ * it only when all of them pass as one number. A number without separators
+ * counts only when it starts with 2 to 6, as the numbers of the large card
+ * networks do; many timestamps and IDs would pass otherwise.
  */
 function confirmCard(value: string): RedactionRangeType | undefined {
+    if (/^[01789]\d+$/.test(value)) return undefined;
     if (isCreditCard(value)) return { start: 0, end: value.length };
     const shorter = value.slice(0, sixteenDigitLength);
     const isGrouped = /^\d{4}[ -]\d{4}[ -]/.test(value);
@@ -224,10 +229,12 @@ function confirmCard(value: string): RedactionRangeType | undefined {
 
 /**
  * Confirms an email address, without quotes or dots around it. A letter with
- * an accent, or of another alphabet, counts as a letter. When the whole run is
- * not an address, the part after the last such letter is tried, since text in
- * a language without spaces may stand right before an address. The `@` may be
- * written as `%40`, as in a URL.
+ * an accent, or of another alphabet, counts as a letter. A domain whose last
+ * label mixes Latin letters with others ends before the first other letter,
+ * since text in a language without spaces may stand right after an address.
+ * The same holds in front: when the whole run is not an address, the part
+ * after the last character outside ASCII before the `@` is tried. The `@` may
+ * be written as `%40`, as in a URL.
  */
 function confirmEmail(value: string): RedactionRangeType | undefined {
     if (value.includes("%40")) {
@@ -240,25 +247,47 @@ function confirmEmail(value: string): RedactionRangeType | undefined {
     const at = value.indexOf("@");
     let start = 0;
     while (value[start] === "." || value[start] === "'") start += 1;
-    // No domain holds two dots in a row, so the address ends before them.
-    const dots = value.indexOf("..", at);
-    let end = dots === -1 ? value.length : dots;
-    while (value[end - 1] === "." || value[end - 1] === "-") end -= 1;
-    // `isEmail` knows ASCII only, so one ASCII letter stands for any other.
-    const plain = value.replace(/\P{ASCII}/gu, "a");
-    if (isEmail(plain.slice(start, end))) return { start, end };
+    let end = findDomainEnd(value, at);
+    const lastLabel = value.slice(value.lastIndexOf(".", end - 1) + 1, end);
+    if (/\p{Script=Latin}/u.test(lastLabel) && otherLetter.test(lastLabel)) {
+        const other = at + value.slice(at).search(otherLetter);
+        end = findDomainEnd(value.slice(0, other), at);
+    }
+    if (isAddress(value.slice(start, end))) return { start, end };
 
     for (let index = at - 1; index >= start; index -= 1) {
         if (value.charCodeAt(index) <= 127) continue;
         let rest = index + 1;
         while (value[rest] === "." || value[rest] === "'") rest += 1;
 
-        return isEmail(value.slice(rest, end))
+        return isAddress(value.slice(rest, end))
             ? { start: rest, end }
             : undefined;
     }
 
     return undefined;
+}
+
+/** Where the domain after `at` ends, without the dots and hyphens after it. */
+function findDomainEnd(value: string, at: number): number {
+    // No domain holds two dots in a row, so the address ends before them.
+    const dots = value.indexOf("..", at);
+    let end = dots === -1 ? value.length : dots;
+    while (value[end - 1] === "." || value[end - 1] === "-") end -= 1;
+
+    return end;
+}
+
+/**
+ * Whether `value` is an email address. `isEmail` knows ASCII only, so one
+ * ASCII letter stands for any other, and `aa` for an `xn--` last label.
+ */
+function isAddress(value: string): boolean {
+    const plain = value
+        .replace(/\P{ASCII}/gu, "a")
+        .replace(/\.xn--[A-Za-z0-9-]+$/i, ".aa");
+
+    return isEmail(plain);
 }
 
 /**
@@ -281,10 +310,26 @@ function confirmIpv6(value: string): RedactionRangeType | undefined {
     while (value[end - 1] === ".") end -= 1;
     if (value[end - 1] === ":" && value[end - 2] !== ":") end -= 1;
     const address = value.slice(0, end);
-    // A bare `::` is more often punctuation than an address.
-    if (!/[0-9A-Fa-f]/.test(address)) return undefined;
+    // Short forms such as `[::2]` and `::add` are more often code.
+    if (!hasAddressGroups(address)) return undefined;
 
     return isIp({ text: address, version: 6 }) ? { start: 0, end } : undefined;
+}
+
+/**
+ * Whether `address` has at least three groups, or two with a digit. An IPv4
+ * address at the end stands for two groups.
+ */
+function hasAddressGroups(address: string): boolean {
+    const groups = address
+        .split(":")
+        .flatMap((group) => (group.includes(".") ? [group, group] : [group]))
+        .filter((group) => group !== "");
+
+    return (
+        groups.length >= 3 ||
+        groups.filter((group) => /\d/.test(group)).length >= 2
+    );
 }
 
 /**

@@ -331,6 +331,21 @@ describe("redactSecrets, more shapes", () => {
     });
 });
 
+describe("redactSecrets, a port followed by an address", () => {
+    it.each([
+        "GET http://localhost:3000,user=jane@example.com",
+        "jdbc:postgresql://db:5432;user=jane@example.com",
+    ])("leaves %s", (text) => {
+        expect(redactSecrets(text)).toBe(text);
+    });
+
+    it("still hides a password that starts with digits and a comma", () => {
+        expect(redactSecrets("redis://app:2024,Secret@host")).toBe(
+            "redis://app:[REDACTED]@host",
+        );
+    });
+});
+
 describe("redactSecrets, long values", () => {
     it("replaces a long URL password and a long Bearer value whole", () => {
         const long = "a1".repeat(6000);

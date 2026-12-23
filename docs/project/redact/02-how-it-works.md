@@ -60,6 +60,8 @@ restoreText({ text, vault });
 // "Mail jane@example.com"
 ```
 
+A card number written without separators counts only when it starts with 2 to 6, as the numbers of the large card networks do, so most timestamps and long IDs stay. An IPv6 address needs at least three groups, or two with a digit, so code such as `a[::2]` stays, and so does `::1`.
+
 A valid phone number written with `+` needs no country, but it is missed when a letter, a digit or `_` touches it. Without `+` a number is found only for the countries you name in `phoneCountries`, and not in what is written as a date, a time, a version, an IP address, a decimal, an amount or a reference number, so logs keep their timestamps. A phone number written like one of these is missed. Where two finds overlap, the one that starts first, then the longer one, is replaced whole, and the other is replaced from where it ends, so no part of either stays visible. A card number after other digits can so come out as two placeholders.
 
 <br />
@@ -105,7 +107,7 @@ anonymizeIpAddress("2001:db8:1:2::7");
 
 <h2 id="limits">⚠️ What redactSecrets cannot see</h2>
 
-A key from a known service has a prefix, and a URL password or a `Bearer` value has a place of its own, so they are found. A password that is an ordinary word in a sentence looks like any other word, so it stays. Keep such values out of the text in the first place. A URL password that holds `/`, `?` or `#` without percent-encoding is found only with at most 256 characters on each side of the first such mark, and not at all when it starts with digits and then one of the three.
+A key from a known service has a prefix, and a URL password or a `Bearer` value has a place of its own, so they are found. A password that is an ordinary word in a sentence looks like any other word, so it stays. Keep such values out of the text in the first place. A URL password that holds `/`, `?` or `#` without percent-encoding is found only with at most 256 characters on each side of the first such mark, and not at all when it starts with digits and then one of the three, or with digits, then `,` or `;` and a `name=`, since that reads as a port.
 
 ```ts
 import { redactSecrets } from "@sgx4u/redact-toolkit";

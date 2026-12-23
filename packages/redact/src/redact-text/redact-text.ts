@@ -13,8 +13,12 @@ import type {
  * Aadhaar numbers, PANs, UPI IDs, IBANs, US Social Security numbers written
  * in three groups, MAC addresses and the secrets `redactSecrets` finds. An
  * email address may have its `@` written as `%40`, as in a URL. An
- * address may hold letters with accents or of other alphabets; letters
- * written right before one with no space are hidden with it. A value right
+ * address may hold letters with accents or of other alphabets, also in its
+ * domain; letters written right before one with no space are hidden with it,
+ * and a domain in another alphabet is read up to white space, punctuation or
+ * the end of the text. A card number written without separators counts only
+ * when it starts with 2 to 6. An IPv6 address needs at least three groups, or
+ * two with a digit, so `::1` is not found. A value right
  * after an escape such as `\n` or `%3D` is found. A
  * no-break space counts as a space. With the secret kind on, the
  * `name@host` or `password@host` of a URL is not read as an address. The same value gets the

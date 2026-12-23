@@ -95,4 +95,9 @@ describe("redactUrl", () => {
             expect(performance.now() - started).toBeLessThan(2000);
         }
     });
+
+    it("does not read a port followed by an address as a password", () => {
+        const url = "http://localhost:3000,user=jane@example.com";
+        expect(redactUrl(url)).toBe(url);
+    });
 });

@@ -313,13 +313,14 @@ function listSecretPatterns(): SecretPatternType[] {
         // The password of `scheme://user:password@host`.
         {
             kind: "urlPassword",
-            expression: /:\/\/[^\s/?#"'<>:[]{0,256}:([^\s/?#"'<>]+)(?=@)/dg,
+            expression:
+                /:\/\/[^\s/?#"'<>:[]{0,256}:(?!\d{1,5}[,;][\w.-]{0,64}=)([^\s/?#"'<>]+)(?=@)/dg,
         },
         // A password that holds `/`, `?` or `#` without percent-encoding.
         {
             kind: "urlPassword",
             expression:
-                /:\/\/[^\s/?#"'<>:[]{0,256}:(?!\d{1,5}[/?#])([^\s"'<>@/?#]{0,256}[/?#][^\s"'<>@]{0,256})(?=@)/dg,
+                /:\/\/[^\s/?#"'<>:[]{0,256}:(?!\d{1,5}(?:[/?#]|[,;][\w.-]{0,64}=))([^\s"'<>@/?#]{0,256}[/?#][^\s"'<>@]{0,256})(?=@)/dg,
         },
     ];
 }

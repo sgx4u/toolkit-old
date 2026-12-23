@@ -179,6 +179,9 @@ function isUrlUserInformation(
         return false;
     }
 
+    // `host:3000,user=` before the match is a port and then a name.
+    if (/:\d{1,5}[,;][\w.-]{0,64}=$/.test(before)) return false;
+
     // A later `@` means the match is the user name, which may be an address.
     return !/^[^\s/?#"'<>]{0,512}@/.test(text.slice(end, end + 513));
 }

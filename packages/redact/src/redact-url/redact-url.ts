@@ -25,7 +25,8 @@ import type { RedactUrlArgumentsType } from "./redact-url.type.js";
  * secret. A secret in the path without a known shape stays. A password that
  * holds `/`, `?` or `#` should be percent-encoded; one that is not is still
  * hidden, unless it starts with digits and then one of the three, which
- * reads as a port. Nothing throws and no input is mutated.
+ * reads as a port, as do digits followed by `,` or `;` and a `name=`. Nothing
+ * throws and no input is mutated.
  *
  * @example
  * redactUrl("postgres://admin:hunter2@db.example.com/app")

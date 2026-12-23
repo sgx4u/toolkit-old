@@ -194,8 +194,52 @@ describe("redactText, more kinds", () => {
         ["jane@bücher.example", "[EMAIL_1]"],
         ["メールはjane@example.comです", "[EMAIL_1]です"],
         ["字..jane@example.com", "字..[EMAIL_1]"],
+        ["mail user@пример.рф", "mail [EMAIL_1]"],
+        ["mail taro@例え.jp.", "mail [EMAIL_1]."],
+        ["mail user@example.рф, ok", "mail [EMAIL_1], ok"],
+        ["mail user@example.xn--p1ai", "mail [EMAIL_1]"],
+        ["mail user@xn--e1afmkfd.xn--p1ai.", "mail [EMAIL_1]."],
+        ["jane@bücher.example.comです", "[EMAIL_1]です"],
+        ["jane@example.com。次", "[EMAIL_1]。次"],
     ])("hides the whole of an address with letters in %s", (text, expected) => {
         expect(redactText(text).text).toBe(expected);
+    });
+
+    it.each([
+        "ts=1734900015838 done",
+        "at 1734900015838000009 ns",
+        "id 7000000000000005",
+    ])("does not read the number in %s as a card", (text) => {
+        expect(redactText(text).text).toBe(text);
+    });
+
+    it.each([
+        ["card 2221000000000009", "card [CREDIT_CARD_1]"],
+        ["card 6011111111111117", "card [CREDIT_CARD_1]"],
+        ["card 1000 0000 0000 0008", "card [CREDIT_CARD_1]"],
+    ])("reads the card in %s", (text, expected) => {
+        expect(redactText(text).text).toBe(expected);
+    });
+
+    it.each(["print(a[::2])", "div::add", "x[1::]", "Foo::Bad"])(
+        "does not read an IPv6 address in %s",
+        (text) => {
+            expect(redactText(text).text).toBe(text);
+        },
+    );
+
+    it.each([
+        ["from fe80::1", "from [IP_ADDRESS_1]"],
+        ["from a:b::c", "from [IP_ADDRESS_1]"],
+        ["from ::ffff:10.0.0.1", "from [IP_ADDRESS_1]"],
+    ])("reads the IPv6 address %s", (text, expected) => {
+        expect(redactText(text).text).toBe(expected);
+    });
+
+    it("reads an address after a URL with a port", () => {
+        expect(
+            redactText("http://localhost:3000,user=jane@example.com").text,
+        ).toBe("http://localhost:3000,user=[EMAIL_1]");
     });
 
     it.each([

@@ -45,7 +45,9 @@ function findPasswordRanges(url: string): RedactionRangeType[] {
         if (authority.startsWith("[") || /^\d+$/.test(port)) return [];
         at = url.lastIndexOf("@") - from;
     }
-    if (at <= colon + 1) return [];
+    // `host:3000,user=jane@example.com` is a port and then an address.
+    const isPort = /^\d{1,5}[,;][\w.-]{0,64}=/.test(authority.slice(colon + 1));
+    if (isPort || at <= colon + 1) return [];
 
     return [{ start: from + colon + 1, end: from + at }];
 }

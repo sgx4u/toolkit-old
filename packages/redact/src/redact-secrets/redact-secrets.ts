@@ -23,10 +23,11 @@ import type {
  * characters is not. A URL password that holds `/`, `?` or `#` without
  * percent-encoding is found only with at most 256 characters before the first
  * such mark and 256 after it. One that starts with digits and then one of the
- * three reads as a port and is not found. Other text is left unchanged. Of matches that
+ * three reads as a port and is not found. So does one that starts with digits,
+ * then `,` or `;` and a `name=`. Other text is left unchanged. Of matches that
  * overlap, the earliest, then the longest, is replaced, and one that runs
  * past it is replaced from where it ends. The default replacement is `[REDACTED]`.
- * Nothing throws and no input is mutated.
+ * No input is mutated. An error thrown by your own `replacement` is not caught.
  *
  * @example
  * redactSecrets("token ghp_abcdefghijklmnopqrstuvwxyz1234567890")
