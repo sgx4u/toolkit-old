@@ -75,7 +75,7 @@ calculateLoanPayment({
 - **A money value is `{ amount, currency }`.** `amount` is a safe integer of minor units, such as cents, and `currency` is three capital letters. It is plain data, so it goes through JSON and a database as it is.
 - **Minor digits follow ISO 4217**, from a table in the package: 0 for JPY, 2 for USD and HUF, 3 for KWD.
 - **A rate is in percent.** 18 is 18%, for tax, discount and interest.
-- **Rounding happens once**, at the end of a calculation, with a named mode: `"halfExpand"` by default, and `"halfEven"` for conversion. Parts always add up to their total.
+- **Amounts are rounded as they are reported**, with a named mode: `"halfExpand"` by default, and `"halfEven"` for conversion. A single result is rounded once, at the end. Each line of `sumLineItems`, each discount and each tax is rounded as it is listed, so the listed parts add up to the total.
 - **A wrong argument throws a `RangeError`** that names the function: mixed currencies, an unsafe result, a negative count. For text it cannot read exactly, `parseMoney` gives `undefined` and `fromMajorUnits` throws.
 - **Nothing is mutated.**
 

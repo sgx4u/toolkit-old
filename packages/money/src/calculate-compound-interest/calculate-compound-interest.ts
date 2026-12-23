@@ -18,9 +18,10 @@ const maximumPeriods = 1_000_000;
  *
  * The interest of a period is `rate / periodsPerYear` percent, and a deposit is
  * made once in each period, at its end or at its start. It is the `FV` of a
- * spreadsheet. The value is rounded once. It is exact for a few thousand
- * periods, such as 100 years of months; beyond that it is worked out in
- * floating point, so a very large one can be some minor units off.
+ * spreadsheet. The value is rounded once. It is exact while the powers stay
+ * short enough, as for 100 years of months at a rate such as `8.25`. A longer
+ * plan, or a rate with many decimals such as `16 / 3`, is worked out in
+ * floating point, so a very large value can be some minor units off.
  *
  * @throws {@link RangeError} When the principal or deposit is not money, the
  * currencies differ, `rate` is negative or not finite, `periodsPerYear` is not

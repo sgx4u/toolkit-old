@@ -1,5 +1,5 @@
 import type { MoneyType } from "../types/money.type.js";
-import { assertCurrencyCode, toMoney } from "../utils/money.util.js";
+import { assertCurrencyCode } from "../utils/money.util.js";
 
 /**
  * Creates a money value from minor units and a currency code.
@@ -17,5 +17,13 @@ import { assertCurrencyCode, toMoney } from "../utils/money.util.js";
 export function createMoney({ amount, currency }: MoneyType): MoneyType {
     assertCurrencyCode(currency, "createMoney", "currency");
 
-    return toMoney(amount, currency.toUpperCase(), "createMoney");
+    // `Number(amount)` would read a missing amount such as `null` as 0.
+    if (!Number.isSafeInteger(amount)) {
+        throw new RangeError(
+            `createMoney: amount must be a safe integer of minor units, received ${amount}`,
+        );
+    }
+
+    // Adding 0 turns -0 into 0.
+    return { amount: amount + 0, currency: currency.toUpperCase() };
 }

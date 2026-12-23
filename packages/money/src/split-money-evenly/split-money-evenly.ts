@@ -9,7 +9,8 @@ const maximumCount = 100_000;
 /**
  * Splits a money value into equal parts that add up to it exactly.
  *
- * The parts differ by at most one minor unit, and the larger ones come first.
+ * The parts differ by at most one minor unit, and those larger in size come
+ * first, so -10.00 in 3 is -3.34, -3.33 and -3.33.
  *
  * @throws {@link RangeError} When `money` is not money or `count` is not a
  * whole number from 1 to 100000.

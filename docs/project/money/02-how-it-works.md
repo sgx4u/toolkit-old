@@ -14,7 +14,7 @@
 <h2 id="table-of-contents">📑 Table of contents</h2>
 
 - [Minor units](#minor-units)
-- [Rounding once](#rounding)
+- [Rounding](#rounding)
 - [Parts that add up](#parts)
 - [Text in and out](#text)
 - [Loans and returns](#finance)
@@ -41,9 +41,9 @@ Arithmetic on two currencies throws, and so does a result outside the safe integ
 
 <br />
 
-<h2 id="rounding">🎯 Rounding once</h2>
+<h2 id="rounding">🎯 Rounding</h2>
 
-Factors, rates and unit prices are read as the decimals they are written as. The exact result is rounded once, at the end, with a mode you can name. Tax is rounded half away from zero by default and conversion half to even.
+Factors, rates and unit prices are read as the decimals they are written as. A single result is worked out exactly and rounded once, at the end, with a mode you can name. Where the parts are listed, such as the lines of an invoice or a list of discounts, each is rounded as it is listed, so they add up to the total. Tax is rounded half away from zero by default and conversion half to even.
 
 ```ts
 import { multiplyMoney } from "@sgx4u/money-toolkit";
@@ -52,7 +52,7 @@ multiplyMoney({ money: { amount: 100, currency: "USD" }, factor: "1.005" });
 // { amount: 101, currency: "USD" }
 ```
 
-Interest and loan payments are exact for a few thousand periods, such as 100 years of months. Longer ones are worked out in floating point before the one rounding, and a rate of return is a floating-point number that is not rounded.
+Interest and loan payments are exact for ordinary plans, such as 100 years of months at a rate with two decimals. Longer ones, or rates with many decimals, are worked out in floating point before the rounding, and a rate of return is a floating-point number that is not rounded.
 
 <br />
 
@@ -74,7 +74,7 @@ allocateMoney({
 
 <h2 id="text">📝 Text in and out</h2>
 
-`formatMoney` shows the digits of the currency, and `parseMoney` reads such text back for the currency you name. A suffix such as `K` or `lakh` is part of the amount. A sign or code of another currency gives `undefined`; `$`, `kr` and other shared signs count for every currency that uses them, and text with no sign is read as your currency.
+`formatMoney` shows the digits of the currency, and `parseMoney` reads such text back for the currency you name. A suffix such as `K` or `lakh` is part of the amount; the compact forms of a few locales, such as `bn`, `si` and `sw`, are not read and give `undefined`. A sign or code of another currency gives `undefined`; `$`, `kr` and other shared signs count for every currency that uses them, and text with no sign is read as your currency.
 
 ```ts
 import { formatMoney, parseMoney } from "@sgx4u/money-toolkit";

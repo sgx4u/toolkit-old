@@ -43,9 +43,9 @@ Callers add, split, tax, discount and convert money without losing or creating a
 3. `addMoney`, `subtractMoney`, `multiplyMoney`, `divideMoney`, `sumMoney`, `sumMoneyByCurrency` and `compareMoney` do arithmetic. Arithmetic on two currencies throws, and a result outside the safe integer range throws instead of rounding.
 4. `allocateMoney` and `splitMoneyEvenly` return parts that always sum to the input exactly, giving the remainder to the largest fractions, as `allocateByWeights` of `number` does.
 5. `addTax`, `extractTax`, `addTaxes` and `extractTaxes` work out one or several taxes, compound ones included. `applyDiscount`, `applyDiscounts`, `roundToCashIncrement`, `sumLineItems` (with the tax of each rate) and `calculateTieredAmount` (graduated or volume) price a sale.
-6. Each rounds once, at the end, with a named rounding mode: half-even by default for conversion (`convertMoney`), half-up for the rest.
+6. Each rounds with a named rounding mode: half-even by default for conversion (`convertMoney`), half-up for the rest. A single result is rounded once, at the end; a line amount, a discount or a tax that is reported on its own is rounded as it is reported.
 7. A rate is in percent everywhere: 18 is 18%.
-8. `formatMoney`, `formatMoneyCompact` and `formatMoneyRange` write amounts for a locale with the ISO digits, and `parseMoney` reads such text back, compact amounts included, or gives `undefined`, also for a mark of another currency.
+8. `formatMoney`, `formatMoneyCompact` and `formatMoneyRange` write amounts for a locale with the ISO digits, and `parseMoney` reads such text back, or gives `undefined`, also for a mark of another currency. Compact amounts are read too, except the compact forms of a few locales, which give `undefined`.
 9. `calculateCompoundInterest`, `calculateLoanPayment`, `createAmortizationSchedule` and `calculateInternalRateOfReturn` cover interest, loans and the yearly return of dated cash flows.
 
 **Out of scope:** exchange rates, which the caller supplies; accounting ledgers, payment providers, the tax rules of a country, decimals of any precision; an amount in words, which is `spellCurrency` of the [`language`](../language/README.md) package; checking a currency code, which is the [`validate`](../validate/README.md) package's; the split of Indian GST into CGST, SGST and IGST, which is `calculateGst` of the [`india`](../india/README.md) package. No function of its own for a negated or absolute amount, equality, a shared currency, the smallest or largest of a list, a percentage of an amount, simple interest or an effective rate: each is one short expression.
@@ -76,7 +76,7 @@ One entry point, `@sgx4u/money-toolkit`, with tree-shakeable named exports that 
 - Names and types follow [verification/D-001](../verification/README.md#d-001) and [D-002](../verification/README.md#d-002): abbreviations are ordinary words, public shapes are `type`.
 - The package is not published. Until its first release a change carries no changeset. Do not bump the version, publish, tag or edit `release.yml`.
 - No floating-point money: every amount is a safe integer of minor units, and every function checks it.
-- Round once, at the end of a calculation, with a named mode. Never round between steps.
+- Round with a named mode, only where an amount is reported: a single result once, at the end, and each reported line amount, discount and tax as it is listed, so the listed parts add up to the total. Never round a value that is only a step towards one amount.
 - Parsing, rounding and splitting come from the [`number`](../number/README.md) package. A product or quotient is kept as an exact `bigint` fraction until `number` rounds it.
 - Minor digits come from the table in `src/data/currency-exponents.data.ts`: the ISO 4217 currencies whose digits are not 2, with its source and check date. `formatMoney` and its siblings pass them to `Intl`, whose own defaults differ for some currencies and change between versions.
 - A wrong argument throws a `RangeError` named after the function; only `parseMoney` gives `undefined`, for text it cannot read exactly.
