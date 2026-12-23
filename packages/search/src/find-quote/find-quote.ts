@@ -31,8 +31,9 @@ type FoldedTextType = { folded: string; starts: number[]; ends: number[] };
  * punctuation. The quote matches whole words: where it begins or ends with a
  * letter or a digit, it does not stop inside a word or a number of the
  * source, so `we can` is not in `we cannot`. Chinese, Japanese, Thai and
- * other scripts written without spaces need no such break. The result is the first place, as `{ start, end }` in the
- * source, so `text.slice(start, end)` is the passage as the source writes it.
+ * other scripts written without spaces need no such break. The result is the
+ * first place, as `{ start, end }` in the source, so
+ * `text.slice(start, end)` is the passage as the source writes it.
  * A quote that is not there, or an empty one, gives `undefined`. Nothing
  * throws and no input is mutated.
  *
