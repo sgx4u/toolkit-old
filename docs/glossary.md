@@ -499,6 +499,13 @@
 
 <br />
 
+<h2 id="zip-words">🗜️ Zip words</h2>
+
+- **Entry** — one file or folder listed in a ZIP archive. See [zip](./brain/modules/zip/README.md).
+- **ZIP bomb** — a small archive that unpacks to an enormous size.
+- **Zip slip** — a path in an archive, such as `../x`, that writes a file outside the folder it is unpacked into.
+- **ZIP64** — the extension of the format for more than 65,535 files or 4 GB.
+
 <h2 id="xml-words">📰 XML words</h2>
 
 - **CDATA section** — text between `<![CDATA[` and `]]>`, in which `<` and `&` stand for themselves. See [xml](./brain/modules/xml/README.md).
