@@ -6,7 +6,11 @@ import { readDuration } from "./duration.util.js";
 import { addGregorianDays } from "./gregorian.util.js";
 import { formatIcsStamp, moveWallTime } from "./ics-date.util.js";
 import { formatRecurrenceText, readRecurrenceRule } from "./recurrence.util.js";
-import { instantFromWallTime, readDateParts } from "./time-zone.util.js";
+import {
+    instantFromWallTime,
+    readDateParts,
+    resolveTimeZone,
+} from "./time-zone.util.js";
 
 /**
  * Finds the exclusive end of an event.
@@ -82,6 +86,33 @@ function readEnd({
             overflow: "constrain",
         })
     );
+}
+
+/**
+ * Finds the zone of each series: the events without a `recurrenceId`, by
+ * `uid`. The `recurrenceId` of a replacement event is read in that zone.
+ *
+ * A series takes the zone of its rule, else its own, else `timeZone`. A zone
+ * that cannot be used is left out.
+ */
+export function readIcsSeriesTimeZones({
+    events,
+    timeZone,
+}: {
+    events: readonly IcsCalendarEventType[];
+    timeZone: string;
+}): Map<string, string> {
+    const zones = new Map<string, string>();
+    for (const event of events) {
+        if (event.recurrenceId !== undefined) continue;
+
+        const zone = resolveTimeZone({
+            timeZone: event.recurrence?.timeZone ?? event.timeZone ?? timeZone,
+        });
+        if (zone !== undefined) zones.set(event.uid, zone);
+    }
+
+    return zones;
 }
 
 /** How an event repeats: its `RRULE` line, and the dates that line cannot hold. */
