@@ -11,6 +11,10 @@ type GlobalNameType =
     | "URL"
     | "URLSearchParams"
     | "Blob"
+    | "File"
+    | "CryptoKey"
+    | "ImageData"
+    | "WebSocket"
     | "FormData"
     | "Headers"
     | "Request"
@@ -41,6 +45,17 @@ type IntlNameType =
     | "RelativeTimeFormat"
     | "Segmenter";
 
+/** Classes of the `Temporal` namespace. */
+type TemporalNameType =
+    | "Instant"
+    | "ZonedDateTime"
+    | "PlainDate"
+    | "PlainTime"
+    | "PlainDateTime"
+    | "PlainYearMonth"
+    | "PlainMonthDay"
+    | "Duration";
+
 /** An object of a global class, or `never` when the class is not declared. */
 type GlobalInstanceType<Name extends string> = Name extends unknown
     ? typeof globalThis extends Record<Name, { prototype: infer Instance }>
@@ -57,6 +72,27 @@ type IntlInstanceType<Name extends string> = Name extends unknown
         ? DeclaredType<Instance>
         : never
     : never;
+
+/**
+ * An object of a `Temporal` class, or `never` when the class is not declared.
+ * `Temporal` is read from the globals, so the `lib` need not have it.
+ */
+type TemporalInstanceType<Name extends string> = Name extends unknown
+    ? typeof globalThis extends {
+          Temporal: Record<Name, { prototype: infer Instance }>;
+      }
+        ? DeclaredType<Instance>
+        : never
+    : never;
+
+/**
+ * An object of an event class: a global whose name ends in `Event` and that is
+ * an `Event`, such as `CustomEvent` or `MouseEvent`.
+ */
+type EventInstanceType = Extract<
+    GlobalInstanceType<Extract<keyof typeof globalThis, `${string}Event`>>,
+    GlobalInstanceType<"Event">
+>;
 
 /** Drops an empty declaration, which every object would match. */
 type DeclaredType<Instance> =
@@ -82,9 +118,12 @@ export type AtomType =
     | Function
     | ClassType;
 
-/** The listed global and `Intl` classes the project declares. */
+/** The listed classes and the event classes the project declares. */
 export type ClassType =
-    GlobalInstanceType<GlobalNameType> | IntlInstanceType<IntlNameType>;
+    | GlobalInstanceType<GlobalNameType>
+    | EventInstanceType
+    | IntlInstanceType<IntlNameType>
+    | TemporalInstanceType<TemporalNameType>;
 
 /**
  * Whether the data of a value of this type is outside its own properties: a DOM

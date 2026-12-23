@@ -1,4 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unsafe-function-type -- `Function` is one of the built-ins */
+// Declares `Temporal` for the tests only; the types compile without it.
+/// <reference lib="esnext.temporal" />
 import { describe, expectTypeOf, it } from "vitest";
 import type * as T from "./index.js";
 
@@ -22,6 +24,19 @@ type BuiltIns = {
     url: URL;
     params: URLSearchParams;
     blob: Blob;
+    file: File;
+    cryptoKey: CryptoKey;
+    socket: WebSocket;
+    custom: CustomEvent<number>;
+    message: MessageEvent;
+    instant: Temporal.Instant;
+    zoned: Temporal.ZonedDateTime;
+    plainDate: Temporal.PlainDate;
+    plainTime: Temporal.PlainTime;
+    plainDateTime: Temporal.PlainDateTime;
+    yearMonth: Temporal.PlainYearMonth;
+    monthDay: Temporal.PlainMonthDay;
+    duration: Temporal.Duration;
     form: FormData;
     headers: Headers;
     request: Request;
@@ -51,6 +66,19 @@ type BuiltIns = {
 };
 
 type BuiltIn = BuiltIns[keyof BuiltIns];
+
+/** The built-ins that write themselves as text in JSON. */
+type Temporals = Pick<
+    BuiltIns,
+    | "instant"
+    | "zoned"
+    | "plainDate"
+    | "plainTime"
+    | "plainDateTime"
+    | "yearMonth"
+    | "monthDay"
+    | "duration"
+>;
 
 /** The names of the built-ins a result changed. */
 type Changed<Result extends Partial<Record<keyof BuiltIns, unknown>>> = {
@@ -190,6 +218,11 @@ describe("paths into a built-in", () => {
     it("read as undefined", () => {
         type Read<Path extends string> = T.PathValue<BuiltIns, Path>;
         expectTypeOf<Read<"url.href">>().toBeUndefined();
+        expectTypeOf<Read<"file.name">>().toBeUndefined();
+        expectTypeOf<Read<"custom.detail">>().toBeUndefined();
+        expectTypeOf<Read<"message.data">>().toBeUndefined();
+        expectTypeOf<Read<"cryptoKey.type">>().toBeUndefined();
+        expectTypeOf<Read<"plainDate.year">>().toBeUndefined();
         expectTypeOf<Read<"params.size">>().toBeUndefined();
         expectTypeOf<Read<"headers.get">>().toBeUndefined();
         expectTypeOf<Read<"encoder.encoding">>().toBeUndefined();
@@ -223,7 +256,16 @@ describe("a built-in in JSON", () => {
     it("is what JSON.stringify writes", () => {
         type Data = Omit<
             BuiltIns,
-            "call" | "run" | "text" | "date" | "url" | "bytes" | "event"
+            | "call"
+            | "run"
+            | "text"
+            | "date"
+            | "url"
+            | "bytes"
+            | "event"
+            | "custom"
+            | "message"
+            | keyof Temporals
         >;
         type Sent = T.Jsonify<Data>;
         expectTypeOf<
@@ -248,6 +290,47 @@ describe("a built-in in JSON", () => {
             url: string;
             event: { isTrusted?: boolean };
         }>();
+    });
+
+    it("writes a Temporal value as text", () => {
+        expectTypeOf<T.Jsonify<Temporals>>().toEqualTypeOf<{
+            [Name in keyof Temporals]: string;
+        }>();
+    });
+
+    it("writes nothing of a file or an event but isTrusted", () => {
+        type Sent = T.Jsonify<{
+            upload: File;
+            custom: CustomEvent<number>;
+            message: MessageEvent;
+        }>;
+        expectTypeOf<Sent>().toEqualTypeOf<{
+            upload: Record<string, never>;
+            custom: { isTrusted?: boolean };
+            message: { isTrusted?: boolean };
+        }>();
+    });
+
+    it("keeps the data of a plain object with the fields of a file", () => {
+        type Meta = {
+            name: string;
+            size: number;
+            type: string;
+            lastModified: number;
+        };
+        expectTypeOf<T.Jsonify<Meta>>().toEqualTypeOf<Meta>();
+        expectTypeOf<
+            T.PathValue<{ f: Meta }, "f.name">
+        >().toEqualTypeOf<string>();
+    });
+
+    it("keeps the data of an event class with members of its own", () => {
+        class Saved extends Event {
+            orderId = 1;
+        }
+        expectTypeOf<
+            T.PathValue<{ saved: Saved }, "saved.orderId">
+        >().toEqualTypeOf<number>();
     });
 
     it("keeps the data of a subclass with members of its own", () => {

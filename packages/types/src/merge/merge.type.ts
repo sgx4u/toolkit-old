@@ -9,7 +9,9 @@ import type { Simplify } from "../simplify/simplify.type.js";
  * one holds either value, and is optional only when the first one is. So does a
  * key the second type may hold only through an index signature. Index
  * signatures stay. A union is merged member by member, and `null` or
- * `undefined` adds nothing.
+ * `undefined` adds nothing. A type cannot tell the prototype methods of a class
+ * instance from its own properties, so they stay, though a real spread drops
+ * them.
  *
  * @example
  * type Settings = Merge<{ port: number; host: string }, { port?: string }>;

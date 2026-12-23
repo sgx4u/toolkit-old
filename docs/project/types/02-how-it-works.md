@@ -110,7 +110,7 @@ type Column = SnakeCase<"userID">;
 // "user_id"
 ```
 
-Only ASCII characters and the apostrophe `’` separate words, and only ASCII digits are digits. Any other symbol or space outside ASCII is read as a letter without a case, so it can form a word of its own: `SnakeCase<"ab😀cd">` is `"ab_😀_cd"`, as the function writes it. The function drops a symbol such as `—`, and the type keeps it.
+Only ASCII characters and the apostrophe `’` separate words, and only ASCII digits are digits. Any other symbol or space outside ASCII is read as a letter without a case, so it can form a word of its own: `SnakeCase<"ab😀cd">` is `"ab_😀_cd"`, as the function writes it. The function drops a symbol such as `—`, and the type keeps it. A combining mark other than the common Latin accents is read the same way: `SnakeCase<"a\u0323">`, an `a` with a separate dot below, splits the two, while the function keeps them together.
 
 <br />
 

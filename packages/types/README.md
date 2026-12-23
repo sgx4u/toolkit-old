@@ -89,8 +89,10 @@ A type that walks into an object leaves these as they are:
 - Primitives, functions (a property typed `Function` too) and classes
 - `Date`, `RegExp`, promises, `WeakMap`, `WeakSet`, `ArrayBuffer`, `DataView` and typed arrays
 - `Map` and `Set`, though `DeepPartial` and `DeepReadonly` walk into their values
-- `URL`, `URLSearchParams`, `Blob`, `FormData`, `Headers`, `Request`, `Response`, `AbortController`, `AbortSignal`, `ReadableStream`, `WritableStream`, `TransformStream`, `Event`, `EventTarget`, `Node`, `SharedArrayBuffer`, `WeakRef`, `TextEncoder`, `TextDecoder` and `DOMException`, when your `lib` or installed types declare them. The DOM library is not needed
+- `URL`, `URLSearchParams`, `Blob`, `File`, `CryptoKey`, `ImageData`, `WebSocket`, `FormData`, `Headers`, `Request`, `Response`, `AbortController`, `AbortSignal`, `ReadableStream`, `WritableStream`, `TransformStream`, `Event`, `EventTarget`, `Node`, `SharedArrayBuffer`, `WeakRef`, `TextEncoder`, `TextDecoder` and `DOMException`, when your `lib` or installed types declare them. The DOM library is not needed
+- The event classes, such as `CustomEvent`, `MessageEvent` and `MouseEvent`: every global named `…Event` that is an `Event`. An event class of your own with other members holds data; one that adds only what such a class has, such as `detail`, reads as that class
 - `Intl.Collator`, `DateTimeFormat`, `DisplayNames`, `ListFormat`, `Locale`, `NumberFormat`, `PluralRules`, `RelativeTimeFormat` and `Segmenter`
+- The `Temporal` classes, such as `Temporal.PlainDate` and `Temporal.Instant`, when your `lib` or installed types declare them
 - A value typed `Error` or `AggregateError`
 
 Errors need care, since a log record or an API error has the same shape as an `Error`:
