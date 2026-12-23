@@ -153,7 +153,10 @@ function skipFlowSpace(cursor: YamlCursorType, parentIndent: number): void {
             character !== "#" &&
             character !== undefined
         ) {
-            refuse(cursor, "a line inside [] or {} is not indented enough");
+            refuse(
+                cursor,
+                `a line inside [] or {} is not indented enough, ${nameOpening(cursor)}`,
+            );
         }
     }
 }
@@ -276,10 +279,19 @@ function takeSeparator(
     const character = cursor.text[cursor.position];
     if (character === ",") cursor.position++;
     else if (character === undefined) refuseUnclosed(cursor);
-    else if (character !== mark) refuse(cursor, `expected , or ${mark}`);
+    else if (character !== mark) {
+        const opening =
+            cursor.line === cursor.flowLine ? "" : `, ${nameOpening(cursor)}`;
+        refuse(cursor, `expected , or ${mark}${opening}`);
+    }
 }
 
 /** Stops the reading at a text that ends inside `[]` or `{}`. */
 function refuseUnclosed(cursor: YamlCursorType): never {
     refuse(cursor, "[] or {} is not closed", cursor.flowLine);
+}
+
+/** Says in a reason where the innermost open `[]` or `{}` starts. */
+function nameOpening(cursor: YamlCursorType): string {
+    return `in the [] or {} opened on line ${cursor.flowLine}`;
 }

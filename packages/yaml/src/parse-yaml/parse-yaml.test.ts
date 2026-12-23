@@ -248,7 +248,38 @@ describe("parseYaml", () => {
         ["{[a]: b}", "a key must be text", 1],
         ["a: b: c", "a map cannot start here", 1],
         ["a: - b", "a list cannot start here", 1],
-        ["a: [1,\n2]", "a line inside [] or {} is not indented enough", 2],
+        [
+            "a: [1,\n2]",
+            "a line inside [] or {} is not indented enough, in the [] or {} opened on line 1",
+            2,
+        ],
+        [
+            'a: "abc\nb: 2',
+            "a line of quoted text is not indented enough, in the quote opened on line 1",
+            2,
+        ],
+        [
+            "a: 'abc\n\nb: 2",
+            "a line of quoted text is not indented enough, in the quote opened on line 1",
+            3,
+        ],
+        [
+            "a: [1, 2\nb: 3",
+            "a line inside [] or {} is not indented enough, in the [] or {} opened on line 1",
+            2,
+        ],
+        [
+            "a: {x: 1\nb: 3",
+            "a line inside [] or {} is not indented enough, in the [] or {} opened on line 1",
+            2,
+        ],
+        [
+            "a: {x: 1\n  y: 2",
+            "expected , or }, in the [] or {} opened on line 1",
+            2,
+        ],
+        ["a: [1\n}", "expected , or ], in the [] or {} opened on line 1", 2],
+        ["a: [1}", "expected , or ]", 1],
         ["a: [1", "[] or {} is not closed", 1],
         ["a: 'x", "a quote is not closed", 1],
         ['a: "\\q"', "an escape in double quoted text is not valid", 1],
@@ -367,18 +398,20 @@ describe("parseYaml", () => {
         ],
         ["- k: [\n    [x\n  ]\n  ]\n  j: 1", [{ k: [["x"]], j: 1 }]],
         ["- [\n  a\n]", [["a"]]],
+        ["a: [[1\n], 2]", { a: [[1], 2] }],
+        ["a: {x: [1\n], y: 2}", { a: { x: [1], y: 2 } }],
     ])("reads a closing mark at the column of its key: %j", (text, value) => {
         expect(parseYaml(text)).toEqual({ success: true, value });
     });
 
-    it.each(["a:\n  b: [\n    1\n]", "a: [\n  1\n, 2]"])(
-        "refuses %j, which is not indented enough",
-        (text) => {
-            expect(parseYaml(text)).toMatchObject({
-                reason: "a line inside [] or {} is not indented enough",
-            });
-        },
-    );
+    it.each([
+        ["a:\n  b: [\n    1\n]", 2],
+        ["a: [\n  1\n, 2]", 1],
+    ])("refuses %j, which is not indented enough", (text, openLine) => {
+        expect(parseYaml(text)).toMatchObject({
+            reason: `a line inside [] or {} is not indented enough, in the [] or {} opened on line ${openLine}`,
+        });
+    });
 
     it("reads 500 levels and a key of 1024 characters", () => {
         const key = "a".repeat(1024);

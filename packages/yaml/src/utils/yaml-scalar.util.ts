@@ -221,7 +221,10 @@ function foldQuotedBreak(
             character !== undefined &&
             indent <= parentIndent
         ) {
-            refuse(cursor, "a line of quoted text is not indented enough");
+            refuse(
+                cursor,
+                `a line of quoted text is not indented enough, in the quote opened on line ${openLine}`,
+            );
         }
     }
 

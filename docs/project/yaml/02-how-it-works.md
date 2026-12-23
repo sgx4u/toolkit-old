@@ -32,9 +32,20 @@ parseYaml("image: !Ref AmiId");
 // { success: false, reason: "the tag !Ref is not read", line: 1 }
 ```
 
-The line is the line of what is wrong: a repeated key, a tag its value does not fit, or the place where an unclosed quote or bracket opens.
+The line is the line of what is wrong, such as a repeated key or a tag its value does not fit. A quote, `[` or `{` that is still open at the end of the text or at a document mark gives the line where it opens.
 
-One thing is read that YAML 1.2 asks to be written differently: a closing `]` or `}` may stand at the column of its key.
+A forgotten closing mark is often met earlier, at a line that is not indented enough, such as the next key. Then `line` is that line, and the reason names the line the quote or bracket opened on. A missing `,`, `]` or `}` met on a later line does the same.
+
+```ts
+import { parseYaml } from "@sgx4u/yaml-toolkit";
+
+parseYaml("a: [1, 2\nb: 3");
+// { success: false, reason: "a line inside [] or {} is not indented enough, in the [] or {} opened on line 1", line: 2 }
+```
+
+Other text after a missing closing mark may stop the reading with its own reason and line.
+
+One thing is read that YAML 1.2 asks to be written differently: a line inside `[]` or `{}` that starts with `]` or `}` may stand at the column of the key, or of the `- `, that holds them.
 
 <br />
 

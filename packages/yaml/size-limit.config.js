@@ -4,14 +4,14 @@ const sizeLimitConfig = [
         name: "parseYaml",
         path: "dist/index.js",
         import: "{ parseYaml }",
-        limit: "5.42 kB",
+        limit: "5.46 kB",
         brotli: true,
     },
     {
         name: "parseYamlDocuments",
         path: "dist/index.js",
         import: "{ parseYamlDocuments }",
-        limit: "5.4 kB",
+        limit: "5.45 kB",
         brotli: true,
     },
     {
@@ -24,7 +24,7 @@ const sizeLimitConfig = [
     {
         name: "root",
         path: "dist/index.js",
-        limit: "6.1 kB",
+        limit: "6.16 kB",
         brotli: true,
     },
 ];

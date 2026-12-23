@@ -15,10 +15,12 @@ import type {
  * A text it cannot read exactly is refused, not read in part: more than one
  * document, a tag outside the core schema, a key written with `?`, a key that
  * is a list or a map, an empty or `null` key, a repeated key, a tab as
- * indentation, a whole number above `Number.MAX_SAFE_INTEGER`, nesting deeper
- * than 500 levels and aliases that expand to more than about a million values
- * and characters. A text that is not YAML is refused too, except that a
- * closing `]` or `}` may stand at the column of its key. Nothing throws.
+ * indentation, a whole number above `Number.MAX_SAFE_INTEGER` or below
+ * `Number.MIN_SAFE_INTEGER`, nesting deeper than 500 levels and aliases that
+ * expand to more than about a million values and characters. A text that is
+ * not YAML is refused too, except that a line inside `[]` or `{}` that starts
+ * with `]` or `}` may stand at the column of the key, or of the `- `, that
+ * holds them. Nothing throws.
  *
  * The call takes the bare text or one arguments object.
  *

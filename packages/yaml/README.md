@@ -19,7 +19,7 @@
 
 `@sgx4u/yaml-toolkit` reads and writes YAML, for config files, CI workflows, Compose files, manifests, OpenAPI files and the front matter of documents. It has no dependencies.
 
-**It does not read all of YAML.** A text is read exactly as YAML 1.2 reads it, or it is refused with a reason and a line number; see [what is refused](#refused). The one allowance is a [closing mark at the column of its key](#closing-mark). A tool that must read any YAML its users have needs a full library, such as `yaml`.
+**It does not read all of YAML.** A text is read exactly as YAML 1.2 reads it, or it is refused with a reason and a line number; see [what is refused](#refused). The one allowance is where a [closing mark may stand](#closing-mark). A tool that must read any YAML its users have needs a full library, such as `yaml`.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover.
 
@@ -82,10 +82,10 @@ Valid YAML that is refused:
 - Tags outside the core schema, such as `!Ref`, `!reference`, `!!binary` and `!!set`.
 - Directives other than `%YAML 1.2`.
 - An indentation digit after `|` or `>` on a block that is the whole document.
-- A whole number above `Number.MAX_SAFE_INTEGER`, and a number too large for a float.
+- A whole number above `Number.MAX_SAFE_INTEGER` or below `Number.MIN_SAFE_INTEGER`, and a number too large for a float.
 - A second document in `parseYaml`; `parseYamlDocuments` reads them.
 - Nesting deeper than 500 levels, and aliases that expand to more than 1,000,000 values and characters.
-- A control character, a lone surrogate, and `U+007F` or a byte order mark outside quotes.
+- A control character or a lone surrogate written raw (the escape `"\uD800"` is read), and `U+007F` or a byte order mark outside quotes.
 
 Template files, such as Helm charts with `{{ }}` outside quotes, are not YAML until they are rendered.
 
@@ -93,12 +93,14 @@ Of the public [YAML test suite](https://github.com/yaml/yaml-test-suite), 240 of
 
 <h3 id="closing-mark">A closing mark at its key's column</h3>
 
-A closing `]` or `}` may stand at the column of the key, or of the `- `, that opened it. YAML 1.2 asks for it to be indented further, but the meaning is clear and many files are written this way.
+YAML 1.2 asks for every line inside `[]` or `{}` to be indented further than the key, or the `- `, that holds them. Here a line that starts with `]` or `}` may also stand at that column, because the meaning is clear and many files are written this way. The column is that of the key or `- ` that holds the outermost list or map. The mark may close an inner one, and more text may follow it. A mark further left is refused.
 
-```yaml
-steps:
-    branches: [main]
+```text
+a: [[1
+], 2]
 ```
+
+This text is read as `{ a: [[1], 2] }`.
 
 <br />
 
