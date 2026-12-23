@@ -65,10 +65,30 @@ describe("extractNumbers", () => {
         expect(extractNumbers("3bn, 2mn, 5MM and $2mm")).toEqual([3, 2, 5, 2]);
     });
 
+    it("reads a suffix after a space, and a minus before a currency sign", () => {
+        expect(extractNumbers("$5 M, $5 MM, $5 B, $5 T and $5 K")).toEqual([
+            5e6, 5e6, 5e9, 5e12, 5000,
+        ]);
+        expect(extractNumbers("$5m, $5b, $5 m")).toEqual([5, 5, 5]);
+        expect(extractNumbers("-$5.00, −€ 3, -US$2 and $-4")).toEqual([
+            -5, -3, -2, -4,
+        ]);
+        expect(extractNumbers("$5-$10 and +$3")).toEqual([5, 10, 3]);
+    });
+
     it("finishes a long input quickly", () => {
         const text = `${"n ".repeat(20_000)}12`;
         const started = Date.now();
         expect(extractNumbers(text)).toEqual([12]);
         expect(Date.now() - started).toBeLessThan(3000);
+    });
+});
+
+describe("extractNumbers on a comma list", () => {
+    it("takes linear time", () => {
+        const text = "11,".repeat(70_000);
+        const started = performance.now();
+        expect(extractNumbers(text)).toHaveLength(70_000);
+        expect(performance.now() - started).toBeLessThan(1500);
     });
 });

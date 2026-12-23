@@ -62,6 +62,18 @@ describe("parseCurrency", () => {
         ["es-US", "$1.2 K", 1200],
         ["ro", "1,2 K USD", 1200],
         ["ar-EG", "\u061c-\u0661\u066b\u0665 ج.م.\u200f", -1.5],
+        ["en-DE", "JP¥1,235", 1235],
+        ["en-DE", "€1,234.50", 1234.5],
+        ["en-NL", "KWD 1.234", 1.234],
+        ["de-AT", "€ 1.234,50", 1234.5],
+        ["de-AT", "€ 1 234,50", 1234.5],
+        ["fr-CH", "1'234.00 €", 1234],
+        ["fr-CH", "12,50 CHF", 12.5],
+        ["en-BE", "€1,50", 1.5],
+        ["en-BE", "1.234,50 €", 1234.5],
+        ["en-BE", "€1.234M", 1_234_000],
+        ["pt-CV", "1234$50 \u200b", 1234.5],
+        ["es-PE", "S/ 1,234.00", 1234],
     ])("reads the %s form", (locale, text, value) => {
         expect(parseCurrency({ text, locale })).toBe(value);
     });
@@ -103,6 +115,44 @@ describe("parseCurrency", () => {
         expect(wrong).toEqual([]);
     }, 60_000);
 
+    it("refuses an amount that may be 1000 times too small or large", () => {
+        expect(
+            parseCurrency({ text: "€1.234", locale: "en-BE" }),
+        ).toBeUndefined();
+        expect(
+            parseCurrency({ text: "1.234", locale: "en-BE" }),
+        ).toBeUndefined();
+    });
+
+    it("reads what Intl writes for money in locales with a region", () => {
+        const wrong: string[] = [];
+        for (const locale of listRegionLocales()) {
+            for (const [currency, amount] of [
+                ["USD", 1234.5],
+                ["EUR", 1234.5],
+                ["CHF", 1234.5],
+                ["JPY", 1235],
+                ["KRW", 1235],
+                ["KWD", 1.234],
+                ["BHD", 1234.567],
+                ["TND", -1.234],
+            ] as const) {
+                for (const currencyDisplay of ["symbol", "code"] as const) {
+                    const text = new Intl.NumberFormat(locale, {
+                        style: "currency",
+                        currency,
+                        currencyDisplay,
+                    }).format(amount);
+                    const value = parseCurrency({ text, locale });
+                    if (value !== amount) {
+                        wrong.push(`${locale} ${text} ${value}`);
+                    }
+                }
+            }
+        }
+        expect(wrong).toEqual([]);
+    }, 120_000);
+
     it.each([
         "",
         "$",
@@ -137,4 +187,21 @@ function listLocales(): string[] {
     ]);
 
     return Intl.NumberFormat.supportedLocalesOf(codes);
+}
+
+/** Widely used languages, each with every region that has a name. */
+function listRegionLocales(): string[] {
+    const letters = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+    const names = new Intl.DisplayNames("en", {
+        type: "region",
+        fallback: "none",
+    });
+    const regions = letters
+        .flatMap((first) => letters.map((second) => first + second))
+        .filter((region) => !["AC", "XA", "XB", "ZZ"].includes(region))
+        .filter((region) => names.of(region) !== undefined);
+
+    return ["en", "de", "fr", "es", "pt"].flatMap((language) =>
+        regions.map((region) => `${language}-${region}`),
+    );
 }

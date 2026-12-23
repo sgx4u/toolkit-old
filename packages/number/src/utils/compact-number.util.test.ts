@@ -13,6 +13,11 @@ describe("readCompactMultiplier", () => {
         expect(readCompactMultiplier(suffix, locale)).toBe(multiplier);
     });
 
+    it("keeps apart two suffixes that differ by letter case", () => {
+        expect(readCompactMultiplier("M", "to")).toBe(1e6);
+        expect(readCompactMultiplier("m", "to")).toBe(1e4);
+    });
+
     it.each(["", "x", "USD", "a".repeat(100)])("refuses %j", (suffix) => {
         expect(readCompactMultiplier(suffix, "en")).toBeUndefined();
     });

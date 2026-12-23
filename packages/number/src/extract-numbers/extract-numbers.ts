@@ -7,7 +7,10 @@ const scaleWord =
 
 /** A short suffix that only an amount of money takes. */
 const moneySuffix =
-    /(MM|[KkMBT]|\s?(?:[BbMmTt][Nn]|Cr))(?![\p{L}\p{N}\p{M}_])/uy;
+    /(\s?(?:MM|[KMBT]|[BbMmTt][Nn]|Cr)|k)(?![\p{L}\p{N}\p{M}_])/uy;
+
+/** A minus sign before the currency sign of an amount, as in `-$5`. */
+const signedMoney = /(?<![\p{L}\p{N}\p{M}_])[-−]\p{Lu}{0,3}\p{Sc}\s?$/u;
 
 /**
  * A word with the digits that end it, which is skipped, or one number. The
@@ -15,7 +18,7 @@ const moneySuffix =
  * before the last three, or no groups, or only a fraction.
  */
 const numberExpression =
-    /[\p{L}\p{M}_]+(?:\d+(?:\.\d+)*)?|(?<number>(?:(?<![\p{L}\p{N}\p{M}_])[+\-−])?(?:(?:\d{1,3}(?:,\d{3})+(?!\d)|\d{1,2}(?:,\d{2})+,\d{3}(?!\d)|\d+)(?:\.\d+)?|(?<![\d.])\.\d+)(?:[eE][+-]?\d+)?)/gu;
+    /[\p{L}\p{M}_]+(?:\d+(?:\.\d+)*)?|(?<number>(?:(?<![\p{L}\p{N}\p{M}_])[+\-−])?(?:(?:\d{1,3}(?:,\d{3})+(?!\d)|(?<!\d,)\d{1,2}(?:,\d{2})+,\d{3}(?!\d)|\d+)(?:\.\d+)?|(?<![\d.])\.\d+)(?:[eE][+-]?\d+)?)/gu;
 
 /**
  * Finds numbers written in the text.
@@ -29,8 +32,10 @@ const numberExpression =
  * `[]`. The words `thousand`, `lakh`, `million`, `crore`, `billion` and
  * `trillion` after a number are part of it. So are `K`, `k`, `M`, `MM`, `B`,
  * `T`, `mn`, `bn`, `tn` and `Cr` after an amount that a currency sign stands
- * before, as in `$1.5M` or `$3bn`;
- * elsewhere they are units, so `5M` is 5. Nothing throws and no input is mutated.
+ * before, as in `$1.5M`, `$5 M` or `$3bn`; elsewhere they are units, so `5M` is
+ * 5. A lowercase `m` or `b` is a unit even after a currency sign, so `$5m` is 5.
+ * A minus sign before the currency sign, as in `-$5`, makes the amount
+ * negative. Nothing throws and no input is mutated.
  *
  * @example
  * extractNumbers("paid 1,234.5 and -2e3") // [1234.5, -2000]
@@ -45,7 +50,11 @@ export function extractNumbers(text: string): number[] {
         const written = groups?.["number"];
         if (written === undefined) continue;
 
-        const value = Number(written.replaceAll(",", "").replace("−", "-"));
+        const signed = Number(written.replaceAll(",", "").replace("−", "-"));
+        const isNegated =
+            /^\p{Nd}|^\./u.test(written) &&
+            signedMoney.test(text.slice(Math.max(0, index - 7), index));
+        const value = isNegated ? -signed : signed;
         const scaled = applySuffix(value, text, index, written.length);
         if (scaled !== undefined) numbers.push(scaled);
     }

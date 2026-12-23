@@ -19,6 +19,7 @@ const hostileTexts = [
     "[](".repeat(Math.floor(hostileLength / 3)),
     "1".repeat(hostileLength),
     "1,".repeat(hostileLength / 2),
+    "11,".repeat(Math.floor(hostileLength / 3)),
     "$1 lakh ".repeat(hostileLength / 8),
     `1${" ".repeat(hostileLength)}a`,
 ];

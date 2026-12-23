@@ -58,6 +58,18 @@ parseLocaleNumber({ text: "1,234", locale: "de" });
 // 1.234
 ```
 
+Some places write money with other separators than plain numbers, and `parseCurrency` follows what they write for money. It gives `undefined` when the two readings are 1000 times apart and the currency does not have three decimals.
+
+```ts
+import { parseCurrency } from "@sgx4u/number-toolkit";
+
+parseCurrency({ text: "JP¥1,235", locale: "en-DE" });
+// 1235
+
+parseCurrency({ text: "€1.234", locale: "en-BE" });
+// undefined
+```
+
 Digit groups are checked, so `parseLocaleNumber({ text: "1,50", locale: "en" })` is `undefined` and not 150.
 
 <br />

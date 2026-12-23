@@ -11,7 +11,7 @@ const sizeLimitConfig = [
         name: "parseLocaleNumber",
         path: "dist/index.js",
         import: "{ parseLocaleNumber }",
-        limit: "0.91 kB",
+        limit: "0.94 kB",
         brotli: true,
     },
     {
@@ -25,7 +25,7 @@ const sizeLimitConfig = [
         name: "parseCompactNumber",
         path: "dist/index.js",
         import: "{ parseCompactNumber }",
-        limit: "1.61 kB",
+        limit: "1.69 kB",
         brotli: true,
     },
     {
@@ -35,7 +35,7 @@ const sizeLimitConfig = [
         limit: "1.33 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "7.5 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "7.85 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;
