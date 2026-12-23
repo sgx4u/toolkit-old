@@ -39,14 +39,14 @@ updated: 2026-12-23
 Callers protect a prompt, a user name or a pasted text from characters a reader cannot see or cannot tell apart.
 
 1. `findHiddenCharacters` lists tag characters, invisible format characters, bidi controls, misplaced variation selectors, control characters and blank look-alikes. `hasHiddenCharacters`, `stripHiddenCharacters` and `escapeHiddenCharacters` act on the same list.
-2. Ordinary uses are not listed: emoji sequences, variation selectors after an emoji, a symbol or a Chinese character, joiners in the scripts that need them, direction marks in right-to-left text, and the flags of England, Scotland and Wales.
-3. `revealHiddenText` returns the ASCII text smuggled in tag characters.
+2. Ordinary uses are not listed: emoji sequences, variation selectors after an emoji, a symbol or a Chinese character, U+FE00 and U+FE01 after a curly quote or a full-width punctuation mark, joiners in the scripts that need them, a zero width joiner directly after an Arabic letter, a zero width non-joiner between a letter or digit and an Arabic letter, the Mongolian vowel separator between Mongolian letters, direction marks in right-to-left text, and the flags of England, Scotland and Wales. A hidden character never makes its neighbour ordinary, so stripped text has nothing hidden left.
+3. `revealHiddenText` returns the text smuggled in tag characters or in variation selectors read as UTF-8 bytes. Variation selectors are read only when two or more stand together.
 4. `toConfusableSkeleton` and `areConfusable` compare look-alikes with the data of UTS #39.
 5. `getScripts` names the scripts of a text, and `isMixedScript` applies the highly restrictive rule of UTS #39.
 6. Nothing throws and nothing mutates its input.
 7. One entry point, `@sgx4u/unicode-toolkit`, with tree-shakeable named exports and no runtime dependency.
 
-**Out of scope:** judging whether a text is safe, ideographic variation sequences checked against their database, confusables of right-to-left display order, and Unicode normalization on its own.
+**Out of scope:** judging whether a text is safe, ideographic variation sequences checked against their database, confusables of right-to-left display order, hidden text written in zero width characters, and Unicode normalization on its own.
 **Done when:** the package passes `pnpm check` and its docs match the code.
 
 <br />
