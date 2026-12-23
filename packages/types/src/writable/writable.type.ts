@@ -13,7 +13,14 @@ import type { IsBuiltInType } from "../types/built-in.type.js";
  *
  * @see {@link DeepReadonly}
  */
-export type Writable<Shape> = Shape extends unknown
+export type Writable<Shape> = unknown extends Shape
+    ? 0 extends 1 & Shape
+        ? WritableMemberType<Shape>
+        : Shape
+    : WritableMemberType<Shape>;
+
+/** One member of a union. */
+type WritableMemberType<Shape> = Shape extends unknown
     ? IsBuiltInType<Shape> extends true
         ? Shape
         : { -readonly [Key in keyof Shape]: Shape[Key] }

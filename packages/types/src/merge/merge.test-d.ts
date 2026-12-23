@@ -22,6 +22,14 @@ describe("Merge", () => {
         }>();
     });
 
+    it("keeps an undefined the second type declares", () => {
+        expectTypeOf<
+            Merge<{ a: number }, { a?: string | undefined }>
+        >().toEqualTypeOf<{
+            a: number | Required<{ a?: string | undefined }>["a"];
+        }>();
+    });
+
     it("keeps readonly and index signatures", () => {
         expectTypeOf<Merge<{ readonly a: 1 }, { b: 2 }>>().toEqualTypeOf<{
             readonly a: 1;

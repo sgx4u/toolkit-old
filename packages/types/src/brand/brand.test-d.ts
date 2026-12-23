@@ -12,6 +12,12 @@ describe("Brand", () => {
         expectTypeOf<UserId>().toExtend<string>();
     });
 
+    it("tags under a string key", () => {
+        expectTypeOf<UserId["__brand"]>().toEqualTypeOf<{
+            readonly UserId: true;
+        }>();
+    });
+
     it("stacks, and distributes over a union base", () => {
         expectTypeOf<Brand<UserId, "Admin">>().toExtend<UserId>();
         expectTypeOf<Brand<UserId, "Admin">>().not.toBeNever();

@@ -29,15 +29,17 @@ export type RequireExactlyOne<
     ? RequireExactlyOneMemberType<Shape, RuleKeysType<Shape, Keys>>
     : never;
 
-/** The rule for one member of a union. One with none of the keys stays. */
-type RequireExactlyOneMemberType<Shape, Keys extends PropertyKey> = [
-    Keys,
-] extends [never]
-    ? Simplify<Shape>
-    : {
+/**
+ * The rule for one member of a union. One with none of the keys stays. The two
+ * halves are apart, so that TypeScript still reads a single named key as
+ * required inside a generic function.
+ */
+type RequireExactlyOneMemberType<Shape, Keys extends PropertyKey> =
+    | {
           [Key in Keys]-?: Simplify<
               ExceptType<Shape, Keys> &
                   Required<Pick<Shape, Key & keyof Shape>> &
                   Partial<Record<Exclude<Keys, Key>, never>>
           >;
-      }[Keys];
+      }[Keys]
+    | ([Keys] extends [never] ? Simplify<Shape> : never);

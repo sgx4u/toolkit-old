@@ -174,7 +174,9 @@ The repo-wide decisions that govern this package live in [verification](../verif
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-No tasks yet.
+| Task                                                                                        | Depends on  | Status   |
+| ------------------------------------------------------------------------------------------- | ----------- | -------- |
+| [array/T-001](./T-001-use-non-empty-array-of-types.md): Use the NonEmptyArray type of types | types/T-002 | 🟢 ready |
 
 <!-- END GENERATED tasks -->
 

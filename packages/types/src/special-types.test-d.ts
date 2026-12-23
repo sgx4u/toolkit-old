@@ -70,6 +70,7 @@ describe("any", () => {
 describe("unknown", () => {
     it("stays unknown where a type walks or passes it on", () => {
         expectTypeOf<T.Simplify<unknown>>().toBeUnknown();
+        expectTypeOf<T.Writable<unknown>>().toBeUnknown();
         expectTypeOf<T.PartialBy<unknown, never>>().toBeUnknown();
         expectTypeOf<T.RequiredBy<unknown, never>>().toBeUnknown();
         expectTypeOf<T.NonNullableBy<unknown, never>>().toBeUnknown();
@@ -92,9 +93,6 @@ describe("unknown", () => {
 
     it("has no known keys", () => {
         expectTypeOf<T.Merge<unknown, { a: 1 }>>().toEqualTypeOf<{ a: 1 }>();
-        expectTypeOf<T.Writable<unknown>>().toEqualTypeOf<
-            Record<never, never>
-        >();
         expectTypeOf<T.PickByValue<unknown, string>>().toEqualTypeOf<
             Record<never, never>
         >();

@@ -55,7 +55,7 @@ type MergeMemberType<First, Second> = Simplify<
         ]: Key extends keyof First
             ? Key extends SureKeysType<Second>
                 ? Second[Key]
-                : First[Key] | Exclude<Second[Key], undefined>
+                : First[Key] | Required<Second>[Key]
             : Second[Key];
     } & {
         [
@@ -64,6 +64,6 @@ type MergeMemberType<First, Second> = Simplify<
                     ? never
                     : Key
                 : never
-        ]: First[Key] | Exclude<Second[Key & keyof Second], undefined>;
+        ]: First[Key] | Required<Second>[Key & keyof Second];
     }
 >;

@@ -78,7 +78,7 @@ A type cannot see how a value was made. A class instance looks like a plain obje
 
 <h2 id="paths">🧭 Paths</h2>
 
-The path types follow `getPath` of `@sgx4u/object-toolkit`. `PathOf` writes array items in brackets, and `PathValue` reads both forms.
+The path types follow `getPath` of `@sgx4u/object-toolkit`. `PathOf` writes array items in brackets, and `PathValue` reads both forms. A path built from a variable, such as `` `a.${string}` ``, gives `unknown` when no index signature or array item answers that part.
 
 ```ts
 import type { PathOf, PathValue } from "@sgx4u/types-toolkit";
@@ -110,7 +110,7 @@ type Column = SnakeCase<"userID">;
 // "user_id"
 ```
 
-Only ASCII characters separate words, and only ASCII digits are digits. A symbol or a space outside ASCII is read as a letter without a case, so it can form a word of its own: `SnakeCase<"ab😀cd">` is `"ab_😀_cd"`, as the function writes it. The function drops a symbol such as `—`, and the type keeps it.
+Only ASCII characters and the apostrophe `’` separate words, and only ASCII digits are digits. Any other symbol or space outside ASCII is read as a letter without a case, so it can form a word of its own: `SnakeCase<"ab😀cd">` is `"ab_😀_cd"`, as the function writes it. The function drops a symbol such as `—`, and the type keeps it.
 
 <br />
 

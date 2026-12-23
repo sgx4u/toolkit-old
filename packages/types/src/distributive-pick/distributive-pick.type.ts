@@ -22,11 +22,20 @@ export type DistributivePick<
     Shape,
     Keys extends keyof Shape | KeysOfUnionType<Shape>,
 > = Shape extends unknown
-    ? [Extract<Keys, keyof Shape>] extends [never]
-        ? Shape extends object
-            ? IsBuiltInType<Shape> extends true
-                ? Shape
-                : Record<never, never>
-            : Shape
-        : Simplify<Pick<Shape, Keys & keyof Shape>>
+    ? DistributivePickMemberType<Shape, Extract<Keys, keyof Shape>>
     : never;
+
+/**
+ * One member of a union. The two halves are apart, so that TypeScript still
+ * reads the picked keys inside a generic function.
+ */
+type DistributivePickMemberType<Shape, Keys extends keyof Shape> =
+    | { [Found in Keys]-?: Simplify<Pick<Shape, Keys>> }[Keys]
+    | ([Keys] extends [never] ? NoneOfKeysType<Shape> : never);
+
+/** A member without any of the keys: nothing is picked from an object. */
+type NoneOfKeysType<Shape> = Shape extends object
+    ? IsBuiltInType<Shape> extends true
+        ? Shape
+        : Record<never, never>
+    : Shape;

@@ -53,11 +53,12 @@ Never load for a coding task: `../project/` (the human manual, which retells thi
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-`done 20 · todo 43 · cancelled 0 · ready 13`
+`done 20 · todo 44 · cancelled 0 · ready 14`
 
 | Task                                                                                                                  | Depends on  | Status              |
 | --------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------- |
-| [json/T-001](./modules/json/T-001-use-the-json-types-of-types.md): Use the JSON type of types                         | types/T-002 | 🟢 ready · **next** |
+| [array/T-001](./modules/array/T-001-use-non-empty-array-of-types.md): Use the NonEmptyArray type of types             | types/T-002 | 🟢 ready · **next** |
+| [json/T-001](./modules/json/T-001-use-the-json-types-of-types.md): Use the JSON type of types                         | types/T-002 | 🟢 ready            |
 | [cache/T-001](./modules/cache/T-001-create-the-package.md): Create the cache package with its stores                  | —           | 🟢 ready            |
 | [embedding/T-001](./modules/embedding/T-001-create-the-package.md): Create the embedding package with vector math     | —           | 🟢 ready            |
 | [error/T-001](./modules/error/T-001-create-the-package.md): Create the error package with normalizing and assertions  | —           | 🟢 ready            |

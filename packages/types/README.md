@@ -73,7 +73,7 @@ type User = CamelCaseKeys<{ user_id: UserId; created_at: Date }>;
 <h2 id="conventions">📏 Conventions</h2>
 
 - **Types only.** Import with `import type`. There is nothing to call.
-- **The well-known names.** A type has no `Type` ending, so `DeepPartial` is `DeepPartial`.
+- **The well-known names.** A type has no `Type` ending, so it is `DeepPartial`, not `DeepPartialType`.
 - **Unions stay apart.** A type that reshapes an object does it for each member of a union, so a discriminated union keeps its discriminant.
 - **A required key rule reads each member.** `RequireAtLeastOne` and `RequireExactlyOne` without key names count the optional keys of each member, or all its keys when none is optional. Index signatures do not count.
 - **Built-ins stay whole.** See [Built-ins](#built-ins).

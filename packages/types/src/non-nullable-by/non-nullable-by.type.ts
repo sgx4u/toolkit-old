@@ -17,13 +17,22 @@ export type NonNullableBy<
     Shape,
     Keys extends keyof Shape | KeysOfUnionType<Shape>,
 > = Shape extends unknown
-    ? [Extract<Keys, keyof Shape>] extends [never]
-        ? Simplify<Shape>
-        : Simplify<
+    ? NonNullableByMemberType<Shape, Extract<Keys, keyof Shape>>
+    : never;
+
+/**
+ * One member of a union. The two halves are apart, so that TypeScript still
+ * reads the named keys as required inside a generic function: one is `never`
+ * without such a key, the other with one.
+ */
+type NonNullableByMemberType<Shape, Keys extends keyof Shape> =
+    | {
+          [Found in Keys]-?: Simplify<
               ExceptType<Shape, Keys> & {
                   [
                       Key in keyof Shape as Key extends Keys ? Key : never
                   ]-?: NonNullable<Shape[Key]>;
               }
-          >
-    : never;
+          >;
+      }[Keys]
+    | ([Keys] extends [never] ? Simplify<Shape> : never);

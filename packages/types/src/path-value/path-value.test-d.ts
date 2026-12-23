@@ -57,6 +57,20 @@ describe("PathValue", () => {
         expectTypeOf<PathValue<Data, never>>().toBeNever();
     });
 
+    it("knows nothing past a part that is only a string or a number", () => {
+        type Data = { a: { b: number; c: string }; list: { d: 1 }[] };
+        expectTypeOf<PathValue<Data, `a.${string}`>>().toBeUnknown();
+        expectTypeOf<PathValue<Data, `a[${string}]`>>().toBeUnknown();
+        expectTypeOf<PathValue<Data, `a.${number}`>>().toBeUnknown();
+        expectTypeOf<PathValue<Data, `list.${string}.d`>>().toBeUnknown();
+        expectTypeOf<PathValue<Data, `list[${number}].d`>>().toEqualTypeOf<
+            1 | undefined
+        >();
+        expectTypeOf<
+            PathValue<Record<string, number>, `x_${string}`>
+        >().toEqualTypeOf<number | undefined>();
+    });
+
     it("reads nothing inside a branded string", () => {
         type Data = { id: Brand<string, "Id">; size: LiteralUnion<"sm"> };
         expectTypeOf<PathValue<Data, "id.length">>().toBeUndefined();

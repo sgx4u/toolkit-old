@@ -35,33 +35,42 @@ type EmptyObjectType =
     // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type -- a property typed `Function` is one too
     | Function;
 
-/** One step of a path. */
+/**
+ * One step of a path. Objects are asked for first after `any`, so that a type
+ * parameter reads as its constraint does inside a generic function.
+ */
 type ReadKeyType<Value, Key extends string> = 0 extends 1 & Value
-    ? Value
-    : unknown extends Value
-      ? unknown
-      : Value extends readonly unknown[]
-        ? ReadItemType<Value, Key>
-        : Value extends EmptyObjectType
-          ? undefined
-          : Value extends RegExp
-            ? Key extends "lastIndex"
-                ? number
-                : undefined
-            : Value extends ArrayBuffer | ArrayBufferView
-              ? ReadElementType<Value, Key>
-              : Value extends object
-                ? IsOpaqueClassType<Value> extends true
-                    ? undefined
-                    : ReadPropertyType<Value, Key>
-                : undefined;
+    ? Value[Key & keyof Value]
+    : Value extends object
+      ? ReadObjectType<Value, Key>
+      : unknown extends Value
+        ? unknown
+        : undefined;
+
+/** One step into an array, a built-in or any other object. */
+type ReadObjectType<
+    Value,
+    Key extends string,
+> = Value extends readonly unknown[]
+    ? ReadItemType<Value, Key>
+    : Value extends EmptyObjectType
+      ? undefined
+      : Value extends RegExp
+        ? Key extends "lastIndex"
+            ? number
+            : MissingType<Key>
+        : Value extends ArrayBuffer | ArrayBufferView
+          ? ReadElementType<Value, Key>
+          : IsOpaqueClassType<Value> extends true
+            ? undefined
+            : ReadPropertyType<Value, Key>;
 
 /** A typed array holds its items itself. A buffer or a view holds nothing. */
 type ReadElementType<Value, Key extends string> = Key extends `${number}`
     ? Value extends { readonly [index: number]: infer Item }
         ? Item | undefined
         : undefined
-    : undefined;
+    : MissingType<Key>;
 
 /** One step into an object. */
 type ReadPropertyType<Value, Key extends string> = Key extends keyof Value
@@ -73,8 +82,15 @@ type ReadPropertyType<Value, Key extends string> = Key extends keyof Value
           ? Index extends KnownKeysType<Value>
               ? Value[Index]
               : Value[Index] | undefined
-          : undefined
-      : undefined;
+          : MissingType<Key>
+      : MissingType<Key>;
+
+/**
+ * What a key the value does not answer reads. A key with a `${string}` or
+ * `${number}` part may be any of several, so nothing is known.
+ */
+type MissingType<Key extends string> =
+    Record<never, never> extends Record<Key, 1> ? unknown : undefined;
 
 /**
  * Whether the key is one the value must hold itself: a declared key, and not
@@ -105,7 +121,7 @@ type ReadItemType<
               : `${number}` extends Key
                 ? List[number] | undefined
                 : undefined
-      : undefined;
+      : MissingType<Key>;
 
 /** Follows the keys one by one. */
 type FollowType<Value, Segments extends string[]> = Segments extends [
@@ -121,7 +137,9 @@ type FollowType<Value, Segments extends string[]> = Segments extends [
  * It reads `"a.b[0].c"` and `"a.b.0.c"` alike. A path that is missing gives
  * `undefined`, and so does an empty path. An item of an array and a value of
  * an index signature may be missing, so they add `undefined`. A path that is
- * only known to be a `string` gives `unknown`. A union is read member by
+ * only known to be a `string` gives `unknown`, and so does a part with
+ * `${string}` or `${number}` in it that no index signature or array item
+ * answers. A union is read member by
  * member. Nothing is read inside a string, a date, a map or another built-in,
  * except the items of a typed array and `lastIndex` of a regular expression.
  * `name` and `message` of an `Error` may be inherited, so they add

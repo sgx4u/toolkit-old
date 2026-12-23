@@ -10,7 +10,7 @@ describe("IsNever", () => {
         expectTypeOf<IsNever<unknown>>().toEqualTypeOf<false>();
         expectTypeOf<IsNever<string | never>>().toEqualTypeOf<false>();
         expectTypeOf<
-            IsNever<{ readonly a?: never; [key: string]: never }>
+            IsNever<{ readonly a?: never; [key: string]: undefined }>
         >().toEqualTypeOf<false>();
     });
 });

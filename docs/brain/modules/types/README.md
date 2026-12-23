@@ -59,7 +59,7 @@ packages/types/package.json      name @sgx4u/types-toolkit, one export ".", scri
 packages/types/src/              one folder per type: <name>.type.ts and <name>.test-d.ts
 packages/types/src/types/        the helpers several types share: built-ins (the list the package README repeats), keys, words
 packages/types/src/input-sweep.test.ts        holds the entry to no runtime export
-packages/types/src/*.test-d.ts                every type with generics, index signatures, built-ins, unions, any, unknown and never
+packages/types/src/*.test-d.ts                every type with generics, values in a generic function, index signatures, built-ins, unions, any, unknown and never
 packages/types/src/package-functions.test.ts  holds the path and case types to the object and string functions
 packages/types/README.md         what it is, install, usage, conventions and the list of types
 ```
@@ -77,7 +77,7 @@ One entry point, `@sgx4u/types-toolkit`. The package has no `FUNCTIONS.md` and n
 - Every type has type-level tests (`expectTypeOf` in Vitest's type-check mode), since there is no runtime to cover.
 - A recursive type has a depth limit, so a large object cannot hang the compiler.
 - The `object`, `string` and `json` packages are dev dependencies for the tests only. The published declarations import nothing.
-- When another package exports the same type, such as the JSON types, one of the two uses the other. Never keep two that differ.
+- When another package exports the same type, such as the JSON types, one of the two uses the other. Never keep two that differ. `JsonValueType` of `chunk` is a different type under a similar name: it takes any object, such as one typed as an `interface`, to read it as `JSON.stringify` writes it.
 
 <br />
 

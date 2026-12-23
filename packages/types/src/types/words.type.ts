@@ -1,7 +1,7 @@
 /**
  * The word rules of `splitWords` of `@sgx4u/string-toolkit`, for a string
- * literal. Only ASCII characters separate words here, and only ASCII digits are
- * digits.
+ * literal. Only ASCII characters and the apostrophe `’` separate words here, and
+ * only ASCII digits are digits.
  */
 
 /** The accents a decomposed Latin letter is followed by. */
