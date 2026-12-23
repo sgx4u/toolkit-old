@@ -32,10 +32,10 @@ const sizeLimitConfig = [
         name: "findPhoneNumbers",
         path: "dist/index.js",
         import: "{ findPhoneNumbers }",
-        limit: "29.38 kB",
+        limit: "29.68 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "40.44 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "40.68 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

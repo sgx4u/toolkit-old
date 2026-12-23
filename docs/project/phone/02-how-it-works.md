@@ -66,7 +66,7 @@ isPhoneNumber({ text: "2015550123", country: "US" });
 
 <h2 id="pasted">📋 Pasted numbers</h2>
 
-Web pages, documents and contact apps put characters into a number that look like a space or a hyphen and are not one. All functions read them: no-break spaces, typographic dashes, invisible direction marks, a full-width `+`, and digits of other scripts, such as Arabic-Indic. A tab is read as a space. A line break is not.
+Web pages, documents and contact apps put characters into a number that look like a space or a hyphen and are not one. All functions read them: no-break spaces, typographic dashes, invisible direction marks, a full-width `+`, and digits of other scripts, such as Arabic-Indic. A tab is read as a space, except by `findPhoneNumbers`, where it ends a number. A line break ends one everywhere.
 
 <br />
 
@@ -104,7 +104,16 @@ A whole, valid number is written as `formatPhoneNumber` writes it, unless that w
 
 `findPhoneNumbers` gives each number with its place in the text, so you can turn it into a link. National numbers are found only for the countries you name. An order number can have the same shape as a phone number, so a match without `+` is likely rather than certain.
 
-A number with other figures around it, as in `201-555-0123 24 hours`, is found when it starts with `+` or has its area code in brackets, or has a dash or a dot and either a leading `0` or a second separator. That keeps the groups of a card number from matching. Dates, amounts with a decimal comma and IPv4 addresses are never a match.
+A number with other figures around it, as in `201-555-0123 24 hours`, is found when it starts with `+` or has its area code in brackets, or has a dash or a dot and either a leading `0` or a second separator. That keeps the groups of a card number from matching.
+
+These figures are not read as a number:
+
+- clock times, such as `10:30`
+- dates, such as `2024-01-05`, `2024/01/05`, `05-01-2024`, `05.01.2024`, `05/01/2024` and `12/05`
+- amounts, such as `1.299,00`, `30123456,00` and `1,299.50`
+- IPv4 addresses
+
+After a `+` only clock times are set apart this way. Other figures, such as a date written with spaces or a range of years, can look like a number. Where a country's numbers vary in length, a figure after a number can also be read as its last digits, as in `030 123456 24 hours` for Germany.
 
 ```ts
 import { findPhoneNumbers } from "@sgx4u/phone-toolkit";

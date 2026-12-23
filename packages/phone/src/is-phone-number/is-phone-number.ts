@@ -7,8 +7,8 @@ import type { IsPhoneNumberArgumentsType } from "./is-phone-number.type.js";
  * The call takes the text itself or one arguments object. Spaces, tabs, dots,
  * slashes, hyphens, dashes, parentheses and invisible direction marks are
  * ignored, so a number pasted from a document is read. Full-width characters
- * and the digits of other scripts, such as Arabic-Indic, count as their plain
- * forms. A line break is not ignored. With `country`, a national
+ * and the digits of other scripts in the basic Unicode plane, such as
+ * Arabic-Indic, count as their plain forms. A line break is not ignored. With `country`, a national
  * number is accepted with or without the trunk prefix, and so is an
  * international number written with `+` or that country's international
  * dialling prefix. A valid number of another region that shares the calling

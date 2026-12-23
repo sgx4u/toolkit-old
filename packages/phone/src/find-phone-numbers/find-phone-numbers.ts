@@ -8,21 +8,35 @@ import type {
     PhoneNumberMatchType,
 } from "./find-phone-numbers.type.js";
 
-/** Clock times and dates, whose digits are no part of a phone number. */
-const timeOrDatePattern =
-    /(?<!\d)(?:\d{1,2}(?::\d{2})+|\d{4}-\d{2}-\d{2}|(?<![\d/])\d{1,2}\/\d{1,2}(?:\/(?:\d{4}|\d{2}))?(?![\d/]))(?!\d)/g;
+/** Clock times, such as `10:30`, whose colon is never inside a number. */
+const timePattern = /(?<!\d)\d{1,2}(?::\d{2})+(?!\d)/g;
 
-/** Dates with dots, such as `05.01.2024`, `5.1.24` and `2024.01.05`. */
-const dottedDatePattern =
-    /(?<!\d|\d\.)(?:(?:0?[1-9]|[12]\d|3[01])\.(?:0?[1-9]|1[0-2])\.(?:(?:19|20)\d\d|\d\d)|(?:19|20)\d\d\.(?:0?[1-9]|1[0-2])\.(?:0?[1-9]|[12]\d|3[01]))(?!\.?\d)/g;
+/**
+ * Figures that are no telephone number, unless they follow a `+`: dates,
+ * amounts and IPv4 addresses. A part of an address with a leading zero is not
+ * one, as in `022.123.45.67`.
+ */
+const otherFigurePatterns = [
+    // 2024-01-05 and 2024/01/05
+    /(?<!\d)(?:19|20)\d\d([-/])(?:0[1-9]|1[0-2])\1(?:0[1-9]|[12]\d|3[01])(?!\d)/g,
+    // 05-01-2024
+    /(?<!\d|\d-)(?:0?[1-9]|[12]\d|3[01])-(?:0?[1-9]|1[0-2])-(?:19|20)\d\d(?!-?\d)/g,
+    // 05/01, 5/1/24 and 05/01/2024
+    /(?<![\d/])\d{1,2}\/\d{1,2}(?:\/(?:\d{4}|\d{2}))?(?![\d/])/g,
+    // 05.01.2024, 5.1.24 and 2024.01.05
+    /(?<!\d|\d\.)(?:(?:0?[1-9]|[12]\d|3[01])\.(?:0?[1-9]|1[0-2])\.(?:(?:19|20)\d\d|\d\d)|(?:19|20)\d\d\.(?:0?[1-9]|1[0-2])\.(?:0?[1-9]|[12]\d|3[01]))(?!\.?\d)/g,
+    // 1.299.999,00 and 1 299,50
+    /(?<!\d|\d[. ])[1-9]\d{0,2}(?:[. \u00a0]\d{3})+,\d{2}(?!\d)/g,
+    // 30123456,00
+    /(?<![\d,])\d+,\d{2}(?!\d|,\d)/g,
+    // 1,299.50
+    /(?<![\d,.])[1-9]\d{0,2}(?:,\d{3})+\.\d{2}(?!\d)/g,
+    // 192.168.100.200
+    /(?<!\d|\d\.)(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?!\.?\d)/g,
+];
 
-/** Amounts with a decimal comma, such as `1.299.999,00` and `1 299,50`. */
-const amountPattern =
-    /(?<!\d|\d[. ])[1-9]\d{0,2}(?:[. \u00a0]\d{3})+,\d{2}(?!\d)/g;
-
-/** IPv4 addresses. A part with a leading zero is not one, as in `022.123.45.67`. */
-const addressPattern =
-    /(?<!\d|\d\.)(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?!\.?\d)/g;
+/** A `+` and what follows it up to the end of the number. */
+const plusStretchPattern = /(?<!\d)\+[\d()./ \u200b-]*/g;
 
 /** Marks that take no room on screen, such as the direction marks. */
 const invisiblePattern =
@@ -62,12 +76,19 @@ const gluedAfterPattern =
  * stretch of digits is not a number as a whole, a number inside it is found if
  * it starts with `+` or has its area code in brackets, or has a dash or a dot
  * and either a leading `0` or a second separator. So `201-555-0123 24 hours`
- * has a match, and a card number in groups has none. Dates, amounts with a decimal comma and IPv4 addresses
- * are never a match. Digits
- * that are part of something longer are not a match, such as a card number or
- * a code joined to letters. Digits that fit a plan can still mean something
- * else, such as an order number, so treat a match without `+` as likely rather
- * than certain.
+ * has a match, and a card number in groups has none. Where a country's numbers
+ * vary in length, a figure after a number can be read as its last digits, as in
+ * `030 123456 24 hours` for `DE`.
+ *
+ * These figures are not read as a number: clock times such as `10:30`; dates
+ * such as `2024-01-05`, `2024/01/05`, `05-01-2024`, `05.01.2024`, `05/01/2024`
+ * and `12/05`; amounts such as `1.299,00`, `30123456,00` and `1,299.50`; and
+ * IPv4 addresses. After a `+` only clock times are set apart this way. Other
+ * figures, such as a date written with spaces or a range of years, can look
+ * like a number. Digits that are part of something longer are not a match,
+ * such as a card number or a code joined to letters. Digits that fit a plan can
+ * still mean something else, such as an order number, so treat a match without
+ * `+` as likely rather than certain.
  *
  * @returns The numbers in the order of the text, or `[]`.
  * @example
@@ -81,11 +102,11 @@ export function findPhoneNumbers(
     findPhoneNumbersArguments: FindPhoneNumbersArgumentsType,
 ): PhoneNumberMatchType[] {
     const { text, countries = [] } = findPhoneNumbersArguments;
-    const plain = simplifyText(text);
+    const { plain, held } = simplifyText(text);
     const matches: PhoneNumberMatchType[] = [];
     for (const candidate of plain.matchAll(candidatePattern)) {
         const start = candidate.index;
-        const stretch = { text, plain, countries, start };
+        const stretch = { text, plain, held, countries, start };
         const whole = readMatch({
             ...stretch,
             end: start + candidate[0].length,
@@ -99,22 +120,49 @@ export function findPhoneNumbers(
 
 /**
  * The text with every phone character in its plain form and a line break
- * wherever a number must end. Positions stay the same.
+ * wherever a number must end. Positions stay the same. A figure after a `+`
+ * stays in the text, and `held` marks its first character with 1 and the rest
+ * with 2.
  */
-function simplifyText(text: string): string {
+function simplifyText(text: string): { plain: string; held: Uint8Array } {
     const characters = new Array<string>(text.length);
     for (let index = 0; index < text.length; index += 1) {
         characters[index] = simplifyCharacter(text, index);
     }
-
-    return characters
+    const split = characters
         .join("")
-        .replace(timeOrDatePattern, (found) => "\n".repeat(found.length))
-        .replace(dottedDatePattern, (found) => "\n".repeat(found.length))
-        .replace(amountPattern, (found) => "\n".repeat(found.length))
-        .replace(addressPattern, (found) => "\n".repeat(found.length))
+        .replace(timePattern, (found) => "\n".repeat(found.length))
         .replace(betweenNumbersPattern, (found) => "\n".repeat(found.length))
         .replace(nextPlusPattern, "$1\n");
+
+    return setOtherFiguresApart(split);
+}
+
+/** Breaks the text at dates, amounts and addresses, or holds those after a `+`. */
+function setOtherFiguresApart(split: string): {
+    plain: string;
+    held: Uint8Array;
+} {
+    const afterPlus = new Uint8Array(split.length);
+    for (const { 0: found, index } of split.matchAll(plusStretchPattern)) {
+        afterPlus.fill(1, index, index + found.length);
+    }
+
+    const characters = split.split("");
+    const held = new Uint8Array(split.length);
+    for (const pattern of otherFigurePatterns) {
+        for (const { 0: found, index } of split.matchAll(pattern)) {
+            const end = index + found.length;
+            if (afterPlus[index] === 1) {
+                if (held[index] === 0) held[index] = 1;
+                held.fill(2, index + 1, end);
+            } else {
+                characters.fill("\n", index, end);
+            }
+        }
+    }
+
+    return { plain: characters.join(""), held };
 }
 
 /** One code unit of `simplifyText`. Separators keep their shape. */
@@ -137,12 +185,14 @@ function simplifyCharacter(text: string, index: number): string {
 function readMatch({
     text,
     plain,
+    held,
     countries,
     start: from,
     end: to,
 }: {
     text: string;
     plain: string;
+    held: Uint8Array;
     countries: readonly string[];
     start: number;
     end: number;
@@ -163,6 +213,13 @@ function readMatch({
 
     if (!hasPairedBrackets(plain.slice(start, end))) return undefined;
 
+    // No number stops inside a date, and only a `+` number may hold one.
+    if (held[end] === 2) return undefined;
+    const hasPlus = startsWithPlus(plain.slice(start, end));
+    if (!hasPlus && held.subarray(start, end).some((mark) => mark !== 0)) {
+        return undefined;
+    }
+
     const number = readCandidate(plain.slice(start, end), countries);
     if (number === undefined) return undefined;
 
@@ -181,6 +238,7 @@ function readMatch({
 function findInParts({
     text,
     plain,
+    held,
     countries,
     start,
     stretch,
@@ -188,23 +246,31 @@ function findInParts({
 }: {
     text: string;
     plain: string;
+    held: Uint8Array;
     countries: readonly string[];
     start: number;
     stretch: string;
     matches: PhoneNumberMatchType[];
 }): void {
     const parts = [...stretch.matchAll(partPattern)];
+    const digitCounts = parts.map(([part]) => part.replace(/\D/g, "").length);
     for (let first = 0; first < parts.length; first += 1) {
+        // A number starts with a digit, a `+` or a bracket around one.
+        if (!/[\d+(]/.test(parts[first]![0])) continue;
+
         let last = first - 1;
         for (
             let digits = 0;
             last + 1 < Math.min(parts.length, first + mostDigits);
             last += 1
         ) {
-            digits += parts[last + 1]![0].replace(/\D/g, "").length;
+            digits += digitCounts[last + 1]!;
             if (digits > mostDigits) break;
         }
         for (; last >= first; last -= 1) {
+            // A part without digits adds nothing to the end of a number.
+            if (digitCounts[last] === 0) continue;
+
             const from = parts[first]!.index;
             const to = parts[last]!.index + parts[last]![0].length;
             const run = stretch.slice(from, to);
@@ -213,6 +279,7 @@ function findInParts({
             const match = readMatch({
                 text,
                 plain,
+                held,
                 countries,
                 start: start + from,
                 end: start + to,
@@ -243,7 +310,9 @@ function trimCandidate(
 ): { start: number; end: number } | undefined {
     let start = candidate.search(/[\d+(]/);
     // A short number with only a closing bracket numbers a list, as in `1) `.
-    const listNumber = /^[ \u200b]*\d{1,3}\)/.exec(candidate);
+    const listNumber = candidate.includes(")")
+        ? /^[ \u200b]*\d{1,3}\)/.exec(candidate)
+        : null;
     if (listNumber !== null) {
         const length = listNumber[0].length;
         const next = candidate.slice(length).search(/[\d+(]/);
@@ -254,6 +323,7 @@ function trimCandidate(
     if (start === -1 || start >= end) return undefined;
 
     // A bracket that opens around the number is not part of it.
+    if (!candidate.includes("(")) return { start, end };
     const open = candidate.slice(start, end).split("(").length;
     const closed = candidate.slice(start, end).split(")").length;
     for (let extra = open - closed; extra > 0; extra -= 1) {
@@ -281,7 +351,7 @@ function readCandidate(
     candidate: string,
     countries: readonly string[],
 ): ReadPhoneNumberType | undefined {
-    if (/^[ (\u200b]*\+/.test(candidate)) {
+    if (startsWithPlus(candidate)) {
         return readPhoneNumber(candidate, undefined);
     }
 
@@ -291,4 +361,9 @@ function readCandidate(
     }
 
     return undefined;
+}
+
+/** Whether a number starts with `+`, which gives its country. */
+function startsWithPlus(candidate: string): boolean {
+    return /^[ (\u200b]*\+/.test(candidate);
 }
