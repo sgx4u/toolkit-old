@@ -1,0 +1,494 @@
+/**
+ * Writes the files of `src/data` from their sources, formats them and records
+ * a hash of each in `scripts/data-hashes.json`, so a test can tell that a
+ * file was edited by hand.
+ *
+ * Run it from the package folder: `node scripts/write-data.mjs [cache-folder]`.
+ * A file that is already in the cache folder is not downloaded again.
+ */
+
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import process from "node:process";
+import { fileURLToPath } from "node:url";
+
+// The phone package exports no table of calling codes, so the source file is
+// read by its address.
+const { phoneCallingCodes } = await import(
+    new URL("../../phone/src/data/phone-number.data.ts", import.meta.url).href
+);
+const cldrVersion = "49.0.0";
+const packageFolder = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    "..",
+);
+const cacheFolder = path.resolve(
+    process.argv[2] ?? path.join(tmpdir(), "locale-data-sources"),
+);
+const sources = JSON.parse(
+    readFileSync(path.join(packageFolder, "scripts/sources.json"), "utf8"),
+);
+
+const unicodeNotice = `Unicode CLDR ${cldrVersion}, under the Unicode License v3
+(https://www.unicode.org/license.txt). Copyright © 2001–2026 Unicode, Inc.
+Permission is granted to use, copy, modify and distribute these data files,
+provided that this copyright and permission notice appear with all copies or
+in associated documentation. THE DATA FILES ARE PROVIDED "AS IS", WITHOUT
+WARRANTY OF ANY KIND. SPDX-License-Identifier: Unicode-3.0`;
+const geoNamesNotice = `GeoNames countryInfo.txt (https://www.geonames.org), by GeoNames, under
+the Creative Commons Attribution 4.0 License
+(https://creativecommons.org/licenses/by/4.0/). Changed: only some columns are
+kept.`;
+const phoneNotice = `the numbering plans of @sgx4u/phone-toolkit, which come from Google
+libphonenumber (Copyright Google Inc., Apache License 2.0,
+http://www.apache.org/licenses/LICENSE-2.0) through libphonenumber-js
+(Copyright (c) 2016 @catamphetamine, MIT License).`;
+
+const fileNames = [];
+
+/** Downloads `url` once and returns its text, or `undefined` for a 404. */
+async function read(url) {
+    mkdirSync(cacheFolder, { recursive: true });
+    const file = path.join(
+        cacheFolder,
+        createHash("sha256").update(url).digest("hex"),
+    );
+    if (existsSync(file)) return readFileSync(file, "utf8") || undefined;
+
+    const response = await fetch(url);
+    if (!response.ok && response.status !== 404) {
+        throw new Error(`${response.status} for ${url}`);
+    }
+    const text = response.ok ? await response.text() : "";
+    writeFileSync(file, text);
+
+    return text || undefined;
+}
+
+async function readCldr(name) {
+    const [pack, ...rest] = name.split("/");
+    const text = await read(
+        `https://cdn.jsdelivr.net/npm/${pack}@${cldrVersion}/${rest.join("/")}`,
+    );
+
+    return text === undefined ? undefined : JSON.parse(text);
+}
+
+const supplemental = async (name) =>
+    (await readCldr(`cldr-core/supplemental/${name}.json`)).supplemental;
+
+function writeData(name, about, code) {
+    const comment = `/**
+${about
+    .split("\n")
+    .map((line) => ` * ${line}`.trimEnd())
+    .join("\n")}
+ *
+ * Written by scripts/write-data.mjs. Do not edit by hand.
+ */
+`;
+    writeFileSync(
+        path.join(packageFolder, "src/data", name),
+        `${comment}${code}\n`,
+    );
+    fileNames.push(name);
+}
+
+const union = (name, codes) =>
+    `export type ${name} =\n${codes.map((code) => `    | "${code}"`).join("\n")};`;
+
+const json = (value) => JSON.stringify(value);
+
+const [territoryNames, codeMappings, currencyData, territoryInfo] = [
+    (await readCldr("cldr-localenames-full/main/en/territories.json")).main.en
+        .localeDisplayNames.territories,
+    (await supplemental("codeMappings")).codeMappings,
+    (await supplemental("currencyData")).currencyData.region,
+    (await supplemental("territoryInfo")).territoryInfo,
+];
+const geoNames = new Map(
+    (await read("https://download.geonames.org/export/dump/countryInfo.txt"))
+        .split("\n")
+        .filter((line) => line !== "" && !line.startsWith("#"))
+        .map((line) => line.split("\t"))
+        .map((columns) => [columns[0], columns]),
+);
+const sixXml = await read(
+    "https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml",
+);
+const sixPublished = /Pblshd="([^"]+)"/.exec(sixXml)[1];
+const loc = (
+    await read("https://www.loc.gov/standards/iso639-2/ISO-639-2_utf-8.txt")
+)
+    .replace(/^\uFEFF/, "")
+    .split("\n")
+    .map((line) => line.split("|"))
+    .filter((parts) => parts[2]);
+
+// Currencies: ISO 4217 list one, one record for each code.
+const currencies = new Map();
+for (const [, entry] of sixXml.matchAll(/<CcyNtry>([\s\S]*?)<\/CcyNtry>/g)) {
+    const tag = (name) =>
+        new RegExp(`<${name}(?: [^>]*)?>([^<]*)</${name}>`).exec(entry)?.[1];
+    const code = tag("Ccy");
+    if (code === undefined) continue;
+    const digits = tag("CcyMnrUnts");
+    currencies.set(code, {
+        code,
+        numeric: tag("CcyNbr"),
+        minorDigits: /^\d+$/.test(digits) ? Number(digits) : undefined,
+        name: tag("CcyNm").trim(),
+    });
+}
+const currencyRecords = [...currencies.values()].sort((left, right) =>
+    left.code < right.code ? -1 : 1,
+);
+
+// Languages: ISO 639-1 codes of the Library of Congress list.
+const englishLanguages = (
+    await readCldr("cldr-localenames-full/main/en/languages.json")
+).main.en.localeDisplayNames.languages;
+const likelySubtags = (await supplemental("likelySubtags")).likelySubtags;
+const scripts = (await readCldr("cldr-core/scriptMetadata.json"))
+    .scriptMetadata;
+const languages = [];
+for (const [alpha3, bibliographic, code, english] of loc.sort((left, right) =>
+    left[2] < right[2] ? -1 : 1,
+)) {
+    const own = await readCldr(
+        `cldr-localenames-full/main/${code}/languages.json`,
+    );
+    const nativeName =
+        own?.main[code].localeDisplayNames.languages[code] ??
+        sources.nativeNames[code];
+    if (nativeName === undefined) throw new Error(`No native name: ${code}`);
+    const script = likelySubtags[code]?.split("-")[1];
+    // The list puts the bibliographic code first when the two differ.
+    languages.push({
+        code,
+        alpha3: bibliographic || alpha3,
+        bibliographicCode: bibliographic ? alpha3 : undefined,
+        name: englishLanguages[code] ?? english.split(";")[0],
+        nativeName,
+        direction: scripts[script]?.rtl === "YES" ? "rtl" : "ltr",
+    });
+}
+const languageCodes = new Set(languages.map((language) => language.code));
+
+// Countries: ISO 3166-1, and Kosovo under its user-assigned code.
+const alpha2Codes = Object.keys(codeMappings)
+    .filter(
+        (code) =>
+            /^[A-Z]{2}$/.test(code) &&
+            geoNames.has(code) &&
+            codeMappings[code]._alpha3 !== undefined &&
+            !["AN", "CS"].includes(code),
+    )
+    .sort();
+const officialLanguages = (code) => {
+    const population = territoryInfo[code]?.languagePopulation ?? {};
+    const codes = Object.entries(population)
+        .filter(([, value]) =>
+            ["official", "de_facto_official"].includes(value._officialStatus),
+        )
+        .sort(
+            (left, right) =>
+                Number(right[1]._populationPercent) -
+                Number(left[1]._populationPercent),
+        )
+        .map(([tag]) => tag.split("_")[0])
+        // Filipino has no ISO 639-1 code; it is written as Tagalog.
+        .map((tag) => (tag === "fil" ? "tl" : tag))
+        .filter((tag) => languageCodes.has(tag));
+
+    return [...new Set(codes)];
+};
+const callingCodeByCountry = new Map(
+    Object.entries(phoneCallingCodes).flatMap(([callingCode, regions]) =>
+        regions.map((region) => [region, callingCode]),
+    ),
+);
+const countries = alpha2Codes.map((code) => {
+    const columns = geoNames.get(code);
+    const isKosovo = code === "XK";
+
+    return {
+        alpha2: code,
+        alpha3: isKosovo ? "XKX" : codeMappings[code]._alpha3,
+        numeric: isKosovo ? undefined : codeMappings[code]._numeric,
+        name: territoryNames[code],
+        continent: columns[8],
+        capital: columns[5] || undefined,
+        currencies: (currencyData[code] ?? [])
+            .flatMap((entry) => Object.entries(entry))
+            .filter(
+                ([currency, use]) =>
+                    use._to === undefined &&
+                    use._tender !== "false" &&
+                    currencies.has(currency),
+            )
+            .map(([currency]) => currency),
+        languages: officialLanguages(code),
+        callingCode: callingCodeByCountry.get(code),
+        topLevelDomain: columns[9] || undefined,
+    };
+});
+const countryCodes = new Set(alpha2Codes);
+
+writeData(
+    "countries.data.ts",
+    `The countries of ISO 3166-1, and Kosovo under the user-assigned code XK.
+Checked ${sources.checked}. Sources:
+
+- English names, alpha-3 and numeric codes, currencies in use and official
+  languages: ${unicodeNotice}
+
+- Continent, capital and top-level domain: ${geoNamesNotice}
+
+- Calling codes: ${phoneNotice}`,
+    `import type { CountryType } from "../get-country/get-country.type.js";
+
+/**
+ * Every country of ISO 3166-1, and Kosovo, in the order of the alpha-2 code.
+ *
+ * Kosovo is not in ISO 3166-1. It is listed as \`XK\` and \`XKX\`, codes that
+ * are user-assigned and that the European Union and payment services use; it
+ * has no numeric code. A disputed territory or name follows the sources.
+ *
+ * @example
+ * COUNTRIES.length // 250
+ * COUNTRIES[0]?.name // "Andorra"
+ * @see {@link getCountry} Looks one country up by a code.
+ * @see {@link listCountries} Lists them by name.
+ */
+export const COUNTRIES: readonly CountryType[] = ${json(countries)};`,
+);
+
+const sharedCallingCodes = Object.fromEntries(
+    Object.entries(phoneCallingCodes)
+        .map(([callingCode, regions]) => [
+            callingCode,
+            regions.filter((region) => countryCodes.has(region)),
+        ])
+        .filter(([, regions]) => regions.length > 1),
+);
+writeData(
+    "calling-codes.data.ts",
+    `The countries of each shared calling code, the main country first.
+Checked ${sources.checked}. Source: ${phoneNotice}`,
+    `export const callingCodeCountries: Readonly<Record<string, readonly string[]>> = ${json(sharedCallingCodes)};`,
+);
+
+const aliases = countries.flatMap((country) => {
+    const code = country.alpha2;
+    const names = [
+        territoryNames[`${code}-alt-short`],
+        territoryNames[`${code}-alt-variant`],
+        geoNames.get(code)[4],
+        ...(sources.countryAliases[code] ?? []),
+    ].filter((name) => name !== undefined && name !== country.name);
+
+    return names.length === 0 ? [] : [[code, [...new Set(names)].join("|")]];
+});
+writeData(
+    "country-aliases.data.ts",
+    `Other names of countries, joined with "|". Checked ${sources.checked}.
+Sources:
+
+- Short and variant names: ${unicodeNotice}
+
+- ${geoNamesNotice}
+
+- Everyday and formal names listed in scripts/sources.json.`,
+    `export const countryAliases: Readonly<Record<string, string>> = ${json(Object.fromEntries(aliases))};`,
+);
+
+writeData(
+    "currencies.data.ts",
+    `The active currencies of ISO 4217, list one, published ${sixPublished} by SIX,
+the maintenance agency of the standard, at
+https://www.six-group.com/en/products-services/financial-information/data-standards.html.
+Only the codes, the minor unit digits and the names are kept. Checked
+${sources.checked}.`,
+    `import type { CurrencyType } from "../get-currency/get-currency.type.js";
+
+/**
+ * Every active currency of ISO 4217, in the order of the code, with the funds,
+ * the metals and the \`X\` codes.
+ *
+ * @example
+ * CURRENCIES.find((currency) => currency.code === "HUF")?.minorDigits // 2
+ * @see {@link getCurrency} Looks one currency up by a code.
+ * @see {@link listCurrencies} Lists the currencies countries use.
+ */
+export const CURRENCIES: readonly CurrencyType[] = ${json(currencyRecords)};`,
+);
+
+writeData(
+    "languages.data.ts",
+    `The languages of ISO 639-1. Checked ${sources.checked}. Sources:
+
+- Codes, and the English name where CLDR has none: the ISO 639-2 list of the
+  Library of Congress, a work of the United States government.
+- English names, native names and writing direction: ${unicodeNotice}
+
+- Native names CLDR does not have: Wikidata (https://www.wikidata.org), under
+  CC0 1.0, listed in scripts/sources.json.`,
+    `import type { LanguageType } from "../get-language/get-language.type.js";
+
+/**
+ * Every language of ISO 639-1, in the order of the two-letter code.
+ *
+ * A native name is written as the language writes it inside a sentence, so
+ * some start with a lower-case letter. A language without a native name of its
+ * own in the sources has its English name.
+ *
+ * @example
+ * LANGUAGES.length // 183
+ * LANGUAGES.find((language) => language.code === "ta")?.nativeName // "தமிழ்"
+ * @see {@link getLanguage} Looks one language up by a code.
+ * @see {@link listLanguages} Lists them by name.
+ */
+export const LANGUAGES: readonly LanguageType[] = ${json(languages)};`,
+);
+
+// Subdivisions: the ISO 3166-2 tree CLDR holds, with its English names.
+const containment = (await supplemental("subdivisionContainment"))
+    .subdivisionContainment;
+const subdivisionNames = (
+    await readCldr("cldr-subdivisions-full/subdivisions/en/en.json")
+).subdivisions.localeDisplayNames.subdivisions;
+const subdivisions = {};
+for (const country of alpha2Codes) {
+    const entries = [];
+    const visit = (parent, parentSuffix) => {
+        for (const id of containment[parent]?._contains ?? []) {
+            const suffix = id.slice(2).toUpperCase();
+            const name = subdivisionNames[id]?.replace(/[⁰¹²³⁴-⁹]+/g, "");
+            // CN-HK and its like have no name here; they are countries above.
+            if (name === undefined) continue;
+            if (/[;=>]/.test(name)) throw new Error(`Separator in ${name}`);
+            entries.push(
+                `${suffix}=${name}${parentSuffix ? `>${parentSuffix}` : ""}`,
+            );
+            visit(id, suffix);
+        }
+    };
+    visit(country);
+    if (entries.length > 0) subdivisions[country] = entries.join(";");
+}
+writeData(
+    "subdivisions.data.ts",
+    `The ISO 3166-2 subdivisions of each country, as \`suffix=name\` or
+\`suffix=name>parent suffix\`, joined with ";". Checked ${sources.checked}.
+Source: ${unicodeNotice}`,
+    `export const subdivisionsByCountry: Readonly<Record<string, string>> = ${json(subdivisions)};`,
+);
+
+// Groups of countries.
+const territoryContainment = (await supplemental("territoryContainment"))
+    .territoryContainment;
+const sorted = (codes) => [...codes].sort().join(" ");
+const europeanUnion = territoryContainment.EU._contains;
+const economicArea = [...europeanUnion, "IS", "LI", "NO"];
+const groups = {
+    europeanUnion: sorted(europeanUnion),
+    europeanEconomicArea: sorted(economicArea),
+    eurozone: sorted(territoryContainment.EZ._contains),
+    schengenArea: sorted([
+        ...economicArea.filter((code) => !["CY", "IE"].includes(code)),
+        "CH",
+    ]),
+    // EPC409-09: the states, then the territories with a code of their own.
+    sepa: sorted([
+        ...economicArea,
+        ..."AD AL CH GB MC MD ME MK RS SM VA".split(" "),
+        ..."AX BL GF GG GI GP IM JE MF MQ PM RE YT".split(" "),
+    ]),
+    europeanFreeTradeAssociation: "CH IS LI NO",
+    gulfCooperationCouncil: "AE BH KW OM QA SA",
+    asean: "BN ID KH LA MM MY PH SG TH TL VN",
+};
+writeData(
+    "country-groups.data.ts",
+    `The member countries of each group, as of ${sources.checked}.
+
+- European Union and eurozone: ${unicodeNotice}
+
+- European Economic Area: the European Union, Iceland, Liechtenstein and
+  Norway. Schengen area: the European Economic Area without Cyprus and Ireland,
+  and Switzerland.
+- SEPA: the European Payments Council, EPC409-09 version 7.0 of 22 May 2025.
+- EFTA, the Gulf Cooperation Council and ASEAN: their member states.`,
+    `export const countryGroups = ${json(groups)} as const;`,
+);
+
+// Units a country uses.
+const measurement = (await supplemental("measurementData")).measurementData;
+const temperature = (await supplemental("unitPreferenceData"))
+    .unitPreferenceData.temperature.weather;
+const listOf = (entries, test) =>
+    sorted(
+        Object.keys(entries).filter(
+            (code) => countryCodes.has(code) && test(entries[code]),
+        ),
+    );
+writeData(
+    "measurement.data.ts",
+    `The countries that differ from kilometre, Celsius and A4 paper. Checked
+${sources.checked}. Source: ${unicodeNotice}`,
+    `export const mileCountries: string = ${json(listOf(measurement.measurementSystem, (value) => value !== "metric"))};
+export const fahrenheitCountries: string = ${json(listOf(temperature, (value) => value[0].unit === "fahrenheit"))};
+export const letterPaperCountries: string = ${json(listOf(measurement.paperSize, (value) => value === "US-Letter"))};`,
+);
+
+writeData(
+    "codes.type.ts",
+    `The codes of the countries, currencies and languages in this folder.`,
+    [
+        `/** The alpha-2 code of a country in \`COUNTRIES\`. */\n${union("CountryCodeType", alpha2Codes)}`,
+        `/** The alpha-3 code of a country in \`COUNTRIES\`. */\n${union("CountryAlpha3CodeType", countries.map((country) => country.alpha3).sort())}`,
+        `/** The code of a currency in \`CURRENCIES\`. */\n${union(
+            "CurrencyCodeType",
+            currencyRecords.map((currency) => currency.code),
+        )}`,
+        `/** The two-letter code of a language in \`LANGUAGES\`. */\n${union("LanguageCodeType", [...languageCodes])}`,
+    ].join("\n\n"),
+);
+
+const paths = fileNames.map((name) => path.join("src/data", name));
+execFileSync(
+    process.execPath,
+    [
+        path.join(
+            packageFolder,
+            "../../node_modules/prettier/bin/prettier.cjs",
+        ),
+        "--write",
+        ...paths,
+    ],
+    { cwd: packageFolder },
+);
+const hashes = Object.fromEntries(
+    fileNames.sort().map((name) => [
+        name,
+        createHash("sha256")
+            .update(
+                readFileSync(
+                    path.join(packageFolder, "src/data", name),
+                    "utf8",
+                ).replaceAll("\r\n", "\n"),
+            )
+            .digest("hex"),
+    ]),
+);
+writeFileSync(
+    path.join(packageFolder, "scripts/data-hashes.json"),
+    `${JSON.stringify(hashes, undefined, 4)}\n`,
+);
+console.log(
+    `${countries.length} countries, ${currencyRecords.length} currencies, ${languages.length} languages, ${Object.keys(subdivisions).length} countries with subdivisions`,
+);
