@@ -5,7 +5,8 @@ const maxLength = 1000;
 
 /**
  * Writes any value as short text for an error message: a string as it is, an
- * object as JSON without its secret-looking keys.
+ * object as JSON without its secret-looking keys. A text over 1000 characters
+ * is cut and ends in `…`.
  *
  * @example
  * describeValue({ id: 1 }) // '{"id":1}'
@@ -13,7 +14,10 @@ const maxLength = 1000;
 export function describeValue(value: unknown): string {
     const text = writeValue(value);
 
-    return text.length > maxLength ? `${text.slice(0, maxLength)}…` : text;
+    if (text.length <= maxLength) return text;
+
+    // A cut inside an emoji would leave half of it.
+    return `${text.slice(0, maxLength).replace(/[\uD800-\uDBFF]$/, "")}…`;
 }
 
 /** The whole description of a value. */

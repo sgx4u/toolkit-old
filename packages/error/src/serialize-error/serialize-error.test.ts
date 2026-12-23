@@ -149,4 +149,51 @@ describe("serializeError", () => {
             );
         },
     );
+
+    it("marks what is past 100,000 values", () => {
+        const wide = Object.fromEntries(
+            Array.from({ length: 100_000 }, (_, index) => [`k${index}`, 1]),
+        );
+        const data = serializeError(
+            Object.assign(new Error("x"), { wide, status: 500, id: "r" }),
+        );
+        expect(Object.values(data.wide as object).at(-1)).toBe("[Truncated]");
+        expect(data.status).toBe("[Truncated]");
+        expect(data).not.toHaveProperty("id");
+        expect(data).not.toHaveProperty("cause");
+    });
+
+    it("leaves out connection strings, passcodes, JWTs and auth", () => {
+        const data = serializeError(
+            Object.assign(new Error("x"), {
+                auth: "user:pass",
+                connectionString: "a",
+                DB_CONNECTION_STRING: "b",
+                passcode: "c",
+                jwt: "d",
+                userJwt: "e",
+                author: "ann",
+            }),
+        );
+        expect(data).toEqual({ name: "Error", message: "x", author: "ann" });
+    });
+
+    it("writes a Map as an object or a list of entries, a Set as a list", () => {
+        const data = serializeError(
+            Object.assign(new Error("x"), {
+                byName: new Map([
+                    ["ann", 1],
+                    ["password", 2],
+                ]),
+                byId: new Map<unknown, string>([
+                    [7, "a"],
+                    ["token", "b"],
+                ]),
+                tags: new Set(["a"]),
+            }),
+        );
+        expect(data).toMatchObject({ tags: ["a"] });
+        expect(data.byName).toEqual({ ann: 1 });
+        expect(data.byId).toEqual([[7, "a"]]);
+    });
 });

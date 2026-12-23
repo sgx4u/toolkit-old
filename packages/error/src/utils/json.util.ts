@@ -5,7 +5,7 @@ const maxValues = 100_000;
 
 /** Parts of a key name that mark its value as secret. */
 const secretKeyPattern =
-    /password|passwd|passphrase|secret|authorization|cookie|credential|privatekey|(?:token|apikey|accesskey|sessionid|pwd)$/;
+    /password|passwd|passphrase|passcode|secret|authorization|cookie|credential|privatekey|connectionstring|(?:token|jwt|apikey|accesskey|sessionid|pwd)$|^auth$/;
 
 /** What one copy keeps track of. */
 type CopyStateType = {
@@ -19,7 +19,8 @@ type CopyStateType = {
 
 /**
  * Copies any value into JSON-safe data. An error becomes its name, message,
- * code, cause, aggregated errors and own properties. A cycle becomes
+ * code, cause, aggregated errors and own properties. A `Set` becomes a list, and
+ * a `Map` an object, or a list of entries when a key is not text. A cycle becomes
  * `"[Circular]"`, what is too deep or too much becomes `"[Truncated]"`, and a
  * property with a secret-looking key is left out.
  *
@@ -75,17 +76,9 @@ function copyObject(
 ): unknown {
     if (isErrorValue(value)) return copyError(value, depth, state);
     if (Array.isArray(value) || value instanceof Set) {
-        const list: unknown[] = [];
-        for (const item of value) {
-            if (state.remaining <= 0) {
-                list.push("[Truncated]");
-                break;
-            }
-            state.remaining -= 1;
-            list.push(copyValue(item, depth + 1, state) ?? null);
-        }
-        return list;
+        return copyList(value, depth, state);
     }
+    if (value instanceof Map) return copyMap(value, depth, state);
 
     const toJson = readProperty(value, "toJSON");
     if (typeof toJson === "function") {
@@ -95,6 +88,42 @@ function copyObject(
     }
 
     return copyKeys({}, value, Object.keys(value), depth, state);
+}
+
+/** Copies the items of an array or a set. */
+function copyList(
+    items: Iterable<unknown>,
+    depth: number,
+    state: CopyStateType,
+): unknown[] {
+    const list: unknown[] = [];
+    for (const item of items) {
+        if (state.remaining <= 0) {
+            list.push("[Truncated]");
+            break;
+        }
+        state.remaining -= 1;
+        list.push(copyValue(item, depth + 1, state) ?? null);
+    }
+
+    return list;
+}
+
+/** Copies a map: an object when every key is text, else a list of entries. */
+function copyMap(
+    map: Map<unknown, unknown>,
+    depth: number,
+    state: CopyStateType,
+): unknown {
+    const entries = [...map].filter(
+        ([key]) => typeof key !== "string" || !isSecretKey(key),
+    );
+    if (!entries.every(([key]) => typeof key === "string")) {
+        return copyList(entries, depth, state);
+    }
+    const object = Object.fromEntries(entries);
+
+    return copyKeys({}, object, Object.keys(object), depth, state);
 }
 
 /** Copies an error: the parts that are not enumerable first, then the rest. */
@@ -137,20 +166,30 @@ function copyKeys(
 ): Record<string, unknown> {
     for (const key of keys) {
         if (isSecretKey(key)) continue;
-        if (state.remaining <= 0) break;
+        const value = readProperty(source, key);
+        // Such as the `cause` of an error that has none.
+        if (value === undefined) continue;
+        if (state.remaining <= 0) {
+            // One mark says that this key and the ones after it are missing.
+            setKey(target, key, "[Truncated]");
+            break;
+        }
         state.remaining -= 1;
-        const copy = copyValue(readProperty(source, key), depth + 1, state);
-        if (copy === undefined) continue;
-        // `defineProperty` keeps a `__proto__` key an ordinary property.
-        Object.defineProperty(target, key, {
-            value: copy,
-            enumerable: true,
-            writable: true,
-            configurable: true,
-        });
+        const copy = copyValue(value, depth + 1, state);
+        if (copy !== undefined) setKey(target, key, copy);
     }
 
     return target;
+}
+
+/** Adds a property. A `__proto__` key stays an ordinary property. */
+function setKey(target: object, key: string, value: unknown): void {
+    Object.defineProperty(target, key, {
+        value,
+        enumerable: true,
+        writable: true,
+        configurable: true,
+    });
 }
 
 /** Whether a key name such as `apiKey` or `Set-Cookie` looks like a secret. */

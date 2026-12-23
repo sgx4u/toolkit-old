@@ -3,8 +3,8 @@ import * as errorPackage from "./index.js";
 
 /**
  * The input sweep: every export is called with awkward values its types allow.
- * A call may only return, or throw what the function documents. Every object is
- * frozen, so a mutation fails too.
+ * A call may only return, or throw what the function documents. Some objects are
+ * frozen, so a mutation of those fails too.
  */
 
 const revoked = Proxy.revocable({}, {});

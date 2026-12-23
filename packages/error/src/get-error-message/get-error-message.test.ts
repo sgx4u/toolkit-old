@@ -45,4 +45,25 @@ describe("getErrorMessage", () => {
         };
         expect(getErrorMessage(broken)).toBe("{}");
     });
+
+    it("returns a long text whole", () => {
+        const text = "x".repeat(5000);
+        expect(getErrorMessage(text)).toBe(text);
+    });
+
+    it("does not cut an emoji in half", () => {
+        const data = `${"x".repeat(990)}😀`;
+        expect(getErrorMessage({ data })).toBe(`{"data":"${"x".repeat(990)}…`);
+    });
+
+    it.each([
+        [{ title: "Not Found", detail: "No such user" }, "No such user"],
+        [{ title: "Not Found", status: 404 }, "Not Found"],
+        [{ errors: [{ message: "Field x is missing" }] }, "Field x is missing"],
+        [{ message: "Boom", detail: "Other" }, "Boom"],
+        [{ error: "Boom", title: "Other" }, "Boom"],
+        [{ detail: [], errors: [] }, '{"detail":[],"errors":[]}'],
+    ])("reads the body %o", (value, message) => {
+        expect(getErrorMessage(value)).toBe(message);
+    });
 });

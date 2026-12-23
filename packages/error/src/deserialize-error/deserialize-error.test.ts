@@ -97,4 +97,14 @@ describe("deserializeError", () => {
         }
         expect(deserializeError(data)).toBeInstanceOf(Error);
     });
+
+    it("keeps errors that are not a list", () => {
+        const errors = { email: { message: "required" } };
+        const error = Object.assign(new Error("Invalid"), {
+            name: "ValidationError",
+            errors,
+        });
+        const data: unknown = JSON.parse(JSON.stringify(serializeError(error)));
+        expect(deserializeError(data)).toMatchObject({ errors });
+    });
 });

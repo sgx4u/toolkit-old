@@ -23,7 +23,7 @@
 
 <h2 id="thrown">🧲 Thrown values</h2>
 
-`toError` keeps an `Error` as it is and wraps anything else, keeping an object as the `cause`. `getErrorMessage` also reads the error bodies APIs send.
+`toError` keeps an `Error` as it is and wraps anything else, keeping an object as the `cause`. `getErrorMessage` also reads the error bodies APIs send: `message`, `error`, the `detail` and `title` of problem details, and the first of a GraphQL `errors` list.
 
 ```ts
 import { findCause, getErrorMessage } from "@sgx4u/error-toolkit";
@@ -79,7 +79,7 @@ The data holds no stack unless `includeStack` is set. A cycle is written as `"[C
 
 <h2 id="secrets">🔒 Secrets</h2>
 
-A property is left out when its key has `password`, `passwd`, `passphrase`, `secret`, `authorization`, `cookie`, `credential` or `privateKey` in it, or ends in `token`, `apiKey`, `accessKey`, `sessionId` or `pwd`. Case, `-` and `_` do not matter.
+A property is left out when its key has `password`, `passwd`, `passphrase`, `passcode`, `secret`, `authorization`, `cookie`, `credential`, `privateKey` or `connectionString` in it, ends in `token`, `jwt`, `apiKey`, `accessKey`, `sessionId` or `pwd`, or is `auth`. Case, `-` and `_` do not matter.
 
 Only keys are looked at. A message, a stack or a text value is written as it is, and an HTTP client error can carry a whole request, headers included, as text. Pass such text through `redactSecrets` of the [redact](../redact/README.md) package.
 

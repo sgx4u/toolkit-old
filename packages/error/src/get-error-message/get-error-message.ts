@@ -6,10 +6,12 @@ import { isErrorValue, readProperty } from "../utils/value.util.js";
  *
  * An error gives its `message`, or its `name` when the message is empty. An
  * object is read for `message` (a text, or a list of texts joined with `"; "`),
- * then `error` as a text, then `error.message`. A text is returned as it is.
- * Anything else is written as text, an object as JSON of at most 1000
- * characters without its secret-looking keys. Empty text gives
- * `"Unknown error"`. Nothing throws. A message is not scanned for secrets.
+ * then `error` as a text, then `error.message`, then `detail` and `title` of
+ * problem details, then `errors[0].message` of a GraphQL answer. A text is
+ * returned whole. Anything else is written as text, an object as JSON without
+ * its secret-looking keys, cut after 1000 characters with `…`. Empty text
+ * gives `"Unknown error"`. Nothing throws. A message is not scanned for
+ * secrets.
  *
  * @example
  * getErrorMessage({ error: { message: "Token expired" } }) // "Token expired"
@@ -29,7 +31,12 @@ export function getErrorMessage(value: unknown): string {
         );
     }
 
-    return readBodyMessage(value) ?? (describeValue(value) || "Unknown error");
+    const text =
+        typeof value === "string"
+            ? value
+            : (readBodyMessage(value) ?? describeValue(value));
+
+    return text || "Unknown error";
 }
 
 /** The message of an API error body, or `undefined` when it has none. */
@@ -41,7 +48,15 @@ function readBodyMessage(value: unknown): string | undefined {
         readText(message) ??
         readTextList(message) ??
         readText(error) ??
-        readText(readProperty(error, "message"))
+        readText(readProperty(error, "message")) ??
+        readText(readProperty(value, "detail")) ??
+        readText(readProperty(value, "title")) ??
+        readText(
+            readProperty(
+                readProperty(readProperty(value, "errors"), "0"),
+                "message",
+            ),
+        )
     );
 }
 

@@ -37,4 +37,38 @@ describe("formatError", () => {
         expect(formatError(error)).toBe("Error: x\nCaused by: [Circular]");
         expect(formatError("boom")).toBe("Error: boom");
     });
+
+    it("writes a long text whole, with its lines indented", () => {
+        const text = "x".repeat(5000);
+        expect(formatError(new Error("a", { cause: text }))).toBe(
+            `Error: a\nCaused by: ${text}`,
+        );
+        const error = new AggregateError(
+            [text, new Error("b", { cause: "one\ntwo" })],
+            "All",
+        );
+        expect(formatError(error)).toBe(
+            `AggregateError: All\n    Error 1 of 2: ${text}\n    Error 2 of 2: Error: b\n    Caused by: one\n    two`,
+        );
+    });
+
+    it.each(["app", "load", "main"])(
+        "keeps every frame of a stack without a header, message %s",
+        (message) => {
+            const error = new Error(message);
+            error.stack =
+                "loadUser@http://x.test/app.js:1:1\nmain@http://x.test/app.js:2:2";
+            expect(formatError(error, { includeStack: true })).toBe(
+                `Error: ${message}\n    loadUser@http://x.test/app.js:1:1\n    main@http://x.test/app.js:2:2`,
+            );
+        },
+    );
+
+    it("drops a header that has no name", () => {
+        const error = new Error("mail a@b.test");
+        error.stack = "mail a@b.test\n    at run (a.js:1:1)";
+        expect(formatError(error, { includeStack: true })).toBe(
+            "Error: mail a@b.test\n    at run (a.js:1:1)",
+        );
+    });
 });

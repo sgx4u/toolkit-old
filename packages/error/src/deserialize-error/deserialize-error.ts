@@ -78,8 +78,10 @@ function rebuildError(
     const error = createError(name, message, errors, state);
     setHidden(error, "stack", `${name}: ${message}`);
     for (const key of Object.keys(data as object)) {
-        if (skippedKeys.has(key) || key === "errors") continue;
+        if (skippedKeys.has(key)) continue;
         const value = readProperty(data, key);
+        // A list of errors is already rebuilt. Other `errors` are data.
+        if (key === "errors" && Array.isArray(value)) continue;
         if (key === "stack" && typeof value === "string") {
             setHidden(error, key, value);
         } else if (key === "cause") {

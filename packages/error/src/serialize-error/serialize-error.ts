@@ -12,13 +12,15 @@ import type {
  * A value that is not an error is turned into one first, as `toError` does. The
  * data holds `name`, `message`, `code`, `cause`, `errors` and the own
  * properties of each error. A property whose key looks like a secret is left
- * out at every level: a key with `password`, `secret`, `authorization`,
- * `cookie`, `credential` or `privateKey` in it, or one that ends in `token`,
- * `apiKey`, `accessKey`, `sessionId` or `pwd`, in any case and with `-` or `_`.
+ * out at every level: a key with `password`, `passcode`, `secret`,
+ * `authorization`, `cookie`, `credential`, `privateKey` or `connectionString`
+ * in it, one that ends in `token`, `jwt`, `apiKey`, `accessKey`, `sessionId`
+ * or `pwd`, and the key `auth`, in any case and with `-` or `_`.
  * Messages and other texts are not scanned. A cycle becomes `"[Circular]"`, and
  * what is below `maxDepth`, or past 100,000 values, becomes `"[Truncated]"`.
- * Functions are left out, a `bigint` becomes text and a `Date` ISO text. The
- * error is not changed.
+ * Functions are left out, a `bigint` becomes text and a `Date` ISO text. A
+ * `Set` becomes a list, and a `Map` an object, or a list of entries when a key
+ * is not text. The error is not changed.
  *
  * @throws {RangeError} When `maxDepth` is not a whole number from 0 to 500.
  *

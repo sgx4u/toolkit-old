@@ -10,7 +10,8 @@ import type {
  *
  * The values keep the order and the types of the results. A failure holds the
  * error of the first failed result, or with `isCollectingErrors` the list of
- * every error. An empty list is a success with no values.
+ * every error. When the flag is only known at run time, the type of the error
+ * is one error or a list. An empty list is a success with no values.
  *
  * @example
  * combineResults([{ ok: true, value: 1 }, { ok: true, value: "a" }])
@@ -47,6 +48,14 @@ export function combineResults<
         isCollectingErrors?: false;
     },
 ): ResultType<ResultValuesType<Results>, ResultErrorType<Results>>;
+export function combineResults<
+    const Results extends readonly ResultType<unknown, unknown>[],
+>(
+    input: CombineResultsArgumentsType<Results>,
+): ResultType<
+    ResultValuesType<Results>,
+    ResultErrorType<Results> | ResultErrorType<Results>[]
+>;
 export function combineResults(
     input:
         | readonly ResultType<unknown, unknown>[]

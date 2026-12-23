@@ -40,16 +40,15 @@ function writeLines(
     const name = readProperty(data, "name");
     const message = readProperty(data, "message");
     if (typeof name !== "string" || typeof message !== "string") {
-        lines.push(`${indent}${label}${describeValue(data)}`);
+        const text = typeof data === "string" ? data : describeValue(data);
+        lines.push(`${indent}${label}${indentLines(text, indent)}`);
         return;
     }
 
     const code = readProperty(data, "code");
     const suffix = code === undefined ? "" : ` [${String(code)}]`;
     const head = message === "" ? name : `${name}: ${message}`;
-    lines.push(
-        `${indent}${label}${head.replaceAll("\n", `\n${indent}`)}${suffix}`,
-    );
+    lines.push(`${indent}${label}${indentLines(head, indent)}${suffix}`);
     writeStack(readProperty(data, "stack"), message, indent, lines);
 
     const errors = readProperty(data, "errors");
@@ -66,6 +65,11 @@ function writeLines(
     }
 }
 
+/** Indents every line of a text after its first one. */
+function indentLines(text: string, indent: string): string {
+    return text.replaceAll("\n", `\n${indent}`);
+}
+
 /** Adds the frames of a stack, without the message some engines put first. */
 function writeStack(
     stack: unknown,
@@ -74,16 +78,28 @@ function writeStack(
     lines: string[],
 ): void {
     if (typeof stack !== "string") return;
-    const messageStart = message === "" ? -1 : stack.indexOf(message);
-    const frames =
-        messageStart === -1
-            ? stack
-            : stack.slice(messageStart + message.length);
-    for (const frame of frames.split("\n")) {
+    for (const frame of stack
+        .slice(findFramesStart(stack, message))
+        .split("\n")) {
         const text = frame.trim();
         // V8 writes "at …", Firefox and Safari "name@file".
         if (text.startsWith("at ") || text.includes("@")) {
             lines.push(`${indent}    ${text}`);
         }
     }
+}
+
+/**
+ * Where the frames of a stack begin: after a first line such as
+ * `TypeError: message`, and at 0 for a stack that starts with its frames.
+ */
+function findFramesStart(stack: string, message: string): number {
+    if (message === "") return 0;
+    const start = stack.indexOf(`: ${message}`);
+    if (start !== -1 && !stack.slice(0, start).includes("\n")) {
+        return start + 2 + message.length;
+    }
+
+    // An error with an empty name has no `name: ` before its message.
+    return stack.startsWith(`${message}\n`) ? message.length : 0;
 }

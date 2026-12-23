@@ -44,4 +44,15 @@ describe("combineResults", () => {
     it("succeeds with no results", () => {
         expect(combineResults([])).toEqual({ ok: true, value: [] });
     });
+
+    it("takes a flag that is known only at run time", () => {
+        const isCollectingErrors = [failed].length > 0;
+        const result = combineResults({
+            results: [failed, also],
+            isCollectingErrors,
+        });
+        expect(result).toEqual({ ok: false, error: ["no name", "no age"] });
+        if (!result.ok)
+            expectTypeOf(result.error).toEqualTypeOf<string | string[]>();
+    });
 });
