@@ -10,6 +10,7 @@ import {
     phonePlanByNonGeographicCode,
     type PhonePlanType,
 } from "../data/phone-number.data.js";
+import { formatPhoneNumber } from "../format-phone-number/format-phone-number.js";
 import { readPhoneCharacter } from "../utils/phone-character.util.js";
 import {
     addNationalPrefix,
@@ -31,7 +32,10 @@ const longestNumber = 17;
  * Call it with everything typed so far, on each key press. Text with a `+` is
  * grouped in international form once the calling code is complete. Other text
  * is grouped as `country` writes its numbers, with or without the trunk prefix,
- * such as the `0` in `020 7946`. The digits stay ungrouped when there are too
+ * such as the `0` in `020 7946`. A whole, valid
+ * number is written as `formatPhoneNumber` writes it, unless that would add or
+ * drop a digit. When the text has an opening bracket and no closing one, the
+ * result does not close it, so a field can be edited backwards. The digits stay ungrouped when there are too
  * few of them to pick a rule, when no rule fits, or when there are more than
  * the plan allows. The result has the same digits as the text, so the number is
  * not checked: use `isPhoneNumber` for that. Empty text gives `""`.
@@ -49,12 +53,103 @@ export function formatPartialPhoneNumber(
 ): string {
     const { text, country } = formatPartialPhoneNumberArguments;
     const { plus, digits } = readTypedDigits(text);
-    if (plus) return formatInternational(digits);
-
     const region =
         country === undefined ? undefined : toAsciiUpperCase(country);
+    const written =
+        formatComplete({ plus, digits, region }) ??
+        (plus
+            ? formatInternational(digits)
+            : formatNational({ digits, region }));
+
+    return keepBracketOpen({ written, text });
+}
+
+/** The digits of the text, and whether a `+` stands before them. */
+function readTypedDigits(text: string): { plus: boolean; digits: string } {
+    let plus = false;
+    let digits = "";
+    for (let index = 0; index < text.length; index += 1) {
+        const character = readPhoneCharacter(text, index);
+        if (character === undefined || character === " ") continue;
+        if (character !== "+") digits += character;
+        else if (digits === "") plus = true;
+    }
+
+    return { plus, digits };
+}
+
+/**
+ * What `formatPhoneNumber` writes when the digits are a whole, valid number and
+ * it writes exactly those digits. A trunk prefix it would add or drop, such as
+ * the `1` of a United States number, gives `undefined`.
+ */
+function formatComplete({
+    plus,
+    digits,
+    region,
+}: {
+    plus: boolean;
+    digits: string;
+    region: string | undefined;
+}): string | undefined {
+    const written = formatPhoneNumber(
+        plus
+            ? { text: `+${digits}`, format: "international" }
+            : { text: digits, country: region ?? "", format: "national" },
+    );
+    if (written === undefined) return undefined;
+
+    return readTypedDigits(written).digits === digits ? written : undefined;
+}
+
+/** Writes `+`, the calling code and the rest, grouped when a rule fits. */
+function formatInternational(digits: string): string {
+    const extracted = extractCallingCode(digits);
+    if (extracted === undefined) return `+${digits}`;
+
+    const { cc, rest } = extracted;
+    if (rest === "") return `+${cc}`;
+
+    // People write the trunk prefix in brackets, as in `+44 (0)20 7946 0958`.
+    const main = phoneCallingCodes[cc]?.[0];
+    if (main !== undefined && phonePlanByCountry[main]!.np === "0") {
+        const national = rest.startsWith("0") ? rest.slice(1) : "";
+        const grouped = groupInternational(cc, national);
+        if (grouped !== undefined) return `+${cc} (0)${grouped}`;
+    }
+
+    return `+${cc} ${groupInternational(cc, rest) ?? rest}`;
+}
+
+/** Groups the digits after a calling code, when a rule fits them. */
+function groupInternational(
+    callingCode: string,
+    national: string,
+): string | undefined {
+    return groupDigits({
+        national,
+        callingCode,
+        region:
+            phoneCallingCodes[callingCode] === undefined
+                ? undefined
+                : findRegion(callingCode, national),
+        typedPrefix: undefined,
+    });
+}
+
+/** Groups digits typed without `+` as `region` writes its numbers. */
+function formatNational({
+    digits,
+    region,
+}: {
+    digits: string;
+    region: string | undefined;
+}): string {
     const plan = region === undefined ? undefined : phonePlanByCountry[region];
     if (region === undefined || plan === undefined) return digits;
+
+    const mobile = groupDialledMobile({ digits, callingCode: plan.cc, region });
+    if (mobile !== undefined) return mobile;
 
     for (const prefix of listPrefixes(plan, region)) {
         if (prefix === "" || !digits.startsWith(prefix)) continue;
@@ -79,6 +174,50 @@ export function formatPartialPhoneNumber(
 }
 
 /**
+ * Groups a mobile number typed with the digits its format writes inside it.
+ * Argentina dials `0`, the area code, `15` and the number, and the rule leaves
+ * out the `9` that starts the national number.
+ */
+function groupDialledMobile({
+    digits,
+    callingCode,
+    region,
+}: {
+    digits: string;
+    callingCode: string;
+    region: string;
+}): string | undefined {
+    const formatPlan =
+        phoneFormatByCountry[findFormatRegion(callingCode, region)];
+    for (const rule of formatPlan?.formats ?? []) {
+        const inside = readOwnDigits(rule.format);
+        if (inside === "") continue;
+
+        const prefixRule = rule.npRule ?? formatPlan!.npRule;
+        const prefix = readPrefixDigits(prefixRule);
+        const typed = digits.slice(prefix.length);
+        const area = readGroupSizes(rule, 0)![1]!;
+        if (!digits.startsWith(prefix)) continue;
+        if (!typed.startsWith(inside, area)) continue;
+
+        // The left-out group is the first digit of every number of the rule.
+        const national =
+            rule.leading!.charAt(0) +
+            typed.slice(0, area) +
+            typed.slice(area + inside.length);
+        const sizes = readGroupSizes(rule, national.length);
+        if (sizes === undefined || !matchesStart(national, rule.leading)) {
+            continue;
+        }
+        const format = addNationalPrefix({ format: rule.format, prefixRule });
+
+        return fillGroups({ format, sizes, digits });
+    }
+
+    return undefined;
+}
+
+/**
  * The trunk prefixes a number of `region` can be typed with, longest first.
  * Belarus dials `80` before most numbers and `8` before the others.
  */
@@ -90,41 +229,6 @@ function listPrefixes(plan: PhonePlanType, region: string): string[] {
     return [...new Set([...written, plan.np])].sort(
         (first, second) => second.length - first.length,
     );
-}
-
-/** The digits of the text, and whether a `+` stands before them. */
-function readTypedDigits(text: string): { plus: boolean; digits: string } {
-    let plus = false;
-    let digits = "";
-    for (let index = 0; index < text.length; index += 1) {
-        const character = readPhoneCharacter(text, index);
-        if (character === undefined || character === " ") continue;
-        if (character !== "+") digits += character;
-        else if (digits === "") plus = true;
-    }
-
-    return { plus, digits };
-}
-
-/** Writes `+`, the calling code and the rest, grouped when a rule fits. */
-function formatInternational(digits: string): string {
-    const extracted = extractCallingCode(digits);
-    if (extracted === undefined) return `+${digits}`;
-
-    const { cc, rest } = extracted;
-    if (rest === "") return `+${cc}`;
-
-    const grouped = groupDigits({
-        national: rest,
-        callingCode: cc,
-        region:
-            phoneCallingCodes[cc] === undefined
-                ? undefined
-                : findRegion(cc, rest),
-        typedPrefix: undefined,
-    });
-
-    return `+${cc} ${grouped ?? rest}`;
 }
 
 /**
@@ -176,7 +280,11 @@ function groupDigits({
     });
     if (format === undefined) return undefined;
 
-    const grouped = fillGroups({ format, sizes: chosen.sizes, national });
+    const grouped = fillGroups({
+        format,
+        sizes: chosen.sizes,
+        digits: (typedPrefix ?? "") + national,
+    });
 
     return typedPrefix === undefined
         ? spaceInternationalGroups(grouped)
@@ -276,6 +384,10 @@ function writeFormat({
     typedPrefix: string | undefined;
 }): string | undefined {
     if (typedPrefix === undefined) return rule.intlFormat ?? rule.format;
+    // A format with digits of its own would add them and drop the first group.
+    if (readOwnDigits(rule.format) !== "") {
+        return typedPrefix === "" ? rule.intlFormat : undefined;
+    }
 
     // A prefix rule with digits of its own, such as `0$1`, writes the prefix.
     const written = readPrefixDigits(prefixRule);
@@ -291,38 +403,65 @@ function writeFormat({
     return written === "" ? `${typedPrefix} ${format}` : format;
 }
 
+/** The digits a format writes besides its groups, such as `"15"`. */
+function readOwnDigits(format: string): string {
+    return format.replace(/\$\d/g, "").replace(/\D/g, "");
+}
+
 /** The digits a prefix rule writes, such as `"0"` for `(0$1)`. */
 function readPrefixDigits(prefixRule = ""): string {
     return prefixRule.replace("$1", "").replace(/\D/g, "");
 }
 
-/** Puts the digits into the groups and cuts what is left of the format. */
+/**
+ * Puts the typed digits into the groups and cuts what is left of the format.
+ * A digit the format writes itself is one of the typed digits.
+ */
 function fillGroups({
     format,
     sizes,
-    national,
+    digits,
 }: {
     format: string;
     sizes: number[];
-    national: string;
+    digits: string;
 }): string {
-    const template = format.replace(/\$(\d)/g, (_, group: string) =>
-        "#".repeat(sizes[Number(group) - 1] ?? 0),
+    const template = format.replace(/\$(\d)|\d/g, (_, group?: string) =>
+        group === undefined ? "#" : "#".repeat(sizes[Number(group) - 1] ?? 0),
     );
     let result = "";
     let used = 0;
     let end = 0;
-    for (; end < template.length && used < national.length; end += 1) {
+    for (; end < template.length && used < digits.length; end += 1) {
         const character = template.charAt(end);
         if (character !== "#") {
             result += character;
             continue;
         }
-        result += national.charAt(used);
+        result += digits.charAt(used);
         used += 1;
     }
     if (template.charAt(end) === ")") return `${result})`;
 
     // A bracket that is not closed yet is left out.
     return result.replace(/\(([^()]*)$/, "$1");
+}
+
+/**
+ * Leaves the last bracket open when the text has not closed it, so that
+ * deleting a closing bracket is not undone on the next key press.
+ */
+function keepBracketOpen({
+    written,
+    text,
+}: {
+    written: string;
+    text: string;
+}): string {
+    const open = Math.max(text.lastIndexOf("("), text.lastIndexOf("\uff08"));
+    const close = Math.max(text.lastIndexOf(")"), text.lastIndexOf("\uff09"));
+
+    return open > close && written.endsWith(")")
+        ? written.slice(0, -1)
+        : written;
 }

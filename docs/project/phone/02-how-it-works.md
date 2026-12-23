@@ -96,11 +96,15 @@ formatPartialPhoneNumber({ text: "020794", country: "GB" });
 // "020 794"
 ```
 
+A whole, valid number is written as `formatPhoneNumber` writes it, unless that would add or drop a digit. When the text has an opening bracket and no closing one, the bracket stays open, so a person can delete backwards through a number.
+
 <br />
 
 <h2 id="finding">🔎 Numbers inside a text</h2>
 
 `findPhoneNumbers` gives each number with its place in the text, so you can turn it into a link. National numbers are found only for the countries you name. An order number can have the same shape as a phone number, so a match without `+` is likely rather than certain.
+
+A number with other figures around it, as in `201-555-0123 24 hours`, is found when it starts with `+` or has its area code in brackets, or has a dash or a dot and either a leading `0` or a second separator. That keeps the groups of a card number from matching. Dates, amounts with a decimal comma and IPv4 addresses are never a match.
 
 ```ts
 import { findPhoneNumbers } from "@sgx4u/phone-toolkit";

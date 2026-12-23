@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { phonePlanByCountry } from "../data/phone-number.data.js";
 import { formatPhoneNumber } from "../format-phone-number/format-phone-number.js";
+import { listPhoneNumberCountries } from "../list-phone-number-countries/list-phone-number-countries.js";
 import { formatPartialPhoneNumber } from "./format-partial-phone-number.js";
 
 /** What the field shows after each key of `typed`. */
@@ -118,5 +120,136 @@ describe("formatPartialPhoneNumber", () => {
         ).toBe("1".repeat(40));
         expect(formatPartialPhoneNumber({ text: "+999123" })).toBe("+999123");
         expect(formatPartialPhoneNumber({ text: "", country: "US" })).toBe("");
+    });
+});
+
+describe("formatPartialPhoneNumber keeps the digits", () => {
+    it("writes no digit of its own for an Argentine mobile", () => {
+        const format = (text: string): string =>
+            formatPartialPhoneNumber({ text, country: "AR" });
+        expect(format("911").replace(/\D/g, "")).toBe("911");
+        expect(format("91123456789")).toBe("9 11 2345-6789");
+        expect(format("0111523456789")).toBe("011 15-2345-6789");
+        expect(format("011152345")).toBe("011 15-2345");
+        expect(type("0111523456789", "AR").at(-1)).toBe("011 15-2345-6789");
+    });
+
+    it("groups the bracketed trunk prefix of an international number", () => {
+        expect(formatPartialPhoneNumber({ text: "+44 (0)20 7946 0958" })).toBe(
+            "+44 (0)20 7946 0958",
+        );
+    });
+
+    it("leaves a bracket open while the text has not closed it", () => {
+        const format = (text: string): string =>
+            formatPartialPhoneNumber({ text, country: "US" });
+        expect(format("(201")).toBe("(201");
+        expect(format("(2015")).toBe("(201) 5");
+        expect(format("201")).toBe("(201)");
+    });
+
+    const countries = listPhoneNumberCountries();
+
+    /** Numbers of every start and length, the same on every run. */
+    function sample(country: string): string[] {
+        let seed = 7;
+        const next = (limit: number): number => {
+            seed = (seed * 48271) % 2147483647;
+
+            return seed % limit;
+        };
+        const plan = phonePlanByCountry[country]!;
+        const prefixes = ["", plan.np, plan.cc, `+${plan.cc}`, "0", "+"];
+
+        return Array.from({ length: 60 }, (_, index) => {
+            const digits = Array.from({ length: 1 + next(16) }, () => next(10));
+            const inside = index % 4 === 0 ? "11152" : "";
+
+            return (
+                prefixes[index % prefixes.length]! + inside + digits.join("")
+            );
+        });
+    }
+
+    it("has the typed digits, pasted and key by key, in every country", () => {
+        const wrong: string[] = [];
+        for (const country of countries) {
+            for (const typed of sample(country)) {
+                const pasted = formatPartialPhoneNumber({
+                    text: typed,
+                    country,
+                });
+                let field = "";
+                for (const key of typed) {
+                    field = formatPartialPhoneNumber({
+                        text: field + key,
+                        country,
+                    });
+                }
+                for (const result of [pasted, field]) {
+                    if (result.replace(/[^\d+]/g, "") !== typed) {
+                        wrong.push(`${country} ${typed} ${result}`);
+                    }
+                }
+            }
+        }
+        expect(wrong.slice(0, 5)).toEqual([]);
+    });
+
+    it("never undoes a delete, in every country", () => {
+        const stuck: string[] = [];
+        for (const country of countries) {
+            for (const typed of sample(country)) {
+                let field = formatPartialPhoneNumber({ text: typed, country });
+                while (field !== "") {
+                    const next = formatPartialPhoneNumber({
+                        text: field.slice(0, -1),
+                        country,
+                    });
+                    if (next === field) {
+                        stuck.push(`${country} ${field}`);
+                        break;
+                    }
+                    field = next;
+                }
+            }
+        }
+        expect(stuck.slice(0, 5)).toEqual([]);
+    });
+
+    it("writes a whole valid number as formatPhoneNumber does", () => {
+        const wrong: string[] = [];
+        for (const country of countries) {
+            let checked = 0;
+            const lengths = phonePlanByCountry[country]!.lengths;
+            for (let seed = 1; seed < 400 && checked < 10; seed += 1) {
+                const length = lengths[seed % lengths.length]!;
+                const digits = String((seed * 2654435761) % 1e9)
+                    .padStart(9, "0")
+                    .repeat(3)
+                    .slice(0, length);
+                const e164 = formatPhoneNumber({
+                    text: digits,
+                    country,
+                    format: "e164",
+                });
+                if (e164 === undefined) continue;
+                checked += 1;
+                for (const format of ["national", "international"] as const) {
+                    const written = formatPhoneNumber({
+                        text: e164,
+                        format,
+                    })!;
+                    const result = formatPartialPhoneNumber({
+                        text: written,
+                        country,
+                    });
+                    if (result !== written) {
+                        wrong.push(`${country} ${written} ${result}`);
+                    }
+                }
+            }
+        }
+        expect(wrong.slice(0, 5)).toEqual([]);
     });
 });

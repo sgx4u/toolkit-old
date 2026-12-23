@@ -85,3 +85,74 @@ describe("findPhoneNumbers", () => {
         expect(find("201-555-0123", ["ZZ"])).toEqual([]);
     });
 });
+
+describe("findPhoneNumbers next to other figures", () => {
+    it.each([
+        ["Call 201-555-0123 24 hours a day", ["201-555-0123"]],
+        ["201-555-0123 (2 lines)", ["201-555-0123"]],
+        ["Call +44 20 7946 0958 (9am-5pm)", ["+44 20 7946 0958"]],
+        ["Room 12 201-555-0123", ["201-555-0123"]],
+        ["Suite 200 (201) 555-0123", ["(201) 555-0123"]],
+        ["(201) 555-0123 (201) 555-0124", ["(201) 555-0123", "(201) 555-0124"]],
+        ["201-555-0123 (2", ["201-555-0123"]],
+        ["1) 201-555-0123", ["201-555-0123"]],
+        ["12) +1 201 555 0123", ["+1 201 555 0123"]],
+    ])("finds the numbers of %j", (text, expected) => {
+        expect(find(text)).toEqual(expected);
+    });
+
+    it.each([
+        ["(201)\u200e 555-0123", "(201)\u200e 555-0123", "+12015550123"],
+        ["+44 \u200f20 7946 0958", "+44 \u200f20 7946 0958", "+442079460958"],
+        ["+49 \u200e30 123456", "+49 \u200e30 123456", "+4930123456"],
+        ["\u202a+44 20 7946 0958\u202c", "+44 20 7946 0958", "+442079460958"],
+        ["Fax \u200e 201-555-0123 \u200e 24", "201-555-0123", "+12015550123"],
+    ])("reads through direction marks in %j", (text, found, e164) => {
+        expect(
+            findPhoneNumbers({ text, countries: ["US", "DE"] }),
+        ).toMatchObject([{ text: found, e164 }]);
+    });
+
+    const countries = ["US", "GB", "DE", "AT", "FR", "IN", "CH", "AR", "CN"];
+
+    it.each([
+        "4111 1111 1111 1111",
+        "Card 4111 1111 1111 1111 exp 12/27",
+        "3782 822463 10005",
+        "4111-2015-5501-2345",
+        "Order 112-7654321-1234567",
+        "Order number 20241231123456789",
+        "Total $1,299.00",
+        "Total 1.299.999,00 EUR",
+        "Summe 1 299 999,00",
+        "Server 192.168.100.200",
+        "Ping 10.0.0.1 and 255.255.255.0.",
+        "Am 05.01.2024",
+        "Am 05.01.2024.",
+        "Bis 5.1.24",
+        "Date: 2024.01.05",
+        "05.01.2024 - 07.01.2024",
+    ])("finds nothing in %j", (text) => {
+        expect(find(text, countries)).toEqual([]);
+    });
+
+    it("finds no dotted date of any day", () => {
+        const dates: string[] = [];
+        for (let year = 2020; year <= 2027; year += 1) {
+            for (let month = 1; month <= 12; month += 1) {
+                for (let day = 1; day <= 28; day += 1) {
+                    const parts = [day, month].map((part) =>
+                        String(part).padStart(2, "0"),
+                    );
+                    dates.push(`Am ${parts.join(".")}.${year}.`);
+                }
+            }
+        }
+        expect(find(dates.join("\n"), ["DE", "AT"])).toEqual([]);
+    });
+
+    it("keeps numbers written with dots", () => {
+        expect(find("022.123.45.67", ["CH"])).toEqual(["022.123.45.67"]);
+        expect(find("Tel 201.555.0123.")).toEqual(["201.555.0123"]);
+    });
+});
