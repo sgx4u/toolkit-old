@@ -67,7 +67,8 @@ const mostQueryWords = 64;
  * Thai and other scripts written without spaces, a query word also matches
  * inside a word, and a word of another script ends where such a script
  * begins, so `iphone` is found in `"新しいiPhoneを買う"`. Full-width letters
- * and digits are ordinary ones. Only the first 64 different words of a query are used; the
+ * and digits are ordinary ones. A soft hyphen or another invisible character
+ * inside a word is skipped, and a zero-width space separates words. Only the first 64 different words of a query are used; the
  * rest are ignored.
  *
  * The best match comes first. An equal word counts more than a start of a

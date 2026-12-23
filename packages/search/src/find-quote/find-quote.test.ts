@@ -19,8 +19,8 @@ describe("findQuote", () => {
     it("reads dashes, ellipses, guillemets and invisible characters", () => {
         expect(found("a - b... 'c'", "x A — b… ‘C’ y")).toBe("A — b… ‘C’");
         expect(found('"oui"', "«oui»")).toBe("«oui»");
-        expect(found("example", "an ex\u00ADam\u200Bple")).toBe(
-            "ex\u00ADam\u200Bple",
+        expect(found("example", "an ex\u00ADam\u2060ple")).toBe(
+            "ex\u00ADam\u2060ple",
         );
     });
 
@@ -108,6 +108,15 @@ describe("findQuote", () => {
         ).toEqual({
             start: 2,
             end: 8,
+        });
+    });
+});
+
+describe("findQuote guillemets", () => {
+    it.each(["‹oui›", "›oui‹", "«oui»"])("reads %s as quotes", (quote) => {
+        expect(findQuote({ quote, text: 'il dit "oui"' })).toEqual({
+            start: 7,
+            end: 12,
         });
     });
 });

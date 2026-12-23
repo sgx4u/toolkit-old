@@ -1,5 +1,6 @@
 import { removeDiacritics, type LocaleType } from "@sgx4u/string-toolkit";
 import { toCount } from "../utils/count.util.js";
+import { removeInvisibleCharacters } from "../utils/invisible-characters.util.js";
 import { foldCase, foldWidth } from "../utils/search-words.util.js";
 import type {
     RankTextsArgumentsType,
@@ -20,7 +21,9 @@ const b = 0.75;
  * split as `countWords` of `@sgx4u/string-toolkit` splits them and compared without case and,
  * unless `ignoreDiacritics` is `false`, without Latin accents. A curly
  * apostrophe equals a straight one, and full-width letters and digits are
- * ordinary ones. Stop
+ * ordinary ones. A soft
+ * hyphen or another invisible character inside a word is skipped, and a
+ * zero-width space separates words. Stop
  * words stay, and words are not stemmed. The score uses `k1` 1.2, `b` 0.75 and
  * the non-negative IDF `log(1 + (N - n + 0.5) / (n + 0.5))`. A word the query
  * repeats counts as often as it is there. An empty query, or a query with no
@@ -45,7 +48,7 @@ export function rankTexts({
 }: RankTextsArgumentsType): RankedTextType[] {
     const segmenter = createWordSegmenter(locale);
     const readWords = (text: string): string[] => {
-        const written = foldWidth(text)
+        const written = foldWidth(removeInvisibleCharacters(text))
             .normalize("NFC")
             .replace(/[\u2018\u2019\u02BC]/g, "'");
 

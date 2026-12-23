@@ -55,7 +55,7 @@ updated: 2026-12-23
 packages/search/package.json      name @sgx4u/search-toolkit, one export ".", scripts
 packages/search/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
 packages/search/src/types/        ClosestMatchType and SearchFieldValueType, the types two functions share
-packages/search/src/utils/        scoreCandidates for the closest-match functions; the words of a text and its case folding, and every place of one text in another
+packages/search/src/utils/        scoreCandidates for the closest-match functions; the words of a text and its case folding, the invisible characters no comparison reads, and every place of one text in another
 packages/search/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
 packages/search/src/hostile-input.test.ts   every export finishes a 100,000 character input in time
 packages/search/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary

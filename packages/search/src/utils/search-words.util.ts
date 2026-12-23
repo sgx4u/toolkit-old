@@ -1,5 +1,9 @@
 import { removeDiacritics } from "@sgx4u/string-toolkit";
 import type { SearchFieldValueType } from "../types/search-field.type.js";
+import {
+    invisibleCharacterClass,
+    removeInvisibleCharacters,
+} from "./invisible-characters.util.js";
 
 /**
  * One character with what is read as part of it: its marks and, for Korean
@@ -22,7 +26,8 @@ const unspacedExpression = new RegExp(`(?!\\u02BC)${unspacedScripts}`, "u");
 
 /**
  * One word, and the one place that says where a word ends for every function
- * that splits words itself. A word is letters, marks and digits. It also ends
+ * that splits words itself. A word is letters, marks and digits, with any
+ * invisible character between them. It also ends
  * where a script written without spaces meets another, so `iPhone` is a word
  * of its own inside Japanese. A word of another script may hold apostrophes.
  */
@@ -33,10 +38,11 @@ function createWordExpression(): RegExp {
     // ASCII is named first, as most text is and the check is much faster.
     const spaced = `(?:[0-9A-Za-z]|(?!${unspacedScripts})${wordCharacter})`;
     const unspaced = `(?=${unspacedScripts})${wordCharacter}`;
-    const run = `${spaced}(?:${spaced}|\\p{M})*`;
+    const inside = `\\p{M}|[${invisibleCharacterClass}]`;
+    const run = `${spaced}(?:${spaced}|${inside})*`;
 
     return new RegExp(
-        `${run}(?:['\\u2018\\u2019\\u02BC]${run})*|${unspaced}(?:${unspaced}|\\p{M})*`,
+        `${run}(?:['\\u2018\\u2019\\u02BC][${invisibleCharacterClass}]*${run})*|${unspaced}(?:${unspaced}|${inside})*`,
         "gu",
     );
 }
@@ -55,8 +61,8 @@ export function listSearchWords(text: string): string[] {
 }
 
 /**
- * Writes `text` without case and Latin accents, with full-width letters and
- * digits as ordinary ones.
+ * Writes `text` without case, Latin accents and invisible characters, with
+ * full-width letters and digits as ordinary ones.
  *
  * @example
  * foldSearchText("Éric") // "eric"
@@ -64,7 +70,9 @@ export function listSearchWords(text: string): string[] {
 export function foldSearchText(text: string): string {
     if (!/\P{ASCII}/u.test(text)) return text.toLowerCase();
 
-    return foldCase(removeDiacritics(foldWidth(text).normalize("NFC")));
+    const visible = removeInvisibleCharacters(text);
+
+    return foldCase(removeDiacritics(foldWidth(visible).normalize("NFC")));
 }
 
 /**

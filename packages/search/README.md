@@ -109,6 +109,7 @@ getCosineSimilarity({ first: [1, 0], second: [0, 1] });
 - **Case and accents.** `searchItems` and `matchesSearchQuery` ignore case and Latin accents. `findFuzzyMatches` and `rankTexts` ignore them unless an option says otherwise. `findClosestMatch` and `findClosestMatches` ignore case. `findQuote` ignores case and keeps accents.
 - **Words.** A word needs a letter or a digit, so an emoji is no search word. A script written without spaces, such as Japanese or Thai, needs no break between its words, and a word of another script ends where it begins: `iphone` is found in `新しいiPhoneを買う`. `rankTexts` splits words as `countWords` does. `searchItems` uses the first 64 different words of a query. `findQuote` matches whole words.
 - **Width and encoding.** Full-width letters and digits equal ordinary ones, and an accented letter equals the same letter written as a letter and a mark.
+- **Invisible characters.** Soft hyphens, word joiners, zero-width no-break spaces, zero-width non-joiners and zero-width joiners outside emoji are skipped in every comparison and do not end a word. A zero-width space does.
 - **Few things throw.** `fuseRankings` throws a `RangeError` when `constant` is negative or not finite. Nothing else throws.
 - **Results are ranked.** A list comes back best first. Equal scores keep the order of the input.
 - **Scores belong to one call.** A search, fuzzy or BM25 score orders the results of one query. Do not compare it with the score of another query.

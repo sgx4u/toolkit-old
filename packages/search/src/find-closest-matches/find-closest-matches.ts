@@ -11,7 +11,8 @@ import type { FindClosestMatchesArgumentsType } from "./find-closest-matches.typ
  * over the comparison bound is skipped. A tie keeps the earlier candidate
  * first. Both texts are compared by graphemes, without case unless
  * `ignoreCase` is `false`. Composed and decomposed accented letters are
- * equal, and so are full-width and ordinary letters and digits. The candidate list is not changed. Nothing throws.
+ * equal, and so are full-width and ordinary letters and digits. Soft hyphens and other invisible
+ * characters are not compared. The candidate list is not changed. Nothing throws.
  *
  * @example
  * findClosestMatches({ text: "cat", candidates: ["car", "dog", "cab"], limit: 2 }).map((match) => match.text) // ["car", "cab"]

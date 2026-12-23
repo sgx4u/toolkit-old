@@ -11,7 +11,8 @@ import type { FindClosestMatchArgumentsType } from "./find-closest-match.type.js
  * over the comparison bound is skipped. Both texts are compared by
  * graphemes, without case unless `ignoreCase` is `false`. Composed and
  * decomposed accented letters are equal, and so are full-width and ordinary
- * letters and digits. The candidate list
+ * letters and digits. Soft hyphens and other invisible
+ * characters are not compared. The candidate list
  * is not changed. Nothing throws.
  *
  * @example

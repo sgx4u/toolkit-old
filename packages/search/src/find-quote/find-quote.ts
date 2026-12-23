@@ -1,4 +1,5 @@
 import { findOccurrences } from "../utils/find-occurrences.util.js";
+import { isInvisibleAt } from "../utils/invisible-characters.util.js";
 import {
     clusterExpression,
     foldCase,
@@ -24,11 +25,13 @@ type FoldedTextType = { folded: string; starts: number[]; ends: number[] };
  * Finds a quoted passage in a source text, to check or highlight a citation.
  *
  * The two texts are compared without case. Any run of white space equals one
- * space, so line breaks do not matter. Curly quotes and guillemets equal
- * straight quotes, the modifier apostrophe `ʼ` equals `'`, typographic
+ * space, so line breaks do not matter. Curly quotes and single or double
+ * guillemets equal straight quotes, the modifier apostrophe `ʼ` equals `'`, typographic
  * dashes equal `-`, `…` equals `...`, full-width letters and digits equal
- * ordinary ones, and soft
- * hyphens and zero-width characters are ignored. White space around the
+ * ordinary ones. Soft
+ * hyphens, word joiners, zero-width joiners outside emoji, zero-width
+ * non-joiners and no-break spaces of no width are skipped, and a zero-width
+ * space equals a space. White space around the
  * quote is left out, and so are quote marks around it when the source does
  * not have them. Everything else must be the same: words, accents and
  * punctuation. The quote matches whole words: where it begins or ends with a
@@ -97,7 +100,9 @@ function foldText(text: string): FoldedTextType {
     const ends: number[] = [];
     for (const { 0: cluster, index } of text.matchAll(clusterExpression)) {
         const end = index + cluster.length;
-        for (const unit of foldCluster(cluster).split("")) {
+        // An invisible character starts a cluster; its marks are still read.
+        const visible = isInvisibleAt(text, index) ? cluster.slice(1) : cluster;
+        for (const unit of foldCluster(visible).split("")) {
             if (unit === " " && units[units.length - 1] === " ") continue;
             units.push(unit);
             starts.push(index);
@@ -116,10 +121,9 @@ function foldCluster(cluster: string): string {
 
     const plain = foldWidth(cluster)
         .normalize("NFC")
-        .replace(/[\u00AD\u200B-\u200D\u2060\uFEFF]/g, "")
-        .replace(/\s/gu, " ")
+        .replace(/[\s\u200B]/gu, " ")
         .replace(/[\u02BC\u2018-\u201B\u2032]/g, "'")
-        .replace(/[\u201C-\u201F\u2033\u00AB\u00BB]/g, '"')
+        .replace(/[\u201C-\u201F\u2033\u00AB\u00BB\u2039\u203A]/g, '"')
         .replace(/[\u2010-\u2015\u2212]/g, "-")
         .replace(/\u2026/g, "...");
 

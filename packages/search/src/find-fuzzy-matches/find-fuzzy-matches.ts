@@ -1,6 +1,10 @@
 import { removeDiacritics, splitGraphemes } from "@sgx4u/string-toolkit";
 import { toCount } from "../utils/count.util.js";
 import {
+    isInvisibleAt,
+    removeInvisibleCharacters,
+} from "../utils/invisible-characters.util.js";
+import {
     foldCase,
     foldWidth,
     isUnspacedWord,
@@ -19,13 +23,33 @@ const letterOrDigitExpression = /^[\p{L}\p{N}]/u;
 /** Lower than any score, so that no alignment starts there. */
 const unreachable = -1e9;
 
+/** The bonus of a match inside a word. */
+const insideBonus = 16;
+
+/**
+ * A text as the query is matched against it. A letter is one written
+ * character without case and accents; `ß` and its like are two letters.
+ */
+type FuzzyTextType = {
+    /** The letters that are compared. */
+    letters: string[];
+    /** For each letter, the index of the written character it comes from. */
+    unitIndexes: number[];
+    /** The written characters, without the invisible ones. */
+    units: string[];
+    /** The span of each written character in the text. */
+    spans: FuzzyMatchRangeType[];
+};
+
 /**
  * Finds candidates whose characters contain the query in order, best first.
  *
  * The score prefers characters at a word start or at a capital in camelCase,
  * characters in a row, an early match and a short candidate. A word also
  * starts where a script written without spaces, such as Japanese, meets
- * another. Full-width letters and digits are ordinary ones. Compare scores of
+ * another. Full-width letters and digits are ordinary ones. Without accents,
+ * a letter such as `ß` or `æ` is the two letters `ss` or `ae`. Soft hyphens
+ * and other invisible characters are skipped. Compare scores of
  * one query only. The characters are matched where they give the highest
  * score; a candidate whose length times the length of the query passes
  * 1,000,000 takes the first place of each character instead. `ranges` are
@@ -37,6 +61,7 @@ const unreachable = -1e9;
  * findFuzzyMatches({ query: "gco", candidates: ["git checkout", "grep"] }).map((match) => match.text)
  * // ["git checkout"]
  * findFuzzyMatches({ query: "zz", candidates: ["git checkout"] }) // []
+ * findFuzzyMatches({ query: "gross", candidates: ["Groß"] })[0]?.ranges // [{ start: 0, end: 4 }]
  * @see {@link findClosestMatches} Ranks candidates by edit similarity.
  * @see {@link searchItems} Searches the fields of objects, with typos.
  */
@@ -47,12 +72,12 @@ export function findFuzzyMatches({
     ignoreCase = true,
     ignoreDiacritics = true,
 }: FindFuzzyMatchesArgumentsType): FuzzyMatchType[] {
-    const fold = (text: string): string[] =>
-        foldFuzzyUnits(text, ignoreCase, ignoreDiacritics);
-    const queryUnits = fold(query);
+    const read = (text: string): FuzzyTextType =>
+        readFuzzyText(text, ignoreCase, ignoreDiacritics);
+    const queryLetters = read(query).letters;
     const matches: FuzzyMatchType[] = [];
     for (const [index, text] of candidates.entries()) {
-        const match = matchCandidate({ queryUnits, text, index, fold });
+        const match = matchCandidate({ queryLetters, text, index, read });
         if (match !== undefined) matches.push(match);
     }
     // The sort is stable, so equal scores keep the order of the candidates.
@@ -61,58 +86,93 @@ export function findFuzzyMatches({
     return limit === undefined ? matches : matches.slice(0, toCount(limit));
 }
 
-/** Splits text into graphemes without their case and Latin diacritics. */
-function foldFuzzyUnits(
+/** Splits `text` into its letters, with their places in it. */
+function readFuzzyText(
     text: string,
     ignoreCase: boolean,
     ignoreDiacritics: boolean,
-): string[] {
-    if (!/\P{ASCII}/u.test(text)) {
-        return splitGraphemes(ignoreCase ? text.toLowerCase() : text);
+): FuzzyTextType {
+    const read: FuzzyTextType = {
+        letters: [],
+        unitIndexes: [],
+        units: [],
+        spans: [],
+    };
+    let start = 0;
+    for (const written of splitGraphemes(text)) {
+        const unit = removeInvisibleCharacters(written);
+        if (unit !== "") {
+            // Invisible characters at the end are not highlighted.
+            let end = start + written.length;
+            while (isInvisibleAt(text, end - 1)) end -= 1;
+            for (const letter of foldUnit(unit, ignoreCase, ignoreDiacritics)) {
+                read.letters.push(letter);
+                read.unitIndexes.push(read.units.length);
+            }
+            read.units.push(unit);
+            read.spans.push({ start, end });
+        }
+        start += written.length;
     }
 
-    return splitGraphemes(text).map((unit) => {
-        // Composed, so Korean written in parts equals its syllables.
-        const composed = foldWidth(unit).normalize("NFC");
-        const plain = ignoreDiacritics ? removeDiacritics(composed) : composed;
+    return read;
+}
 
-        return ignoreCase ? foldCase(plain) : plain;
-    });
+/** The letters of one written character, without case and accents. */
+function foldUnit(
+    unit: string,
+    ignoreCase: boolean,
+    ignoreDiacritics: boolean,
+): string[] {
+    if (!/\P{ASCII}/u.test(unit)) {
+        return [ignoreCase ? unit.toLowerCase() : unit];
+    }
+
+    // Composed, so Korean written in parts equals its syllables.
+    const composed = foldWidth(unit).normalize("NFC");
+    const plain = ignoreDiacritics ? removeDiacritics(composed) : composed;
+    const folded = ignoreCase ? foldCase(plain) : plain;
+
+    return /^[A-Za-z]{2,}$/.test(folded) ? folded.split("") : [folded];
 }
 
 /** Scores one candidate, or `undefined` when it does not hold the query. */
 function matchCandidate({
-    queryUnits,
+    queryLetters,
     text,
     index,
-    fold,
+    read,
 }: {
-    queryUnits: readonly string[];
+    queryLetters: readonly string[];
     text: string;
     index: number;
-    fold: (text: string) => string[];
+    read: (text: string) => FuzzyTextType;
 }): FuzzyMatchType | undefined {
-    if (queryUnits.length === 0) return { text, index, score: 0, ranges: [] };
+    if (queryLetters.length === 0) return { text, index, score: 0, ranges: [] };
 
-    const folded = fold(text);
-    const firstPositions = findFirstPositions(queryUnits, folded);
+    const { letters, unitIndexes, units, spans } = read(text);
+    const firstPositions = findFirstPositions(queryLetters, letters);
     if (firstPositions === undefined) return undefined;
 
-    const units = splitGraphemes(text);
-    const bonuses = units.map((_, position) => readUnitBonus(units, position));
+    // Only the first letter of a written character can start a word.
+    const bonuses = unitIndexes.map((unit, position) =>
+        unit === unitIndexes[position - 1]
+            ? insideBonus
+            : readUnitBonus(units, unit),
+    );
     const positions =
-        queryUnits.length * units.length > maximumFuzzyCells
+        queryLetters.length * letters.length > maximumFuzzyCells
             ? firstPositions
-            : findBestPositions(queryUnits, folded, bonuses);
+            : findBestPositions(queryLetters, letters, bonuses);
 
     return {
         text,
         index,
         score:
             scorePositions(positions, bonuses) +
-            Math.max(0, 24 - units.length) +
-            (queryUnits.length === units.length ? 20 : 0),
-        ranges: readRanges(positions, units),
+            Math.max(0, 24 - letters.length) +
+            (queryLetters.length === letters.length ? 20 : 0),
+        ranges: readRanges(positions, unitIndexes, spans),
     };
 }
 
@@ -151,7 +211,7 @@ function readUnitBonus(units: readonly string[], position: number): number {
         previous === previous.toLowerCase() &&
         current !== current.toLowerCase();
 
-    return startsCapital ? 26 : 16;
+    return startsCapital ? 26 : insideBonus;
 }
 
 /**
@@ -238,19 +298,16 @@ function scorePositions(
 /** The code-unit spans of the places, with neighbours joined. */
 function readRanges(
     positions: readonly number[],
-    units: readonly string[],
+    unitIndexes: readonly number[],
+    spans: readonly FuzzyMatchRangeType[],
 ): FuzzyMatchRangeType[] {
     const ranges: FuzzyMatchRangeType[] = [];
-    let unitIndex = 0;
-    let start = 0;
-    for (const position of positions) {
-        for (; unitIndex < position; unitIndex += 1) {
-            start += (units[unitIndex] as string).length;
-        }
-        const end = start + (units[position] as string).length;
-        const last = ranges[ranges.length - 1];
-        if (last?.end === start) last.end = end;
-        else ranges.push({ start, end });
+    for (const [index, position] of positions.entries()) {
+        const { start, end } = spans[unitIndexes[position] as number]!;
+        // Neighbours, also with invisible characters between them.
+        if (positions[index - 1] === position - 1) {
+            ranges[ranges.length - 1]!.end = end;
+        } else ranges.push({ start, end });
     }
 
     return ranges;

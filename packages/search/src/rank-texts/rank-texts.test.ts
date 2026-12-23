@@ -83,3 +83,14 @@ describe("rankTexts", () => {
         }
     });
 });
+
+describe("rankTexts locale", () => {
+    it("splits words as the segmenter of the locale does", () => {
+        const texts = ["example.com"];
+
+        expect(rankTexts({ texts, query: "com" })).toEqual([]);
+        expect(
+            rankTexts({ texts, query: "com", locale: "en-US-u-va-posix" }),
+        ).toHaveLength(1);
+    });
+});

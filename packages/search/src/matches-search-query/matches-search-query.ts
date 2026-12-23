@@ -1,3 +1,4 @@
+import { removeInvisibleCharacters } from "../utils/invisible-characters.util.js";
 import {
     isUnspacedWord,
     listFieldTexts,
@@ -12,7 +13,9 @@ import type { MatchesSearchQueryArgumentsType } from "./matches-search-query.typ
  * is there when one value holds all its words, whole and in a row, so
  * `help` is in `"help wanted"` and not in `"helpful"`. Case, Latin accents
  * and apostrophes are ignored, full-width letters and digits are ordinary
- * ones, and punctuation is not compared. In Chinese, Japanese, Thai and other
+ * ones, and punctuation is not compared. Soft hyphens and other invisible
+ * characters inside a word are skipped, and a zero-width space separates
+ * words. In Chinese, Japanese, Thai and other
  * scripts written without spaces, a term may be a part of a word, and a word
  * of another script ends where such a script begins, so `iphone` is in
  * `"新しいiPhoneを買う"`. A term of a field that `fields` does not have is not there.
@@ -36,7 +39,7 @@ export function matchesSearchQuery({
 }: MatchesSearchQueryArgumentsType): boolean {
     const byName = new Map<string, string[]>();
     for (const [name, value] of Object.entries(fields)) {
-        const key = name.toLowerCase();
+        const key = toFieldKey(name);
         const lines = listFieldTexts(value).map(joinWords);
         byName.set(key, [...(byName.get(key) ?? []), ...lines]);
     }
@@ -52,11 +55,16 @@ export function matchesSearchQuery({
         const lines =
             term.field === undefined
                 ? everywhere
-                : (byName.get(term.field.toLowerCase()) ?? []);
+                : (byName.get(toFieldKey(term.field)) ?? []);
         const needle = toNeedle(words);
 
         return lines.some((line) => line.includes(needle)) !== term.isExcluded;
     });
+}
+
+/** A field name as it is compared. */
+function toFieldKey(name: string): string {
+    return removeInvisibleCharacters(name).toLowerCase();
 }
 
 /**
