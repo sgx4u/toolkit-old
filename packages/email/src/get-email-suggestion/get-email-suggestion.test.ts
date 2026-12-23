@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { emailProviderDomains } from "../data/email-providers.data.js";
+import { freeEmailProviders } from "../data/free-email-providers.data.js";
 import { getEmailSuggestion } from "./get-email-suggestion.js";
 
 describe("getEmailSuggestion", () => {
@@ -31,6 +32,21 @@ describe("getEmailSuggestion", () => {
 
     it.each(emailProviderDomains)("leaves the provider %s alone", (domain) => {
         expect(getEmailSuggestion(`sam@${domain}`)).toBeUndefined();
+    });
+
+    it.each(["outlook.co", "outlook.cm"])(
+        "leaves the Outlook domain %s alone",
+        (domain) => {
+            expect(getEmailSuggestion(`sam@${domain}`)).toBeUndefined();
+        },
+    );
+
+    it("suggests nothing for any domain on the free provider list", () => {
+        const corrected = freeEmailProviders
+            .split("\n")
+            .filter((domain) => getEmailSuggestion(`sam@${domain}`));
+
+        expect(corrected).toEqual([]);
     });
 
     it.each([

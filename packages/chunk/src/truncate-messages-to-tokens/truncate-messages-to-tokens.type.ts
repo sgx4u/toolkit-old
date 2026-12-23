@@ -18,10 +18,12 @@ export type TruncateMessagesToTokensArgumentsType<MessageType extends object> =
         countTokens?: CountTokensType;
         /**
          * Turns one message into the text that is counted. The default reads
-         * `content` when it is a string, and otherwise writes the message with
-         * `JSON.stringify`.
+         * `content` when it is a string, followed by `tool_calls` and
+         * `function_call` as JSON when the message has them. It writes any other
+         * message with `JSON.stringify`.
          *
-         * @defaultValue The string `content`, or `JSON.stringify(message)`
+         * @defaultValue The string `content` with the calls of the message, or
+         * `JSON.stringify(message)`
          */
         toText?: (message: MessageType) => string;
         /**
@@ -49,10 +51,14 @@ export type TruncateMessagesToTokensArgumentsType<MessageType extends object> =
         isSystem?: (message: MessageType, index: number) => boolean;
         /**
          * Tells whether the kept run of newest messages may start at this
-         * message. Return `false` for a tool result, so the run starts at the
-         * call it answers, or at an earlier message that may start a run.
+         * message. Return `false` for a message that must stay with the one
+         * before it, as a tool result does.
          *
-         * @defaultValue Every message may start the run
+         * @defaultValue Rejects a message whose `role` is `"tool"` or
+         * `"function"`, a message that holds a `tool_result` block or a
+         * `functionResponse` part, an item whose `type` ends in
+         * `_call_output`, a `_call` item right after another one, and an item
+         * right after a `reasoning` item
          */
         canStartRun?: (
             message: MessageType,

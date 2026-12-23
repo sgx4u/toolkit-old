@@ -23,8 +23,8 @@ import type {
  * `chunkText` and `chunkCode` always, and `chunkMarkdown` when `text` is
  * `markdown.slice(start, end)`. A rewritten fence or table of `chunkMarkdown`,
  * a `chunkHtml` chunk written with reopened elements, every `chunkJson` chunk,
- * `chunkTable` (row indexes) and `chunkTranscript` (times) do not carry those
- * offsets.
+ * `chunkTable` (row indexes), `chunkTranscript` (times), and `chunkMessages`,
+ * `chunkSegments` and `chunkBySimilarity` (indexes) do not carry those offsets.
  *
  * @returns The joined spans, in document order.
  * @example
