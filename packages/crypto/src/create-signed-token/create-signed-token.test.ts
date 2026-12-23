@@ -1,0 +1,40 @@
+import { describe, expect, it } from "vitest";
+import { createSignedToken } from "./create-signed-token.js";
+
+const secret = "a".repeat(32);
+
+describe("createSignedToken", () => {
+    it("holds the expiry and the data", async () => {
+        const token = await createSignedToken({
+            payload: { userId: 42 },
+            secret,
+            expiresIn: 900,
+            now: new Date(0),
+        });
+
+        expect(token).toBe(
+            "eyJleHAiOjkwMDAwMCwiZGF0YSI6eyJ1c2VySWQiOjQyfX0.YtfwD5TLZlix85yQ25vCfdMzcAqRpNl2JQAtfZjhhWs",
+        );
+    });
+
+    it.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY, Number.MAX_VALUE])(
+        "rejects expiresIn %d",
+        async (expiresIn) => {
+            await expect(
+                createSignedToken({ payload: 1, secret, expiresIn }),
+            ).rejects.toThrow(/^createSignedToken: expiresIn/);
+        },
+    );
+
+    it("rejects data JSON cannot hold", async () => {
+        for (const payload of [undefined, () => 1, 1n]) {
+            await expect(
+                createSignedToken({ payload, secret, expiresIn: 1 }),
+            ).rejects.toThrow(
+                new RangeError(
+                    "createSignedToken: payload must be a value JSON can hold",
+                ),
+            );
+        }
+    });
+});
