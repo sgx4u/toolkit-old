@@ -228,3 +228,5 @@ Owner: `@sgx4u`
 <h2 id="license">📄 License</h2>
 
 [MIT](https://github.com/sgx4u/toolkit/blob/develop/LICENSE) © 2026 Subhajit Ghosh
+
+The MIT licence covers the code. The data keep the terms of their sources, which each file in `src/data/` names; the postal-code shapes are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

@@ -87,4 +87,4 @@ Left out:
 - `getRandomBytes`: `crypto.getRandomValues(new Uint8Array(count))` does it.
 - `getRandomString`: a random string from an alphabet belongs to the [`id`](../id/README.md) package.
 
-[crypto/D-001](./README.md#d-001) is `proposed`; the code follows it, and only the Owner can accept it.
+[crypto/D-001](./README.md#d-001) is accepted; the code follows it.

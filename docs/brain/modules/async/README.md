@@ -90,7 +90,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-- 🟠 **Q-001 — Should `createQueue` and `createLimiter` become one function?** Raised 2026-12-23. Default applied: no; they stay two, and the JSDoc of each links to the other.
+- ✅ **Q-001 — Should `createQueue` and `createLimiter` become one function?** Raised 2026-12-23. Answered by the Owner on 2026-12-23: "What you would recommend will be the best decision". Applied: no; they stay two, and the JSDoc of each links to the other.
 
 <br />
 

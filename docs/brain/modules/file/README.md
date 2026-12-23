@@ -100,7 +100,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h3 id="d-001">⚖️ D-001 · What the file package answers when it cannot be sure</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_PROPOSED-6b7280?style=for-the-badge&labelColor=353535" alt="Status: proposed" /> proposed 2026-12-23, waiting for the Owner
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-23, accepted by the Owner: "What you would recommend will be the best decision"
 
 **Context.** A signature or a few kilobytes do not always name a format, and `toFilename` and `getUniqueName` already treat the last dot as the start of an extension.
 

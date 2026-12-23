@@ -86,9 +86,9 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 Moved here from the sse plan: the subject is a model reply, not the event format ([sse Q-002](../sse/README.md#open-questions)). The package depends on `@sgx4u/sse-toolkit` with `workspace:^`. [sse Q-001](../sse/README.md#open-questions) gives the providers to cover.
 
-- An unknown event is skipped, because the Responses API sends many events that carry nothing a caller reads. [sse/D-001](../sse/README.md#d-001), which is `proposed`, says the same.
+- An unknown event is skipped, because the Responses API sends many events that carry nothing a caller reads. [sse/D-001](../sse/README.md#d-001) says the same.
 - The reply and the finish part carry `turn`, the assistant turn in the provider's own shape, so a tool loop can go on. It is `undefined` rather than partial.
-- The Goal of the [module](./README.md#goal) says that only most removed schema rules reach `description`; it said all of them, which the code does not do. For the Owner to confirm.
+- The Goal of the [module](./README.md#goal) says that only most removed schema rules reach `description`; it said all of them, which the code does not do. The Owner agreed on 2026-12-23.
 - The readers reject on an error or a cut-off stream ([llm Q-001](./README.md#open-questions)).
 - The provider names are those of `readLlmResponse`: `openai` is the Responses API and `openai-chat` Chat Completions.
 - The event formats were read from each provider's documentation on 2026-12-23. No call was made to a live API. The Gemini API reference does not describe an error sent inside a stream; an `error` object in a chunk is read, and any other form ends the stream as cut off.

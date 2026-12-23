@@ -82,7 +82,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h3 id="d-001">⚖️ cache/D-001 · The caches live in memory and check expiry on use</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_PROPOSED-6b7280?style=for-the-badge&labelColor=353535" alt="Status: proposed" /> proposed 2026-12-23, waiting for the Owner
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-23, accepted by the Owner: "What you would recommend will be the best decision"
 
 **Context.** A cache can clean itself with timers or check expiry on access. Timers keep a Node process alive and make tests slow; a network store brings a client dependency.
 
@@ -90,9 +90,9 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 **Options.**
 
-- **In memory, checked on use** — preferred: no timer to clean up, tests that always give the same result, and no dependency.
-- **A sweep timer per cache** — it holds the process open and needs a `dispose` call that callers forget.
-- **Adapters for Redis and others** — each adapter is a dependency and a job of its own.
+- **In memory, checked on use** — chosen: no timer to clean up, tests that always give the same result, and no dependency.
+- **A sweep timer per cache** — rejected: it holds the process open and needs a `dispose` call that callers forget.
+- **Adapters for Redis and others** — rejected: each adapter is a dependency and a job of its own.
 
 **Consequences.**
 
@@ -102,7 +102,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-- 🟠 **Q-001 — Should the caches offer `maximumWeight`, for example bytes, from the first version?** Raised 2026-12-23. Default applied: yes, on `createCache` and `memoizeAsync`, with a `getWeight` from the caller.
+- ✅ **Q-001 — Should the caches offer `maximumWeight`, for example bytes, from the first version?** Raised 2026-12-23. Answered by the Owner on 2026-12-23: "What you would recommend will be the best decision". Applied: yes, on `createCache` and `memoizeAsync`, with a `getWeight` from the caller.
 
 <br />
 

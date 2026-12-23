@@ -205,6 +205,7 @@ The repo-wide decisions that govern this package live in [verification](../verif
 - ✅ **Q-001 — Which functions are in this package?** Raised 2026-12-20. Answered by [D-001](#d-001): the format validators and the character-class checks.
 - ✅ **Q-002 — Whose rules does a check follow when Zod has the format?** Raised 2026-12-20. Answered by [D-002](#d-002): Zod's, as they are.
 - ✅ **Q-003 — How is Zod installed?** Raised 2026-12-20. Answered by [D-003](#d-003): as a normal dependency, imported from `zod/mini`.
+- ✅ **Q-004 — May the package ship data that comes from sources with terms of their own?** Raised 2026-12-23. Answered by the Owner on 2026-12-23: "What you would recommend will be the best decision". Yes, with the source and its terms in each data file. The postal-code shapes are Google's, under CC BY 4.0, with credit in the package README. The Maestro, Mir and RuPay card prefixes and Discover `6590`–`6599` are stated only by a Wikipedia article (CC BY-SA 4.0): the file takes the number ranges, which are facts, and no text of the article. A range is replaced by the scheme's own document when one is found.
 
 <br />
 

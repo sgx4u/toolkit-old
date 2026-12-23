@@ -84,7 +84,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h3 id="d-001">⚖️ error/D-001 · A result is a plain object `{ ok, value }` or `{ ok, error }`</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_PROPOSED-6b7280?style=for-the-badge&labelColor=353535" alt="Status: proposed" /> proposed 2026-12-23, waiting for the Owner
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-23, accepted by the Owner: "What you would recommend will be the best decision"
 
 **Context.** A result type can be a class with methods or a plain object with helper functions.
 
@@ -92,9 +92,9 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 **Options.**
 
-- **Plain object and functions** — preferred: it survives JSON, a bundler drops what is not used, and it narrows with a plain `if (result.ok)`.
-- **A class with `map` and `unwrap` methods** — a bundler cannot drop methods and the value does not survive JSON.
-- **A tuple `[error, value]`** — the order is easy to swap, and a failure with an `undefined` error is ambiguous.
+- **Plain object and functions** — chosen: it survives JSON, a bundler drops what is not used, and it narrows with a plain `if (result.ok)`.
+- **A class with `map` and `unwrap` methods** — rejected: a bundler cannot drop methods and the value does not survive JSON.
+- **A tuple `[error, value]`** — rejected: the order is easy to swap, and a failure with an `undefined` error is ambiguous.
 
 **Consequences.**
 

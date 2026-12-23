@@ -88,4 +88,4 @@ Left out:
 
 The comparison with `semver` was a scratch script, because `semver` is not in the pnpm catalog.
 
-[D-001](./README.md#d-001) is `proposed`.
+[D-001](./README.md#d-001) is accepted.

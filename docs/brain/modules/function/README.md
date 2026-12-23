@@ -81,7 +81,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h3 id="d-001">⚖️ function/D-001 · The package holds wrappers only, with an unbounded `memoize`</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_PROPOSED-6b7280?style=for-the-badge&labelColor=353535" alt="Status: proposed" /> proposed 2026-12-23, waiting for the Owner
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-23, accepted by the Owner: "What you would recommend will be the best decision"
 
 **Context.** Debounce, throttle, memoize and compose have no home in the toolkit. A cache with limits is the [`cache`](../cache/README.md) package's.
 
@@ -89,8 +89,8 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 **Options.**
 
-- **Wrappers only, unbounded `memoize`** — preferred: each package has one job.
-- **A `memoize` with size and expiry options here** — it copies the logic of the `cache` package.
+- **Wrappers only, unbounded `memoize`** — chosen: each package has one job.
+- **A `memoize` with size and expiry options here** — rejected: it copies the logic of the `cache` package.
 
 **Consequences.**
 

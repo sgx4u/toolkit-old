@@ -93,7 +93,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h3 id="d-001">⚖️ version/D-001 · An own reader that follows SemVer and npm, a little wider for app versions</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_PROPOSED-6b7280?style=for-the-badge&labelColor=353535" alt="Status: proposed" /> proposed 2026-12-23, waiting for the Owner
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-23, accepted by the Owner: "What you would recommend will be the best decision"
 
 **Context.** Release tools and apps compare versions. Text order is wrong, app stores, browsers and Windows use two or four numbers, and `semver` is the answer people already know.
 
@@ -106,9 +106,9 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 **Options.**
 
-- **An own reader** — preferred: no expression that can be slow on long input, two to four numbers work, and a bad range is an error.
-- **A wrapper of `semver`** — a dependency for every caller, and a thin composition the toolkit does not ship.
-- **Strict SemVer only** — it refuses `17.2` and `120.0.6099.109`.
+- **An own reader** — chosen: no expression that can be slow on long input, two to four numbers work, and a bad range is an error.
+- **A wrapper of `semver`** — rejected: a dependency for every caller, and a thin composition the toolkit does not ship.
+- **Strict SemVer only** — rejected: it refuses `17.2` and `120.0.6099.109`.
 
 **Consequences.**
 

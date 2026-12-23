@@ -80,4 +80,4 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 Left out: `parseMailtoUrl` (rarely read). `sanitizeUrl` allows relative references, and checks the scheme only, not the host.
 
-[url/D-001](./README.md#d-001) is still `proposed`; the code follows it and waits for the Owner to accept or change it.
+[url/D-001](./README.md#d-001) is accepted; the code follows it.

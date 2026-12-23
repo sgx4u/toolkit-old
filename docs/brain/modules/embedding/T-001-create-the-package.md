@@ -91,4 +91,4 @@ Left out:
 - `isVector`: an `every(Number.isFinite)` and a length check.
 - `haveSameDimensions`: one `every`, and every function throws for different lengths.
 
-[embedding/D-001](./README.md#d-001) is still `proposed`; the work follows it, and the Owner asked for the build.
+[embedding/D-001](./README.md#d-001) is accepted; the work follows it, and the Owner asked for the build.

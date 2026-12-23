@@ -87,7 +87,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h3 id="d-001">⚖️ types/D-001 · The package has types only, with the names developers know</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_PROPOSED-6b7280?style=for-the-badge&labelColor=353535" alt="Status: proposed" /> proposed 2026-12-23, waiting for the Owner
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-23, accepted by the Owner: "What you would recommend will be the best decision"
 
 **Context.** The toolkit's checks assume code that runs: coverage, size limits and an input sweep. Its public types also end in `Type`. A package of utility types fits neither.
 
@@ -95,8 +95,8 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 **Options.**
 
-- **Types only, well-known names** — preferred: nothing in the bundle, and a developer finds the name they expect.
-- **The house suffix, `DeepPartialType`** — nobody searches for those names, though it would match the other packages.
+- **Types only, well-known names** — chosen: nothing in the bundle, and a developer finds the name they expect.
+- **The house suffix, `DeepPartialType`** — rejected: nobody searches for those names, though it would match the other packages.
 
 **Consequences.**
 
@@ -106,8 +106,8 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-- 🟠 **Q-001 — Do the names drop the house `Type` suffix?** Raised 2026-12-23. Default applied: yes, as [D-001](#d-001) proposes.
-- 🟠 **Q-002 — Which is the oldest TypeScript version the types must compile on?** Raised 2026-12-23. Default applied: the version in the repository's catalog.
+- ✅ **Q-001 — Do the names drop the house `Type` suffix?** Raised 2026-12-23. Answered by the Owner on 2026-12-23: "What you would recommend will be the best decision". Applied: yes, as [D-001](#d-001) says.
+- ✅ **Q-002 — Which is the oldest TypeScript version the types must compile on?** Raised 2026-12-23. Answered by the Owner on 2026-12-23: "What you would recommend will be the best decision". Applied: the version in the repository's catalog.
 
 <br />
 

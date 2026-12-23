@@ -94,4 +94,4 @@ To know:
 - A plain object with `name`, `message` and `stack` is data; only a type identical to the `Error` of the `lib` stays whole, and `Jsonify` empties it.
 - `PathOf` writes array items as `[0]` only, and `PathValue` reads `.0` too.
 
-[types/D-001](./README.md#d-001) is still `proposed`; the names follow its default. The [open questions](./README.md#open-questions) stand with their defaults.
+[types/D-001](./README.md#d-001) is accepted; the names follow its default. The [open questions](./README.md#open-questions) are answered with the defaults the code has.

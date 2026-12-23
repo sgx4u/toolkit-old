@@ -80,4 +80,4 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 `convertColor` covers `rgb`, `hsl`, `hsv`, `oklab` and `oklch`. CIE `lab` and `lch` are not spaces of it: they need the D50 conversion, and no use here asked for them.
 
-[color/D-001](./README.md#d-001) is `proposed`. The task was built on the instruction to do it; the decision's preferred option is applied and waits for the Owner.
+[color/D-001](./README.md#d-001) is accepted; the code follows it.

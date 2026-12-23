@@ -78,6 +78,6 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 <h2 id="handoff">🤝 Handoff</h2>
 
-[geo/D-001](./README.md#d-001) stays `proposed`. `fromGeoJsonGeometry` reads `MultiPolygon` too and gives `{ type, coordinates }`, so its polygons go straight into `isPointInPolygon`.
+[geo/D-001](./README.md#d-001) is accepted. `fromGeoJsonGeometry` reads `MultiPolygon` too and gives `{ type, coordinates }`, so its polygons go straight into `isPointInPolygon`.
 
 Left out: `toGeoJsonPoint` and `toGeoJsonLineString` (one expression each). Added beyond the plan, from the task's instructions: `getGeohashRanges`, `toGeoJsonFeatureCollection` and `createMapLink`. The map link forms are those of Google, Apple and OpenStreetMap; no test opens them.

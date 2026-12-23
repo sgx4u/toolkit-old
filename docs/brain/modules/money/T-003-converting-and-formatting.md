@@ -81,4 +81,4 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 `parseMoney` first takes the marks of the requested currency off as whole marks and hands the rest to `parseCurrency` of `number` with a stand-in code that has the same separators and enough decimals. When that does not apply, `parseCurrency` reads the whole text and `parseMoney` refuses a mark of another currency. A number with more digits than the value keeps is refused. The round-trip test lists the locales whose output is not read back: their compact forms need `number` to read them. The marks `Intl` may not write are in `src/data/currency-marks.data.ts`; keep it in step with those `number` accepts.
 
-[money/D-001](./README.md#d-001) is still `proposed`; the code follows it.
+[money/D-001](./README.md#d-001) is accepted; the code follows it.

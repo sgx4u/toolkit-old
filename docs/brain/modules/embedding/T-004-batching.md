@@ -78,6 +78,6 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 <h2 id="handoff">🤝 Handoff</h2>
 
-`createEmbeddingCache` takes a store from the caller and has a bounded one in memory, which is the applied default of [Q-001](./README.md#open-questions). `embedInBatches` uses `retry` of `@sgx4u/async-toolkit` and `batchByTokens` of `@sgx4u/chunk-toolkit`.
+`createEmbeddingCache` takes a store from the caller and has a bounded one in memory, which is the answer of [Q-001](./README.md#open-questions). `embedInBatches` uses `retry` of `@sgx4u/async-toolkit` and `batchByTokens` of `@sgx4u/chunk-toolkit`.
 
-[embedding/D-001](./README.md#d-001) is still `proposed`; the work follows it, and the Owner asked for the build.
+[embedding/D-001](./README.md#d-001) is accepted; the work follows it, and the Owner asked for the build.

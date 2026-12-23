@@ -89,4 +89,4 @@ Left out:
 
 The case types split words at ASCII separators only. `Constructor` defaults its arguments to `any[]`, because `never[]` makes `InstanceType` of it `any`.
 
-[types/D-001](./README.md#d-001) is still `proposed`; the names follow its default. The [open questions](./README.md#open-questions) stand with their defaults.
+[types/D-001](./README.md#d-001) is accepted; the names follow its default. The [open questions](./README.md#open-questions) are answered with the defaults the code has.

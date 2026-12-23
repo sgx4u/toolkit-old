@@ -78,7 +78,7 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 <h2 id="handoff">🤝 Handoff</h2>
 
-[Q-001](./README.md#open-questions) is open; the body of a prefixed id follows its default. Built beyond the plan: `encodeNumericId` and `decodeNumericId`. `encodeBase62` and `decodeBase62` are here because `encoding` has no Base62.
+[Q-001](./README.md#open-questions) is answered with the default the code has. Built beyond the plan: `encodeNumericId` and `decodeNumericId`. `encodeBase62` and `decodeBase62` are here because `encoding` has no Base62.
 
 Left out:
 

@@ -88,7 +88,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h3 id="d-001">⚖️ http/D-001 · The package is constants and header readers, not a client</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_PROPOSED-6b7280?style=for-the-badge&labelColor=353535" alt="Status: proposed" /> proposed 2026-12-23, waiting for the Owner
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-23, accepted by the Owner: "What you would recommend will be the best decision"
 
 **Context.** An HTTP package can wrap `fetch` or stay with the data around a request. A client carries opinions about retries, JSON and errors that the app owns.
 
@@ -96,8 +96,8 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 **Options.**
 
-- **Constants and header functions** — preferred: they work with any client and any server.
-- **A `fetch` wrapper** — it competes with every app's own client.
+- **Constants and header functions** — chosen: they work with any client and any server.
+- **A `fetch` wrapper** — rejected: it competes with every app's own client.
 
 **Consequences.**
 
@@ -107,7 +107,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-- 🟠 **Q-001 — How many MIME types does the table hold?** Raised 2026-12-23. Default applied: the types in common use on the web, about 170 extensions, not the full registry.
+- ✅ **Q-001 — How many MIME types does the table hold?** Raised 2026-12-23. Answered by the Owner on 2026-12-23: "What you would recommend will be the best decision". Applied: the types in common use on the web, about 170 extensions, not the full registry.
 
 <br />
 

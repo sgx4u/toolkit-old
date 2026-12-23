@@ -83,4 +83,4 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 `createPromptTemplate` is left out: `formatPrompt` infers the names of a literal template and `partial` is a spread. `joinPromptSections` and `formatKeyValues` are left out: each is a few array methods.
 
-[prompt/D-001](./README.md#d-001) stays `proposed`, and the defaults of the [open questions](./README.md#open-questions) are applied.
+[prompt/D-001](./README.md#d-001) is accepted, and the [open questions](./README.md#open-questions) are answered with the defaults the code has.

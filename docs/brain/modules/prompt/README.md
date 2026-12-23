@@ -83,7 +83,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h3 id="d-001">⚖️ prompt/D-001 · The package builds text and message lists; it never calls a model</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_PROPOSED-6b7280?style=for-the-badge&labelColor=353535" alt="Status: proposed" /> proposed 2026-12-23, waiting for the Owner
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-23, accepted by the Owner: "What you would recommend will be the best decision"
 
 **Context.** Prompt tools tend to grow into frameworks with model clients, chains and tokenizers. The toolkit has the pieces around a model call and needs only the part that builds the input.
 
@@ -91,9 +91,9 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 **Options.**
 
-- **Build inputs only, estimate tokens** — preferred: small, with no provider dependency.
-- **An exact tokenizer by default** — every caller would carry its vocabulary.
-- **Model clients and chains** — that is a framework, and the provider SDKs exist.
+- **Build inputs only, estimate tokens** — chosen: small, with no provider dependency.
+- **An exact tokenizer by default** — rejected: every caller would carry its vocabulary.
+- **Model clients and chains** — rejected: that is a framework, and the provider SDKs exist.
 
 **Consequences.**
 
@@ -103,8 +103,8 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-- 🟠 **Q-001 — Which parts does the neutral message type cover in the first version?** Raised 2026-12-23. Default applied: text, image and file parts (a URL, or Base64 with a media type), tool calls (`id`, `name`, `arguments` parsed or as JSON text), tool results, reasoning with its signature, and a provider part for what only one provider knows, so a round trip loses nothing.
-- 🟠 **Q-002 — Do the provider message shapes belong in the [`llm`](../llm/README.md) package, which has the provider tool shapes?** Raised 2026-12-23. Default applied: they are in this package, whose subject is the message list; its tool calls have the field names `llm` uses.
+- ✅ **Q-001 — Which parts does the neutral message type cover in the first version?** Raised 2026-12-23. Answered by the Owner on 2026-12-23: "What you would recommend will be the best decision". Applied: text, image and file parts (a URL, or Base64 with a media type), tool calls (`id`, `name`, `arguments` parsed or as JSON text), tool results, reasoning with its signature, and a provider part for what only one provider knows, so a round trip loses nothing.
+- ✅ **Q-002 — Do the provider message shapes belong in the [`llm`](../llm/README.md) package, which has the provider tool shapes?** Raised 2026-12-23. Answered by the Owner on 2026-12-23: "What you would recommend will be the best decision". Applied: they are in this package, whose subject is the message list; its tool calls have the field names `llm` uses.
 
 <br />
 

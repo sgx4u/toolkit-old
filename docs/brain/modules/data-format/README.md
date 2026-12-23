@@ -90,7 +90,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-- 🟠 **Q-001 — Should `parseCsv` turn numbers and booleans into values by itself?** Raised 2026-12-23. Default applied: no; fields stay text, and `castCsvValues` converts them when asked, with a column map to choose per column.
+- ✅ **Q-001 — Should `parseCsv` turn numbers and booleans into values by itself?** Raised 2026-12-23. Answered by the Owner on 2026-12-23: "What you would recommend will be the best decision". Applied: no; fields stay text, and `castCsvValues` converts them when asked, with a column map to choose per column.
 
 <br />
 

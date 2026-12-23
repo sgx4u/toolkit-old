@@ -80,4 +80,4 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 Left out: `areUrlsEqual` (two `normalizeUrl` calls and `===`), `parsePathPattern` and `rankPathPatterns` (parts of a router, which is out of scope). `matchesUrlPattern` covers allowlists, and `formatUrlForDisplay` stands in place of `withoutProtocol`.
 
-[url/D-001](./README.md#d-001) is still `proposed`; the code follows it and waits for the Owner to accept or change it.
+[url/D-001](./README.md#d-001) is accepted; the code follows it.

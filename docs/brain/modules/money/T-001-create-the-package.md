@@ -84,4 +84,4 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 **Left out:** `negateMoney` and `getAbsoluteMoney` are one short expression each; `isEqualMoney` is `compareMoney` or `isEqual` of `object`; `isSameCurrency` is one `every`, and the arithmetic throws anyway; `getMinimumMoney` and `getMaximumMoney` are `getMin` and `getMax` of `array` by amount. `sumMoneyByCurrency` is added beside `sumMoney`.
 
-[money/D-001](./README.md#d-001) is still `proposed`; the code follows it.
+[money/D-001](./README.md#d-001) is accepted; the code follows it.

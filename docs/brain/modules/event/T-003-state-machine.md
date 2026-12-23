@@ -78,7 +78,7 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 <h2 id="handoff">🤝 Handoff</h2>
 
-[event/D-001](./README.md#d-001) is still `proposed`; the work was built on it.
+[event/D-001](./README.md#d-001) is accepted; the work was built on it.
 
 Left out:
 

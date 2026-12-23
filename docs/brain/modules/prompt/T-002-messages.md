@@ -80,4 +80,4 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 `createSystemMessage`, `createUserMessage` and `createAssistantMessage` are left out: a typed object literal does the same. `repairToolCalls` and `fromAnthropicMessages` are built as well: a saved chat with an unanswered call is refused by providers, and only one shape could be read back. The provider shapes were checked against the OpenAI, Anthropic and Gemini reference pages on 2026-12-23.
 
-[prompt/D-001](./README.md#d-001) stays `proposed`, and the defaults of the [open questions](./README.md#open-questions) are applied.
+[prompt/D-001](./README.md#d-001) is accepted, and the [open questions](./README.md#open-questions) are answered with the defaults the code has.

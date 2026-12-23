@@ -82,7 +82,7 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 <h2 id="handoff">🤝 Handoff</h2>
 
-Built on [error/D-001](./README.md#d-001), which is still `proposed`, on the instruction to build the package.
+Built on [error/D-001](./README.md#d-001), which is accepted.
 
 Left out, each one expression:
 

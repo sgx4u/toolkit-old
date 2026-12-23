@@ -80,4 +80,4 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 `fitsTokenBudget` is left out: it is one comparison with `countMessageTokens` or `estimateTokenCount`.
 
-[prompt/D-001](./README.md#d-001) stays `proposed`, and the defaults of the [open questions](./README.md#open-questions) are applied.
+[prompt/D-001](./README.md#d-001) is accepted, and the [open questions](./README.md#open-questions) are answered with the defaults the code has.

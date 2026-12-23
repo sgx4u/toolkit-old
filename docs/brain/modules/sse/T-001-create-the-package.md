@@ -83,4 +83,4 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 Built: `parseServerSentEvents`, `createServerSentEventParser` with `maximumEventSize`, and `readServerSentEvents`. Left out: `createServerSentEventStream`, a third form of one parser that only `pipeThrough` users would gain from, and `parseEventData`, which is `parseJson(event.data)` of `json`. `readServerSentEvents` takes `{ source, signal, maximumEventSize }`.
 
-[sse/D-001](./README.md#d-001) is still `proposed`; it waits for the Owner.
+[sse/D-001](./README.md#d-001) is accepted.

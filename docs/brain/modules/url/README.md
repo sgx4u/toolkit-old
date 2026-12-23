@@ -92,7 +92,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h3 id="d-001">⚖️ url/D-001 · The package is built on the platform's `URL`</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_PROPOSED-6b7280?style=for-the-badge&labelColor=353535" alt="Status: proposed" /> proposed 2026-12-23, waiting for the Owner
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-23, accepted by the Owner: "What you would recommend will be the best decision"
 
 **Context.** URLs can be parsed by hand or by the `URL` that every supported runtime has. Hand parsing disagrees with browsers in exactly the cases attackers use.
 
@@ -100,9 +100,9 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 **Options.**
 
-- **The platform's `URL`** — preferred: the result always agrees with the browser, and the package stays small.
-- **A parser of our own** — larger, and it will differ from browsers in rare cases.
-- **Throw on a bad URL** — URLs from users are often bad, and callers would wrap every call.
+- **The platform's `URL`** — chosen: the result always agrees with the browser, and the package stays small.
+- **A parser of our own** — rejected: larger, and it will differ from browsers in rare cases.
+- **Throw on a bad URL** — rejected: URLs from users are often bad, and callers would wrap every call.
 
 **Consequences.**
 
@@ -112,7 +112,8 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-- ✅ **Q-001 — Should the package have `getRegistrableDomain`?** Raised 2026-12-23, answered 2026-12-23: built ([url/T-005](./T-005-registrable-domain.md)). No short rule can find the registrable domain, and the Owner's standing preference is that a large data set is no reason to leave a useful function out. The list is kept in `src/data/` and the private suffixes count unless the caller ignores them. The Owner confirms the choice in the review of the task.
+- ✅ **Q-001 — Should the package have `getRegistrableDomain`?** Raised 2026-12-23, answered 2026-12-23: built ([url/T-005](./T-005-registrable-domain.md)). No short rule can find the registrable domain, and the Owner's standing preference is that a large data set is no reason to leave a useful function out. The list is kept in `src/data/` and the private suffixes count unless the caller ignores them. Confirmed by the Owner on 2026-12-23: "What you would recommend will be the best decision".
+- ✅ **Q-002 — May the package ship the Public Suffix List, which is under the MPL 2.0?** Raised 2026-12-23. Answered by the Owner on 2026-12-23: "What you would recommend will be the best decision". Yes. The MPL covers the file of the list and not the code beside it. The data file and the built file keep its notice, and the License section of the package README names it. The `license` field stays `MIT`, which is the licence of the code.
 
 <br />
 

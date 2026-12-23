@@ -82,4 +82,4 @@ Left out: `rankBySimilarity`, which is `findNearestVectors` without `count`.
 
 `combineScores` scales each list from its lowest to its highest score before weighing. `createVectorIndex` keeps 32-bit floats, and `fromJson` returns `false` for text that `toJson` did not write.
 
-[embedding/D-001](./README.md#d-001) is still `proposed`; the work follows it, and the Owner asked for the build.
+[embedding/D-001](./README.md#d-001) is accepted; the work follows it, and the Owner asked for the build.

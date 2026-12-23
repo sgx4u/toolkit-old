@@ -86,4 +86,4 @@ Left out:
 
 `JsonValue` is written out in this package and held equal to `JsonValueType` of `json` by a test, since the `json` package is not changed here; [json/T-001](../json/T-001-use-the-json-types-of-types.md) makes `json` use this one. `chunk` has its own, wider `JsonValueType`.
 
-[types/D-001](./README.md#d-001) is still `proposed`; the names follow its default. The [open questions](./README.md#open-questions) stand with their defaults.
+[types/D-001](./README.md#d-001) is accepted; the names follow its default. The [open questions](./README.md#open-questions) are answered with the defaults the code has.

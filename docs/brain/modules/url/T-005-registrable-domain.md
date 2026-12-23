@@ -78,8 +78,8 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 <h2 id="handoff">🤝 Handoff</h2>
 
-**For the Owner to confirm:** [Q-001](./README.md#open-questions) asked whether to build this function. It is built, following the preference that a large data set is no reason to leave a useful function out. It adds about 35 kB compressed to an app that imports it, and nothing to the other functions. The list is MPL 2.0 and its file keeps that notice; the package's `license` field stays `MIT`.
+[Q-001](./README.md#open-questions) asked whether to build this function. It is built, and the Owner confirmed it, following the preference that a large data set is no reason to leave a useful function out. It adds about 35 kB compressed to an app that imports it, and nothing to the other functions. The list is MPL 2.0 and its file keeps that notice; the package's `license` field stays `MIT` ([Q-002](./README.md#open-questions)).
 
 The private part of the list counts by default, as in browsers. The list is a copy: to update it, follow the comment of `packages/url/scripts/write-data.mjs`.
 
-[url/D-001](./README.md#d-001) is still `proposed`; the code follows it and waits for the Owner to accept or change it.
+[url/D-001](./README.md#d-001) is accepted; the code follows it.

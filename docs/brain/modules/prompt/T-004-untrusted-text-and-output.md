@@ -80,4 +80,4 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 `createBoundary` is left out: wrapped text cannot close its tag, so a random name adds nothing. `formatJsonInstructions` is left out: it is one sentence, and providers have structured output. `createTaggedOutputStream` and `parseCitations` are built as well: replies stream, and nothing read back the numbers `formatDocuments` writes.
 
-[prompt/D-001](./README.md#d-001) stays `proposed`, and the defaults of the [open questions](./README.md#open-questions) are applied.
+[prompt/D-001](./README.md#d-001) is accepted, and the [open questions](./README.md#open-questions) are answered with the defaults the code has.

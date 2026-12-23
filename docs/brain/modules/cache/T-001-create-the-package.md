@@ -88,4 +88,4 @@ Left out:
 
 The module's Goal named both, so the Owner is told that it names `createCache` instead.
 
-[cache/D-001](./README.md#d-001) is still `proposed`; the package is built on it. The [open questions](./README.md#open-questions) each have a default.
+[cache/D-001](./README.md#d-001) is accepted; the package is built on it. The [open questions](./README.md#open-questions) are answered with the defaults the code has.

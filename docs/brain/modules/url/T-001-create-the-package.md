@@ -84,4 +84,4 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 Left out: `getFileName` and `getFileExtension` (last segment and last dot; they belong with file names if a package for them comes), `isAbsoluteUrl` (`URL.canParse`), `isRelativeUrl` (mostly its opposite), `isSameOrigin` (one comparison, the reverse of `isExternalUrl`, and two `data:` or `file:` URLs would compare as equal), `withTrailingSlash` and `withoutTrailingSlash` (the `trailingSlash` option of `normalizeUrl`) and `withoutProtocol` (`formatUrlForDisplay`, which does the whole job).
 
-[url/D-001](./README.md#d-001) is still `proposed`; the code follows it and waits for the Owner to accept or change it.
+[url/D-001](./README.md#d-001) is accepted; the code follows it.

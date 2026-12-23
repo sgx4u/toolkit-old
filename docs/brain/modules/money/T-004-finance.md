@@ -81,4 +81,4 @@ Newest last. One line per meaningful step: date, what happened, and links.
 
 **Left out:** `calculateSimpleInterest` and `calculateEffectiveRate` are one short formula each. `calculateInternalRateOfReturn` is built beside the planned names.
 
-[money/D-001](./README.md#d-001) is still `proposed`; the code follows it.
+[money/D-001](./README.md#d-001) is accepted; the code follows it.

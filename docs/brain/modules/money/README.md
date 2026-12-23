@@ -90,7 +90,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h3 id="d-001">⚖️ money/D-001 · Money is a plain `{ amount, currency }` with a safe-integer amount in minor units</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_PROPOSED-6b7280?style=for-the-badge&labelColor=353535" alt="Status: proposed" /> proposed 2026-12-23, waiting for the Owner
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-23, accepted by the Owner: "What you would recommend will be the best decision"
 
 **Context.** Money can be stored as a float, a decimal string, a `bigint` or an integer of minor units. Floats lose cents, and the value has to pass through JSON, a database and a form.
 
@@ -98,9 +98,9 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 **Options.**
 
-- **Safe-integer minor units** — preferred: exact, JSON-safe, and the form payment providers and databases use.
-- **`bigint` minor units** — it does not survive `JSON.stringify`.
-- **A decimal string or a decimal library** — a dependency or hand-written arithmetic for a range no app amount reaches.
+- **Safe-integer minor units** — chosen: exact, JSON-safe, and the form payment providers and databases use.
+- **`bigint` minor units** — rejected: it does not survive `JSON.stringify`.
+- **A decimal string or a decimal library** — rejected: a dependency or hand-written arithmetic for a range no app amount reaches.
 
 **Consequences.**
 
@@ -110,7 +110,7 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-- 🟠 **Q-001 — Where does the Indian GST split (CGST, SGST, IGST) live?** Raised 2026-12-23. Default applied: in the [`india`](../india/README.md) package, as `calculateGst`.
+- ✅ **Q-001 — Where does the Indian GST split (CGST, SGST, IGST) live?** Raised 2026-12-23. Answered by the Owner on 2026-12-23: "What you would recommend will be the best decision". Applied: in the [`india`](../india/README.md) package, as `calculateGst`.
 
 <br />
 
