@@ -3,9 +3,9 @@ import * as treePackage from "./index.js";
 
 /**
  * The limit sweep: every export is called with one ordinary argument and with
- * the awkward values its types allow. A call may return, or throw the
- * package's own `RangeError` (`<functionName>: ...`). Anything else fails: an
- * engine error, a changed input, or a call that does not finish in time.
+ * the awkward values its types allow. Every call must return, because no
+ * function of this package throws. A thrown error, a changed input, or a call
+ * that does not finish in time fails.
  *
  * A new export needs one entry in `ordinaryArguments`; the first test fails
  * until it has one.
@@ -13,6 +13,33 @@ import * as treePackage from "./index.js";
 
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
+    aggregateTree: {
+        array: [{ id: 1, children: [{ id: 2 }] }],
+        aggregator: ({ node }: { node: { id: number } }) => node.id,
+    },
+    buildTreeFromPaths: { paths: ["a/b", "a/c"], separator: "/" },
+    insertTreeNode: {
+        array: [{ id: 1, children: [{ id: 2 }] }],
+        node: { id: 3 },
+        parent: (node: { id: number }) => node.id === 1,
+        index: 0,
+    },
+    listTreeRows: { array: [{ id: 1, children: [{ id: 2 }] }] },
+    moveTreeNode: {
+        array: [{ id: 1, children: [{ id: 2 }] }],
+        source: (node: { id: number }) => node.id === 2,
+        parent: null,
+        index: 0,
+    },
+    removeTreeNodes: {
+        array: [{ id: 1, children: [{ id: 2 }] }],
+        predicate: (node: { id: number }) => node.id === 2,
+    },
+    sortTree: {
+        array: [{ id: 1, children: [{ id: 2 }] }],
+        comparator: (first: { id: number }, second: { id: number }) =>
+            first.id - second.id,
+    },
     buildTree: {
         array: [
             { id: 1, parentId: null },
@@ -51,35 +78,21 @@ describe("limit sweep", () => {
         expect(Object.keys(ordinaryArguments).sort()).toEqual(functionNames);
     });
 
-    it.each(functionNames)(
-        "%s returns or throws its own RangeError",
-        async (name) => {
-            const call = (
-                treePackage as unknown as Record<
-                    string,
-                    (argument: unknown) => unknown
-                >
-            )[name]!;
+    it.each(functionNames)("%s returns", (name) => {
+        const call = (
+            treePackage as unknown as Record<
+                string,
+                (argument: unknown) => unknown
+            >
+        )[name]!;
 
-            for (const argument of listArguments(ordinaryArguments[name])) {
-                let thrown: unknown;
-                try {
-                    await call(argument);
-                } catch (error) {
-                    thrown = error;
-                }
-
-                if (thrown === undefined) continue;
-                expect(thrown, describeCall(name, argument)).toBeInstanceOf(
-                    RangeError,
-                );
-                expect(
-                    (thrown as RangeError).message,
-                    describeCall(name, argument),
-                ).toMatch(new RegExp(`^${name}: `));
-            }
-        },
-    );
+        for (const argument of listArguments(ordinaryArguments[name])) {
+            expect(
+                () => call(argument),
+                describeCall(name, argument),
+            ).not.toThrow();
+        }
+    });
 });
 
 /**
