@@ -18,6 +18,9 @@ let mergeRanks: Map<string, number> | undefined;
  * pieces are merged by byte-pair ranks. An empty string gives `0`. Special
  * tokens such as `<|endoftext|>` count as ordinary text. A lone surrogate
  * is counted as the replacement character, the same way UTF-8 writes it.
+ * An unbroken run of millions of letters outside ASCII, such as five million
+ * Chinese characters, is too long for the engine's regular expressions and
+ * throws a `RangeError`.
  *
  * GPT-4o, GPT-4o mini, GPT-4.1, GPT-4.1 mini, GPT-4.1 nano, GPT-4.5, o1, o3,
  * o3-mini, o4-mini and the GPT-5 family use this encoding. Models from other vendors,

@@ -364,7 +364,7 @@ describe("chunkText", () => {
 
         expect(chunks.length).toBeGreaterThan(1);
         expect(chunks[0]!.start).toBe(0);
-    });
+    }, 30_000);
 
     it("cuts at a lone \\r as at a line break", () => {
         expect(

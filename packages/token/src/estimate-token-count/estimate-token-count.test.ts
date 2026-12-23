@@ -202,8 +202,49 @@ describe("estimateTokenCount", () => {
     it("counts a digit that starts a number higher than the ones after it", () => {
         expect(estimateTokenCount("1")).toBe(2);
         expect(estimateTokenCount("123456789")).toBe(4);
-        expect(estimateTokenCount("1 2 3")).toBe(5);
+        expect(estimateTokenCount("1,2,3")).toBe(6);
         expect(estimateTokenCount("2026-12-23")).toBe(7);
+    });
+
+    it.each([
+        ["a capital letter 0.35", "A".repeat(200), 70],
+        ["a digit after the first 0.35", "1".repeat(201), 72],
+        ["a tab 0.25", "a\t".repeat(200), 100],
+        ["the same tab again 0.02", "\t".repeat(501), 11],
+        ["a line feed 0.5", "a\n".repeat(200), 150],
+        ["another line feed 0.3", "\n".repeat(201), 61],
+        ["a carriage return 0.25, also when repeated", "\r".repeat(200), 50],
+        ["a mark after a letter 0.8", "a.".repeat(200), 210],
+        ["a mark after a mark 0.2", ".,".repeat(200), 81],
+        ["the same mark again 0.05", "-".repeat(501), 26],
+        ["a control character 0.8", "a\u0001".repeat(200), 210],
+        ["a small letter after a digit 1.2", "1a".repeat(100), 240],
+        ["a capital after a small letter 1.2", "aB".repeat(100), 145],
+        ["a capital after a digit 1.2", "1A".repeat(100), 240],
+    ])("costs %s", (_name, text, expected) => {
+        expect(estimateTokenCount(text)).toBe(expected);
+    });
+
+    it("counts the token of a space or a tab before a digit", () => {
+        expect(estimateTokenCount(" 1".repeat(10))).toBe(22);
+        expect(estimateTokenCount("\t1".repeat(10))).toBe(22);
+        expect(estimateTokenCount("\n1".repeat(10))).toBe(17);
+    });
+
+    it.each([
+        ["digits with spaces", "1 2 3 4 5 6 7 8 9"],
+        [
+            "a list of numbers",
+            repeat(300, (index) => (index * 37) % 1000).join(", "),
+        ],
+        [
+            "a table of small numbers",
+            repeat(40, (row) =>
+                repeat(8, (column) => (row + column * 3) % 10).join(" "),
+            ).join("\n"),
+        ],
+    ])("is not under the real count of %s", (_name, sample) => {
+        expectRatio(sample, 1.35);
     });
 
     it("counts capitals after a small letter or a digit higher", () => {

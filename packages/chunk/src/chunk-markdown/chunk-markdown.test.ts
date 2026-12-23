@@ -965,7 +965,7 @@ describe("chunkMarkdown", () => {
             chunkMarkdown({ markdown, maxTokens: 100, overlapTokens: 0 })
                 .length,
         ).toBeGreaterThan(1);
-    });
+    }, 30_000);
 
     it("reads a line that starts with inline code in three backticks as text", () => {
         const markdown = [

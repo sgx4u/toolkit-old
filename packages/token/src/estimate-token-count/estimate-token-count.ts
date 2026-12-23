@@ -11,24 +11,34 @@ const TOKEN_COST = 100;
  * - a capital letter: 0.35, and 1.2 right after a small letter or a digit
  * - a small letter right after a digit: 1.2
  * - a digit: 1.2 for the first of a number and 0.35 for each one after it
- * - an ASCII mark or symbol: 0.8, and 0.2 right after another one
+ * - a digit right after a space or a tab: 1.95, which includes the token that
+ *   the space or tab is on its own
+ * - an ASCII mark, symbol or control character: 0.8, and 0.2 right after a
+ *   mark or symbol
  * - a line feed: 0.5
- * - the same mark again: 0.05, the same space or tab again: 0.02, another line
- *   feed: 0.3
+ * - a carriage return: 0.25, also when repeated
+ * - the same mark, symbol or control character again: 0.05, the same space or
+ *   tab again: 0.02, another line feed: 0.3
  * - a character outside ASCII: 1, or 2 outside the basic plane (most emoji)
  *
  * An empty string gives `0`, and any other string gives at least `1`. A text
  * never counts fewer than a text it starts or ends with.
  *
  * The costs are fitted to {@link countTokens} on short samples, which are in the
- * test file. On English, French, German and Spanish prose, pretty and compact
- * JSON, CSV, UUIDs, ISO dates, URLs, Base64, logs, Markdown tables,
- * TypeScript, Python, CSS and HTML, the estimate is from the exact count to 35%
- * over it. On Russian, Hindi and Arabic it is about three times the count, and
- * on Chinese and Japanese about 30% over. It can be a little under for some
- * Latin-script languages and for minified code, and far under for random
- * letters, long runs of different symbols and some scripts, such as Ethiopic.
- * Other models count differently, so keep a margin below a hard limit.
+ * test file. On those samples of English, French, German and Spanish prose,
+ * pretty and compact JSON, CSV, UUIDs, ISO dates, URLs, Base64, logs, Markdown
+ * tables, TypeScript, Python, CSS and HTML, the estimate is from the exact
+ * count to 35% over it. It is about three times the count on the Russian, Hindi
+ * and Arabic samples, and about 30% over on the Chinese and Japanese ones.
+ *
+ * Other text of the same kinds can fall outside these ranges. Short sentences
+ * and text in capitals were up to 45% over, and single TypeScript files from
+ * 10% under to 80% over. Columns of numbers padded with spaces were about 20%
+ * under, and indented JSON arrays of numbers about 10% under. Some
+ * Latin-script languages and minified code can be a little under, and random
+ * letters, long runs of different symbols and some scripts, such as Ethiopic,
+ * far under. Other models count differently, so keep a margin below a hard
+ * limit.
  *
  * @example
  * estimateTokenCount("") // 0
@@ -58,9 +68,8 @@ function characterCost(code: number, previous: number): number {
     if (isCapital(code)) {
         return isSmallLetter(previous) || isDigit(previous) ? 120 : 35;
     }
-    if (isDigit(code)) return isDigit(previous) ? 35 : 120;
-    // Space and tab.
-    if (code === 0x20 || code === 0x09) return code === previous ? 2 : 25;
+    if (isDigit(code)) return digitCost(previous);
+    if (isSpaceOrTab(code)) return code === previous ? 2 : 25;
     // Line feed.
     if (code === 0x0a) return code === previous ? 30 : 50;
     // A carriage return costs the same as a space, so CRLF is not two lines.
@@ -68,6 +77,21 @@ function characterCost(code: number, previous: number): number {
     if (code === previous) return 5;
 
     return isMark(previous) ? 20 : 80;
+}
+
+/**
+ * Gives the cost of a digit. A digit never shares a token with the space or
+ * tab before it, so after one it also pays for the rest of that token.
+ */
+function digitCost(previous: number): number {
+    if (isDigit(previous)) return 35;
+
+    return isSpaceOrTab(previous) ? 195 : 120;
+}
+
+/** Says whether `code` is a space or a tab. */
+function isSpaceOrTab(code: number): boolean {
+    return code === 0x20 || code === 0x09;
 }
 
 /** Says whether `code` is one of `a` to `z`. */

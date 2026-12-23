@@ -19,7 +19,7 @@
 
 `@sgx4u/token-toolkit` is 2 functions that say how many tokens a text is for a language model: an exact count for OpenAI's `o200k_base` encoding, and a quick estimate for any model. Every function is a named export of one entry point, so a bundler keeps only the ones you import. There are no dependencies.
 
-Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
+Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover.
 
 Versions follow [semantic versioning](https://semver.org): a breaking change needs a new major version.
 
@@ -55,7 +55,7 @@ estimateTokenCount("Hello, world!");
 
 - **Nothing is mutated, and nothing throws.** No function changes its input, and every list or object it makes is a separate one.
 - **Exact for one encoding.** `countTokens` is exact for GPT-4o, GPT-4.1, GPT-5, o1, o3 and the other models of `o200k_base`. Other models count differently.
-- **The estimate is usually high.** Letters and spaces cost little; digits, capitals inside a word and symbols cost more. On samples of English, French, German and Spanish prose, JSON, CSV, UUIDs, ISO dates, URLs, Base64, logs, Markdown tables, TypeScript, Python, CSS and HTML it is from the exact `o200k_base` count to 35% over it. It is about three times the count for Russian, Hindi and Arabic, and about 30% over for Chinese and Japanese. It can be under: a little for some Latin-script languages and for minified code, far for random letters and some scripts, such as Ethiopic. Keep a margin below a hard limit.
+- **The estimate is usually high.** Letters and spaces cost little; digits, capitals inside a word and symbols cost more. On its test samples of English, French, German and Spanish prose, JSON, CSV, UUIDs, ISO dates, URLs, Base64, logs, Markdown tables, TypeScript, Python, CSS and HTML it is from the exact `o200k_base` count to 35% over it. On the Russian, Hindi and Arabic samples it is about three times the count, and on the Chinese and Japanese ones about 30% over. Other text can fall outside these ranges: short sentences and capitals were up to 45% over, and columns of numbers padded with spaces about 20% under. It can also be under for some Latin-script languages and for minified code, and far under for random letters and some scripts, such as Ethiopic. Keep a margin below a hard limit.
 - **The vocabulary is large.** `countTokens` adds about 1 MB (compressed) to a bundle and reads it on the first call. `estimateTokenCount` adds almost nothing.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time.
 

@@ -37,7 +37,7 @@ updated: 2026-12-23
 <h2 id="goal">🎯 Goal</h2>
 
 1. `countTokens` counts the exact [tokens](../../../glossary.md#token-words) of the `o200k_base` encoding. The vocabulary is decoded on the first call.
-2. `estimateTokenCount` gives each character a part of a token by its kind and the character before it, and rounds the sum up: letters and spaces little, digits, capitals inside a word and symbols more. The costs are fitted to `countTokens`; its test holds the samples. A text never counts fewer than a text it starts or ends with.
+2. `estimateTokenCount` gives each character a part of a token by its kind and the character before it, and rounds the sum up: letters and spaces little, digits, the space before a number, capitals inside a word and symbols more. The costs are fitted to `countTokens`; its test holds the samples. A text never counts fewer than a text it starts or ends with.
 3. Nothing throws and nothing mutates its input.
 4. One entry point, `@sgx4u/token-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
 

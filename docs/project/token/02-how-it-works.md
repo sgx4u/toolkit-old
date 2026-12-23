@@ -41,13 +41,13 @@ estimateTokenCount(text);
 // 8
 ```
 
-The estimate reads each character once. Letters and spaces cost a part of a token, and digits, symbols and capitals inside a word cost more, so JSON, tables and IDs are not counted far too low. It is usually on the high side, but not for every text: minified code, random letters and some scripts can count well under. Keep a margin below a hard limit. The JSDoc of `estimateTokenCount` says what was measured.
+The estimate reads each character once. Letters and spaces cost a part of a token, and digits, symbols and capitals inside a word cost more. A space before a digit costs a whole token. It is usually on the high side, but not for every text: columns of numbers, minified code, random letters and some scripts can count under. Keep a margin below a hard limit. The JSDoc of `estimateTokenCount` says what was measured.
 
 <br />
 
 <h2 id="import">📦 What you can import</h2>
 
-One entry point, `@sgx4u/token-toolkit`. Every function is a named export, and the package has no side effects, so a bundler keeps only what you import. The package has no dependencies. The JSDoc above each function documents it, and the arguments are described on the fields of its `.type.ts`.
+One entry point, `@sgx4u/token-toolkit`. Every function is a named export, and the package has no side effects, so a bundler keeps only what you import. The package has no dependencies. The JSDoc above each function documents it.
 
 <br />
 
