@@ -38,6 +38,18 @@ describe("isIban", () => {
         expect(isIban(buildIban("LY", "1".repeat(22)))).toBe(false);
     });
 
+    it("rejects the check digits that are never issued", () => {
+        // Each pair leaves the same mod-97 remainder, so only one is issued.
+        for (const [issued, unissued, basic] of [
+            ["97", "00", findBasic("97")],
+            ["98", "01", findBasic("98")],
+            ["02", "99", findBasic("02")],
+        ] as const) {
+            expect(isIban(`GB${issued}${basic}`)).toBe(true);
+            expect(isIban(`GB${unissued}${basic}`)).toBe(false);
+        }
+    });
+
     it("returns false for an unknown country", () => {
         expect(isIban(buildIban("ZZ", "1".repeat(20)))).toBe(false);
     });
@@ -88,4 +100,14 @@ function buildIban(country: string, basic: string): string {
     }
 
     return `${country}${String(98 - remainder).padStart(2, "0")}${basic}`;
+}
+
+/** Finds a British account part whose check digits are `checkDigits`. */
+function findBasic(checkDigits: string): string {
+    for (let account = 0; account < 1000; account += 1) {
+        const basic = `WEST123456${String(account).padStart(8, "0")}`;
+        if (buildIban("GB", basic).slice(2, 4) === checkDigits) return basic;
+    }
+
+    throw new Error(`no account has check digits ${checkDigits}`);
 }

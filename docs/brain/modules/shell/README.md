@@ -2,13 +2,13 @@
 id: shell
 type: module
 code: [packages/shell/]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 <div align="center">
 <h1 align="center">⚙️ Shell ⚙️</h1>
 
-<h3 align="center">Splits a POSIX shell command into arguments, and quotes an argument for one.</h3>
+<h3 align="center">Reads a POSIX shell command line into its commands and arguments, and quotes an argument for one.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
@@ -18,7 +18,7 @@ updated: 2026-12-22
 <br />
 
 > [!NOTE]
-> **2 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/shell`](../../../project/shell/README.md).
+> **3 functions, version 1.0.0, not published.** The package's own README lists every function, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/shell`](../../../project/shell/README.md).
 
 <br />
 
@@ -36,12 +36,13 @@ updated: 2026-12-22
 
 <h2 id="goal">🎯 Goal</h2>
 
-1. `splitShellArguments` splits a command as a [POSIX shell](../../../glossary.md#shell-words) does, with quotes, escapes and comments, and gives `undefined` for a quote that is not closed.
+1. `splitShellArguments` splits a command as a [POSIX shell](../../../glossary.md#shell-words) does, with quotes, `$'...'`, escapes and comments, and gives `undefined` for a quote that is not closed.
 2. `quoteShellArgument` writes a text so that the shell reads it as one argument.
-3. Nothing throws and nothing mutates its input.
-4. One entry point, `@sgx4u/shell-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
+3. `parseShellCommand` reads a line into its commands, assignments, redirections and operators, so a caller can check what it would run. It never reports less than `sh` or `bash` would run from the line: what it does not fully read gives `undefined`.
+4. Nothing throws and nothing mutates its input.
+5. One entry point, `@sgx4u/shell-toolkit`, with tree-shakeable named exports that take their options on each call, and no dependencies.
 
-**Out of scope:** running commands; expanding variables and globs; Windows shells.
+**Out of scope:** running commands; expanding variables and globs; Windows shells; deciding whether a command is safe.
 **Done when:** the package passes `pnpm check` and its docs match the code.
 
 <br />
@@ -51,6 +52,7 @@ updated: 2026-12-22
 ```text
 packages/shell/package.json      name @sgx4u/shell-toolkit, one export ".", scripts
 packages/shell/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
+packages/shell/src/utils/        reading a $'...' quote, used by both readers
 packages/shell/src/input-sweep.test.ts   the input sweep: every export called with awkward values on frozen input
 packages/shell/src/hostile-input.test.ts   every export finishes a 100,000 character input in time
 packages/shell/FUNCTIONS.md      one row per export: the name linked to its source and the JSDoc summary

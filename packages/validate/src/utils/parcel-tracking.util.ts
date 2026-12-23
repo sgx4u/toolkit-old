@@ -1,3 +1,4 @@
+import { iso3166Alpha2 } from "../data/iso-3166-1.data.js";
 import type { ParcelCarrierType } from "../get-parcel-carrier/get-parcel-carrier.type.js";
 import { isAsciiDigits } from "./checksum.util.js";
 
@@ -8,7 +9,7 @@ const s10Weights = [8, 6, 4, 2, 3, 5, 9, 7];
  * Names the first carrier whose tracking-number rule `text` passes.
  *
  * Spaces and hyphens are ignored. Letters are read without ASCII case.
- * The order is UPS, USPS, FedEx, then DHL.
+ * The order is UPS, USPS, FedEx, DHL, Amazon, then the other postal operators.
  */
 export function detectParcelCarrier(
     text: string,
@@ -19,6 +20,8 @@ export function detectParcelCarrier(
     if (isUspsTrackingNumber(compact)) return "usps";
     if (isFedexTrackingNumber(compact)) return "fedex";
     if (isDhlTrackingNumber(compact)) return "dhl";
+    if (isAmazonTrackingNumber(compact)) return "amazon";
+    if (isS10TrackingNumber(compact)) return "postal";
 
     return undefined;
 }
@@ -34,7 +37,10 @@ export function matchesParcelCarrier(
     if (carrier === "fedex") return isFedexTrackingNumber(compact);
     if (carrier === "usps") return isUspsTrackingNumber(compact);
 
-    return isDhlTrackingNumber(compact);
+    if (carrier === "dhl") return isDhlTrackingNumber(compact);
+    if (carrier === "amazon") return isAmazonTrackingNumber(compact);
+
+    return isS10TrackingNumber(compact);
 }
 
 /**
@@ -93,7 +99,9 @@ function isFedexTrackingNumber(compact: string): boolean {
 
 /** Whether `compact` is a USPS 20- or 22-digit number or a UPU S10 number. */
 function isUspsTrackingNumber(compact: string): boolean {
-    if (compact.length === 13) return isUspsS10TrackingNumber(compact);
+    if (compact.length === 13) {
+        return compact.endsWith("US") && isS10TrackingNumber(compact);
+    }
     if (!isAsciiDigits(compact)) return false;
     if (compact.length === 20) return isUspsTwentyDigit(compact);
     if (compact.length !== 22 || !startsWithImpbPrefix(compact)) return false;
@@ -101,11 +109,34 @@ function isUspsTrackingNumber(compact: string): boolean {
     return passesMod10(compact.slice(0, 21), compact.charAt(21), 3, 1);
 }
 
-/** Whether `compact` is a 10-digit DHL Express tracking number. */
+/** Whether `compact` is a DHL Express waybill or a DHL `JD` piece number. */
 function isDhlTrackingNumber(compact: string): boolean {
+    if (compact.length === 20) {
+        return compact.startsWith("JD") && isAsciiDigits(compact.slice(2));
+    }
     if (compact.length !== 10 || !isAsciiDigits(compact)) return false;
 
     return Number(compact.slice(0, 9)) % 7 === compact.charCodeAt(9) - 48;
+}
+
+/** Whether `compact` is an Amazon `TBA` number. */
+function isAmazonTrackingNumber(compact: string): boolean {
+    return (
+        compact.length === 15 &&
+        compact.startsWith("TBA") &&
+        isAsciiDigits(compact.slice(3))
+    );
+}
+
+/** Whether `compact` is a UPU S10 number that ends in an ISO country code. */
+function isS10TrackingNumber(compact: string): boolean {
+    if (compact.length !== 13) return false;
+    if (!isAsciiLetter(compact.charCodeAt(0))) return false;
+    if (!isAsciiLetter(compact.charCodeAt(1))) return false;
+    if (!isAsciiDigits(compact.slice(2, 11))) return false;
+    if (!isIsoCountry(compact.slice(11))) return false;
+
+    return passesS10(compact.slice(2, 10), compact.charAt(10));
 }
 
 /**
@@ -163,23 +194,18 @@ function passesFedexSmartPost20(compact: string): boolean {
     return passesMod10(payload, compact.charAt(19), 3, 1);
 }
 
-/** Whether `compact` is a 13-character UPU S10 number ending in `US`. */
-function isUspsS10TrackingNumber(compact: string): boolean {
-    if (!isAsciiLetter(compact.charCodeAt(0))) return false;
-    if (!isAsciiLetter(compact.charCodeAt(1))) return false;
-    if (compact.charAt(11) !== "U" || compact.charAt(12) !== "S") return false;
-    if (!isAsciiDigit(compact.charCodeAt(10))) return false;
-
-    for (let index = 2; index < 10; index += 1) {
-        if (!isAsciiDigit(compact.charCodeAt(index))) return false;
-    }
-
-    return passesS10(compact.slice(2, 10), compact.charAt(10));
-}
-
 /** Whether `code` is an ASCII letter. */
 function isAsciiLetter(code: number): boolean {
     return code >= 65 && code <= 90;
+}
+
+/** Whether `code` is an assigned ISO 3166-1 alpha-2 code. */
+function isIsoCountry(code: string): boolean {
+    for (let index = 0; index < iso3166Alpha2.length; index += 2) {
+        if (iso3166Alpha2.startsWith(code, index)) return true;
+    }
+
+    return false;
 }
 
 /** Whether `serial` and `checkDigit` pass the UPU S10 mod-11 check. */

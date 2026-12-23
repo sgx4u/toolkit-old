@@ -12,12 +12,12 @@ const hostileLength = 100_000;
 const hostileTexts = [
     "a".repeat(hostileLength),
     `${"a.".repeat(12_500)}${" ".repeat(12_500)}${"<".repeat(12_500)}${"@".repeat(12_500)}${"(".repeat(12_500)}${")".repeat(12_500)}`,
+    `%${"25".repeat(hostileLength / 2)}`,
 ];
 
 const skip = new Set([
     "listPostalCodeCountries",
     "listVatCountries",
-    "listPhoneNumberCountries",
     "listTaxIdCountries",
     "listNationalIdCountries",
     "listPassportNumberCountries",
@@ -56,10 +56,6 @@ function argumentFor(name: string, text: string): unknown {
     if (name === "isHash") return { text, algorithm: "md5" };
     if (name === "isIpInRange") return { text, range: "10.0.0.0/8" };
     if (name === "isPostalCode") return { text, country: "US" };
-    if (name === "isPhoneNumber") return { text, country: "US" };
-    if (name === "formatPhoneNumber") {
-        return { text, country: "US", format: "e164" };
-    }
     if (name === "isSafeRedirectUrl") {
         return { text, origin: "https://example.com" };
     }
