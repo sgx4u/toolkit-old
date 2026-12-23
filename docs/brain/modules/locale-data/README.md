@@ -12,21 +12,19 @@ updated: 2026-12-23
 
 <p align="center">
     <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
-    <img src="https://img.shields.io/badge/PLANNED-6b7280?style=for-the-badge&labelColor=353535" alt="Planned" />
 </p>
 </div>
 
 <br />
 
 > [!NOTE]
-> **Planned, not built.** `packages/locale-data` does not exist. This page is the plan for `@sgx4u/locale-data-toolkit`: what it must do, its 28 planned exports, its rules and the tasks that build it. A name or a signature may change while a task builds it; the Goal may not, without the Owner.
+> **23 exports, version 1.0.0, not published.** The package's own README lists every export, and its `FUNCTIONS.md` lists them with their summaries; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/locale-data`](../../../project/locale-data/README.md).
 
 <br />
 
 <h2 id="table-of-contents">📑 Table of contents</h2>
 
 - [Goal](#goal)
-- [Planned exports](#planned-exports)
 - [Code](#code)
 - [Rules](#rules)
 - [Decisions](#decisions)
@@ -46,91 +44,31 @@ Callers fill a country picker, a currency list or a phone prefix field from type
 4. `getCountryName`, `getCurrencyName` and `getLanguageName` return the name in a locale through `Intl.DisplayNames`, and fall back to the English name in the data.
 5. `getCountryFlag` returns the flag emoji computed from the alpha-2 code, with no table.
 6. Every list function returns a new array sorted by English name, or by a locale's order when a locale is given.
+7. `getSubdivisions`, `getSubdivision` and `findSubdivisionByName` read the states and provinces of a country.
+8. `findCountryByName` knows everyday names, `getCountriesByCallingCode` reads a telephone country code, and `getCurrencyCountries` says who uses a currency.
+9. `isCountryInGroup` and `getCountryGroups` answer for groups such as the European Union and SEPA, and `getMeasurementSystem` gives the units and paper size of a country.
+10. Currency minor digits are those of ISO 4217, and Kosovo is listed under the user-assigned code `XK`.
 
-**Out of scope:** checking a country or currency code, postal codes and tax numbers, which are the [`validate`](../validate/README.md) package's; the time zones of a country, which are the [`date-time`](../date-time/README.md) package's; holidays, which are the [`holiday`](../holiday/README.md) package's; PIN regions, which are the [`india`](../india/README.md) package's; the writing direction of a text, which is the [`string`](../string/README.md) package's; addresses, cities and stored translations.
+**Out of scope:** checking a country or currency code, postal codes and tax numbers, which are the [`validate`](../validate/README.md) package's; the time zones of a country, which are the [`date-time`](../date-time/README.md) package's; holidays, which are the [`holiday`](../holiday/README.md) package's; currency symbols, which are the [`number`](../number/README.md) package's; a converter between codes, a getter for one field of a record, a separate list of calling codes and a list of the countries with subdivisions, since a record or a list here already gives them; a check of a language code, which belongs beside the other checks in `validate`; symbols shared by currencies, the locales of a country, the first day of the week, map coordinates and historic codes; PIN regions, which are the [`india`](../india/README.md) package's; the writing direction of a text, which is the [`string`](../string/README.md) package's; addresses, cities and stored translations.
 **Done when:** every task below is `done`, the package passes `pnpm check` and its docs match the code.
-
-<br />
-
-<h2 id="planned-exports">🧰 Planned exports</h2>
-
-28 exports. A function that takes one value takes it directly; one that takes several takes one flat object. The task that builds an export decides its exact signature.
-
-- An export that only copies a built-in, or that another package has by then, is left out ([array/D-002](../array/README.md#d-002), [product D-003](../../product.md#d-003)).
-- An export covers the general use case, and an argument that would give a wrong result is a clear error ([product D-004](../../product.md#d-004) and [D-005](../../product.md#d-005)).
-
-<h3 id="countries">🔹 Countries</h3>
-
-Built by [T-001](./T-001-create-the-package.md).
-
-| Export               | What it does                                                                                                                                                   |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `COUNTRIES`          | Every ISO 3166-1 country: alpha-2, alpha-3, numeric code, English name, continent, capital, currency codes, language codes, calling code and top-level domain. |
-| `getCountry`         | Returns a country by any of its codes.                                                                                                                         |
-| `findCountryByName`  | Returns the country whose English or common name matches.                                                                                                      |
-| `listCountries`      | Lists countries, optionally of one continent, sorted by name.                                                                                                  |
-| `convertCountryCode` | Converts between alpha-2, alpha-3 and numeric.                                                                                                                 |
-| `getCountryName`     | Returns the country's name in a locale.                                                                                                                        |
-| `getCountryFlag`     | Returns the flag emoji of an alpha-2 code.                                                                                                                     |
-| `CONTINENTS`         | The continents with their codes and names.                                                                                                                     |
-| `getContinent`       | Returns the continent of a country.                                                                                                                            |
-
-<h3 id="currencies">🔹 Currencies</h3>
-
-Built by [T-002](./T-002-currencies-and-calling-codes.md).
-
-| Export                 | What it does                                                                                              |
-| ---------------------- | --------------------------------------------------------------------------------------------------------- |
-| `CURRENCIES`           | Every active ISO 4217 currency: code, numeric code, minor digits, symbol, narrow symbol and English name. |
-| `getCurrency`          | Returns a currency by its code.                                                                           |
-| `listCurrencies`       | Lists currencies sorted by name.                                                                          |
-| `getCurrencyName`      | Returns the currency's name in a locale.                                                                  |
-| `getCountryCurrencies` | Returns the currencies a country uses.                                                                    |
-| `getCurrencyCountries` | Returns the countries that use a currency.                                                                |
-
-<h3 id="calling-codes">🔹 Calling codes</h3>
-
-Built by [T-002](./T-002-currencies-and-calling-codes.md).
-
-| Export                      | What it does                                                     |
-| --------------------------- | ---------------------------------------------------------------- |
-| `CALLING_CODES`             | The telephone country code of each country.                      |
-| `getCallingCode`            | Returns the calling code of a country.                           |
-| `getCountriesByCallingCode` | Returns the countries that share a calling code.                 |
-| `listCallingCodes`          | Lists the codes with their countries, for a phone prefix picker. |
-
-<h3 id="languages">🔹 Languages</h3>
-
-Built by [T-003](./T-003-languages.md).
-
-| Export                | What it does                                                                                                  |
-| --------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `LANGUAGES`           | The ISO 639-1 languages: two-letter code, three-letter code, English name, native name and writing direction. |
-| `getLanguage`         | Returns a language by a two- or three-letter code.                                                            |
-| `listLanguages`       | Lists languages sorted by name.                                                                               |
-| `isLanguageCode`      | Type guard for a two-letter code.                                                                             |
-| `getLanguageName`     | Returns the language's name in a locale.                                                                      |
-| `getCountryLanguages` | Returns the official languages of a country.                                                                  |
-
-<h3 id="subdivisions">🔹 Subdivisions</h3>
-
-Built by [T-004](./T-004-subdivisions.md).
-
-| Export                     | What it does                                             |
-| -------------------------- | -------------------------------------------------------- |
-| `getSubdivisions`          | Returns the ISO 3166-2 states or provinces of a country. |
-| `getSubdivision`           | Returns one subdivision by its code, such as `US-CA`.    |
-| `listSubdivisionCountries` | Lists the countries the subdivision data covers.         |
 
 <br />
 
 <h2 id="code">🧩 Code</h2>
 
 ```text
-packages/locale-data/    not created yet; locale-data/T-001 creates it with `pnpm exec turbo gen package`
+packages/locale-data/package.json      name @sgx4u/locale-data-toolkit, one export ".", scripts
+packages/locale-data/src/              one folder per function: <name>.ts, <name>.test.ts, and <name>.type.ts when it has a public type
+packages/locale-data/src/data/         the tables, written by the script, and the code types
+packages/locale-data/src/constants/    the continents
+packages/locale-data/src/utils/        helpers two or more functions share: names, sorting, locales and letter case
+packages/locale-data/src/agreement.test.ts       the codes agree with validate and phone
+packages/locale-data/src/data-files.test.ts      the data files are the ones the script wrote
+packages/locale-data/src/jsdoc-examples.test.ts  every example gives the value it shows
+packages/locale-data/scripts/          write-data.mjs, its hand-written input sources.json and the hashes it records
 ```
 
-One entry point, `@sgx4u/locale-data-toolkit`, with tree-shakeable named exports that take their options on each call. A large data set is a file of its own in `src/data/`, imported only by the functions that need it.
+One entry point, `@sgx4u/locale-data-toolkit`, with tree-shakeable named exports that take their options on each call. A table is a file of its own in `src/data/`, imported only by the functions that need it. The phone and validate packages are dev dependencies.
 
 <br />
 
@@ -170,8 +108,8 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 <h2 id="open-questions">❓ Open questions</h2>
 
-- 🟠 **Q-001 — Which source and license do the data files come from?** Raised 2026-12-23. Default applied: Unicode CLDR, whose license allows redistribution with a notice, pinned to one release; the task checks the license text before it commits data.
-- 🟠 **Q-002 — Does the subdivision data cover every country at first?** Raised 2026-12-23. Default applied: yes, with a lookup per country; if it is too large, the task splits it per country and says so in its handoff.
+- 🟠 **Q-001 — Which source and license do the data files come from?** Raised 2026-12-23. Default applied: Unicode CLDR 49, pinned, under the Unicode License v3; for what CLDR lacks, GeoNames (CC BY 4.0), the ISO 639-2 list of the Library of Congress, Wikidata (CC0, also for corrected subdivision names and capitals), the phone package for calling codes, the European Payments Council list for SEPA, and ISO 4217 list one of SIX for currencies, which states no open licence and from which only codes, names and minor digits are taken.
+- 🟠 **Q-002 — Does the subdivision data cover every country at first?** Raised 2026-12-23. Default applied: yes, one table for every country that CLDR covers, loaded only by the subdivision functions.
 
 <br />
 
@@ -181,12 +119,12 @@ The repo-wide decisions that govern this package live in [product](../../product
 
 > 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.
 
-| Task                                                                                              | Depends on        | Status   |
-| ------------------------------------------------------------------------------------------------- | ----------------- | -------- |
-| [locale-data/T-001](./T-001-create-the-package.md): Create the locale-data package with countries | —                 | 🟢 ready |
-| [locale-data/T-002](./T-002-currencies-and-calling-codes.md): Add currencies and calling codes    | locale-data/T-001 | ⬜ todo  |
-| [locale-data/T-003](./T-003-languages.md): Add languages                                          | locale-data/T-001 | ⬜ todo  |
-| [locale-data/T-004](./T-004-subdivisions.md): Add states and provinces                            | locale-data/T-001 | ⬜ todo  |
+| Task                                                                                              | Depends on        | Status  |
+| ------------------------------------------------------------------------------------------------- | ----------------- | ------- |
+| [locale-data/T-001](./T-001-create-the-package.md): Create the locale-data package with countries | —                 | ✅ done |
+| [locale-data/T-002](./T-002-currencies-and-calling-codes.md): Add currencies and calling codes    | locale-data/T-001 | ✅ done |
+| [locale-data/T-003](./T-003-languages.md): Add languages                                          | locale-data/T-001 | ✅ done |
+| [locale-data/T-004](./T-004-subdivisions.md): Add states and provinces                            | locale-data/T-001 | ✅ done |
 
 <!-- END GENERATED tasks -->
 
@@ -195,4 +133,4 @@ The repo-wide decisions that govern this package live in [product](../../product
 <h2 id="zoom">🔭 Zoom</h2>
 
 - Up: [brain](../../README.md) · [product](../../product.md)
-- Manual: none yet; locale-data/T-001 writes `docs/project/locale-data/`
+- Manual: the chapters of [`project/locale-data`](../../../project/locale-data/README.md) that describe this module

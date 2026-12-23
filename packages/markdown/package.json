@@ -1,10 +1,13 @@
 {
     "name": "@sgx4u/markdown-toolkit",
     "version": "1.0.0",
-    "description": "Reads headings, links, code blocks and front matter from Markdown, strips it to plain text, escapes text for it, writes tables, and converts HTML to Markdown.",
+    "description": "Reads headings, sections, links, tables, code blocks and front matter from Markdown, changes its links, strips it to plain text, closes a cut-off reply, writes code blocks, tables and escaped text, and converts HTML to Markdown.",
     "keywords": [
         "markdown",
         "markdown-toolkit",
+        "links",
+        "tables",
+        "streaming",
         "helpers",
         "typescript",
         "utility"

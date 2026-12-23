@@ -63,11 +63,13 @@ export function joinCaseWords({
     caseName,
     locale,
     keepConsecutiveUppercase,
+    keepCapitals = false,
 }: {
     words: readonly string[];
     caseName: Exclude<CaseNameType, "title" | "sentence" | "lower" | "upper">;
     locale: string[] | undefined;
     keepConsecutiveUppercase: boolean;
+    keepCapitals?: boolean;
 }): string {
     const pattern = casePatterns[caseName];
     const preserveAcronym =
@@ -75,6 +77,8 @@ export function joinCaseWords({
 
     return words
         .map((word, index) => {
+            if (keepCapitals && hasInnerCapital(word)) return word;
+
             const wordCase =
                 index === 0 && pattern.firstWordCase !== undefined
                     ? pattern.firstWordCase
@@ -118,11 +122,13 @@ export function joinTitleCase({
     locale,
     style,
     smallWords,
+    keepCapitals = false,
 }: {
     words: readonly string[];
     locale: string[] | undefined;
     style: TitleCaseStyleType;
     smallWords: readonly string[] | undefined;
+    keepCapitals?: boolean;
 }): string {
     const list = smallWords ?? smallWordsForStyle(style);
     const smallWordSet = new Set(
@@ -131,6 +137,8 @@ export function joinTitleCase({
 
     return words
         .map((word, index) => {
+            if (keepCapitals && hasInnerCapital(word)) return word;
+
             const lower = toLowerCaseIn(word, locale);
             const isEdge = index === 0 || index === words.length - 1;
             if (!isEdge && smallWordSet.has(lower)) return lower;
@@ -173,6 +181,13 @@ function writeWord({
     if (first === undefined) return lower;
 
     return toUpperCaseIn(first, locale) + graphemes.slice(1).join("");
+}
+
+/** Whether `word` has a capital after its first character. */
+function hasInnerCapital(word: string): boolean {
+    return upperLetterExpression.test(
+        word.slice(String.fromCodePoint(word.codePointAt(0) ?? 0).length),
+    );
 }
 
 /** Small words for a title-case style. */

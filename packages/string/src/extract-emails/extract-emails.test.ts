@@ -25,7 +25,7 @@ describe("extractEmails", () => {
         ]);
         expect(extractEmails("[a@b.co] {c@d.org}")).toEqual([
             "a@b.co",
-            "{c@d.org",
+            "c@d.org",
         ]);
         expect(extractEmails("joe\u0301x@b.co")).toEqual(["joe\u0301x@b.co"]);
         expect(extractEmails("write to jose\u0301@example.com please")).toEqual(
@@ -181,5 +181,21 @@ describe("extractEmails", () => {
         expect(extractEmails(longAddress)).toEqual([longAddress]);
         expect(extractEmails(`${"a".repeat(57)}@${domain}`)).toEqual([]);
         expect(extractEmails(`${"a".repeat(56)}@${domain}`)).toHaveLength(1);
+    });
+});
+
+describe("extractEmails with other scripts after an address", () => {
+    it.each([
+        "请发邮件到 ada@a.com索取2.0版本",
+        "ada@a.com에서.확인",
+        "ada@a.comまで.以上",
+        "ส่งที่ ada@a.comเพื่อดู.ครับ",
+        "راسل ada@a.comللمزيد.شكرا",
+    ])("ends the address in %j at its domain", (text) => {
+        expect(extractEmails(text)).toEqual(["ada@a.com"]);
+    });
+
+    it("reads nothing inside a URL", () => {
+        expect(extractEmails("see www.a.com/?to=bob@x.com")).toEqual([]);
     });
 });

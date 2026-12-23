@@ -33,4 +33,17 @@ describe("codemap bin", () => {
             process.argv = originalArgv;
         }
     });
+
+    it("ignores a closed pipe on both streams, and no other error", async () => {
+        const { runBin } = await import("./bin.js");
+        await runBin();
+        for (const stream of [process.stdout, process.stderr]) {
+            const closed = Object.assign(new Error("pipe"), { code: "EPIPE" });
+            expect(() => stream.emit("error", closed)).not.toThrow();
+            expect(() => stream.emit("error", new Error("disk"))).toThrow(
+                "disk",
+            );
+            stream.removeAllListeners("error");
+        }
+    });
 });

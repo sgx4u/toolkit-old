@@ -88,6 +88,9 @@ const KEY_RULES: Readonly<
     },
 };
 
+/** The keys a page may leave out; one it has is checked like any other. */
+const OPTIONAL_KEYS: ReadonlySet<string> = new Set(["graph", "pr"]);
+
 /**
  * Checks a page's frontmatter: its keys, their types and allowed values, and
  * that `id`, `type` and `branch` match the file's place.
@@ -113,10 +116,12 @@ export function listFrontmatterProblems(
 
     for (const [key, rule] of Object.entries(rules)) {
         if (!Object.hasOwn(values, key)) {
-            problems.push({
-                key,
-                message: `the frontmatter key "${key}" is missing`,
-            });
+            if (!OPTIONAL_KEYS.has(key)) {
+                problems.push({
+                    key,
+                    message: `the frontmatter key "${key}" is missing`,
+                });
+            }
             continue;
         }
         const problem = rule(values[key], doc, values);

@@ -55,6 +55,12 @@ const reservedCharacters: ReadonlySet<string> = new Set([
     "*",
 ]);
 
+// Invisible characters no file name needs: direction marks, which can hide the
+// ending, soft hyphens, zero-width spaces and fillers. Joiners, variation
+// selectors and tags stay, because scripts and emoji use them.
+const invisibleCharacterExpression =
+    /[\p{Bidi_Control}\u00ad\u180e\u200b\u2028\u2029\u2060-\u2064\u206a-\u206f\u3164\ufeff\uffa0]/gu;
+
 /**
  * Turns text into one safe file name.
  *
@@ -62,7 +68,10 @@ const reservedCharacters: ReadonlySet<string> = new Set([
  * be a base name, not a path. `\` and `/` are replaced; they are not
  * treated as directories. Reserved characters `<>:"/\\|?*` and control
  * characters (`U+0000`–`U+001F` and `U+007F`–`U+009F`) are replaced. A run
- * of those characters becomes one replacement. Trailing ASCII spaces and
+ * of those characters becomes one replacement. Invisible direction
+ * characters such as `U+202E` are removed, so a name cannot show another
+ * ending than it has, and so are zero-width spaces, soft hyphens and other
+ * invisible fillers. Joiners inside emoji and words stay. Trailing ASCII spaces and
  * periods are removed. An empty result becomes `_`. `CON`, `PRN`, `AUX`,
  * `NUL`, `COM1`–`COM9`, and `LPT1`–`LPT9` (also with a superscript digit),
  * `CONIN$`, and `CONOUT$` get `_` appended to the stem, including names
@@ -73,6 +82,7 @@ const reservedCharacters: ReadonlySet<string> = new Set([
  * @example
  * toFilename("CON.txt") // "CON_.txt"
  * toFilename("a<b>c") // "a-b-c"
+ * toFilename("photo\u202Egpj.exe") // "photogpj.exe"
  * toFilename("") // "_"
  * @see {@link slugify} Builds a slug from letters and digits.
  * @see {@link getUniqueName} Returns a free name when this one is taken.
@@ -85,8 +95,10 @@ export function toFilename(input: string | ToFilenameArgumentsType): string {
     } = readTextArguments<ToFilenameArgumentsType>(input);
 
     return buildFilename(
-        text,
-        sanitizeReplacement(replacement),
+        text.replace(invisibleCharacterExpression, ""),
+        sanitizeReplacement(
+            replacement.replace(invisibleCharacterExpression, ""),
+        ),
         Math.max(1, toCount(maximumBytes)),
     );
 }

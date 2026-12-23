@@ -33,7 +33,11 @@ describe("linkifyText", () => {
         ],
         ["javascript://a.com/%0aalert(1)", "javascript://a.com/%0aalert(1)"],
         ["javascript:https://a.com", `javascript:${link("https://a.com")}`],
-        ["www.example.com and ftp://a.com", "www.example.com and ftp://a.com"],
+        [
+            "www.example.com and ftp://a.com",
+            `${link("https://www.example.com", "www.example.com")} and ftp://a.com`,
+        ],
+        ["ftp://ada@a.com", "ftp://ada@a.com"],
         ["https://bücher.example/ü", link("https://bücher.example/ü")],
         ["ada@bücher.example", "ada@bücher.example"],
         ["ada@web.gr\u00fcn.de", "ada@web.gr\u00fcn.de"],
@@ -67,6 +71,29 @@ describe("linkifyText", () => {
         ],
         ["（see https://a.com/x！）", `（see ${link("https://a.com/x")}！）`],
         ["«https://a.com/x…»", `«${link("https://a.com/x")}…»`],
+        [
+            "詳しくはhttps://example.comをご覧ください",
+            `詳しくは${link("https://example.com")}をご覧ください`,
+        ],
+        [
+            "请访问 https://example.com查看详情",
+            `请访问 ${link("https://example.com")}查看详情`,
+        ],
+        [
+            "https://example.com는 좋아요",
+            `${link("https://example.com")}는 좋아요`,
+        ],
+        [
+            "Read https://example.com—it is good",
+            `Read ${link("https://example.com")}—it is good`,
+        ],
+        ["**https://a.com**", `**${link("https://a.com")}**`],
+        ["*https://a.com*", `*${link("https://a.com")}*`],
+        ["https://a.com's site", `${link("https://a.com")}&#39;s site`],
+        ["https://a.com-", `${link("https://a.com")}-`],
+        ["{https://a.com}", `{${link("https://a.com")}}`],
+        ["https://a.com…and", `${link("https://a.com")}…and`],
+        ["**ada@x.com**", `**${link("mailto:ada@x.com", "ada@x.com")}**`],
     ])("links %j", (text, expected) => {
         expect(linkifyText(text)).toBe(expected);
     });
@@ -110,3 +137,19 @@ function listElements(nodes: HtmlNodeType[]): string[] {
             : [],
     );
 }
+
+describe("linkifyText with other scripts after an address", () => {
+    it.each([
+        ["请访问", "https://a.com", "https://a.com", "下载2.0版本"],
+        ["官网", "www.example.com", "https://www.example.com", "欢迎访问.谢谢"],
+        ["", "https://www.naver.com", "https://www.naver.com", "에서.확인"],
+        ["詳しくは", "https://a.com", "https://a.com", "をご覧ください.以上"],
+        ["ไปที่", "https://a.com", "https://a.com", "เพื่อดู.ครับ"],
+        ["زوروا", "https://a.com", "https://a.com", "للمزيد.شكرا"],
+        ["请发到 ", "ada@a.com", "mailto:ada@a.com", "索取2.0版本"],
+    ])("links %j%s only", (before, address, href, after) => {
+        expect(linkifyText(before + address + after)).toBe(
+            `${before}${link(href, address)}${after}`,
+        );
+    });
+});

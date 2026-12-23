@@ -80,3 +80,18 @@ describe("interpolate", () => {
         expect(Date.now() - started).toBeLessThan(3000);
     });
 });
+
+describe("interpolate with dotted keys", () => {
+    it.each([
+        ["{user.name}", { user: { name: "Ada" } }, "Ada"],
+        ["{items.0}", { items: ["a"] }, "a"],
+        ["{a.b}", { "a.b": "whole", a: { b: "nested" } }, "whole"],
+        ["{a.b}", { a: null }, ""],
+        ["{a.length}", { a: "text" }, ""],
+        ["{a.constructor}", { a: {} }, ""],
+        ["{a.__proto__.x}", { a: {} }, ""],
+        ["{a.} {.a} {a..b}", { a: 1 }, "{a.} {.a} {a..b}"],
+    ])("fills %j", (template, values, expected) => {
+        expect(interpolate({ template, values })).toBe(expected);
+    });
+});

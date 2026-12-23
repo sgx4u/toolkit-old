@@ -11,7 +11,8 @@ import type { SlugifyArgumentsType } from "./slugify.type.js";
  *
  * The call takes the text itself or one arguments object. Diacritics of
  * Latin letters are removed first. When `lowerCase` is true, the
- * locale-independent lowercase form is used. Each run of characters that
+ * locale-independent lowercase form is used. An apostrophe between two
+ * letters is dropped, so `don't` gives `dont`, and so is a soft hyphen. Each run of characters that
  * are not Unicode letters or decimal digits becomes one `separator`.
  * Separators at either end are omitted. Hindi and CJK letters stay; they
  * are not rewritten to ASCII. An empty string stays empty. Nothing throws
@@ -20,6 +21,7 @@ import type { SlugifyArgumentsType } from "./slugify.type.js";
  * @example
  * slugify("Café au lait") // "cafe-au-lait"
  * slugify("Hello, World!") // "hello-world"
+ * slugify("Don't stop") // "dont-stop"
  * slugify({ text: "Hello World", separator: "_" }) // "hello_world"
  * @see {@link slugifyTransliterated} Builds a slug after mapping other scripts to Latin.
  * @see {@link removeDiacritics} Strips the Latin marks this function removes first.

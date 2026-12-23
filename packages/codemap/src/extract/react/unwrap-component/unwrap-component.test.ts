@@ -34,6 +34,13 @@ describe("unwrapComponent", () => {
         ).toBe("ArrowFunction");
     });
 
+    it("follows a function named inside the wrapper, and no other name", () => {
+        expect(unwrapKind("memo(Impl); function Impl() {}")).toBe(
+            "FunctionDeclaration",
+        );
+        expect(unwrapKind("memo(Subject)")).toBeUndefined();
+    });
+
     it("gives undefined for any other wrapper or value", () => {
         expect(unwrapKind("wrap(() => null)")).toBeUndefined();
         expect(unwrapKind("memo(undefined)")).toBeUndefined();
