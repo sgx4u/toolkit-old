@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applyJsonPatch } from "../apply-json-patch/apply-json-patch.js";
+import { toJsonValue } from "../to-json-value/to-json-value.js";
 import { createJsonPatch } from "./create-json-patch.js";
 
 describe("createJsonPatch", () => {
@@ -34,4 +35,22 @@ describe("createJsonPatch", () => {
         const patch = createJsonPatch({ before, after });
         expect(applyJsonPatch({ document: before, patch })).toEqual(after);
     });
+});
+
+it("sees a change late in a large value that toJsonValue copied whole", () => {
+    const rows = Array.from({ length: 2500 }, (_, n) => ({
+        n,
+        a: 1,
+        b: 2,
+        c: 3,
+    }));
+    const changed = rows.map((row) =>
+        row.n === 2400 ? { ...row, n: -1 } : row,
+    );
+    const [before, after] = [rows, changed].map((value) =>
+        toJsonValue({ value, maximumItems: Number.POSITIVE_INFINITY }),
+    );
+    expect(createJsonPatch({ before, after })).toEqual([
+        { op: "replace", path: "/2400/n", value: -1 },
+    ]);
 });

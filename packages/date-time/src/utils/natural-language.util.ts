@@ -3,6 +3,7 @@ import { dateFromInstant } from "./date-input.util.js";
 import { longMonthNames, longWeekdayNames } from "./english-names.util.js";
 import {
     addGregorianDays,
+    daysInGregorianMonth,
     gregorianDayNumber,
     isRealGregorianDay,
     isoWeekdayNumber,
@@ -22,6 +23,8 @@ type ContextType = {
     now: number;
     timeZone: string;
     preferFuture: boolean;
+    /** Whether ranges that only name a period, such as `2025`, are read. */
+    readsPeriods?: boolean;
 };
 
 /** A civil day, with no zone. */
@@ -142,7 +145,8 @@ function isDateStarter(token: string): boolean {
         word === "in" ||
         word === "a" ||
         word === "an" ||
-        word === "from"
+        word === "from" ||
+        word === "half"
     ) {
         return true;
     }
@@ -327,6 +331,14 @@ function readEnglishRange({
     if (range !== undefined) return range;
 
     const { dateText, time } = splitTime(normalized);
+    // A length in hours or minutes is an instant, which takes no second clock.
+    if (
+        time !== undefined &&
+        /(?:hour|hr|minute|min)s?(?: |$)/.test(dateText)
+    ) {
+        return undefined;
+    }
+
     const day = parseDayPhrase({ text: dateText, context });
     if (day === undefined) return undefined;
     if (time === undefined) return { start: day };
@@ -462,23 +474,193 @@ function parseRangePhrase({
         };
     }
 
-    const span = /^(this|next|last) (weekend|week)$/.exec(text);
-    if (span?.[1] === undefined) return parseMonthSpan({ text, context });
+    const span = /^(this|next|last) (weekend|week|month|quarter|year)$/.exec(
+        text,
+    );
+    if (span?.[1] === undefined) {
+        return (
+            parseMonthSpan({ text, context }) ??
+            (context.readsPeriods ? parsePeriod({ text, context }) : undefined)
+        );
+    }
 
-    const weekOffset = span[1] === "next" ? 1 : span[1] === "last" ? -1 : 0;
-    const weekend = span[2] === "weekend";
-    const first = dayOfWeek({
-        weekday: weekend ? 6 : 1,
-        weekOffset,
+    const offset = span[1] === "next" ? 1 : span[1] === "last" ? -1 : 0;
+    if (span[2] === "week" || span[2] === "weekend") {
+        const weekend = span[2] === "weekend";
+        const first = dayOfWeek({
+            weekday: weekend ? 6 : 1,
+            weekOffset: offset,
+            context,
+        });
+
+        return rangeOfDays({
+            first,
+            after: addGregorianDays({ ...first, dayCount: weekend ? 2 : 7 }),
+            context,
+        });
+    }
+
+    const length = span[2] === "month" ? 1 : span[2] === "quarter" ? 3 : 12;
+    const { year, month } = today(context);
+    const firstMonth = month - ((month - 1) % length) + offset * length;
+
+    return rangeOfMonths({ year, month: firstMonth, length, context });
+}
+
+/** Handles `last 7 days`, `next 2 weeks`, `Q3 2026`, `December 2026`, `2025`, and `year to date`. */
+function parsePeriod({
+    text,
+    context,
+}: {
+    text: string;
+    context: ContextType;
+}): RangeType | undefined {
+    const rolling = /^(last|past|next) (\d{1,4}) (day|week|month|year)s?$/.exec(
+        text,
+    );
+    if (rolling !== null) {
+        return parseRollingPeriod({
+            isNext: rolling[1] === "next",
+            amount: Number(rolling[2]),
+            unit: rolling[3] as string,
+            context,
+        });
+    }
+
+    const current = today(context);
+    if (text === "year to date") {
+        return rangeOfDays({
+            first: { year: current.year, month: 1, day: 1 },
+            after: addGregorianDays({ ...current, dayCount: 1 }),
+            context,
+        });
+    }
+
+    const quarter = /^q([1-4]) (\d{4})$/.exec(text);
+    if (quarter !== null) {
+        return rangeOfMonths({
+            year: Number(quarter[2]),
+            month: Number(quarter[1]) * 3 - 2,
+            length: 3,
+            context,
+        });
+    }
+
+    const named = /^(?:([a-z]+) )?(\d{4})$/.exec(text);
+    if (named === null) return undefined;
+
+    const month = named[1] === undefined ? 1 : monthNumber(named[1]);
+    if (month === undefined) return undefined;
+
+    return rangeOfMonths({
+        year: Number(named[2]),
+        month,
+        length: named[1] === undefined ? 12 : 1,
         context,
     });
+}
+
+/**
+ * The days of `last N days` and `next N weeks`. Both include today.
+ *
+ * @returns The range, or `undefined` for an amount of 0.
+ */
+function parseRollingPeriod({
+    isNext,
+    amount,
+    unit,
+    context,
+}: {
+    isNext: boolean;
+    amount: number;
+    unit: string;
+    context: ContextType;
+}): RangeType | undefined {
+    if (amount === 0) return undefined;
+
+    const current = today(context);
+    // A period back ends after today, and a period ahead starts on it.
+    const anchor = isNext
+        ? current
+        : addGregorianDays({ ...current, dayCount: 1 });
+    const signed = isNext ? amount : -amount;
+    const other =
+        unit === "day" || unit === "week"
+            ? addGregorianDays({
+                  ...anchor,
+                  dayCount: signed * (unit === "week" ? 7 : 1),
+              })
+            : addCalendarMonths({
+                  day: anchor,
+                  months: signed * (unit === "year" ? 12 : 1),
+              });
+
+    return rangeOfDays({
+        first: isNext ? anchor : other,
+        after: isNext ? other : anchor,
+        context,
+    });
+}
+
+/** The day `months` months away, kept inside a shorter month. */
+function addCalendarMonths({
+    day,
+    months,
+}: {
+    day: DayType;
+    months: number;
+}): DayType {
+    const first = monthStart({ year: day.year, month: day.month + months });
 
     return {
+        ...first,
+        day: Math.min(day.day, daysInGregorianMonth(first)),
+    };
+}
+
+/** The first day of a month, where a month past 12 or below 1 is in another year. */
+function monthStart({ year, month }: { year: number; month: number }): DayType {
+    const index = year * 12 + month - 1;
+
+    return {
+        year: Math.floor(index / 12),
+        month: (((index % 12) + 12) % 12) + 1,
+        day: 1,
+    };
+}
+
+/** The range of whole months that starts at a month. */
+function rangeOfMonths({
+    year,
+    month,
+    length,
+    context,
+}: {
+    year: number;
+    month: number;
+    length: number;
+    context: ContextType;
+}): RangeType {
+    return rangeOfDays({
+        first: monthStart({ year, month }),
+        after: monthStart({ year, month: month + length }),
+        context,
+    });
+}
+
+/** The range from the start of one day to the start of another. */
+function rangeOfDays({
+    first,
+    after,
+    context,
+}: {
+    first: DayType;
+    after: DayType;
+    context: ContextType;
+}): RangeType {
+    return {
         start: startOf({ day: first, context }),
-        end: startOf({
-            day: addGregorianDays({ ...first, dayCount: weekend ? 2 : 7 }),
-            context,
-        }),
+        end: startOf({ day: after, context }),
     };
 }
 
@@ -744,7 +926,7 @@ function parseKeywordDay({
     return undefined;
 }
 
-/** Handles `in 3 days`, `2 weeks ago`, and `a month from now`. */
+/** Handles `in 3 days`, `2 weeks ago`, `half an hour ago`, and `a month from now`. */
 function parseRelativeDay({
     text,
     context,
@@ -753,7 +935,7 @@ function parseRelativeDay({
     context: ContextType;
 }): number | undefined {
     const relative =
-        /^(in )?(\d+|a|an) (day|week|month|year)s?( ago| from now)?$/.exec(
+        /^(in )?(\d+|a|an|half an) (day|week|month|year|hour|hr|minute|min)s?( ago| from now)?$/.exec(
             text,
         );
     if (
@@ -765,15 +947,25 @@ function parseRelativeDay({
         return undefined;
     }
 
-    const amount =
+    const name = String(relative[3]);
+    const isHour = name === "hour" || name === "hr";
+    const isHalf = relative[2] === "half an";
+    if (isHalf && !isHour) return undefined;
+
+    const count =
         relative[2] === "a" || relative[2] === "an" ? 1 : Number(relative[2]);
+    const unit = (
+        isHalf || name === "min" || name === "minute"
+            ? "minutes"
+            : isHour
+              ? "hours"
+              : `${name}s`
+    ) as "minutes" | "hours" | "days" | "weeks" | "months" | "years";
     const sign = relative[4] === " ago" ? -1 : 1;
-    const unit = `${String(relative[3])}s` as
-        "days" | "weeks" | "months" | "years";
 
     return addDurationToInstant({
         epochMilliseconds: context.now,
-        duration: { [unit]: sign * amount },
+        duration: { [unit]: sign * (isHalf ? 30 : count) },
         timeZone: context.timeZone,
         disambiguation: "compatible",
         overflow: "constrain",
