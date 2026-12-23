@@ -303,7 +303,7 @@ const countries = alpha2Codes.map((code) => {
         alpha3: isKosovo ? "XKX" : codeMappings[code]._alpha3,
         numeric: isKosovo ? undefined : codeMappings[code]._numeric,
         name: territoryNames[code],
-        continent: columns[8],
+        continent: sources.continents.names[code] ?? columns[8],
         capital:
             sources.capitals.names[code] ?? (columns[5].trim() || undefined),
         currencies: (currencyData[code] ?? [])
@@ -317,7 +317,9 @@ const countries = alpha2Codes.map((code) => {
             .map(([currency]) => currency),
         languages: officialLanguages(code),
         callingCode: callingCodeByCountry.get(code),
-        topLevelDomain: columns[9] || undefined,
+        topLevelDomain: sources.unlistedDomains.codes.includes(code)
+            ? undefined
+            : columns[9] || undefined,
     };
 });
 const countryCodes = new Set(alpha2Codes);
@@ -334,9 +336,9 @@ Checked ${sources.checked}. Sources:
 
 - Calling codes: ${phoneNotice}
 
-- Capitals that are corrected, and official languages that are added or
-  removed after the Wikipedia lists and articles, are listed in
-  scripts/sources.json.`,
+- Capitals and continents that are corrected, domains that are left out, and
+  official languages that are added or removed after the Wikipedia lists and
+  articles, are listed in scripts/sources.json.`,
     `import type { CountryType } from "../get-country/get-country.type.js";
 
 /**
@@ -489,9 +491,25 @@ Sources:
 
 - ${unicodeNotice}
 
-- Corrected names: Wikidata (https://www.wikidata.org), under CC0 1.0, listed
-  in scripts/sources.json.`,
+- Corrected names: Wikidata (https://www.wikidata.org), under CC0 1.0, and
+  official spellings, listed in scripts/sources.json.`,
     `export const subdivisionsByCountry: Readonly<Record<string, string>> = ${json(subdivisions)};`,
+);
+
+// Other names of subdivisions.
+const subdivisionAliases = sources.subdivisionAliases.names;
+for (const code of Object.keys(subdivisionAliases)) {
+    const [country, suffix] = code.split("-");
+    const entries = subdivisions[country]?.split(";") ?? [];
+    if (!entries.some((entry) => entry.startsWith(`${suffix}=`))) {
+        throw new Error(`No subdivision: ${code}`);
+    }
+}
+writeData(
+    "subdivision-aliases.data.ts",
+    `Other names of subdivisions, listed in scripts/sources.json. Checked
+${sources.checked}.`,
+    `export const subdivisionAliases: Readonly<Record<string, readonly string[]>> = ${json(subdivisionAliases)};`,
 );
 
 // Groups of countries.

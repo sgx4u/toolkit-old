@@ -11,6 +11,8 @@ describe("getCurrency", () => {
             name: "Indian Rupee",
         });
         expect(getCurrency("840")?.code).toBe("USD");
+        expect(getCurrency("8")?.code).toBe("ALL");
+        expect(getCurrency("36")?.code).toBe("AUD");
     });
 
     it.each([

@@ -87,9 +87,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  *
- * - Capitals that are corrected, and official languages that are added or
- *   removed after the Wikipedia lists and articles, are listed in
- *   scripts/sources.json.
+ * - Capitals and continents that are corrected, domains that are left out, and
+ *   official languages that are added or removed after the Wikipedia lists and
+ *   articles, are listed in scripts/sources.json.
  *
  * Written by scripts/write-data.mjs. Do not edit by hand.
  */
@@ -464,7 +464,6 @@ export const COUNTRIES: readonly CountryType[] = [
         currencies: ["USD"],
         languages: ["nl"],
         callingCode: "599",
-        topLevelDomain: ".bq",
     },
     {
         alpha2: "BR",
@@ -894,7 +893,6 @@ export const COUNTRIES: readonly CountryType[] = [
         currencies: ["MAD"],
         languages: ["ar"],
         callingCode: "212",
-        topLevelDomain: ".eh",
     },
     {
         alpha2: "ER",
@@ -2688,7 +2686,7 @@ export const COUNTRIES: readonly CountryType[] = [
         continent: "AN",
         capital: "Port-aux-Francais",
         currencies: ["EUR"],
-        languages: [],
+        languages: ["fr"],
         topLevelDomain: ".tf",
     },
     {
@@ -2743,7 +2741,7 @@ export const COUNTRIES: readonly CountryType[] = [
         alpha3: "TLS",
         numeric: "626",
         name: "Timor-Leste",
-        continent: "OC",
+        continent: "AS",
         capital: "Dili",
         currencies: ["USD"],
         languages: ["pt"],
@@ -2878,7 +2876,6 @@ export const COUNTRIES: readonly CountryType[] = [
         continent: "OC",
         currencies: ["USD"],
         languages: ["en"],
-        topLevelDomain: ".um",
     },
     {
         alpha2: "US",

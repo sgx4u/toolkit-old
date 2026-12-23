@@ -84,6 +84,7 @@ getMeasurementSystem("US")?.distance;
 - **No answer is `undefined`.** An unknown code gives `undefined`, `false` or an empty array, never a guess. Only a locale that is not a BCP 47 locale throws a `RangeError`.
 - **Records are shared.** A list is a new array on every call, and the records in it are read-only.
 - **Names are English.** `getCountryName`, `getCurrencyName` and `getLanguageName` give them in another locale.
+- **Subdivisions follow ISO 3166-2**, which can be behind a recent change of states or counties.
 - **Kosovo** is listed as `XK` and `XKX`, user-assigned codes outside ISO 3166-1, with no numeric code.
 - **A disputed territory or name** follows the sources. The package takes no position.
 - **Codes are types.** `CountryCodeType`, `CountryAlpha3CodeType`, `CurrencyCodeType` and `LanguageCodeType` are unions.
@@ -98,7 +99,8 @@ The data was checked on 23 December 2026. Each data file holds its notice.
 - **[GeoNames](https://www.geonames.org)**, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): continents, capitals, top-level domains and some country names.
 - **ISO 4217 list one**, published by SIX on 17 September 2026: currency codes, names and minor digits.
 - **ISO 639-2 list of the Library of Congress**: language codes.
-- **Wikidata**, under CC0: the native names CLDR lacks and the subdivision names and capitals that are corrected.
+- **Wikidata**, under CC0: the native names CLDR lacks and subdivision names and capitals that are corrected.
+- **Wikipedia**, its lists and articles on official languages: which languages are added to or removed from those of CLDR.
 - **Google libphonenumber** (Apache 2.0) through `@sgx4u/phone-toolkit`: calling codes.
 - **European Payments Council**, EPC409-09 version 8.0: the SEPA area.
 

@@ -203,7 +203,11 @@
                 "BD-B": "Chattogram Division",
                 "BD-03": "Bogura",
                 "BD-06": "Barishal",
-                "BD-08": "Cumilla"
+                "BD-08": "Cumilla",
+                "BD-38": "Moulvibazar",
+                "BD-45": "Chapai Nawabganj",
+                "BD-56": "Rangamati",
+                "BD-A": "Barishal Division"
             }
         },
         {
@@ -341,6 +345,20 @@
                 "KE-30": "Nairobi",
                 "ES-M": "Madrid"
             }
+        },
+        {
+            "note": "Names CLDR has swapped, misspelt or outdated, found by comparing every name by its code with the ISO 3166-2 list of Debian iso-codes; checked 2026-12-23.",
+            "names": {
+                "HU-CS": "Csongrád-Csanád",
+                "MA-FAH": "Fahs-Anjra",
+                "MA-FES": "Fès",
+                "NZ-MWT": "Manawatū-Whanganui",
+                "PA-NB": "Ngäbe-Buglé",
+                "TW-CYI": "Chiayi",
+                "TW-CYQ": "Chiayi County",
+                "UG-220": "Bukwo",
+                "US-DC": "District of Columbia"
+            }
         }
     ],
     "unnamedSubdivisions": ["CN-HK", "CN-MO", "CN-TW"],
@@ -370,6 +388,7 @@
             "NE": ["ha"],
             "NO": ["se"],
             "RW": ["sw"],
+            "TF": ["fr"],
             "VA": ["la"],
             "ZA": ["af", "nr", "ss", "st", "tn", "ts", "ve", "xh", "zu"],
             "ZW": ["ny", "st", "tn", "ts", "ve", "xh"]
@@ -416,6 +435,69 @@
     },
     "usTerritories": {
         "note": "CLDR gives these territories of the United States the metric defaults. People there use miles, degrees Fahrenheit and US Letter paper, as in the United States; checked 2026-12-23.",
-        "codes": ["AS", "GU", "MP", "PR", "VI"]
+        "codes": ["AS", "GU", "MP", "PR", "VI", "UM"]
+    },
+    "subdivisionAliases": {
+        "note": "Short and everyday names that are also read.",
+        "names": {
+            "BY-HO": ["Gomel"],
+            "BY-HR": ["Grodno"],
+            "BY-MA": ["Mogilev"],
+            "DZ-11": ["Tamanrasset"],
+            "EG-SHR": ["Sharqia"],
+            "HU-CS": ["Csongrád"],
+            "KH-18": ["Preah Sihanouk"],
+            "KZ-10": ["Abai"],
+            "KZ-11": ["Akmola"],
+            "KZ-15": ["Aktöbe"],
+            "KZ-23": ["Atyrau"],
+            "KZ-27": ["West Kazakhstan"],
+            "KZ-31": ["Jambyl"],
+            "KZ-33": ["Zhetisu"],
+            "KZ-35": ["Karaganda"],
+            "KZ-39": ["Kostanay"],
+            "KZ-43": ["Kyzylorda"],
+            "KZ-47": ["Mangystau"],
+            "KZ-55": ["Pavlodar"],
+            "KZ-59": ["North Kazakhstan"],
+            "KZ-61": ["Turkistan"],
+            "KZ-62": ["Ulytau"],
+            "KZ-63": ["East Kazakhstan"],
+            "PA-NB": ["Ngöbe-Buglé"],
+            "UA-05": ["Vinnytsia"],
+            "UA-07": ["Volyn"],
+            "UA-09": ["Luhansk"],
+            "UA-12": ["Dnipropetrovsk"],
+            "UA-14": ["Donetsk"],
+            "UA-18": ["Zhytomyr"],
+            "UA-21": ["Zakarpattia"],
+            "UA-23": ["Zaporizhzhia"],
+            "UA-26": ["Ivano-Frankivsk"],
+            "UA-35": ["Kirovohrad"],
+            "UA-46": ["Lviv"],
+            "UA-48": ["Mykolaiv"],
+            "UA-51": ["Odesa"],
+            "UA-53": ["Poltava"],
+            "UA-56": ["Rivne"],
+            "UA-59": ["Sumy"],
+            "UA-61": ["Ternopil"],
+            "UA-63": ["Kharkiv"],
+            "UA-65": ["Kherson"],
+            "UA-68": ["Khmelnytskyi"],
+            "UA-71": ["Cherkasy"],
+            "UA-74": ["Chernihiv"],
+            "UA-77": ["Chernivtsi"],
+            "US-DC": ["Washington DC"]
+        }
+    },
+    "unlistedDomains": {
+        "note": "GeoNames gives these a domain that is not in the IANA root zone; checked 2026-12-23.",
+        "codes": ["BQ", "EH", "UM"]
+    },
+    "continents": {
+        "note": "Where GeoNames differs from the common listing: Timor-Leste is in Asia; checked 2026-12-23.",
+        "names": {
+            "TL": "AS"
+        }
     }
 }

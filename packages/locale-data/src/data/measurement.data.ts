@@ -40,7 +40,7 @@
  *
  * Written by scripts/write-data.mjs. Do not edit by hand.
  */
-export const mileCountries: string = "AS GB GU LR MM MP PR US VI";
-export const fahrenheitCountries: string = "AS BS BZ GU KY MP PR PW US VI";
+export const mileCountries: string = "AS GB GU LR MM MP PR UM US VI";
+export const fahrenheitCountries: string = "AS BS BZ GU KY MP PR PW UM US VI";
 export const letterPaperCountries: string =
-    "AS BZ CA CL CO CR GT GU MP MX NI PA PH PR SV US VE VI";
+    "AS BZ CA CL CO CR GT GU MP MX NI PA PH PR SV UM US VE VI";

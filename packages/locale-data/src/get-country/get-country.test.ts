@@ -71,10 +71,21 @@ describe("getCountry", () => {
         ["FO", "da fo"],
         ["CW", "en nl"],
         ["MP", "ch en"],
+        ["TF", "fr"],
     ])("lists the corrected languages of %s", (code, languages) => {
         expect([...(getCountry(code)?.languages ?? [])].sort()).toEqual(
             languages.split(" "),
         );
+    });
+
+    it("gives no domain where the root zone has none", () => {
+        for (const code of ["BQ", "EH", "UM"]) {
+            expect(getCountry(code)?.topLevelDomain).toBeUndefined();
+        }
+    });
+
+    it("lists Timor-Leste in Asia", () => {
+        expect(getCountry("TL")?.continent).toBe("AS");
     });
 
     it("returns undefined for an unknown code", () => {

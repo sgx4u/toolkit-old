@@ -84,7 +84,7 @@ getCurrency("HUF")?.minorDigits;
 
 <h2 id="subdivisions">🏙️ States and provinces</h2>
 
-`getSubdivisions` gives every level of ISO 3166-2. A part of a larger part has a `parent`. Hong Kong, Macao and Taiwan are countries, not parts of China.
+`getSubdivisions` gives every level of ISO 3166-2. A part of a larger part has a `parent`. Hong Kong, Macao and Taiwan are countries, not parts of China. The parts are those of ISO 3166-2, which can be behind a recent change of states or counties.
 
 ```ts
 import { getSubdivisions } from "@sgx4u/locale-data-toolkit";
@@ -93,7 +93,7 @@ getSubdivisions("GB").filter((part) => part.parent === undefined).length;
 // 4
 ```
 
-Names are the English ones of Unicode CLDR, so a local name that differs is not found. Where CLDR has an outdated or missing name, one of another part, one that is cut or one that is not in English, the English label of Wikidata replaces it.
+Names are the English ones of Unicode CLDR, so a local name that differs is not found. Where CLDR has an outdated or missing name, one of another part, one that is cut or one that is not in English, it is replaced, mostly by the English label of Wikidata. `findSubdivisionByName` also reads a few short and everyday names, such as "Washington DC" for the District of Columbia and "Karaganda" for the Karaganda Region.
 
 <br />
 
@@ -113,7 +113,7 @@ Each table is a file of its own. A bundler keeps only those an import needs: the
 
 <h2 id="data">🔁 Updating the data</h2>
 
-`node scripts/write-data.mjs` in the package folder downloads the sources and writes `src/data`. Never edit those files by hand: a test compares them with the hashes the script records. The CLDR release is pinned in the script; change it there, run the script and review the diff. The GeoNames, ISO 4217 and Library of Congress files have no versioned address, so `scripts/sources.json` holds a hash of each. When one changed, the script stops and prints the new hash: review the change, record the hash and the date, and run it again. That file also holds the corrected subdivision names, capitals and official languages, and the pages the group lists were checked against.
+`node scripts/write-data.mjs` in the package folder downloads the sources and writes `src/data`. Never edit those files by hand: a test compares them with the hashes the script records. The CLDR release is pinned in the script; change it there, run the script and review the diff. The GeoNames, ISO 4217 and Library of Congress files have no versioned address, so `scripts/sources.json` holds a hash of each. When one changed, the script stops and prints the new hash: review the change, record the hash and the date, and run it again. That file also holds the corrected subdivision names, capitals, continents and official languages, the other names of subdivisions, the domains left out, and the pages the group lists were checked against.
 
 <br />
 

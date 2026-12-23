@@ -21,7 +21,7 @@ describe("getMeasurementSystem", () => {
         expect(getMeasurementSystem("ZZ")).toBeUndefined();
     });
 
-    it.each(["AS", "GU", "MP", "PR", "VI"])(
+    it.each(["AS", "GU", "MP", "PR", "UM", "VI"])(
         "gives the United States territory %s the units of the United States",
         (territory) => {
             expect(getMeasurementSystem(territory)).toEqual(
