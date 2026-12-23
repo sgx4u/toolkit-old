@@ -39,6 +39,25 @@ describe("getRateLimitReset", () => {
         [{ "x-ratelimit-remaining": "0", "x-ratelimit-reset": epoch }, 8000],
         [{ ratelimit: '"default";a=0;w=30, "photos";a=0;w=10' }, 30_000],
         [{ ratelimit: "100;r=0;t=12" }, 12_000],
+        [{ "x-ratelimit-remaining": "0", "x-ratelimit-reset": "30" }, 30_000],
+        [
+            {
+                "x-ratelimit-remaining": "0",
+                "x-ratelimit-reset": String(now + 8000),
+            },
+            8000,
+        ],
+        [{ "x-rate-limit-remaining": "0", "x-rate-limit-reset": epoch }, 8000],
+        [{ "ratelimit-remaining": "0", "ratelimit-reset": "30" }, 30_000],
+        [{ ratelimit: "limit=100, remaining=0, reset=30" }, 30_000],
+        [{ "x-ratelimit-reset-after": "1.5" }, 1500],
+        [
+            {
+                "x-ratelimit-remaining": "0",
+                "x-ratelimit-reset": "1000000000",
+            },
+            0,
+        ],
         [{ "ratelimit-policy": '"default";q=100;w=30;a=0' }, 30_000],
     ])("reads %o", (headers, expected) => {
         expect(getRateLimitReset({ headers, now })).toBe(expected);
@@ -71,6 +90,10 @@ describe("getRateLimitReset", () => {
         [{ "anthropic-ratelimit-tokens-reset": "not-a-date" }],
         [{ ratelimit: '"default";a=50;w=30' }],
         [{ ratelimit: "@" }],
+        [{ ratelimit: "limit=100, remaining=5, reset=30" }],
+        [{ "ratelimit-reset": "30" }],
+        [{ "ratelimit-remaining": "3", "ratelimit-reset": "30" }],
+        [{ "x-ratelimit-remaining": "3", "x-ratelimit-reset-after": "30" }],
     ])("gives undefined for %o", (headers) => {
         expect(getRateLimitReset({ headers, now })).toBeUndefined();
     });
