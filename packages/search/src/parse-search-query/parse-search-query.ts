@@ -1,7 +1,4 @@
-import {
-    invisibleCharacterClass,
-    removeInvisibleCharacters,
-} from "../utils/invisible-characters.util.js";
+import { removeInvisibleCharacters } from "../utils/invisible-characters.util.js";
 import type {
     ParseSearchQueryArgumentsType,
     SearchQueryTermType,
@@ -13,10 +10,7 @@ const fieldExpression = /((?:[^\s:"\u201C\u201D]|\uFEFF)+):(?=\S|\uFEFF)/y;
 const phraseExpression = /["\u201C\u201D]([^"\u201C\u201D]*)["\u201C\u201D]?/y;
 
 /** White space, or an invisible character before a term. */
-const betweenTermsExpression = new RegExp(
-    `[\\s${invisibleCharacterClass}]`,
-    "u",
-);
+const betweenTermsExpression = /\s|[\u00AD\u200C\u2060\uFEFF]|\u200D/;
 
 /** A word, with the quoted value of a name that is no field. */
 const wordExpression =

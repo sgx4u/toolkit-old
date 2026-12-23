@@ -13,9 +13,10 @@ export const invisibleCharacterClass = "\\u00AD\\u200C\\u200D\\u2060\\uFEFF";
 const invisible =
     "(?:[\\u00AD\\u200C\\u2060\\uFEFF]|\\u200D(?!\\p{Extended_Pictographic})|\\u200D(?<!\\p{Extended_Pictographic}[\\uFE0F\\p{Emoji_Modifier}]?\\u200D))";
 
-const everyInvisibleExpression = new RegExp(invisible, "gu");
+// Marked pure, so that a bundle that compares no text drops them.
+const everyInvisibleExpression = /* @__PURE__ */ new RegExp(invisible, "gu");
 
-const invisibleAtExpression = new RegExp(invisible, "uy");
+const invisibleAtExpression = /* @__PURE__ */ new RegExp(invisible, "uy");
 
 /**
  * Writes `text` without the invisible characters that text copied from web

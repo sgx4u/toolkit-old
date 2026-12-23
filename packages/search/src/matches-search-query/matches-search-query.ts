@@ -15,10 +15,9 @@ import type { MatchesSearchQueryArgumentsType } from "./matches-search-query.typ
  * and apostrophes are ignored, full-width letters and digits are ordinary
  * ones, and punctuation is not compared. Soft hyphens and other invisible
  * characters inside a word are skipped, and a zero-width space separates
- * words. In Chinese, Japanese, Thai and other
- * scripts written without spaces, a term may be a part of a word, and a word
- * of another script ends where such a script begins, so `iphone` is in
- * `"新しいiPhoneを買う"`. A term of a field that `fields` does not have is not there.
+ * words. In Chinese, Japanese, Thai and other scripts written without spaces,
+ * a term may be a part of a word, and a word of another script ends where
+ * such a script begins, so `iphone` is in `"新しいiPhoneを買う"`. A term of a field that `fields` does not have is not there.
  * A term with no letter or digit is ignored, and no terms give `true`. Give
  * `parseSearchQuery` the names of `fields`, so that any other word with a
  * colon stays a word. Nothing throws and no input is mutated.

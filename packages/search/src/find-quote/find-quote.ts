@@ -26,15 +26,14 @@ type FoldedTextType = { folded: string; starts: number[]; ends: number[] };
  *
  * The two texts are compared without case. Any run of white space equals one
  * space, so line breaks do not matter. Curly quotes and single or double
- * guillemets equal straight quotes, the modifier apostrophe `ʼ` equals `'`, typographic
- * dashes equal `-`, `…` equals `...`, full-width letters and digits equal
- * ordinary ones. Soft
- * hyphens, word joiners, zero-width joiners outside emoji, zero-width
- * non-joiners and no-break spaces of no width are skipped, and a zero-width
- * space equals a space. White space around the
- * quote is left out, and so are quote marks around it when the source does
- * not have them. Everything else must be the same: words, accents and
- * punctuation. The quote matches whole words: where it begins or ends with a
+ * guillemets equal straight quotes, the modifier apostrophe `ʼ` equals `'`,
+ * typographic dashes equal `-`, `…` equals `...`, and full-width letters and
+ * digits equal ordinary ones. Soft hyphens, word joiners, zero-width
+ * non-joiners, zero-width no-break spaces and zero-width joiners outside
+ * emoji are skipped, and a zero-width space equals a space. White space
+ * around the quote is left out, and so are quote marks around it when the
+ * source does not have them. Everything else must be the same: words, accents
+ * and punctuation. The quote matches whole words: where it begins or ends with a
  * letter or a digit, it does not stop inside a word or a number of the
  * source, so `we can` is not in `we cannot`. Chinese, Japanese, Thai and
  * other scripts written without spaces need no such break. The result is the

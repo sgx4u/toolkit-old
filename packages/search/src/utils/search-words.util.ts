@@ -22,16 +22,20 @@ const unspacedScripts =
  */
 const wordCharacter = "(?!\\u02BC)[\\p{L}\\p{N}]";
 
-const unspacedExpression = new RegExp(`(?!\\u02BC)${unspacedScripts}`, "u");
+const unspacedExpression = /* @__PURE__ */ new RegExp(
+    `(?!\\u02BC)${unspacedScripts}`,
+    "u",
+);
 
 /**
  * One word, and the one place that says where a word ends for every function
  * that splits words itself. A word is letters, marks and digits, with any
- * invisible character between them. It also ends
- * where a script written without spaces meets another, so `iPhone` is a word
- * of its own inside Japanese. A word of another script may hold apostrophes.
+ * invisible character between them. It also ends where a script written
+ * without spaces meets another, so `iPhone` is a word of its own inside
+ * Japanese. A word of another script may hold apostrophes.
  */
-export const searchWordExpression: RegExp = createWordExpression();
+export const searchWordExpression: RegExp =
+    /* @__PURE__ */ createWordExpression();
 
 /** Builds the expression of one word. */
 function createWordExpression(): RegExp {
