@@ -11,6 +11,18 @@ const slotExpressions: ReadonlyMap<string, RegExp> = new Map([
 /** One place of a pattern: a slot to fill, or a character to write. */
 type PatternPlaceType = { slot: RegExp | undefined; literal: string };
 
+/** What the text holds of the literals before the first slot. */
+type LeadMatchType = {
+    /** How many characters of the text they are. */
+    end: number;
+    /** How many places there are up to the last one the text holds. */
+    placeCount: number;
+    /** How many characters of the text come before the pattern's digits. */
+    digitsStart: number;
+    /** Whether the text holds every digit among them. */
+    hasAllDigits: boolean;
+};
+
 /**
  * Puts text into a shape such as `###-##-####`, also while it is typed.
  *
@@ -22,17 +34,26 @@ type PatternPlaceType = { slot: RegExp | undefined; literal: string };
  * that place counts as that literal, so formatting a result again changes
  * nothing, unless the pattern has a line break.
  *
- * A digit of the pattern takes a digit of the text only when the text also
- * has what stands before it, such as the `+` of `+91`, or has more digits
- * than the pattern has slots. So a number typed without its country code
- * keeps all its digits. Text that fills no slot gives `""`. Case is kept.
- * Nothing throws and no input is mutated.
+ * A pattern may begin with digits of its own, such as the 91 of `+91` or the
+ * 0 of `07`. Text that holds only the start of them gives the pattern up to
+ * that point. Text that holds all of them uses them as the pattern's, and
+ * other digits go into the slots. A number that holds all of them and has
+ * exactly as many digits as there are slots for digits fills the slots, unless the text already has
+ * what the pattern writes around its own digits, or a slot follows them
+ * directly. So a result can be formatted again with each key typed, except
+ * for a number that itself begins with the pattern's digits, which has to be
+ * pasted whole. A digit further on in the pattern takes a digit of the text
+ * only when the text also has what stands before it, or has more digits than
+ * there are slots. Text that fills no slot and starts none of this gives
+ * `""`. Case is kept. Nothing throws and no input is mutated.
  *
  * @example
  * formatWithPattern({ text: "123456789", pattern: "###-##-####" }) // "123-45-6789"
  * formatWithPattern({ text: "1234", pattern: "###-##-####" }) // "123-4"
  * formatWithPattern({ text: "5551234567", pattern: "+1 (###) ###-####" }) // "+1 (555) 123-4567"
- * formatWithPattern({ text: "9876543210", pattern: "+91 #####-#####" }) // "+91 98765-43210"
+ * formatWithPattern({ text: "9", pattern: "+91 #####-#####" }) // "+9"
+ * formatWithPattern({ text: "98", pattern: "+91 #####-#####" }) // "+91 98"
+ * formatWithPattern({ text: "0", pattern: "07### ######" }) // "0"
  * formatWithPattern({ text: "ab12cd", pattern: "AA-##" }) // "ab-12"
  * @see {@link formatCreditCardNumber} Groups a card number.
  * @see {@link formatIban} Groups an IBAN.
@@ -43,19 +64,36 @@ export function formatWithPattern({
 }: FormatWithPatternArgumentsType): string {
     const characters = splitIntoUnits(text);
     const places = readPattern(pattern);
-    const hasSpareDigits = countDigits(characters) > countDigitSlots(places);
-    // Whether the text has what stands before the place being read.
-    let hasPrevious = startsWithLead(text, places);
+    const firstSlot = places.findIndex((place) => place.slot !== undefined);
+    const lead = places.slice(0, firstSlot === -1 ? places.length : firstSlot);
+    const digitCount = countDigits(characters);
+    const slotCount = countDigitSlots(places);
+    const match = matchLead(characters, lead);
+    let index = match.end;
+    if (!match.hasAllDigits) {
+        if (index === characters.length) {
+            return joinLiterals(lead.slice(0, match.placeCount));
+        }
+        index = match.digitsStart;
+    } else if (
+        lead.some(isDigitPlace) &&
+        digitCount === slotCount &&
+        !hasWrittenLead(text, lead)
+    ) {
+        index = match.digitsStart;
+    }
+
+    let hasPrevious = true;
     let result = "";
-    let literals = "";
-    let index = 0;
-    for (const { slot, literal } of places) {
+    let literals = joinLiterals(lead);
+    for (const { slot, literal } of places.slice(lead.length)) {
         if (slot === undefined) {
             literals += literal;
-            const isDigit = digitExpression.test(literal);
-            const isTaken =
+            const isTaken: boolean =
                 characters[index] === literal &&
-                (!isDigit || hasPrevious || hasSpareDigits);
+                (!digitExpression.test(literal) ||
+                    hasPrevious ||
+                    digitCount > slotCount);
             if (isTaken) index += 1;
             hasPrevious = isTaken;
             continue;
@@ -64,7 +102,10 @@ export function formatWithPattern({
         while (index < characters.length && !slot.test(characters[index]!)) {
             index += 1;
         }
-        if (index === characters.length) return result;
+        if (index === characters.length) {
+            if (result.length > 0) return result;
+            break;
+        }
 
         result += literals + characters[index]!;
         literals = "";
@@ -72,7 +113,79 @@ export function formatWithPattern({
         hasPrevious = true;
     }
 
-    return result.length === 0 ? "" : result + literals;
+    if (result.length > 0) return result + literals;
+    // The pattern's own digits are typed, and no slot is filled yet.
+    const isOwnTyped = lead.some(isDigitPlace) && match.hasAllDigits;
+
+    return isOwnTyped ? joinLiterals(lead.slice(0, match.placeCount)) : "";
+}
+
+/**
+ * Reads the characters of the text that are the literals before the first
+ * slot. A literal that is no digit may be left out, and characters that are
+ * no digits are skipped before a digit of the pattern.
+ */
+function matchLead(
+    characters: readonly string[],
+    lead: readonly PatternPlaceType[],
+): LeadMatchType {
+    let end = 0;
+    let placeCount = 0;
+    let digitsStart: number | undefined;
+    let hasAllDigits = true;
+    for (const [position, place] of lead.entries()) {
+        if (isDigitPlace(place)) {
+            digitsStart ??= end;
+            // Such as a `+` the pattern does not write.
+            while (
+                end < characters.length &&
+                characters[end] !== place.literal &&
+                !digitExpression.test(characters[end]!)
+            ) {
+                end += 1;
+            }
+        }
+        if (characters[end] === place.literal) {
+            end += 1;
+            placeCount = position + 1;
+        } else if (isDigitPlace(place)) {
+            hasAllDigits = false;
+            break;
+        }
+    }
+
+    return { end, placeCount, digitsStart: digitsStart ?? end, hasAllDigits };
+}
+
+/**
+ * Whether the text writes the pattern around its own digits, such as the `+`
+ * before `91` or the space after it, so that they are not part of a number.
+ * Digits that a slot follows directly are always read as the pattern's.
+ */
+function hasWrittenLead(
+    text: string,
+    lead: readonly PatternPlaceType[],
+): boolean {
+    let lastDigit = 0;
+    for (const [position, place] of lead.entries()) {
+        if (isDigitPlace(place)) lastDigit = position;
+    }
+    if (lastDigit === lead.length - 1) return true;
+
+    const first = lead[0]!;
+    if (!isDigitPlace(first) && text.startsWith(first.literal)) return true;
+
+    return text.startsWith(joinLiterals(lead.slice(0, lastDigit + 2)));
+}
+
+/** Whether the place writes a digit of the pattern. */
+function isDigitPlace({ slot, literal }: PatternPlaceType): boolean {
+    return slot === undefined && digitExpression.test(literal);
+}
+
+/** The characters that literal places write. */
+function joinLiterals(places: readonly PatternPlaceType[]): string {
+    return places.map((place) => place.literal).join("");
 }
 
 /** How many of the characters are digits. */
@@ -84,25 +197,6 @@ function countDigits(characters: readonly string[]): number {
 /** How many slots of the pattern can take a digit. */
 function countDigitSlots(places: readonly PatternPlaceType[]): number {
     return places.filter((place) => place.slot?.test("0")).length;
-}
-
-/**
- * Whether digits at the start of the pattern are the ones at the start of the
- * text: the text also has the first other character after them. A pattern
- * that goes straight from those digits to a slot has nothing to compare.
- */
-function startsWithLead(
-    text: string,
-    places: readonly PatternPlaceType[],
-): boolean {
-    let lead = "";
-    for (const { slot, literal } of places) {
-        if (slot !== undefined) return true;
-        lead += literal;
-        if (!digitExpression.test(literal)) break;
-    }
-
-    return text.startsWith(lead);
 }
 
 /** The places of a pattern, in order. */

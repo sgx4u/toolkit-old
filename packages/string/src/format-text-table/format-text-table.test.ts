@@ -50,4 +50,10 @@ describe("formatTextTable", () => {
         expect(formatTextTable(input)).toBe("a");
         expect(input.rows[0]?.[0]).toBe("a");
     });
+
+    it("formats a cell with very many lines", () => {
+        const cell = "a\n".repeat(200_000);
+
+        expect(formatTextTable({ rows: [[cell]] })).toContain("a\na");
+    });
 });

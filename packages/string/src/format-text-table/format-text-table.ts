@@ -41,7 +41,13 @@ export function formatTextTable({
     const widths = columnWidths(tableRows, columnCount);
     const lines: string[] = [];
     for (let rowIndex = 0; rowIndex < tableRows.length; rowIndex += 1) {
-        lines.push(...formatTableRow(tableRows[rowIndex]!, widths, align));
+        for (const line of formatTableRow(
+            tableRows[rowIndex]!,
+            widths,
+            align,
+        )) {
+            lines.push(line);
+        }
         if (header !== undefined && rowIndex === 0) {
             lines.push(formatSeparator(widths));
         }

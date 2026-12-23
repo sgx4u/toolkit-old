@@ -18,7 +18,7 @@ const sizeLimitConfig = [
         name: "truncate",
         path: "dist/index.js",
         import: "{ truncate }",
-        limit: "0.81 kB",
+        limit: "0.84 kB",
         brotli: true,
     },
     {
@@ -32,13 +32,13 @@ const sizeLimitConfig = [
         name: "extractEmails",
         path: "dist/index.js",
         import: "{ extractEmails }",
-        limit: "3.21 kB",
+        limit: "3.37 kB",
         brotli: true,
     },
     {
         name: "root",
         path: "dist/index.js",
-        limit: "22.91 kB",
+        limit: "23.45 kB",
         brotli: true,
     },
 ];

@@ -113,4 +113,20 @@ describe("truncateToDisplayWidth", () => {
         truncateToDisplayWidth({ text, maximumWidth: 20 });
         expect(Date.now() - started).toBeLessThan(3000);
     });
+
+    it.each([
+        ["\u001b[31mhello\u001b[0m", "end", "\u001b[31mhel…\u001b[0m"],
+        ["\u001b[31mhello\u001b[39m", "end", "\u001b[31mhel…\u001b[0m"],
+        ["\u001b[31mhello\u001b[0m world", "middle", "\u001b[31mhe…d\u001b[0m"],
+        ["\u001b[31mhello", "end", "\u001b[31mhel…"],
+        ["ab\u001b[0mcdef", "end", "ab\u001b[0mc…"],
+        ["\u001b[2Jhello\u001b[0m", "end", "\u001b[2Jhel…"],
+    ] as const)(
+        "closes a style the cut left open in %j",
+        (text, location, expected) => {
+            expect(
+                truncateToDisplayWidth({ text, maximumWidth: 4, location }),
+            ).toBe(expected);
+        },
+    );
 });

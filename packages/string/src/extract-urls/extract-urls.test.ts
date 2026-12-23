@@ -224,4 +224,22 @@ describe("extractUrls www addresses", () => {
         ]);
         expect(extractUrls("www.com ftp://www.a.com a@www.a.com")).toEqual([]);
     });
+
+    it.each([
+        ["**https://example.com/docs**", "https://example.com/docs"],
+        ["_https://a.com/x_.", "https://a.com/x"],
+        ["~~https://a.com/x~~", "https://a.com/x"],
+        ["**_https://a.com/x_**", "https://a.com/x"],
+        ["**https://a.com/x.**", "https://a.com/x"],
+        ["~~www.a.com/x~~", "www.a.com/x"],
+        ["__www.a.com__", "www.a.com"],
+        ["https://a.com/x**", "https://a.com/x**"],
+        ["*see https://a.com/x_*", "https://a.com/x_*"],
+    ])("strips the marks that wrap the URL in %j", (text, url) => {
+        expect(extractUrls(text)).toEqual([url]);
+    });
+
+    it("finds no www address that an underscore joins to a word", () => {
+        expect(extractUrls("_www.a.com a_www.b.com_")).toEqual([]);
+    });
 });

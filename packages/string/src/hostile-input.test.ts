@@ -17,6 +17,7 @@ const hostileTexts = [
     "![ ".repeat(Math.floor(hostileLength / 3)),
     "[a](".repeat(25_000),
     "[](".repeat(Math.floor(hostileLength / 3)),
+    `a${"\u0301\u0323".repeat(hostileLength / 2)}`,
 ];
 
 const functionNames = Object.entries(stringPackage)

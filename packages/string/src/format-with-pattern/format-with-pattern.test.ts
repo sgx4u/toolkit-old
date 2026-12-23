@@ -14,8 +14,21 @@ describe("formatWithPattern", () => {
         ["9876543210", "+91 #####-#####", "+91 98765-43210"],
         ["919876543210", "+91 #####-#####", "+91 98765-43210"],
         ["+91 9876", "+91 #####-#####", "+91 9876"],
-        ["9", "+91 #####-#####", "+91 9"],
-        ["1555", "+1 (###) ###-####", "+1 (155) 5"],
+        ["9", "+91 #####-#####", "+9"],
+        ["+9", "+91 #####-#####", "+9"],
+        ["91", "+91 #####-#####", "+91"],
+        ["98", "+91 #####-#####", "+91 98"],
+        ["+", "+91 #####-#####", "+"],
+        ["0", "07### ######", "0"],
+        ["(", "(0##) ####", "("],
+        ["07123456789", "07### ######", "07123 456789"],
+        ["02079460958", "(0##) #### ####", "(020) 7946 0958"],
+        ["07123456789", "(07###) ######", "(07123) 456789"],
+        ["15551234567", "+1 (###) ###-####", "+1 (555) 123-4567"],
+        ["9198765432", "+91 #####-#####", "+91 91987-65432"],
+        ["+919", "+91 ###", "+91 9"],
+        ["20", "2024-##", "20"],
+        ["1555", "+1 (###) ###-####", "+1 (555"],
         ["9876543210", "91 #####-#####", "91 98765-43210"],
         ["25", "2024-##", "2024-25"],
         ["2024-05", "2024-##", "2024-05"],
@@ -36,4 +49,66 @@ describe("formatWithPattern", () => {
         expect(formatWithPattern({ text, pattern })).toBe(expected);
         expect(formatWithPattern({ text: expected, pattern })).toBe(expected);
     });
+
+    const patterns = [
+        "07### ######",
+        "(07###) ######",
+        "(0##) #### ####",
+        "0### ######",
+        "+1 (###) ###-####",
+        "+91 #####-#####",
+        "91 #####-#####",
+        "+44 #### ######",
+        "+91 ###",
+        "2024-##",
+        "###-##-####",
+        "(##) 9####-####",
+        "AA-##",
+    ];
+
+    it.each(patterns)("formats %j the same typed as pasted", (pattern) => {
+        const random = createRandom(7);
+        const own = pattern.slice(0, pattern.indexOf("#")).replace(/\D/gu, "");
+        const slotCount = pattern.split("#").length - 1;
+        for (let round = 0; round < 300; round += 1) {
+            const digits = Array.from({ length: slotCount }, () =>
+                String(random(10)),
+            ).join("");
+            // A whole number: the pattern's digits, then one for each slot.
+            const typed = `${random(2) === 0 ? "+" : ""}${own}${digits}`;
+            // A national number that does not begin with the pattern's digits.
+            const national = own === "" || digits[0] !== own[0] ? digits : "";
+            for (const text of [typed, national]) {
+                let result = "";
+                for (let length = 1; length <= text.length; length += 1) {
+                    result = formatWithPattern({
+                        text: result + text[length - 1]!,
+                        pattern,
+                    });
+                    const part = text.slice(0, length);
+                    // The start of a whole number that is as long as the
+                    // slots reads as a number on its own when pasted.
+                    const isNumberAlike =
+                        text === typed &&
+                        own !== "" &&
+                        part.replace(/\D/gu, "").length === slotCount;
+                    if (isNumberAlike) continue;
+                    expect(result, `${text} at ${length}`).toBe(
+                        formatWithPattern({ text: part, pattern }),
+                    );
+                }
+            }
+        }
+    });
 });
+
+/** A repeatable source of whole numbers below a limit. */
+function createRandom(seed: number): (limit: number) => number {
+    let state = seed;
+
+    return (limit) => {
+        state = (state * 48_271) % 2_147_483_647;
+
+        return state % limit;
+    };
+}

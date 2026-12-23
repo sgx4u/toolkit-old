@@ -9,6 +9,10 @@ import { getSegmenter } from "./segmenter.util.js";
  */
 export function createBoundaryTest(text: string): (index: number) => boolean {
     let segments: Intl.Segments | undefined;
+    // The last grapheme looked up. Every other index inside it is answered
+    // from here, so one very long grapheme is read only once.
+    let start = 0;
+    let end = 0;
     return (index) => {
         if (index <= 0 || index >= text.length) return true;
         const before = text.charCodeAt(index - 1);
@@ -16,8 +20,13 @@ export function createBoundaryTest(text: string): (index: number) => boolean {
         if (before === 13 && after === 10) return true;
         if (before < 0x80 && after < 0x80) return true;
 
-        segments ??= getSegmenter("grapheme").segment(text);
-        return (segments.containing(index) as Intl.SegmentData).index === index;
+        if (index < start || index >= end) {
+            segments ??= getSegmenter("grapheme").segment(text);
+            const found = segments.containing(index) as Intl.SegmentData;
+            start = found.index;
+            end = start + found.segment.length;
+        }
+        return index === start;
     };
 }
 

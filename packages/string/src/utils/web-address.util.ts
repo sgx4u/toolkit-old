@@ -70,17 +70,12 @@ export function findWebRuns(text: string): WebRunType[] {
             const run = readSchemeRun(text, at);
             runs.push(run.run);
             trigger.lastIndex = run.bodyEnd;
-        } else if (at >= refusedUntil && !isJoinedToWord(text, at)) {
-            const found = readAddress({
-                text,
-                start: at,
-                hostStart: at,
-                matches: matchesBareWebAddress,
-            });
-            if (found.isAddress) {
+        } else if (at >= refusedUntil) {
+            const found = readBareAddress(text, at);
+            if (found?.isAddress === true) {
                 runs.push({ start: at, end: found.end, isAddress: true });
                 trigger.lastIndex = found.bodyEnd;
-            } else {
+            } else if (found !== undefined) {
                 refusedUntil = found.bodyEnd;
             }
         }
@@ -89,6 +84,31 @@ export function findWebRuns(text: string): WebRunType[] {
     }
 
     return runs;
+}
+
+/**
+ * Reads the `www.` address at `at`. The result is `undefined` when it
+ * continues a word. Marks around the whole address, as in `__www.a.com__`,
+ * continue none.
+ */
+function readBareAddress(
+    text: string,
+    at: number,
+): ReturnType<typeof readAddress> | undefined {
+    const marksStart = findOpeningMarks(text, at);
+    const isJoined = isJoinedToWord(text, at);
+    if (isJoined && isJoinedToWord(text, marksStart)) return undefined;
+
+    const found = readAddress({
+        text,
+        start: at,
+        hostStart: at,
+        matches: matchesBareWebAddress,
+    });
+    const closing = text.slice(marksStart, at).split("").reverse().join("");
+    if (isJoined && !text.startsWith(closing, found.end)) return undefined;
+
+    return found;
 }
 
 /** The run around the `://` at `at`, and where the scan goes on. */
@@ -132,7 +152,11 @@ function readAddress({
     const bodyEnd = goesPastHost(text, hostStart, hostEnd)
         ? findBodyEnd(text, start)
         : hostEnd;
-    const address = withoutTrailingPunctuation(text.slice(start, bodyEnd));
+    const address = withoutClosingMarks(
+        text,
+        start,
+        withoutTrailingPunctuation(text.slice(start, bodyEnd)),
+    );
     if (matches(address)) {
         return { end: start + address.length, isAddress: true, bodyEnd };
     }
@@ -145,11 +169,15 @@ function readAddress({
 /**
  * Index after the host and port at `hostStart`: the first character that
  * cannot continue them. A hyphen or underscore at the end is left out, and
- * so is text of another script after an ASCII top-level domain.
+ * so is text of another script after an ASCII top-level domain. The `http`
+ * or `https` of an address that follows at once is not part of the host.
  */
 function findHostEnd(text: string, hostStart: number): number {
     hostExpression.lastIndex = hostStart;
-    const host = (hostExpression.exec(text) as RegExpExecArray)[0];
+    let host = (hostExpression.exec(text) as RegExpExecArray)[0];
+    if (text.startsWith("://", hostStart + host.length)) {
+        host = host.replace(/https?$/iu, "");
+    }
     const length = measureDomain(host);
     if (length < host.length) return hostStart + length;
 
@@ -261,6 +289,38 @@ function isUrlBodyCharacter(text: string, index: number): boolean {
 /** Whether `http://`, `https://` or `www.` starts at `index`. */
 function startsAddress(text: string, index: number): boolean {
     return /^(?:https?:\/\/|www\.)/iu.test(text.slice(index, index + 8));
+}
+
+/**
+ * Where the run of `*`, `_` and `~~` that ends at `start` begins, as
+ * Markdown writes bold, italic and struck text.
+ */
+function findOpeningMarks(text: string, start: number): number {
+    let index = start;
+    while (index > 0) {
+        const last = text.charAt(index - 1);
+        if (last === "*" || last === "_") index -= 1;
+        else if (last === "~" && text.charAt(index - 2) === "~") index -= 2;
+        else break;
+    }
+
+    return index;
+}
+
+/**
+ * Removes from the end of `address` the marks that close the ones right
+ * before it, and then the punctuation they held.
+ */
+function withoutClosingMarks(
+    text: string,
+    start: number,
+    address: string,
+): string {
+    const marks = text.slice(findOpeningMarks(text, start), start);
+    const closing = marks.split("").reverse().join("");
+    if (closing === "" || !address.endsWith(closing)) return address;
+
+    return withoutTrailingPunctuation(address.slice(0, -closing.length));
 }
 
 /** Removes sentence marks, quotes and unmatched closing brackets. */

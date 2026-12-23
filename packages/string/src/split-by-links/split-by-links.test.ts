@@ -60,4 +60,58 @@ describe("splitByLinks", () => {
             { kind: "text", text: "no links" },
         ]);
     });
+
+    it.each([
+        "https://a.comhttps://b.com",
+        "see www.a.comhttps://b.org now",
+        "https://example.comhttp://example.org",
+        "https://a.com.https://b.com",
+    ])("splits two addresses written together in %j", (text) => {
+        const parts = splitByLinks(text);
+
+        expect(parts.filter((part) => part.kind === "url")).toHaveLength(2);
+        expect(parts.map((part) => part.text).join("")).toBe(text);
+    });
+
+    it("gives the text back and never overlaps, whatever is joined", () => {
+        const pieces = [
+            "http://",
+            "https://",
+            "www.",
+            "://",
+            "http",
+            "a",
+            "b.com",
+            ".",
+            "@",
+            "#",
+            "/",
+            "?",
+            ":80",
+            "*",
+            "_",
+            "~~",
+            " ",
+            ",",
+            "(",
+            ")",
+            "。",
+            "한",
+        ];
+        let state = 11;
+        for (let round = 0; round < 20_000; round += 1) {
+            let text = "";
+            for (let count = 0; count < 9; count += 1) {
+                state = (state * 48_271) % 2_147_483_647;
+                text += pieces[state % pieces.length]!;
+            }
+            const parts = splitByLinks({
+                text,
+                kinds: ["url", "email", "mention", "hashtag"],
+            });
+
+            expect(parts.map((part) => part.text).join("")).toBe(text);
+            expect(parts.every((part) => part.text.length > 0)).toBe(true);
+        }
+    });
 });
