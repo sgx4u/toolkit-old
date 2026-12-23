@@ -15,7 +15,8 @@ import type { LinkifyTextArgumentsType } from "./linkify-text.type.js";
  * an email address, which gets a `mailto:` link. A `www.` address is linked
  * with `https://` before it. Sentence punctuation and unmatched brackets stay
  * outside the link, and a web address also ends at `。，！？；：、` inside the
- * text. No other scheme is linked, and neither is `localhost`, an IP address
+ * text. An address with no path ends with its domain, even when text follows
+ * without a space. No other scheme is linked, and neither is `localhost`, an IP address
  * or an address with a password. A web address with an international domain
  * is linked as written, so a look-alike name stays a look-alike. An email
  * address with an international domain stays as text. Nothing throws and no

@@ -22,6 +22,15 @@ describe("splitByLinks", () => {
         ).toBe(text);
     });
 
+    it("splits whole tags that hold a zero-width joiner", () => {
+        expect(
+            splitByLinks({ text: "#می\u200cخوام!", kinds: ["hashtag"] }),
+        ).toEqual([
+            { kind: "hashtag", text: "#می\u200cخوام" },
+            { kind: "text", text: "!" },
+        ]);
+    });
+
     it("splits the kinds asked for", () => {
         expect(
             splitByLinks({

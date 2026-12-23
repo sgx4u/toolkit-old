@@ -12,7 +12,8 @@ import { findAddresses } from "../utils/addresses.util.js";
  * letters or a punycode label. A quoted local part, an IP domain and a
  * domain without a dot are not found. An address ends at the first
  * character that cannot be in one, and one whose domain would be cut short,
- * as before `ün.de` in `ada@web.grün.de`, is left out. Nothing inside an
+ * as before `ün.de` in `ada@web.grün.de`, is left out. A pair of `*` or `_`
+ * that wraps an address, as in `**a@b.co**`, is not part of it. Nothing inside an
  * address written with `://` is read. Matches are returned in order and do
  * not share a span. An input with no address returns `[]`. Nothing throws
  * and no input is mutated.

@@ -30,12 +30,13 @@ export function findEmailSpans(text: string): EmailSpanType[] {
     let previousEnd = 0;
     let atIndex = text.indexOf("@");
     while (atIndex !== -1) {
-        const start = findLocalPartStart({
+        const localStart = findLocalPartStart({
             text,
             atIndex,
             minimum: previousEnd,
         });
         const end = findDomainEnd({ text, atIndex });
+        const start = skipWrappingMarks(text, localStart, end);
         if (matchesEmail(text.slice(start, end)) && !isCutShort(text, end)) {
             spans.push({ start, end });
         }
@@ -70,6 +71,23 @@ function findLocalPartStart({
     while (start < atIndex && "'`./".includes(text.charAt(start))) start += 1;
 
     return start;
+}
+
+/**
+ * Index after the `*` or `_` marks at `start` when the same ones close at
+ * `end`, as in Markdown bold and italic. Otherwise `start`.
+ */
+function skipWrappingMarks(text: string, start: number, end: number): number {
+    let index = start;
+    while (text.charAt(index) === "*" || text.charAt(index) === "_") {
+        index += 1;
+    }
+    if (index === start) return start;
+    const closing = [...text.slice(start, index)].reverse().join("");
+    let close = end;
+    while (text.charAt(close) === ".") close += 1;
+
+    return text.startsWith(closing, close) ? index : start;
 }
 
 /**

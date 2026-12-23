@@ -13,8 +13,9 @@ const periodEndExpression = /\.["'”’)\]]*\s*$/u;
  * Gives whole sentences as text arrives in chunks, such as the answer of a
  * model that is read aloud or shown as captions.
  *
- * The call takes the chunks or one arguments object. The sentences are those
- * of `splitSentences`, trimmed. A sentence is given when the text after it
+ * The call takes the chunks or one arguments object. The sentences are split
+ * as `splitSentences` splits them, and trimmed; the two can differ where
+ * only later text tells, as with a run of `…`. A sentence is given when the text after it
  * shows that it has ended: after a period, that is one whole word of the
  * next sentence, so `3.` of `3.5` or `Dr.` is not given too early. The rest
  * is given when the chunks end. Only the text not yet given is held. An

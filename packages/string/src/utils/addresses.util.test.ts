@@ -31,6 +31,34 @@ describe("findAddresses", () => {
         ["a#b@x.com", ["email:a#b@x.com"]],
         ["ada@web.grün.de", []],
         ["https://a.com,www.b.com", ["url:https://a.com", "url:www.b.com"]],
+        ["详见https://a.com查看", ["url:https://a.com"]],
+        ["https://a.com:8080查看", ["url:https://a.com:8080"]],
+        ["www.a.co.jpです", ["url:www.a.co.jp"]],
+        ["https://例え.jpです", ["url:https://例え.jp"]],
+        ["https://пример.рф и", ["url:https://пример.рф"]],
+        [
+            "https://a.com*https://b.com*",
+            ["url:https://a.com", "url:https://b.com"],
+        ],
+        ["https://a.com…#go", ["url:https://a.com", "hashtag:#go"]],
+        ["https://a.com—ada@x.com", ["url:https://a.com", "email:ada@x.com"]],
+        ["https://john.smith@x.com", []],
+        ["https://a.com!@evil.com", []],
+        [
+            "**ada@x.com** __b@x.co__ _c@x.co_",
+            ["email:ada@x.com", "email:b@x.co", "email:c@x.co"],
+        ],
+        ["**ada@x.com.**", ["email:ada@x.com"]],
+        [
+            "*_d@x.co_* _e@x.co *f@x.co",
+            ["email:d@x.co", "email:_e@x.co", "email:*f@x.co"],
+        ],
+        [
+            "#می\u200cخوام @می\u200cخوام",
+            ["hashtag:#می\u200cخوام", "mention:@می\u200cخوام"],
+        ],
+        ["#ශ්\u200dරී", ["hashtag:#ශ්\u200dරී"]],
+        ["#a\u200c @b\u200d😀 #\u200cc", ["hashtag:#a", "mention:@b"]],
     ])("reads %j", (text, expected) => {
         expect(read(text)).toEqual(expected);
     });
@@ -47,6 +75,10 @@ describe("findAddresses", () => {
         "http://".repeat(14_000),
         "://".repeat(33_000),
         "a@b.co ".repeat(14_000),
+        "www.a.com*".repeat(10_000),
+        "www.ab*".repeat(14_000),
+        "https://a.com*".repeat(7_000),
+        "*".repeat(50_000) + "a@b.co",
     ])("finishes a long hostile input quickly", (text) => {
         const started = Date.now();
         read(text);

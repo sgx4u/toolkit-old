@@ -54,6 +54,21 @@ describe("extractUrls", () => {
         expect(extractUrls("https://a.co/\uDC00")).toEqual(["https://a.co/"]);
     });
 
+    it.each([
+        ["詳しくはhttps://example.comをご覧ください", "https://example.com"],
+        ["请访问 https://example.com查看详情", "https://example.com"],
+        ["https://example.com는 좋아요", "https://example.com"],
+        ["Read https://example.com—it is good", "https://example.com"],
+        ["**https://a.com**", "https://a.com"],
+        ["*https://a.com*", "https://a.com"],
+        ["https://a.com's site", "https://a.com"],
+        ["https://a.com-", "https://a.com"],
+        ["{https://a.com}", "https://a.com"],
+        ["https://a.com…and", "https://a.com"],
+    ])("ends a bare host in %j", (text, url) => {
+        expect(extractUrls(text)).toEqual([url]);
+    });
+
     it.each([..."。，！？；：、"])("ends a URL at %s inside text", (mark) => {
         expect(extractUrls(`https://a.com/x${mark}然后`)).toEqual([
             "https://a.com/x",

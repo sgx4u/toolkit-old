@@ -42,7 +42,8 @@ export type WordSplitOptionsType = {
  * letter starts a word (`fooBar`). An uppercase run keeps together except
  * the last capital that starts a lowercase word (`XMLHttpRequest` is
  * `XML`, `Http`, `Request`). Emoji are their own words. A run of letters
- * with no case, including CJK, is one word. The input is not changed.
+ * with no case, including CJK, is one word. A soft hyphen is dropped. The
+ * input is not changed.
  *
  * @example
  * splitIntoWords("fooBar") // ["foo", "Bar"]
@@ -51,9 +52,13 @@ export function splitIntoWords(
     text: string,
     options: WordSplitOptionsType = {},
 ): string[] {
-    if (text.length === 0) return [];
+    // A soft hyphen only says where a word may break over two lines.
+    const joined = text.replaceAll("\u00ad", "");
+    if (joined.length === 0) return [];
 
-    const graphemes = isAscii(text) ? text.split("") : splitIntoUnits(text);
+    const graphemes = isAscii(joined)
+        ? joined.split("")
+        : splitIntoUnits(joined);
     const classes = graphemes.map((grapheme) => classifyGrapheme(grapheme));
     const mergeAmbiguousCharacters = options.mergeAmbiguousCharacters === true;
     const keepApostrophes = options.keepApostrophes === true;

@@ -27,7 +27,7 @@ const functionNames = Object.entries(stringPackage)
 describe("hostile input", () => {
     it.each(functionNames)(
         "%s finishes a 100,000 character hostile input",
-        (name) => {
+        async (name) => {
             const call = (
                 stringPackage as unknown as Record<
                     string,
@@ -37,12 +37,20 @@ describe("hostile input", () => {
 
             for (const text of hostileTexts) {
                 const started = performance.now();
-                expect(() => call(argumentFor(name, text))).not.toThrow();
+                await readResult(call(argumentFor(name, text)));
                 expect(performance.now() - started).toBeLessThan(timeLimitMs);
             }
         },
     );
 });
+
+/** Runs the body of a stream, which the call alone does not. */
+async function readResult(result: unknown): Promise<void> {
+    if (typeof result !== "object" || result === null) return;
+    if (!(Symbol.asyncIterator in result)) return;
+    const values = (result as AsyncIterable<unknown>)[Symbol.asyncIterator]();
+    while (!(await values.next()).done);
+}
 
 /** Builds a typed argument that carries `text` for `name`. */
 function argumentFor(name: string, text: string): unknown {

@@ -71,6 +71,29 @@ describe("linkifyText", () => {
         ],
         ["（see https://a.com/x！）", `（see ${link("https://a.com/x")}！）`],
         ["«https://a.com/x…»", `«${link("https://a.com/x")}…»`],
+        [
+            "詳しくはhttps://example.comをご覧ください",
+            `詳しくは${link("https://example.com")}をご覧ください`,
+        ],
+        [
+            "请访问 https://example.com查看详情",
+            `请访问 ${link("https://example.com")}查看详情`,
+        ],
+        [
+            "https://example.com는 좋아요",
+            `${link("https://example.com")}는 좋아요`,
+        ],
+        [
+            "Read https://example.com—it is good",
+            `Read ${link("https://example.com")}—it is good`,
+        ],
+        ["**https://a.com**", `**${link("https://a.com")}**`],
+        ["*https://a.com*", `*${link("https://a.com")}*`],
+        ["https://a.com's site", `${link("https://a.com")}&#39;s site`],
+        ["https://a.com-", `${link("https://a.com")}-`],
+        ["{https://a.com}", `{${link("https://a.com")}}`],
+        ["https://a.com…and", `${link("https://a.com")}…and`],
+        ["**ada@x.com**", `**${link("mailto:ada@x.com", "ada@x.com")}**`],
     ])("links %j", (text, expected) => {
         expect(linkifyText(text)).toBe(expected);
     });

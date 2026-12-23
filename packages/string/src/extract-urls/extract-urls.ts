@@ -14,7 +14,11 @@ import { findAddresses } from "../utils/addresses.util.js";
  * open, and at a comma or semicolon that another URL follows. The zero-width joiner and
  * non-joiner do not end it, because some scripts write them inside words.
  * Sentence punctuation such as `.` or `…`, quotes such as `”` or `»` and
- * unmatched `)` and `]` are left off the end.
+ * unmatched `)` and `]` are left off the end. An address with no path also
+ * ends at the first character that a domain or port cannot hold, such as
+ * `*`, `'`, `{` or `—`, and where text of another script follows an ASCII
+ * top-level domain, as in `https://a.com를`. After a `/`, such text is part
+ * of the path.
  * Matches are returned in order.
  * An input with no URL returns `[]`. Nothing throws and no input is
  * mutated.
@@ -22,6 +26,7 @@ import { findAddresses } from "../utils/addresses.util.js";
  * @example
  * extractUrls("See https://example.com/docs.") // ["https://example.com/docs"]
  * extractUrls("go to www.example.com!") // ["www.example.com"]
+ * extractUrls("**https://example.com**") // ["https://example.com"]
  * extractUrls("看 https://example.com/a。然后") // ["https://example.com/a"]
  * extractUrls("none") // []
  * @see {@link splitByLinks} Splits the text around the same addresses.

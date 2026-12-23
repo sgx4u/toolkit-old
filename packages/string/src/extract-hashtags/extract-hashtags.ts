@@ -4,7 +4,8 @@ import { findAddresses } from "../utils/addresses.util.js";
  * Finds hashtags in the text.
  *
  * A hashtag is `#` plus letters, combining marks, digits or underscores.
- * The `#` is included in the result. A second `#` in `##tag` does not
+ * The `#` is included in the result. A zero-width joiner or non-joiner
+ * inside the tag belongs to it, as Persian and Sinhala write words. A second `#` in `##tag` does not
  * start a tag, and a `#` inside a URL or an email address is part of that
  * address. Matches are returned in order. An input with no hashtag
  * returns `[]`. Nothing throws and no input is mutated.

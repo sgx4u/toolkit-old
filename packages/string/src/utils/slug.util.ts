@@ -25,7 +25,8 @@ const innerApostropheExpression = /(?<=[\p{L}\p{M}])['’](?=\p{L})/gu;
 /**
  * Splits text into the runs of slug characters that a separator joins.
  *
- * An apostrophe between two letters is dropped first, so `don't` is one run.
+ * An apostrophe between two letters is dropped first, so `don't` is one run. A soft
+ * hyphen is dropped too.
  *
  * @example
  * splitSlugRuns("hello world") // ["hello", "world"]
@@ -33,7 +34,10 @@ const innerApostropheExpression = /(?<=[\p{L}\p{M}])['’](?=\p{L})/gu;
 export function splitSlugRuns(text: string): string[] {
     const runs: string[] = [];
     let current = "";
-    for (const character of text.replace(innerApostropheExpression, "")) {
+    const joined = text
+        .replaceAll("\u00ad", "")
+        .replace(innerApostropheExpression, "");
+    for (const character of joined) {
         if (slugCharacterExpression.test(character)) {
             current += character;
             continue;

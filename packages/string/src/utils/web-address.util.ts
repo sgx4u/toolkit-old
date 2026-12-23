@@ -22,6 +22,15 @@ const portTailExpression = /:([^\]:]*)$/u;
 const portShapeExpression = /^(?:0|[1-9]\d*)$/u;
 const endingPunctuationExpression = /[。，！？；：、]/u;
 const addressTriggerExpression = /:\/\/|www\./giu;
+// Letters, digits and the marks a domain name holds, emoji domains included.
+const hostExpression =
+    /(?:[\p{L}\p{M}\p{N}\p{Extended_Pictographic}\p{Regional_Indicator}\p{Emoji_Modifier}._%\u00b7\u30fb\uff0e\uff61-]|\u200c|\u200d)*/uy;
+const portExpression = /(?::\d+)?/y;
+// Bounded, so a long run without spaces is still read in linear time.
+const credentialsExpression = /[\p{L}\p{M}\p{N}._~%!$&'()*+,;=:-]{0,256}@/uy;
+// A top-level domain in ASCII that a letter or sign of another script follows.
+const gluedTopLevelExpression =
+    /^(?:xn--[a-z0-9-]+|[a-z]{2,})(?=[^\0-\x7f])(?![\p{Script=Latin}\p{M}])/iu;
 const joinedToWordExpression = /[\p{Script=Latin}\p{M}\p{N}_.@/-]$/u;
 const trailingPunctuationExpression = /[.,;:!?…'‘’“”«»‹›]/u;
 const asciiPairs = ["()", "[]"];
@@ -62,17 +71,17 @@ export function findWebRuns(text: string): WebRunType[] {
             runs.push(run.run);
             trigger.lastIndex = run.bodyEnd;
         } else if (at >= refusedUntil && !isJoinedToWord(text, at)) {
-            const bodyEnd = findBodyEnd(text, at);
-            const address = withoutTrailingPunctuation(text.slice(at, bodyEnd));
-            if (matchesBareWebAddress(address)) {
-                runs.push({
-                    start: at,
-                    end: at + address.length,
-                    isAddress: true,
-                });
-                trigger.lastIndex = bodyEnd;
+            const found = readAddress({
+                text,
+                start: at,
+                hostStart: at,
+                matches: matchesBareWebAddress,
+            });
+            if (found.isAddress) {
+                runs.push({ start: at, end: found.end, isAddress: true });
+                trigger.lastIndex = found.bodyEnd;
             } else {
-                refusedUntil = bodyEnd;
+                refusedUntil = found.bodyEnd;
             }
         }
 
@@ -88,16 +97,98 @@ function readSchemeRun(
     at: number,
 ): { run: WebRunType; bodyEnd: number } {
     const start = findProtocolStart(text, at);
-    const bodyEnd = findBodyEnd(text, start ?? at);
     if (start === undefined) {
+        const bodyEnd = findBodyEnd(text, at);
+
         return { run: { start: at, end: bodyEnd, isAddress: false }, bodyEnd };
     }
 
-    const address = withoutTrailingPunctuation(text.slice(start, bodyEnd));
-    const isAddress = matchesUrl(address);
-    const end = isAddress ? start + address.length : bodyEnd;
+    const { end, isAddress, bodyEnd } = readAddress({
+        text,
+        start,
+        hostStart: at + 3,
+        matches: matchesUrl,
+    });
 
     return { run: { start, end, isAddress }, bodyEnd };
+}
+
+/**
+ * Reads the address that starts at `start` and whose host starts at
+ * `hostStart`. A refused one covers its whole body.
+ */
+function readAddress({
+    text,
+    start,
+    hostStart,
+    matches,
+}: {
+    text: string;
+    start: number;
+    hostStart: number;
+    matches: (address: string) => boolean;
+}): { end: number; isAddress: boolean; bodyEnd: number } {
+    const hostEnd = findHostEnd(text, hostStart);
+    const bodyEnd = goesPastHost(text, hostStart, hostEnd)
+        ? findBodyEnd(text, start)
+        : hostEnd;
+    const address = withoutTrailingPunctuation(text.slice(start, bodyEnd));
+    if (matches(address)) {
+        return { end: start + address.length, isAddress: true, bodyEnd };
+    }
+
+    const refusedEnd = findBodyEnd(text, start);
+
+    return { end: refusedEnd, isAddress: false, bodyEnd: refusedEnd };
+}
+
+/**
+ * Index after the host and port at `hostStart`: the first character that
+ * cannot continue them. A hyphen or underscore at the end is left out, and
+ * so is text of another script after an ASCII top-level domain.
+ */
+function findHostEnd(text: string, hostStart: number): number {
+    hostExpression.lastIndex = hostStart;
+    const host = (hostExpression.exec(text) as RegExpExecArray)[0];
+    const length = measureDomain(host);
+    if (length < host.length) return hostStart + length;
+
+    portExpression.lastIndex = hostStart + length;
+    portExpression.exec(text);
+
+    return portExpression.lastIndex;
+}
+
+/** How much of the run of host characters is the domain. */
+function measureDomain(host: string): number {
+    let end = host.length;
+    while (end > 0 && "-_.".includes(host.charAt(end - 1))) end -= 1;
+    const tail = host.slice(end);
+    const length = tail.includes("-") || tail.includes("_") ? end : host.length;
+
+    const dot = host.lastIndexOf(".", end - 1);
+    if (dot <= 0) return length;
+    const glued = gluedTopLevelExpression.exec(host.slice(dot + 1, end));
+
+    return glued === null ? length : dot + 1 + glued[0].length;
+}
+
+/**
+ * Whether the address goes on after its host and port: with a path, a query
+ * or a fragment, or because what was read is the credentials or an IPv6
+ * address, which are refused as a whole.
+ */
+function goesPastHost(
+    text: string,
+    hostStart: number,
+    hostEnd: number,
+): boolean {
+    const next = text.charAt(hostEnd);
+    if (next === "/" || next === "?" || next === "#") return true;
+    if (text.charAt(hostStart) === "[") return true;
+    credentialsExpression.lastIndex = hostStart;
+
+    return credentialsExpression.test(text);
 }
 
 /** Where the `http` or `https` before the `://` at `at` starts. */

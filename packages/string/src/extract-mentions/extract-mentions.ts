@@ -4,7 +4,8 @@ import { findAddresses } from "../utils/addresses.util.js";
  * Finds `@` mentions in the text.
  *
  * A mention is `@` plus letters, combining marks, digits and underscores.
- * The `@` is included in the result. An `@` that continues an email local
+ * The `@` is included in the result. A zero-width joiner or non-joiner
+ * inside the name belongs to it. An `@` that continues an email local
  * part is skipped, so `user@example.com` is not a mention, and an `@`
  * inside a URL is part of that URL. Matches are
  * returned in order. An input with no mention returns `[]`. Nothing

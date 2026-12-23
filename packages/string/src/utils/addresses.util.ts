@@ -128,9 +128,23 @@ function findTagEnd(text: string, start: number, limit: number): number {
     let end = start;
     while (end < limit) {
         const character = String.fromCodePoint(text.codePointAt(end) as number);
-        if (!tagCharacterExpression.test(character)) break;
-        end += character.length;
+        if (tagCharacterExpression.test(character)) end += character.length;
+        else if (end > start && joinsTag(text, end, limit)) end += 1;
+        else break;
     }
 
     return end;
+}
+
+/**
+ * Whether the character at `index` is a zero-width joiner or non-joiner
+ * inside a word, as Persian and Sinhala write them.
+ */
+function joinsTag(text: string, index: number, limit: number): boolean {
+    const joiner = text.charAt(index);
+    if (joiner !== "\u200c" && joiner !== "\u200d") return false;
+    if (index + 1 >= limit) return false;
+    const next = String.fromCodePoint(text.codePointAt(index + 1) as number);
+
+    return tagCharacterExpression.test(next);
 }

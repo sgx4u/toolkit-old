@@ -47,7 +47,7 @@ extractUrls("none");
 
 <h2 id="types">📐 The types are the contract</h2>
 
-A function takes what its types say and returns the plain result. TypeScript tells you about a wrong call; the function does not check a typed argument at run time. The places a function looks at the kind of a value are the bare form of a call, a `pattern` that may be a string or a `RegExp`, and a runtime function such as `RegExp.escape`.
+A function takes what its types say and returns the plain result. TypeScript tells you about a wrong call; the function does not check a typed argument at run time. The places a function looks at the kind of a value are the bare form of a call, a `query` or chunks given alone or in an object, a `pattern` that may be a string or a `RegExp`, and a runtime function such as `RegExp.escape`.
 
 If your data is not checked yet, such as parsed JSON, check it before the call.
 
@@ -184,6 +184,7 @@ atString({ text: "hi", index: 5 });
 The text a function creates from a count is at most 1,000,000 code units, so a huge pad or indent cannot exhaust memory. The text you pass is never cut. A two-text comparison whose unit lengths multiply past 16,000,000 cells has no answer.
 
 - `pad`, `padStart` and `padEnd` add at most 1,000,000 code units of padding.
+- `formatSprintf` adds at most 1,000,000 characters of width padding in one call.
 - `indent` adds at most 1,000,000 code units of prefixes to all lines together, so a large `count` on a text of many lines repeats the character fewer times.
 - `getLevenshteinDistance`, `getDamerauLevenshteinDistance`, `getLongestCommonSubsequence`, `getLongestCommonSubstring` and `getSimilarity` give `undefined` past 16,000,000 cells.
 
@@ -212,7 +213,7 @@ getLevenshteinDistance({ first: "kitten", second: "sitting" });
 
 <h2 id="addresses">🔗 Addresses</h2>
 
-One scanner reads addresses, so the functions that find them agree. A URL starts with `http://`, `https://` or `www.` and has a top-level domain. Sentence punctuation stays outside it. A `#` or `@` inside a URL is part of the URL, not a hashtag or a mention.
+One scanner reads addresses, so the functions that find them agree. A URL starts with `http://`, `https://` or `www.` and has a top-level domain. Sentence punctuation stays outside it. A URL with no path ends with its domain, even when text follows without a space, as in Korean or in Markdown bold. A `#` or `@` inside a URL is part of the URL, not a hashtag or a mention.
 
 ```ts
 import { extractHashtags, splitByLinks } from "@sgx4u/string-toolkit";
