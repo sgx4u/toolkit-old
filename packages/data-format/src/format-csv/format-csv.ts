@@ -1,4 +1,9 @@
-import { escapeCsv } from "../escape-csv/escape-csv.js";
+import {
+    formatCsvLine,
+    listCsvValues,
+    protectByteOrderMark,
+} from "../utils/csv-format.util.js";
+import { readCsvDelimiter } from "../utils/csv.util.js";
 import type {
     CsvFieldValueType,
     CsvRecordType,
@@ -29,6 +34,7 @@ import type {
  * formatCsv({ rows: [[""]] }) // "\r\n"
  * @see {@link parseCsv} Reads CSV text into rows or records.
  * @see {@link escapeCsv} Quotes one CSV field.
+ * @see {@link createCsvFormatStream} Writes a file too large for memory.
  */
 export function formatCsv({
     rows,
@@ -39,43 +45,15 @@ export function formatCsv({
 }: FormatCsvArgumentsType): string {
     if (rows.length === 0 && columns === undefined) return "";
 
-    const delimiter =
-        delimiterInput.length === 0 || /["\r\n]/u.test(delimiterInput)
-            ? ","
-            : delimiterInput;
+    const options = {
+        delimiter: readCsvDelimiter(delimiterInput),
+        lineEnding,
+        guardFormulas,
+    };
     const table = isRecordRows(rows) ? recordsToRows(rows, columns) : rows;
+    const csv = table.map((row) => formatCsvLine(row, options)).join("");
 
-    const csv = table
-        .map(
-            (row) =>
-                row
-                    .map((value) =>
-                        escapeCsv({
-                            text: writeField(value, guardFormulas),
-                            delimiter,
-                        }),
-                    )
-                    .join(delimiter) + lineEnding,
-        )
-        .join("");
-
-    // A reader drops a byte order mark at the start of a file, unless it is
-    // inside quotes.
-    return csv.startsWith("\uFEFF")
-        ? quoteFirstField(csv, delimiter, lineEnding)
-        : csv;
-}
-
-/** Quotes the first field of `csv`, which has no quotes yet. */
-function quoteFirstField(
-    csv: string,
-    delimiter: string,
-    lineEnding: string,
-): string {
-    const ends = [csv.indexOf(delimiter), csv.indexOf(lineEnding)];
-    const end = Math.min(...ends.filter((index) => index !== -1));
-
-    return `"${csv.slice(0, end)}"${csv.slice(end)}`;
+    return protectByteOrderMark(csv, options);
 }
 
 /** Whether `rows` holds records. An empty list counts as one. */
@@ -92,13 +70,7 @@ function recordsToRows(
 ): (readonly CsvFieldValueType[])[] {
     const header = columns ?? unionKeys(records);
     const rows: (readonly CsvFieldValueType[])[] = [header];
-    for (const record of records) {
-        rows.push(
-            header.map((key) =>
-                Object.hasOwn(record, key) ? record[key] : undefined,
-            ),
-        );
-    }
+    for (const record of records) rows.push(listCsvValues(record, header));
 
     return rows;
 }
@@ -116,12 +88,4 @@ function unionKeys(records: readonly CsvRecordType[]): string[] {
     }
 
     return keys;
-}
-
-/** The text of one value, with a guarded text that starts like a formula. */
-function writeField(value: CsvFieldValueType, guardFormulas: boolean): string {
-    if (value === null || value === undefined) return "";
-    if (typeof value !== "string") return String(value);
-
-    return guardFormulas && /^[=+\-@\t\r]/u.test(value) ? `'${value}` : value;
 }

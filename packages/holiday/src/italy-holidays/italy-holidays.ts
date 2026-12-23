@@ -7,9 +7,10 @@ import { configuredHolidaysInYear } from "../utils/configured-holidays.util.js";
  *
  * `date` is the observed day as `YYYY-MM-DD`. Local patron saints are left
  * out. A weekend holiday stays on its date. Republic Day on 2 June starts in
- * 2001 and Saint Francis of Assisi in 2026. The list is right from 2001. Each
- * holiday is listed with the year of its own date. A year that is not an
- * integer from -271821 to 275760, the `Date` range, returns `undefined`.
+ * 2001 and Saint Francis of Assisi in 2026. The one-off holiday of 17 March
+ * 2011 is included. The list is right from 2001. Each holiday is listed with
+ * the year of its own date. A year that is not an integer from -271821 to
+ * 275760, the `Date` range, returns `undefined`.
  *
  * @returns The holidays, or `undefined` when `year` is not an integer in the `Date` range.
  * @example

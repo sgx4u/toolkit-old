@@ -1,8 +1,26 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 import { escapeCsv } from "../escape-csv/escape-csv.js";
 import { parseCsv } from "./parse-csv.js";
 
 describe("parseCsv", () => {
+    it("types the result by header", () => {
+        const text = "a";
+        const isHeader: boolean = text.length > 0;
+
+        expectTypeOf(parseCsv({ text, delimiter: ";" })).toEqualTypeOf<
+            string[][]
+        >();
+        expectTypeOf(parseCsv({ text, header: false })).toEqualTypeOf<
+            string[][]
+        >();
+        expectTypeOf(parseCsv({ text, header: true })).toEqualTypeOf<
+            Record<string, string>[]
+        >();
+        expectTypeOf(parseCsv({ text, header: isHeader })).toEqualTypeOf<
+            string[][] | Record<string, string>[]
+        >();
+    });
+
     it("reads quoted fields, doubled quotes and line breaks", () => {
         expect(parseCsv("a,b\nc,d")).toEqual([
             ["a", "b"],

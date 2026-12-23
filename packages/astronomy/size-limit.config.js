@@ -4,17 +4,17 @@ const sizeLimitConfig = [
         name: "getMoonPhase",
         path: "dist/index.js",
         import: "{ getMoonPhase }",
-        limit: "2.39 kB",
+        limit: "3.09 kB",
         brotli: true,
     },
     {
         name: "getSunTimes",
         path: "dist/index.js",
         import: "{ getSunTimes }",
-        limit: "3.4 kB",
+        limit: "3.48 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "3.58 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "4.28 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

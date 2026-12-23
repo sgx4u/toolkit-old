@@ -10,7 +10,10 @@ import type {
  * absent. The body starts only after one blank line. Text that follows
  * the header on the next line, without a blank line, is not the body and
  * is left out; `conventional-commits-parser` reads that text as the body.
- * Footers may follow the header directly. Footers are `Token: value`,
+ * Footers may follow the header directly. After a body, footers start after
+ * a blank line: a `BREAKING CHANGE:` line with no blank line before it stays
+ * in the body and does not make `breaking` `true`, where
+ * `conventional-commits-parser` reports a breaking change. Footers are `Token: value`,
  * `Token #value`, `BREAKING CHANGE: ...` and `BREAKING-CHANGE`. A footer
  * value may span lines, blank lines included, until the next footer, as
  * the specification says parsing ends only at the next footer token: the

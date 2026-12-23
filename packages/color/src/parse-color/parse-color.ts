@@ -1,7 +1,7 @@
 import type { RgbColorType } from "../types/color.type.js";
 import { oklabToSrgb } from "../utils/oklab.util.js";
 import { clamp } from "../utils/srgb.util.js";
-import { namedColorByName } from "./named-colors.js";
+import { namedColorByName } from "../data/named-colors.data.js";
 
 /** The red, green and blue channel texts of a color function, such as `255`, `0%` or `30deg`. */
 type ComponentsType = [string, string, string];
@@ -72,6 +72,8 @@ const unsupportedCharacterPattern = /[^ -~\t\n\r\f]/;
  * @see {@link simulateColorBlindness} Gives a color as a color vision deficiency sees it.
  * @see {@link getColorDifference} Gives the CIEDE2000 difference of two colors.
  * @see {@link formatColor} Writes a color as CSS text.
+ * @see {@link convertColor} Reads a color without clipping it to sRGB.
+ * @see {@link clampToGamut} Keeps the hue of a color outside sRGB.
  */
 export function parseColor(value: string): Required<RgbColorType> | undefined {
     if (unsupportedCharacterPattern.test(value)) return undefined;
