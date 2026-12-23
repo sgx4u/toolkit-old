@@ -155,7 +155,7 @@
 
 <h2 id="glob-words">✳️ Glob words</h2>
 
-- **Glob** — a path pattern with `*`, `?`, `**`, character classes and `{a,b}` alternatives. `matchesGlob` tests a path against a glob. See [glob](./brain/modules/glob/README.md).
+- **Glob** — a path pattern with `*`, `?`, `**`, character classes, `{a,b}` alternatives, `{1..5}` ranges and extended groups such as `!(a)`. `matchesGlob` tests a path against a glob. See [glob](./brain/modules/glob/README.md).
 
 <br />
 
