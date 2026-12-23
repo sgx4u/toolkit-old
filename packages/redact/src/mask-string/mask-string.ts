@@ -9,14 +9,14 @@ import type { MaskStringArgumentsType } from "./mask-string.type.js";
  *
  * The call takes the bare text or one arguments object. Each masked unit
  * becomes one grapheme: the first grapheme of `maskCharacter`. When the
- * visible lengths cover the text, the whole string is returned. A bare
+ * visible lengths leave nothing to hide, every unit is masked. A bare
  * string masks every unit. `NaN` and a negative length are `0`.
  * Nothing throws and no input is mutated.
  *
  * @example
  * maskString({ text: "secret", unmaskedStartLength: 1, unmaskedEndLength: 1 }) // "s****t"
  * maskString("ab") // "**"
- * maskString({ text: "ab", unmaskedStartLength: 1, unmaskedEndLength: 1 }) // "ab"
+ * maskString({ text: "1234", unmaskedEndLength: 4 }) // "****"
  * @see {@link maskEmail} Masks the local part of an email address.
  * @see {@link maskCreditCard} Masks the digits of a card number.
  * @see {@link redactSecrets} Replaces API keys, tokens and private keys.
@@ -34,11 +34,11 @@ export function maskString(input: string | MaskStringArgumentsType): string {
     const end = toCount(unmaskedEndLength);
     const units = splitUnits(text, unit);
     const length = units.length;
-    if (start + end >= length) return text;
-
+    // Visible parts that cover the text would show all of it.
+    const isCovered = start + end >= length;
     let masked = "";
     for (let index = 0; index < length; index += 1) {
-        const visible = index < start || index >= length - end;
+        const visible = !isCovered && (index < start || index >= length - end);
         masked += visible ? (units[index] as string) : mask;
     }
 
