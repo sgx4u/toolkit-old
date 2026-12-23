@@ -44,7 +44,8 @@ export type CreateCacheArgumentsType<Key, Value> = {
     timeToLive?: number;
     /**
      * Called for each value that leaves, after the cache has changed. An error
-     * it throws reaches whoever called the cache.
+     * it throws reaches whoever called the cache, once every value that left
+     * with it has been reported. Of several errors, the first is thrown.
      */
     onEvict?: (eviction: EvictionType<Key, Value>) => void;
     /**

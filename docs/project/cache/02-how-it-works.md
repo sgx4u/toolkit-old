@@ -42,7 +42,7 @@ A stored `undefined` is a value: `get` gives `undefined` for it and for a missin
 
 <h2 id="expiry">⏳ Expiry</h2>
 
-No timer runs. An expired value is removed when something reads it, when a later write finds it among the entries used longest ago, or by `purgeExpired`. Until then it takes room. Every function takes a `now`, so a test can move time itself.
+No timer runs. An expired value is removed when something reads it, when a later write finds it among the entries used longest ago, or by `purgeExpired`. Until then it takes room. Every function but `shareInFlight` takes a `now`, so a test can move time itself.
 
 <br />
 
@@ -93,7 +93,7 @@ await drafts.set({ key: "7", value: "Hello" });
 // true in a browser whose storage works
 ```
 
-A function for `storage` matters: reading `window.localStorage` itself throws where storage is blocked. When a write fails, the old value of the key is removed, so it is not shown as current. There is no `clear`; change the `prefix` to start over.
+A function for `storage` matters: reading `window.localStorage` itself throws where storage is blocked. When a write fails, the old value of the key is removed, so it is not shown as current. A value you wrote after that write started stays. There is no `clear`; change the `prefix` to start over.
 
 <br />
 

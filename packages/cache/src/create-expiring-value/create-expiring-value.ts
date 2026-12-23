@@ -23,7 +23,7 @@ type HeldType<Value> = { value: Value; expiresAt: number };
  * get the old one and `onError` is told. Once the old value has expired, `get`
  * rejects with the error of the load, and the next call tries again.
  *
- * @throws {@link RangeError} When `timeToLive` is not above 0, or `renewBefore` is negative or not below a `timeToLive` given as a number. `get` rejects with one when the `timeToLive` function returns `NaN`.
+ * @throws {@link RangeError} When `timeToLive` is not above 0, or `renewBefore` is negative or not below a `timeToLive` given as a number. `get` rejects with one when the `timeToLive` function returns `NaN`, or returns the old value when that was a renewal and it still lasts.
  * @example
  * const token = createExpiringValue({
  *     load: async () => ({ accessToken: "abc", expiresIn: 3600 }),
@@ -61,6 +61,7 @@ export function createExpiringValue<Value>({
     /** Loads the value and works out when it stops lasting. */
     async function loadValue(): Promise<HeldType<Value>> {
         const startedAt = now();
+        const old = held;
         try {
             const value = await load();
             const lifetime =
@@ -74,7 +75,10 @@ export function createExpiringValue<Value>({
             });
             return { value, expiresAt: startedAt + lifetime };
         } catch (error) {
-            if (held && now() < held.expiresAt) report(onError, { error });
+            // After `clear` the callers get this error, so it is not reported.
+            if (old && old === held && now() < old.expiresAt) {
+                report(onError, { error });
+            }
             throw error;
         }
     }

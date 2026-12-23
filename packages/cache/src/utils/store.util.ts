@@ -72,10 +72,22 @@ export function createStore<Key, Value>(
         totalWeight = nodes.size === 0 ? 0 : totalWeight - node.weight;
     }
 
-    /** Tells the caller which values left. */
+    /**
+     * Tells the caller which values left. Every one is told even when `onEvict`
+     * throws; the first error is thrown after that.
+     */
     function notify(evictions: EvictionType<Key, Value>[]): void {
         if (!onEvict) return;
-        for (const eviction of evictions) onEvict(eviction);
+
+        const errors: unknown[] = [];
+        for (const eviction of evictions) {
+            try {
+                onEvict(eviction);
+            } catch (error) {
+                errors.push(error);
+            }
+        }
+        if (errors.length > 0) throw errors[0];
     }
 
     /** Removes an entry and tells the caller. */

@@ -17,4 +17,13 @@ describe("report", () => {
             }, "a"),
         ).not.toThrow();
     });
+
+    it("drops a rejection of an async callback", async () => {
+        report(async () => {
+            throw new Error("logger down");
+        }, "a");
+
+        // Vitest fails the run on a rejection that nothing handles.
+        await new Promise((resolve) => setTimeout(resolve, 0));
+    });
 });

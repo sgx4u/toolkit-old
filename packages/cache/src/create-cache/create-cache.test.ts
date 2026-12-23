@@ -176,4 +176,38 @@ describe("createCache", () => {
 
         expect(cache.get("a")).toBe(1);
     });
+
+    it("reports every value that left when onEvict throws", () => {
+        const seen: string[] = [];
+        let time = 0;
+        const cache = createCache<string, number>({
+            maximumWeight: 3,
+            getWeight: ({ value }) => value,
+            now: () => time,
+            onEvict: ({ key }) => {
+                seen.push(key);
+                throw new Error(`no ${key}`);
+            },
+        });
+        const fill = () => {
+            for (const key of ["a", "b"]) cache.set({ key, value: 1 });
+        };
+
+        fill();
+        expect(() => cache.set({ key: "c", value: 3 })).toThrow("no a");
+        expect(seen.splice(0)).toEqual(["a", "b"]);
+        expect(cache.size).toBe(1);
+
+        expect(() => cache.delete("c")).toThrow("no c");
+        fill();
+        seen.length = 0;
+        expect(() => cache.clear()).toThrow("no a");
+        expect(seen.splice(0)).toEqual(["a", "b"]);
+
+        fill();
+        time = Number.POSITIVE_INFINITY;
+        expect(() => cache.purgeExpired()).toThrow("no a");
+        expect(seen).toEqual(["a", "b"]);
+        expect(cache.size).toBe(0);
+    });
 });

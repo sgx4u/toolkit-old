@@ -44,7 +44,7 @@ export type CreateStorageCacheArgumentsType = {
     timeToLive?: number;
     /**
      * Called when the storage fails, such as when it is full or blocked. An
-     * error it throws is ignored.
+     * error it throws, or a rejected promise it returns, is ignored.
      */
     onError?: (event: StorageCacheErrorType) => void;
     /**

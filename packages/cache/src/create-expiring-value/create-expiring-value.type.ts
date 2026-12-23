@@ -17,7 +17,8 @@ export type CreateExpiringValueArgumentsType<Value> = {
     renewBefore?: number;
     /**
      * Called when a renewal fails while the old value still lasts, so `get`
-     * answers with the old one. An error it throws is ignored.
+     * answers with the old one. An error it throws, or a rejected promise it
+     * returns, is ignored.
      */
     onError?: (event: { error: unknown }) => void;
     /**

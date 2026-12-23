@@ -130,4 +130,17 @@ describe("createStaleWhileRevalidateCache", () => {
             }),
         ).toThrow(RangeError);
     });
+
+    it("stores nothing from a load that invalidate or clear overtook", async () => {
+        for (const forget of ["invalidate", "clear"] as const) {
+            const { cache, load } = createCounted();
+            const before = cache.get("a");
+            if (forget === "clear") cache.clear();
+            else cache.invalidate("a");
+
+            expect(await before).toBe(1);
+            expect(await cache.get("a")).toBe(2);
+            expect(load).toHaveBeenCalledTimes(2);
+        }
+    });
 });

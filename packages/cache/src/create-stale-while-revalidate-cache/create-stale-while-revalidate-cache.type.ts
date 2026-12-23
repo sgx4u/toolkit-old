@@ -27,7 +27,7 @@ export type CreateStaleWhileRevalidateCacheArgumentsType<Input, Value> = {
     maximumSize?: number;
     /**
      * Called when a load behind a stale value fails. The stale value is kept.
-     * An error it throws is ignored.
+     * An error it throws, or a rejected promise it returns, is ignored.
      */
     onError?: (event: { input: Input; error: unknown }) => void;
     /**

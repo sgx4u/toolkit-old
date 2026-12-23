@@ -112,4 +112,37 @@ describe("createExpiringValue", () => {
         });
         await expect(value.get()).rejects.toThrow(RangeError);
     });
+
+    it("does not report a renewal that clear dropped", async () => {
+        const clock = createClock();
+        const error = new Error("down");
+        const onError = vi.fn();
+        let fail = () => {};
+        const load = vi
+            .fn<() => Promise<string>>()
+            .mockResolvedValueOnce("a")
+            .mockImplementationOnce(
+                () =>
+                    new Promise((_resolve, reject) => {
+                        fail = () => reject(error);
+                    }),
+            )
+            .mockResolvedValue("b");
+        const value = createExpiringValue({
+            load,
+            timeToLive: 100,
+            renewBefore: 10,
+            onError,
+            now: clock.now,
+        });
+        await value.get();
+        clock.wait(95);
+        const dropped = value.get();
+        value.clear();
+        expect(await value.get()).toBe("b");
+        fail();
+
+        await expect(dropped).rejects.toBe(error);
+        expect(onError).not.toHaveBeenCalled();
+    });
 });

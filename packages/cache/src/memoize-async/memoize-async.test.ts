@@ -94,4 +94,33 @@ describe("memoizeAsync", () => {
             memoizeAsync({ run: async () => 1, maximumSize: 0 }),
         ).toThrow("memoizeAsync: maximumSize must be");
     });
+
+    it("stores nothing from a load that clear overtook", async () => {
+        let count = 0;
+        const load = memoizeAsync({ run: async () => ++count });
+        const before = load();
+        load.clear();
+
+        expect(await before).toBe(1);
+        expect(await load()).toBe(2);
+    });
+
+    it("applies the weight limit of the cache and tells onEvict", async () => {
+        const onEvict = vi.fn();
+        const run = vi.fn(async (input: number) => input);
+        const load = memoizeAsync({
+            run,
+            maximumWeight: 5,
+            getWeight: ({ value }) => value,
+            onEvict,
+        });
+        await load(3);
+        await load(4);
+
+        expect(onEvict.mock.calls).toEqual([
+            [{ key: 3, value: 3, reason: "size" }],
+        ]);
+        await load(3);
+        expect(run).toHaveBeenCalledTimes(3);
+    });
 });

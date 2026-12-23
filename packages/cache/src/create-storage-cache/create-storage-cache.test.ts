@@ -133,4 +133,100 @@ describe("createStorageCache", () => {
             TypeError,
         );
     });
+
+    it("keeps a value written while an expired one is read", async () => {
+        const { storage } = createMapStorage();
+        let time = 0;
+        const cache = createStorageCache({
+            storage,
+            timeToLive: 10,
+            now: () => time,
+        });
+        await cache.set({ key: "a", value: "old" });
+        time = 10;
+
+        const [read, saved] = await Promise.all([
+            cache.get("a"),
+            cache.set({ key: "a", value: "new" }),
+        ]);
+
+        expect([read, saved]).toEqual([undefined, true]);
+        expect(await cache.get("a")).toBe("new");
+    });
+
+    it("keeps a value whose write is still running when the old one is read", async () => {
+        const { items, storage } = createMapStorage();
+        let time = 0;
+        let land = () => {};
+        const cache = createStorageCache({
+            storage: {
+                ...storage,
+                setItem: (key, value) =>
+                    new Promise<void>((resolve) => {
+                        land = () => {
+                            items.set(key, value);
+                            resolve();
+                        };
+                    }),
+            },
+            timeToLive: 10,
+            now: () => time,
+        });
+        items.set("a", '{"value":"old","expiresAt":10}');
+        time = 10;
+
+        const saving = cache.set({ key: "a", value: "new" });
+        const reading = cache.get("a");
+        land();
+
+        expect(await reading).toBeUndefined();
+        expect(await saving).toBe(true);
+        expect(await cache.get("a")).toBe("new");
+    });
+
+    it("keeps a later write when an earlier one fails after it", async () => {
+        const { storage } = createMapStorage();
+        let fail = () => {};
+        let isFirst = true;
+        const cache = createStorageCache({
+            storage: {
+                ...storage,
+                setItem: async (key, value) => {
+                    if (!isFirst) {
+                        storage.setItem(key, value);
+                        return;
+                    }
+                    isFirst = false;
+                    await new Promise<void>((_resolve, reject) => {
+                        fail = () => reject(new Error("QuotaExceededError"));
+                    });
+                },
+            },
+        });
+
+        const first = cache.set({ key: "a", value: 1 });
+        expect(await cache.set({ key: "a", value: 2 })).toBe(true);
+        fail();
+
+        expect(await first).toBe(false);
+        expect(await cache.get("a")).toBe(2);
+    });
+
+    it("removes the old value when every write running together fails", async () => {
+        const { items, storage } = createMapStorage();
+        const cache = createStorageCache({
+            storage: {
+                ...storage,
+                setItem: () => Promise.reject(new Error("QuotaExceededError")),
+            },
+        });
+        items.set("a", '{"value":0,"expiresAt":null}');
+
+        await Promise.all([
+            cache.set({ key: "a", value: 1 }),
+            cache.set({ key: "a", value: 2 }),
+        ]);
+
+        expect(items.has("a")).toBe(false);
+    });
 });
