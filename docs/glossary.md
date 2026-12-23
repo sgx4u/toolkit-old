@@ -225,6 +225,13 @@
 
 <br />
 
+<h2 id="money-words">💰 Money words</h2>
+
+- **Minor unit** — the smallest unit a currency counts in, such as a cent or a yen. A money amount is a whole number of them. See [money](./brain/modules/money/README.md).
+- **Money value** — a plain `{ amount, currency }`: minor units and an ISO 4217 code.
+
+<br />
+
 <h2 id="number-words">🔢 Number words</h2>
 
 - **Interpolation** — finding the value at a position between two others, where `0` is the start and `1` the end.

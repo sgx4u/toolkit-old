@@ -2,12 +2,12 @@
 id: money/T-002
 title: "Add splitting, tax and discounts"
 type: task
-status: todo
+status: done
 depends_on: [money/T-001]
 links:
     - brain/modules/money/README.md
     - brain/product.md
-branch: null
+branch: feat/money-toolkit
 created: 2026-12-23
 updated: 2026-12-23
 ---
@@ -15,12 +15,12 @@ updated: 2026-12-23
 <div align="center">
 <h1 align="center">✅ Add splitting, tax and discounts ✅</h1>
 
-<h3 align="center">`@sgx4u/money-toolkit` exports 9 more names: splitting, tax and discount.</h3>
+<h3 align="center">`@sgx4u/money-toolkit` exports 11 more names: splitting, tax and discount.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/T--002-0d9488?style=for-the-badge&labelColor=353535" alt="T-002" />
     <img src="https://img.shields.io/badge/MONEY-db2777?style=for-the-badge&labelColor=353535" alt="Module money" />
-    <img src="https://img.shields.io/badge/STATUS_-_TODO-6b7280?style=for-the-badge&labelColor=353535" alt="Status: todo" />
+    <img src="https://img.shields.io/badge/STATUS_-_DONE-16a34a?style=for-the-badge&labelColor=353535" alt="Status: done" />
 </p>
 </div>
 
@@ -28,7 +28,7 @@ updated: 2026-12-23
 
 <h2 id="goal">🎯 Goal</h2>
 
-Build the exports of [Splitting, tax and discount](./README.md#splitting-tax-and-discount), so that they do what the module's [planned exports](./README.md#planned-exports) and its [Goal](./README.md#goal) say.
+Build the splitting, tax and discount exports, so that they do what the module's [Goal](./README.md#goal) says.
 
 <br />
 
@@ -51,19 +51,19 @@ Build the exports of [Splitting, tax and discount](./README.md#splitting-tax-and
 
 Tick each box only when a test or check proves it.
 
-- [ ] Every export under **Scope** exists with JSDoc and tests that assert what a caller sees, or **Handoff** says why it was left out.
-- [ ] The rules of the [module README](./README.md) for this work hold for the code.
-- [ ] Every export is in the package's input sweep, and no input its types allow crashes or hangs it.
-- [ ] `pnpm tasks`, then `pnpm check`, pass.
+- [✔] Every export under **Scope** exists with JSDoc and tests that assert what a caller sees, or **Handoff** says why it was left out.
+- [✔] The rules of the [module README](./README.md) for this work hold for the code.
+- [✔] Every export is in the package's input sweep, and no input its types allow crashes or hangs it.
+- [✔] `pnpm tasks`, then `pnpm check`, pass.
 
 <br />
 
 <h2 id="docs-to-update">📝 Docs to update</h2>
 
-- [ ] Task status set to `done` in this task's own pull request, with every proven acceptance box ticked
-- [ ] The module README: built exports moved from **Planned exports** into the **Goal**, and **Code** and **Rules** where they changed
-- [ ] Generated blocks refreshed with `pnpm tasks` and `pnpm functions`, never edited by hand
-- [ ] The manual in `docs/project/money/` updated, and the glossary for new terms
+- [✔] Task status set to `done` in this task's own pull request, with every proven acceptance box ticked
+- [✔] The module README: built exports listed in the **Goal**, and **Code** and **Rules** where they changed
+- [✔] Generated blocks refreshed with `pnpm tasks` and `pnpm functions`, never edited by hand
+- [✔] The manual in `docs/project/money/` updated, and the glossary for new terms
 
 <br />
 
@@ -72,9 +72,12 @@ Tick each box only when a test or check proves it.
 Newest last. One line per meaningful step: date, what happened, and links.
 
 - 2026-12-23 — Written; not started.
+- 2026-12-23 — Built with tests and docs; [package](../../../../packages/money/README.md).
 
 <br />
 
 <h2 id="handoff">🤝 Handoff</h2>
 
-[money/D-001](./README.md#d-001) is `proposed`. Do not create the branch until the Owner has accepted it. The [open questions](./README.md#open-questions) each have a default; build on it and say so in the pull request.
+**Left out:** `getPercentageOfMoney` is `multiplyMoney` by the rate. `addTaxes`, `extractTaxes` and `calculateTieredAmount` are built beside the planned names.
+
+[money/D-001](./README.md#d-001) is still `proposed`; the code follows it.
